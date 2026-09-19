@@ -15,14 +15,14 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
   const MISSING_ID = '22222222-2222-4222-8222-222222222222';
 
   let handler: ToolsUpdateCustomFieldGroupByIdHandler;
-  const updateByIdService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const updateByIdService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
   const existingGroup = {
     id: GROUP_ID,
@@ -35,7 +35,7 @@ describe('ToolsUpdateCustomFieldGroupByIdHandler', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue([]);
     i18nService.computeSearchText.mockReturnValue('');

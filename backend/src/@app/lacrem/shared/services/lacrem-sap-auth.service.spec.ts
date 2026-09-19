@@ -14,6 +14,7 @@
  *   (d) Does NOT retry a second 401 — propagates the error.
  */
 
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
@@ -45,15 +46,15 @@ const buildTokenResponse = (expiresIn = 3600): { data: SapTokenResponse } => ({
 
 describe('LacremSapAuthService', () => {
   let service: LacremSapAuthService;
-  let httpService: { post: jest.Mock };
-  let cacheManager: { get: jest.Mock; set: jest.Mock; del: jest.Mock };
+  let httpService: { post: Mock };
+  let cacheManager: { get: Mock; set: Mock; del: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
 
-    httpService = { post: jest.fn() };
-    cacheManager = { get: jest.fn(), set: jest.fn(), del: jest.fn() };
+    httpService = { post: vi.fn() };
+    cacheManager = { get: vi.fn(), set: vi.fn(), del: vi.fn() };
 
     const configMap: Record<string, string> = {
       LACREM_SAP_TOKEN_URL: TOKEN_URL,
@@ -84,7 +85,7 @@ describe('LacremSapAuthService', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   describe('getAccessToken()', () => {

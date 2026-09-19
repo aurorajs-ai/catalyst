@@ -76,7 +76,7 @@ describe('SapOnPremiseAdapter', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await createModule();
     adapter = moduleRef.get(SapOnPremiseAdapter);
     // Fully-configured by default → enable the adapter so public-method tests run.

@@ -1,10 +1,11 @@
 // Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
 // oAuthAuthenticateApplication now uses bcrypt.compare(presented, stored);
 // stubbing it to do a simple equality check preserves match/mismatch semantics.
-jest.mock('bcrypt', () => ({
-  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
+import type { Mock } from 'vitest';
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import {
   OAuthCreateAccessTokenService,
@@ -61,50 +62,50 @@ const pastDate = (): Date => new Date(Date.now() - 1000);
 
 describe('OAuthCreateTokenRefreshService', () => {
   let handler: OAuthCreateTokenRefreshService;
-  let accountLoader: { loadById: jest.Mock };
-  let jwtSigner: { signAccess: jest.Mock; signRefresh: jest.Mock };
-  let findApplication: { main: jest.Mock };
-  let refreshTokenRepo: { find: jest.Mock; updateById: jest.Mock };
-  let accessTokenRepo: { findById: jest.Mock; updateById: jest.Mock };
-  let createAccessToken: { main: jest.Mock };
-  let createRefreshToken: { main: jest.Mock };
-  let createCredential: { main: jest.Mock };
+  let accountLoader: { loadById: Mock };
+  let jwtSigner: { signAccess: Mock; signRefresh: Mock };
+  let findApplication: { main: Mock };
+  let refreshTokenRepo: { find: Mock; updateById: Mock };
+  let accessTokenRepo: { findById: Mock; updateById: Mock };
+  let createAccessToken: { main: Mock };
+  let createRefreshToken: { main: Mock };
+  let createCredential: { main: Mock };
 
   beforeEach(async () => {
-    accountLoader = { loadById: jest.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
+    accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
     jwtSigner = {
-      signAccess: jest.fn().mockResolvedValue({
+      signAccess: vi.fn().mockResolvedValue({
         token: 'new.access.jwt',
         expiresAt: new Date(Date.now() + 3_600_000),
       }),
-      signRefresh: jest.fn().mockResolvedValue({
+      signRefresh: vi.fn().mockResolvedValue({
         token: 'new-opaque-refresh-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
     // Default: app has only a PASSWORD client — the production scenario.
-    findApplication = { main: jest.fn().mockResolvedValue(buildApplicationPasswordOnly()) };
+    findApplication = { main: vi.fn().mockResolvedValue(buildApplicationPasswordOnly()) };
     refreshTokenRepo = {
-      find: jest.fn().mockResolvedValue({
+      find: vi.fn().mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: false,
         expiresAt: futureDate(),
       }),
-      updateById: jest.fn().mockResolvedValue(undefined),
+      updateById: vi.fn().mockResolvedValue(undefined),
     };
     // access row carries the issuing client id (PASSWORD_CLIENT_ID — same app).
     accessTokenRepo = {
-      findById: jest.fn().mockResolvedValue({
+      findById: vi.fn().mockResolvedValue({
         id: ACCESS_TOKEN_ID,
         clientId: PASSWORD_CLIENT_ID,
         accountId: ACCOUNT_ID,
       }),
-      updateById: jest.fn().mockResolvedValue(undefined),
+      updateById: vi.fn().mockResolvedValue(undefined),
     };
-    createAccessToken = { main: jest.fn().mockResolvedValue(undefined) };
-    createRefreshToken = { main: jest.fn().mockResolvedValue(undefined) };
-    createCredential = { main: jest.fn().mockResolvedValue(undefined) };
+    createAccessToken = { main: vi.fn().mockResolvedValue(undefined) };
+    createRefreshToken = { main: vi.fn().mockResolvedValue(undefined) };
+    createCredential = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

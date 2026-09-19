@@ -11,39 +11,43 @@
 //   be provided. @Format(HubAppFieldSchema) also wraps main(); the return value is
 //   serialized through the schema (fields not masked → no issue for HubApp identity fields).
 
-// — jest.mock hoisting (ESM workarounds) ————————————————————————————————————
-jest.mock('@api/graphql', () => ({}));
+// — vi.mock hoisting (dependency-isolation workarounds) —————————————————————
+vi.mock('@api/graphql', () => ({}));
 // The handler deep-imports its services (cycle-proofing — see the handler's
 // import comment), so the DEEP paths carry the canonical stub classes; the
 // barrel mock ALIASES them (same class identity) because the spec's DI
 // providers reference the classes via the barrel — two distinct classes would
 // break Nest's paramtype-token matching ("can't resolve dependencies").
-jest.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service', () => ({
   HubDeleteAppByIdService: class HubDeleteAppByIdService {},
 }));
-jest.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
 }));
-jest.mock('@app/hub/app', () => ({
-  HubDeleteAppByIdService: jest.requireMock(
-    '@app/hub/app/application/delete/hub-delete-app-by-id.service',
-  ).HubDeleteAppByIdService,
-  HubFindAppByIdService: jest.requireMock(
-    '@app/hub/app/application/find/hub-find-app-by-id.service',
-  ).HubFindAppByIdService,
-}));
-jest.mock('@app/hub/app/domain', () => ({
+vi.mock('@app/hub/app', async () => {
+  const deleteMod = await vi.importMock<
+    typeof import('@app/hub/app/application/delete/hub-delete-app-by-id.service')
+  >('@app/hub/app/application/delete/hub-delete-app-by-id.service');
+  const findMod = await vi.importMock<
+    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service')
+  >('@app/hub/app/application/find/hub-find-app-by-id.service');
+  return {
+    HubDeleteAppByIdService: deleteMod.HubDeleteAppByIdService,
+    HubFindAppByIdService: findMod.HubFindAppByIdService,
+  };
+});
+vi.mock('@app/hub/app/domain', () => ({
   HubAppFieldSchema: [],
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
-jest.mock('@bridges/o-auth/application', () => ({
+vi.mock('@bridges/o-auth/application', () => ({
   IOAuthApplicationProvisioner: class IOAuthApplicationProvisioner {},
   OAUTH_APPLICATION_PROVISIONER: 'OAUTH_APPLICATION_PROVISIONER',
 }));
-jest.mock('@bridges/iam/permission', () => ({
+vi.mock('@bridges/iam/permission', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context', () => ({
+vi.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
@@ -89,32 +93,32 @@ describe('HubDeleteAppByIdHandler', () => {
   let handler: HubDeleteAppByIdHandler;
 
   // mocks
-  const mockEventEmitter = { emit: jest.fn() };
-  const mockFindByIdService = { main: jest.fn() };
-  const mockDeleteByIdService = { main: jest.fn() };
-  const mockProvisioner = { deprovision: jest.fn() };
+  const mockEventEmitter = { emit: vi.fn() };
+  const mockFindByIdService = { main: vi.fn() };
+  const mockDeleteByIdService = { main: vi.fn() };
+  const mockProvisioner = { deprovision: vi.fn() };
   const mockPermissionWriter = {
-    createForBoundedContext: jest.fn(),
-    findIdByName: jest.fn(),
-    deleteByName: jest.fn(),
-    attachToRole: jest.fn(),
+    createForBoundedContext: vi.fn(),
+    findIdByName: vi.fn(),
+    deleteByName: vi.fn(),
+    attachToRole: vi.fn(),
   };
   const mockBoundedContextWriter = {
-    createForApp: jest.fn(),
-    findIdByName: jest.fn(),
-    deleteByName: jest.fn(),
+    createForApp: vi.fn(),
+    findIdByName: vi.fn(),
+    deleteByName: vi.fn(),
   };
 
   // db.transaction mock (Drizzle callback-scoped tx): runs the callback synchronously
   const mockTransaction = Symbol('tx');
   const mockDb = {
-    transaction: jest.fn().mockImplementation(async (cb: (t: any) => Promise<any>) => {
+    transaction: vi.fn().mockImplementation(async (cb: (t: any) => Promise<any>) => {
       return cb(mockTransaction);
     }),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockFindByIdService.main.mockResolvedValue(buildApp());
     mockDeleteByIdService.main.mockResolvedValue(undefined);

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import type {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerFileInput,
@@ -10,10 +11,10 @@ import { StorageAccountFileManagerAdapter } from './storage-account-file-manager
 
 describe('StorageAccountFileManagerAdapter', () => {
   let adapter: StorageAccountFileManagerAdapter;
-  let fileManagerService: { uploadFiles: jest.Mock; deleteFile: jest.Mock };
+  let fileManagerService: { uploadFiles: Mock; deleteFile: Mock };
 
   beforeEach(async () => {
-    fileManagerService = { uploadFiles: jest.fn(), deleteFile: jest.fn() };
+    fileManagerService = { uploadFiles: vi.fn(), deleteFile: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

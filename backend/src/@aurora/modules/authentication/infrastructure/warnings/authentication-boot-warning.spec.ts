@@ -2,6 +2,7 @@
  * Unit test for the authentication boot warning.
  * Verifies that a prominent warning is logged when OAUTH_STRATEGY=none.
  */
+import type { Mock } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -9,16 +10,16 @@ import { AuthenticationBootWarning } from './authentication-boot-warning';
 
 describe('AuthenticationBootWarning', () => {
   let service: AuthenticationBootWarning;
-  let configService: { get: jest.Mock };
+  let configService: { get: Mock };
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('when OAUTH_STRATEGY=none', () => {
     beforeEach(async () => {
       configService = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === 'OAUTH_STRATEGY') return 'none';
           return undefined;
         }),
@@ -32,7 +33,7 @@ describe('AuthenticationBootWarning', () => {
     });
 
     it('emits a prominent warn log naming OAUTH_STRATEGY=none on onModuleInit', () => {
-      const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
       service.onModuleInit();
 
@@ -42,7 +43,7 @@ describe('AuthenticationBootWarning', () => {
     });
 
     it('emits a log that mentions anonymous access', () => {
-      const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
       service.onModuleInit();
 
@@ -54,7 +55,7 @@ describe('AuthenticationBootWarning', () => {
   describe('when OAUTH_STRATEGY=aurora-hub', () => {
     beforeEach(async () => {
       configService = {
-        get: jest.fn((key: string) => {
+        get: vi.fn((key: string) => {
           if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
           return undefined;
         }),
@@ -68,7 +69,7 @@ describe('AuthenticationBootWarning', () => {
     });
 
     it('does NOT emit a warn log when mode is aurora-hub', () => {
-      const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      const warnSpy = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
 
       service.onModuleInit();
 

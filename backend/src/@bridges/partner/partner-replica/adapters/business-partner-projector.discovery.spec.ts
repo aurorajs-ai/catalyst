@@ -38,10 +38,10 @@ describe('BusinessPartnerProjectorAdapter — DI registry discovery', () => {
   let adapter: BusinessPartnerProjectorAdapter;
 
   beforeEach(async () => {
-    const findMock = { main: jest.fn().mockResolvedValue(null) };
-    const createMock = { main: jest.fn().mockResolvedValue(undefined) };
-    const updateByIdMock = { main: jest.fn().mockResolvedValue(undefined) };
-    const updateMock = { main: jest.fn().mockResolvedValue(undefined) };
+    const findMock = { main: vi.fn().mockResolvedValue(null) };
+    const createMock = { main: vi.fn().mockResolvedValue(undefined) };
+    const updateByIdMock = { main: vi.fn().mockResolvedValue(undefined) };
+    const updateMock = { main: vi.fn().mockResolvedValue(undefined) };
 
     moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],

@@ -14,14 +14,14 @@ import { ToolsRunScriptsProcedureHandler } from './tools-run-scripts-procedure.h
 describe('ToolsRunScriptsProcedureHandler', () => {
   let handler: ToolsRunScriptsProcedureHandler;
 
-  const getProceduresService = { main: jest.fn() };
-  const executeProcedureService = { executeDdl: jest.fn() };
-  const dbStub = { transaction: jest.fn() };
+  const getProceduresService = { main: vi.fn() };
+  const executeProcedureService = { executeDdl: vi.fn() };
+  const dbStub = { transaction: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsRunScriptsProcedureHandler,

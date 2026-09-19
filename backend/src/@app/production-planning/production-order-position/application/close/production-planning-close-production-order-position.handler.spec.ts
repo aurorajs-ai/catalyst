@@ -11,14 +11,14 @@ import { ProductionPlanningCloseProductionOrderPositionHandler } from './product
 
 describe('ProductionPlanningCloseProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningCloseProductionOrderPositionHandler;
-  const findPositionByIdService = { main: jest.fn() };
-  const getPositionsService = { main: jest.fn() };
-  const updatePositionByIdService = { main: jest.fn() };
-  const updateHeaderByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+  const findPositionByIdService = { main: vi.fn() };
+  const getPositionsService = { main: vi.fn() };
+  const updatePositionByIdService = { main: vi.fn() };
+  const updateHeaderByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningCloseProductionOrderPositionHandler,

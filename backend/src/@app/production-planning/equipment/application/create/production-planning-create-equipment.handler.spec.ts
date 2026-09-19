@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   ProductionPlanningCreateEquipmentInput,
   ProductionPlanningEquipmentTypeEnum,
@@ -28,14 +29,14 @@ const buildPayload = (
 
 describe('ProductionPlanningCreateEquipmentHandler', () => {
   let handler: ProductionPlanningCreateEquipmentHandler;
-  let createService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue({ id: EQUIPMENT_ID }) };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue({ id: EQUIPMENT_ID }) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

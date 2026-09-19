@@ -22,8 +22,8 @@ import { ReportPreflightService } from './report-preflight.service';
  */
 function makePgPool(): any {
   return {
-    query: jest.fn(),
-    end: jest.fn(),
+    query: vi.fn(),
+    end: vi.fn(),
   };
 }
 
@@ -166,7 +166,7 @@ describe('ReportPreflightService', () => {
 
   describe('Scenario: Reports use the read-only pool, not the main pool', () => {
     it('ReportPreflightService receives the read-only pg.Pool instance via DI token', () => {
-      const mockPool: any = { query: jest.fn(), end: jest.fn() };
+      const mockPool: any = { query: vi.fn(), end: vi.fn() };
       const svc = new ReportPreflightService(mockPool);
       expect(svc).toBeDefined();
     });

@@ -12,6 +12,7 @@
  * HttpService is always mocked — zero network.
  */
 
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -71,14 +72,14 @@ const build503Error = (): AxiosError =>
 
 describe('LacremDatasphereService', () => {
   let service: LacremDatasphereService;
-  let httpService: { get: jest.Mock };
-  let sapAuthService: { getAccessToken: jest.Mock; invalidateToken: jest.Mock };
+  let httpService: { get: Mock };
+  let sapAuthService: { getAccessToken: Mock; invalidateToken: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    httpService = { get: jest.fn() };
-    sapAuthService = { getAccessToken: jest.fn(), invalidateToken: jest.fn() };
+    httpService = { get: vi.fn() };
+    sapAuthService = { getAccessToken: vi.fn(), invalidateToken: vi.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [

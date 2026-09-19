@@ -9,13 +9,13 @@
  * payload outright, mirroring `IamUpdateAccountsHandler`'s `hasAddChildTenants` bulk rejection.
  */
 
-jest.mock(
+vi.mock(
   '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service',
   () => ({
     BusinessPartnerPortalUpdatePartnerContactsService: class BusinessPartnerPortalUpdatePartnerContactsService {},
   }),
 );
-jest.mock(
+vi.mock(
   '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service',
   () => ({
     BusinessPartnerPortalGetPartnerContactsService: class BusinessPartnerPortalGetPartnerContactsService {},
@@ -24,10 +24,14 @@ jest.mock(
 // @ApplySchema/@Sanitize run for real inside TestingModule (catalyst-backend-testing gotcha) and
 // would otherwise reject this suite's plain test fixtures on unrelated field-format validation
 // (e.g. the `id`-typed businessPartnerId). Passthrough decorators isolate the guard under test.
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
+  // Used only as a TYPE annotation in the handler, but esbuild's single-file transform
+  // cannot tell type-only usage from value usage on a plain (non `import type`) specifier,
+  // so it keeps the import as a real binding that must resolve at runtime.
+  QueryStatement: class QueryStatement {},
 }));
 
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service';
@@ -40,14 +44,14 @@ import { BusinessPartnerPortalUpdatePartnerContactsHandler } from './business-pa
 describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects provisioning-owned properties', () => {
   let handler: BusinessPartnerPortalUpdatePartnerContactsHandler;
 
-  const updateService = { main: jest.fn() };
-  const getService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const updateService = { main: vi.fn() };
+  const getService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   const account = { id: 'caller-uuid', dPermissions: { all: ['sudo'] } } as any;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     updateService.main.mockResolvedValue(undefined);
     getService.main.mockResolvedValue([]);
 

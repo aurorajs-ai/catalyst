@@ -36,12 +36,12 @@ describe('LacremShipmentSyncService', () => {
   let service: LacremShipmentSyncService;
 
   // --- mocks (reset in beforeEach) ---
-  const datasphereService = { getStockData: jest.fn() };
-  const pushService = { sendStock: jest.fn() };
-  const createHandler = { main: jest.fn() };
+  const datasphereService = { getStockData: vi.fn() };
+  const pushService = { sendStock: vi.fn() };
+  const createHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -84,7 +84,7 @@ describe('LacremShipmentSyncService', () => {
   // (a2) SUCCESS payload — error pre-push leaves payload null
   // ---------------------------------------------------------------------------
   it('error pre-push leaves payload null on a FAIL shipment', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const DELAY_MS = 15 * 60 * 1000;
     // Fail on the datasphere fetch — the mapper never runs, so payload is never set.
@@ -92,11 +92,11 @@ describe('LacremShipmentSyncService', () => {
     createHandler.main.mockResolvedValue({});
 
     const syncPromise = service.syncStock().catch((e: unknown) => e);
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
     await syncPromise;
 
-    jest.useRealTimers();
+    vi.useRealTimers();
 
     const [firstFailPayload] = createHandler.main.mock.calls.map((c) => c[0]);
     expect(firstFailPayload.status).toBe(LacremShipmentStatusEnum.FAIL);
@@ -108,7 +108,7 @@ describe('LacremShipmentSyncService', () => {
   // (b) RETRY path — fails twice, succeeds on the third attempt
   // ---------------------------------------------------------------------------
   it('retries up to MAX_RETRIES=3 with 15-min delay between attempts', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const DELAY_MS = 15 * 60 * 1000;
     const syncError = new Error('Push failed');
@@ -123,14 +123,14 @@ describe('LacremShipmentSyncService', () => {
     const syncPromise = service.syncStock();
 
     // Attempt 1 fails → advance past the 15-min delay → attempt 2 starts.
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
     // Attempt 2 fails → advance past the 15-min delay → attempt 3 starts.
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
 
     // Attempt 3 succeeds — let the promise settle.
     await syncPromise;
 
-    jest.useRealTimers();
+    vi.useRealTimers();
 
     expect(datasphereService.getStockData).toHaveBeenCalledTimes(3);
     expect(pushService.sendStock).toHaveBeenCalledTimes(3);
@@ -148,7 +148,7 @@ describe('LacremShipmentSyncService', () => {
   // (c) EXHAUSTED path — fails all 3 attempts, propagates the last error
   // ---------------------------------------------------------------------------
   it('propagates the error after exhausting all 3 attempts', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const DELAY_MS = 15 * 60 * 1000;
     const syncError = new Error('Permanent failure');
@@ -160,12 +160,12 @@ describe('LacremShipmentSyncService', () => {
     const syncPromise = service.syncStock().catch((e: unknown) => e);
 
     // Drive the two 15-min delays between attempts.
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
 
     const result = await syncPromise;
 
-    jest.useRealTimers();
+    vi.useRealTimers();
 
     expect(result).toBeInstanceOf(Error);
     expect((result as Error).message).toBe('Permanent failure');
@@ -184,7 +184,7 @@ describe('LacremShipmentSyncService', () => {
   // (d) Payload correctness — failed attempt carries error string in `response`
   // ---------------------------------------------------------------------------
   it('stores the error message in `response` for a FAIL shipment', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     const DELAY_MS = 15 * 60 * 1000;
     const syncError = new Error('HTTP 503: Service Unavailable');
@@ -193,11 +193,11 @@ describe('LacremShipmentSyncService', () => {
 
     // Attach .catch() immediately to prevent unhandled rejection during timer advance.
     const syncPromise = service.syncStock().catch((e: unknown) => e);
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
-    await jest.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
+    await vi.advanceTimersByTimeAsync(DELAY_MS);
     await syncPromise;
 
-    jest.useRealTimers();
+    vi.useRealTimers();
 
     const [firstCall] = createHandler.main.mock.calls.map((c) => c[0]);
     expect(typeof firstCall.response).toBe('string');

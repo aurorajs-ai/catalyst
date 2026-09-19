@@ -36,7 +36,7 @@ describe('JwtSignerAdapter', () => {
 
   beforeEach(async () => {
     const config = {
-      get: jest.fn((key: string, fallback?: unknown) => {
+      get: vi.fn((key: string, fallback?: unknown) => {
         if (key === 'OAUTH_STRATEGY') return 'local-provider';
         if (key === 'OAUTH_PRIVATE_KEY_PATH') return privateKeyPath;
         if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
@@ -155,7 +155,7 @@ describe('JwtSignerAdapter', () => {
       rawValue: unknown,
     ): Promise<JwtSignerAdapter> => {
       const config = {
-        get: jest.fn((key: string, fallback?: unknown) => {
+        get: vi.fn((key: string, fallback?: unknown) => {
           if (key === 'OAUTH_STRATEGY') return 'local-provider';
           if (key === 'OAUTH_PRIVATE_KEY_PATH') return privateKeyPath;
           if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
@@ -346,7 +346,7 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
 
   beforeEach(async () => {
     const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
+      get: vi.fn((key: string, fallback?: unknown) => {
         if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
         // Point the key path at a guaranteed-missing file so the test stays discriminating
         // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
@@ -411,7 +411,7 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
 
     try {
       const config = {
-        get: jest.fn((key: string, fallback?: unknown) => {
+        get: vi.fn((key: string, fallback?: unknown) => {
           if (key === 'OAUTH_STRATEGY') return 'local-provider';
           if (key === 'OAUTH_PRIVATE_KEY_PATH') return localPrivateKeyPath;
           if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
@@ -428,7 +428,7 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
       // Reaching into the private jwtService is the only way to force a genuine signing failure —
       // it is real key material otherwise, so there is no config-level way to make signAsync reject.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (localAdapter as any).jwtService.signAsync = jest.fn().mockRejectedValue(signingFailure);
+      (localAdapter as any).jwtService.signAsync = vi.fn().mockRejectedValue(signingFailure);
 
       await expect(localAdapter.signAccess({ aci: 'test-id' })).rejects.toBe(signingFailure);
       await expect(localAdapter.signAccess({ aci: 'test-id' })).rejects.not.toBeInstanceOf(

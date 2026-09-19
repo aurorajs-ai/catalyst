@@ -10,27 +10,27 @@
 // ESM workarounds: mock @api/graphql and all @aurorajs.dev packages to avoid
 // pulling in ESM chains.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/shared', () => ({
+vi.mock('@app/iam/shared', () => ({
   BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
 }));
-jest.mock('@app/iam/permission', () => ({
+vi.mock('@app/iam/permission', () => ({
   IamCreatePermissionsService: class IamCreatePermissionsService {},
   IamFindPermissionService: class IamFindPermissionService {},
   IamDeletePermissionByIdService: class IamDeletePermissionByIdService {},
 }));
-jest.mock('@app/iam/permission-role', () => ({
+vi.mock('@app/iam/permission-role', () => ({
   IamCreatePermissionsRolesService: class IamCreatePermissionsRolesService {},
   IamDeletePermissionsRolesService: class IamDeletePermissionsRolesService {},
   IamGetPermissionsRolesService: class IamGetPermissionsRolesService {},
 }));
-jest.mock('@app/iam/role', () => ({
+vi.mock('@app/iam/role', () => ({
   IamFindRoleByIdService: class IamFindRoleByIdService {},
 }));
-jest.mock('@bridges/iam/permission/ports', () => ({}));
+vi.mock('@bridges/iam/permission/ports', () => ({}));
 
 import {
   IamCreatePermissionsService,
@@ -64,16 +64,16 @@ const txOptions = {
 describe('IamPermissionWriterAdapter', () => {
   let adapter: IamPermissionWriterAdapter;
 
-  const createService = { main: jest.fn() };
-  const findService = { main: jest.fn() };
-  const deleteByIdService = { main: jest.fn() };
-  const createPermissionsRolesService = { main: jest.fn() };
-  const deletePermissionsRolesService = { main: jest.fn() };
-  const getPermissionsRolesService = { main: jest.fn() };
-  const findRoleByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findService = { main: vi.fn() };
+  const deleteByIdService = { main: vi.fn() };
+  const createPermissionsRolesService = { main: vi.fn() };
+  const deletePermissionsRolesService = { main: vi.fn() };
+  const getPermissionsRolesService = { main: vi.fn() };
+  const findRoleByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

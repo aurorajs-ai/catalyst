@@ -39,38 +39,38 @@ import { BusinessPartnerPollingSync } from './business-partner-polling.sync';
 // ---------------------------------------------------------------------------
 
 const buildConfigService = (overrides: Record<string, string | number> = {}) => ({
-  get: jest.fn((key: string, defaultValue?: unknown) => {
+  get: vi.fn((key: string, defaultValue?: unknown) => {
     if (key in overrides) return overrides[key];
     return defaultValue;
   }),
 });
 
 const buildSapClient = () => ({
-  fetchCollection: jest.fn(),
+  fetchCollection: vi.fn(),
 });
 
 const buildProjector = () => ({
-  project: jest.fn<Promise<void>, [unknown, unknown]>().mockResolvedValue(undefined),
-  remove: jest.fn(),
-  fetchSpec: jest.fn(),
+  project: vi.fn<Promise<void>, [unknown, unknown]>().mockResolvedValue(undefined),
+  remove: vi.fn(),
+  fetchSpec: vi.fn(),
   handles: [] as string[],
 });
 
 const buildSyncState = () => ({
-  updateSyncState: jest
+  updateSyncState: vi
     .fn<Promise<void>, [string | null | undefined, string, boolean]>()
     .mockResolvedValue(undefined),
 });
 
 const buildSapSyncError = () => ({
-  record: jest.fn<Promise<void>, [unknown]>().mockResolvedValue(undefined),
+  record: vi.fn<Promise<void>, [unknown]>().mockResolvedValue(undefined),
 });
 
 const buildSchedulerRegistry = () =>
   ({
-    addInterval: jest.fn(),
-    getInterval: jest.fn(),
-    deleteInterval: jest.fn(),
+    addInterval: vi.fn(),
+    getInterval: vi.fn(),
+    deleteInterval: vi.fn(),
   }) as unknown as SchedulerRegistry;
 
 // Helper: build N fake BP records
@@ -91,7 +91,7 @@ describe('BusinessPartnerPollingSync', () => {
   let poller: BusinessPartnerPollingSync;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     sapClient = buildSapClient();
     projector = buildProjector();
@@ -228,8 +228,8 @@ describe('BusinessPartnerPollingSync', () => {
   // -------------------------------------------------------------------------
 
   it('(poll-f) onModuleInit() registers an interval via schedulerRegistry with the period from SAP_SYNC_POLL_INTERVAL_MS', () => {
-    jest.useFakeTimers();
-    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    vi.useFakeTimers();
+    const setIntervalSpy = vi.spyOn(global, 'setInterval');
 
     const customIntervalMs = 30_000;
     const customConfig = buildConfigService({ SAP_SYNC_POLL_INTERVAL_MS: customIntervalMs });
@@ -253,7 +253,7 @@ describe('BusinessPartnerPollingSync', () => {
     ).toHaveBeenCalledWith('sap-bp-polling', expect.anything());
 
     setIntervalSpy.mockRestore();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   // -------------------------------------------------------------------------
@@ -261,8 +261,8 @@ describe('BusinessPartnerPollingSync', () => {
   // -------------------------------------------------------------------------
 
   it('(poll-g) onModuleInit() uses 900000 ms when SAP_SYNC_POLL_INTERVAL_MS is not set', () => {
-    jest.useFakeTimers();
-    const setIntervalSpy = jest.spyOn(global, 'setInterval');
+    vi.useFakeTimers();
+    const setIntervalSpy = vi.spyOn(global, 'setInterval');
 
     const defaultConfig = buildConfigService({}); // no SAP_SYNC_POLL_INTERVAL_MS
     const defaultPoller = new BusinessPartnerPollingSync(
@@ -279,7 +279,7 @@ describe('BusinessPartnerPollingSync', () => {
     expect(setIntervalSpy).toHaveBeenCalledWith(expect.any(Function), 900_000);
 
     setIntervalSpy.mockRestore();
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   // -------------------------------------------------------------------------
@@ -305,7 +305,7 @@ describe('BusinessPartnerPollingSync', () => {
     // Always returns a full page (simulates an OData service that ignores $skip/$top).
     sapClient.fetchCollection.mockResolvedValue(makeRecords(3));
 
-    const warnSpy = jest.spyOn(capPoller['logger'], 'warn');
+    const warnSpy = vi.spyOn(capPoller['logger'], 'warn');
 
     await capPoller.pollAll();
 

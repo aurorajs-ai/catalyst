@@ -11,12 +11,12 @@
  * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
  */
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@api/dashboard/layout', () => ({}));
-jest.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@api/dashboard/layout', () => ({}));
+vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
@@ -41,11 +41,11 @@ function makeLayout(id: string, accountId: string, items: unknown[] = []): Recor
 describe('DashboardMyLayoutLayoutHandler', () => {
   let handler: DashboardMyLayoutLayoutHandler;
 
-  const findLayoutService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findLayoutService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         DashboardMyLayoutLayoutHandler,

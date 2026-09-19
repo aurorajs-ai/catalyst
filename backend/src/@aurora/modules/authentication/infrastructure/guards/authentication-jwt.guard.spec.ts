@@ -6,6 +6,7 @@
  * guard CLASS DIRECTLY with a faked ExecutionContext, per the known ts-jest limitation
  * documented in catalyst-backend-testing SKILL.md.
  */
+import type { Mock } from 'vitest';
 import { Api } from '@aurorajs.dev/core-back';
 import { ExecutionContext } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -56,10 +57,10 @@ function makeGraphqlContext(userContainer: { user?: unknown }): ExecutionContext
 
 describe('AuthenticationJwtGuard', () => {
   let guard: AuthenticationJwtGuard;
-  let configService: { get: jest.Mock };
+  let configService: { get: Mock };
 
   beforeEach(async () => {
-    configService = { get: jest.fn() };
+    configService = { get: vi.fn() };
     const module = await Test.createTestingModule({
       providers: [AuthenticationJwtGuard, { provide: ConfigService, useValue: configService }],
     }).compile();
@@ -68,7 +69,7 @@ describe('AuthenticationJwtGuard', () => {
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   describe('mode=none — shortcircuit path', () => {
@@ -83,7 +84,7 @@ describe('AuthenticationJwtGuard', () => {
       const userContainer: { user?: unknown } = {};
       const ctx = makeHttpContext(userContainer);
 
-      const superSpy = jest
+      const superSpy = vi
         .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
         .mockResolvedValue(true);
 
@@ -98,11 +99,11 @@ describe('AuthenticationJwtGuard', () => {
       const ctx = makeHttpContext(userContainer);
 
       // Mock Api.getRequestFromExecutionContext to return our container
-      jest.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
+      vi.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
 
       // Confirm createAnonymousAccount IS called in none mode (counterpart to the
       // local-provider negative assertion that it is NOT called).
-      const createAnonymousSpy = jest.spyOn(anonymousAccountModule, 'createAnonymousAccount');
+      const createAnonymousSpy = vi.spyOn(anonymousAccountModule, 'createAnonymousAccount');
 
       await guard.canActivate(ctx);
 
@@ -117,7 +118,7 @@ describe('AuthenticationJwtGuard', () => {
       const userContainer: { user?: unknown } = {};
       const ctx = makeGraphqlContext(userContainer);
 
-      jest.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
+      vi.spyOn(Api, 'getRequestFromExecutionContext').mockReturnValue(userContainer);
 
       const result = await guard.canActivate(ctx);
 
@@ -133,7 +134,7 @@ describe('AuthenticationJwtGuard', () => {
       const ctxA = makeHttpContext(containerA);
       const ctxB = makeHttpContext(containerB);
 
-      jest
+      vi
         .spyOn(Api, 'getRequestFromExecutionContext')
         .mockReturnValueOnce(containerA)
         .mockReturnValueOnce(containerB);
@@ -157,7 +158,7 @@ describe('AuthenticationJwtGuard', () => {
       const userContainer: { user?: unknown } = {};
       const ctx = makeHttpContext(userContainer);
 
-      const superSpy = jest
+      const superSpy = vi
         .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
         .mockResolvedValue(true);
 
@@ -172,9 +173,9 @@ describe('AuthenticationJwtGuard', () => {
 
       // Spy on the module-level factory so we can assert the short-circuit
       // code path (none mode) never fires when JWT mode is active.
-      const createAnonymousSpy = jest.spyOn(anonymousAccountModule, 'createAnonymousAccount');
+      const createAnonymousSpy = vi.spyOn(anonymousAccountModule, 'createAnonymousAccount');
 
-      jest
+      vi
         .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
         .mockResolvedValue(true);
 

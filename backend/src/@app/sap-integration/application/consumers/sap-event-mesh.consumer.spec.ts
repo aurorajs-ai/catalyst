@@ -9,6 +9,7 @@
  * When pull() is called without a connectionId, it reads SAP_CONNECTION_ID from
  * ConfigService (a non-secret logical label) or falls back to null.
  */
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -36,14 +37,14 @@ const buildConfigService = (connectionId?: string) => ({
 
 describe('SapEventMeshConsumer', () => {
   let consumer: SapEventMeshConsumer;
-  let httpService: { get: jest.Mock; post: jest.Mock };
-  let ingestHandler: { ingest: jest.Mock };
+  let httpService: { get: Mock; post: Mock };
+  let ingestHandler: { ingest: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    httpService = { get: jest.fn(), post: jest.fn() };
-    ingestHandler = { ingest: jest.fn().mockResolvedValue(undefined) };
+    httpService = { get: vi.fn(), post: vi.fn() };
+    ingestHandler = { ingest: vi.fn().mockResolvedValue(undefined) };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [

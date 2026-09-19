@@ -8,41 +8,41 @@
 //                    { transaction } })`; Operator.in/Op.in become DSL `{ in: [...] }`
 //                    (BR-HUB-APP-015 deprovision atomicity unchanged).
 //
-// NOTE: The o-auth module pulls in @aurorajs.dev/core-back which contains ESM
-// modules that ts-jest cannot transform (the Jest+@Auth ESM limitation documented
-// in project memory). We use jest.mock (hoisted) to replace those modules with
-// lightweight stubs before any real import loads.
+// NOTE: The o-auth module pulls in a heavy dependency graph (@aurorajs.dev/core-back and
+// the sibling o-auth submodules). We use vi.mock (hoisted) to replace those modules with
+// lightweight stubs before any real import loads, isolating the adapter under test.
 
-// — jest.mock calls must come before imports (hoisted by Babel/ts-jest) ————
-jest.mock('@api/graphql', () => ({
+// — vi.mock calls must come before imports (hoisted by Vitest) ————
+vi.mock('@api/graphql', () => ({
   OAuthClientGrantTypeEnum: { AUTHORIZATION_CODE: 'AUTHORIZATION_CODE' },
 }));
 // Each module mock includes both the handler/service AND the repository class,
 // so the same file serves provision() tests (handlers) and deprovision() tests (repos).
-jest.mock('@app/o-auth/application', () => ({
+vi.mock('@app/o-auth/application', () => ({
   OAuthCreateApplicationHandler: class OAuthCreateApplicationHandler {},
   OAuthFindApplicationByIdService: class OAuthFindApplicationByIdService {},
   OAuthDrizzleApplicationRepository: class OAuthDrizzleApplicationRepository {},
 }));
-jest.mock('@app/o-auth/client', () => ({
+vi.mock('@app/o-auth/client', () => ({
   OAuthCreateClientHandler: class OAuthCreateClientHandler {},
   OAuthDrizzleClientRepository: class OAuthDrizzleClientRepository {},
 }));
-jest.mock('@app/o-auth/application-client', () => ({
+vi.mock('@app/o-auth/application-client', () => ({
   OAuthCreateApplicationClientService: class OAuthCreateApplicationClientService {},
   OAuthDrizzleApplicationClientRepository: class OAuthDrizzleApplicationClientRepository {},
 }));
-jest.mock('@app/o-auth/access-token', () => ({
+vi.mock('@app/o-auth/access-token', () => ({
   OAuthDrizzleAccessTokenRepository: class OAuthDrizzleAccessTokenRepository {},
 }));
-jest.mock('@app/o-auth/refresh-token', () => ({
+vi.mock('@app/o-auth/refresh-token', () => ({
   OAuthDrizzleRefreshTokenRepository: class OAuthDrizzleRefreshTokenRepository {},
 }));
-jest.mock('@app/o-auth/shared', () => ({
-  generateApplicationSecret: jest.fn(),
+vi.mock('@app/o-auth/shared', () => ({
+  generateApplicationSecret: vi.fn(),
 }));
 
-// — imports (load after jest.mock hoisting resolves to stubs) ——————————————
+// — imports (load after vi.mock hoisting resolves to stubs) ——————————————
+import type { Mock } from 'vitest';
 import { OAuthClientGrantTypeEnum } from '@api/graphql';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import {
@@ -64,13 +64,13 @@ describe('OAuthApplicationProvisionerAdapter', () => {
   let adapter: OAuthApplicationProvisionerAdapter;
 
   const mockCreateApplicationHandler = {
-    main: jest.fn(),
+    main: vi.fn(),
   };
   const mockCreateClientHandler = {
-    main: jest.fn(),
+    main: vi.fn(),
   };
   const mockCreateApplicationClientService = {
-    main: jest.fn(),
+    main: vi.fn(),
   };
 
   const FIXED_SECRET = 'test-secret-hex-32chars-xxxxxxxxxxxx';
@@ -81,8 +81,8 @@ describe('OAuthApplicationProvisionerAdapter', () => {
   const FIXED_TX = { transaction: Symbol('provision-tx') as any };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    (generateApplicationSecret as jest.Mock).mockReturnValue(FIXED_SECRET);
+    vi.clearAllMocks();
+    (generateApplicationSecret as Mock).mockReturnValue(FIXED_SECRET);
 
     mockCreateApplicationHandler.main.mockImplementation(async (payload: any) => ({
       id: payload.id,
@@ -117,23 +117,23 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         // Deprovision repositories — provided as no-ops so provision() tests compile
         {
           provide: OAuthDrizzleApplicationClientRepository,
-          useValue: { get: jest.fn(), delete: jest.fn() },
+          useValue: { get: vi.fn(), delete: vi.fn() },
         },
         {
           provide: OAuthDrizzleAccessTokenRepository,
-          useValue: { get: jest.fn(), delete: jest.fn() },
+          useValue: { get: vi.fn(), delete: vi.fn() },
         },
         {
           provide: OAuthDrizzleRefreshTokenRepository,
-          useValue: { get: jest.fn(), delete: jest.fn() },
+          useValue: { get: vi.fn(), delete: vi.fn() },
         },
         {
           provide: OAuthDrizzleClientRepository,
-          useValue: { get: jest.fn(), delete: jest.fn() },
+          useValue: { get: vi.fn(), delete: vi.fn() },
         },
         {
           provide: OAuthDrizzleApplicationRepository,
-          useValue: { get: jest.fn(), delete: jest.fn() },
+          useValue: { get: vi.fn(), delete: vi.fn() },
         },
       ],
     }).compile();
@@ -341,29 +341,29 @@ describe('OAuthApplicationProvisionerAdapter', () => {
     const ACCESS_TOKEN_ID_2 = 'at-uuid-2222';
 
     // Repository mocks — object literals with `.get` and `.delete`
-    let mockPivotRepo: { get: jest.Mock; delete: jest.Mock };
-    let mockAccessTokenRepo: { get: jest.Mock; delete: jest.Mock };
-    let mockRefreshTokenRepo: { get: jest.Mock; delete: jest.Mock };
-    let mockClientRepo: { get: jest.Mock; delete: jest.Mock };
-    let mockApplicationRepo: { get: jest.Mock; delete: jest.Mock };
+    let mockPivotRepo: { get: Mock; delete: Mock };
+    let mockAccessTokenRepo: { get: Mock; delete: Mock };
+    let mockRefreshTokenRepo: { get: Mock; delete: Mock };
+    let mockClientRepo: { get: Mock; delete: Mock };
+    let mockApplicationRepo: { get: Mock; delete: Mock };
 
     let deprovisionAdapter: OAuthApplicationProvisionerAdapter;
 
     beforeEach(async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
-      mockPivotRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-      mockAccessTokenRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-      mockRefreshTokenRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-      mockClientRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-      mockApplicationRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
+      mockPivotRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+      mockAccessTokenRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+      mockRefreshTokenRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+      mockClientRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+      mockApplicationRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
 
       const moduleRef = await Test.createTestingModule({
         providers: [
           OAuthApplicationProvisionerAdapter,
-          { provide: OAuthCreateApplicationHandler, useValue: { main: jest.fn() } },
-          { provide: OAuthCreateClientHandler, useValue: { main: jest.fn() } },
-          { provide: OAuthCreateApplicationClientService, useValue: { main: jest.fn() } },
+          { provide: OAuthCreateApplicationHandler, useValue: { main: vi.fn() } },
+          { provide: OAuthCreateClientHandler, useValue: { main: vi.fn() } },
+          { provide: OAuthCreateApplicationClientService, useValue: { main: vi.fn() } },
           { provide: OAuthDrizzleApplicationClientRepository, useValue: mockPivotRepo },
           { provide: OAuthDrizzleAccessTokenRepository, useValue: mockAccessTokenRepo },
           { provide: OAuthDrizzleRefreshTokenRepository, useValue: mockRefreshTokenRepo },
@@ -636,20 +636,20 @@ describe('OAuthApplicationProvisionerAdapter', () => {
       const OTHER_APP_ID = 'other-app-uuid';
 
       let sharedClientAdapter: OAuthApplicationProvisionerAdapter;
-      let sharedPivotRepo: { get: jest.Mock; delete: jest.Mock };
-      let sharedAccessTokenRepo: { get: jest.Mock; delete: jest.Mock };
-      let sharedRefreshTokenRepo: { get: jest.Mock; delete: jest.Mock };
-      let sharedClientRepo: { get: jest.Mock; delete: jest.Mock };
-      let sharedApplicationRepo: { get: jest.Mock; delete: jest.Mock };
+      let sharedPivotRepo: { get: Mock; delete: Mock };
+      let sharedAccessTokenRepo: { get: Mock; delete: Mock };
+      let sharedRefreshTokenRepo: { get: Mock; delete: Mock };
+      let sharedClientRepo: { get: Mock; delete: Mock };
+      let sharedApplicationRepo: { get: Mock; delete: Mock };
 
       beforeEach(async () => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
 
-        sharedPivotRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-        sharedAccessTokenRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-        sharedRefreshTokenRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-        sharedClientRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
-        sharedApplicationRepo = { get: jest.fn(), delete: jest.fn().mockResolvedValue(undefined) };
+        sharedPivotRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+        sharedAccessTokenRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+        sharedRefreshTokenRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+        sharedClientRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
+        sharedApplicationRepo = { get: vi.fn(), delete: vi.fn().mockResolvedValue(undefined) };
 
         // Pivot get is called twice:
         //   1st call: resolve this app's clientIds → [SHARED_CLIENT_ID, EXCLUSIVE_CLIENT_ID]
@@ -666,9 +666,9 @@ describe('OAuthApplicationProvisionerAdapter', () => {
         const moduleRef = await Test.createTestingModule({
           providers: [
             OAuthApplicationProvisionerAdapter,
-            { provide: OAuthCreateApplicationHandler, useValue: { main: jest.fn() } },
-            { provide: OAuthCreateClientHandler, useValue: { main: jest.fn() } },
-            { provide: OAuthCreateApplicationClientService, useValue: { main: jest.fn() } },
+            { provide: OAuthCreateApplicationHandler, useValue: { main: vi.fn() } },
+            { provide: OAuthCreateClientHandler, useValue: { main: vi.fn() } },
+            { provide: OAuthCreateApplicationClientService, useValue: { main: vi.fn() } },
             { provide: OAuthDrizzleApplicationClientRepository, useValue: sharedPivotRepo },
             { provide: OAuthDrizzleAccessTokenRepository, useValue: sharedAccessTokenRepo },
             { provide: OAuthDrizzleRefreshTokenRepository, useValue: sharedRefreshTokenRepo },

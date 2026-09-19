@@ -4,10 +4,10 @@ import { IamOperatorAccountReaderAdapter } from './iam-operator-account-reader.a
 
 describe('IamOperatorAccountReaderAdapter', () => {
   let adapter: IamOperatorAccountReaderAdapter;
-  const getAccountsService = { main: jest.fn() };
+  const getAccountsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         IamOperatorAccountReaderAdapter,

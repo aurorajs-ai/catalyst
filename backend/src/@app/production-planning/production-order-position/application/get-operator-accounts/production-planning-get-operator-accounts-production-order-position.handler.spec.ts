@@ -6,11 +6,11 @@ import { ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler } f
 
 describe('ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler;
-  const keyValueConfig = { getKeyValue: jest.fn(), setKeyValue: jest.fn() };
-  const operatorAccountReader = { findByRoleId: jest.fn() };
+  const keyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
+  const operatorAccountReader = { findByRoleId: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler,

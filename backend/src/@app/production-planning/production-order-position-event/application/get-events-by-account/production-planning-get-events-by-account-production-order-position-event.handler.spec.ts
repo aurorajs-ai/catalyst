@@ -4,10 +4,10 @@ import { ProductionPlanningGetProductionOrderPositionEventsService } from '../ge
 
 describe('ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler', () => {
   let handler: ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler;
-  const getEventsService = { main: jest.fn() };
+  const getEventsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler,

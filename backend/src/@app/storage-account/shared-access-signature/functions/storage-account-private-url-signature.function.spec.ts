@@ -1,11 +1,11 @@
-// Wrap `node:crypto` so `timingSafeEqual` is a spy-able jest.fn that still
+// Wrap `node:crypto` so `timingSafeEqual` is a spy-able vi.fn that still
 // calls through to the real constant-time comparison. Its own property on the
-// native module is non-configurable, so `jest.spyOn` cannot be used directly.
-jest.mock('node:crypto', () => {
-  const actual = jest.requireActual<typeof import('node:crypto')>('node:crypto');
+// native module is non-configurable, so `vi.spyOn` cannot be used directly.
+vi.mock('node:crypto', async () => {
+  const actual = await vi.importActual<typeof import('node:crypto')>('node:crypto');
   return {
     ...actual,
-    timingSafeEqual: jest.fn(actual.timingSafeEqual),
+    timingSafeEqual: vi.fn(actual.timingSafeEqual),
   };
 });
 
@@ -24,12 +24,12 @@ describe('storage-account private URL signature functions', () => {
   const originalSecret = process.env[SIGNING_SECRET_ENV_KEY];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env[SIGNING_SECRET_ENV_KEY] = 'unit-test-signing-secret';
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     if (originalSecret === undefined) {
       delete process.env[SIGNING_SECRET_ENV_KEY];
     } else {

@@ -21,19 +21,19 @@
  *     - Returns true on success.
  *
  * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller).
- * ESM cascade workaround: same jest.mock pattern as other hub handler specs.
+ * ESM cascade workaround: same vi.mock pattern as other hub handler specs.
  */
 
 // Block ESM cascade before any imports
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({}));
-jest.mock('@app/hub/app/domain', () => ({}));
-jest.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@app/hub/app', () => ({}));
+vi.mock('@app/hub/app/domain', () => ({}));
+vi.mock('@app/hub/app-account', () => ({
   HubFindAppAccountByIdService: class HubFindAppAccountByIdService {},
   HubCreateAppAccountService: class HubCreateAppAccountService {},
   HubUpdateAppAccountByIdService: class HubUpdateAppAccountByIdService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
@@ -61,7 +61,7 @@ const APP_ID_2 = 'a0000002-0000-4000-8000-000000000002';
 const SMALLINT_MIN = -32768;
 const SMALLINT_MAX = 32767;
 
-/** Structural mirror of HubSaveMyLaunchpadLayoutItemInput — safe to use without importing @api/graphql (jest.mock'd) */
+/** Structural mirror of HubSaveMyLaunchpadLayoutItemInput — safe to use without importing @api/graphql (vi.mock'd) */
 type LayoutItemInput = {
   appId: string;
   isFavorite: boolean;
@@ -95,13 +95,13 @@ function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, u
 describe('HubSaveMyLaunchpadLayoutAppHandler', () => {
   let handler: HubSaveMyLaunchpadLayoutAppHandler;
 
-  const findByIdService = { main: jest.fn() };
-  const createService = { main: jest.fn() };
-  const updateService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const createService = { main: vi.fn() };
+  const updateService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         HubSaveMyLaunchpadLayoutAppHandler,

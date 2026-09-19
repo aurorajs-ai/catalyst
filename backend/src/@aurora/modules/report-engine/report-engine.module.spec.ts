@@ -101,7 +101,7 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
     // credentials); without teardown its sockets keep the Node event loop
     // alive after app.close() — the "Jest did not exit one second after the
     // test run has completed" hang. Mirrors DrizzleConfigModule's teardown.
-    const fakePool = { end: jest.fn().mockResolvedValue(undefined), ended: false };
+    const fakePool = { end: vi.fn().mockResolvedValue(undefined), ended: false };
     const moduleInstance = new ReportEngineModule(fakePool as never);
 
     await moduleInstance.onApplicationShutdown();
@@ -110,7 +110,7 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
   });
 
   it('shutdown is a no-op when the pool is already ended (no double-end crash)', async () => {
-    const fakePool = { end: jest.fn().mockResolvedValue(undefined), ended: true };
+    const fakePool = { end: vi.fn().mockResolvedValue(undefined), ended: true };
     const moduleInstance = new ReportEngineModule(fakePool as never);
 
     await moduleInstance.onApplicationShutdown();

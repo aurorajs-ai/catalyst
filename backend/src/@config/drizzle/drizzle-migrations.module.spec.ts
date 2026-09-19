@@ -1,10 +1,11 @@
 // TDD (harden-drizzle-migration-workflow, D4): DATABASE_MIGRATE_ON_BOOT gates
 // `DrizzleMigrationsRunner.onModuleInit()`. `migrate()` is mocked so no real
 // DB connection is exercised.
-jest.mock('drizzle-orm/node-postgres/migrator', () => ({
-  migrate: jest.fn().mockResolvedValue(undefined),
+vi.mock('drizzle-orm/node-postgres/migrator', () => ({
+  migrate: vi.fn().mockResolvedValue(undefined),
 }));
 
+import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -12,13 +13,13 @@ import { Test } from '@nestjs/testing';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { DrizzleMigrationsRunner } from './drizzle-migrations.module';
 
-const migrateMock = migrate as jest.Mock;
+const migrateMock = migrate as Mock;
 
 describe('DrizzleMigrationsRunner', () => {
   const fakeDb = {};
   let configValues: Record<string, string | undefined>;
   const configService = {
-    get: jest.fn((key: string) => configValues[key]),
+    get: vi.fn((key: string) => configValues[key]),
   };
 
   const buildRunner = async (): Promise<DrizzleMigrationsRunner> => {
@@ -34,7 +35,7 @@ describe('DrizzleMigrationsRunner', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     configValues = {};
   });
 
@@ -48,7 +49,7 @@ describe('DrizzleMigrationsRunner', () => {
 
   it('does NOT call migrate() and logs the skip when DATABASE_MIGRATE_ON_BOOT=false', async () => {
     configValues.DATABASE_MIGRATE_ON_BOOT = 'false';
-    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
     const runner = await buildRunner();
 
     await runner.onModuleInit();
@@ -68,7 +69,7 @@ describe('DrizzleMigrationsRunner', () => {
 
   it('does NOT call migrate() when DATABASE_MIGRATE_ON_BOOT=FALSE (case-insensitive)', async () => {
     configValues.DATABASE_MIGRATE_ON_BOOT = 'FALSE';
-    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
     const runner = await buildRunner();
 
     await runner.onModuleInit();
@@ -79,7 +80,7 @@ describe('DrizzleMigrationsRunner', () => {
 
   it('does NOT call migrate() when DATABASE_MIGRATE_ON_BOOT=" false " (surrounding whitespace)', async () => {
     configValues.DATABASE_MIGRATE_ON_BOOT = ' false ';
-    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
     const runner = await buildRunner();
 
     await runner.onModuleInit();
@@ -108,7 +109,7 @@ describe('DrizzleMigrationsRunner', () => {
 
   it('does NOT call migrate() and logs the skip when DATABASE_MIGRATE_ON_BOOT="0"', async () => {
     configValues.DATABASE_MIGRATE_ON_BOOT = '0';
-    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
     const runner = await buildRunner();
 
     await runner.onModuleInit();
@@ -119,7 +120,7 @@ describe('DrizzleMigrationsRunner', () => {
 
   it('does NOT call migrate() and logs the raw value when DATABASE_MIGRATE_ON_BOOT holds an unrecognized value (typo)', async () => {
     configValues.DATABASE_MIGRATE_ON_BOOT = 'yes';
-    const logSpy = jest.spyOn(Logger.prototype, 'log');
+    const logSpy = vi.spyOn(Logger.prototype, 'log');
     const runner = await buildRunner();
 
     await runner.onModuleInit();

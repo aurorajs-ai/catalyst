@@ -1,6 +1,7 @@
 // TDD RED phase (F3 Drizzle port) — rewrites the Sequelize-era spec to the raw-SQL
 // contract over DRIZZLE_CONNECTION (design D3c): advisory lock + 3 DELETEs run via
 // `tx.execute(sql...)` inside ONE `db.transaction`, counts read from pg's rowCount.
+import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -26,8 +27,8 @@ const sqlText = (query: unknown): string => {
 
 describe('TokenRetentionService', () => {
   let service: TokenRetentionService;
-  let tx: { execute: jest.Mock };
-  let db: { transaction: jest.Mock };
+  let tx: { execute: Mock };
+  let db: { transaction: Mock };
 
   const buildModule = async (
     env: Record<string, string | number> = {},
@@ -35,7 +36,7 @@ describe('TokenRetentionService', () => {
   ): Promise<void> => {
     const lockAcquired = options.lockAcquired !== false;
 
-    tx = { execute: jest.fn() };
+    tx = { execute: vi.fn() };
     // Call 1 = advisory lock SELECT; calls 2..4 = the three DELETEs (access/refresh/credential).
     tx.execute
       .mockResolvedValueOnce({ rows: [{ acquired: lockAcquired }] })
@@ -43,10 +44,10 @@ describe('TokenRetentionService', () => {
       .mockResolvedValueOnce({ rows: [], rowCount: 5 })
       .mockResolvedValueOnce({ rows: [], rowCount: 12 });
 
-    db = { transaction: jest.fn().mockImplementation(async (cb) => cb(tx)) };
+    db = { transaction: vi.fn().mockImplementation(async (cb) => cb(tx)) };
 
     const config = {
-      get: jest.fn((key: string, fallback?: unknown) =>
+      get: vi.fn((key: string, fallback?: unknown) =>
         env[key] !== undefined ? env[key] : fallback,
       ),
     };

@@ -6,8 +6,8 @@
 // `authentication.module.spec.ts` and the storage-account GraphQL e2e spec.
 // Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), matching what production code
 // (`authentication.module.ts`, `authentication-strategy.factory.ts`) now imports: mocking a
-// specifier different from production's leaves the real adapter loadable (jest.mock keys on the resolved module path).
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+// specifier different from production's leaves the real adapter loadable (vi.mock keys on the resolved module path).
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return { jwtFromRequest: () => null, secretOrKey: 'mock' };
@@ -18,6 +18,7 @@ jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub',
   },
 }));
 
+import type { Mock, Mocked } from 'vitest';
 import { StorageAccountFileManagerFileInput } from '@api/graphql';
 import {
   StorageAccountFileManagerFile,
@@ -27,11 +28,11 @@ import {
 import { StorageAccountCopyFileManagerController } from './storage-account-copy-file-manager.controller';
 
 describe('StorageAccountCopyFileManagerController', () => {
-  const fileManagerService = { copy: jest.fn() } as unknown as StorageAccountFileManagerService;
+  const fileManagerService = { copy: vi.fn() } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountCopyFileManagerController;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     controller = new StorageAccountCopyFileManagerController(fileManagerService);
   });
 
@@ -53,7 +54,7 @@ describe('StorageAccountCopyFileManagerController', () => {
       relativePathSegments: ['b'],
       isUploaded: true,
     };
-    (fileManagerService.copy as jest.Mock).mockResolvedValue(copied);
+    (fileManagerService.copy as Mock).mockResolvedValue(copied);
 
     const result = await controller.copy(src, dest);
 

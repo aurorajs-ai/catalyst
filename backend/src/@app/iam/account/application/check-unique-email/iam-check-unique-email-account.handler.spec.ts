@@ -14,10 +14,10 @@ import { IamCheckUniqueEmailAccountHandler } from './iam-check-unique-email-acco
 
 describe('IamCheckUniqueEmailAccountHandler', () => {
   let handler: IamCheckUniqueEmailAccountHandler;
-  const getService = { main: jest.fn() };
+  const getService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         IamCheckUniqueEmailAccountHandler,

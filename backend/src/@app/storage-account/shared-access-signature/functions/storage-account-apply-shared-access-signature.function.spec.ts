@@ -8,7 +8,7 @@ describe('storageAccountApplySharedAccessSignatureFunction', () => {
   const buildService = (
     generate: (url: string, expiration: number) => string,
   ): StorageAccountSharedAccessSignatureService => ({
-    generateReadSharedAccessSignature: jest.fn(generate),
+    generateReadSharedAccessSignature: vi.fn(generate),
   });
 
   it('returns the signed URL string when no wrapperObject is provided', () => {

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { IamAccount, IamAccountTypeEnum, IamUpdateAccountsInput } from '@api/graphql';
 import {
   IamCountAccountService,
@@ -35,16 +36,16 @@ const buildAccount = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamUpdateAccountsHandler', () => {
   let handler: IamUpdateAccountsHandler;
-  let updateService: { main: jest.Mock };
-  let getService: { main: jest.Mock };
-  let countService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let updateService: { main: Mock };
+  let getService: { main: Mock };
+  let countService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    updateService = { main: jest.fn().mockResolvedValue(undefined) };
-    getService = { main: jest.fn().mockResolvedValue([]) };
-    countService = { main: jest.fn().mockResolvedValue(0) };
-    eventEmitter = { emit: jest.fn() };
+    updateService = { main: vi.fn().mockResolvedValue(undefined) };
+    getService = { main: vi.fn().mockResolvedValue([]) };
+    countService = { main: vi.fn().mockResolvedValue(0) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

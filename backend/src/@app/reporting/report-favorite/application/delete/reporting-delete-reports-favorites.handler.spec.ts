@@ -38,12 +38,12 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingDeleteReportsFavoritesHandler', () => {
   let handler: ReportingDeleteReportsFavoritesHandler;
 
-  const mockEventEmitter = { emit: jest.fn() };
-  const mockDeleteService = { main: jest.fn() };
-  const mockGetService = { main: jest.fn() };
+  const mockEventEmitter = { emit: vi.fn() };
+  const mockDeleteService = { main: vi.fn() };
+  const mockGetService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingDeleteReportsFavoritesHandler,

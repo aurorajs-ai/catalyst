@@ -13,7 +13,7 @@
  */
 
 // Mock the ESM-importing adapter BEFORE any module imports run.
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return {
@@ -53,12 +53,12 @@ describe('AuthenticationModule — none mode integration', () => {
         ],
       })
         .overrideProvider(ACCOUNT_LOADER)
-        .useValue({ loadById: jest.fn() })
+        .useValue({ loadById: vi.fn() })
         // Override LocalProviderAdapter so it doesn't need CACHE_MANAGER from a non-global module
         .overrideProvider(LocalProviderAdapter)
         .useValue({
           getPassportOptions: () => ({ jwtFromRequest: () => null, secretOrKey: 'mock' }),
-          validate: jest.fn(),
+          validate: vi.fn(),
         })
     );
   }

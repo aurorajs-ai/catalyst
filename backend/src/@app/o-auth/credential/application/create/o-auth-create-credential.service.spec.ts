@@ -5,6 +5,7 @@
 // runtime value IS the same string the writer specs already assert — so the genuine red→green
 // proof here is the `@ts-expect-error` directive itself: red while `payload: any` raises no
 // error (TS2578, unused directive), green once the payload is typed.
+import type { MockedFunction } from 'vitest';
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential';
 import { Test } from '@nestjs/testing';
@@ -12,10 +13,10 @@ import { OAuthCreateCredentialService } from './o-auth-create-credential.service
 
 describe('OAuthCreateCredentialService — typed write contract (grantType compile-time)', () => {
   let service: OAuthCreateCredentialService;
-  let repositoryStub: { create: jest.MockedFunction<any> };
+  let repositoryStub: { create: MockedFunction<any> };
 
   beforeEach(async () => {
-    repositoryStub = { create: jest.fn().mockResolvedValue(undefined) };
+    repositoryStub = { create: vi.fn().mockResolvedValue(undefined) };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -25,7 +26,7 @@ describe('OAuthCreateCredentialService — typed write contract (grantType compi
     }).compile();
 
     service = moduleRef.get(OAuthCreateCredentialService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('forwards the payload to the repository unchanged', async () => {

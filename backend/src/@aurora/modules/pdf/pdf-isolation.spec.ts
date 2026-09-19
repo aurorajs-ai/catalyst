@@ -3,13 +3,15 @@
 // sub-barrel — and `@config/pdf`, the intentional composition seam — may reach the library. This
 // test fails LOUDLY if a future edit re-exports the adapter from the port's own barrel, by making
 // the library throw the instant anything requires it.
-jest.mock('pdfmake', () => {
+vi.mock('pdfmake', () => {
   throw new Error("pdfmake must not be reachable through the PDF port's public barrel");
 });
 
 describe('@aurora/modules/pdf stays pdfmake-free', () => {
-  it('does not pull pdfmake when importing the port barrel', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    expect(() => require('@aurora/modules/pdf')).not.toThrow();
+  // Dynamic import, not require(): Vitest's require shim only resolves the Node CJS
+  // extensions (.js/.json/.node) and does not know the `@aurora` path alias — that is a
+  // vite-tsconfig-paths/esbuild concern that only a real `import()` goes through.
+  it('does not pull pdfmake when importing the port barrel', async () => {
+    await expect(import('@aurora/modules/pdf')).resolves.toBeDefined();
   });
 });

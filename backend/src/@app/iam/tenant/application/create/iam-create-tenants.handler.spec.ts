@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { IamAccount, IamCreateTenantInput } from '@api/graphql';
 import { IamPermissions } from '@app/iam/shared';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -25,14 +26,14 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamCreateTenantsHandler — orphan-adoption integrity guard (bulk)', () => {
   let handler: IamCreateTenantsHandler;
-  let createService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

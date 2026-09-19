@@ -9,19 +9,19 @@
 // ESM workarounds: mock @api/graphql and @aurorajs.dev packages, mirroring
 // iam-bounded-context-writer.adapter.spec.ts / iam-permission-writer.adapter.spec.ts.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/account', () => ({
+vi.mock('@app/iam/account', () => ({
   IamCreateAccountHandler: class IamCreateAccountHandler {},
   IamDeleteAccountByIdHandler: class IamDeleteAccountByIdHandler {},
   IamUpdateAccountByIdHandler: class IamUpdateAccountByIdHandler {},
 }));
-jest.mock('@app/iam/user', () => ({
+vi.mock('@app/iam/user', () => ({
   IamDeleteUserByIdHandler: class IamDeleteUserByIdHandler {},
 }));
-jest.mock('@bridges/iam/account/ports', () => ({}));
+vi.mock('@bridges/iam/account/ports', () => ({}));
 
 import {
   IamCreateAccountHandler,
@@ -50,13 +50,13 @@ const currentAccount = { id: 'caller-account-uuid', dPermissions: { all: ['sudo'
 describe('IamAccountProvisionerAdapter', () => {
   let adapter: IamAccountProvisionerAdapter;
 
-  const createAccountHandler = { main: jest.fn() };
-  const deleteUserByIdHandler = { main: jest.fn() };
-  const deleteAccountByIdHandler = { main: jest.fn() };
-  const updateAccountByIdHandler = { main: jest.fn() };
+  const createAccountHandler = { main: vi.fn() };
+  const deleteUserByIdHandler = { main: vi.fn() };
+  const deleteAccountByIdHandler = { main: vi.fn() };
+  const updateAccountByIdHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

@@ -18,18 +18,18 @@ import { ProductionPlanningFinishProductionProductionOrderPositionEventHandler }
 
 describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler', () => {
   let handler: ProductionPlanningFinishProductionProductionOrderPositionEventHandler;
-  const findEventByIdService = { main: jest.fn() };
-  const updateEventByIdService = { main: jest.fn() };
-  const findPositionByIdService = { main: jest.fn() };
-  const getPositionsService = { main: jest.fn() };
-  const updatePositionByIdService = { main: jest.fn() };
-  const findHeaderByIdService = { main: jest.fn() };
-  const updateHeaderByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — manual emit reads this.eventEmitter
+  const findEventByIdService = { main: vi.fn() };
+  const updateEventByIdService = { main: vi.fn() };
+  const findPositionByIdService = { main: vi.fn() };
+  const getPositionsService = { main: vi.fn() };
+  const updatePositionByIdService = { main: vi.fn() };
+  const findHeaderByIdService = { main: vi.fn() };
+  const updateHeaderByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — manual emit reads this.eventEmitter
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    jest.useFakeTimers().setSystemTime(new Date('2026-07-12T10:30:00.000Z'));
+    vi.clearAllMocks();
+    vi.useFakeTimers().setSystemTime(new Date('2026-07-12T10:30:00.000Z'));
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -58,7 +58,7 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('BR-PROD-EVENT-001: rejects ISSUE without issueTypeId or non-empty observations', async () => {

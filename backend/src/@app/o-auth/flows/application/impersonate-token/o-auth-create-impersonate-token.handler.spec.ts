@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
 import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -53,17 +54,17 @@ const buildResponse = () => ({
 
 describe('OAuthCreateImpersonateTokenHandler (composite)', () => {
   let handler: OAuthCreateImpersonateTokenHandler;
-  let accountLoader: { loadById: jest.Mock };
-  let service: { main: jest.Mock };
-  let toolsConfig: { getKeyValue: jest.Mock; setKeyValue: jest.Mock };
+  let accountLoader: { loadById: Mock };
+  let service: { main: Mock };
+  let toolsConfig: { getKeyValue: Mock; setKeyValue: Mock };
 
   beforeEach(async () => {
-    accountLoader = { loadById: jest.fn() };
-    service = { main: jest.fn().mockResolvedValue(buildResponse()) };
+    accountLoader = { loadById: vi.fn() };
+    service = { main: vi.fn().mockResolvedValue(buildResponse()) };
     // Default: key absent → resolveImpersonationPrivilegeDenylist falls back to the hard-coded
     // default deny-list (verified by its own dedicated spec). Individual tests below override
     // this to prove the config-override and malformed-fallback behaviors at the handler level.
-    toolsConfig = { getKeyValue: jest.fn().mockResolvedValue(null), setKeyValue: jest.fn() };
+    toolsConfig = { getKeyValue: vi.fn().mockResolvedValue(null), setKeyValue: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

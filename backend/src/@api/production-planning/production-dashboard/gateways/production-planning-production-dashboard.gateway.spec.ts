@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports';
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
@@ -5,8 +6,8 @@ import { ProductionPlanningProductionDashboardGateway } from './production-plann
 
 describe('ProductionPlanningProductionDashboardGateway', () => {
   let gateway: ProductionPlanningProductionDashboardGateway;
-  const hubSessionManager = { verifyAccessToken: jest.fn(), verifyHubSession: jest.fn(), signHubSession: jest.fn() };
-  const getPositionsService = { main: jest.fn() };
+  const hubSessionManager = { verifyAccessToken: vi.fn(), verifyHubSession: vi.fn(), signHubSession: vi.fn() };
+  const getPositionsService = { main: vi.fn() };
 
   function buildClient(overrides: Partial<{ auth: Record<string, unknown>; headers: Record<string, unknown> }> = {}) {
     return {
@@ -15,14 +16,14 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
         auth: overrides.auth ?? {},
         headers: overrides.headers ?? {},
       },
-      join: jest.fn(),
-      emit: jest.fn(),
-      disconnect: jest.fn(),
+      join: vi.fn(),
+      emit: vi.fn(),
+      disconnect: vi.fn(),
     };
   }
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningProductionDashboardGateway,
@@ -90,12 +91,12 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
   });
 
   describe('notifyPositionChange', () => {
-    let emit: jest.Mock;
-    let to: jest.Mock;
+    let emit: Mock;
+    let to: Mock;
 
     beforeEach(() => {
-      emit = jest.fn();
-      to = jest.fn().mockReturnValue({ emit });
+      emit = vi.fn();
+      to = vi.fn().mockReturnValue({ emit });
       (gateway as unknown as { server: { to: typeof to } }).server = { to };
     });
 
@@ -137,7 +138,7 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
     });
 
     it('per-account resilience: one account rejecting does not stop the remaining accounts from being refreshed, and the failure is logged (round 2 INFO fix)', async () => {
-      const errorSpy = jest
+      const errorSpy = vi
         .spyOn((gateway as unknown as { logger: { error: (...args: unknown[]) => void } }).logger, 'error')
         .mockImplementation(() => undefined);
 

@@ -6,12 +6,12 @@ import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from './
 
 describe('ProductionPlanningGetProcessesProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningGetProcessesProductionOrderPositionHandler;
-  const getProcessesService = { main: jest.fn() };
-  const findPositionByIdService = { main: jest.fn() };
-  const getPositionEventsService = { main: jest.fn() };
+  const getProcessesService = { main: vi.fn() };
+  const findPositionByIdService = { main: vi.fn() };
+  const getPositionEventsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningGetProcessesProductionOrderPositionHandler,

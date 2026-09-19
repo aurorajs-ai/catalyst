@@ -12,6 +12,7 @@
  * HttpService is always mocked — zero network.
  */
 
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -42,12 +43,12 @@ const FAKE_RECORDS: LacremStockRecord[] = [
 
 describe('LacremPushService', () => {
   let service: LacremPushService;
-  let httpService: { post: jest.Mock };
+  let httpService: { post: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    httpService = { post: jest.fn() };
+    httpService = { post: vi.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [

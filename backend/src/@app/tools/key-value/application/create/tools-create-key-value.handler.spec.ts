@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
 import { ToolsCreateKeyValueService, ToolsFindKeyValueByIdService } from '@app/tools/key-value';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
@@ -28,16 +29,16 @@ const buildFakeKeyValue = (overrides: Partial<ToolsKeyValue> = {}): ToolsKeyValu
 
 describe('ToolsCreateKeyValueHandler — SECRET encryption on create', () => {
   let handler: ToolsCreateKeyValueHandler;
-  let createService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let configService: { serializeValueByType: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let configService: { serializeValueByType: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn() };
-    configService = { serializeValueByType: jest.fn() };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn() };
+    configService = { serializeValueByType: vi.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

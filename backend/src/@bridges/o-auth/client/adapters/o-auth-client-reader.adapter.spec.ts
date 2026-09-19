@@ -2,6 +2,7 @@
 // Pins the Aurora Query DSL constraint shape (relations.applications, not a
 // Sequelize include) and the port's mapping/not-found contract (HR-BRIDGES-001:
 // adapter under @bridges/, IIamClientReader port signature unchanged).
+import type { Mock } from 'vitest';
 import { OAuthFindClientByIdService } from '@app/o-auth/client';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -11,11 +12,11 @@ const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
 
 describe('OAuthClientReaderAdapter', () => {
   let adapter: OAuthClientReaderAdapter;
-  let findByIdService: { main: jest.Mock };
+  let findByIdService: { main: Mock };
 
   beforeEach(async () => {
     findByIdService = {
-      main: jest.fn().mockResolvedValue({
+      main: vi.fn().mockResolvedValue({
         id: CLIENT_ID,
         applications: [{ code: 'aurora' }, { code: null }, { code: 'satellite' }],
       }),

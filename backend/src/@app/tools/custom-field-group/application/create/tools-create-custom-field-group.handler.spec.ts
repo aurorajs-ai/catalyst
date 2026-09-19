@@ -11,18 +11,18 @@ describe('ToolsCreateCustomFieldGroupHandler', () => {
   const GROUP_ID = '11111111-1111-4111-8111-111111111111';
 
   let handler: ToolsCreateCustomFieldGroupHandler;
-  const createService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
     i18nService.computeSearchText.mockReturnValue('Shipping Envío');

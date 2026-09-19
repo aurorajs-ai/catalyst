@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
@@ -22,10 +23,10 @@ const buildContext = (overrides: { authorization?: string } = {}): { req: Reques
 
 describe('OAuthRevokeTokenResolver (transport — pure mapping)', () => {
   let resolver: OAuthRevokeTokenResolver;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   const buildModule = async (): Promise<void> => {
-    handler = { main: jest.fn().mockResolvedValue({ revoked: true }) };
+    handler = { main: vi.fn().mockResolvedValue({ revoked: true }) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

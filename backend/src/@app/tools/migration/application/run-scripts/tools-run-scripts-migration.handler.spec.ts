@@ -10,14 +10,14 @@ import { ToolsRunScriptsMigrationHandler } from './tools-run-scripts-migration.h
 describe('ToolsRunScriptsMigrationHandler', () => {
   let handler: ToolsRunScriptsMigrationHandler;
 
-  const getMigrationsService = { main: jest.fn() };
-  const executeMigrationService = { executeDdl: jest.fn() };
-  const dbStub = { transaction: jest.fn() };
+  const getMigrationsService = { main: vi.fn() };
+  const executeMigrationService = { executeDdl: vi.fn() };
+  const dbStub = { transaction: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsRunScriptsMigrationHandler,

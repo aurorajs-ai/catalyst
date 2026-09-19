@@ -2,7 +2,7 @@
 // jwks-rsa/jose chain, which ts-jest cannot parse, so importing the full `AppModule` without this
 // fails to COMPILE — the starter spec has never run. Same mock the 18 sibling acceptance suites
 // carry (smallest example: `test/acceptance/health/health.e2e-spec.ts`).
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {

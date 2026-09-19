@@ -2,13 +2,14 @@
  * Unit tests for oAuthAuthenticateApplication after the bcrypt.compare migration (D2).
  *
  * We mock 'bcrypt' at the module level because the bcrypt native addon marks its
- * exports as non-configurable in some environments, making jest.spyOn unreliable.
+ * exports as non-configurable in some environments, making vi.spyOn unreliable.
  * The mock is replaced per-test via bcryptCompareMock.mockResolvedValue(…).
  */
-jest.mock('bcrypt', () => ({
-  compare: jest.fn(),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn(),
 }));
 
+import type { Mock } from 'vitest';
 import * as bcrypt from 'bcrypt';
 import { InvalidClientError } from '../../flows/domain/errors';
 import {
@@ -17,7 +18,7 @@ import {
 } from './o-auth-authenticate-application.function';
 
 // Typed reference to the mocked compare function
-const bcryptCompareMock = bcrypt.compare as jest.Mock;
+const bcryptCompareMock = bcrypt.compare as Mock;
 
 const APPLICATION_CODE = 'aurora';
 // The plaintext the frontend presents on the password grant
@@ -33,7 +34,7 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const buildFind = (impl: jest.Mock): OAuthFindApplicationPort => ({ main: impl });
+const buildFind = (impl: Mock): OAuthFindApplicationPort => ({ main: impl });
 
 const args = (overrides: Partial<Parameters<typeof oAuthAuthenticateApplication>[1]> = {}) => ({
   clientId: APPLICATION_CODE,
@@ -43,12 +44,12 @@ const args = (overrides: Partial<Parameters<typeof oAuthAuthenticateApplication>
 
 describe('oAuthAuthenticateApplication — bcrypt.compare verification', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('(a) returns the application when presented plaintext matches the stored bcrypt hash', async () => {
     const application = buildApplication();
-    const findApplication = buildFind(jest.fn().mockResolvedValue(application));
+    const findApplication = buildFind(vi.fn().mockResolvedValue(application));
     bcryptCompareMock.mockResolvedValue(true);
 
     const result = await oAuthAuthenticateApplication(findApplication, args());
@@ -62,7 +63,7 @@ describe('oAuthAuthenticateApplication — bcrypt.compare verification', () => {
 
   it('(b) throws InvalidClientError when bcrypt.compare returns false (wrong plaintext)', async () => {
     const application = buildApplication();
-    const findApplication = buildFind(jest.fn().mockResolvedValue(application));
+    const findApplication = buildFind(vi.fn().mockResolvedValue(application));
     bcryptCompareMock.mockResolvedValue(false);
 
     await expect(
@@ -72,7 +73,7 @@ describe('oAuthAuthenticateApplication — bcrypt.compare verification', () => {
 
   it('(c) throws InvalidClientError for unknown code — indistinguishable from wrong secret', async () => {
     // Repository throws (application not found)
-    const findApplication = buildFind(jest.fn().mockRejectedValue(new Error('NotFound')));
+    const findApplication = buildFind(vi.fn().mockRejectedValue(new Error('NotFound')));
     bcryptCompareMock.mockResolvedValue(false);
 
     await expect(
@@ -85,7 +86,7 @@ describe('oAuthAuthenticateApplication — bcrypt.compare verification', () => {
 
   it('(d) the not-found path (null return) performs a bcrypt comparison (timing-equivalent to a real compare)', async () => {
     // Repository returns null (application not found)
-    const findApplication = buildFind(jest.fn().mockResolvedValue(null));
+    const findApplication = buildFind(vi.fn().mockResolvedValue(null));
     bcryptCompareMock.mockResolvedValue(false);
 
     await expect(oAuthAuthenticateApplication(findApplication, args())).rejects.toBeInstanceOf(
@@ -97,7 +98,7 @@ describe('oAuthAuthenticateApplication — bcrypt.compare verification', () => {
   });
 
   it('queries the application by code with clients eager-loaded', async () => {
-    const main = jest.fn().mockResolvedValue(buildApplication());
+    const main = vi.fn().mockResolvedValue(buildApplication());
     bcryptCompareMock.mockResolvedValue(true);
 
     await oAuthAuthenticateApplication(buildFind(main), args());

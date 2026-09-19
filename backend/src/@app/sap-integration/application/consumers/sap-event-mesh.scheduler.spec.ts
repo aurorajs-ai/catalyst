@@ -9,20 +9,21 @@
  * ConfigService once per drainQueue() tick and threads it into every pull()
  * call in the batch. No DB / SapConnection lookup is performed.
  */
+import type { Mock } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { SapEventMeshConsumer } from './sap-event-mesh.consumer';
 import { SapEventMeshScheduler } from './sap-event-mesh.scheduler';
 
 describe('SapEventMeshScheduler', () => {
-  let consumer: Pick<SapEventMeshConsumer, 'pull'> & { pull: jest.Mock };
-  let configService: { get: jest.Mock };
+  let consumer: Pick<SapEventMeshConsumer, 'pull'> & { pull: Mock };
+  let configService: { get: Mock };
   let scheduler: SapEventMeshScheduler;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    consumer = { pull: jest.fn() };
-    configService = { get: jest.fn() };
+    consumer = { pull: vi.fn() };
+    configService = { get: vi.fn() };
 
     scheduler = new SapEventMeshScheduler(
       consumer as unknown as SapEventMeshConsumer,

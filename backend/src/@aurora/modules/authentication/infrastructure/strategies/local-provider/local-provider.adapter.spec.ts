@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -32,19 +33,19 @@ const buildFakeAccount = (id: string): AuthenticatedAccount => ({
 
 describe('LocalProviderAdapter', () => {
   let adapter: LocalProviderAdapter;
-  let cacheManager: { get: jest.Mock; set: jest.Mock };
-  let accountLoader: { loadById: jest.Mock };
+  let cacheManager: { get: Mock; set: Mock };
+  let accountLoader: { loadById: Mock };
   const fakeRequest = {} as Request;
 
   beforeEach(async () => {
-    cacheManager = { get: jest.fn().mockResolvedValue(undefined), set: jest.fn() };
-    accountLoader = { loadById: jest.fn() };
+    cacheManager = { get: vi.fn().mockResolvedValue(undefined), set: vi.fn() };
+    accountLoader = { loadById: vi.fn() };
 
     const config = {
       // OAUTH_STRATEGY intentionally NOT 'local-provider': skips the constructor's
       // readFileSync(publicKeyPath) — irrelevant to validate(), which never reads
       // this.publicKey. Keeps this suite filesystem-free.
-      get: jest.fn((_key: string, fallback?: unknown) => fallback),
+      get: vi.fn((_key: string, fallback?: unknown) => fallback),
     };
 
     const module: TestingModule = await Test.createTestingModule({

@@ -5,11 +5,11 @@ import { ProductionPlanningPositionLivePushSubscriber } from './production-plann
 
 describe('ProductionPlanningPositionLivePushSubscriber', () => {
   let subscriber: ProductionPlanningPositionLivePushSubscriber;
-  const getPositionsService = { main: jest.fn() };
-  const gateway = { notifyPositionChange: jest.fn() };
+  const getPositionsService = { main: vi.fn() };
+  const gateway = { notifyPositionChange: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningPositionLivePushSubscriber,
@@ -105,7 +105,7 @@ describe('ProductionPlanningPositionLivePushSubscriber', () => {
   });
 
   it('per-id resilience: one position id whose account resolution rejects does not prevent the push for the remaining ids, and the failure is logged (code-review finding 1)', async () => {
-    const errorSpy = jest
+    const errorSpy = vi
       .spyOn(
         (subscriber as unknown as { logger: { error: (...args: unknown[]) => void } }).logger,
         'error',

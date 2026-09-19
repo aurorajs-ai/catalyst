@@ -9,6 +9,7 @@
  * assert that record() maps its input to the expected create payload,
  * and that a create service failure is logged and swallowed.
  */
+import type { Mock } from 'vitest';
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
@@ -21,10 +22,10 @@ import { SapSyncErrorService } from './sap-sync-error.service';
 
 describe('SapSyncErrorService', () => {
   let service: SapSyncErrorService;
-  let createService: { main: jest.Mock };
+  let createService: { main: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -36,7 +37,7 @@ describe('SapSyncErrorService', () => {
     service = module.get(SapSyncErrorService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ─── record() — happy path ─────────────────────────────────────────────────
 

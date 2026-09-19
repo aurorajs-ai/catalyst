@@ -9,10 +9,10 @@ import { IamGetPermissionsWithoutRoleHandler } from './iam-get-permissions-witho
 
 describe('IamGetPermissionsWithoutRoleHandler', () => {
   let handler: IamGetPermissionsWithoutRoleHandler;
-  const getPermissionsService = { main: jest.fn() };
+  const getPermissionsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         IamGetPermissionsWithoutRoleHandler,

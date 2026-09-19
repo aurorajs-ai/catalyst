@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { IamAccount, IamUpdateTenantsAccountsInput } from '@api/graphql';
 import { IamPermissions } from '@app/iam/shared';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -20,14 +21,14 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamUpdateTenantsAccountsHandler — bulk membership escalation guard', () => {
   let handler: IamUpdateTenantsAccountsHandler;
-  let updateService: { main: jest.Mock };
-  let getService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let updateService: { main: Mock };
+  let getService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    updateService = { main: jest.fn().mockResolvedValue(undefined) };
-    getService = { main: jest.fn().mockResolvedValue([]) };
-    eventEmitter = { emit: jest.fn() };
+    updateService = { main: vi.fn().mockResolvedValue(undefined) };
+    getService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

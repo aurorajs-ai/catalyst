@@ -5,7 +5,7 @@
  * ts-jest). Mocked below BEFORE any import, matching the established pattern
  * (`storage-account-file-manager-rest.e2e-spec.ts`).
  */
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
@@ -19,6 +19,7 @@ jest.mock(
   }),
 );
 
+import type { Mock, Mocked } from 'vitest';
 import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller';
 import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler';
 import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules';
@@ -43,10 +44,10 @@ const POSITION_ID = '5d6e2b3a-1f4c-4b8a-9c3e-2a7d8f6b1e0a';
  */
 describe('POST /production-planning/production-order-position/close', () => {
   let app: INestApplication;
-  let handlerMain: jest.Mock;
+  let handlerMain: Mock;
 
   beforeAll(async () => {
-    handlerMain = jest.fn();
+    handlerMain = vi.fn();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductionPlanningCloseProductionOrderPositionController],

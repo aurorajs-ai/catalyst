@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
 import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service';
 import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service';
@@ -27,14 +28,14 @@ const buildFakeKeyValue = (overrides: Partial<ToolsKeyValue> = {}): ToolsKeyValu
 
 describe('ToolsKeyValueConfigService', () => {
   let service: ToolsKeyValueConfigService;
-  let findKeyValueService: { main: jest.Mock };
-  let updateKeyValueByIdService: { main: jest.Mock };
-  let cacheManager: { get: jest.Mock; set: jest.Mock; del: jest.Mock };
+  let findKeyValueService: { main: Mock };
+  let updateKeyValueByIdService: { main: Mock };
+  let cacheManager: { get: Mock; set: Mock; del: Mock };
 
   beforeEach(async () => {
-    findKeyValueService = { main: jest.fn() };
-    updateKeyValueByIdService = { main: jest.fn() };
-    cacheManager = { get: jest.fn(), set: jest.fn(), del: jest.fn() };
+    findKeyValueService = { main: vi.fn() };
+    updateKeyValueByIdService = { main: vi.fn() };
+    cacheManager = { get: vi.fn(), set: vi.fn(), del: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -253,8 +254,8 @@ describe('ToolsKeyValueConfigService', () => {
     it('does NOT write decrypted SECRET to cache even when isCached=true', async () => {
       // Arrange: SECRET record marked as cacheable — must still be excluded from cache write.
       const { Crypt } =
-        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
-      const decryptSpy = jest
+        await vi.importActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const decryptSpy = vi
         .spyOn(Crypt, 'decryptWithAuroraPrivateKey')
         .mockReturnValue('decrypted-secret');
 
@@ -281,8 +282,8 @@ describe('ToolsKeyValueConfigService', () => {
   describe('getKeyValue — SECRET decrypt', () => {
     it('decrypts SECRET value when reading (returns decrypted string, not raw ciphertext)', async () => {
       const { Crypt } =
-        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
-      const decryptSpy = jest
+        await vi.importActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const decryptSpy = vi
         .spyOn(Crypt, 'decryptWithAuroraPrivateKey')
         .mockReturnValue('decrypted-secret');
 
@@ -307,8 +308,8 @@ describe('ToolsKeyValueConfigService', () => {
   describe('setKeyValue — SECRET encrypt on write', () => {
     it('encrypts value via Crypt.encryptWithAuroraPublicKey when type is SECRET', async () => {
       const { Crypt } =
-        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
-      const encryptSpy = jest
+        await vi.importActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const encryptSpy = vi
         .spyOn(Crypt, 'encryptWithAuroraPublicKey')
         .mockReturnValue('encrypted-ciphertext');
 
@@ -394,8 +395,8 @@ describe('ToolsKeyValueConfigService', () => {
       // setKeyValue calls parseValueByType(ciphertext, SECRET) which DECRYPTS and then
       // writes the plaintext secret to cache.
       const { Crypt } =
-        jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
-      const encryptSpy = jest
+        await vi.importActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      const encryptSpy = vi
         .spyOn(Crypt, 'encryptWithAuroraPublicKey')
         .mockReturnValue('encrypted-ciphertext');
 

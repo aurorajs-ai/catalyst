@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ProductionPlanningUpdateEquipmentByIdInput } from '@api/graphql';
 import {
   ProductionPlanningFindEquipmentByIdService,
@@ -22,14 +23,14 @@ const existingEquipment = { id: EQUIPMENT_ID, name: 'Mixer' };
 
 describe('ProductionPlanningUpdateEquipmentByIdHandler', () => {
   let handler: ProductionPlanningUpdateEquipmentByIdHandler;
-  let updateByIdService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let updateByIdService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue(existingEquipment) };
-    eventEmitter = { emit: jest.fn() };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(existingEquipment) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

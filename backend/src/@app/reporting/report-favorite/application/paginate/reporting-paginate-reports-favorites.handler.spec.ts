@@ -38,10 +38,10 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingPaginateReportsFavoritesHandler', () => {
   let handler: ReportingPaginateReportsFavoritesHandler;
 
-  const mockPaginateService = { main: jest.fn() };
+  const mockPaginateService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingPaginateReportsFavoritesHandler,

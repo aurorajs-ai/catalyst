@@ -2,6 +2,7 @@
 // Drizzle raw-SQL contract: DRIZZLE_CONNECTION exposes `execute`/`transaction`
 // (see DrizzleRawSqlConnection in the service), no more Sequelize `Transaction`
 // or a live model *instance* — flag updates are parameterized UPDATE by id.
+import type { MockedFunction } from 'vitest';
 import { ToolsProcedureTypeEnum } from '@api/graphql';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
@@ -11,14 +12,14 @@ describe('ToolsExecuteProcedureService', () => {
   let service: ToolsExecuteProcedureService;
 
   let dbStub: {
-    transaction: jest.MockedFunction<any>;
-    execute: jest.MockedFunction<any>;
+    transaction: MockedFunction<any>;
+    execute: MockedFunction<any>;
   };
 
   beforeEach(async () => {
     dbStub = {
-      transaction: jest.fn(),
-      execute: jest.fn(),
+      transaction: vi.fn(),
+      execute: vi.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -26,7 +27,7 @@ describe('ToolsExecuteProcedureService', () => {
     }).compile();
 
     service = moduleRef.get(ToolsExecuteProcedureService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   /**
@@ -112,7 +113,7 @@ describe('ToolsExecuteProcedureService', () => {
     });
 
     it('reuses an external transaction handle when provided — does NOT open a new one', async () => {
-      const externalTx = { execute: jest.fn() };
+      const externalTx = { execute: vi.fn() };
       let callCount = 0;
       externalTx.execute.mockImplementation(async () => {
         if (callCount === 0) {

@@ -9,13 +9,13 @@ import { ToolsDownScriptProcedureHandler } from './tools-down-script-procedure.h
 describe('ToolsDownScriptProcedureHandler', () => {
   let handler: ToolsDownScriptProcedureHandler;
 
-  const findProcedureByIdService = { main: jest.fn() };
-  const executeProcedureService = { executeDdl: jest.fn() };
+  const findProcedureByIdService = { main: vi.fn() };
+  const executeProcedureService = { executeDdl: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsDownScriptProcedureHandler,

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ToolsKeyValueTypeEnum } from '@api/graphql';
 import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -28,10 +29,10 @@ const options = {
 
 describe('ToolsKeyValueSeederAdapter', () => {
   let adapter: ToolsKeyValueSeederAdapter;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   beforeEach(async () => {
-    handler = { main: jest.fn() };
+    handler = { main: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
