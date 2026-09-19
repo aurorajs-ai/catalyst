@@ -75,6 +75,7 @@
 
 ## 7. The flip: `"type": "module"` + NestJS 12
 
+- [ ] 7.0 Declare `express` in `backend/package.json` at the major `@nestjs/platform-express` depends on. `backend/src/main.ts:13` imports `json` and `urlencoded` from it, the manifest does not declare it, and Node cannot resolve it from `backend/` (`MODULE_NOT_FOUND`; the store holds `express@4.22.1` and `express@5.2.1`, neither reachable), so `node dist/src/main.js` cannot start on a clean install and the 7.3 boot probe cannot run. Verify `node -e "require.resolve('express')"` from `backend/` resolves, and that its major equals the one `@nestjs/platform-express` loads.
 - [ ] 7.1 Set `"type": "module"` in `backend/package.json` and `module`/`moduleResolution` to `nodenext` with `resolvePackageJsonExports: true` and `target: ES2023` in `backend/tsconfig.json` / `tsconfig.build.json`. Verify `pnpm --filter aurora-back build` reports 0 errors.
 - [ ] 7.2 Bump the Nest runtime set to the versions measured in the proposal (`@nestjs/common|core|platform-express|testing|websockets|platform-socket.io` 12.0.3, `@nestjs/graphql` 14.0.1, `@nestjs/apollo` 14.0.1, and the twelve satellite packages). Verify `pnpm --filter aurora-back build` 0 errors and `pnpm --filter aurora-back test` at the baseline counts.
 - [ ] 7.3 Boot probe: `node dist/main.js` against a reachable database. Verify the process starts with no `--experimental-*` flag, no `ERR_UNSUPPORTED_DIR_IMPORT` and no `ERR_REQUIRE_ESM`.
