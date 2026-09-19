@@ -173,6 +173,39 @@ describe('framework/solution import boundary — core-back', () => {
   });
 });
 
+// ── packages/core-back manifest — native ESM, no CommonJS entry ──────────────
+
+describe('core-back package manifest — ESM', () => {
+  const manifestPath = path.join(repoRoot, 'packages', 'core-back', 'package.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+    type?: string;
+    exports?: Record<string, unknown>;
+    version?: string;
+  };
+
+  it('declares "type": "module"', () => {
+    assert.equal(manifest.type, 'module', 'package.json must declare "type": "module"');
+  });
+
+  it('exposes a single ESM entry point with no require condition', () => {
+    const rootExport = manifest.exports?.['.'];
+    assert.ok(rootExport && typeof rootExport === 'object', 'exports["."] must be an object');
+
+    const conditions = rootExport as Record<string, unknown>;
+    assert.ok('default' in conditions, 'exports["."] must declare a "default" condition');
+    assert.ok('types' in conditions, 'exports["."] must declare a "types" condition');
+    assert.ok(!('require' in conditions), 'exports["."] must NOT declare a "require" condition');
+  });
+
+  it('keeps version at 3.0.0 — the major bump is a release-time act, not a hand-edit', () => {
+    assert.equal(
+      manifest.version,
+      '3.0.0',
+      'this change must not hand-write 4.0.0; pnpm release:core-back bumps it after merge',
+    );
+  });
+});
+
 // ── packages/core-front → frontend/src/app/** ─────────────────────────────────
 
 describe('framework/solution import boundary — core-front', () => {
