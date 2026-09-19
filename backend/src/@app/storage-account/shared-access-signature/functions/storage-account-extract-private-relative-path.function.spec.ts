@@ -1,4 +1,4 @@
-import { storageAccountExtractPrivateRelativePathFromUrl } from './storage-account-extract-private-relative-path.function';
+import { storageAccountExtractPrivateRelativePathFromUrl } from './storage-account-extract-private-relative-path.function.js';
 
 describe('storageAccountExtractPrivateRelativePathFromUrl', () => {
   it('strips scheme/host and the /private/ marker from a full URL', () => {

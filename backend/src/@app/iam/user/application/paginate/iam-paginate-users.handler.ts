@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { IamPaginateUsersService } from '@app/iam/user/application/paginate/iam-paginate-users.service';
-import { IamUserFieldSchema } from '@app/iam/user/domain';
+import { Pagination } from '@api/graphql.js';
+import { IamPaginateUsersService } from '@app/iam/user/application/paginate/iam-paginate-users.service.js';
+import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -1,13 +1,13 @@
 import type { Mock } from 'vitest';
-import { ProductionPlanningUpdateEquipmentByIdInput } from '@api/graphql';
+import { ProductionPlanningUpdateEquipmentByIdInput } from '@api/graphql.js';
 import {
   ProductionPlanningFindEquipmentByIdService,
   ProductionPlanningUpdateEquipmentByIdService,
-} from '@app/production-planning/equipment';
+} from '@app/production-planning/equipment/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ProductionPlanningUpdateEquipmentByIdHandler } from './production-planning-update-equipment-by-id.handler';
+import { ProductionPlanningUpdateEquipmentByIdHandler } from './production-planning-update-equipment-by-id.handler.js';
 
 const EQUIPMENT_ID = 'e1111111-e111-4111-8111-111111111111';
 const PROCESS_ID = 'p1111111-p111-4111-8111-111111111111';

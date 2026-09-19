@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthClientDto } from '@api/o-auth/client';
-import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token';
+import { OAuthClientDto } from '@api/o-auth/client/index.js';
+import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthAccessTokenDto {

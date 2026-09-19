@@ -7,8 +7,8 @@ import {
   BusinessPartnerPortalPartnerContact,
   BusinessPartnerPortalUpdatePartnerContactByIdInput,
   BusinessPartnerPortalUpdatePartnerContactsInput,
-} from '@api/graphql';
-import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema';
+} from '@api/graphql.js';
+import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/infrastructure/drizzle/business-partner-portal-drizzle-partner-contact.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format';
-import { ProductionPlanningFindEquipmentFormatByIdHandler } from '@app/production-planning/equipment-format';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format/index.js';
+import { ProductionPlanningFindEquipmentFormatByIdHandler } from '@app/production-planning/equipment-format/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

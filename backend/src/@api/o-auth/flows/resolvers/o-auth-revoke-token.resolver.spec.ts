@@ -1,11 +1,11 @@
 import type { Mock } from 'vitest';
-import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
+import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { GqlThrottlerGuard } from '@aurora/modules/graphql/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
-import { OAuthRevokeTokenResolver } from './o-auth-revoke-token.resolver';
+import { OAuthRevokeTokenResolver } from './o-auth-revoke-token.resolver.js';
 
 /**
  * Encodes a `clientId:clientSecret` pair as HTTP Basic auth header value (RFC 6749 §2.3.1).

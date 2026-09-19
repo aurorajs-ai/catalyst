@@ -13,20 +13,20 @@
 // therefore accepts an array to match the port's contract, but exactly one
 // entry is expected per call (BR-BPP-SUPPLIER-DOCUMENT-004, documented in the
 // handler).
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
 import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+} from '@app/business-partner-portal/supplier-document/index.js';
 import {
   STORAGE_ACCOUNT_FILE_MANAGER,
   StorageAccountFileManagerFile,
-} from '@bridges/storage-account/file-manager';
+} from '@bridges/storage-account/file-manager/index.js';
 import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Readable } from 'node:stream';
 
-import { BusinessPartnerPortalUploadFilesSupplierDocumentHandler } from './business-partner-portal-upload-files-supplier-document.handler';
+import { BusinessPartnerPortalUploadFilesSupplierDocumentHandler } from './business-partner-portal-upload-files-supplier-document.handler.js';
 
 const DOCUMENT_ID = 'doc-uuid-1111';
 const TENANT_ID = 'tenant-uuid-1111';

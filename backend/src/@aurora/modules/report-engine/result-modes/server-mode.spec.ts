@@ -1,7 +1,7 @@
 import type { Mock } from 'vitest';
-import type { ReportCube, ReportSelection } from '../report-cube.types';
-import type { BuilderResult } from '../report-query.builder';
-import { ServerMode } from './server-mode';
+import type { ReportCube, ReportSelection } from '../report-cube.types.js';
+import type { BuilderResult } from '../report-query.builder.js';
+import { ServerMode } from './server-mode.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cube

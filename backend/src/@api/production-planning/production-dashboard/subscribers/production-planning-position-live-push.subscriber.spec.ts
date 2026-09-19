@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
-import { ProductionPlanningProductionDashboardGateway } from '../gateways/production-planning-production-dashboard.gateway';
-import { ProductionPlanningPositionLivePushSubscriber } from './production-planning-position-live-push.subscriber';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningProductionDashboardGateway } from '../gateways/production-planning-production-dashboard.gateway.js';
+import { ProductionPlanningPositionLivePushSubscriber } from './production-planning-position-live-push.subscriber.js';
 
 describe('ProductionPlanningPositionLivePushSubscriber', () => {
   let subscriber: ProductionPlanningPositionLivePushSubscriber;

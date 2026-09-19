@@ -1,5 +1,5 @@
-import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { DrizzleRawSqlConnection } from '@app/tools/shared';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
+import { DrizzleRawSqlConnection } from '@app/tools/shared/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';

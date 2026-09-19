@@ -2,12 +2,12 @@ import {
   DashboardDrizzleLayoutRepository,
   DashboardLayoutHandlers,
   DashboardLayoutServices,
-} from './layout';
+} from './layout/index.js';
 import {
   DashboardDrizzleLayoutItemRepository,
   DashboardLayoutItemHandlers,
   DashboardLayoutItemServices,
-} from './layout-item';
+} from './layout-item/index.js';
 
 /**
  * @aurora-catalyst-generated

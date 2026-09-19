@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/account-production-order-position.aurora.yaml
  */
-import { ProductionPlanningAccountProductionOrderPosition } from '@api/graphql';
-import { ProductionPlanningDeleteAccountProductionOrderPositionByIdHandler } from '@app/production-planning/account-production-order-position';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningAccountProductionOrderPosition } from '@api/graphql.js';
+import { ProductionPlanningDeleteAccountProductionOrderPositionByIdHandler } from '@app/production-planning/account-production-order-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

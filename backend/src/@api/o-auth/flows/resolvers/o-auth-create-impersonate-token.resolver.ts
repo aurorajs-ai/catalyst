@@ -1,16 +1,16 @@
 import {
   type OAuthCreateImpersonateTokenInput as OAuthCreateImpersonateTokenGraphQLInput,
   type OAuthImpersonateTokens,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import type {
   OAuthCreateImpersonateTokenInput,
   OAuthCreateImpersonateTokenResponse,
-} from '@app/o-auth/flows';
-import { OAuthCreateImpersonateTokenHandler } from '@app/o-auth/flows';
-import { Auth } from '@aurora/decorators';
+} from '@app/o-auth/flows/index.js';
+import { OAuthCreateImpersonateTokenHandler } from '@app/o-auth/flows/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Injectable, ParseUUIDPipe, type ArgumentMetadata } from '@nestjs/common';
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';

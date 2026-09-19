@@ -5,9 +5,9 @@
 import {
   ProductionPlanningProductionOrderHeader,
   ProductionPlanningUpdateProductionOrderHeaderByIdInput,
-} from '@api/graphql';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdHandler } from '@app/production-planning/production-order-header';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdHandler } from '@app/production-planning/production-order-header/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

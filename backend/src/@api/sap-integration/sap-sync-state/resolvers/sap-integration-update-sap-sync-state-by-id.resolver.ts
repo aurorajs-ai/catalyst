@@ -5,9 +5,9 @@
 import {
   SapIntegrationSapSyncState,
   SapIntegrationUpdateSapSyncStateByIdInput,
-} from '@api/graphql';
-import { SapIntegrationUpdateSapSyncStateByIdHandler } from '@app/sap-integration/sap-sync-state';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { SapIntegrationUpdateSapSyncStateByIdHandler } from '@app/sap-integration/sap-sync-state/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

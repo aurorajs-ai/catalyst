@@ -5,10 +5,10 @@
 import {
   ProductionPlanningAccountProductionOrderPosition,
   ProductionPlanningUpdateAccountProductionOrderPositionByIdInput,
-} from '@api/graphql';
-import { ProductionPlanningFindAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/find/production-planning-find-account-production-order-position-by-id.service';
-import { ProductionPlanningUpdateAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/update/production-planning-update-account-production-order-position-by-id.service';
-import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain';
+} from '@api/graphql.js';
+import { ProductionPlanningFindAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/find/production-planning-find-account-production-order-position-by-id.service.js';
+import { ProductionPlanningUpdateAccountProductionOrderPositionByIdService } from '@app/production-planning/account-production-order-position/application/update/production-planning-update-account-production-order-position-by-id.service.js';
+import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

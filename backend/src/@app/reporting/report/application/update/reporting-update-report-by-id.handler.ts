@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingReport, ReportingUpdateReportByIdInput } from '@api/graphql';
-import { ReportingFindReportByIdService } from '@app/reporting/report/application/find/reporting-find-report-by-id.service';
-import { ReportingUpdateReportByIdService } from '@app/reporting/report/application/update/reporting-update-report-by-id.service';
-import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReport, ReportingUpdateReportByIdInput } from '@api/graphql.js';
+import { ReportingFindReportByIdService } from '@app/reporting/report/application/find/reporting-find-report-by-id.service.js';
+import { ReportingUpdateReportByIdService } from '@app/reporting/report/application/update/reporting-update-report-by-id.service.js';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

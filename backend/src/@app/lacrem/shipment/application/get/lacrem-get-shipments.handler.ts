@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { LacremShipment } from '@api/graphql';
-import { LacremGetShipmentsService } from '@app/lacrem/shipment/application/get/lacrem-get-shipments.service';
-import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain';
+import { LacremShipment } from '@api/graphql.js';
+import { LacremGetShipmentsService } from '@app/lacrem/shipment/application/get/lacrem-get-shipments.service.js';
+import { LacremShipmentFieldSchema } from '@app/lacrem/shipment/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

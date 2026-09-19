@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
-import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token';
-import { OAuthDeleteRefreshTokenByIdHandler } from '@app/o-auth/refresh-token';
-import { Auth } from '@aurora/decorators';
+import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token/index.js';
+import { OAuthDeleteRefreshTokenByIdHandler } from '@app/o-auth/refresh-token/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

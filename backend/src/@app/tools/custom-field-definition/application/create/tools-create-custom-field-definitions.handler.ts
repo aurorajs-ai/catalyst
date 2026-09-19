@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCreateCustomFieldDefinitionInput } from '@api/graphql';
-import { ToolsCreateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/create/tools-create-custom-field-definitions.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+import { ToolsCreateCustomFieldDefinitionInput } from '@api/graphql.js';
+import { ToolsCreateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/create/tools-create-custom-field-definitions.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,

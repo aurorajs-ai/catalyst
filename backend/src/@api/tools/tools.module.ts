@@ -2,44 +2,44 @@
  * @aurora-catalyst-generated
  * @source cliter/tools
  */
-import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools';
-import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
+import { ToolsHandlers, ToolsRepositories, ToolsServices } from '@app/tools/index.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import {
   ToolsExecuteMigrationService,
   ToolsLoadMigrationsService,
-} from '@app/tools/migration/shared/services';
+} from '@app/tools/migration/shared/services/index.js';
 import {
   ToolsExecuteProcedureService,
   ToolsLoadProceduresService,
-} from '@app/tools/procedure/shared/services';
-import { SharedModule } from '@aurora/shared.module';
-import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters';
-import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters';
+} from '@app/tools/procedure/shared/services/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
+import { ToolsCustomFieldEntityRegistrarAdapter } from '@bridges/tools/custom-field-entity/adapters/index.js';
+import { ToolsCustomFieldDefinitionReaderAdapter } from '@bridges/tools/custom-field/adapters/index.js';
 import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
-} from '@bridges/tools/key-value/adapters';
+} from '@bridges/tools/key-value/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
   ToolsCustomFieldDefinitionApiControllers,
   ToolsCustomFieldDefinitionApiResolvers,
-} from './custom-field-definition';
+} from './custom-field-definition/index.js';
 import {
   ToolsCustomFieldEntityApiControllers,
   ToolsCustomFieldEntityApiResolvers,
-} from './custom-field-entity';
+} from './custom-field-entity/index.js';
 import {
   ToolsCustomFieldGroupApiControllers,
   ToolsCustomFieldGroupApiResolvers,
-} from './custom-field-group';
+} from './custom-field-group/index.js';
 import {
   ToolsCustomFieldOptionApiControllers,
   ToolsCustomFieldOptionApiResolvers,
-} from './custom-field-option';
-import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value';
-import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration';
-import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure';
-import { ToolsSeeder } from './tools.seeder';
+} from './custom-field-option/index.js';
+import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value/index.js';
+import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
+import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
+import { ToolsSeeder } from './tools.seeder.js';
 
 @Module({
   imports: [SharedModule],

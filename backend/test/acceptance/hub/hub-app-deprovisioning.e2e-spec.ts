@@ -33,7 +33,7 @@
 
 // Mock the aurora-hub-consumer adapter (imports jwks-rsa ESM) before any import.
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -50,15 +50,15 @@ vi.mock(
 // entry makes the '@app/hub/app' barrel build its provider arrays while the handler
 // module is still mid-evaluation (CJS cycle) → undefined provider → Nest "circular
 // dependency inside HubModule" crash at TestingModule.compile().
-import { HubCreateAppHandler, HubDeleteAppByIdHandler } from '@app/hub/app';
-import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application';
+import { HubCreateAppHandler, HubDeleteAppByIdHandler } from '@app/hub/app/index.js';
+import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data

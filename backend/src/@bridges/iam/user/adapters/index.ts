@@ -1,1 +1,1 @@
-export * from './iam-credential-verifier.adapter';
+export * from './iam-credential-verifier.adapter.js';

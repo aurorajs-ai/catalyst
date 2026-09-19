@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner';
-import { IamAccountDto } from '@api/iam/account';
-import { IamTenantDto } from '@api/iam/tenant';
+import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { IamTenantDto } from '@api/iam/tenant/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalPartnerContactDto {

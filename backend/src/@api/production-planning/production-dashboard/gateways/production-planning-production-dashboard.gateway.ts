@@ -1,8 +1,8 @@
 import {
   ProductionPlanningProductionOrderHeaderStatusEnum,
   ProductionPlanningProductionOrderPosition,
-} from '@api/graphql';
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
+} from '@api/graphql.js';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
 // Sub-barrel import (not the module root `@aurora/modules`): the root barrel drags the full
 // `AuthenticationModule` implementation graph, which pulls `jwks-rsa` (ESM, untransformed by
 // ts-jest — project memory "Jest + @Auth ESM limitation"). `domain/ports` is contracts-only
@@ -10,7 +10,7 @@ import { ProductionPlanningGetProductionOrderPositionsService } from '@app/produ
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Logger } from '@nestjs/common';
 import { OnGatewayConnection, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';

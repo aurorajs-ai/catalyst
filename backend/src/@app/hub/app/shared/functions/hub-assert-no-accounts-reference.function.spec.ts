@@ -6,7 +6,7 @@ import {
   QueryStatement,
 } from '@aurorajs.dev/core-back';
 import { ForbiddenException } from '@nestjs/common';
-import { hubAssertNoAccountsReference } from './hub-assert-no-accounts-reference.function';
+import { hubAssertNoAccountsReference } from './hub-assert-no-accounts-reference.function.js';
 
 type WhereClause = NonNullable<QueryStatement['where']>;
 

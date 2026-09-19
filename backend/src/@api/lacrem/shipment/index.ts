@@ -3,8 +3,8 @@
  * @source cliter/lacrem/shipment.aurora.yaml
  */
 // 1 - export DTOs
-export { LacremCreateShipmentDto } from './dto/lacrem-create-shipment.dto';
-export { LacremShipmentDto } from './dto/lacrem-shipment.dto';
+export { LacremCreateShipmentDto } from './dto/lacrem-create-shipment.dto.js';
+export { LacremShipmentDto } from './dto/lacrem-shipment.dto.js';
 
 // 2 - export controllers
 export {
@@ -25,18 +25,18 @@ export {
 };
 
 // 4 - import controllers
-import { LacremCreateShipmentController } from './controllers/lacrem-create-shipment.controller';
-import { LacremFindShipmentByIdController } from './controllers/lacrem-find-shipment-by-id.controller';
-import { LacremFindShipmentController } from './controllers/lacrem-find-shipment.controller';
-import { LacremGetShipmentsController } from './controllers/lacrem-get-shipments.controller';
-import { LacremPaginateShipmentsController } from './controllers/lacrem-paginate-shipments.controller';
+import { LacremCreateShipmentController } from './controllers/lacrem-create-shipment.controller.js';
+import { LacremFindShipmentByIdController } from './controllers/lacrem-find-shipment-by-id.controller.js';
+import { LacremFindShipmentController } from './controllers/lacrem-find-shipment.controller.js';
+import { LacremGetShipmentsController } from './controllers/lacrem-get-shipments.controller.js';
+import { LacremPaginateShipmentsController } from './controllers/lacrem-paginate-shipments.controller.js';
 
 // 5 - import resolvers
-import { LacremCreateShipmentResolver } from './resolvers/lacrem-create-shipment.resolver';
-import { LacremFindShipmentByIdResolver } from './resolvers/lacrem-find-shipment-by-id.resolver';
-import { LacremFindShipmentResolver } from './resolvers/lacrem-find-shipment.resolver';
-import { LacremGetShipmentsResolver } from './resolvers/lacrem-get-shipments.resolver';
-import { LacremPaginateShipmentsResolver } from './resolvers/lacrem-paginate-shipments.resolver';
+import { LacremCreateShipmentResolver } from './resolvers/lacrem-create-shipment.resolver.js';
+import { LacremFindShipmentByIdResolver } from './resolvers/lacrem-find-shipment-by-id.resolver.js';
+import { LacremFindShipmentResolver } from './resolvers/lacrem-find-shipment.resolver.js';
+import { LacremGetShipmentsResolver } from './resolvers/lacrem-get-shipments.resolver.js';
+import { LacremPaginateShipmentsResolver } from './resolvers/lacrem-paginate-shipments.resolver.js';
 
 export const LacremShipmentApiControllers = [
   LacremCreateShipmentController,

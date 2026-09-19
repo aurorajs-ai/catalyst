@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
-import { ToolsCustomFieldOption, ToolsUpdateCustomFieldOptionByIdInput } from '@api/graphql';
-import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option/application/find/tools-find-custom-field-option-by-id.service';
-import { ToolsUpdateCustomFieldOptionByIdService } from '@app/tools/custom-field-option/application/update/tools-update-custom-field-option-by-id.service';
-import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
+import { ToolsCustomFieldOption, ToolsUpdateCustomFieldOptionByIdInput } from '@api/graphql.js';
+import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option/application/find/tools-find-custom-field-option-by-id.service.js';
+import { ToolsUpdateCustomFieldOptionByIdService } from '@app/tools/custom-field-option/application/update/tools-update-custom-field-option-by-id.service.js';
+import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,

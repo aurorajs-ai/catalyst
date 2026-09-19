@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { ToolsUpdateMigrationByIdInput } from '@api/graphql';
-import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
-import { ToolsFindMigrationByIdService } from '@app/tools/migration/application/find/tools-find-migration-by-id.service';
-import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
+import { ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
+import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration/index.js';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration/application/find/tools-find-migration-by-id.service.js';
+import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 

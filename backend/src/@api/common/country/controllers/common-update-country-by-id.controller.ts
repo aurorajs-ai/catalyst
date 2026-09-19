@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountryDto, CommonUpdateCountryByIdDto } from '@api/common/country';
-import { CommonUpdateCountryByIdHandler } from '@app/common/country';
-import { Auth } from '@aurora/decorators';
+import { CommonCountryDto, CommonUpdateCountryByIdDto } from '@api/common/country/index.js';
+import { CommonUpdateCountryByIdHandler } from '@app/common/country/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

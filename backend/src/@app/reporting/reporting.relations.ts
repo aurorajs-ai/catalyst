@@ -4,9 +4,9 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
-import { reportingReportTable } from '@app/reporting/report';
-import { reportingReportCategoryTable } from '@app/reporting/report-category';
-import { reportingReportFavoriteTable } from '@app/reporting/report-favorite';
+import { reportingReportTable } from '@app/reporting/report/index.js';
+import { reportingReportCategoryTable } from '@app/reporting/report-category/index.js';
+import { reportingReportFavoriteTable } from '@app/reporting/report-favorite/index.js';
 
 export const reportingSchema = {
   reportingReport: reportingReportTable,

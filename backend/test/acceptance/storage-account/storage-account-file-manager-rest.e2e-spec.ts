@@ -33,7 +33,7 @@
 
 // Mock the ESM-importing module BEFORE any import.
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -58,15 +58,15 @@ import {
   StorageAccountGetBase64FilesFileManagerController,
   StorageAccountUploadFileFileManagerController,
   StorageAccountUploadFilesFileManagerController,
-} from '@api/storage-account/file-manager/controllers';
+} from '@api/storage-account/file-manager/controllers/index.js';
 import {
   StorageAccountFileManagerService,
   StorageAccountLocalFileManagerService,
-} from '@app/storage-account/file-manager';
-import { permissions as storageAccountPermissions } from '@app/storage-account/storage-account.seed';
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+} from '@app/storage-account/file-manager/index.js';
+import { permissions as storageAccountPermissions } from '@app/storage-account/storage-account.seed.js';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

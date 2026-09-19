@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql';
-import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.repository';
+import { SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql.js';
+import { SapIntegrationDrizzleSapEventLogRepository } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { LacremShipmentStatusEnum } from '@api/graphql';
+import { LacremShipmentStatusEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class LacremShipmentDto {

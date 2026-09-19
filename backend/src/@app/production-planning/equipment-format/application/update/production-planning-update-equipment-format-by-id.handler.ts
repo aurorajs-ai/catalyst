@@ -5,10 +5,10 @@
 import {
   ProductionPlanningEquipmentFormat,
   ProductionPlanningUpdateEquipmentFormatByIdInput,
-} from '@api/graphql';
-import { ProductionPlanningFindEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.service';
-import { ProductionPlanningUpdateEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/update/production-planning-update-equipment-format-by-id.service';
-import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
+} from '@api/graphql.js';
+import { ProductionPlanningFindEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.service.js';
+import { ProductionPlanningUpdateEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/update/production-planning-update-equipment-format-by-id.service.js';
+import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

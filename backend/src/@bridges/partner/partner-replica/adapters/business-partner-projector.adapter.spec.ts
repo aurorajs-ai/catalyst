@@ -4,11 +4,11 @@ import {
   PartnerFindPartnerReplicaService,
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
-} from '@app/partner/partner-replica';
+} from '@app/partner/partner-replica/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
-import { SapEvent } from '@bridges/sap-integration';
+import { SapEvent } from '@bridges/sap-integration/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter';
+import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 

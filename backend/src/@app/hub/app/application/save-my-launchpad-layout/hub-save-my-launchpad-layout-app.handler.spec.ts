@@ -25,10 +25,10 @@
  */
 
 // Block ESM cascade before any imports
-vi.mock('@api/graphql', () => ({}));
-vi.mock('@app/hub/app', () => ({}));
-vi.mock('@app/hub/app/domain', () => ({}));
-vi.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/hub/app/index.js', () => ({}));
+vi.mock('@app/hub/app/domain/index.js', () => ({}));
+vi.mock('@app/hub/app-account/index.js', () => ({
   HubFindAppAccountByIdService: class HubFindAppAccountByIdService {},
   HubCreateAppAccountService: class HubCreateAppAccountService {},
   HubUpdateAppAccountByIdService: class HubUpdateAppAccountByIdService {},
@@ -44,11 +44,11 @@ import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
-} from '@app/hub/app-account';
+} from '@app/hub/app-account/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
-import { HubSaveMyLaunchpadLayoutAppHandler } from './hub-save-my-launchpad-layout-app.handler';
+import { HubSaveMyLaunchpadLayoutAppHandler } from './hub-save-my-launchpad-layout-app.handler.js';
 
 // ── Test fixtures ────────────────────────────────────────────────────────────
 

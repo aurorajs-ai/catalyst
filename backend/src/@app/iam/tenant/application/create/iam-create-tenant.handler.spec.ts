@@ -1,12 +1,12 @@
 import type { Mock } from 'vitest';
-import { IamAccount, IamCreateTenantInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
+import { IamAccount, IamCreateTenantInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamFindTenantByIdService } from '../find/iam-find-tenant-by-id.service';
-import { IamGetTenantsService } from '../get/iam-get-tenants.service';
-import { IamCreateTenantHandler } from './iam-create-tenant.handler';
-import { IamCreateTenantService } from './iam-create-tenant.service';
+import { IamFindTenantByIdService } from '../find/iam-find-tenant-by-id.service.js';
+import { IamGetTenantsService } from '../get/iam-get-tenants.service.js';
+import { IamCreateTenantHandler } from './iam-create-tenant.handler.js';
+import { IamCreateTenantService } from './iam-create-tenant.service.js';
 
 const TENANT_ID = 'a1111111-a111-4111-8111-111111111111';
 const PARENT_HELD = '11111111-1111-4111-8111-111111111111';

@@ -9,8 +9,8 @@ import type {
   ReportCube,
   ReportSelection,
   SortingState,
-} from '../report-cube.types';
-import type { ReportQueryBuilder } from '../report-query.builder';
+} from '../report-cube.types.js';
+import type { ReportQueryBuilder } from '../report-query.builder.js';
 
 /** Options for a single ServerMode execution. */
 export interface ServerModeExecuteOptions {

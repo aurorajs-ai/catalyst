@@ -10,9 +10,9 @@
  *    guard rejects every request.
  *  - `accountId` GraphQL arg removed (IDOR fix).
  */
-import { IamAccount, ReportingReportFavorite } from '@api/graphql';
-import { ReportingFindReportFavoriteByIdHandler } from '@app/reporting/report-favorite';
-import { Auth } from '@aurora/decorators';
+import { IamAccount, ReportingReportFavorite } from '@api/graphql.js';
+import { ReportingFindReportFavoriteByIdHandler } from '@app/reporting/report-favorite/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

@@ -1,20 +1,20 @@
 import type { Mock } from 'vitest';
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors';
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
+import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors/index.js';
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Logger } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   ImpersonationTargetNoClientError,
   ImpersonationTargetNotFoundError,
   ImpersonationUnavailableError,
-} from '../../../domain/errors';
-import type { OAuthCreateImpersonateTokenInput } from '../../../domain/flows.types';
-import { OAuthCreateImpersonateTokenService } from './o-auth-create-impersonate-token.service';
+} from '../../../domain/errors/index.js';
+import type { OAuthCreateImpersonateTokenInput } from '../../../domain/flows.types.js';
+import { OAuthCreateImpersonateTokenService } from './o-auth-create-impersonate-token.service.js';
 
 const TARGET_ID = 'target-0000-0000-0000-000000000001';
 const REQUESTER_ID = 'requester-000-0000-0000-00000000002';

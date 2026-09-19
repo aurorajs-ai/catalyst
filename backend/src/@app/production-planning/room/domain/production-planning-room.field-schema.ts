@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
+import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

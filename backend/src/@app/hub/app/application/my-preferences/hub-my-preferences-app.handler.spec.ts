@@ -10,10 +10,10 @@
  * ESM cascade workaround: same vi.mock pattern as hub-create-app.handler.spec.ts.
  */
 
-vi.mock('@api/graphql', () => ({}));
-vi.mock('@app/hub/app', () => ({}));
-vi.mock('@app/hub/app/domain', () => ({}));
-vi.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/hub/app/index.js', () => ({}));
+vi.mock('@app/hub/app/domain/index.js', () => ({}));
+vi.mock('@app/hub/app-account/index.js', () => ({
   HubGetAppsAccountsService: class HubGetAppsAccountsService {},
 }));
 vi.mock('@aurorajs.dev/core-back', () => ({
@@ -23,10 +23,10 @@ vi.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { HubGetAppsAccountsService } from '@app/hub/app-account';
+import { HubGetAppsAccountsService } from '@app/hub/app-account/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubMyPreferencesAppHandler } from './hub-my-preferences-app.handler';
+import { HubMyPreferencesAppHandler } from './hub-my-preferences-app.handler.js';
 
 const ACCOUNT_ID_A = 'acc-AAAA-0000-0000-000000000001';
 const ACCOUNT_ID_B = 'acc-BBBB-0000-0000-000000000002';

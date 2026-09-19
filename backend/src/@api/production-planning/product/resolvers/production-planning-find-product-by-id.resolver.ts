@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
-import { ProductionPlanningProduct } from '@api/graphql';
-import { ProductionPlanningFindProductByIdHandler } from '@app/production-planning/product';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningProduct } from '@api/graphql.js';
+import { ProductionPlanningFindProductByIdHandler } from '@app/production-planning/product/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

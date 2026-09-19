@@ -8,9 +8,9 @@
  *  - @CurrentAccount() param decorator for account injection.
  *  - Return type: DashboardLayout | null (single layout per account).
  */
-import { DashboardLayout, IamAccount } from '@api/graphql';
-import { DashboardMyLayoutLayoutHandler } from '@app/dashboard/layout';
-import { Auth } from '@aurora/decorators';
+import { DashboardLayout, IamAccount } from '@api/graphql.js';
+import { DashboardMyLayoutLayoutHandler } from '@app/dashboard/layout/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Query, Resolver } from '@nestjs/graphql';
 

@@ -5,7 +5,7 @@ import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { TokenRetentionService } from './token-retention.service';
+import { TokenRetentionService } from './token-retention.service.js';
 
 // Drizzle `sql` tagged templates produce queryChunks mixing StringChunk (static
 // text — its `value` is a string ARRAY) and the interpolated values themselves

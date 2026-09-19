@@ -1,5 +1,5 @@
-import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters';
-import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
+import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters/index.js';
+import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration/index.js';
 import { ExistingProvider } from '@nestjs/common';
 
 /**

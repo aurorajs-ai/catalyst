@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthAccessTokenDto } from '@api/o-auth/access-token';
-import { OAuthFindAccessTokenHandler } from '@app/o-auth/access-token';
-import { Auth } from '@aurora/decorators';
+import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { OAuthFindAccessTokenHandler } from '@app/o-auth/access-token/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

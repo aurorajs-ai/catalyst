@@ -17,7 +17,7 @@
 // handler, but esbuild's single-file transform cannot tell type-only usage from value
 // usage on a plain (non `import type`) specifier, so it keeps the import as a real
 // binding that must resolve at runtime.
-vi.mock('@api/graphql', () => ({
+vi.mock('@api/graphql.js', () => ({
   HubApp: class HubApp {},
   HubAppCredentials: class HubAppCredentials {},
   HubCreateAppInput: class HubCreateAppInput {},
@@ -27,18 +27,18 @@ vi.mock('@api/graphql', () => ({
 // barrel mock ALIASES them (same class identity) because the spec's DI
 // providers reference the classes via the barrel — two distinct classes would
 // break Nest's paramtype-token matching ("can't resolve dependencies").
-vi.mock('@app/hub/app/application/create/hub-create-app.service', () => ({
+vi.mock('@app/hub/app/application/create/hub-create-app.service.js', () => ({
   HubCreateAppService: class HubCreateAppService {},
 }));
-vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service.js', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
 }));
-vi.mock('@app/hub/app', async () => {
+vi.mock('@app/hub/app/index.js', async () => {
   const createMod = await vi.importMock<
-    typeof import('@app/hub/app/application/create/hub-create-app.service')
+    typeof import('@app/hub/app/application/create/hub-create-app.service.js')
   >('@app/hub/app/application/create/hub-create-app.service');
   const findMod = await vi.importMock<
-    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service')
+    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service.js')
   >('@app/hub/app/application/find/hub-find-app-by-id.service');
   return {
     HubCreateAppService: createMod.HubCreateAppService,
@@ -48,7 +48,7 @@ vi.mock('@app/hub/app', async () => {
 // Prevent the field-schema cascade, but expose domain helpers the handler needs.
 // HubAppFieldSchema must still be present: Vitest's ESM-backed mocking throws on an export
 // the factory did not return (unlike Jest's silent undefined), and @ApplySchema reads it.
-vi.mock('@app/hub/app/domain', () => ({
+vi.mock('@app/hub/app/domain/index.js', () => ({
   HubAppFieldSchema: [],
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
@@ -59,20 +59,20 @@ vi.mock('@aurorajs.dev/core-back', () => ({
   DRIZZLE_CONNECTION: 'AURORA_DRIZZLE_CONNECTION',
 }));
 // Mock writer ports tokens (Symbol constants) to avoid import resolution issues
-vi.mock('@bridges/iam/permission', () => ({
+vi.mock('@bridges/iam/permission/index.js', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-vi.mock('@bridges/iam/bounded-context', () => ({
+vi.mock('@bridges/iam/bounded-context/index.js', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
 import type { Mock } from 'vitest';
-import { HubCreateAppInput } from '@api/graphql';
-import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
+import { HubCreateAppInput } from '@api/graphql.js';
+import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import {
   BadRequestException,
   ConflictException,
@@ -80,7 +80,7 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubCreateAppHandler } from './hub-create-app.handler';
+import { HubCreateAppHandler } from './hub-create-app.handler.js';
 
 // ——— Test data ———————————————————————————————————————————————————————————————
 

@@ -8,21 +8,21 @@ import {
   IamTenant,
   IamUpdateAccountByIdInput,
   IamUpdateUserByIdInput,
-} from '@api/graphql';
-import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service';
-import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
-import { IamUpdateAccountByIdPayload } from '@app/iam/account/application/iam-account.payload-types';
-import { IamUpdateAccountByIdService } from '@app/iam/account/application/update/iam-update-account-by-id.service';
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { IamGetRolesService } from '@app/iam/role';
+} from '@api/graphql.js';
+import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service.js';
+import { IamUpdateAccountByIdPayload } from '@app/iam/account/application/iam-account.payload-types.js';
+import { IamUpdateAccountByIdService } from '@app/iam/account/application/update/iam-update-account-by-id.service.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
 import {
   AccountPermissions,
   iamCreatePermissionsFromRoles,
   IamPermissions,
   iamResolveAccountTenants,
-} from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import { IamUpdateUserByIdService } from '@app/iam/user';
+} from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import { IamUpdateUserByIdService } from '@app/iam/user/index.js';
 import {
   ApplySchema,
   Arr,
@@ -32,7 +32,7 @@ import {
   QueryStatement,
   type WhereClause,
 } from '@aurorajs.dev/core-back';
-import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
+import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client/index.js';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

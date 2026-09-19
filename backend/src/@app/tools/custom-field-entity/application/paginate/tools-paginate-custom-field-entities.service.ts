@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
-import { ToolsCustomFieldEntity } from '@api/graphql';
-import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity/infrastructure/drizzle/tools-drizzle-custom-field-entity.repository';
+import { ToolsCustomFieldEntity } from '@api/graphql.js';
+import { ToolsDrizzleCustomFieldEntityRepository } from '@app/tools/custom-field-entity/infrastructure/drizzle/tools-drizzle-custom-field-entity.repository.js';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

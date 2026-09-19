@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 
-import type { ReportAccount, ReportCube, TenantColumnDeclaration } from './report-cube.types';
+import type { ReportAccount, ReportCube, TenantColumnDeclaration } from './report-cube.types.js';
 
 /** Result of building tenant predicates for a cube + account pair. */
 export interface TenantScopeResult {

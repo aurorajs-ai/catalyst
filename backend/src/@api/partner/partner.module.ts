@@ -2,15 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/partner
  */
-import { PartnerHandlers, PartnerRepositories, PartnerServices } from '@app/partner';
-import { SharedModule } from '@aurora/shared.module';
-import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters';
+import { PartnerHandlers, PartnerRepositories, PartnerServices } from '@app/partner/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
+import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
   PartnerPartnerReplicaApiControllers,
   PartnerPartnerReplicaApiResolvers,
-} from './partner-replica';
-import { PartnerSeeder } from './partner.seeder';
+} from './partner-replica/index.js';
+import { PartnerSeeder } from './partner.seeder.js';
 
 @Module({
   imports: [SharedModule],

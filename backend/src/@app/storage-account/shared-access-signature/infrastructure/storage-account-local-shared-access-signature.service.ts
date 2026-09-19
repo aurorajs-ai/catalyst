@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { StorageAccountSharedAccessSignatureService } from '../domain';
-import { storageAccountExtractPrivateRelativePathFromUrl, storageAccountSignPrivateUrl } from '../functions';
+import { StorageAccountSharedAccessSignatureService } from '../domain/index.js';
+import { storageAccountExtractPrivateRelativePathFromUrl, storageAccountSignPrivateUrl } from '../functions/index.js';
 
 // Local (filesystem) shared-access-signature service. Unlike the legacy local
 // implementation (a no-op returning the raw URL), this produces a REAL HMAC

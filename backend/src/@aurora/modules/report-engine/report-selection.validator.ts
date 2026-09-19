@@ -1,4 +1,4 @@
-import type { ReportCube, ReportSelection } from './report-cube.types';
+import type { ReportCube, ReportSelection } from './report-cube.types.js';
 
 /**
  * Validates a `ReportSelection` against the cube's whitelist.

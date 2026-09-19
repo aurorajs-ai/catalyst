@@ -4,17 +4,17 @@ import { Test } from '@nestjs/testing';
 import {
   ProductionPlanningFindProductionOrderPositionEventByIdService,
   ProductionPlanningUpdateProductionOrderPositionEventByIdService,
-} from '@app/production-planning/production-order-position-event';
+} from '@app/production-planning/production-order-position-event/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
+} from '@app/production-planning/production-order-position/index.js';
 import {
   ProductionPlanningFindProductionOrderHeaderByIdService,
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import { ProductionPlanningFinishProductionProductionOrderPositionEventHandler } from './production-planning-finish-production-production-order-position-event.handler';
+} from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningFinishProductionProductionOrderPositionEventHandler } from './production-planning-finish-production-production-order-position-event.handler.js';
 
 describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler', () => {
   let handler: ProductionPlanningFinishProductionProductionOrderPositionEventHandler;

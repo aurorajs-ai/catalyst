@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { BusinessPartnerPortalPaginateSupplierDocumentsHandler } from '@app/business-partner-portal/supplier-document';
-import { Auth } from '@aurora/decorators';
+import { Pagination } from '@api/graphql.js';
+import { BusinessPartnerPortalPaginateSupplierDocumentsHandler } from '@app/business-partner-portal/supplier-document/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

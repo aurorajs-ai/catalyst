@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldDefinition } from '@api/graphql';
-import { ToolsGetCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/get/tools-get-custom-field-definitions.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+import { ToolsCustomFieldDefinition } from '@api/graphql.js';
+import { ToolsGetCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/get/tools-get-custom-field-definitions.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

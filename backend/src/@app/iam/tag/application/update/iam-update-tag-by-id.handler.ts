@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { IamTag, IamUpdateTagByIdInput } from '@api/graphql';
-import { IamFindTagByIdService } from '@app/iam/tag/application/find/iam-find-tag-by-id.service';
-import { IamUpdateTagByIdService } from '@app/iam/tag/application/update/iam-update-tag-by-id.service';
-import { IamTagFieldSchema } from '@app/iam/tag/domain';
+import { IamTag, IamUpdateTagByIdInput } from '@api/graphql.js';
+import { IamFindTagByIdService } from '@app/iam/tag/application/find/iam-find-tag-by-id.service.js';
+import { IamUpdateTagByIdService } from '@app/iam/tag/application/update/iam-update-tag-by-id.service.js';
+import { IamTagFieldSchema } from '@app/iam/tag/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -1,8 +1,8 @@
 import type { Mock } from 'vitest';
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ToolsKeyValueSeederAdapter } from './tools-key-value-seeder.adapter';
+import { ToolsKeyValueSeederAdapter } from './tools-key-value-seeder.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 

@@ -1,4 +1,4 @@
-import type { IToolsKeyValueConfig } from '@bridges/tools/key-value/ports';
+import type { IToolsKeyValueConfig } from '@bridges/tools/key-value/ports/index.js';
 import { Logger } from '@nestjs/common';
 import {
   DEFAULT_IMPERSONATION_PRIVILEGE_DENYLIST,
@@ -6,7 +6,7 @@ import {
   IMPERSONATION_PRIVILEGE_DENYLIST_KEY,
   permissionGrantsPrivilege,
   resolveImpersonationPrivilegeDenylist,
-} from './impersonation-privilege-denylist';
+} from './impersonation-privilege-denylist.js';
 
 // NEW-1 / RESIDUAL-2 (security review, post-F2) — sentinel asserting the floor export exists and
 // is non-empty, so a future refactor that deletes or empties it fails loudly here first.

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
-import { ToolsCreateCustomFieldEntityInput } from '@api/graphql';
-import { ToolsCreateCustomFieldEntitiesService } from '@app/tools/custom-field-entity/application/create/tools-create-custom-field-entities.service';
-import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain';
+import { ToolsCreateCustomFieldEntityInput } from '@api/graphql.js';
+import { ToolsCreateCustomFieldEntitiesService } from '@app/tools/custom-field-entity/application/create/tools-create-custom-field-entities.service.js';
+import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

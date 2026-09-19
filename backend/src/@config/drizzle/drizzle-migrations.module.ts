@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import * as path from 'node:path';
-import { resolveDrizzleMigrationsJournalConfig } from './drizzle-migrations-journal.config';
+import { resolveDrizzleMigrationsJournalConfig } from './drizzle-migrations-journal.config.js';
 
 /**
  * Boot-time runner for the drizzle-kit schema migrations

@@ -42,7 +42,7 @@
 
 // Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -57,14 +57,14 @@ vi.mock(
 
 // TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE
 // import is deferred to a post-`app.init()` `import()`.
-import type { IamCreateAccountPayload } from '@app/iam/account';
-import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
-import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler';
-import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
+import type { IamCreateAccountPayload } from '@app/iam/account/index.js';
+import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js';
+import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler.js';
+import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js';
 
-import { IamAccountTypeEnum } from '@api/graphql';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -75,7 +75,7 @@ import { join } from 'node:path';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const TEST_JWT_SECRET = 'iam-user-sensitive-fields-masking-e2e-secret';
 
@@ -157,17 +157,17 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
 
     // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
     const createUserHandlerModule = await import(
-      '@app/iam/user/application/create/iam-create-user.handler'
+      '@app/iam/user/application/create/iam-create-user.handler.js'
     );
     const CreateUserHandlerClass: typeof IamCreateUserHandler =
       createUserHandlerModule.IamCreateUserHandler;
     const userRepositoryModule = await import(
-      '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository'
+      '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js'
     );
     const UserRepositoryClass: typeof IamDrizzleUserRepository =
       userRepositoryModule.IamDrizzleUserRepository;
     const accountRepositoryModule = await import(
-      '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository'
+      '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js'
     );
     const AccountRepositoryClass: typeof IamDrizzleAccountRepository =
       accountRepositoryModule.IamDrizzleAccountRepository;

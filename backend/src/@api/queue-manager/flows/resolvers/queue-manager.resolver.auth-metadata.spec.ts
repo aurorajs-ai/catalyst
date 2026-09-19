@@ -27,7 +27,7 @@
  */
 
 // Mock the ESM-importing adapter BEFORE any imports that load the decorator chain.
-vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.js', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return { jwtFromRequest: () => null, secretOrKey: 'mock' };
@@ -44,7 +44,7 @@ import {
   QueueManagerDestroyResolver,
   QueueManagerOperateResolver,
   QueueManagerReadResolver,
-} from './queue-manager.resolver';
+} from './queue-manager.resolver.js';
 
 describe('@Auth class-level metadata — authorization bypass regression', () => {
   /**

@@ -1,8 +1,8 @@
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
-import { Auth } from '@aurora/decorators';
+} from '@app/storage-account/file-manager/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   BadRequestException,
   Body,
@@ -17,7 +17,7 @@ import {
   storageAccountMapMulterFileWithStream,
   StorageAccountMulterFile,
   StorageAccountUploadFilePayload,
-} from '../shared';
+} from '../shared/index.js';
 
 // D5 — reuse the SAME env limit that already bounds the GraphQL upload
 // transport (`graphqlUploadExpress` in main.ts). Read at module scope: this

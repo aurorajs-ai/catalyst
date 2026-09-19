@@ -4,12 +4,12 @@ import { Test } from '@nestjs/testing';
 import {
   ProductionPlanningCreateProductionOrderPositionService,
   ProductionPlanningFindProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
+} from '@app/production-planning/production-order-position/index.js';
 import {
   ProductionPlanningFindProductionOrderHeaderByIdService,
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import { ProductionPlanningCreateProductionOrderPositionHandler } from './production-planning-create-production-order-position.handler';
+} from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningCreateProductionOrderPositionHandler } from './production-planning-create-production-order-position.handler.js';
 
 describe('ProductionPlanningCreateProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningCreateProductionOrderPositionHandler;

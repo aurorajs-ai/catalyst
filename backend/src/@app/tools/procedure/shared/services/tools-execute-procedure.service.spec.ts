@@ -3,10 +3,10 @@
 // (see DrizzleRawSqlConnection in the service), no more Sequelize `Transaction`
 // or a live model *instance* — flag updates are parameterized UPDATE by id.
 import type { MockedFunction } from 'vitest';
-import { ToolsProcedureTypeEnum } from '@api/graphql';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
-import { ToolsExecuteProcedureService } from './tools-execute-procedure.service';
+import { ToolsExecuteProcedureService } from './tools-execute-procedure.service.js';
 
 describe('ToolsExecuteProcedureService', () => {
   let service: ToolsExecuteProcedureService;

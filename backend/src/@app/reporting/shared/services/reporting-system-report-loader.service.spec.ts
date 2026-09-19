@@ -3,14 +3,14 @@ import {
   ReportingDeleteReportsService,
   ReportingFindReportService,
   ReportingGetReportsService,
-} from '@app/reporting/report';
-import { ReportingGetReportCategoriesService } from '@app/reporting/report-category';
-import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite';
-import { reportCategories } from '@app/reporting/reporting.seed';
-import { AURORA_REPORT, ReportCube } from '@aurora/modules/report-engine';
+} from '@app/reporting/report/index.js';
+import { ReportingGetReportCategoriesService } from '@app/reporting/report-category/index.js';
+import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
+import { reportCategories } from '@app/reporting/reporting.seed.js';
+import { AURORA_REPORT, ReportCube } from '@aurora/modules/report-engine/index.js';
 import { Test } from '@nestjs/testing';
 
-import { ReportingSystemReportLoaderService } from './reporting-system-report-loader.service';
+import { ReportingSystemReportLoaderService } from './reporting-system-report-loader.service.js';
 
 describe('ReportingSystemReportLoaderService', () => {
   let service: ReportingSystemReportLoaderService;

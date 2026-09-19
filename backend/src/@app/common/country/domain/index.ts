@@ -1,1 +1,1 @@
-export * from './common-country.field-schema';
+export * from './common-country.field-schema.js';

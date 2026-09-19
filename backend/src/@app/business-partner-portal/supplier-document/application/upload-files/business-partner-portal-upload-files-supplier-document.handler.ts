@@ -6,15 +6,15 @@ import {
   BusinessPartnerPortalSupplierDocument,
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service';
-import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
   StorageAccountFileManagerFileUploadedInput,
-} from '@bridges/storage-account/file-manager';
+} from '@bridges/storage-account/file-manager/index.js';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';

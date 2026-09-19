@@ -1,15 +1,15 @@
-import { IamAccount, IamRole, IamTenant } from '@api/graphql';
-import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
-import { IamGetRolesService } from '@app/iam/role';
-import { iamCreatePermissionsFromRoles, iamResolveAccountTenants } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import type { AuthenticatedAccount, IAccountLoader, IAccountLoaderOptions } from '@aurora/modules';
+import { IamAccount, IamRole, IamTenant } from '@api/graphql.js';
+import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
+import { iamCreatePermissionsFromRoles, iamResolveAccountTenants } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import type { AuthenticatedAccount, IAccountLoader, IAccountLoaderOptions } from '@aurora/modules/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   type IAccountCacheInvalidator,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 

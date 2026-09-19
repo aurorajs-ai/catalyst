@@ -11,11 +11,11 @@ vi.mock('bcrypt', () => ({
 
 import type { Mock } from 'vitest';
 import * as bcrypt from 'bcrypt';
-import { InvalidClientError } from '../../flows/domain/errors';
+import { InvalidClientError } from '../../flows/domain/errors/index.js';
 import {
   oAuthAuthenticateApplication,
   type OAuthFindApplicationPort,
-} from './o-auth-authenticate-application.function';
+} from './o-auth-authenticate-application.function.js';
 
 // Typed reference to the mocked compare function
 const bcryptCompareMock = bcrypt.compare as Mock;

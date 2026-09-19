@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { IamTag, IamUpdateTagByIdInput } from '@api/graphql';
-import { IamUpdateTagByIdHandler } from '@app/iam/tag';
-import { Auth } from '@aurora/decorators';
+import { IamTag, IamUpdateTagByIdInput } from '@api/graphql.js';
+import { IamUpdateTagByIdHandler } from '@app/iam/tag/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

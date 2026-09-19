@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
-import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { IamAccount } from '@api/graphql.js';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

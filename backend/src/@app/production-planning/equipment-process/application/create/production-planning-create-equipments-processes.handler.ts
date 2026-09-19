@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
-import { ProductionPlanningCreateEquipmentProcessInput } from '@api/graphql';
-import { ProductionPlanningCreateEquipmentsProcessesService } from '@app/production-planning/equipment-process/application/create/production-planning-create-equipments-processes.service';
-import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain';
+import { ProductionPlanningCreateEquipmentProcessInput } from '@api/graphql.js';
+import { ProductionPlanningCreateEquipmentsProcessesService } from '@app/production-planning/equipment-process/application/create/production-planning-create-equipments-processes.service.js';
+import { ProductionPlanningEquipmentProcessFieldSchema } from '@app/production-planning/equipment-process/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

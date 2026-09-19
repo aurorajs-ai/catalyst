@@ -3,7 +3,7 @@
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';

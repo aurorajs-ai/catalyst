@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalPaymentMode,
   BusinessPartnerPortalUpdatePaymentModeByIdInput,
-} from '@api/graphql';
-import { BusinessPartnerPortalUpdatePaymentModeByIdHandler } from '@app/business-partner-portal/payment-mode';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalUpdatePaymentModeByIdHandler } from '@app/business-partner-portal/payment-mode/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

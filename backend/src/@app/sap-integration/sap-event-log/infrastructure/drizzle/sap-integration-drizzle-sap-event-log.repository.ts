@@ -7,8 +7,8 @@ import {
   SapIntegrationSapEventLog,
   SapIntegrationUpdateSapEventLogByIdInput,
   SapIntegrationUpdateSapEventLogsInput,
-} from '@api/graphql';
-import { sapIntegrationSapEventLogTable } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.schema';
+} from '@api/graphql.js';
+import { sapIntegrationSapEventLogTable } from '@app/sap-integration/sap-event-log/infrastructure/drizzle/sap-integration-drizzle-sap-event-log.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

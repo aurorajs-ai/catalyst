@@ -8,7 +8,7 @@ import {
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountLocalFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
 // Reads the whole readable stream into a single Buffer, so tests can assert
 // on the exact bytes the stream yields.

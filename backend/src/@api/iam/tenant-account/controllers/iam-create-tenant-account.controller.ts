@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
-import { IamCreateTenantAccountDto, IamTenantAccountDto } from '@api/iam/tenant-account';
-import { IamCreateTenantAccountHandler } from '@app/iam/tenant-account';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { IamCreateTenantAccountDto, IamTenantAccountDto } from '@api/iam/tenant-account/index.js';
+import { IamCreateTenantAccountHandler } from '@app/iam/tenant-account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

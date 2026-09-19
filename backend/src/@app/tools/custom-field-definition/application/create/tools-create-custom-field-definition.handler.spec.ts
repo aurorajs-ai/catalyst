@@ -1,11 +1,11 @@
-import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition';
+import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldDefinitionHandler } from './tools-create-custom-field-definition.handler';
-import { ToolsCreateCustomFieldDefinitionService } from './tools-create-custom-field-definition.service';
+import { ToolsCreateCustomFieldDefinitionHandler } from './tools-create-custom-field-definition.handler.js';
+import { ToolsCreateCustomFieldDefinitionService } from './tools-create-custom-field-definition.service.js';
 
 /** Covers design.md D3 (i18n-of-data: active-locale validation + translatedLocales computation). */
 describe('ToolsCreateCustomFieldDefinitionHandler', () => {

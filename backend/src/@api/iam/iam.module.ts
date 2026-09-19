@@ -2,37 +2,37 @@
  * @aurora-catalyst-generated
  * @source cliter/iam
  */
-import { IamHandlers, IamRepositories, IamServices } from '@app/iam';
-import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber';
-import { SharedModule } from '@aurora/shared.module';
+import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
+import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+import { SharedModule } from '@aurora/shared.module.js';
 import {
   IamAccountLoaderAdapter,
   IamAccountProvisionerAdapter,
   IamOperatorAccountReaderAdapter,
-} from '@bridges/iam/account/adapters';
+} from '@bridges/iam/account/adapters/index.js';
 import {
   IamBoundedContextSeederAdapter,
   IamBoundedContextWriterAdapter,
-} from '@bridges/iam/bounded-context/adapters';
+} from '@bridges/iam/bounded-context/adapters/index.js';
 import {
   IamPermissionSeederAdapter,
   IamPermissionWriterAdapter,
-} from '@bridges/iam/permission/adapters';
-import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters';
-import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters';
+} from '@bridges/iam/permission/adapters/index.js';
+import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters/index.js';
+import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/index.js';
 import { Module } from '@nestjs/common';
-import { IamAccountApiControllers, IamAccountApiResolvers } from './account';
-import { IamBoundedContextApiControllers, IamBoundedContextApiResolvers } from './bounded-context';
-import { IamBootstrapSeeder } from './iam-bootstrap.seeder';
-import { IamSeeder } from './iam.seeder';
-import { IamPermissionApiControllers, IamPermissionApiResolvers } from './permission';
-import { IamPermissionRoleApiControllers, IamPermissionRoleApiResolvers } from './permission-role';
-import { IamRoleApiControllers, IamRoleApiResolvers } from './role';
-import { IamRoleAccountApiControllers, IamRoleAccountApiResolvers } from './role-account';
-import { IamTagApiControllers, IamTagApiResolvers } from './tag';
-import { IamTenantApiControllers, IamTenantApiResolvers } from './tenant';
-import { IamTenantAccountApiControllers, IamTenantAccountApiResolvers } from './tenant-account';
-import { IamUserApiControllers, IamUserApiResolvers } from './user';
+import { IamAccountApiControllers, IamAccountApiResolvers } from './account/index.js';
+import { IamBoundedContextApiControllers, IamBoundedContextApiResolvers } from './bounded-context/index.js';
+import { IamBootstrapSeeder } from './iam-bootstrap.seeder.js';
+import { IamSeeder } from './iam.seeder.js';
+import { IamPermissionApiControllers, IamPermissionApiResolvers } from './permission/index.js';
+import { IamPermissionRoleApiControllers, IamPermissionRoleApiResolvers } from './permission-role/index.js';
+import { IamRoleApiControllers, IamRoleApiResolvers } from './role/index.js';
+import { IamRoleAccountApiControllers, IamRoleAccountApiResolvers } from './role-account/index.js';
+import { IamTagApiControllers, IamTagApiResolvers } from './tag/index.js';
+import { IamTenantApiControllers, IamTenantApiResolvers } from './tenant/index.js';
+import { IamTenantAccountApiControllers, IamTenantAccountApiResolvers } from './tenant-account/index.js';
+import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
 
 @Module({
   imports: [SharedModule],

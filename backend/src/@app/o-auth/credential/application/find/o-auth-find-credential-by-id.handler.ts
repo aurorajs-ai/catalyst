@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/credential.aurora.yaml
  */
-import { OAuthCredential } from '@api/graphql';
-import { OAuthFindCredentialByIdService } from '@app/o-auth/credential/application/find/o-auth-find-credential-by-id.service';
-import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain';
+import { OAuthCredential } from '@api/graphql.js';
+import { OAuthFindCredentialByIdService } from '@app/o-auth/credential/application/find/o-auth-find-credential-by-id.service.js';
+import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

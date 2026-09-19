@@ -1,19 +1,19 @@
 import type { Mock } from 'vitest';
-import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql';
+import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql.js';
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
   IamUpdateAccountByIdService,
-} from '@app/iam/account';
-import { IamGetRolesService } from '@app/iam/role';
-import { IamPermissions } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import { IamUpdateUserByIdService } from '@app/iam/user';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
-import { IAM_CLIENT_READER } from '@bridges/iam/client';
+} from '@app/iam/account/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import { IamUpdateUserByIdService } from '@app/iam/user/index.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';
+import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler.js';
 
 const ACCOUNT_ID = 'a1111111-a111-4111-8111-111111111111';
 const CLIENT_OLD = 'c0000000-c000-4000-8000-000000000001';

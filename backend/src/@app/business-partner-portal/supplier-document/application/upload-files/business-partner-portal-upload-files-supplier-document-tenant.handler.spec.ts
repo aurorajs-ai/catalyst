@@ -9,16 +9,16 @@
 // An authenticated account with no linked partner-contact cannot upload, and
 // an account linked to MORE THAN ONE partner-contact is an explicit ambiguous
 // owner error rather than a silent "first match wins" pick.
-import { BusinessPartnerPortalSupplierDocumentStatusEnum, IamAccount } from '@api/graphql';
-import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
+import { BusinessPartnerPortalSupplierDocumentStatusEnum, IamAccount } from '@api/graphql.js';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
 import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+} from '@app/business-partner-portal/supplier-document/index.js';
 import {
   STORAGE_ACCOUNT_FILE_MANAGER,
   StorageAccountFileManagerFile,
-} from '@bridges/storage-account/file-manager';
+} from '@bridges/storage-account/file-manager/index.js';
 import {
   BadRequestException,
   ConflictException,
@@ -28,7 +28,7 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import { Readable } from 'node:stream';
 
-import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from './business-partner-portal-upload-files-supplier-document-tenant.handler';
+import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from './business-partner-portal-upload-files-supplier-document-tenant.handler.js';
 
 const DOCUMENT_ID = 'doc-uuid-2222';
 const ACCOUNT_ID = 'account-uuid-2222';

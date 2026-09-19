@@ -51,7 +51,7 @@
 
 // Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -66,10 +66,10 @@ vi.mock(
 
 // TYPE-ONLY static import (erased at runtime) — see file-header comment for why the VALUE import
 // is deferred to a post-`app.init()` `import()`.
-import type { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository';
+import type { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js';
 
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 // `HttpException` MUST come from the BACKEND's own `@nestjs/common`. This import is the load-
 // bearing part of group A: if core-back ever resolves a second copy again, the exception it
 // constructs stops being an instance of THIS class and group A goes red.
@@ -83,7 +83,7 @@ import { join } from 'node:path';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const TEST_JWT_SECRET = 'core-back-exception-status-e2e-secret';
 
@@ -169,7 +169,7 @@ describe('core-back exceptions — declared status survives the package boundary
 
     // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
     const tagRepositoryModule = await import(
-      '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository'
+      '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js'
     );
     const TagRepositoryClass: typeof IamDrizzleTagRepository =
       tagRepositoryModule.IamDrizzleTagRepository;

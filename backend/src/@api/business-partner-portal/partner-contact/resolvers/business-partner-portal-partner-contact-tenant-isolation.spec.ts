@@ -17,7 +17,7 @@
 // `jwks-rsa` (ESM ts-jest cannot transform). Mock the adapter before any import — same "Jest + @Auth
 // ESM limitation" workaround `partner-contact-tenant-scoping.e2e-spec.ts` uses.
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -30,15 +30,15 @@ vi.mock(
   }),
 );
 
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import {
   BusinessPartnerPortalCreatePartnerContactHandler,
   BusinessPartnerPortalGetPartnerContactsHandler,
-} from '@app/business-partner-portal/partner-contact';
+} from '@app/business-partner-portal/partner-contact/index.js';
 import { TenantScopeViolationError } from '@aurorajs.dev/core-back';
 
-import { BusinessPartnerPortalCreatePartnerContactResolver } from './business-partner-portal-create-partner-contact.resolver';
-import { BusinessPartnerPortalGetPartnerContactsResolver } from './business-partner-portal-get-partner-contacts.resolver';
+import { BusinessPartnerPortalCreatePartnerContactResolver } from './business-partner-portal-create-partner-contact.resolver.js';
+import { BusinessPartnerPortalGetPartnerContactsResolver } from './business-partner-portal-get-partner-contacts.resolver.js';
 
 const scopedAccount = (dTenants: string[]) => ({ dTenants }) as unknown as IamAccount;
 

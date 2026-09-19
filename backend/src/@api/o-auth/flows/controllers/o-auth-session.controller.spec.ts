@@ -15,9 +15,9 @@
  * directly (not via TestingModule) with mocked dependencies.
  */
 import type { Mocked } from 'vitest';
-import type { OAuthHubSessionService } from '@app/o-auth/flows';
+import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import type { Response } from 'express';
-import { OAuthSessionController, resolveAccessToken } from './o-auth-session.controller';
+import { OAuthSessionController, resolveAccessToken } from './o-auth-session.controller.js';
 
 // ---------------------------------------------------------------------------
 // Controller-level tests: Cache-Control + Pragma headers and 204 response

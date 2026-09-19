@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { ProductionPlanningCreateRoomInput, ProductionPlanningRoom } from '@api/graphql';
-import { ProductionPlanningCreateRoomHandler } from '@app/production-planning/room';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningCreateRoomInput, ProductionPlanningRoom } from '@api/graphql.js';
+import { ProductionPlanningCreateRoomHandler } from '@app/production-planning/room/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

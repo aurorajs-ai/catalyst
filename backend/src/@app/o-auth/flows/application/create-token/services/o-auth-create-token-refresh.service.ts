@@ -1,15 +1,15 @@
-import { OAuthAccessToken, OAuthCredentialGrantTypeEnum, OAuthRefreshToken } from '@api/graphql';
+import { OAuthAccessToken, OAuthCredentialGrantTypeEnum, OAuthRefreshToken } from '@api/graphql.js';
 import {
   OAuthCreateAccessTokenService,
   OAuthDrizzleAccessTokenRepository,
-} from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+} from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import {
   OAuthCreateRefreshTokenService,
   OAuthDrizzleRefreshTokenRepository,
-} from '@app/o-auth/refresh-token';
-import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
+} from '@app/o-auth/refresh-token/index.js';
+import { oAuthAuthenticateApplication } from '@app/o-auth/shared/index.js';
 import { unsafeAllowMaskedPropertyQuery, type QueryStatement } from '@aurorajs.dev/core-back';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — the
@@ -20,14 +20,14 @@ import {
   JWT_SIGNER,
   type IAccountLoader,
   type IJwtSigner,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { InvalidGrantError, UnauthorizedClientError } from '../../../domain/errors';
+import { InvalidGrantError, UnauthorizedClientError } from '../../../domain/errors/index.js';
 import type {
   OAuthCreateTokenRefreshInput,
   OAuthCreateTokenResponse,
-} from '../../../domain/flows.types';
+} from '../../../domain/flows.types.js';
 
 @Injectable()
 export class OAuthCreateTokenRefreshService {

@@ -1,7 +1,7 @@
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthHubSessionService } from '@app/o-auth/flows';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
+import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, Controller, Get, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 

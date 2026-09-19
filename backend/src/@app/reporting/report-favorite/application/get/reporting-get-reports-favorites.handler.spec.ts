@@ -21,9 +21,9 @@ import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 
-import { ReportingGetReportsFavoritesHandler } from './reporting-get-reports-favorites.handler';
+import { ReportingGetReportsFavoritesHandler } from './reporting-get-reports-favorites.handler.js';
 
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ATTACKER_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000002';

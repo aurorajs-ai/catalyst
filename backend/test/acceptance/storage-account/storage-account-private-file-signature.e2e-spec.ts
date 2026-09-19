@@ -33,11 +33,11 @@
 // (ESM ts-jest cannot transform). This controller has no `@Auth` and no
 // dependency on the auth module at all, so importing it directly sidesteps
 // the ESM blocker entirely (see project memory "Jest + @Auth ESM limitation").
-import { StorageAccountGetPrivateFileController } from '@api/storage-account/file-manager/controllers/storage-account-get-private-file.controller';
+import { StorageAccountGetPrivateFileController } from '@api/storage-account/file-manager/controllers/storage-account-get-private-file.controller.js';
 import {
   storageAccountSignPrivateUrl,
   storageAccountVerifyPrivateUrlSignature,
-} from '@app/storage-account/shared-access-signature';
+} from '@app/storage-account/shared-access-signature/index.js';
 import { INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';

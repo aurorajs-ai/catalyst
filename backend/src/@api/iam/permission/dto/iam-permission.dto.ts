@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamBoundedContextDto } from '@api/iam/bounded-context';
-import { IamRoleDto } from '@api/iam/role';
+import { IamBoundedContextDto } from '@api/iam/bounded-context/index.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamPermissionDto {

@@ -13,7 +13,7 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ReportingExecuteReportReportHandler } from './reporting-execute-report-report.handler';
+import { ReportingExecuteReportReportHandler } from './reporting-execute-report-report.handler.js';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Stubs

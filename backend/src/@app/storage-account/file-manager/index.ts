@@ -1,2 +1,2 @@
-export * from './domain';
-export * from './infrastructure';
+export * from './domain/index.js';
+export * from './infrastructure/index.js';

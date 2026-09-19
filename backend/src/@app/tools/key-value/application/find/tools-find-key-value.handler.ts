@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsKeyValue } from '@api/graphql';
-import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service';
-import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
+import { ToolsKeyValue } from '@api/graphql.js';
+import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service.js';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

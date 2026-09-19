@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsCreateKeyValueInput, ToolsKeyValue } from '@api/graphql';
-import { ToolsCreateKeyValueHandler } from '@app/tools/key-value';
-import { Auth } from '@aurora/decorators';
+import { ToolsCreateKeyValueInput, ToolsKeyValue } from '@api/graphql.js';
+import { ToolsCreateKeyValueHandler } from '@app/tools/key-value/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

@@ -1,11 +1,11 @@
-export { LacremDatasphereService } from './lacrem-datasphere.service';
-export { LacremPushService } from './lacrem-push.service';
-export { LacremSapAuthService } from './lacrem-sap-auth.service';
-export { LacremShipmentSyncService } from './lacrem-shipment-sync.service';
-export { LacremStockMapper } from './lacrem-stock.mapper';
+export { LacremDatasphereService } from './lacrem-datasphere.service.js';
+export { LacremPushService } from './lacrem-push.service.js';
+export { LacremSapAuthService } from './lacrem-sap-auth.service.js';
+export { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
+export { LacremStockMapper } from './lacrem-stock.mapper.js';
 export type {
   LacremStockRecord,
   SapDatasphereStockResponse,
   SapStockRecord,
-} from './lacrem-stock.mapper';
-export { LacremStockScheduler } from './lacrem-stock.scheduler';
+} from './lacrem-stock.mapper.js';
+export { LacremStockScheduler } from './lacrem-stock.scheduler.js';

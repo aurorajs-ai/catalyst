@@ -6,10 +6,10 @@
 // proof here is the `@ts-expect-error` directive itself: red while `payload: any` raises no
 // error (TS2578, unused directive), green once the payload is typed.
 import type { MockedFunction } from 'vitest';
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential/index.js';
 import { Test } from '@nestjs/testing';
-import { OAuthCreateCredentialService } from './o-auth-create-credential.service';
+import { OAuthCreateCredentialService } from './o-auth-create-credential.service.js';
 
 describe('OAuthCreateCredentialService — typed write contract (grantType compile-time)', () => {
   let service: OAuthCreateCredentialService;

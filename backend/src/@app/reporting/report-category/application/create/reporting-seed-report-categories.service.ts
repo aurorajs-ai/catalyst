@@ -1,5 +1,5 @@
-import { ReportingCreateReportCategoryInput } from '@api/graphql';
-import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.repository';
+import { ReportingCreateReportCategoryInput } from '@api/graphql.js';
+import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.repository.js';
 import { Injectable } from '@nestjs/common';
 
 /**

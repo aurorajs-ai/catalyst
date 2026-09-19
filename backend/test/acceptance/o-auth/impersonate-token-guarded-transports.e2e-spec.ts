@@ -34,7 +34,7 @@
 
 // Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -47,9 +47,9 @@ vi.mock(
   }),
 );
 
-import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder';
+import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
 // Deep import (NOT the '@aurora/modules' barrel) — see the ESM note above.
-import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports';
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -61,7 +61,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const IMPERSONALIZE_PERMISSION = 'oAuth.credential.impersonalize';
 const CREDENTIAL_GET_PERMISSION = 'oAuth.credential.get';

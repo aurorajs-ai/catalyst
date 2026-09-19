@@ -1,7 +1,7 @@
 // Consumed by `@bridges/iam/user/adapters/iam-credential-verifier.adapter.ts` to back the
 // `ICredentialVerifier` port declared in `@aurora/modules`.
-import { IamUser } from '@api/graphql';
-import { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
+import { IamUser } from '@api/graphql.js';
+import { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';

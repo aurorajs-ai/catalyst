@@ -23,10 +23,10 @@
  *       trigger the eager-load — the explicit `relations` node on the QueryStatement
  *       is required.
  */
-import { ReportingReport } from '@api/graphql';
-import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite';
-import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service';
-import { ReportRegistry } from '@aurora/modules';
+import { ReportingReport } from '@api/graphql.js';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
+import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service.js';
+import { ReportRegistry } from '@aurora/modules/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
 

@@ -1,9 +1,9 @@
-import { StorageAccountFileManagerFileInput } from '@api/graphql';
+import { StorageAccountFileManagerFileInput } from '@api/graphql.js';
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
-import { Auth } from '@aurora/decorators';
+} from '@app/storage-account/file-manager/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Body, Controller, Post } from '@nestjs/common';
 
 // REST transport parity for `StorageAccountCopyFileManagerResolver` — same

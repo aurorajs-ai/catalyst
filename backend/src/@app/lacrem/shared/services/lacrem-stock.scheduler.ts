@@ -1,7 +1,7 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { LacremShipmentSyncService } from './lacrem-shipment-sync.service';
+import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
 
 /**
  * PostgreSQL advisory lock ID reserved exclusively for LacremStockScheduler.

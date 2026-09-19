@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
-import { ProductionPlanningProduct } from '@api/graphql';
-import { ProductionPlanningDeleteProductByIdService } from '@app/production-planning/product/application/delete/production-planning-delete-product-by-id.service';
-import { ProductionPlanningFindProductByIdService } from '@app/production-planning/product/application/find/production-planning-find-product-by-id.service';
-import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
+import { ProductionPlanningProduct } from '@api/graphql.js';
+import { ProductionPlanningDeleteProductByIdService } from '@app/production-planning/product/application/delete/production-planning-delete-product-by-id.service.js';
+import { ProductionPlanningFindProductByIdService } from '@app/production-planning/product/application/find/production-planning-find-product-by-id.service.js';
+import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

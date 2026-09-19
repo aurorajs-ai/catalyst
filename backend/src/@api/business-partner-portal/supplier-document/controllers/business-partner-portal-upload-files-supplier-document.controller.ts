@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { Auth } from '@aurora/decorators';
+import { Auth } from '@aurora/decorators/index.js';
 import { Controller, NotImplementedException, Post } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 

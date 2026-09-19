@@ -6,28 +6,28 @@ vi.mock('bcrypt', () => ({
 }));
 
 import type { Mock } from 'vitest';
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
 import {
   OAuthCreateAccessTokenService,
   OAuthDrizzleAccessTokenRepository,
-} from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+} from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import {
   OAuthCreateRefreshTokenService,
   OAuthDrizzleRefreshTokenRepository,
-} from '@app/o-auth/refresh-token';
+} from '@app/o-auth/refresh-token/index.js';
 // Deep import — the '@aurora/modules' barrel drags the authentication module's
 // jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
   InvalidGrantError,
   UnauthorizedClientError,
-} from '../../../domain/errors';
-import type { OAuthCreateTokenRefreshInput } from '../../../domain/flows.types';
-import { OAuthCreateTokenRefreshService } from './o-auth-create-token-refresh.service';
+} from '../../../domain/errors/index.js';
+import type { OAuthCreateTokenRefreshInput } from '../../../domain/flows.types.js';
+import { OAuthCreateTokenRefreshService } from './o-auth-create-token-refresh.service.js';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const PASSWORD_CLIENT_ID = 'cli-1111-1111-1111-111111111111';

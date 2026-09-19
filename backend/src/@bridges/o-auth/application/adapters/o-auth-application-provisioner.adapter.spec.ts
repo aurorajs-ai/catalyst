@@ -13,52 +13,52 @@
 // lightweight stubs before any real import loads, isolating the adapter under test.
 
 // — vi.mock calls must come before imports (hoisted by Vitest) ————
-vi.mock('@api/graphql', () => ({
+vi.mock('@api/graphql.js', () => ({
   OAuthClientGrantTypeEnum: { AUTHORIZATION_CODE: 'AUTHORIZATION_CODE' },
 }));
 // Each module mock includes both the handler/service AND the repository class,
 // so the same file serves provision() tests (handlers) and deprovision() tests (repos).
-vi.mock('@app/o-auth/application', () => ({
+vi.mock('@app/o-auth/application/index.js', () => ({
   OAuthCreateApplicationHandler: class OAuthCreateApplicationHandler {},
   OAuthFindApplicationByIdService: class OAuthFindApplicationByIdService {},
   OAuthDrizzleApplicationRepository: class OAuthDrizzleApplicationRepository {},
 }));
-vi.mock('@app/o-auth/client', () => ({
+vi.mock('@app/o-auth/client/index.js', () => ({
   OAuthCreateClientHandler: class OAuthCreateClientHandler {},
   OAuthDrizzleClientRepository: class OAuthDrizzleClientRepository {},
 }));
-vi.mock('@app/o-auth/application-client', () => ({
+vi.mock('@app/o-auth/application-client/index.js', () => ({
   OAuthCreateApplicationClientService: class OAuthCreateApplicationClientService {},
   OAuthDrizzleApplicationClientRepository: class OAuthDrizzleApplicationClientRepository {},
 }));
-vi.mock('@app/o-auth/access-token', () => ({
+vi.mock('@app/o-auth/access-token/index.js', () => ({
   OAuthDrizzleAccessTokenRepository: class OAuthDrizzleAccessTokenRepository {},
 }));
-vi.mock('@app/o-auth/refresh-token', () => ({
+vi.mock('@app/o-auth/refresh-token/index.js', () => ({
   OAuthDrizzleRefreshTokenRepository: class OAuthDrizzleRefreshTokenRepository {},
 }));
-vi.mock('@app/o-auth/shared', () => ({
+vi.mock('@app/o-auth/shared/index.js', () => ({
   generateApplicationSecret: vi.fn(),
 }));
 
 // — imports (load after vi.mock hoisting resolves to stubs) ——————————————
 import type { Mock } from 'vitest';
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import {
   OAuthCreateApplicationHandler,
   OAuthDrizzleApplicationRepository,
-} from '@app/o-auth/application';
+} from '@app/o-auth/application/index.js';
 import {
   OAuthCreateApplicationClientService,
   OAuthDrizzleApplicationClientRepository,
-} from '@app/o-auth/application-client';
-import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { generateApplicationSecret } from '@app/o-auth/shared';
+} from '@app/o-auth/application-client/index.js';
+import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client/index.js';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
+import { generateApplicationSecret } from '@app/o-auth/shared/index.js';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { OAuthApplicationProvisionerAdapter } from './o-auth-application-provisioner.adapter';
+import { OAuthApplicationProvisionerAdapter } from './o-auth-application-provisioner.adapter.js';
 
 describe('OAuthApplicationProvisionerAdapter', () => {
   let adapter: OAuthApplicationProvisionerAdapter;

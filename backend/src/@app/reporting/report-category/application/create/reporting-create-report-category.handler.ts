@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-category.aurora.yaml
  */
-import { ReportingCreateReportCategoryInput, ReportingReportCategory } from '@api/graphql';
-import { ReportingCreateReportCategoryService } from '@app/reporting/report-category/application/create/reporting-create-report-category.service';
-import { ReportingFindReportCategoryByIdService } from '@app/reporting/report-category/application/find/reporting-find-report-category-by-id.service';
-import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
-import { reportingAssertValidColor } from '@app/reporting/report-category/shared';
+import { ReportingCreateReportCategoryInput, ReportingReportCategory } from '@api/graphql.js';
+import { ReportingCreateReportCategoryService } from '@app/reporting/report-category/application/create/reporting-create-report-category.service.js';
+import { ReportingFindReportCategoryByIdService } from '@app/reporting/report-category/application/find/reporting-find-report-category-by-id.service.js';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
+import { reportingAssertValidColor } from '@app/reporting/report-category/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

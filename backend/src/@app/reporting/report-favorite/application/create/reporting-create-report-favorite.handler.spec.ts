@@ -19,9 +19,9 @@ import { Test } from '@nestjs/testing';
 import {
   ReportingCreateReportFavoriteService,
   ReportingFindReportFavoriteByIdService,
-} from '@app/reporting/report-favorite';
+} from '@app/reporting/report-favorite/index.js';
 
-import { ReportingCreateReportFavoriteHandler } from './reporting-create-report-favorite.handler';
+import { ReportingCreateReportFavoriteHandler } from './reporting-create-report-favorite.handler.js';
 
 const REPORT_ID = 'aaaaaaaa-0000-4000-8000-000000000011';
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';

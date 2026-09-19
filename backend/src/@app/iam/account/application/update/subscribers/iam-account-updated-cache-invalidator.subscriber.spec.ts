@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
-import type { IamAccount } from '@api/graphql';
-import { IamAccountUpdatedCacheInvalidatorSubscriber } from './iam-account-updated-cache-invalidator.subscriber';
+import type { IamAccount } from '@api/graphql.js';
+import { IamAccountUpdatedCacheInvalidatorSubscriber } from './iam-account-updated-cache-invalidator.subscriber.js';
 
 // The subscriber only ever reads `.id`; the event's real payload is a full IamAccount, but
 // tests only need to prove id-extraction and per-id resilience — not field-schema fidelity.

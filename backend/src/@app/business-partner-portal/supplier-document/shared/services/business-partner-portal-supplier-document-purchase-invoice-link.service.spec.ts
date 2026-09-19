@@ -1,8 +1,8 @@
-import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/index.js';
 import { ConflictException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from './business-partner-portal-supplier-document-purchase-invoice-link.service';
+import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from './business-partner-portal-supplier-document-purchase-invoice-link.service.js';
 
 describe('BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService', () => {
   let service: BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService;

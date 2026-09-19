@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app-account.aurora.yaml
  */
-import { HubPaginateAppsAccountsHandler } from '@app/hub/app-account';
-import { Auth } from '@aurora/decorators';
+import { HubPaginateAppsAccountsHandler } from '@app/hub/app-account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

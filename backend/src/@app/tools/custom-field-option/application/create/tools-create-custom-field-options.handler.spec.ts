@@ -2,8 +2,8 @@ import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldOptionsHandler } from './tools-create-custom-field-options.handler';
-import { ToolsCreateCustomFieldOptionsService } from './tools-create-custom-field-options.service';
+import { ToolsCreateCustomFieldOptionsHandler } from './tools-create-custom-field-options.handler.js';
+import { ToolsCreateCustomFieldOptionsService } from './tools-create-custom-field-options.service.js';
 
 /**
  * judgment-day Round 1, issue 6 — el bulk create se saltaba la validación i18n +

@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
+import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningRoomDto {

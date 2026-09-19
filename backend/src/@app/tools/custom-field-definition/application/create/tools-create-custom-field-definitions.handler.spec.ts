@@ -1,10 +1,10 @@
-import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
+import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldDefinitionsHandler } from './tools-create-custom-field-definitions.handler';
-import { ToolsCreateCustomFieldDefinitionsService } from './tools-create-custom-field-definitions.service';
+import { ToolsCreateCustomFieldDefinitionsHandler } from './tools-create-custom-field-definitions.handler.js';
+import { ToolsCreateCustomFieldDefinitionsService } from './tools-create-custom-field-definitions.service.js';
 
 /**
  * judgment-day Round 1, issue 6 — the bulk create bypassed the per-item i18n validation +

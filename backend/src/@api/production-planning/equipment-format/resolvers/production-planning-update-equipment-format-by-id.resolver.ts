@@ -5,9 +5,9 @@
 import {
   ProductionPlanningEquipmentFormat,
   ProductionPlanningUpdateEquipmentFormatByIdInput,
-} from '@api/graphql';
-import { ProductionPlanningUpdateEquipmentFormatByIdHandler } from '@app/production-planning/equipment-format';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ProductionPlanningUpdateEquipmentFormatByIdHandler } from '@app/production-planning/equipment-format/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

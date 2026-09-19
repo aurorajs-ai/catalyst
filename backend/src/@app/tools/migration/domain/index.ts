@@ -1,1 +1,1 @@
-export * from './tools-migration.field-schema';
+export * from './tools-migration.field-schema.js';

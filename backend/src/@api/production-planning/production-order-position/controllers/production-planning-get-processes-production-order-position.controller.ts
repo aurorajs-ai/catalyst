@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { ProductionPlanningProcessDto } from '@api/production-planning/process';
-import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from '@app/production-planning/production-order-position';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
+import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from '@app/production-planning/production-order-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 

@@ -3,12 +3,12 @@
 // `business-partner-portal.seeder.ts` without the codegen header, since this
 // BC is hand-written net-new (no cliter schema). Catalyst has no command bus,
 // so seeding goes through the `@bridges/iam` write ports.
-import { boundedContexts, permissions } from '@app/storage-account/storage-account.seed';
+import { boundedContexts, permissions } from '@app/storage-account/storage-account.seed.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   type IIamBoundedContextSeeder,
-} from '@bridges/iam/bounded-context/ports';
-import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports';
+} from '@bridges/iam/bounded-context/ports/index.js';
+import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports/index.js';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()

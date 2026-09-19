@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-category.aurora.yaml
  */
-import { ReportingReportDto } from '@api/reporting/report';
+import { ReportingReportDto } from '@api/reporting/report/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReportingReportCategoryDto {

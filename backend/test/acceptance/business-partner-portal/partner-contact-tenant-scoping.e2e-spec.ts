@@ -62,7 +62,7 @@
 // The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import — mirrors
 // every other acceptance suite that boots the full AppModule.
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -76,7 +76,7 @@ vi.mock(
 );
 
 // Deep import (NOT the '@aurora/modules' barrel) — see the ESM note above.
-import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports';
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -88,7 +88,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const GET_PERMISSION = 'businessPartnerPortal.partnerContact.get';
 const CREATE_PERMISSION = 'businessPartnerPortal.partnerContact.create';

@@ -5,9 +5,9 @@
 import {
   ReportingReportCategoryDto,
   ReportingUpdateReportCategoriesDto,
-} from '@api/reporting/report-category';
-import { ReportingUpdateReportCategoriesHandler } from '@app/reporting/report-category';
-import { Auth } from '@aurora/decorators';
+} from '@api/reporting/report-category/index.js';
+import { ReportingUpdateReportCategoriesHandler } from '@app/reporting/report-category/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

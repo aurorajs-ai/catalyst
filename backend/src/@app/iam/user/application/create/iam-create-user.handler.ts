@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
-import { IamCreateUserInput, IamUser } from '@api/graphql';
-import { IamCreateUserService } from '@app/iam/user/application/create/iam-create-user.service';
-import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service';
-import { IamUserFieldSchema } from '@app/iam/user/domain';
+import { IamCreateUserInput, IamUser } from '@api/graphql.js';
+import { IamCreateUserService } from '@app/iam/user/application/create/iam-create-user.service.js';
+import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service.js';
+import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

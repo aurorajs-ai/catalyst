@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPermissionDto } from '@api/iam/permission';
-import { IamRoleDto } from '@api/iam/role';
+import { IamPermissionDto } from '@api/iam/permission/index.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamPermissionRoleDto {

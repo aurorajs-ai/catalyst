@@ -17,8 +17,8 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
-import { LacremPushService } from './lacrem-push.service';
-import type { LacremStockRecord } from './lacrem-stock.mapper';
+import { LacremPushService } from './lacrem-push.service.js';
+import type { LacremStockRecord } from './lacrem-stock.mapper.js';
 
 const API_URL = 'https://lacrem-api.example.com/stock';
 const USERNAME = 'lacrem-user';

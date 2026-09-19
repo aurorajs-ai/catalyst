@@ -1,6 +1,6 @@
 import { InternalServerErrorException } from '@nestjs/common';
 
-import { ReportPreflightService } from './report-preflight.service';
+import { ReportPreflightService } from './report-preflight.service.js';
 
 // ---------------------------------------------------------------------------
 // Helpers

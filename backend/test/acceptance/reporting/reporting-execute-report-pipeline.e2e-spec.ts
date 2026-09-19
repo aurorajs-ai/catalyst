@@ -24,7 +24,7 @@
 
 // Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -37,17 +37,17 @@ vi.mock(
   }),
 );
 
-import type { ExecuteReportInput } from '@app/reporting/report';
+import type { ExecuteReportInput } from '@app/reporting/report/index.js';
 import {
   ReportingExecuteReportReportHandler,
   ReportingGetReportingCatalogReportHandler,
-} from '@app/reporting/report';
+} from '@app/reporting/report/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 type Row = Record<string, unknown>;
 

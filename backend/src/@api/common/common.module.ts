@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/common
  */
-import { CommonHandlers, CommonRepositories, CommonServices } from '@app/common';
-import { CommonLangSeeder } from '@app/common/shared';
-import { SharedModule } from '@aurora/shared.module';
+import { CommonHandlers, CommonRepositories, CommonServices } from '@app/common/index.js';
+import { CommonLangSeeder } from '@app/common/shared/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
-import { CommonSeeder } from './common.seeder';
-import { CommonCountryApiControllers, CommonCountryApiResolvers } from './country';
-import { CommonLangApiControllers, CommonLangApiResolvers } from './lang';
+import { CommonSeeder } from './common.seeder.js';
+import { CommonCountryApiControllers, CommonCountryApiResolvers } from './country/index.js';
+import { CommonLangApiControllers, CommonLangApiResolvers } from './lang/index.js';
 
 @Module({
   imports: [SharedModule],

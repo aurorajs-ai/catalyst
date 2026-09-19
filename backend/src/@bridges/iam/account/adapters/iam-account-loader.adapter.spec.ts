@@ -1,12 +1,12 @@
 import type { Mock } from 'vitest';
-import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
-import { IamGetRolesService } from '@app/iam/role';
-import { IamGetTenantsService } from '@app/iam/tenant';
+import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamAccountLoaderAdapter } from './iam-account-loader.adapter';
+import { IamAccountLoaderAdapter } from './iam-account-loader.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 

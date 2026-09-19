@@ -1,4 +1,4 @@
-import { StorageAccountSharedAccessSignatureService } from '../domain';
+import { StorageAccountSharedAccessSignatureService } from '../domain/index.js';
 
 export interface StorageAccountApplySharedAccessSignatureOptions {
   // Expiration duration in MILLISECONDS (see `SharedAccessSignatureExpiration`).

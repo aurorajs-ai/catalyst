@@ -1,1 +1,1 @@
-export * from './sap-integration-sap-event-log.field-schema';
+export * from './sap-integration-sap-event-log.field-schema.js';

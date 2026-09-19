@@ -27,12 +27,12 @@ import {
   OAuthCreateApplicationHandler,
   OAuthFindApplicationService,
   OAuthUpdateApplicationByIdHandler,
-} from '@app/o-auth/application';
+} from '@app/o-auth/application/index.js';
 import {
   OAuthCreateApplicationClientService,
   OAuthFindApplicationClientByIdService,
-} from '@app/o-auth/application-client';
-import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
+} from '@app/o-auth/application-client/index.js';
+import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client/index.js';
 
 import {
   BOOTSTRAP_OAUTH_APP_CODE,
@@ -40,7 +40,7 @@ import {
   BOOTSTRAP_OAUTH_APP_SECRET,
   BOOTSTRAP_OAUTH_CLIENT_ID,
   OAuthBootstrapSeeder,
-} from './o-auth-bootstrap.seeder';
+} from './o-auth-bootstrap.seeder.js';
 
 const bcryptCompareMock = bcrypt.compare as Mock;
 

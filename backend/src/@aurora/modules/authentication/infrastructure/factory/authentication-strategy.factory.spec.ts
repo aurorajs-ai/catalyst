@@ -9,10 +9,10 @@ import { generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ACCOUNT_LOADER } from '../../domain/ports';
-import { authenticationStrategyProvider } from './authentication-strategy.factory';
-import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter';
-import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter';
+import { ACCOUNT_LOADER } from '../../domain/ports/index.js';
+import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
+import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
+import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 
 // ---------------------------------------------------------------------------
 // JwtSignerAdapter — none mode
@@ -172,7 +172,7 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
 // ---------------------------------------------------------------------------
 
 // Mock the ESM-importing module before any imports run.
-vi.mock('../strategies/aurora-hub', () => ({
+vi.mock('../strategies/aurora-hub/index.js', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {},
 }));
 

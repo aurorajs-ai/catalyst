@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
-import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
-import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain';
+import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
+import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

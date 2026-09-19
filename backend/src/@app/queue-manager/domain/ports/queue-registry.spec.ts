@@ -23,13 +23,13 @@
  */
 import { Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers';
-import type { QueueRetentionPolicy } from './queue-inspector.port';
+import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers.js';
+import type { QueueRetentionPolicy } from './queue-inspector.port.js';
 import {
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
-} from './queue-registry.token';
+} from './queue-registry.token.js';
 
 /**
  * Minimal consumer that mirrors BullBoardQueueInspectorAdapter's injection point.

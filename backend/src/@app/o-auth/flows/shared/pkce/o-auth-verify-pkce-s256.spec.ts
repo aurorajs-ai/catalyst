@@ -1,5 +1,5 @@
-import { InvalidRequestError } from '../../domain/errors';
-import { oAuthVerifyPkceS256 } from './o-auth-verify-pkce-s256';
+import { InvalidRequestError } from '../../domain/errors/index.js';
+import { oAuthVerifyPkceS256 } from './o-auth-verify-pkce-s256.js';
 
 /**
  * Tests for PKCE S256 verification helper.

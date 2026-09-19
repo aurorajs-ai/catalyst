@@ -5,9 +5,9 @@ import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header';
-import { ProductionPlanningCloseProductionOrderPositionHandler } from './production-planning-close-production-order-position.handler';
+} from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningCloseProductionOrderPositionHandler } from './production-planning-close-production-order-position.handler.js';
 
 describe('ProductionPlanningCloseProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningCloseProductionOrderPositionHandler;

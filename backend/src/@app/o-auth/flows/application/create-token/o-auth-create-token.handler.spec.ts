@@ -4,11 +4,11 @@ import {
   InvalidClientError,
   InvalidRequestError,
   UnsupportedGrantTypeError,
-} from '../../domain/errors';
-import { OAuthCreateTokenHandler } from './o-auth-create-token.handler';
-import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
-import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
-import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
+} from '../../domain/errors/index.js';
+import { OAuthCreateTokenHandler } from './o-auth-create-token.handler.js';
+import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service.js';
+import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service.js';
+import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service.js';
 
 const buildResponse = () => ({
   access_token: 'header.payload.signature',

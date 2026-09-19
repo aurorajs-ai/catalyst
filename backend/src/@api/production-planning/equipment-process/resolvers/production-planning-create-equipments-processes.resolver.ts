@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
-import { ProductionPlanningCreateEquipmentProcessInput } from '@api/graphql';
-import { ProductionPlanningCreateEquipmentsProcessesHandler } from '@app/production-planning/equipment-process';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningCreateEquipmentProcessInput } from '@api/graphql.js';
+import { ProductionPlanningCreateEquipmentsProcessesHandler } from '@app/production-planning/equipment-process/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

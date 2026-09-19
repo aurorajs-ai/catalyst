@@ -17,9 +17,9 @@
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import type { ReportCube } from './report-cube.types';
-import { ReportEngineModule } from './report-engine.module';
-import { ReportRegistry } from './report-registry';
+import type { ReportCube } from './report-cube.types.js';
+import { ReportEngineModule } from './report-engine.module.js';
+import { ReportRegistry } from './report-registry.js';
 
 // ---------------------------------------------------------------------------
 // Minimal valid cube (primaryTableAlias must appear in tenantColumns)

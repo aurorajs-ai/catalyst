@@ -9,9 +9,9 @@
  *    handlerMeta.currentAccount is undefined and the handler's fail-closed
  *    guard rejects every request.
  */
-import { IamAccount, Pagination } from '@api/graphql';
-import { ReportingPaginateReportsFavoritesHandler } from '@app/reporting/report-favorite';
-import { Auth } from '@aurora/decorators';
+import { IamAccount, Pagination } from '@api/graphql.js';
+import { ReportingPaginateReportsFavoritesHandler } from '@app/reporting/report-favorite/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

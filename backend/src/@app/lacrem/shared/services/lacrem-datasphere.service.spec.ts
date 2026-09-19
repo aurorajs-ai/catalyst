@@ -18,9 +18,9 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
 import { of, throwError } from 'rxjs';
-import { LacremDatasphereService } from './lacrem-datasphere.service';
-import { LacremSapAuthService } from './lacrem-sap-auth.service';
-import type { SapDatasphereStockResponse } from './lacrem-stock.mapper';
+import { LacremDatasphereService } from './lacrem-datasphere.service.js';
+import { LacremSapAuthService } from './lacrem-sap-auth.service.js';
+import type { SapDatasphereStockResponse } from './lacrem-stock.mapper.js';
 
 const API_BASE_URL = 'https://datasphere.example.com/odata/v4';
 const STOCK_VIEW = 'ANALYTICAL_MODEL_V_EQUIPOS_RFV_CLIENTES_LACREM';

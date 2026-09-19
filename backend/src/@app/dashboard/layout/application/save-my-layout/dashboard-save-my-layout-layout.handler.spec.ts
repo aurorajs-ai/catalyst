@@ -24,15 +24,15 @@
  * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
  */
 
-vi.mock('@api/graphql', () => ({}));
-vi.mock('@api/dashboard/layout', () => ({}));
-vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@api/dashboard/layout/index.js', () => ({}));
+vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service.js', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
 }));
-vi.mock('@app/dashboard/layout/application/create/dashboard-create-layout.service', () => ({
+vi.mock('@app/dashboard/layout/application/create/dashboard-create-layout.service.js', () => ({
   DashboardCreateLayoutService: class DashboardCreateLayoutService {},
 }));
-vi.mock('@app/dashboard/layout-item', () => ({
+vi.mock('@app/dashboard/layout-item/index.js', () => ({
   DashboardCreateLayoutItemHandler: class DashboardCreateLayoutItemHandler {},
   DashboardGetLayoutItemsService: class DashboardGetLayoutItemsService {},
   DashboardDeleteLayoutItemByIdService: class DashboardDeleteLayoutItemByIdService {},
@@ -52,16 +52,16 @@ import {
   DashboardCreateLayoutItemHandler,
   DashboardDeleteLayoutItemByIdService,
   DashboardGetLayoutItemsService,
-} from '@app/dashboard/layout-item';
-import { DashboardCreateLayoutService } from '@app/dashboard/layout/application/create/dashboard-create-layout.service';
-import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
+} from '@app/dashboard/layout-item/index.js';
+import { DashboardCreateLayoutService } from '@app/dashboard/layout/application/create/dashboard-create-layout.service.js';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service.js';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   DashboardSaveMyLayoutLayoutHandler,
   assertXorOwner,
-} from './dashboard-save-my-layout-layout.handler';
+} from './dashboard-save-my-layout-layout.handler.js';
 
 const SERVER_LAYOUT_ID = 'layout-OWNED-0000-0000-000000000001';
 const FOREIGN_LAYOUT_ID = 'layout-VICTIM-0000-0000-00000000ffff';

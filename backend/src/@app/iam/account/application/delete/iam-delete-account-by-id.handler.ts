@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
-import { IamDeleteAccountByIdService } from '@app/iam/account/application/delete/iam-delete-account-by-id.service';
-import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service';
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { IamAccount } from '@api/graphql.js';
+import { IamDeleteAccountByIdService } from '@app/iam/account/application/delete/iam-delete-account-by-id.service.js';
+import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

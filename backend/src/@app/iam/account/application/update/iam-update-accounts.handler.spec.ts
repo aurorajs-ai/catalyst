@@ -1,14 +1,14 @@
 import type { Mock } from 'vitest';
-import { IamAccount, IamAccountTypeEnum, IamUpdateAccountsInput } from '@api/graphql';
+import { IamAccount, IamAccountTypeEnum, IamUpdateAccountsInput } from '@api/graphql.js';
 import {
   IamCountAccountService,
   IamGetAccountsService,
   IamUpdateAccountsService,
-} from '@app/iam/account';
+} from '@app/iam/account/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamUpdateAccountsHandler } from './iam-update-accounts.handler';
+import { IamUpdateAccountsHandler } from './iam-update-accounts.handler.js';
 
 const buildPayload = (overrides: Partial<IamUpdateAccountsInput> = {}): IamUpdateAccountsInput => ({
   ...overrides,

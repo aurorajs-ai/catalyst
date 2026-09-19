@@ -7,8 +7,8 @@ import {
   ToolsMigration,
   ToolsUpdateMigrationByIdInput,
   ToolsUpdateMigrationsInput,
-} from '@api/graphql';
-import { toolsMigrationTable } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.schema';
+} from '@api/graphql.js';
+import { toolsMigrationTable } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

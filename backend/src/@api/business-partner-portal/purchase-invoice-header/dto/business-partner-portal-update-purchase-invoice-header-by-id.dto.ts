@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {

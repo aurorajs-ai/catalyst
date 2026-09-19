@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonCreateLangInput } from '@api/graphql';
-import { CommonCreateLangsHandler } from '@app/common/lang';
-import { Auth } from '@aurora/decorators';
+import { CommonCreateLangInput } from '@api/graphql.js';
+import { CommonCreateLangsHandler } from '@app/common/lang/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

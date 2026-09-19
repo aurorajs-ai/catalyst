@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonLangDirEnum } from '@api/graphql';
+import { CommonLangDirEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CommonLangDto {

@@ -1,11 +1,11 @@
 import type { Mock } from 'vitest';
-import { IamAccount, IamUpdateTenantsInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
+import { IamAccount, IamUpdateTenantsInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamGetTenantsService } from '../get/iam-get-tenants.service';
-import { IamUpdateTenantsHandler } from './iam-update-tenants.handler';
-import { IamUpdateTenantsService } from './iam-update-tenants.service';
+import { IamGetTenantsService } from '../get/iam-get-tenants.service.js';
+import { IamUpdateTenantsHandler } from './iam-update-tenants.handler.js';
+import { IamUpdateTenantsService } from './iam-update-tenants.service.js';
 
 const PARENT_ID = '11111111-1111-4111-8111-111111111111';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';

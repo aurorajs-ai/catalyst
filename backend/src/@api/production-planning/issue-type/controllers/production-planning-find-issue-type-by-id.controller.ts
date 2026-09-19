@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { ProductionPlanningIssueTypeDto } from '@api/production-planning/issue-type';
-import { ProductionPlanningFindIssueTypeByIdHandler } from '@app/production-planning/issue-type';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningIssueTypeDto } from '@api/production-planning/issue-type/index.js';
+import { ProductionPlanningFindIssueTypeByIdHandler } from '@app/production-planning/issue-type/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

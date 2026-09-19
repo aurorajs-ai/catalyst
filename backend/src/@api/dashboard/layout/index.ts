@@ -8,7 +8,7 @@
  * excludedFiles). Re-apply this pruned surface after regen.
  */
 // 1 - export DTOs
-export { DashboardLayoutDto } from './dto/dashboard-layout.dto';
+export { DashboardLayoutDto } from './dto/dashboard-layout.dto.js';
 
 // 2 - export controllers
 export { DashboardMyLayoutLayoutController, DashboardSaveMyLayoutLayoutController };
@@ -17,12 +17,12 @@ export { DashboardMyLayoutLayoutController, DashboardSaveMyLayoutLayoutControlle
 export { DashboardMyLayoutLayoutResolver, DashboardSaveMyLayoutLayoutResolver };
 
 // 4 - import controllers
-import { DashboardMyLayoutLayoutController } from './controllers/dashboard-my-layout-layout.controller';
-import { DashboardSaveMyLayoutLayoutController } from './controllers/dashboard-save-my-layout-layout.controller';
+import { DashboardMyLayoutLayoutController } from './controllers/dashboard-my-layout-layout.controller.js';
+import { DashboardSaveMyLayoutLayoutController } from './controllers/dashboard-save-my-layout-layout.controller.js';
 
 // 5 - import resolvers
-import { DashboardMyLayoutLayoutResolver } from './resolvers/dashboard-my-layout-layout.resolver';
-import { DashboardSaveMyLayoutLayoutResolver } from './resolvers/dashboard-save-my-layout-layout.resolver';
+import { DashboardMyLayoutLayoutResolver } from './resolvers/dashboard-my-layout-layout.resolver.js';
+import { DashboardSaveMyLayoutLayoutResolver } from './resolvers/dashboard-save-my-layout-layout.resolver.js';
 
 export const DashboardLayoutApiControllers = [
   DashboardMyLayoutLayoutController,

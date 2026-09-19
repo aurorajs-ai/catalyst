@@ -37,7 +37,7 @@
 
 // The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import.
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -58,14 +58,14 @@ vi.mock(
 // "A circular dependency has been detected inside HubModule" at compile().
 // The class VALUE is dynamically imported in beforeAll AFTER AppModule has
 // fully loaded the aggregate in its own (safe) order.
-import type { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+import type { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data
@@ -120,7 +120,7 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     // the type-only static import above (type-only imports are erased — they
     // add no runtime edge to the module graph).
     const hubCreateAppHandlerModule = await import(
-      '@app/hub/app/application/create/hub-create-app.handler'
+      '@app/hub/app/application/create/hub-create-app.handler.js'
     );
     const HubCreateAppHandlerClass: typeof HubCreateAppHandler =
       hubCreateAppHandlerModule.HubCreateAppHandler;

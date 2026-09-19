@@ -5,9 +5,9 @@ import { Test } from '@nestjs/testing';
 import {
   ReportingCreateReportCategoryService,
   ReportingFindReportCategoryByIdService,
-} from '@app/reporting/report-category';
+} from '@app/reporting/report-category/index.js';
 
-import { ReportingCreateReportCategoryHandler } from './reporting-create-report-category.handler';
+import { ReportingCreateReportCategoryHandler } from './reporting-create-report-category.handler.js';
 
 /**
  * Unit tests for ReportingCreateReportCategoryHandler.

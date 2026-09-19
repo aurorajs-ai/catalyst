@@ -7,8 +7,8 @@ import {
   CommonCreateCountryInput,
   CommonUpdateCountriesInput,
   CommonUpdateCountryByIdInput,
-} from '@api/graphql';
-import { commonCountryTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.schema';
+} from '@api/graphql.js';
+import { commonCountryTable } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

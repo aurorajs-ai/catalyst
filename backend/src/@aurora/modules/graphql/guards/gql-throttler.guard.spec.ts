@@ -6,7 +6,7 @@ vi.mock('@aurorajs.dev/core-back', () => ({
 }));
 
 import { Api } from '@aurorajs.dev/core-back';
-import { GqlThrottlerGuard } from './gql-throttler.guard';
+import { GqlThrottlerGuard } from './gql-throttler.guard.js';
 
 type RequestResponse = { req: Record<string, unknown>; res: Record<string, unknown> };
 

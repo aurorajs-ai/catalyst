@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout-item.aurora.yaml
  */
-import { DashboardLayoutDto } from '@api/dashboard/layout';
+import { DashboardLayoutDto } from '@api/dashboard/layout/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class DashboardLayoutItemDto {

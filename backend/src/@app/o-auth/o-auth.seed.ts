@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth
  */
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { IMPERSONATION_PRIVILEGE_DENYLIST_KEY } from './flows/domain/impersonation-privilege-denylist';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { IMPERSONATION_PRIVILEGE_DENYLIST_KEY } from './flows/domain/impersonation-privilege-denylist.js';
 
 export const boundedContexts = [
   {

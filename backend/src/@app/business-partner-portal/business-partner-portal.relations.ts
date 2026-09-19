@@ -2,15 +2,15 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal
  */
-import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner';
-import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact';
-import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode';
-import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode';
-import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header';
-import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position';
-import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header';
-import { businessPartnerPortalSalesInvoicePositionTable } from '@app/business-partner-portal/sales-invoice-position';
-import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document';
+import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
+import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
+import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode/index.js';
+import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode/index.js';
+import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header/index.js';
+import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/index.js';
+import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header/index.js';
+import { businessPartnerPortalSalesInvoicePositionTable } from '@app/business-partner-portal/sales-invoice-position/index.js';
+import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
 import { defineRelations } from 'drizzle-orm';
 
 export const businessPartnerPortalSchema = {

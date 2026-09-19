@@ -27,26 +27,26 @@
  */
 
 // Break the ESM import chain via the application and flows barrels.
-vi.mock('@app/o-auth/application', () => ({
+vi.mock('@app/o-auth/application/index.js', () => ({
   OAuthFindApplicationService: class OAuthFindApplicationService {},
 }));
-vi.mock('@app/o-auth/flows', () => ({
+vi.mock('@app/o-auth/flows/index.js', () => ({
   OAuthHubSessionService: class OAuthHubSessionService {},
 }));
 
 // Mock the shared module so the controller's call to oAuthResolveApplicationClientWithoutSecret
 // can be controlled in tests without hitting the DB (same pattern as o-auth-authorize.handler.spec.ts).
-vi.mock('@app/o-auth/shared', () => ({
+vi.mock('@app/o-auth/shared/index.js', () => ({
   oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
 import type { Mock, Mocked } from 'vitest';
-import type { OAuthFindApplicationService } from '@app/o-auth/application';
-import type { OAuthHubSessionService } from '@app/o-auth/flows';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import type { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
+import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import type { Response } from 'express';
-import { OAuthLogoutController } from './o-auth-logout.controller';
+import { OAuthLogoutController } from './o-auth-logout.controller.js';
 
 const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as Mock;
 

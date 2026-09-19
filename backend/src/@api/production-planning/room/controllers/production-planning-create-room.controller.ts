@@ -5,9 +5,9 @@
 import {
   ProductionPlanningCreateRoomDto,
   ProductionPlanningRoomDto,
-} from '@api/production-planning/room';
-import { ProductionPlanningCreateRoomHandler } from '@app/production-planning/room';
-import { Auth } from '@aurora/decorators';
+} from '@api/production-planning/room/index.js';
+import { ProductionPlanningCreateRoomHandler } from '@app/production-planning/room/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

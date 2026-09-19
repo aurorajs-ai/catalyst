@@ -6,7 +6,7 @@ import {
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerUploadProps,
-} from './storage-account-file-manager.types';
+} from './storage-account-file-manager.types.js';
 
 // Abstract file-manager contract. Injected by this class as its own DI token
 // (`{ provide: StorageAccountFileManagerService, useClass: <Local|Azure> }`),

@@ -19,17 +19,17 @@ import {
   IamCreateAccountService,
   IamFindAccountService,
   IamUpdateAccountByIdService,
-} from '@app/iam/account';
-import { IamGetPermissionsService } from '@app/iam/permission';
+} from '@app/iam/account/index.js';
+import { IamGetPermissionsService } from '@app/iam/permission/index.js';
 import {
   IamCreatePermissionsRolesService,
   IamGetPermissionsRolesService,
-} from '@app/iam/permission-role';
-import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role';
-import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account';
-import { IamCreateUserHandler } from '@app/iam/user';
+} from '@app/iam/permission-role/index.js';
+import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role/index.js';
+import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account/index.js';
+import { IamCreateUserHandler } from '@app/iam/user/index.js';
 
-import { BOOTSTRAP_ADMIN_ACCOUNT_ID, IamBootstrapSeeder } from './iam-bootstrap.seeder';
+import { BOOTSTRAP_ADMIN_ACCOUNT_ID, IamBootstrapSeeder } from './iam-bootstrap.seeder.js';
 
 // Re-exported from the seeder for test assertions
 const ROLE_ID = process.env.BOOTSTRAP_ADMIN_ROLE_ID ?? 'a0000000-0000-4000-8000-000000000003';

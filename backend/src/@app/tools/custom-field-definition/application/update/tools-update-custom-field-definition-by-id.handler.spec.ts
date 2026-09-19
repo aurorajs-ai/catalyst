@@ -1,10 +1,10 @@
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsUpdateCustomFieldDefinitionByIdHandler } from './tools-update-custom-field-definition-by-id.handler';
-import { ToolsUpdateCustomFieldDefinitionByIdService } from './tools-update-custom-field-definition-by-id.service';
+import { ToolsUpdateCustomFieldDefinitionByIdHandler } from './tools-update-custom-field-definition-by-id.handler.js';
+import { ToolsUpdateCustomFieldDefinitionByIdService } from './tools-update-custom-field-definition-by-id.service.js';
 
 /**
  * @rule BR-TOOLS-CUSTOM-FIELD-001 — key immutability after creation.

@@ -7,8 +7,8 @@ import {
   CommonLang,
   CommonUpdateLangByIdInput,
   CommonUpdateLangsInput,
-} from '@api/graphql';
-import { commonLangTable } from '@app/common/lang/infrastructure/drizzle/common-drizzle-lang.schema';
+} from '@api/graphql.js';
+import { commonLangTable } from '@app/common/lang/infrastructure/drizzle/common-drizzle-lang.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

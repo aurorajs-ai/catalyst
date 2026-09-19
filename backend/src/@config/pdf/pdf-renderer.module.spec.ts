@@ -2,10 +2,10 @@ import { ClassProvider, Provider } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PdfRendererService } from '@aurora/modules/pdf';
-import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake';
+import { PdfRendererService } from '@aurora/modules/pdf/index.js';
+import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake/index.js';
 
-import { pdfRendererProviderBindings } from './pdf-renderer.module';
+import { pdfRendererProviderBindings } from './pdf-renderer.module.js';
 
 function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
   const binding = bindings.find(

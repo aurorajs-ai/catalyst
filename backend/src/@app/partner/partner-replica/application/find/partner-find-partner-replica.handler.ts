@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { PartnerPartnerReplica } from '@api/graphql';
-import { PartnerFindPartnerReplicaService } from '@app/partner/partner-replica/application/find/partner-find-partner-replica.service';
-import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
+import { PartnerPartnerReplica } from '@api/graphql.js';
+import { PartnerFindPartnerReplicaService } from '@app/partner/partner-replica/application/find/partner-find-partner-replica.service.js';
+import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

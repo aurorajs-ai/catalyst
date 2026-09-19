@@ -1,10 +1,10 @@
 // SYNTHESIZED — TDD spec for ToolsUpScriptMigrationHandler (Drizzle port, F3).
-import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql';
-import { ToolsFindMigrationByIdService } from '@app/tools/migration';
-import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
+import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration/index.js';
+import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services/index.js';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsUpScriptMigrationHandler } from './tools-up-script-migration.handler';
+import { ToolsUpScriptMigrationHandler } from './tools-up-script-migration.handler.js';
 
 describe('ToolsUpScriptMigrationHandler', () => {
   let handler: ToolsUpScriptMigrationHandler;

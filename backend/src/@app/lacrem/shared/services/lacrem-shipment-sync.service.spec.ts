@@ -1,12 +1,12 @@
 // SYNTHESIZED — first test for LacremShipmentSyncService.
 // Reconcile when additional integration coverage lands.
-import { LacremShipmentStatusEnum } from '@api/graphql';
-import { LacremCreateShipmentHandler } from '@app/lacrem/shipment';
+import { LacremShipmentStatusEnum } from '@api/graphql.js';
+import { LacremCreateShipmentHandler } from '@app/lacrem/shipment/index.js';
 import { Test } from '@nestjs/testing';
-import { LacremDatasphereService } from './lacrem-datasphere.service';
-import { LacremPushService } from './lacrem-push.service';
-import { LacremShipmentSyncService } from './lacrem-shipment-sync.service';
-import { LacremStockMapper } from './lacrem-stock.mapper';
+import { LacremDatasphereService } from './lacrem-datasphere.service.js';
+import { LacremPushService } from './lacrem-push.service.js';
+import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
+import { LacremStockMapper } from './lacrem-stock.mapper.js';
 
 /**
  * Fake Datasphere response: two records that the real mapper will combine

@@ -14,8 +14,8 @@ import type {
   QueueManagerJobJson,
   QueueManagerQueueSummary,
   QueueManagerRedisStats,
-} from '../../domain/ports';
-import { BullBoardQueueInspectorAdapter } from './bull-board-queue-inspector.adapter';
+} from '../../domain/ports/index.js';
+import { BullBoardQueueInspectorAdapter } from './bull-board-queue-inspector.adapter.js';
 
 // Minimal stubs for bull-board adapter methods — no real Redis connection needed.
 const mockBullMQAdapterInstance = {

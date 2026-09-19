@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalCreateSupplierDocumentInput,
   BusinessPartnerPortalSupplierDocument,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreateSupplierDocumentHandler } from '@app/business-partner-portal/supplier-document';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreateSupplierDocumentHandler } from '@app/business-partner-portal/supplier-document/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

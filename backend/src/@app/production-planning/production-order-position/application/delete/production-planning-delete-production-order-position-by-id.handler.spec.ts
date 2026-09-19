@@ -5,12 +5,12 @@ import {
   ProductionPlanningDeleteProductionOrderPositionByIdService,
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningGetProductionOrderPositionsService,
-} from '@app/production-planning/production-order-position';
+} from '@app/production-planning/production-order-position/index.js';
 import {
   ProductionPlanningFindProductionOrderHeaderByIdService,
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import { ProductionPlanningDeleteProductionOrderPositionByIdHandler } from './production-planning-delete-production-order-position-by-id.handler';
+} from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningDeleteProductionOrderPositionByIdHandler } from './production-planning-delete-production-order-position-by-id.handler.js';
 
 describe('ProductionPlanningDeleteProductionOrderPositionByIdHandler', () => {
   let handler: ProductionPlanningDeleteProductionOrderPositionByIdHandler;

@@ -11,9 +11,9 @@
  * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
  */
 
-vi.mock('@api/graphql', () => ({}));
-vi.mock('@api/dashboard/layout', () => ({}));
-vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@api/dashboard/layout/index.js', () => ({}));
+vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service.js', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
 }));
 vi.mock('@aurorajs.dev/core-back', () => ({
@@ -24,10 +24,10 @@ vi.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { DashboardMyLayoutLayoutHandler } from './dashboard-my-layout-layout.handler';
+import { DashboardMyLayoutLayoutHandler } from './dashboard-my-layout-layout.handler.js';
 
 const ACCOUNT_ID_A = 'acc-AAAA-0000-0000-000000000001';
 const ACCOUNT_ID_B = 'acc-BBBB-0000-0000-000000000002';

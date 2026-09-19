@@ -1,2 +1,2 @@
-export * from './infrastructure';
-export * from './shared';
+export * from './infrastructure/index.js';
+export * from './shared/index.js';

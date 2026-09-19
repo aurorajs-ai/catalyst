@@ -1,4 +1,4 @@
-export { QUEUE_INSPECTOR_PORT } from './queue-inspector.port';
+export { QUEUE_INSPECTOR_PORT } from './queue-inspector.port.js';
 export type {
   IQueueInspectorPort,
   QueueManagerJob,
@@ -12,9 +12,9 @@ export type {
   QueueManagerRedisStats,
   QueueManagerRetentionWindow,
   QueueRetentionPolicy,
-} from './queue-inspector.port';
+} from './queue-inspector.port.js';
 export {
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
-} from './queue-registry.token';
+} from './queue-registry.token.js';

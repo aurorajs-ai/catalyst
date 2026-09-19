@@ -24,17 +24,17 @@
 // Block the ESM cascade before any imports.
 // The handler imports QueryStatement from @aurorajs.dev/core-back, which transitively
 // pulls in the module's full dependency graph. We mock the whole chain for isolation.
-vi.mock('@api/graphql', () => ({}));
+vi.mock('@api/graphql.js', () => ({}));
 // The handler deep-imports its service (cycle-proofing — see the handler's
 // import comment), so the DEEP path carries the canonical stub class; the
 // barrel mock ALIASES it (same class identity) because the spec's DI provider
 // references the class via the barrel — two distinct classes would break
 // Nest's paramtype-token matching ("can't resolve dependencies").
-vi.mock('@app/hub/app/application/get/hub-get-apps.service', () => ({
+vi.mock('@app/hub/app/application/get/hub-get-apps.service.js', () => ({
   HubGetAppsService: class HubGetAppsService {},
 }));
-vi.mock('@app/hub/app', async () => {
-  const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service')>(
+vi.mock('@app/hub/app/index.js', async () => {
+  const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service.js')>(
     '@app/hub/app/application/get/hub-get-apps.service',
   );
   return { HubGetAppsService: mod.HubGetAppsService };
@@ -43,8 +43,8 @@ vi.mock('@app/hub/app', async () => {
 // factory did not return THROWS ("No X export is defined on the mock") instead of silently
 // yielding undefined. The handler's `@Format(HubAppFieldSchema)` decorator reads HubAppFieldSchema
 // from this same module, so the factory must spread the real module and override only the target.
-vi.mock('@app/hub/app/domain', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@app/hub/app/domain')>();
+vi.mock('@app/hub/app/domain/index.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@app/hub/app/domain/index.js')>();
   return {
     ...actual,
     hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
@@ -63,10 +63,10 @@ vi.mock('@aurorajs.dev/core-back', async () => {
   };
 });
 
-import { HubGetAppsService } from '@app/hub/app';
+import { HubGetAppsService } from '@app/hub/app/index.js';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubGetAppsHandler } from './hub-get-apps.handler';
+import { HubGetAppsHandler } from './hub-get-apps.handler.js';
 
 // ---------------------------------------------------------------------------
 // Helpers

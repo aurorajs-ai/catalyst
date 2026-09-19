@@ -13,10 +13,10 @@
 // (consumed here AND by the admin find-by-id handler) is unit tested directly
 // at its own location:
 // `../../shared/functions/business-partner-portal-sign-supplier-document-file-url.function.spec.ts`.
-import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
+import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from './business-partner-portal-find-by-id-supplier-document-tenant.handler';
+import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from './business-partner-portal-find-by-id-supplier-document-tenant.handler.js';
 
 describe('BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler', () => {
   let handler: BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler;

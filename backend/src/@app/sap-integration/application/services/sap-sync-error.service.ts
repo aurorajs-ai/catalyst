@@ -1,8 +1,8 @@
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
-} from '@api/graphql';
-import { SapIntegrationCreateSapSyncErrorService } from '@app/sap-integration/sap-sync-error';
+} from '@api/graphql.js';
+import { SapIntegrationCreateSapSyncErrorService } from '@app/sap-integration/sap-sync-error/index.js';
 import { uuid } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 

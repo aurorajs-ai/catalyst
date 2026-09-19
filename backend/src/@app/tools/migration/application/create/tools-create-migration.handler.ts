@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { ToolsCreateMigrationInput, ToolsMigration } from '@api/graphql';
-import { ToolsCreateMigrationService } from '@app/tools/migration/application/create/tools-create-migration.service';
-import { ToolsFindMigrationByIdService } from '@app/tools/migration/application/find/tools-find-migration-by-id.service';
-import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain';
+import { ToolsCreateMigrationInput, ToolsMigration } from '@api/graphql.js';
+import { ToolsCreateMigrationService } from '@app/tools/migration/application/create/tools-create-migration.service.js';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration/application/find/tools-find-migration-by-id.service.js';
+import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

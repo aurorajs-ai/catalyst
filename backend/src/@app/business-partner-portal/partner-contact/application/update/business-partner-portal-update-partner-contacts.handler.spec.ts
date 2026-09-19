@@ -10,13 +10,13 @@
  */
 
 vi.mock(
-  '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service',
+  '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service.js',
   () => ({
     BusinessPartnerPortalUpdatePartnerContactsService: class BusinessPartnerPortalUpdatePartnerContactsService {},
   }),
 );
 vi.mock(
-  '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service',
+  '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service.js',
   () => ({
     BusinessPartnerPortalGetPartnerContactsService: class BusinessPartnerPortalGetPartnerContactsService {},
   }),
@@ -34,12 +34,12 @@ vi.mock('@aurorajs.dev/core-back', () => ({
   QueryStatement: class QueryStatement {},
 }));
 
-import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service';
-import { BusinessPartnerPortalUpdatePartnerContactsService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service.js';
+import { BusinessPartnerPortalUpdatePartnerContactsService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.service.js';
 import { ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { BusinessPartnerPortalUpdatePartnerContactsHandler } from './business-partner-portal-update-partner-contacts.handler';
+import { BusinessPartnerPortalUpdatePartnerContactsHandler } from './business-partner-portal-update-partner-contacts.handler.js';
 
 describe('BusinessPartnerPortalUpdatePartnerContactsHandler (bulk) — rejects provisioning-owned properties', () => {
   let handler: BusinessPartnerPortalUpdatePartnerContactsHandler;

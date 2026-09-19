@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
+import { IamAccountDto } from '@api/iam/account/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamTenantDto {

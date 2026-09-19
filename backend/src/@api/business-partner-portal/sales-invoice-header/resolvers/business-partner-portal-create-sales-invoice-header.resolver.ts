@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalCreateSalesInvoiceHeaderInput,
   BusinessPartnerPortalSalesInvoiceHeader,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreateSalesInvoiceHeaderHandler } from '@app/business-partner-portal/sales-invoice-header';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreateSalesInvoiceHeaderHandler } from '@app/business-partner-portal/sales-invoice-header/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

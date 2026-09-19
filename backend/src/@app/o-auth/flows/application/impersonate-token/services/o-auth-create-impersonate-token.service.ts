@@ -1,27 +1,27 @@
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — same reason the
 // existing grant services (o-auth-create-token-password.service.ts, etc.) do it.
-import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors';
+import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors/index.js';
 import {
   ACCOUNT_LOADER,
   type IAccountLoader,
   type IJwtSigner,
   JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
   ImpersonationTargetNoClientError,
   ImpersonationTargetNotFoundError,
   ImpersonationUnavailableError,
-} from '../../../domain/errors';
+} from '../../../domain/errors/index.js';
 import type {
   OAuthCreateImpersonateTokenInput,
   OAuthCreateImpersonateTokenResponse,
-} from '../../../domain/flows.types';
+} from '../../../domain/flows.types.js';
 
 /**
  * Issuance + persistence for a successful impersonation (design D4). The handler

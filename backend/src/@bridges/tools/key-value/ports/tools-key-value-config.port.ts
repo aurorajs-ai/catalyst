@@ -1,4 +1,4 @@
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 
 /**
  * Port contract for the tools/key-value config API.

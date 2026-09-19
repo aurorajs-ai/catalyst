@@ -36,7 +36,7 @@
 
 // Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -49,19 +49,19 @@ vi.mock(
   }),
 );
 
-import { HubPerAppPermissionSeeder } from '@api/hub/hub-per-app-permission.seeder';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
-import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
-import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { HubGetAppsHandler } from '@app/hub/app/application/get/hub-get-apps.handler';
+import { HubPerAppPermissionSeeder } from '@api/hub/hub-per-app-permission.seeder.js';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder.js';
+import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler.js';
+import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler.js';
+import { HubGetAppsHandler } from '@app/hub/app/application/get/hub-get-apps.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters';
+import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters/index.js';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 

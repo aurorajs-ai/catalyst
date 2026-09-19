@@ -1,5 +1,5 @@
-import { storageAccountResolvePrivatePathWithinRoot } from '@app/storage-account/shared';
-import { storageAccountVerifyPrivateUrlSignature } from '@app/storage-account/shared-access-signature';
+import { storageAccountResolvePrivatePathWithinRoot } from '@app/storage-account/shared/index.js';
+import { storageAccountVerifyPrivateUrlSignature } from '@app/storage-account/shared-access-signature/index.js';
 import {
   Controller,
   ForbiddenException,

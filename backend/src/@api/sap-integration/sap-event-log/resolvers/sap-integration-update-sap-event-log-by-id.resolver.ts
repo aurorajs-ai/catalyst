@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql';
-import { SapIntegrationUpdateSapEventLogByIdHandler } from '@app/sap-integration/sap-event-log';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql.js';
+import { SapIntegrationUpdateSapEventLogByIdHandler } from '@app/sap-integration/sap-event-log/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

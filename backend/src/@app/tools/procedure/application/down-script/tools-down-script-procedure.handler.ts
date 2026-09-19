@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
-import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure';
-import { ToolsFindProcedureByIdService } from '@app/tools/procedure/application/find/tools-find-procedure-by-id.service';
-import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
+import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql.js';
+import { ToolsUpdateProcedureByIdDto } from '@api/tools/procedure/index.js';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/application/find/tools-find-procedure-by-id.service.js';
+import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 

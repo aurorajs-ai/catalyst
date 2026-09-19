@@ -6,10 +6,10 @@
 // FAIL-CLOSED (a signing error propagates — the adapter never returns a raw
 // or unsigned URL).
 import type { Mock } from 'vitest';
-import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature';
+import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { StorageAccountSignedUrlAdapter } from './storage-account-signed-url.adapter';
+import { StorageAccountSignedUrlAdapter } from './storage-account-signed-url.adapter.js';
 
 describe('StorageAccountSignedUrlAdapter', () => {
   let adapter: StorageAccountSignedUrlAdapter;

@@ -1,10 +1,10 @@
-import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option';
+import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsUpdateCustomFieldOptionByIdHandler } from './tools-update-custom-field-option-by-id.handler';
-import { ToolsUpdateCustomFieldOptionByIdService } from './tools-update-custom-field-option-by-id.service';
+import { ToolsUpdateCustomFieldOptionByIdHandler } from './tools-update-custom-field-option-by-id.handler.js';
+import { ToolsUpdateCustomFieldOptionByIdService } from './tools-update-custom-field-option-by-id.service.js';
 
 /**
  * Inmutabilidad de `code` tras la creación. Sin cita `@rule`: ninguna regla del

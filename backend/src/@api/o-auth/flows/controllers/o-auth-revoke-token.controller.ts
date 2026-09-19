@@ -1,5 +1,5 @@
-import { OAuthRevokeTokenHandler, type OAuthRevokeTokenResponse } from '@app/o-auth/flows';
-import { oAuthParseBasicAuth } from '@app/o-auth/shared';
+import { OAuthRevokeTokenHandler, type OAuthRevokeTokenResponse } from '@app/o-auth/flows/index.js';
+import { oAuthParseBasicAuth } from '@app/o-auth/shared/index.js';
 import {
   Body,
   Controller,

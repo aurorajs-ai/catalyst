@@ -2,17 +2,17 @@ import {
   ReportingDrizzleReportRepository,
   ReportingReportHandlers,
   ReportingReportServices,
-} from './report';
+} from './report/index.js';
 import {
   ReportingDrizzleReportCategoryRepository,
   ReportingReportCategoryHandlers,
   ReportingReportCategoryServices,
-} from './report-category';
+} from './report-category/index.js';
 import {
   ReportingDrizzleReportFavoriteRepository,
   ReportingReportFavoriteHandlers,
   ReportingReportFavoriteServices,
-} from './report-favorite';
+} from './report-favorite/index.js';
 
 /**
  * @aurora-catalyst-generated

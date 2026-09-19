@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccountTypeEnum } from '@api/graphql';
-import { IamUpdateUserByIdDto } from '@api/iam/user';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { IamUpdateUserByIdDto } from '@api/iam/user/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamUpdateAccountByIdDto {

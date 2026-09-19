@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-collection-mode.aurora.yaml
  */
-import { BusinessPartnerPortalPaymentCollectionMode } from '@api/graphql';
-import { BusinessPartnerPortalFindPaymentCollectionModeByIdHandler } from '@app/business-partner-portal/payment-collection-mode';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalPaymentCollectionMode } from '@api/graphql.js';
+import { BusinessPartnerPortalFindPaymentCollectionModeByIdHandler } from '@app/business-partner-portal/payment-collection-mode/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

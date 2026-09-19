@@ -13,8 +13,8 @@
  */
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { ExecuteReportService } from './execute-report.service';
-import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types';
+import { ExecuteReportService } from './execute-report.service.js';
+import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
 
 // ---------------------------------------------------------------------------
 // Fixture helpers

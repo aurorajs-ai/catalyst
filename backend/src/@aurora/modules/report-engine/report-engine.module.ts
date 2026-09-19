@@ -1,24 +1,24 @@
 import { DynamicModule, Inject, Module, OnApplicationShutdown, Optional } from '@nestjs/common';
 import type { Pool } from 'pg';
 
-import { AURORA_REPORT } from './aurora-report.token';
+import { AURORA_REPORT } from './aurora-report.token.js';
 import {
   CARDINALITY_GUARD_TOKEN,
   ExecuteReportService,
   SELECTION_VALIDATOR_TOKEN,
-} from './execute-report.service';
-import { checkCardinality } from './report-cardinality.guard';
-import type { ReportCube } from './report-cube.types';
-import { validateCubeRegistration } from './report-cube.validator';
-import { reportDbPoolProvider } from './report-db-pool.provider';
-import { REPORT_DB_POOL } from './report-db-pool.token';
-import { ReportPreflightService } from './report-preflight.service';
-import { ReportQueryBuilder } from './report-query.builder';
-import { ReportRegistry } from './report-registry';
-import { validateReportSelection } from './report-selection.validator';
-import { ReportTenantScoper } from './report-tenant.scoper';
-import { ClientMode } from './result-modes/client-mode';
-import { ServerMode } from './result-modes/server-mode';
+} from './execute-report.service.js';
+import { checkCardinality } from './report-cardinality.guard.js';
+import type { ReportCube } from './report-cube.types.js';
+import { validateCubeRegistration } from './report-cube.validator.js';
+import { reportDbPoolProvider } from './report-db-pool.provider.js';
+import { REPORT_DB_POOL } from './report-db-pool.token.js';
+import { ReportPreflightService } from './report-preflight.service.js';
+import { ReportQueryBuilder } from './report-query.builder.js';
+import { ReportRegistry } from './report-registry.js';
+import { validateReportSelection } from './report-selection.validator.js';
+import { ReportTenantScoper } from './report-tenant.scoper.js';
+import { ClientMode } from './result-modes/client-mode.js';
+import { ServerMode } from './result-modes/server-mode.js';
 
 /**
  * NestJS module for the report engine framework primitive.

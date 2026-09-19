@@ -2,17 +2,17 @@ import {
   SapIntegrationDrizzleSapEventLogRepository,
   SapIntegrationSapEventLogHandlers,
   SapIntegrationSapEventLogServices,
-} from './sap-event-log';
+} from './sap-event-log/index.js';
 import {
   SapIntegrationDrizzleSapSyncErrorRepository,
   SapIntegrationSapSyncErrorHandlers,
   SapIntegrationSapSyncErrorServices,
-} from './sap-sync-error';
+} from './sap-sync-error/index.js';
 import {
   SapIntegrationDrizzleSapSyncStateRepository,
   SapIntegrationSapSyncStateHandlers,
   SapIntegrationSapSyncStateServices,
-} from './sap-sync-state';
+} from './sap-sync-state/index.js';
 
 /**
  * @aurora-catalyst-generated

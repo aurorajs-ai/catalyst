@@ -7,10 +7,10 @@
  * (`{ eq: 'x' }`). Because getService is mocked below, that runtime failure is invisible
  * unless the exact `where` shape emitted by the handler is fed through the REAL validator.
  */
-import { IamGetAccountsService } from '@app/iam/account';
+import { IamGetAccountsService } from '@app/iam/account/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamCheckUniqueEmailAccountHandler } from './iam-check-unique-email-account.handler';
+import { IamCheckUniqueEmailAccountHandler } from './iam-check-unique-email-account.handler.js';
 
 describe('IamCheckUniqueEmailAccountHandler', () => {
   let handler: IamCheckUniqueEmailAccountHandler;

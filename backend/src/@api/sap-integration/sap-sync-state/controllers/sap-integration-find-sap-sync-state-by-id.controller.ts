@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
-import { SapIntegrationSapSyncStateDto } from '@api/sap-integration/sap-sync-state';
-import { SapIntegrationFindSapSyncStateByIdHandler } from '@app/sap-integration/sap-sync-state';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationSapSyncStateDto } from '@api/sap-integration/sap-sync-state/index.js';
+import { SapIntegrationFindSapSyncStateByIdHandler } from '@app/sap-integration/sap-sync-state/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

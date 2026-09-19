@@ -1,4 +1,4 @@
-import { createAnonymousAccount } from './anonymous-account';
+import { createAnonymousAccount } from './anonymous-account.js';
 
 describe('createAnonymousAccount', () => {
   it('returns an object with username "anonymous"', () => {

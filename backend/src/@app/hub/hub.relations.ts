@@ -4,8 +4,8 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
-import { hubAppTable } from '@app/hub/app';
-import { hubAppAccountTable } from '@app/hub/app-account';
+import { hubAppTable } from '@app/hub/app/index.js';
+import { hubAppAccountTable } from '@app/hub/app-account/index.js';
 
 export const hubSchema = {
   hubApp: hubAppTable,

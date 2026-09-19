@@ -14,8 +14,8 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { of, throwError } from 'rxjs';
-import { SapEventMeshConsumer } from './sap-event-mesh.consumer';
-import { SapIngestHandler } from './sap-ingest-handler';
+import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
+import { SapIngestHandler } from './sap-ingest-handler.js';
 
 const MESH_URL = 'https://sap-event-mesh.example.com';
 const QUEUE_NAME = 'my-queue';

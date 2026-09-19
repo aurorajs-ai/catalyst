@@ -1,9 +1,9 @@
 import { Test } from '@nestjs/testing';
 
-import { AURORA_REPORT } from './aurora-report.token';
-import { ExecuteReportService } from './execute-report.service';
-import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types';
-import { ReportRegistry } from './report-registry';
+import { AURORA_REPORT } from './aurora-report.token.js';
+import { ExecuteReportService } from './execute-report.service.js';
+import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
+import { ReportRegistry } from './report-registry.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cubes

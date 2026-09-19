@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamRole } from '@api/graphql';
-import { IamFindRoleByIdHandler } from '@app/iam/role';
-import { Auth } from '@aurora/decorators';
+import { IamRole } from '@api/graphql.js';
+import { IamFindRoleByIdHandler } from '@app/iam/role/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

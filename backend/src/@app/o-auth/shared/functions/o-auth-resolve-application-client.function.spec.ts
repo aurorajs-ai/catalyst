@@ -7,18 +7,18 @@ vi.mock('bcrypt', () => ({
 }));
 
 import type { Mock } from 'vitest';
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import {
   InvalidClientError,
   InvalidRequestError,
   UnauthorizedClientError,
-} from '../../flows/domain/errors';
-import { type OAuthFindApplicationPort } from './o-auth-authenticate-application.function';
+} from '../../flows/domain/errors/index.js';
+import { type OAuthFindApplicationPort } from './o-auth-authenticate-application.function.js';
 import {
   oAuthResolveApplicationClient,
   oAuthResolveApplicationClientWithoutSecret,
-} from './o-auth-resolve-application-client.function';
+} from './o-auth-resolve-application-client.function.js';
 
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';

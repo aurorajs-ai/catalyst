@@ -12,55 +12,55 @@
 //   serialized through the schema (fields not masked → no issue for HubApp identity fields).
 
 // — vi.mock hoisting (dependency-isolation workarounds) —————————————————————
-vi.mock('@api/graphql', () => ({}));
+vi.mock('@api/graphql.js', () => ({}));
 // The handler deep-imports its services (cycle-proofing — see the handler's
 // import comment), so the DEEP paths carry the canonical stub classes; the
 // barrel mock ALIASES them (same class identity) because the spec's DI
 // providers reference the classes via the barrel — two distinct classes would
 // break Nest's paramtype-token matching ("can't resolve dependencies").
-vi.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service.js', () => ({
   HubDeleteAppByIdService: class HubDeleteAppByIdService {},
 }));
-vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service.js', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
 }));
-vi.mock('@app/hub/app', async () => {
+vi.mock('@app/hub/app/index.js', async () => {
   const deleteMod = await vi.importMock<
-    typeof import('@app/hub/app/application/delete/hub-delete-app-by-id.service')
+    typeof import('@app/hub/app/application/delete/hub-delete-app-by-id.service.js')
   >('@app/hub/app/application/delete/hub-delete-app-by-id.service');
   const findMod = await vi.importMock<
-    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service')
+    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service.js')
   >('@app/hub/app/application/find/hub-find-app-by-id.service');
   return {
     HubDeleteAppByIdService: deleteMod.HubDeleteAppByIdService,
     HubFindAppByIdService: findMod.HubFindAppByIdService,
   };
 });
-vi.mock('@app/hub/app/domain', () => ({
+vi.mock('@app/hub/app/domain/index.js', () => ({
   HubAppFieldSchema: [],
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
-vi.mock('@bridges/o-auth/application', () => ({
+vi.mock('@bridges/o-auth/application/index.js', () => ({
   IOAuthApplicationProvisioner: class IOAuthApplicationProvisioner {},
   OAUTH_APPLICATION_PROVISIONER: 'OAUTH_APPLICATION_PROVISIONER',
 }));
-vi.mock('@bridges/iam/permission', () => ({
+vi.mock('@bridges/iam/permission/index.js', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-vi.mock('@bridges/iam/bounded-context', () => ({
+vi.mock('@bridges/iam/bounded-context/index.js', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
 // — imports ——————————————————————————————————————————————————————————————————
-import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
+import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler.js';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 

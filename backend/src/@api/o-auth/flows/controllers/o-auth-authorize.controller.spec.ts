@@ -15,9 +15,9 @@
  * directly (not via TestingModule) with mocked dependencies.
  */
 import type { Mocked } from 'vitest';
-import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows';
+import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import type { Request, Response } from 'express';
-import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller';
+import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller.js';
 
 // ---------------------------------------------------------------------------
 // Controller-level tests: Cache-Control header and redirect behaviour

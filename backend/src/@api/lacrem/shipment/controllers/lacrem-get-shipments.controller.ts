@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { LacremShipmentDto } from '@api/lacrem/shipment';
-import { LacremGetShipmentsHandler } from '@app/lacrem/shipment';
-import { Auth } from '@aurora/decorators';
+import { LacremShipmentDto } from '@api/lacrem/shipment/index.js';
+import { LacremGetShipmentsHandler } from '@app/lacrem/shipment/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

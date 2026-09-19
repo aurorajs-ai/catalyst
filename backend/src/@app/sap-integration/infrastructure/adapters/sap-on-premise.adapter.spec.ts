@@ -16,7 +16,7 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { SapOnPremiseAdapter } from './sap-on-premise.adapter';
+import { SapOnPremiseAdapter } from './sap-on-premise.adapter.js';
 
 const USERNAME = 'sap-technical-user';
 const PASSWORD = 'sap-outbound-secret';

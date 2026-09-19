@@ -1,1 +1,1 @@
-export { BusinessPartnerKeysEnum } from './business-partner-portal.types';
+export { BusinessPartnerKeysEnum } from './business-partner-portal.types.js';

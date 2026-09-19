@@ -11,10 +11,10 @@ import {
   SapIntegrationCreateSapSyncStateService,
   SapIntegrationFindSapSyncStateService,
   SapIntegrationUpdateSapSyncStateByIdService,
-} from '@app/sap-integration/sap-sync-state';
+} from '@app/sap-integration/sap-sync-state/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SyncStateService } from './sync-state.service';
+import { SyncStateService } from './sync-state.service.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 

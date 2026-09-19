@@ -11,8 +11,8 @@ import { Api } from '@aurorajs.dev/core-back';
 import { ExecutionContext } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import * as anonymousAccountModule from '../../domain/anonymous-account';
-import { AuthenticationJwtGuard } from './authentication-jwt.guard';
+import * as anonymousAccountModule from '../../domain/anonymous-account.js';
+import { AuthenticationJwtGuard } from './authentication-jwt.guard.js';
 
 // ---------------------------------------------------------------------------
 // Context factory helpers

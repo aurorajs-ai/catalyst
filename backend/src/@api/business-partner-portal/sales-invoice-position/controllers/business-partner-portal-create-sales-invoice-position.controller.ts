@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalCreateSalesInvoicePositionDto,
   BusinessPartnerPortalSalesInvoicePositionDto,
-} from '@api/business-partner-portal/sales-invoice-position';
-import { BusinessPartnerPortalCreateSalesInvoicePositionHandler } from '@app/business-partner-portal/sales-invoice-position';
-import { Auth } from '@aurora/decorators';
+} from '@api/business-partner-portal/sales-invoice-position/index.js';
+import { BusinessPartnerPortalCreateSalesInvoicePositionHandler } from '@app/business-partner-portal/sales-invoice-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -8,11 +8,11 @@
 // as ACCEPTED by the undecorated additional-API path today. This spec proves
 // the decorated shape rejects every one of them with a 400.
 import type { Mock } from 'vitest';
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 
-import { BusinessPartnerPortalSupplierDocumentFieldSchema } from './business-partner-portal-supplier-document.field-schema';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from './business-partner-portal-supplier-document.field-schema.js';
 
 interface StubPayload {
   [key: string]: unknown;

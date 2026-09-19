@@ -3,25 +3,25 @@
  * @source cliter/lacrem/shipment.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { LacremDrizzleShipmentRepository } from './infrastructure/drizzle/lacrem-drizzle-shipment.repository';
-export { lacremShipmentTable } from './infrastructure/drizzle/lacrem-drizzle-shipment.schema';
+export { LacremDrizzleShipmentRepository } from './infrastructure/drizzle/lacrem-drizzle-shipment.repository.js';
+export { lacremShipmentTable } from './infrastructure/drizzle/lacrem-drizzle-shipment.schema.js';
 
 // 3 - import services
-import { LacremCreateShipmentService } from './application/create/lacrem-create-shipment.service';
-import { LacremFindShipmentByIdService } from './application/find/lacrem-find-shipment-by-id.service';
-import { LacremFindShipmentService } from './application/find/lacrem-find-shipment.service';
-import { LacremGetShipmentsService } from './application/get/lacrem-get-shipments.service';
-import { LacremPaginateShipmentsService } from './application/paginate/lacrem-paginate-shipments.service';
+import { LacremCreateShipmentService } from './application/create/lacrem-create-shipment.service.js';
+import { LacremFindShipmentByIdService } from './application/find/lacrem-find-shipment-by-id.service.js';
+import { LacremFindShipmentService } from './application/find/lacrem-find-shipment.service.js';
+import { LacremGetShipmentsService } from './application/get/lacrem-get-shipments.service.js';
+import { LacremPaginateShipmentsService } from './application/paginate/lacrem-paginate-shipments.service.js';
 
 // 4 - import handlers
-import { LacremCreateShipmentHandler } from './application/create/lacrem-create-shipment.handler';
-import { LacremFindShipmentByIdHandler } from './application/find/lacrem-find-shipment-by-id.handler';
-import { LacremFindShipmentHandler } from './application/find/lacrem-find-shipment.handler';
-import { LacremGetShipmentsHandler } from './application/get/lacrem-get-shipments.handler';
-import { LacremPaginateShipmentsHandler } from './application/paginate/lacrem-paginate-shipments.handler';
+import { LacremCreateShipmentHandler } from './application/create/lacrem-create-shipment.handler.js';
+import { LacremFindShipmentByIdHandler } from './application/find/lacrem-find-shipment-by-id.handler.js';
+import { LacremFindShipmentHandler } from './application/find/lacrem-find-shipment.handler.js';
+import { LacremGetShipmentsHandler } from './application/get/lacrem-get-shipments.handler.js';
+import { LacremPaginateShipmentsHandler } from './application/paginate/lacrem-paginate-shipments.handler.js';
 
 export const LacremShipmentHandlers = [
   LacremCreateShipmentHandler,

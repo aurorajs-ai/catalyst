@@ -20,7 +20,7 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
-import { LacremSapAuthService } from './lacrem-sap-auth.service';
+import { LacremSapAuthService } from './lacrem-sap-auth.service.js';
 
 const TOKEN_URL = 'https://sap-uaa.example.com/oauth/token';
 const CLIENT_ID = 'my-client-id';

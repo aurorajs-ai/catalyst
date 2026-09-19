@@ -5,16 +5,16 @@ import { Test } from '@nestjs/testing';
 import {
   ProductionPlanningCreateProductionOrderPositionEventService,
   ProductionPlanningFindProductionOrderPositionEventByIdService,
-} from '@app/production-planning/production-order-position-event';
+} from '@app/production-planning/production-order-position-event/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
+} from '@app/production-planning/production-order-position/index.js';
 import {
   ProductionPlanningFindProductionOrderHeaderByIdService,
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import { ProductionPlanningCreateProductionOrderPositionEventHandler } from './production-planning-create-production-order-position-event.handler';
+} from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningCreateProductionOrderPositionEventHandler } from './production-planning-create-production-order-position-event.handler.js';
 
 describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
   let handler: ProductionPlanningCreateProductionOrderPositionEventHandler;

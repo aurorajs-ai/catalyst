@@ -1,1 +1,1 @@
-export * from './partner-partner-replica.field-schema';
+export * from './partner-partner-replica.field-schema.js';

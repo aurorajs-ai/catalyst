@@ -7,8 +7,8 @@ import {
   SapIntegrationSapSyncState,
   SapIntegrationUpdateSapSyncStateByIdInput,
   SapIntegrationUpdateSapSyncStatesInput,
-} from '@api/graphql';
-import { sapIntegrationSapSyncStateTable } from '@app/sap-integration/sap-sync-state/infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema';
+} from '@api/graphql.js';
+import { sapIntegrationSapSyncStateTable } from '@app/sap-integration/sap-sync-state/infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

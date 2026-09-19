@@ -16,10 +16,10 @@
  */
 
 // Block the ESM cascade before any imports
-vi.mock('@api/graphql', () => ({}));
-vi.mock('@app/hub/app', () => ({}));
-vi.mock('@app/hub/app/domain', () => ({}));
-vi.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/hub/app/index.js', () => ({}));
+vi.mock('@app/hub/app/domain/index.js', () => ({}));
+vi.mock('@app/hub/app-account/index.js', () => ({
   HubFindAppAccountByIdService: class HubFindAppAccountByIdService {},
   HubCreateAppAccountService: class HubCreateAppAccountService {},
   HubUpdateAppAccountByIdService: class HubUpdateAppAccountByIdService {},
@@ -35,10 +35,10 @@ import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
-} from '@app/hub/app-account';
+} from '@app/hub/app-account/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubToggleFavoriteAppHandler } from './hub-toggle-favorite-app.handler';
+import { HubToggleFavoriteAppHandler } from './hub-toggle-favorite-app.handler.js';
 
 const ACCOUNT_ID = 'acc01111-0000-4000-8000-000000000001';
 const APP_ID_A = 'a000aaaa-0000-4000-8000-000000000001';

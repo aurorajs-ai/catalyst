@@ -1,10 +1,10 @@
-import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group';
+import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldGroupHandler } from './tools-create-custom-field-group.handler';
-import { ToolsCreateCustomFieldGroupService } from './tools-create-custom-field-group.service';
+import { ToolsCreateCustomFieldGroupHandler } from './tools-create-custom-field-group.handler.js';
+import { ToolsCreateCustomFieldGroupService } from './tools-create-custom-field-group.service.js';
 
 /** Covers design.md D3 (i18n-of-data: active-locale validation + translatedLocales computation). */
 describe('ToolsCreateCustomFieldGroupHandler', () => {

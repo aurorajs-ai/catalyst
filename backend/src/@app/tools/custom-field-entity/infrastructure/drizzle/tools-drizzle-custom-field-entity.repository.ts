@@ -7,8 +7,8 @@ import {
   ToolsCustomFieldEntity,
   ToolsUpdateCustomFieldEntitiesInput,
   ToolsUpdateCustomFieldEntityByIdInput,
-} from '@api/graphql';
-import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity/infrastructure/drizzle/tools-drizzle-custom-field-entity.schema';
+} from '@api/graphql.js';
+import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity/infrastructure/drizzle/tools-drizzle-custom-field-entity.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
-import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
-import { ReportQueryBuilder } from './report-query.builder';
+import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types.js';
+import { ReportQueryBuilder } from './report-query.builder.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cube

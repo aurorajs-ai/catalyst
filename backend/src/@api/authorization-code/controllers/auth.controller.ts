@@ -1,4 +1,4 @@
-import { Auth } from '@aurora/decorators';
+import { Auth } from '@aurora/decorators/index.js';
 import { HttpService } from '@nestjs/axios';
 import {
   BadRequestException,
@@ -17,7 +17,7 @@ import type { Request, Response } from 'express';
 import { randomBytes } from 'node:crypto';
 import { lastValueFrom } from 'rxjs';
 
-import { generatePkceChallenge, generatePkceVerifier, PkceVerifierStoreService } from '../pkce';
+import { generatePkceChallenge, generatePkceVerifier, PkceVerifierStoreService } from '../pkce/index.js';
 
 /**
  * Response shape from the hub's RFC 6749 POST /api/o-auth/token endpoint.

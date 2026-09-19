@@ -1,4 +1,4 @@
-import type { SapEvent, SapFetchSpec } from './sap-event-projector.types';
+import type { SapEvent, SapFetchSpec } from './sap-event-projector.types.js';
 
 /**
  * Port contract for SAP event projectors (D6).

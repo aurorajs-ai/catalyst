@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Interval } from '@nestjs/schedule';
-import { SapEventMeshConsumer } from './sap-event-mesh.consumer';
+import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
 
 /**
  * Scheduled poller that drives SapEventMeshConsumer.pull() in a drain loop.

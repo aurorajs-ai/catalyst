@@ -1,4 +1,4 @@
-import { hubValidateRedirectUri } from './hub-validate-redirect-uri.function';
+import { hubValidateRedirectUri } from './hub-validate-redirect-uri.function.js';
 
 describe('hubValidateRedirectUri', () => {
   // Accepted: absolute http(s) URLs

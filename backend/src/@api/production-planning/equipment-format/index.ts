@@ -3,10 +3,10 @@
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
 // 1 - export DTOs
-export { ProductionPlanningCreateEquipmentFormatDto } from './dto/production-planning-create-equipment-format.dto';
-export { ProductionPlanningEquipmentFormatDto } from './dto/production-planning-equipment-format.dto';
-export { ProductionPlanningUpdateEquipmentFormatByIdDto } from './dto/production-planning-update-equipment-format-by-id.dto';
-export { ProductionPlanningUpdateEquipmentFormatsDto } from './dto/production-planning-update-equipment-formats.dto';
+export { ProductionPlanningCreateEquipmentFormatDto } from './dto/production-planning-create-equipment-format.dto.js';
+export { ProductionPlanningEquipmentFormatDto } from './dto/production-planning-equipment-format.dto.js';
+export { ProductionPlanningUpdateEquipmentFormatByIdDto } from './dto/production-planning-update-equipment-format-by-id.dto.js';
+export { ProductionPlanningUpdateEquipmentFormatsDto } from './dto/production-planning-update-equipment-formats.dto.js';
 
 // 2 - export controllers
 export {
@@ -31,22 +31,22 @@ export {
 };
 
 // 4 - import controllers
-import { ProductionPlanningCreateEquipmentFormatController } from './controllers/production-planning-create-equipment-format.controller';
-import { ProductionPlanningDeleteEquipmentFormatByIdController } from './controllers/production-planning-delete-equipment-format-by-id.controller';
-import { ProductionPlanningFindEquipmentFormatByIdController } from './controllers/production-planning-find-equipment-format-by-id.controller';
-import { ProductionPlanningFindEquipmentFormatController } from './controllers/production-planning-find-equipment-format.controller';
-import { ProductionPlanningGetEquipmentFormatsController } from './controllers/production-planning-get-equipment-formats.controller';
-import { ProductionPlanningPaginateEquipmentFormatsController } from './controllers/production-planning-paginate-equipment-formats.controller';
-import { ProductionPlanningUpdateEquipmentFormatByIdController } from './controllers/production-planning-update-equipment-format-by-id.controller';
+import { ProductionPlanningCreateEquipmentFormatController } from './controllers/production-planning-create-equipment-format.controller.js';
+import { ProductionPlanningDeleteEquipmentFormatByIdController } from './controllers/production-planning-delete-equipment-format-by-id.controller.js';
+import { ProductionPlanningFindEquipmentFormatByIdController } from './controllers/production-planning-find-equipment-format-by-id.controller.js';
+import { ProductionPlanningFindEquipmentFormatController } from './controllers/production-planning-find-equipment-format.controller.js';
+import { ProductionPlanningGetEquipmentFormatsController } from './controllers/production-planning-get-equipment-formats.controller.js';
+import { ProductionPlanningPaginateEquipmentFormatsController } from './controllers/production-planning-paginate-equipment-formats.controller.js';
+import { ProductionPlanningUpdateEquipmentFormatByIdController } from './controllers/production-planning-update-equipment-format-by-id.controller.js';
 
 // 5 - import resolvers
-import { ProductionPlanningCreateEquipmentFormatResolver } from './resolvers/production-planning-create-equipment-format.resolver';
-import { ProductionPlanningDeleteEquipmentFormatByIdResolver } from './resolvers/production-planning-delete-equipment-format-by-id.resolver';
-import { ProductionPlanningFindEquipmentFormatByIdResolver } from './resolvers/production-planning-find-equipment-format-by-id.resolver';
-import { ProductionPlanningFindEquipmentFormatResolver } from './resolvers/production-planning-find-equipment-format.resolver';
-import { ProductionPlanningGetEquipmentFormatsResolver } from './resolvers/production-planning-get-equipment-formats.resolver';
-import { ProductionPlanningPaginateEquipmentFormatsResolver } from './resolvers/production-planning-paginate-equipment-formats.resolver';
-import { ProductionPlanningUpdateEquipmentFormatByIdResolver } from './resolvers/production-planning-update-equipment-format-by-id.resolver';
+import { ProductionPlanningCreateEquipmentFormatResolver } from './resolvers/production-planning-create-equipment-format.resolver.js';
+import { ProductionPlanningDeleteEquipmentFormatByIdResolver } from './resolvers/production-planning-delete-equipment-format-by-id.resolver.js';
+import { ProductionPlanningFindEquipmentFormatByIdResolver } from './resolvers/production-planning-find-equipment-format-by-id.resolver.js';
+import { ProductionPlanningFindEquipmentFormatResolver } from './resolvers/production-planning-find-equipment-format.resolver.js';
+import { ProductionPlanningGetEquipmentFormatsResolver } from './resolvers/production-planning-get-equipment-formats.resolver.js';
+import { ProductionPlanningPaginateEquipmentFormatsResolver } from './resolvers/production-planning-paginate-equipment-formats.resolver.js';
+import { ProductionPlanningUpdateEquipmentFormatByIdResolver } from './resolvers/production-planning-update-equipment-format-by-id.resolver.js';
 
 export const ProductionPlanningEquipmentFormatApiControllers = [
   ProductionPlanningCreateEquipmentFormatController,

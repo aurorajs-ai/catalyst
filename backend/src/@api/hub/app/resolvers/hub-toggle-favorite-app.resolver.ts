@@ -8,9 +8,9 @@
  *   - @CurrentAccount() param decorator for account injection.
  *   - Return type: HubToggleFavoriteResult.
  */
-import { HubToggleFavoriteAppInput, HubToggleFavoriteResult, IamAccount } from '@api/graphql';
-import { HubToggleFavoriteAppHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { HubToggleFavoriteAppInput, HubToggleFavoriteResult, IamAccount } from '@api/graphql.js';
+import { HubToggleFavoriteAppHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

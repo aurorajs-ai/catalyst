@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql';
-import { SapIntegrationFindSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/find/sap-integration-find-sap-event-log-by-id.service';
-import { SapIntegrationUpdateSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/update/sap-integration-update-sap-event-log-by-id.service';
-import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain';
+import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql.js';
+import { SapIntegrationFindSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/find/sap-integration-find-sap-event-log-by-id.service.js';
+import { SapIntegrationUpdateSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/update/sap-integration-update-sap-event-log-by-id.service.js';
+import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

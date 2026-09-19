@@ -1,9 +1,9 @@
-import { CommonLang, CommonLangDirEnum, CoreLangDir } from '@api/graphql';
-import { CommonDrizzleLangRepository } from '@app/common/lang';
+import { CommonLang, CommonLangDirEnum, CoreLangDir } from '@api/graphql.js';
+import { CommonDrizzleLangRepository } from '@app/common/lang/index.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { CommonGetFallbackLangFromTableService } from './common-get-fallback-lang-from-table.service';
+import { CommonGetFallbackLangFromTableService } from './common-get-fallback-lang-from-table.service.js';
 
 // SYNTHESIZED — anchored on the JSON adapter (core-get-fallback-lang-from-json.service.ts)
 // and catalyst-backend-testing conventions. Plain port implementation, no

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartner } from '@api/graphql';
-import { BusinessPartnerPortalFindBusinessPartnerHandler } from '@app/business-partner-portal/business-partner';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalBusinessPartner } from '@api/graphql.js';
+import { BusinessPartnerPortalFindBusinessPartnerHandler } from '@app/business-partner-portal/business-partner/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

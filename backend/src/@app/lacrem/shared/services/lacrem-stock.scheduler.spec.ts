@@ -18,8 +18,8 @@ import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { LacremShipmentSyncService } from './lacrem-shipment-sync.service';
-import { LacremStockScheduler } from './lacrem-stock.scheduler';
+import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
+import { LacremStockScheduler } from './lacrem-stock.scheduler.js';
 
 describe('LacremStockScheduler', () => {
   let scheduler: LacremStockScheduler;

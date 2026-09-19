@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccountTypeEnum } from '@api/graphql';
-import { IamRoleDto } from '@api/iam/role';
-import { IamTenantDto } from '@api/iam/tenant';
-import { IamUserDto } from '@api/iam/user';
-import { OAuthClientDto } from '@api/o-auth/client';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
+import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { IamUserDto } from '@api/iam/user/index.js';
+import { OAuthClientDto } from '@api/o-auth/client/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamAccountDto {
