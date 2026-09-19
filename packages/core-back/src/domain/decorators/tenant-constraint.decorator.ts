@@ -1,4 +1,5 @@
-import { isEmpty } from 'lodash';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
 import {
   LOGICAL_OPERATOR,
   QueryStatement,
@@ -85,7 +86,7 @@ export function TenantConstraint(options?: TenantConstraintOptions): MethodDecor
 
       const nextConstraint: QueryStatement = {
         ...callerConstraint,
-        where: isEmpty(callerConstraint.where)
+        where: lodash.isEmpty(callerConstraint.where)
           ? tenantWhere
           : { [LOGICAL_OPERATOR.AND]: [callerConstraint.where, tenantWhere] },
       };
