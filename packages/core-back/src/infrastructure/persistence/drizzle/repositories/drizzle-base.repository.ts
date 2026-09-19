@@ -8,13 +8,13 @@ import {
   AuditingRunner,
   QueryStatement,
   WhereClause,
-} from '../../../../domain/persistence';
-import { CQMetadata, LiteralObject } from '../../../../domain/types';
+} from '../../../../domain/persistence/index.js';
+import { CQMetadata, LiteralObject } from '../../../../domain/types/index.js';
 // Deep import to the leaf file, NEVER through the `modules/type-handlers` barrel (design D3): a
 // barrel import here risks closing an import cycle whose only symptom is a boot-time DI crash
 // (`paramtype undefined`) that a green `nest build` does not catch.
-import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
-import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard';
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
+import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard.js';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
@@ -24,7 +24,7 @@ import {
   DrizzleRelationsContext,
   DrizzleRqbWith,
   DrizzleTableLike,
-} from '../drizzle.criteria';
+} from '../drizzle.criteria.js';
 
 /**
  * Minimal execution surface of a Drizzle database handle (or a transaction

@@ -1,8 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
-import { FieldSchema } from '../shared/type-handler.types';
-import { ApplySchema } from './apply-schema.decorator';
-import { Format } from './format.decorator';
-import { Sanitize } from './sanitize.decorator';
+import { FieldSchema } from '../shared/type-handler.types.js';
+import { ApplySchema } from './apply-schema.decorator.js';
+import { Format } from './format.decorator.js';
+import { Sanitize } from './sanitize.decorator.js';
 
 describe('decorators with nested schemas (integration)', () => {
   describe('@Format with a relation entry', () => {

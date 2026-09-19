@@ -9,13 +9,13 @@ import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
-import { QueryStatement } from '../../../../domain/persistence/query-dsl';
-import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
-import { MaskedPropertyQueryError } from '../../../../modules/type-handlers/masked-properties/masked-property-query.error';
-import { registerMaskedPropertySchemas } from '../../../../modules/type-handlers/masked-properties/masked-property-registry';
-import { FieldSchema } from '../../../../modules/type-handlers/shared/type-handler.types';
-import { DrizzleCriteria } from '../drizzle.criteria';
-import { DrizzleCatalystRepository } from './drizzle-catalyst.repository';
+import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
+import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
+import { MaskedPropertyQueryError } from '../../../../modules/type-handlers/masked-properties/masked-property-query.error.js';
+import { registerMaskedPropertySchemas } from '../../../../modules/type-handlers/masked-properties/masked-property-registry.js';
+import { FieldSchema } from '../../../../modules/type-handlers/shared/type-handler.types.js';
+import { DrizzleCriteria } from '../drizzle.criteria.js';
+import { DrizzleCatalystRepository } from './drizzle-catalyst.repository.js';
 
 // ────────────────────────────────────────────────────────────────────
 // Fixtures — a table WITH createdAt/updatedAt columns (models are declared

@@ -1,7 +1,7 @@
 import type { Mock } from 'vitest';
 import { ExecutionContext } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
-import { Api } from './api';
+import { Api } from './api.js';
 
 vi.mock('@nestjs/graphql', () => ({
   GqlExecutionContext: {

@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 /**
  * `secret`: a masked-on-read varchar. Stored and validated exactly like `varchar`,

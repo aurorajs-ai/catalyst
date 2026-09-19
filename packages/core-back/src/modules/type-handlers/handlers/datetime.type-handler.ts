@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 /**
  * Matches a date-time string whose date is followed by a time component

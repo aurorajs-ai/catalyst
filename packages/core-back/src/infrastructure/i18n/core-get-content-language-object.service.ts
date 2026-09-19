@@ -1,7 +1,7 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
-import { CoreGetSearchKeyLangService } from '../../domain';
+import { CoreGetSearchKeyLangService } from '../../domain/index.js';
 
 @Injectable()
 export class CoreGetContentLanguageObjectService {

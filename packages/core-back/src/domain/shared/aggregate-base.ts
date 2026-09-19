@@ -1,6 +1,6 @@
-import { LiteralObject } from '../types';
-import { TimestampValueObject } from '../value-objects/timestamp.value-object';
-import { UuidValueObject } from '../value-objects/uuid.value-object';
+import { LiteralObject } from '../types/index.js';
+import { TimestampValueObject } from '../value-objects/timestamp.value-object.js';
+import { UuidValueObject } from '../value-objects/uuid.value-object.js';
 
 export interface AggregateBase {
   id?: UuidValueObject;

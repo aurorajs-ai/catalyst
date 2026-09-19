@@ -1,5 +1,5 @@
-import type { MaskedPropertyQueryExemption } from './masked-property-exemption';
-import { exemptionCovers, unsafeAllowMaskedPropertyQuery } from './masked-property-exemption';
+import type { MaskedPropertyQueryExemption } from './masked-property-exemption.js';
+import { exemptionCovers, unsafeAllowMaskedPropertyQuery } from './masked-property-exemption.js';
 
 describe('masked-property-exemption', () => {
   describe('unsafeAllowMaskedPropertyQuery', () => {

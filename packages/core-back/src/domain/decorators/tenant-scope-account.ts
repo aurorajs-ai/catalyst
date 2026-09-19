@@ -1,4 +1,4 @@
-import { TenantScopeMisconfiguredError } from './tenant-scope.errors';
+import { TenantScopeMisconfiguredError } from './tenant-scope.errors.js';
 
 /**
  * The account shape both tenant-scoping decorators need — nothing more. Declared structurally

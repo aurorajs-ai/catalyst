@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 import * as fs from 'node:fs';
-import { getPackageFile } from './get-package-file.function';
+import { getPackageFile } from './get-package-file.function.js';
 
 vi.mock('node:fs');
 

@@ -4,7 +4,7 @@ import {
   TenantScopeMisconfiguredError,
   TenantScopeMissingPropertyError,
   TenantScopeViolationError,
-} from './tenant-scope.errors';
+} from './tenant-scope.errors.js';
 
 describe('TenantScopeMisconfiguredError', () => {
   // FIX 8 (judgment-day round 1): `decorator`/`accountIndex` are internal wiring facts about the

@@ -1,4 +1,4 @@
-import { Json } from './json';
+import { Json } from './json.js';
 
 describe('Json', () => {
   describe('isValid', () => {

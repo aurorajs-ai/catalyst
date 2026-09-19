@@ -1,4 +1,4 @@
-import { DateTime } from './date-time';
+import { DateTime } from './date-time.js';
 
 describe('DateTime', () => {
   describe('TIMESTAMP_REGEX', () => {

@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { ValueObject } from './value-object';
+import { ValueObject } from './value-object.js';
 
 export abstract class NumberValueObject extends ValueObject<number | null | undefined> {
   set value(value: number | null | undefined) {

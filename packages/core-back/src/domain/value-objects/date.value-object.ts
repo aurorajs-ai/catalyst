@@ -2,8 +2,8 @@ import { BadRequestException } from '@nestjs/common';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
-import { DateTime } from '../shared';
-import { StringValueObject } from './string.value-object';
+import { DateTime } from '../shared/index.js';
+import { StringValueObject } from './string.value-object.js';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

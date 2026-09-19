@@ -13,7 +13,7 @@ import {
   Pagination,
   TimestampValueObject,
   UuidValueObject,
-} from '../../../domain';
+} from '../../../domain/index.js';
 
 @Injectable()
 export abstract class MockRepository<

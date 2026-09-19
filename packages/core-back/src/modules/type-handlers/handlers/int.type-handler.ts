@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 export const IntTypeHandler: TypeHandler = {
   validate(value: unknown, options?: TypeHandlerOptions): void {

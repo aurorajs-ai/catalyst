@@ -3,12 +3,12 @@ import { numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import {
   QueryDslError,
   QueryStatement,
-} from '../../../domain/persistence/query-dsl';
+} from '../../../domain/persistence/query-dsl/index.js';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
   DrizzleRqbTranslation,
-} from './drizzle.criteria';
+} from './drizzle.criteria.js';
 
 // ────────────────────────────────────────────────────────────────────
 // Fixtures — real (unconnected) pg-core table definitions, so eq/asc/desc/

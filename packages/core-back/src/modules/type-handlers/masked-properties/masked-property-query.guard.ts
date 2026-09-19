@@ -1,5 +1,5 @@
-import type { QueryStatement } from '../../../domain/persistence/query-dsl';
-import { DEFAULT_MAX_DEPTH } from '../../../domain/persistence/query-dsl';
+import type { QueryStatement } from '../../../domain/persistence/query-dsl/index.js';
+import { DEFAULT_MAX_DEPTH } from '../../../domain/persistence/query-dsl/index.js';
 /**
  * Every depth cap in this file reuses {@link DEFAULT_MAX_DEPTH} — the SAME constant
  * `QueryDslValidator` falls back to. That is a coupling BY CONVENTION, not by construction: this
@@ -16,14 +16,14 @@ import {
   FieldSchema,
   FieldSchemaScalar,
   isFieldSchemaRelation,
-} from '../shared/type-handler.types';
-import { exemptionCovers, MaskedPropertyQueryExemption } from './masked-property-exemption';
-import { MaskedPropertyQueryError } from './masked-property-query.error';
+} from '../shared/type-handler.types.js';
+import { exemptionCovers, MaskedPropertyQueryExemption } from './masked-property-exemption.js';
+import { MaskedPropertyQueryError } from './masked-property-query.error.js';
 import {
   getAggregateNameForSchema,
   getRegisteredSchema,
   isMaskedPropertyType,
-} from './masked-property-registry';
+} from './masked-property-registry.js';
 
 /**
  * Resolves the aggregate name a relation's target schema is registered under, falling back to

@@ -1,4 +1,4 @@
-vi.mock('../shared', () => ({
+vi.mock('../shared/index.js', () => ({
   Json: {
     isValid: (value: string): boolean => {
       try {
@@ -11,8 +11,8 @@ vi.mock('../shared', () => ({
   },
 }));
 
-import { ValidationRules } from '../types';
-import { IdArrayValueObject } from './id-array.value-object';
+import { ValidationRules } from '../types/index.js';
+import { IdArrayValueObject } from './id-array.value-object.js';
 
 class MockIdArrayValueObject extends IdArrayValueObject {
   public readonly type: string = 'MockIdArrayValueObject';

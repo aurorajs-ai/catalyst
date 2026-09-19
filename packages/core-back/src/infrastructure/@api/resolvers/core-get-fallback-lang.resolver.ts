@@ -1,5 +1,5 @@
 import { Query, Resolver } from '@nestjs/graphql';
-import { CoreGetFallbackLangHandler } from '../handlers';
+import { CoreGetFallbackLangHandler } from '../handlers/index.js';
 
 @Resolver()
 export class CoreGetFallbackLangResolver {

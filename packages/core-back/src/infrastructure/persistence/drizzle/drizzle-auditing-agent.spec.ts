@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
-import { AuditingMeta, AuditingSideEffectEvent } from '../../../domain';
-import { DrizzleAuditingAgent } from './drizzle-auditing-agent';
+import { AuditingMeta, AuditingSideEffectEvent } from '../../../domain/index.js';
+import { DrizzleAuditingAgent } from './drizzle-auditing-agent.js';
 
 const createAuditingMeta = (): AuditingMeta =>
   ({

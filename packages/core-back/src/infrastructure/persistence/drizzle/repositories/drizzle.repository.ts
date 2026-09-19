@@ -1,19 +1,19 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { isEmpty } from 'lodash';
-import { IRepository, QueryStatement } from '../../../../domain/persistence';
-import { AggregateBase, IMapper, Obj, Pagination } from '../../../../domain/shared';
+import { IRepository, QueryStatement } from '../../../../domain/persistence/index.js';
+import { AggregateBase, IMapper, Obj, Pagination } from '../../../../domain/shared/index.js';
 import {
   AuditingSideEffectEvent,
   CQMetadata,
   HookResponse,
   LiteralObject,
-} from '../../../../domain/types';
-import { UuidValueObject } from '../../../../domain/value-objects';
+} from '../../../../domain/types/index.js';
+import { UuidValueObject } from '../../../../domain/value-objects/index.js';
 // Deep import — see the note on the same import in drizzle-base.repository.ts (design D3).
-import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
-import { DrizzleAuditingAgent } from '../drizzle-auditing-agent';
-import { setDrizzleIncrementFunction } from '../functions/set-drizzle-increment.function';
-import { DrizzleRepositoryBase } from './drizzle-base.repository';
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
+import { DrizzleAuditingAgent } from '../drizzle-auditing-agent.js';
+import { setDrizzleIncrementFunction } from '../functions/set-drizzle-increment.function.js';
+import { DrizzleRepositoryBase } from './drizzle-base.repository.js';
 
 /**
  * Drizzle successor of `SequelizeRepository`: the aggregate-flavored base

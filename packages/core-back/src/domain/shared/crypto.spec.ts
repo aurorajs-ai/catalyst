@@ -1,6 +1,6 @@
 import { compareSync } from 'bcrypt';
 import { generateKeyPairSync } from 'node:crypto';
-import { Crypt } from './crypt';
+import { Crypt } from './crypt.js';
 
 describe('Crypt', () => {
   let recipientPublicKey: string;

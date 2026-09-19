@@ -1,10 +1,10 @@
-import { DEFAULT_MAX_DEPTH, QueryStatement } from '../../../domain/persistence/query-dsl';
-import { FieldSchema } from '../shared/type-handler.types';
-import type { MaskedPropertyQueryExemption } from './masked-property-exemption';
-import { unsafeAllowMaskedPropertyQuery } from './masked-property-exemption';
-import { MaskedPropertyQueryError } from './masked-property-query.error';
-import { assertNoMaskedPropertyReferences } from './masked-property-query.guard';
-import { MASKED_PROPERTY_TYPES, registerMaskedPropertySchemas } from './masked-property-registry';
+import { DEFAULT_MAX_DEPTH, QueryStatement } from '../../../domain/persistence/query-dsl/index.js';
+import { FieldSchema } from '../shared/type-handler.types.js';
+import type { MaskedPropertyQueryExemption } from './masked-property-exemption.js';
+import { unsafeAllowMaskedPropertyQuery } from './masked-property-exemption.js';
+import { MaskedPropertyQueryError } from './masked-property-query.error.js';
+import { assertNoMaskedPropertyReferences } from './masked-property-query.guard.js';
+import { MASKED_PROPERTY_TYPES, registerMaskedPropertySchemas } from './masked-property-registry.js';
 
 const IamUserSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false },

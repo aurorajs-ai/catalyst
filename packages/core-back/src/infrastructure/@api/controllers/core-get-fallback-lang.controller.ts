@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CoreGetFallbackLangHandler } from '../handlers';
+import { CoreGetFallbackLangHandler } from '../handlers/index.js';
 
 @ApiTags('[core] fallback lang')
 @Controller('core/fallback-lang')

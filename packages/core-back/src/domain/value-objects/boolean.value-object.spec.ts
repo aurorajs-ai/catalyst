@@ -1,5 +1,5 @@
-import { ValidationRules } from '../types';
-import { BooleanValueObject } from './boolean.value-object';
+import { ValidationRules } from '../types/index.js';
+import { BooleanValueObject } from './boolean.value-object.js';
 
 class MockBooleanValueObject extends BooleanValueObject {
   public readonly type: string = 'MockBooleanValueObject';

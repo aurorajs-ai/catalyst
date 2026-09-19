@@ -1,7 +1,7 @@
 import type { Mock } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
-import { CoreGetLangsService } from './core-get-langs.service';
-import { CoreI18nEmbeddedService } from './core-i18n-embedded.service';
+import { CoreGetLangsService } from './core-get-langs.service.js';
+import { CoreI18nEmbeddedService } from './core-i18n-embedded.service.js';
 
 /**
  * Unit tests for the framework-level embedded-i18n-map contract. The `CoreGetLangsService` port

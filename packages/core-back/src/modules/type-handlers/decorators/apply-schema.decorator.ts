@@ -1,8 +1,8 @@
 import { applyDecorators } from '@nestjs/common';
-import { SanitizeOperation } from '../functions/sanitize-record.function';
-import { FieldSchema } from '../shared/type-handler.types';
-import { Format } from './format.decorator';
-import { Sanitize } from './sanitize.decorator';
+import { SanitizeOperation } from '../functions/sanitize-record.function.js';
+import { FieldSchema } from '../shared/type-handler.types.js';
+import { Format } from './format.decorator.js';
+import { Sanitize } from './sanitize.decorator.js';
 
 export interface ApplySchemaOptions {
   schema: FieldSchema[];

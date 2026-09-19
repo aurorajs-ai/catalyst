@@ -1,7 +1,7 @@
 import { InternalServerErrorException } from '@nestjs/common';
-import { typeHandlers } from '../shared/type-handler.mapper';
-import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
-import { formatRecord } from './format-record.functions';
+import { typeHandlers } from '../shared/type-handler.mapper.js';
+import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
+import { formatRecord } from './format-record.functions.js';
 
 describe('formatRecord', () => {
   describe('baseline (scalar-only schemas)', () => {

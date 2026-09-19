@@ -4,9 +4,9 @@ import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { numeric, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
-import { QueryStatement } from '../../../../domain/persistence/query-dsl';
-import { DrizzleCriteria } from '../drizzle.criteria';
-import { DrizzleRepositoryBase } from './drizzle-base.repository';
+import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
+import { DrizzleCriteria } from '../drizzle.criteria.js';
+import { DrizzleRepositoryBase } from './drizzle-base.repository.js';
 
 // ────────────────────────────────────────────────────────────────────
 // Dedicated suite for the SHARED base-repository plumbing (F5 D7 task 2.7) —

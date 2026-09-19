@@ -1,4 +1,4 @@
-import { TenantPolicy } from './tenant-policy.decorator';
+import { TenantPolicy } from './tenant-policy.decorator.js';
 
 /**
  * Every case asserts whether the wrapped method ran (and with what) rather than only whether a

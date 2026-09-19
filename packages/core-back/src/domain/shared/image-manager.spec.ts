@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { ImageManager } from './image-manager';
+import { ImageManager } from './image-manager.js';
 
 describe('ImageManager', () => {
   describe('isImageMime', () => {

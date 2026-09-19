@@ -3,9 +3,9 @@ import {
   LOGICAL_OPERATOR,
   ORDER_DIRECTION,
   WHERE_OPERATOR,
-} from './operator';
-import { QueryDslError } from './query-dsl.error';
-import { QueryStatement } from './query-statement';
+} from './operator.js';
+import { QueryDslError } from './query-dsl.error.js';
+import { QueryStatement } from './query-statement.js';
 
 const TOP_LEVEL_KEYS = new Set<string>([
   'where',

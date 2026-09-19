@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { ValueObject } from './value-object';
+import { ValueObject } from './value-object.js';
 
 export abstract class BlobValueObject extends ValueObject<string | Buffer | null | undefined> {
   set value(value: string | Buffer) {

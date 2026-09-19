@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CoreGetLangsService } from '../../../domain';
+import { CoreGetLangsService } from '../../../domain/index.js';
 
 @Injectable()
 export class CoreGetLangsHandler {

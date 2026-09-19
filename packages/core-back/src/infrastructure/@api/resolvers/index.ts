@@ -1,3 +1,3 @@
-export { CoreGetFallbackLangResolver } from './core-get-fallback-lang.resolver';
-export { CoreGetLangsResolver } from './core-get-langs.resolver';
-export { CoreGetSearchKeyLangResolver } from './core-get-search-key-lang.resolver';
+export { CoreGetFallbackLangResolver } from './core-get-fallback-lang.resolver.js';
+export { CoreGetLangsResolver } from './core-get-langs.resolver.js';
+export { CoreGetSearchKeyLangResolver } from './core-get-search-key-lang.resolver.js';

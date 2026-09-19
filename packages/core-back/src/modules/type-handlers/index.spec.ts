@@ -1,4 +1,4 @@
-import { SANITIZE_OPERATION, SanitizeOperation, sanitizeRecord } from './index';
+import { SANITIZE_OPERATION, SanitizeOperation, sanitizeRecord } from './index.js';
 
 // `SanitizeOperation`/`SANITIZE_OPERATION` are defined in
 // `sanitize-record.function.ts` and MUST stay re-exported from this package barrel: a developer

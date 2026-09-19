@@ -1,5 +1,5 @@
 import validate from 'uuid-validate';
-import { uuid } from '../functions';
+import { uuid } from '../functions/index.js';
 
 /**
  * Utility class for UUID generation and validation.

@@ -1,7 +1,7 @@
-import { ValidationRules } from '../types';
+import { ValidationRules } from '../types/index.js';
 
 // custom items
-import { SmallintValueObject } from './smallint.value-object';
+import { SmallintValueObject } from './smallint.value-object.js';
 
 class MockSmallintValueObject extends SmallintValueObject {
   public readonly type: string = 'MockSmallintValueObject';

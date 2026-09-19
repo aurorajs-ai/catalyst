@@ -1,5 +1,5 @@
-import { isStructuredHandlerError } from '../shared/type-handler.types';
-import { ArrayTypeHandler } from './array.type-handler';
+import { isStructuredHandlerError } from '../shared/type-handler.types.js';
+import { ArrayTypeHandler } from './array.type-handler.js';
 
 describe('ArrayTypeHandler', () => {
   describe('validate — baseline (unchanged)', () => {
