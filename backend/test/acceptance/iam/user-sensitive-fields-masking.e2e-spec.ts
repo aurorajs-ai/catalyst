@@ -41,7 +41,7 @@
  */
 
 // Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
@@ -139,7 +139,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
       imports: [AppModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({

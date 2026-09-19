@@ -18,16 +18,21 @@
  * controllers read `APP_MAX_FILE_SIZE_UPLOADED` / `APP_MAX_FILES_UPLOADED`
  * at MODULE-SCOPE (outside any class, mirroring `storage-account.module.ts`'s
  * own `isAzureProvider` convention) so `FileInterceptor`/`FilesInterceptor`
- * can receive static `limits` at decoration time. ts-jest compiles TS
- * `import` to same-order `require()` (confirmed by the `jest.mock(...)
- * before import` pattern used throughout this codebase), so setting these
- * env vars BEFORE the controllers barrel import below is both necessary and
- * sufficient — the assignments below run before the controllers module is
- * required.
+ * can receive static `limits` at decoration time. Under Vitest the env vars
+ * MUST be set via `vi.hoisted`, not a plain statement placed before the
+ * import: ECMAScript modules hoist every static `import` above any other
+ * top-level code regardless of source order, so a plain assignment written
+ * "before" the controllers barrel import still runs AFTER it — the
+ * controllers would read `undefined` limits (measured: every upload/copy/
+ * base64 test failed with an empty written file or a spurious 400, because
+ * `FileInterceptor`'s static `limits` silently defaulted). `vi.hoisted` (like
+ * `vi.mock`) is hoisted to the very top of the file, before the import graph
+ * resolves — ts-jest's CommonJS output had no such hoisting, so the plain
+ * statement order happened to work there.
  */
 
 // Mock the ESM-importing module BEFORE any import.
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
@@ -42,8 +47,10 @@ jest.mock(
 );
 
 // See file-header note — MUST run before the controllers barrel import below.
-process.env.APP_MAX_FILE_SIZE_UPLOADED = '50000000';
-process.env.APP_MAX_FILES_UPLOADED = '10';
+vi.hoisted(() => {
+  process.env.APP_MAX_FILE_SIZE_UPLOADED = '50000000';
+  process.env.APP_MAX_FILES_UPLOADED = '10';
+});
 
 import {
   StorageAccountCopyFileManagerController,
@@ -118,7 +125,7 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
   function buildApp(account: { id: string; dPermissions: { all: string[] } }) {
     return Test.createTestingModule({ imports: [StorageAccountRestTestModule] })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({

@@ -29,7 +29,7 @@ describe('OAuthGetJwksHandler', () => {
 
   const buildModule = async (overridePath?: string): Promise<void> => {
     const configService = {
-      get: jest.fn((key: string, fallback?: string) => {
+      get: vi.fn((key: string, fallback?: string) => {
         if (key === 'OAUTH_STRATEGY') return 'local-provider';
         if (key === 'OAUTH_PUBLIC_KEY_PATH') return overridePath ?? keyPath;
         return fallback;
@@ -147,7 +147,7 @@ describe('OAuthGetJwksHandler', () => {
       // Provides OAUTH_STRATEGY=aurora-hub but NO key path — the handler must NOT call
       // readFileSync. If the guard is missing, this test fails with ENOENT.
       const configService = {
-        get: jest.fn((key: string, fallback?: string) => {
+        get: vi.fn((key: string, fallback?: string) => {
           if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
           // Point the key path at a guaranteed-missing file so the no-throw test stays
           // discriminating even in a dev env where ./.keys/ exists: reverting the dormant

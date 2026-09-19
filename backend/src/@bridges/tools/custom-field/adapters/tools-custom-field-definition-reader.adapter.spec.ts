@@ -62,14 +62,14 @@ const associatedGroup = {
 describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   let adapter: ToolsCustomFieldDefinitionReaderAdapter;
 
-  const findByIdService = { main: jest.fn() };
-  const findGroupService = { main: jest.fn() };
-  const getGroupsService = { main: jest.fn() };
-  const getDefinitionsService = { main: jest.fn() };
-  const getOptionsService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const findGroupService = { main: vi.fn() };
+  const getGroupsService = { main: vi.fn() };
+  const getDefinitionsService = { main: vi.fn() };
+  const getOptionsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

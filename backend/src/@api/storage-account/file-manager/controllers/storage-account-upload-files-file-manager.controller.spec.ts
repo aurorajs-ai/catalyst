@@ -1,6 +1,6 @@
 // See storage-account-copy-file-manager.controller.spec.ts header — same
 // documented "Jest + @Auth ESM limitation" workaround.
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return { jwtFromRequest: () => null, secretOrKey: 'mock' };
@@ -11,6 +11,7 @@ jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub',
   },
 }));
 
+import type { Mock } from 'vitest';
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
@@ -22,7 +23,7 @@ import { StorageAccountUploadFilesFileManagerController } from './storage-accoun
 
 describe('StorageAccountUploadFilesFileManagerController', () => {
   const fileManagerService = {
-    uploadFiles: jest.fn(),
+    uploadFiles: vi.fn(),
   } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountUploadFilesFileManagerController;
 
@@ -32,7 +33,7 @@ describe('StorageAccountUploadFilesFileManagerController', () => {
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     controller = new StorageAccountUploadFilesFileManagerController(fileManagerService);
   });
 
@@ -57,7 +58,7 @@ describe('StorageAccountUploadFilesFileManagerController', () => {
         isUploaded: true,
       },
     ];
-    (fileManagerService.uploadFiles as jest.Mock).mockResolvedValue(uploaded);
+    (fileManagerService.uploadFiles as Mock).mockResolvedValue(uploaded);
     const payloadRaw = JSON.stringify([
       { id: 'uuid-1', relativePathSegments: ['docs'] },
       { id: 'uuid-2', relativePathSegments: ['docs'] },

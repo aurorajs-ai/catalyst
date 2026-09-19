@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   ToolsCreateCustomFieldEntityHandler,
   ToolsFindCustomFieldEntityService,
@@ -16,14 +17,14 @@ const EXISTING_ID = 'a1e6a5f0-3f2a-4b8f-9c2e-1f1a2b3c4d5e';
 
 describe('ToolsCustomFieldEntityRegistrarAdapter', () => {
   let adapter: ToolsCustomFieldEntityRegistrarAdapter;
-  let findService: { main: jest.Mock };
-  let createHandler: { main: jest.Mock };
-  let updateHandler: { main: jest.Mock };
+  let findService: { main: Mock };
+  let createHandler: { main: Mock };
+  let updateHandler: { main: Mock };
 
   beforeEach(async () => {
-    findService = { main: jest.fn() };
-    createHandler = { main: jest.fn() };
-    updateHandler = { main: jest.fn() };
+    findService = { main: vi.fn() };
+    createHandler = { main: vi.fn() };
+    updateHandler = { main: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

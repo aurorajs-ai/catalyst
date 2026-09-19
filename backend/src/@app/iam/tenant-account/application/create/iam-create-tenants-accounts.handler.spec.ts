@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
 import { IamPermissions } from '@app/iam/shared';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
@@ -22,14 +23,14 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamCreateTenantsAccountsHandler — bulk tenant-scope escalation guard', () => {
   let handler: IamCreateTenantsAccountsHandler;
-  let createService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

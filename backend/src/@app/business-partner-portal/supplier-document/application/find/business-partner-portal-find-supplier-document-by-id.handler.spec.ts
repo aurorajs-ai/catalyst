@@ -34,11 +34,11 @@ const privateFile = {
 
 describe('BusinessPartnerPortalFindSupplierDocumentByIdHandler', () => {
   let handler: BusinessPartnerPortalFindSupplierDocumentByIdHandler;
-  const findByIdService = { main: jest.fn() };
-  const signedUrl = { signReadUrl: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const signedUrl = { signReadUrl: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalFindSupplierDocumentByIdHandler,

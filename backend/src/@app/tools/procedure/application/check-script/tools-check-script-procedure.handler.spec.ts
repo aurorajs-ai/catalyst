@@ -9,13 +9,13 @@ import { ToolsCheckScriptProcedureHandler } from './tools-check-script-procedure
 describe('ToolsCheckScriptProcedureHandler', () => {
   let handler: ToolsCheckScriptProcedureHandler;
 
-  const findProcedureByIdService = { main: jest.fn() };
-  const executeProcedureService = { computeLiveHash: jest.fn(), updateFlags: jest.fn() };
+  const findProcedureByIdService = { main: vi.fn() };
+  const executeProcedureService = { computeLiveHash: vi.fn(), updateFlags: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsCheckScriptProcedureHandler,

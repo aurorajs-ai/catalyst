@@ -15,12 +15,12 @@ import { ReportingSystemReportLoaderService } from './reporting-system-report-lo
 describe('ReportingSystemReportLoaderService', () => {
   let service: ReportingSystemReportLoaderService;
 
-  const createReportService = { main: jest.fn() };
-  const findReportService = { main: jest.fn() };
-  const getReportService = { main: jest.fn() };
-  const deleteReportService = { main: jest.fn() };
-  const deleteFavoriteService = { main: jest.fn() };
-  const getReportCategoriesService = { main: jest.fn() };
+  const createReportService = { main: vi.fn() };
+  const findReportService = { main: vi.fn() };
+  const getReportService = { main: vi.fn() };
+  const deleteReportService = { main: vi.fn() };
+  const deleteFavoriteService = { main: vi.fn() };
+  const getReportCategoriesService = { main: vi.fn() };
 
   const registeredCube: ReportCube = {
     key: 'reporting.iam.accounts-by-role',
@@ -70,7 +70,7 @@ describe('ReportingSystemReportLoaderService', () => {
   }
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     getReportService.main.mockResolvedValue([]);
     getReportCategoriesService.main.mockResolvedValue(dbCategoryRows);
   });

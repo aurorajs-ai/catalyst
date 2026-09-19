@@ -28,11 +28,11 @@ const buildDocument = (
 
 describe('BusinessPartnerPortalRecoverSupplierDocumentHandler', () => {
   let handler: BusinessPartnerPortalRecoverSupplierDocumentHandler;
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalRecoverSupplierDocumentHandler,

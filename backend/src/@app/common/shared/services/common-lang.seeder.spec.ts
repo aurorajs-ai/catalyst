@@ -8,11 +8,11 @@ import { CommonLangSeeder } from './common-lang.seeder';
 
 describe('CommonLangSeeder', () => {
   let seeder: CommonLangSeeder;
-  const findByIdHandler = { main: jest.fn() };
-  const createHandler = { main: jest.fn() };
+  const findByIdHandler = { main: vi.fn() };
+  const createHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         CommonLangSeeder,

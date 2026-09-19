@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential';
@@ -41,21 +42,21 @@ const buildInput = (
 
 describe('OAuthCreateImpersonateTokenService', () => {
   let service: OAuthCreateImpersonateTokenService;
-  let accountLoader: { loadById: jest.Mock };
-  let jwtSigner: { signAccess: jest.Mock };
-  let createAccessToken: { main: jest.Mock };
-  let createCredential: { main: jest.Mock };
+  let accountLoader: { loadById: Mock };
+  let jwtSigner: { signAccess: Mock };
+  let createAccessToken: { main: Mock };
+  let createCredential: { main: Mock };
 
   beforeEach(async () => {
-    accountLoader = { loadById: jest.fn().mockResolvedValue(buildTargetAccount()) };
+    accountLoader = { loadById: vi.fn().mockResolvedValue(buildTargetAccount()) };
     jwtSigner = {
-      signAccess: jest.fn().mockResolvedValue({
+      signAccess: vi.fn().mockResolvedValue({
         token: 'header.payload.signature',
         expiresAt: new Date(Date.now() + 900_000),
       }),
     };
-    createAccessToken = { main: jest.fn().mockResolvedValue(undefined) };
-    createCredential = { main: jest.fn().mockResolvedValue(undefined) };
+    createAccessToken = { main: vi.fn().mockResolvedValue(undefined) };
+    createCredential = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -74,7 +75,7 @@ describe('OAuthCreateImpersonateTokenService', () => {
   // test would throw before reaching an inline `mockRestore()`, leaking the global
   // `Logger.prototype.error` no-op into every test that runs afterwards.
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('loads the target with { refreshPermissions: true }', async () => {
@@ -227,7 +228,7 @@ describe('OAuthCreateImpersonateTokenService', () => {
   it('C12 — re-throws a genuine signing failure instead of disguising it as the mode limitation, and logs it', async () => {
     const cause = new Error('error:0909006C:PEM routines:get_name:no start line');
     jwtSigner.signAccess.mockRejectedValue(cause);
-    const logError = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const logError = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
     // Non-tautological: with the blanket catch this rejects with ImpersonationUnavailableError
     // ("Impersonation is not available with the current authentication mode"), which is a lie —

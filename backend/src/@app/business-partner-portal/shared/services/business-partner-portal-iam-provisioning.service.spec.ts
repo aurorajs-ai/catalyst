@@ -20,8 +20,18 @@
 //     verified as a real BPP child (parentId match) before it is ever deleted.
 //   F3 (LOW) — the transient `password` field must never reach a persisted payload.
 
-jest.mock('@api/graphql', () => ({
+vi.mock('@api/graphql', () => ({
   IamAccountTypeEnum: { USER: 'USER', SERVICE: 'SERVICE' },
+  // The rest are transitively imported (used only as TYPES) by every handler/service/
+  // repository under the partner-contact barrel this spec imports. esbuild's single-file
+  // transform cannot tell type-only usage from value usage on a plain specifier, so it
+  // keeps each import as a real binding that must resolve at runtime.
+  BusinessPartnerPortalCreatePartnerContactInput: class BusinessPartnerPortalCreatePartnerContactInput {},
+  BusinessPartnerPortalPartnerContact: class BusinessPartnerPortalPartnerContact {},
+  BusinessPartnerPortalUpdatePartnerContactByIdInput: class BusinessPartnerPortalUpdatePartnerContactByIdInput {},
+  BusinessPartnerPortalUpdatePartnerContactsInput: class BusinessPartnerPortalUpdatePartnerContactsInput {},
+  IamAccount: class IamAccount {},
+  Pagination: class Pagination {},
 }));
 
 import { IamAccountTypeEnum } from '@api/graphql';
@@ -97,19 +107,19 @@ const buildContact = (overrides: Record<string, unknown> = {}) => ({
 describe('BusinessPartnerPortalIamProvisioningService', () => {
   let service: BusinessPartnerPortalIamProvisioningService;
 
-  const tenantWriter = { create: jest.fn(), update: jest.fn(), deleteById: jest.fn() };
+  const tenantWriter = { create: vi.fn(), update: vi.fn(), deleteById: vi.fn() };
   const accountProvisioner = {
-    provision: jest.fn(),
-    syncAccount: jest.fn(),
-    deprovision: jest.fn(),
+    provision: vi.fn(),
+    syncAccount: vi.fn(),
+    deprovision: vi.fn(),
   };
-  const keyValueConfig = { getKeyValue: jest.fn(), setKeyValue: jest.fn() };
-  const accountLoader = { loadById: jest.fn() };
-  const getPartnerContactsService = { main: jest.fn() };
-  const businessPartnerRepository = { findById: jest.fn() };
+  const keyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
+  const accountLoader = { loadById: vi.fn() };
+  const getPartnerContactsService = { main: vi.fn() };
+  const businessPartnerRepository = { findById: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     keyValueConfig.getKeyValue.mockImplementation((key: string) => {
       const values: Record<string, string> = {

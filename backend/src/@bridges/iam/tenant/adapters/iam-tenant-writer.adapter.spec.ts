@@ -5,16 +5,16 @@
 // tools-key-value-seeder.adapter.spec.ts (forward + threading assertions) and
 // the ESM-mock scaffolding from iam-bounded-context-writer.adapter.spec.ts.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/tenant', () => ({
+vi.mock('@app/iam/tenant', () => ({
   IamCreateTenantHandler: class IamCreateTenantHandler {},
   IamUpdateTenantByIdHandler: class IamUpdateTenantByIdHandler {},
   IamDeleteTenantByIdHandler: class IamDeleteTenantByIdHandler {},
 }));
-jest.mock('@bridges/iam/tenant/ports', () => ({}));
+vi.mock('@bridges/iam/tenant/ports', () => ({}));
 
 import {
   IamCreateTenantHandler,
@@ -40,12 +40,12 @@ const txOptions = {
 describe('IamTenantWriterAdapter', () => {
   let adapter: IamTenantWriterAdapter;
 
-  const createHandler = { main: jest.fn() };
-  const updateByIdHandler = { main: jest.fn() };
-  const deleteByIdHandler = { main: jest.fn() };
+  const createHandler = { main: vi.fn() };
+  const updateByIdHandler = { main: vi.fn() };
+  const deleteByIdHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

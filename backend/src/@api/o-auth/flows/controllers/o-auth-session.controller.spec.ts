@@ -14,6 +14,7 @@
  * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
  * directly (not via TestingModule) with mocked dependencies.
  */
+import type { Mocked } from 'vitest';
 import type { OAuthHubSessionService } from '@app/o-auth/flows';
 import type { Response } from 'express';
 import { OAuthSessionController, resolveAccessToken } from './o-auth-session.controller';
@@ -24,15 +25,15 @@ import { OAuthSessionController, resolveAccessToken } from './o-auth-session.con
 
 describe('OAuthSessionController', () => {
   let controller: OAuthSessionController;
-  let mockSessionService: jest.Mocked<
+  let mockSessionService: Mocked<
     Pick<OAuthHubSessionService, 'verifyAccessTokenAndGetAccountId' | 'createSessionCookie'>
   >;
 
-  const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'status' | 'send'>> => {
+  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'status' | 'send'>> => {
     const res = {
-      setHeader: jest.fn(),
-      status: jest.fn(),
-      send: jest.fn(),
+      setHeader: vi.fn(),
+      status: vi.fn(),
+      send: vi.fn(),
     };
     // res.status(204) must return an object with .send() — chain mock
     res.status.mockReturnValue(res);
@@ -41,8 +42,8 @@ describe('OAuthSessionController', () => {
 
   beforeEach(() => {
     mockSessionService = {
-      verifyAccessTokenAndGetAccountId: jest.fn(),
-      createSessionCookie: jest.fn(),
+      verifyAccessTokenAndGetAccountId: vi.fn(),
+      createSessionCookie: vi.fn(),
     };
 
     controller = new OAuthSessionController(

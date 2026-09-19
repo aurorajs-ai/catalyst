@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { IamAccount, IamAccountTypeEnum, IamCreateAccountInput } from '@api/graphql';
 import {
   IamCreateAccountService,
@@ -67,28 +68,28 @@ const readonlyRejection = (field: string) => ({
 
 describe('IamCreateAccountHandler', () => {
   let handler: IamCreateAccountHandler;
-  let createService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let getAccountsService: { main: jest.Mock };
-  let getRolesService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let clientReader: { findByIdWithApplications: jest.Mock };
-  let userCreateService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getAccountsService: { main: Mock };
+  let getRolesService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let clientReader: { findByIdWithApplications: Mock };
+  let userCreateService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
-    getAccountsService = { main: jest.fn().mockResolvedValue([]) };
-    getRolesService = { main: jest.fn().mockResolvedValue([]) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
+    getAccountsService = { main: vi.fn().mockResolvedValue([]) };
+    getRolesService = { main: vi.fn().mockResolvedValue([]) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
     clientReader = {
-      findByIdWithApplications: jest
+      findByIdWithApplications: vi
         .fn()
         .mockResolvedValue({ id: CLIENT_ID, applicationCodes: ['APP_A'] }),
     };
-    userCreateService = { main: jest.fn().mockResolvedValue(undefined) };
-    eventEmitter = { emit: jest.fn() };
+    userCreateService = { main: vi.fn().mockResolvedValue(undefined) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

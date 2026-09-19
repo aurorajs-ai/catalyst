@@ -27,9 +27,9 @@
  * whose delta does NOT contain `secret`, leaving the stored hash intact.
  */
 
-jest.mock('bcrypt', () => ({
-  hashSync: jest.fn((value: string) => `$2b$10$MOCK-HASH-OF-${value}`),
-  compareSync: jest.fn(),
+vi.mock('bcrypt', () => ({
+  hashSync: vi.fn((value: string) => `$2b$10$MOCK-HASH-OF-${value}`),
+  compareSync: vi.fn(),
 }));
 
 import {
@@ -44,9 +44,9 @@ import { OAuthUpdateApplicationByIdHandler } from './o-auth-update-application-b
 describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', () => {
   let handler: OAuthUpdateApplicationByIdHandler;
 
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   // A stored application as it exists in the DB — secret is a real bcrypt hash.
   // @Format masking (secret → undefined) applies to values returned THROUGH the
@@ -72,7 +72,7 @@ describe('OAuthUpdateApplicationByIdHandler — masked-overwrite guard (D6)', ()
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [

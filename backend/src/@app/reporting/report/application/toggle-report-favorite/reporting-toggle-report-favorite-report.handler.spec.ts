@@ -29,12 +29,12 @@ const makeAccount = (id = 'account-uuid-1') => ({
 describe('ReportingToggleReportFavoriteReportHandler', () => {
   let handler: ReportingToggleReportFavoriteReportHandler;
 
-  const mockFindFavoriteService = { main: jest.fn() };
-  const mockCreateFavoriteService = { main: jest.fn() };
-  const mockDeleteFavoriteService = { main: jest.fn() };
+  const mockFindFavoriteService = { main: vi.fn() };
+  const mockCreateFavoriteService = { main: vi.fn() };
+  const mockDeleteFavoriteService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingToggleReportFavoriteReportHandler,

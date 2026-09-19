@@ -1,6 +1,6 @@
 // See storage-account-copy-file-manager.controller.spec.ts header — same
 // documented "Jest + @Auth ESM limitation" workaround.
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return { jwtFromRequest: () => null, secretOrKey: 'mock' };
@@ -11,6 +11,7 @@ jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub',
   },
 }));
 
+import type { Mock } from 'vitest';
 import { StorageAccountFileManagerFileInput } from '@api/graphql';
 import {
   StorageAccountFileManagerBase64,
@@ -21,12 +22,12 @@ import { StorageAccountGetBase64FilesFileManagerController } from './storage-acc
 
 describe('StorageAccountGetBase64FilesFileManagerController', () => {
   const fileManagerService = {
-    getBase64Files: jest.fn(),
+    getBase64Files: vi.fn(),
   } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountGetBase64FilesFileManagerController;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     controller = new StorageAccountGetBase64FilesFileManagerController(fileManagerService);
   });
 
@@ -39,7 +40,7 @@ describe('StorageAccountGetBase64FilesFileManagerController', () => {
       { base64: 'YQ==' },
       { base64: 'Yg==' },
     ];
-    (fileManagerService.getBase64Files as jest.Mock).mockResolvedValue(base64Results);
+    (fileManagerService.getBase64Files as Mock).mockResolvedValue(base64Results);
 
     const result = await controller.getBase64Files(files);
 

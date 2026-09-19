@@ -12,18 +12,18 @@ describe('ToolsCreateCustomFieldOptionHandler', () => {
   const DEFINITION_ID = '33333333-3333-4333-8333-333333333333';
 
   let handler: ToolsCreateCustomFieldOptionHandler;
-  const createService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
     i18nService.computeSearchText.mockReturnValue('Red Rojo');

@@ -20,10 +20,10 @@ import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from './bu
 
 describe('BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler', () => {
   let handler: BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler;
-  const signedUrl = { signReadUrl: jest.fn() };
+  const signedUrl = { signReadUrl: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler,

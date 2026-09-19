@@ -34,11 +34,11 @@ const stubResult = {
 describe('ReportingExecuteReportReportHandler', () => {
   let handler: ReportingExecuteReportReportHandler;
 
-  const mockExecuteReportService = { executeReport: jest.fn() };
-  const mockUpdateCacheHandler = { main: jest.fn() };
+  const mockExecuteReportService = { executeReport: vi.fn() };
+  const mockUpdateCacheHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockExecuteReportService.executeReport.mockResolvedValue(stubResult);
 
     const moduleRef = await Test.createTestingModule({

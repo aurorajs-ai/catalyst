@@ -13,43 +13,60 @@
 // ESM cascade: @app/hub/app → @app/hub/app/domain → hub-app.field-schema.ts →
 //   @app/o-auth/application (field-schema) → @aurorajs.dev/core-back → core-back ESM.
 
-jest.mock('@api/graphql', () => ({}));
+// HubApp/HubAppCredentials/HubCreateAppInput are used only as TYPE annotations in the
+// handler, but esbuild's single-file transform cannot tell type-only usage from value
+// usage on a plain (non `import type`) specifier, so it keeps the import as a real
+// binding that must resolve at runtime.
+vi.mock('@api/graphql', () => ({
+  HubApp: class HubApp {},
+  HubAppCredentials: class HubAppCredentials {},
+  HubCreateAppInput: class HubCreateAppInput {},
+}));
 // The handler deep-imports its services (cycle-proofing — see the handler's
 // import comment), so the DEEP paths carry the canonical stub classes; the
 // barrel mock ALIASES them (same class identity) because the spec's DI
 // providers reference the classes via the barrel — two distinct classes would
 // break Nest's paramtype-token matching ("can't resolve dependencies").
-jest.mock('@app/hub/app/application/create/hub-create-app.service', () => ({
+vi.mock('@app/hub/app/application/create/hub-create-app.service', () => ({
   HubCreateAppService: class HubCreateAppService {},
 }));
-jest.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
 }));
-jest.mock('@app/hub/app', () => ({
-  HubCreateAppService: jest.requireMock('@app/hub/app/application/create/hub-create-app.service')
-    .HubCreateAppService,
-  HubFindAppByIdService: jest.requireMock(
-    '@app/hub/app/application/find/hub-find-app-by-id.service',
-  ).HubFindAppByIdService,
-}));
-// Prevent the field-schema cascade, but expose domain helpers the handler needs
-jest.mock('@app/hub/app/domain', () => ({
+vi.mock('@app/hub/app', async () => {
+  const createMod = await vi.importMock<
+    typeof import('@app/hub/app/application/create/hub-create-app.service')
+  >('@app/hub/app/application/create/hub-create-app.service');
+  const findMod = await vi.importMock<
+    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service')
+  >('@app/hub/app/application/find/hub-find-app-by-id.service');
+  return {
+    HubCreateAppService: createMod.HubCreateAppService,
+    HubFindAppByIdService: findMod.HubFindAppByIdService,
+  };
+});
+// Prevent the field-schema cascade, but expose domain helpers the handler needs.
+// HubAppFieldSchema must still be present: Vitest's ESM-backed mocking throws on an export
+// the factory did not return (unlike Jest's silent undefined), and @ApplySchema reads it.
+vi.mock('@app/hub/app/domain', () => ({
+  HubAppFieldSchema: [],
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   DRIZZLE_CONNECTION: 'AURORA_DRIZZLE_CONNECTION',
 }));
 // Mock writer ports tokens (Symbol constants) to avoid import resolution issues
-jest.mock('@bridges/iam/permission', () => ({
+vi.mock('@bridges/iam/permission', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context', () => ({
+vi.mock('@bridges/iam/bounded-context', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
+import type { Mock } from 'vitest';
 import { HubCreateAppInput } from '@api/graphql';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -91,21 +108,21 @@ const buildPayload = (overrides: Partial<HubCreateAppInput> = {}): HubCreateAppI
 
 describe('HubCreateAppHandler', () => {
   let handler: HubCreateAppHandler;
-  let createService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let provisioner: { provision: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
-  let db: { transaction: jest.Mock };
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let provisioner: { provision: Mock };
+  let eventEmitter: { emit: Mock };
+  let db: { transaction: Mock };
   let permissionWriter: {
-    createForBoundedContext: jest.Mock;
-    findIdByName: jest.Mock;
-    deleteByName: jest.Mock;
-    attachToBootstrapAdminRole: jest.Mock;
+    createForBoundedContext: Mock;
+    findIdByName: Mock;
+    deleteByName: Mock;
+    attachToBootstrapAdminRole: Mock;
   };
   let boundedContextWriter: {
-    createForApp: jest.Mock;
-    findIdByName: jest.Mock;
-    deleteByName: jest.Mock;
+    createForApp: Mock;
+    findIdByName: Mock;
+    deleteByName: Mock;
   };
 
   const fakeTransaction = Symbol('t') as any;
@@ -113,12 +130,12 @@ describe('HubCreateAppHandler', () => {
   beforeEach(async () => {
     // Run the callback immediately with a fake Drizzle tx handle (callback-scoped)
     db = {
-      transaction: jest.fn().mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+      transaction: vi.fn().mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
         return cb(fakeTransaction);
       }),
     };
 
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
 
     // Return a FAKE SEQUELIZE MODEL: data lives in `dataValues`; `toJSON()` returns only that.
     const fakeAppDataValues = {
@@ -135,29 +152,29 @@ describe('HubCreateAppHandler', () => {
       },
     };
     findByIdService = {
-      main: jest.fn().mockResolvedValue(fakeAppModel),
+      main: vi.fn().mockResolvedValue(fakeAppModel),
     };
     provisioner = {
-      provision: jest.fn().mockResolvedValue({
+      provision: vi.fn().mockResolvedValue({
         applicationId: APP_APPLICATION_ID,
         code: 'my-app',
         secret: FIXED_SECRET,
         redirectUri: 'https://my-app.example.com/auth/callback',
       }),
     };
-    eventEmitter = { emit: jest.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     // Writer ports — by default no collision (findIdByName returns null)
     permissionWriter = {
-      createForBoundedContext: jest.fn().mockResolvedValue(undefined),
-      findIdByName: jest.fn().mockResolvedValue(null),
-      deleteByName: jest.fn().mockResolvedValue(undefined),
-      attachToBootstrapAdminRole: jest.fn().mockResolvedValue(undefined),
+      createForBoundedContext: vi.fn().mockResolvedValue(undefined),
+      findIdByName: vi.fn().mockResolvedValue(null),
+      deleteByName: vi.fn().mockResolvedValue(undefined),
+      attachToBootstrapAdminRole: vi.fn().mockResolvedValue(undefined),
     };
     boundedContextWriter = {
-      createForApp: jest.fn().mockResolvedValue(undefined),
-      findIdByName: jest.fn().mockResolvedValue(null),
-      deleteByName: jest.fn().mockResolvedValue(undefined),
+      createForApp: vi.fn().mockResolvedValue(undefined),
+      findIdByName: vi.fn().mockResolvedValue(null),
+      deleteByName: vi.fn().mockResolvedValue(undefined),
     };
 
     // Set APP_URL for hubServerUrl resolution

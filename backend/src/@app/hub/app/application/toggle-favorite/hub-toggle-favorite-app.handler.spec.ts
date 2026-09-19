@@ -16,15 +16,15 @@
  */
 
 // Block the ESM cascade before any imports
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({}));
-jest.mock('@app/hub/app/domain', () => ({}));
-jest.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@app/hub/app', () => ({}));
+vi.mock('@app/hub/app/domain', () => ({}));
+vi.mock('@app/hub/app-account', () => ({
   HubFindAppAccountByIdService: class HubFindAppAccountByIdService {},
   HubCreateAppAccountService: class HubCreateAppAccountService {},
   HubUpdateAppAccountByIdService: class HubUpdateAppAccountByIdService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
@@ -58,13 +58,13 @@ function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, u
 describe('HubToggleFavoriteAppHandler', () => {
   let handler: HubToggleFavoriteAppHandler;
 
-  const findByIdService = { main: jest.fn() };
-  const createService = { main: jest.fn() };
-  const updateService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const createService = { main: vi.fn() };
+  const updateService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         HubToggleFavoriteAppHandler,

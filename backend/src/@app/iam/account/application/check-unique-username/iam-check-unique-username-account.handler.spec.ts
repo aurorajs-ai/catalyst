@@ -14,10 +14,10 @@ import { IamCheckUniqueUsernameAccountHandler } from './iam-check-unique-usernam
 
 describe('IamCheckUniqueUsernameAccountHandler', () => {
   let handler: IamCheckUniqueUsernameAccountHandler;
-  const getService = { main: jest.fn() };
+  const getService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         IamCheckUniqueUsernameAccountHandler,

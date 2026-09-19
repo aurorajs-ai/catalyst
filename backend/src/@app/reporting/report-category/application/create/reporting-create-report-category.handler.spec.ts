@@ -24,9 +24,9 @@ import { ReportingCreateReportCategoryHandler } from './reporting-create-report-
 describe('ReportingCreateReportCategoryHandler — color validation (BR-REPORT-CATEGORY-001)', () => {
   let handler: ReportingCreateReportCategoryHandler;
 
-  const createService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   const handlerMeta = {
     timezone: 'UTC',
@@ -34,7 +34,7 @@ describe('ReportingCreateReportCategoryHandler — color validation (BR-REPORT-C
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [

@@ -27,19 +27,20 @@
  */
 
 // Break the ESM import chain via the application and flows barrels.
-jest.mock('@app/o-auth/application', () => ({
+vi.mock('@app/o-auth/application', () => ({
   OAuthFindApplicationService: class OAuthFindApplicationService {},
 }));
-jest.mock('@app/o-auth/flows', () => ({
+vi.mock('@app/o-auth/flows', () => ({
   OAuthHubSessionService: class OAuthHubSessionService {},
 }));
 
 // Mock the shared module so the controller's call to oAuthResolveApplicationClientWithoutSecret
 // can be controlled in tests without hitting the DB (same pattern as o-auth-authorize.handler.spec.ts).
-jest.mock('@app/o-auth/shared', () => ({
-  oAuthResolveApplicationClientWithoutSecret: jest.fn(),
+vi.mock('@app/o-auth/shared', () => ({
+  oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
+import type { Mock, Mocked } from 'vitest';
 import type { OAuthFindApplicationService } from '@app/o-auth/application';
 import type { OAuthHubSessionService } from '@app/o-auth/flows';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
@@ -47,7 +48,7 @@ import { BadRequestException, InternalServerErrorException } from '@nestjs/commo
 import type { Response } from 'express';
 import { OAuthLogoutController } from './o-auth-logout.controller';
 
-const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as jest.Mock;
+const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as Mock;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -73,9 +74,9 @@ const buildClient = (redirectOverride?: string | null) => ({
   redirect: redirectOverride !== undefined ? redirectOverride : REGISTERED_REDIRECT,
 });
 
-const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
-  setHeader: jest.fn(),
-  redirect: jest.fn(),
+const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
+  setHeader: vi.fn(),
+  redirect: vi.fn(),
 });
 
 // ---------------------------------------------------------------------------
@@ -84,13 +85,13 @@ const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
 
 describe('OAuthLogoutController', () => {
   let controller: OAuthLogoutController;
-  let mockFindApplication: jest.Mocked<Pick<OAuthFindApplicationService, 'main'>>;
-  let mockSessionService: jest.Mocked<Pick<OAuthHubSessionService, 'clearSessionCookie'>>;
+  let mockFindApplication: Mocked<Pick<OAuthFindApplicationService, 'main'>>;
+  let mockSessionService: Mocked<Pick<OAuthHubSessionService, 'clearSessionCookie'>>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockFindApplication = { main: jest.fn() };
-    mockSessionService = { clearSessionCookie: jest.fn() };
+    vi.clearAllMocks();
+    mockFindApplication = { main: vi.fn() };
+    mockSessionService = { clearSessionCookie: vi.fn() };
 
     // Default: resolver returns a valid client.
     mockResolveClientWithoutSecret.mockResolvedValue(buildClient());

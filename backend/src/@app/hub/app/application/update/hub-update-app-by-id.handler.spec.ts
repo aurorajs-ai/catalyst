@@ -15,12 +15,12 @@ const ATTACKER_APP_ID = 'deadbeef-0000-4000-a000-000000000099';
 describe('HubUpdateAppByIdHandler — immutability strip', () => {
   let handler: HubUpdateAppByIdHandler;
 
-  const updateByIdService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+  const updateByIdService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [

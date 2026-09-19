@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
 import { ReportQueryBuilder } from './report-query.builder';
 
@@ -42,9 +43,9 @@ const salesSelection: ReportSelection = {
  * bare array Sequelize's `QueryTypes.SELECT` returned. Objects are keyed by
  * the column alias used in the SELECT clause, same as before.
  */
-function makeMockPgPool(rows: Record<string, unknown>[] = []): { query: jest.Mock } {
+function makeMockPgPool(rows: Record<string, unknown>[] = []): { query: Mock } {
   return {
-    query: jest.fn().mockResolvedValue({ rows }),
+    query: vi.fn().mockResolvedValue({ rows }),
   };
 }
 

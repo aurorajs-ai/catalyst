@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
@@ -39,10 +40,10 @@ const buildHandlerResponse = (overrides: Partial<Record<string, unknown>> = {}) 
 
 describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
   let resolver: OAuthCreateTokenResolver;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   const buildModule = async (): Promise<void> => {
-    handler = { main: jest.fn().mockResolvedValue(buildHandlerResponse()) };
+    handler = { main: vi.fn().mockResolvedValue(buildHandlerResponse()) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

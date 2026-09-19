@@ -7,6 +7,7 @@
 // The five values below are the ones `.backlog/docs/doc-7` section 5 measured
 // as ACCEPTED by the undecorated additional-API path today. This spec proves
 // the decorated shape rejects every one of them with a 400.
+import type { Mock } from 'vitest';
 import { IamAccount } from '@api/graphql';
 import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
@@ -54,11 +55,11 @@ async function expectRejectedWithBadRequest(invoke: () => unknown): Promise<void
 
 describe('BusinessPartnerPortalSupplierDocumentFieldSchema — @ApplySchema on the additional-API mutation shape', () => {
   let handler: StubAdditionalApiMutationHandler;
-  let writeCollaborator: WriteCollaborator & { write: jest.Mock };
+  let writeCollaborator: WriteCollaborator & { write: Mock };
   const fakeAccount = { id: '11111111-1111-4111-8111-111111111111' } as IamAccount;
 
   beforeEach(() => {
-    writeCollaborator = { write: jest.fn() };
+    writeCollaborator = { write: vi.fn() };
     handler = new StubAdditionalApiMutationHandler(writeCollaborator);
   });
 

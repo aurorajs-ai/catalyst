@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -26,9 +27,9 @@ const buildConfigService = (overrides: Record<string, string | number> = {}) => 
 };
 
 const buildConnectionPort = () => ({
-  getAuthorizationHeader: jest.fn().mockResolvedValue(AUTH_HEADER),
-  getBaseUrl: jest.fn().mockReturnValue(BASE_URL),
-  invalidate: jest.fn().mockResolvedValue(undefined),
+  getAuthorizationHeader: vi.fn().mockResolvedValue(AUTH_HEADER),
+  getBaseUrl: vi.fn().mockReturnValue(BASE_URL),
+  invalidate: vi.fn().mockResolvedValue(undefined),
 });
 
 const buildAxiosError = (status: number, body: unknown = {}): AxiosError => {
@@ -39,14 +40,14 @@ const buildAxiosError = (status: number, body: unknown = {}): AxiosError => {
 
 describe('SapClient', () => {
   let client: SapClient;
-  let httpService: { get: jest.Mock };
+  let httpService: { get: Mock };
   let connectionPort: ReturnType<typeof buildConnectionPort>;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
 
-    httpService = { get: jest.fn() };
+    httpService = { get: vi.fn() };
     connectionPort = buildConnectionPort();
 
     const moduleRef = await Test.createTestingModule({
@@ -62,7 +63,7 @@ describe('SapClient', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   describe('fetch() — OData V2 URL construction', () => {
@@ -281,7 +282,7 @@ describe('SapClient', () => {
 
       // Attach assertion BEFORE advancing timers so the rejection/resolution is captured
       const resultPromise = fetchPromise.then((r) => r);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       const result = await resultPromise;
 
       expect(httpService.get).toHaveBeenCalledTimes(2);
@@ -299,7 +300,7 @@ describe('SapClient', () => {
 
       // Attach the rejection handler BEFORE advancing timers to avoid unhandled rejection
       const assertion = expect(fetchPromise).rejects.toBeInstanceOf(SapThrottleError);
-      await jest.runAllTimersAsync();
+      await vi.runAllTimersAsync();
       await assertion;
 
       // maxRetries=3 + 1 initial = 4 total calls
@@ -379,13 +380,13 @@ describe('SapClient', () => {
 
 describe('SapClient.fetchCollection()', () => {
   let client: SapClient;
-  let httpService: { get: jest.Mock };
+  let httpService: { get: Mock };
   let connectionPort: ReturnType<typeof buildConnectionPort>;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    httpService = { get: jest.fn() };
+    httpService = { get: vi.fn() };
     connectionPort = buildConnectionPort();
 
     const moduleRef = await Test.createTestingModule({

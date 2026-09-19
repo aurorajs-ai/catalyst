@@ -9,13 +9,13 @@ import { ToolsDownScriptMigrationHandler } from './tools-down-script-migration.h
 describe('ToolsDownScriptMigrationHandler', () => {
   let handler: ToolsDownScriptMigrationHandler;
 
-  const findMigrationByIdService = { main: jest.fn() };
-  const executeMigrationService = { executeDdl: jest.fn() };
+  const findMigrationByIdService = { main: vi.fn() };
+  const executeMigrationService = { executeDdl: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsDownScriptMigrationHandler,

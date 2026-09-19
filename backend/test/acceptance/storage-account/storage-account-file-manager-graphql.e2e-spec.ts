@@ -59,17 +59,15 @@
  * introduced by storage-account, and is orthogonal to the file-manager logic
  * this task is verifying.
  *
- * Superagent + the e2e harness's `mime` module mock (`test/mocks/mime.mock.ts`,
- * wired in `jest-e2e.json` `moduleNameMapper`) — `mime.getType()` always
- * returns `null`. Superagent's `.send(object)` calls `.type('json')`
- * internally ONLY when no `content-type` header is already set (see
- * `superagent/lib/request-base.js` `RequestBase.prototype.send`), so every
- * POST below sets `Content-Type: application/json` explicitly BEFORE
- * `.send(...)` to avoid ever calling the mocked `mime.getType()`.
+ * Superagent's `.send(object)` calls `.type('json')` internally ONLY when no
+ * `content-type` header is already set (see `superagent/lib/request-base.js`
+ * `RequestBase.prototype.send`), so every POST below sets
+ * `Content-Type: application/json` explicitly BEFORE `.send(...)` — this
+ * predates the Vitest migration and stays regardless of any `mime` double.
  */
 
 // Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
@@ -215,7 +213,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
       imports: [StorageAccountGraphQLTestModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({
@@ -363,7 +361,7 @@ describe('storage-account file-manager GraphQL mutations/queries (e2e)', () => {
       imports: [StorageAccountGraphQLTestModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({

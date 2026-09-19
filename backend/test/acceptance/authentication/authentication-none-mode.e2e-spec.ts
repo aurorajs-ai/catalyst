@@ -11,7 +11,7 @@
  */
 
 // Mock ESM-importing module BEFORE imports
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
@@ -82,7 +82,7 @@ class TestProtectedController {
     AuthenticationModule,
   ],
   controllers: [TestPublicController, TestProtectedController],
-  providers: [Reflector, { provide: ACCOUNT_LOADER, useValue: { loadById: jest.fn() } }],
+  providers: [Reflector, { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } }],
 })
 class TestAppModule {}
 
@@ -101,12 +101,12 @@ describe('Authentication none-mode (e2e)', () => {
       imports: [TestAppModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       // Override LocalProviderAdapter to avoid CACHE_MANAGER DI in test context
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({ jwtFromRequest: () => null, secretOrKey: 'mock' }),
-        validate: jest.fn(),
+        validate: vi.fn(),
       })
       .compile();
 

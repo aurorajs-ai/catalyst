@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import type { IamAccount } from '@api/graphql';
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from './iam-account-updated-cache-invalidator.subscriber';
 
@@ -6,11 +7,11 @@ import { IamAccountUpdatedCacheInvalidatorSubscriber } from './iam-account-updat
 const account = (id: string): IamAccount => ({ id }) as unknown as IamAccount;
 
 describe('IamAccountUpdatedCacheInvalidatorSubscriber', () => {
-  let invalidate: jest.Mock;
+  let invalidate: Mock;
   let subscriber: IamAccountUpdatedCacheInvalidatorSubscriber;
 
   beforeEach(() => {
-    invalidate = jest.fn().mockResolvedValue(undefined);
+    invalidate = vi.fn().mockResolvedValue(undefined);
     subscriber = new IamAccountUpdatedCacheInvalidatorSubscriber({ invalidate });
   });
 

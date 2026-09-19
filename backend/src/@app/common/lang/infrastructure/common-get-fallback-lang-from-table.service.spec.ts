@@ -11,13 +11,13 @@ import { CommonGetFallbackLangFromTableService } from './common-get-fallback-lan
 // gotcha does not apply.
 describe('CommonGetFallbackLangFromTableService', () => {
   let service: CommonGetFallbackLangFromTableService;
-  const repository = { get: jest.fn() };
-  const configService = { get: jest.fn() };
+  const repository = { get: vi.fn() };
+  const configService = { get: vi.fn() };
 
   const store = new Map<string, unknown>();
   const cacheManager = {
-    get: jest.fn(async (key: string) => store.get(key)),
-    set: jest.fn(async (key: string, value: unknown) => {
+    get: vi.fn(async (key: string) => store.get(key)),
+    set: vi.fn(async (key: string, value: unknown) => {
       store.set(key, value);
     }),
   };
@@ -40,7 +40,7 @@ describe('CommonGetFallbackLangFromTableService', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     store.clear();
 
     const moduleRef = await Test.createTestingModule({

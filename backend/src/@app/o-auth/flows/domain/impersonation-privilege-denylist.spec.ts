@@ -177,8 +177,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
   // 'iam.tag.create' on top of the floor, it does not narrow the floor away.
   it('unions the configured array with the floor — it can ADD entries, never replace them', async () => {
     const toolsConfig: IToolsKeyValueConfig = {
-      getKeyValue: jest.fn().mockResolvedValue(['iam.tag.create']),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn().mockResolvedValue(['iam.tag.create']),
+      setKeyValue: vi.fn(),
     };
 
     const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);
@@ -192,8 +192,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
 
   it('an explicit empty array adds nothing — the result is exactly the floor, not an empty veto', async () => {
     const toolsConfig: IToolsKeyValueConfig = {
-      getKeyValue: jest.fn().mockResolvedValue([]),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn().mockResolvedValue([]),
+      setKeyValue: vi.fn(),
     };
 
     const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);
@@ -213,8 +213,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
     'floor survives a hostile override ($label) — write AND credential-read permissions still trigger the veto',
     async ({ configured }) => {
       const toolsConfig: IToolsKeyValueConfig = {
-        getKeyValue: jest.fn().mockResolvedValue(configured),
-        setKeyValue: jest.fn(),
+        getKeyValue: vi.fn().mockResolvedValue(configured),
+        setKeyValue: vi.fn(),
       };
 
       const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);
@@ -236,8 +236,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
 
   it('falls back to the DEFAULT deny-list — never an empty list — when the key is absent (null)', async () => {
     const toolsConfig: IToolsKeyValueConfig = {
-      getKeyValue: jest.fn().mockResolvedValue(null),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn().mockResolvedValue(null),
+      setKeyValue: vi.fn(),
     };
 
     const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);
@@ -248,8 +248,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
 
   it('falls back to the DEFAULT deny-list when the configured value is malformed (not an array of strings)', async () => {
     const toolsConfig: IToolsKeyValueConfig = {
-      getKeyValue: jest.fn().mockResolvedValue('not-an-array'),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn().mockResolvedValue('not-an-array'),
+      setKeyValue: vi.fn(),
     };
 
     const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);
@@ -259,8 +259,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
 
   it('falls back to the DEFAULT deny-list when the configured array contains a non-string entry', async () => {
     const toolsConfig: IToolsKeyValueConfig = {
-      getKeyValue: jest.fn().mockResolvedValue(['iam.role.create', 42]),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn().mockResolvedValue(['iam.role.create', 42]),
+      setKeyValue: vi.fn(),
     };
 
     const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);
@@ -270,8 +270,8 @@ describe('resolveImpersonationPrivilegeDenylist', () => {
 
   it('falls back to the DEFAULT deny-list when getKeyValue itself throws (unreadable)', async () => {
     const toolsConfig: IToolsKeyValueConfig = {
-      getKeyValue: jest.fn().mockRejectedValue(new Error('DB unreachable — simulated failure')),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn().mockRejectedValue(new Error('DB unreachable — simulated failure')),
+      setKeyValue: vi.fn(),
     };
 
     const result = await resolveImpersonationPrivilegeDenylist(toolsConfig, logger);

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ToolsKeyValueTypeEnum } from '@api/graphql';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -7,12 +8,12 @@ import { ToolsKeyValueConfigAdapter } from './tools-key-value-config.adapter';
 
 describe('ToolsKeyValueConfigAdapter', () => {
   let adapter: ToolsKeyValueConfigAdapter;
-  let configService: { getKeyValue: jest.Mock; setKeyValue: jest.Mock };
+  let configService: { getKeyValue: Mock; setKeyValue: Mock };
 
   beforeEach(async () => {
     configService = {
-      getKeyValue: jest.fn(),
-      setKeyValue: jest.fn(),
+      getKeyValue: vi.fn(),
+      setKeyValue: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({

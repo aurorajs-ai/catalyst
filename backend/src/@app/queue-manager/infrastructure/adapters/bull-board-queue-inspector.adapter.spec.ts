@@ -7,6 +7,7 @@
  *
  * Design D3: build Queue by name + global connection, map results to DTOs.
  */
+import type { Mock } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import type {
@@ -18,31 +19,40 @@ import { BullBoardQueueInspectorAdapter } from './bull-board-queue-inspector.ada
 
 // Minimal stubs for bull-board adapter methods — no real Redis connection needed.
 const mockBullMQAdapterInstance = {
-  getJobCounts: jest.fn(),
-  isPaused: jest.fn(),
-  getName: jest.fn(),
-  getJobs: jest.fn(),
-  getRedisInfo: jest.fn(),
-  getJobLogs: jest.fn(),
-  getMetrics: jest.fn(),
-  pause: jest.fn(),
-  resume: jest.fn(),
-  empty: jest.fn(),
-  obliterate: jest.fn(),
-  promoteAll: jest.fn(),
-  clean: jest.fn(),
-  addJob: jest.fn(),
+  getJobCounts: vi.fn(),
+  isPaused: vi.fn(),
+  getName: vi.fn(),
+  getJobs: vi.fn(),
+  getRedisInfo: vi.fn(),
+  getJobLogs: vi.fn(),
+  getMetrics: vi.fn(),
+  pause: vi.fn(),
+  resume: vi.fn(),
+  empty: vi.fn(),
+  obliterate: vi.fn(),
+  promoteAll: vi.fn(),
+  clean: vi.fn(),
+  addJob: vi.fn(),
 };
 
-jest.mock('@bull-board/api/bullMQAdapter', () => ({
-  BullMQAdapter: jest.fn().mockImplementation(() => mockBullMQAdapterInstance),
+vi.mock('@bull-board/api/bullMQAdapter', () => ({
+  // A regular `function`, not an arrow — see the `bullmq` mock below for why.
+  BullMQAdapter: vi.fn().mockImplementation(function () {
+    return mockBullMQAdapterInstance;
+  }),
 }));
 
-jest.mock('bullmq', () => ({
-  Queue: jest.fn().mockImplementation((name: string) => ({
-    name,
-    close: jest.fn().mockResolvedValue(undefined),
-  })),
+vi.mock('bullmq', () => ({
+  // A regular `function`, not an arrow: the adapter calls `new Queue(...)`, and unlike
+  // Jest's mock functions, Vitest's `vi.fn()` delegates a `new` call straight to
+  // `Reflect.construct` on the current implementation — an arrow function has no
+  // `[[Construct]]` slot at all and throws "is not a constructor" (measured).
+  Queue: vi.fn().mockImplementation(function (name: string) {
+    return {
+      name,
+      close: vi.fn().mockResolvedValue(undefined),
+    };
+  }),
 }));
 
 describe('BullBoardQueueInspectorAdapter', () => {
@@ -65,7 +75,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     adapter = new BullBoardQueueInspectorAdapter(
       ['sap-sync'], // injected via QUEUE_REGISTRY_AGGREGATOR_TOKEN
@@ -113,7 +123,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       };
 
       const fakeJob = {
-        toJSON: jest.fn().mockReturnValue(fakeJobJson),
+        toJSON: vi.fn().mockReturnValue(fakeJobJson),
       };
 
       mockBullMQAdapterInstance.getJobs.mockResolvedValue([fakeJob]);
@@ -181,9 +191,9 @@ describe('BullBoardQueueInspectorAdapter', () => {
     // many adapters were built before it.
     const buildAdapter = (): {
       adapter: BullBoardQueueInspectorAdapter;
-      queues: { close: jest.Mock }[];
+      queues: { close: Mock }[];
     } => {
-      const queueMock = Queue as unknown as jest.Mock;
+      const queueMock = Queue as unknown as Mock;
       const firstOwnCall = queueMock.mock.results.length;
       const adapter = new BullBoardQueueInspectorAdapter(
         queueNames,
@@ -192,7 +202,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       );
       const queues = queueMock.mock.results
         .slice(firstOwnCall)
-        .map((result) => result.value as { close: jest.Mock });
+        .map((result) => result.value as { close: Mock });
       return { adapter, queues };
     };
 
@@ -233,7 +243,7 @@ describe('BullBoardQueueInspectorAdapter', () => {
       const { adapter: localAdapter, queues } = buildAdapter();
       const reason = new Error('redis went away');
       queues[0].close.mockRejectedValue(reason);
-      const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation();
 
       // NestJS walks the shutdown hooks module by module with no try/catch, so letting this
       // rejection escape would skip the teardown of every module after this one.

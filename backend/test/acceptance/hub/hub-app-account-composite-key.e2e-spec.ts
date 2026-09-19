@@ -26,7 +26,7 @@
  */
 
 // Block ESM cascade before any imports
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {

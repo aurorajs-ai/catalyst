@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvalidClientError, InvalidRequestError } from '../../domain/errors';
 import type { OAuthRevokeTokenInput } from '../../domain/flows.types';
@@ -13,10 +14,10 @@ const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevoke
 
 describe('OAuthRevokeTokenHandler', () => {
   let handler: OAuthRevokeTokenHandler;
-  let service: { main: jest.Mock };
+  let service: { main: Mock };
 
   beforeEach(async () => {
-    service = { main: jest.fn().mockResolvedValue({ revoked: true }) };
+    service = { main: vi.fn().mockResolvedValue({ revoked: true }) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [OAuthRevokeTokenHandler, { provide: OAuthRevokeTokenService, useValue: service }],

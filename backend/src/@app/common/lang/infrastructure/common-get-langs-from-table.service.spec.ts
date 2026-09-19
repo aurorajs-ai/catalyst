@@ -10,14 +10,14 @@ import { CommonGetLangsFromTableService } from './common-get-langs-from-table.se
 // decorator-fires-in-TestingModule gotcha does not apply here.
 describe('CommonGetLangsFromTableService', () => {
   let service: CommonGetLangsFromTableService;
-  const repository = { get: jest.fn() };
+  const repository = { get: vi.fn() };
 
   // In-memory fake standing in for cache-manager's Cache — realistic get/set
   // roundtrip instead of brittle call-order mocking.
   const store = new Map<string, unknown>();
   const cacheManager = {
-    get: jest.fn(async (key: string) => store.get(key)),
-    set: jest.fn(async (key: string, value: unknown) => {
+    get: vi.fn(async (key: string) => store.get(key)),
+    set: vi.fn(async (key: string, value: unknown) => {
       store.set(key, value);
     }),
   };
@@ -40,7 +40,7 @@ describe('CommonGetLangsFromTableService', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     store.clear();
 
     const moduleRef = await Test.createTestingModule({

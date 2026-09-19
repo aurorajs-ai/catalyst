@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { SapIntegrationCreateSapEventLogService } from '@app/sap-integration/sap-event-log';
 import { SAP_SYNC_QUEUE } from '@config/bullmq';
 import { getQueueToken } from '@nestjs/bullmq';
@@ -25,8 +26,8 @@ function makeEnvelope(overrides: Record<string, unknown> = {}): Record<string, u
 // Mocks
 // ---------------------------------------------------------------------------
 
-let createService: { main: jest.Mock };
-let bullQueue: { add: jest.Mock };
+let createService: { main: Mock };
+let bullQueue: { add: Mock };
 
 // ---------------------------------------------------------------------------
 // Suite
@@ -36,10 +37,10 @@ describe('SapIngestHandler', () => {
   let handler: SapIngestHandler;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    bullQueue = { add: jest.fn().mockResolvedValue({ id: 'job-1' }) };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    bullQueue = { add: vi.fn().mockResolvedValue({ id: 'job-1' }) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

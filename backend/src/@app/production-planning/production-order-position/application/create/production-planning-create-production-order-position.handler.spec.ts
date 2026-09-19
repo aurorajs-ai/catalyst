@@ -13,11 +13,11 @@ import { ProductionPlanningCreateProductionOrderPositionHandler } from './produc
 
 describe('ProductionPlanningCreateProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningCreateProductionOrderPositionHandler;
-  const createService = { main: jest.fn() };
-  const findPositionByIdService = { main: jest.fn() };
-  const findHeaderByIdService = { main: jest.fn() };
-  const updateHeaderByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+  const createService = { main: vi.fn() };
+  const findPositionByIdService = { main: vi.fn() };
+  const findHeaderByIdService = { main: vi.fn() };
+  const updateHeaderByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
 
   // @ApplySchema fires inside TestingModule: the payload must satisfy the FieldSchema.
   const POSITION_ID = 'c1e2c3d4-0000-4000-8000-000000000001';
@@ -31,7 +31,7 @@ describe('ProductionPlanningCreateProductionOrderPositionHandler', () => {
   } as never;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningCreateProductionOrderPositionHandler,

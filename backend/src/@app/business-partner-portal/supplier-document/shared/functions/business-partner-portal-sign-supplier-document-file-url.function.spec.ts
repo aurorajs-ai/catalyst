@@ -37,10 +37,10 @@ function buildSupplierDocument(
 }
 
 describe('businessPartnerPortalSignSupplierDocumentFileUrl', () => {
-  const signedUrl = { signReadUrl: jest.fn() };
+  const signedUrl = { signReadUrl: vi.fn() };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('signs a PRIVATE file.url via the port and returns the document with the signed url', () => {

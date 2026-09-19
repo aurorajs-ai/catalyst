@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
@@ -25,14 +26,14 @@ const CTX = {
 
 describe('OAuthCreateTokenHandler (composite)', () => {
   let handler: OAuthCreateTokenHandler;
-  let passwordService: { main: jest.Mock };
-  let refreshService: { main: jest.Mock };
-  let authCodeService: { main: jest.Mock };
+  let passwordService: { main: Mock };
+  let refreshService: { main: Mock };
+  let authCodeService: { main: Mock };
 
   beforeEach(async () => {
-    passwordService = { main: jest.fn().mockResolvedValue(buildResponse()) };
-    refreshService = { main: jest.fn().mockResolvedValue(buildResponse()) };
-    authCodeService = { main: jest.fn().mockResolvedValue(buildResponse()) };
+    passwordService = { main: vi.fn().mockResolvedValue(buildResponse()) };
+    refreshService = { main: vi.fn().mockResolvedValue(buildResponse()) };
+    authCodeService = { main: vi.fn().mockResolvedValue(buildResponse()) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

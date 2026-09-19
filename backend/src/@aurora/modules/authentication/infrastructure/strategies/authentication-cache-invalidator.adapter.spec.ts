@@ -21,10 +21,10 @@ import { buildJwtAccountCacheKey } from './cache-key';
 
 describe('AuthenticationCacheInvalidatorAdapter', () => {
   let adapter: AuthenticationCacheInvalidatorAdapter;
-  const cacheManager = { del: jest.fn() };
+  const cacheManager = { del: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [

@@ -10,12 +10,12 @@ import { ProductionPlanningProvisionProductionOrderHeaderHandler } from './produ
 
 describe('ProductionPlanningProvisionProductionOrderHeaderHandler', () => {
   let handler: ProductionPlanningProvisionProductionOrderHeaderHandler;
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
-  const getPositionsService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
+  const getPositionsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningProvisionProductionOrderHeaderHandler,

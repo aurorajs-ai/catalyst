@@ -6,13 +6,13 @@ import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from 
 
 describe('BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService', () => {
   let service: BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService;
-  const findSupplierDocumentService = { main: jest.fn() };
+  const findSupplierDocumentService = { main: vi.fn() };
 
   const invoiceId = 'invoice-uuid-1';
   const existingDoc = { id: 'other-doc-uuid', purchaseInvoiceHeaderId: invoiceId };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,

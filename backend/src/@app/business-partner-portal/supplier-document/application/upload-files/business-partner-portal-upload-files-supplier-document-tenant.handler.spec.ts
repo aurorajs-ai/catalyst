@@ -66,13 +66,13 @@ const buildResolvedFilePayload = () => ({
 
 describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => {
   let handler: BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler;
-  const fileManager = { uploadFiles: jest.fn(), deleteFile: jest.fn() };
-  const getPartnerContactsService = { main: jest.fn() };
-  const createService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const fileManager = { uploadFiles: vi.fn(), deleteFile: vi.fn() };
+  const getPartnerContactsService = { main: vi.fn() };
+  const createService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler,

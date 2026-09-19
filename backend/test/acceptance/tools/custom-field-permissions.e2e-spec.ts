@@ -30,7 +30,7 @@
  */
 
 // Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
@@ -165,7 +165,7 @@ const accounts = [
   accountOptionGetOnly,
 ];
 
-const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) });
+const noopHandler = () => ({ main: vi.fn().mockResolvedValue({ id: 'stub' }) });
 
 @Module({
   imports: [
@@ -193,7 +193,7 @@ const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) }
   ],
   providers: [
     Reflector,
-    { provide: ACCOUNT_LOADER, useValue: { loadById: jest.fn() } },
+    { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } },
     { provide: ToolsCreateCustomFieldGroupHandler, useValue: noopHandler() },
     { provide: ToolsUpdateCustomFieldGroupByIdHandler, useValue: noopHandler() },
     { provide: ToolsDeleteCustomFieldGroupByIdHandler, useValue: noopHandler() },
@@ -243,7 +243,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       imports: [CustomFieldPermissionsTestModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({

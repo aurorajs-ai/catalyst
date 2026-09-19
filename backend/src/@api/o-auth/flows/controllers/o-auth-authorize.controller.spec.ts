@@ -14,6 +14,7 @@
  * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
  * directly (not via TestingModule) with mocked dependencies.
  */
+import type { Mocked } from 'vitest';
 import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows';
 import type { Request, Response } from 'express';
 import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller';
@@ -24,12 +25,12 @@ import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-author
 
 describe('OAuthAuthorizeController', () => {
   let controller: OAuthAuthorizeController;
-  let mockHandler: jest.Mocked<Pick<OAuthAuthorizeHandler, 'main'>>;
-  let mockSessionService: jest.Mocked<Pick<OAuthHubSessionService, 'verifyHubSession'>>;
+  let mockHandler: Mocked<Pick<OAuthAuthorizeHandler, 'main'>>;
+  let mockSessionService: Mocked<Pick<OAuthHubSessionService, 'verifyHubSession'>>;
 
-  const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
-    setHeader: jest.fn(),
-    redirect: jest.fn(),
+  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
+    setHeader: vi.fn(),
+    redirect: vi.fn(),
   });
 
   const makeReq = (cookie?: string): Pick<Request, 'headers' | 'originalUrl'> => ({
@@ -38,8 +39,8 @@ describe('OAuthAuthorizeController', () => {
   });
 
   beforeEach(() => {
-    mockHandler = { main: jest.fn() };
-    mockSessionService = { verifyHubSession: jest.fn() };
+    mockHandler = { main: vi.fn() };
+    mockSessionService = { verifyHubSession: vi.fn() };
 
     controller = new OAuthAuthorizeController(
       mockHandler as unknown as OAuthAuthorizeHandler,

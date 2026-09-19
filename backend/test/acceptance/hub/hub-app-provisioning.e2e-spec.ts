@@ -36,7 +36,7 @@
  */
 
 // The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import.
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {

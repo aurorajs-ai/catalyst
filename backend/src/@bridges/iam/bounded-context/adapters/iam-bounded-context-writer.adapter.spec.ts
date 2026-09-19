@@ -5,16 +5,16 @@
 //
 // ESM workarounds: mock @api/graphql and @aurorajs.dev packages.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/bounded-context', () => ({
+vi.mock('@app/iam/bounded-context', () => ({
   IamCreateBoundedContextsService: class IamCreateBoundedContextsService {},
   IamFindBoundedContextService: class IamFindBoundedContextService {},
   IamDeleteBoundedContextByIdService: class IamDeleteBoundedContextByIdService {},
 }));
-jest.mock('@bridges/iam/bounded-context/ports', () => ({}));
+vi.mock('@bridges/iam/bounded-context/ports', () => ({}));
 
 import {
   IamCreateBoundedContextsService,
@@ -40,12 +40,12 @@ const txOptions = {
 describe('IamBoundedContextWriterAdapter', () => {
   let adapter: IamBoundedContextWriterAdapter;
 
-  const createService = { main: jest.fn() };
-  const findService = { main: jest.fn() };
-  const deleteByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findService = { main: vi.fn() };
+  const deleteByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

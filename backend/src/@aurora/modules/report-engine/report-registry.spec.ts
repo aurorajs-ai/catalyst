@@ -47,7 +47,7 @@ const account: ReportAccount = {
 };
 
 const mockBuilder = {
-  buildAndExecute: jest.fn().mockResolvedValue({
+  buildAndExecute: vi.fn().mockResolvedValue({
     columns: [{ key: 'region', type: 'dimension' }],
     rows: [['north', '100']],
     meta: { mode: 'client', total: null },
@@ -62,7 +62,7 @@ describe('ReportRegistry', () => {
   let registry: ReportRegistry;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Provide AURORA_REPORT directly — both cubes in a single useValue array.
     // This mirrors what ReportEngineModule.forFeature() does internally.
@@ -99,13 +99,13 @@ describe('ExecuteReportService', () => {
         {
           findByKey: (key: string) => (key === 'sales-by-region' ? clientCube : undefined),
         } as any,
-        { validateReportSelection: jest.fn() },
-        { checkCardinality: jest.fn() },
+        { validateReportSelection: vi.fn() },
+        { checkCardinality: vi.fn() },
         {
-          buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }),
+          buildPredicates: vi.fn().mockReturnValue({ predicates: [], binds: {} }),
         } as any,
         {
-          execute: jest.fn().mockResolvedValue({
+          execute: vi.fn().mockResolvedValue({
             columns: [{ key: 'region', type: 'dimension' }],
             rows: [['north', '100']],
             meta: { mode: 'client', total: null },
@@ -128,10 +128,10 @@ describe('ExecuteReportService', () => {
     it('throws NotFoundException when the cube key is not registered', async () => {
       const service = new ExecuteReportService(
         { findByKey: () => undefined } as any,
-        { validateReportSelection: jest.fn() },
-        { checkCardinality: jest.fn() },
-        { buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
-        { execute: jest.fn() } as any,
+        { validateReportSelection: vi.fn() },
+        { checkCardinality: vi.fn() },
+        { buildPredicates: vi.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
+        { execute: vi.fn() } as any,
         null,
         mockBuilder as any,
       );

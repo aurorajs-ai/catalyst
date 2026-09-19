@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
 import { ToolsFindKeyValueByIdService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
@@ -28,16 +29,16 @@ const buildFakeKeyValue = (overrides: Partial<ToolsKeyValue> = {}): ToolsKeyValu
 
 describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
   let handler: ToolsUpdateKeyValueByIdHandler;
-  let updateByIdService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let configService: { serializeValueByType: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let updateByIdService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let configService: { serializeValueByType: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn() };
-    configService = { serializeValueByType: jest.fn() };
-    eventEmitter = { emit: jest.fn() };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn() };
+    configService = { serializeValueByType: vi.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

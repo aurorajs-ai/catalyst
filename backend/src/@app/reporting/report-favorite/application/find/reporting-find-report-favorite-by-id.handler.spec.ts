@@ -31,10 +31,10 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingFindReportFavoriteByIdHandler', () => {
   let handler: ReportingFindReportFavoriteByIdHandler;
 
-  const mockFindByIdService = { main: jest.fn() };
+  const mockFindByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingFindReportFavoriteByIdHandler,

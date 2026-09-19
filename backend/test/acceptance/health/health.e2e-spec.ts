@@ -11,7 +11,7 @@
  */
 
 // Mock ESM-importing module BEFORE imports (same pattern as authentication-none-mode.e2e-spec.ts)
-jest.mock(
+vi.mock(
   '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {

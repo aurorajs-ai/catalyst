@@ -1,10 +1,11 @@
 // Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
 // oAuthAuthenticateApplication now uses bcrypt.compare(presented, stored);
 // stubbing it to do a simple equality check preserves match/mismatch semantics.
-jest.mock('bcrypt', () => ({
-  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
+import type { Mock } from 'vitest';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
 import { OAuthFindApplicationService } from '@app/o-auth/application';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
@@ -39,28 +40,28 @@ const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevoke
 
 describe('OAuthRevokeTokenService', () => {
   let service: OAuthRevokeTokenService;
-  let findApplication: { main: jest.Mock };
-  let refreshTokenRepo: { find: jest.Mock; updateById: jest.Mock };
-  let accessTokenRepo: { find: jest.Mock; updateById: jest.Mock };
-  let cacheInvalidator: { invalidate: jest.Mock };
+  let findApplication: { main: Mock };
+  let refreshTokenRepo: { find: Mock; updateById: Mock };
+  let accessTokenRepo: { find: Mock; updateById: Mock };
+  let cacheInvalidator: { invalidate: Mock };
 
   beforeEach(async () => {
-    findApplication = { main: jest.fn().mockResolvedValue(buildApplication()) };
+    findApplication = { main: vi.fn().mockResolvedValue(buildApplication()) };
     refreshTokenRepo = {
-      find: jest.fn().mockResolvedValue({
+      find: vi.fn().mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: false,
       }),
-      updateById: jest.fn().mockResolvedValue(undefined),
+      updateById: vi.fn().mockResolvedValue(undefined),
     };
     accessTokenRepo = {
       // The accountId — needed to invalidate the cached JWT account — lives on the
       // paired access token, not on the refresh token.
-      find: jest.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
-      updateById: jest.fn().mockResolvedValue(undefined),
+      find: vi.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
+      updateById: vi.fn().mockResolvedValue(undefined),
     };
-    cacheInvalidator = { invalidate: jest.fn().mockResolvedValue(undefined) };
+    cacheInvalidator = { invalidate: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

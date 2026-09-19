@@ -14,6 +14,7 @@
  *   (e) invalidate() clears the cached token.
  */
 
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { InternalServerErrorException } from '@nestjs/common';
@@ -77,16 +78,16 @@ const buildConfigServiceWithType = (
 
 describe('SapPublicCloudAdapter', () => {
   let adapter: SapPublicCloudAdapter;
-  let httpService: { post: jest.Mock };
-  let cacheManager: { get: jest.Mock; set: jest.Mock; del: jest.Mock };
+  let httpService: { post: Mock };
+  let cacheManager: { get: Mock; set: Mock; del: Mock };
 
   const createModule = async (
     configOverridesOrService:
       | Record<string, string | null>
       | ReturnType<typeof buildConfigService> = {},
   ) => {
-    httpService = { post: jest.fn() };
-    cacheManager = { get: jest.fn(), set: jest.fn(), del: jest.fn() };
+    httpService = { post: vi.fn() };
+    cacheManager = { get: vi.fn(), set: vi.fn(), del: vi.fn() };
 
     // Accept either a plain overrides map or a pre-built config service object.
     const configService =
@@ -107,7 +108,7 @@ describe('SapPublicCloudAdapter', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await createModule();
     adapter = moduleRef.get(SapPublicCloudAdapter);
     // Fully-configured by default → enable the adapter so getAuthorizationHeader/getBaseUrl tests run.

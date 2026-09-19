@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   PartnerCreatePartnerReplicaService,
   PartnerFindPartnerReplicaService,
@@ -72,16 +73,16 @@ const EXISTING_REPLICA = {
 
 describe('BusinessPartnerProjectorAdapter', () => {
   let adapter: BusinessPartnerProjectorAdapter;
-  let findService: { main: jest.Mock };
-  let createService: { main: jest.Mock };
-  let updateByIdService: { main: jest.Mock };
-  let updateService: { main: jest.Mock };
+  let findService: { main: Mock };
+  let createService: { main: Mock };
+  let updateByIdService: { main: Mock };
+  let updateService: { main: Mock };
 
   beforeEach(async () => {
-    findService = { main: jest.fn().mockResolvedValue(null) }; // default: row does not exist
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    updateService = { main: jest.fn().mockResolvedValue(undefined) };
+    findService = { main: vi.fn().mockResolvedValue(null) }; // default: row does not exist
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    updateService = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -96,7 +97,7 @@ describe('BusinessPartnerProjectorAdapter', () => {
     adapter = module.get(BusinessPartnerProjectorAdapter);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ─── handles declaration ──────────────────────────────────────────────────
 
@@ -280,7 +281,7 @@ describe('BusinessPartnerProjectorAdapter', () => {
       expect(createService.main).toHaveBeenCalledTimes(1);
       expect(updateByIdService.main).toHaveBeenCalledTimes(0);
 
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
       // Second call: row now exists (simulates a retry after successful first insert)
       findService.main.mockResolvedValueOnce(EXISTING_REPLICA);
