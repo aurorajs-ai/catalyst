@@ -11,7 +11,7 @@ describe('TenantConstraint', () => {
   const dTenants = ['T1', 'T2'];
 
   class ScalarTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantConstraint()
     main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
@@ -20,7 +20,7 @@ describe('TenantConstraint', () => {
   }
 
   class ArrayTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantConstraint({ targetProperty: 'tenantIds', isArray: true })
     main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
@@ -29,7 +29,7 @@ describe('TenantConstraint', () => {
   }
 
   class NonDefaultIndicesTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     // The `sum`/`max`/`min` shape: `field` occupies index 0, pushing account/constraint over.
     @TenantConstraint({ accountIndex: 1, constraintIndex: 3 })
@@ -39,7 +39,7 @@ describe('TenantConstraint', () => {
   }
 
   class ScalarNullableTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantConstraint({ nullable: true })
     main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {
@@ -48,7 +48,7 @@ describe('TenantConstraint', () => {
   }
 
   class ArrayNullableTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantConstraint({ isArray: true, nullable: true, targetProperty: 'tenantIds' })
     main(account: unknown, queryStatement: unknown, constraint: unknown, meta?: unknown): unknown {

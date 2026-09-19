@@ -1,5 +1,5 @@
-jest.mock('../shared', () => ({
-  DateTime: { nowTimestamp: jest.fn(() => '2026-02-16 12:00:00') },
+vi.mock('../shared', () => ({
+  DateTime: { nowTimestamp: vi.fn(() => '2026-02-16 12:00:00') },
 }));
 
 import { DataValueObject, ValidationRules } from '../types';

@@ -5,9 +5,9 @@ describe('System', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.spyOn(Logger, 'log').mockImplementation();
-    jest.spyOn(process, 'memoryUsage').mockReturnValue({
+    vi.useFakeTimers();
+    vi.spyOn(Logger, 'log').mockImplementation(() => undefined);
+    vi.spyOn(process, 'memoryUsage').mockReturnValue({
       heapUsed: 50 * 1024 * 1024, // 50 MB
       heapTotal: 100 * 1024 * 1024, // 100 MB
       rss: 150 * 1024 * 1024, // 150 MB
@@ -17,9 +17,19 @@ describe('System', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
-    jest.restoreAllMocks();
-    process.env = { ...originalEnv };
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    // Mutate process.env IN PLACE rather than reassigning it (`process.env = {...}`).
+    // system.ts reads it via `import { env } from 'node:process'`; Node's own ESM/CJS
+    // interop for this builtin exposes `env` as a live getter onto `process.env`, but a
+    // REASSIGNMENT (not a mutation) of `process.env` breaks that binding under Vitest's
+    // module graph, silently freezing the imported `env` at its pre-reassignment snapshot
+    // for the rest of the file. A later test then reads a stale/undefined env var and
+    // System.memoryWatcher() falls back to its 300s default instead of the requested one.
+    for (const key of Object.keys(process.env)) {
+      if (!(key in originalEnv)) delete process.env[key];
+    }
+    Object.assign(process.env, originalEnv);
   });
 
   describe('memoryWatcher', () => {
@@ -34,11 +44,11 @@ describe('System', () => {
       const handle = System.memoryWatcher();
 
       // no logs before interval elapses
-      jest.advanceTimersByTime(9_999);
+      vi.advanceTimersByTime(9_999);
       expect(Logger.log).not.toHaveBeenCalled();
 
       // logs after 10 s
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
       expect(Logger.log).toHaveBeenCalled();
 
       clearInterval(handle);
@@ -48,10 +58,10 @@ describe('System', () => {
       delete process.env.APP_HEALTH_SECONDS_MEMORY_CHECK;
       const handle = System.memoryWatcher();
 
-      jest.advanceTimersByTime(299_999);
+      vi.advanceTimersByTime(299_999);
       expect(Logger.log).not.toHaveBeenCalled();
 
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
       expect(Logger.log).toHaveBeenCalled();
 
       clearInterval(handle);
@@ -61,10 +71,10 @@ describe('System', () => {
       process.env.APP_HEALTH_SECONDS_MEMORY_CHECK = '0';
       const handle = System.memoryWatcher();
 
-      jest.advanceTimersByTime(299_999);
+      vi.advanceTimersByTime(299_999);
       expect(Logger.log).not.toHaveBeenCalled();
 
-      jest.advanceTimersByTime(1);
+      vi.advanceTimersByTime(1);
       expect(Logger.log).toHaveBeenCalled();
 
       clearInterval(handle);
@@ -72,7 +82,7 @@ describe('System', () => {
 
     test('should log heapUsed, heapTotal and rss in MB', () => {
       const handle = System.memoryWatcher();
-      jest.advanceTimersByTime(300_000);
+      vi.advanceTimersByTime(300_000);
 
       expect(Logger.log).toHaveBeenCalledWith('50.00 MB', 'Memory Usage');
       expect(Logger.log).toHaveBeenCalledWith('100.00 MB', 'Memory Total');
@@ -85,17 +95,17 @@ describe('System', () => {
       process.env.APP_HEALTH_SECONDS_MEMORY_CHECK = '5';
       const handle = System.memoryWatcher();
 
-      jest.advanceTimersByTime(5_000);
+      vi.advanceTimersByTime(5_000);
       expect(Logger.log).toHaveBeenCalledTimes(3); // 3 metrics per tick
 
-      jest.advanceTimersByTime(5_000);
+      vi.advanceTimersByTime(5_000);
       expect(Logger.log).toHaveBeenCalledTimes(6); // 2 ticks × 3 metrics
 
       clearInterval(handle);
     });
 
     test('should format fractional MB values to two decimal places', () => {
-      jest.spyOn(process, 'memoryUsage').mockReturnValue({
+      vi.spyOn(process, 'memoryUsage').mockReturnValue({
         heapUsed: 33.33 * 1024 * 1024,
         heapTotal: 66.67 * 1024 * 1024,
         rss: 99.99 * 1024 * 1024,
@@ -104,7 +114,7 @@ describe('System', () => {
       });
 
       const handle = System.memoryWatcher();
-      jest.advanceTimersByTime(300_000);
+      vi.advanceTimersByTime(300_000);
 
       expect(Logger.log).toHaveBeenCalledWith('33.33 MB', 'Memory Usage');
       expect(Logger.log).toHaveBeenCalledWith('66.67 MB', 'Memory Total');

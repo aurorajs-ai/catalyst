@@ -100,7 +100,7 @@ describe('DrizzleConfigModule', () => {
       .compile();
 
     const db = moduleRef.get<{ $client: Pool }>(DRIZZLE_CONNECTION);
-    const endSpy = jest.spyOn(db.$client, 'end');
+    const endSpy = vi.spyOn(db.$client, 'end');
 
     await moduleRef.close();
 

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   BadRequestException,
   ConflictException,
@@ -116,15 +117,15 @@ function createMockDb({
   const db = {
     query: {
       users: {
-        findMany: jest.fn().mockResolvedValue(rows),
-        findFirst: jest.fn().mockResolvedValue(row),
+        findMany: vi.fn().mockResolvedValue(rows),
+        findFirst: vi.fn().mockResolvedValue(row),
       },
     },
-    $count: jest.fn().mockResolvedValue(countResult),
+    $count: vi.fn().mockResolvedValue(countResult),
     select: builder.select,
-    insert: jest.fn().mockReturnValue(builder),
-    update: jest.fn().mockReturnValue(builder),
-    delete: jest.fn().mockReturnValue(builder),
+    insert: vi.fn().mockReturnValue(builder),
+    update: vi.fn().mockReturnValue(builder),
+    delete: vi.fn().mockReturnValue(builder),
   };
   return { db, builder, builderCalls };
 }
@@ -133,8 +134,8 @@ function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
   const { db, builder, builderCalls } = createMockDb(dbOptions);
   const repo = new TestRepository();
   const mapper = {
-    mapModelToAggregate: jest.fn((model: unknown) => ({ mapped: model })),
-    mapModelsToAggregates: jest.fn((models: unknown[]) =>
+    mapModelToAggregate: vi.fn((model: unknown) => ({ mapped: model })),
+    mapModelsToAggregates: vi.fn((models: unknown[]) =>
       models.map((model) => ({ mapped: model })),
     ),
   };
@@ -152,7 +153,7 @@ function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
     },
     aggregateName: 'User',
     mapper,
-    auditingRunner: { create: jest.fn() },
+    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, builder, builderCalls, mapper };
 }
@@ -161,7 +162,7 @@ const UUID_A = '11111111-1111-4111-8111-111111111111';
 
 describe('DrizzleRepository — read paths', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('get', () => {
@@ -385,7 +386,7 @@ describe('DrizzleRepository — read paths', () => {
 
 describe('DrizzleRepository — paginate', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('computes total from the constraint-only scope and count from the merged query+constraint scope', async () => {
@@ -394,7 +395,7 @@ describe('DrizzleRepository — paginate', () => {
     // first, count second — see `DrizzleRepository.paginate`), so a
     // regression that swaps/conflates the two scopes cannot hide behind two
     // identical mock values.
-    (db.$count as jest.Mock).mockResolvedValueOnce(5).mockResolvedValueOnce(2);
+    (db.$count as Mock).mockResolvedValueOnce(5).mockResolvedValueOnce(2);
 
     const result = await repo.paginate({
       queryStatement: { where: { name: { iLike: '%a%' } }, limit: 2, offset: 0 },
@@ -450,7 +451,7 @@ describe('DrizzleRepository — paginate', () => {
 // ────────────────────────────────────────────────────────────────────
 describe('DrizzleRepository — unique constraint error mapping', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   function createFailingRepo(cause: Error & { code?: string; detail?: string }) {
@@ -460,7 +461,7 @@ describe('DrizzleRepository — unique constraint error mapping', () => {
       values: () => failingBuilder,
       returning: () => Promise.reject(error),
     };
-    (db.insert as jest.Mock).mockReturnValue(failingBuilder);
+    (db.insert as Mock).mockReturnValue(failingBuilder);
     return { repo };
   }
 
@@ -521,14 +522,14 @@ describe('DrizzleRepository — unique constraint error mapping', () => {
 // ────────────────────────────────────────────────────────────────────
 describe('DrizzleRepository — transaction threading', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('read methods run on the tx handle passed via repositoryOptions.transaction', async () => {
     const { repo, db } = createRepo();
     const tx = {
-      query: { users: { findMany: jest.fn().mockResolvedValue([]), findFirst: jest.fn() } },
-      $count: jest.fn().mockResolvedValue(0),
+      query: { users: { findMany: vi.fn().mockResolvedValue([]), findFirst: vi.fn() } },
+      $count: vi.fn().mockResolvedValue(0),
     };
 
     await repo.get({
@@ -546,8 +547,8 @@ describe('DrizzleRepository — transaction threading', () => {
     const { repo, db } = createRepo({ row: null });
     const { builder: txBuilder, calls: txCalls } = createThenableBuilder([{ id: UUID_A }]);
     const tx = {
-      query: { users: { findMany: jest.fn(), findFirst: jest.fn().mockResolvedValue(null) } },
-      insert: jest.fn().mockReturnValue(txBuilder),
+      query: { users: { findMany: vi.fn(), findFirst: vi.fn().mockResolvedValue(null) } },
+      insert: vi.fn().mockReturnValue(txBuilder),
     };
     const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
 
@@ -579,7 +580,7 @@ const makeAggregate = (data: Record<string, unknown>) =>
 
 describe('DrizzleRepository — write paths', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('create', () => {
@@ -611,7 +612,7 @@ describe('DrizzleRepository — write paths', () => {
 
     it('invokes the createdAggregateHook after the insert', async () => {
       const { repo } = createRepo({ row: null, builderResult: [{ id: UUID_A }] });
-      const hook = jest.spyOn(repo as any, 'createdAggregateHook');
+      const hook = vi.spyOn(repo as any, 'createdAggregateHook');
       const aggregate = makeAggregate({ id: UUID_A, name: 'Ana' });
 
       await repo.create(aggregate);
@@ -1038,7 +1039,7 @@ describe('DrizzleRepository — write paths', () => {
 
       await repo.create(aggregate, { createOptions: { auditing } });
 
-      const runnerCreate = (repo as any).auditingRunner.create as jest.Mock;
+      const runnerCreate = (repo as any).auditingRunner.create as Mock;
       expect(runnerCreate).toHaveBeenCalledTimes(1);
       const [meta, , event, , modelName, auditableId, , newValue] = runnerCreate.mock.calls[0];
       expect(meta).toBe(auditing);
@@ -1058,7 +1059,7 @@ describe('DrizzleRepository — write paths', () => {
 
       await repo.updateById(aggregate, { updateByIdOptions: { auditing } });
 
-      const runnerCreate = (repo as any).auditingRunner.create as jest.Mock;
+      const runnerCreate = (repo as any).auditingRunner.create as Mock;
       expect(runnerCreate).toHaveBeenCalledTimes(1);
       const [, , event, , , , oldValue, newValue] = runnerCreate.mock.calls[0];
       expect(event).toBe('UPDATED');
@@ -1076,7 +1077,7 @@ describe('DrizzleRepository — write paths', () => {
 
       await repo.deleteById(UUID_A, { deleteOptions: { auditing } });
 
-      const runnerCreate = (repo as any).auditingRunner.create as jest.Mock;
+      const runnerCreate = (repo as any).auditingRunner.create as Mock;
       expect(runnerCreate).toHaveBeenCalledTimes(1);
       const [, , event, , , , oldValue] = runnerCreate.mock.calls[0];
       expect(event).toBe('DELETED');
@@ -1148,7 +1149,7 @@ describe('DrizzleRepository — write paths', () => {
 // (`client.query`) instead of at the builder boundary.
 // ────────────────────────────────────────────────────────────────────
 describe('DrizzleRepository — conflictTarget normalization against the REAL Drizzle query builder (ITEM 1)', () => {
-  function createRealRepo(queryImpl: jest.Mock) {
+  function createRealRepo(queryImpl: Mock) {
     const db = drizzle({ client: { query: queryImpl } } as never);
     const repo = new TestRepository();
     Object.assign(repo, {
@@ -1161,13 +1162,13 @@ describe('DrizzleRepository — conflictTarget normalization against the REAL Dr
         mapModelToAggregate: (model: unknown) => model,
         mapModelsToAggregates: (models: unknown[]) => models,
       },
-      auditingRunner: { create: jest.fn() },
+      auditingRunner: { create: vi.fn() },
     });
     return repo;
   }
 
   it('resolves seeder-shaped field-name-string conflictTarget entries to real Columns instead of exploding in drizzle-orm escapeName', async () => {
-    const queryImpl = jest
+    const queryImpl = vi
       .fn()
       .mockResolvedValue({ rows: [{ id: '1', name: 'Alpha', roleId: 'role-1' }] });
     const repo = createRealRepo(queryImpl);
@@ -1188,7 +1189,7 @@ describe('DrizzleRepository — conflictTarget normalization against the REAL Dr
   });
 
   it('throws a descriptive error instead of a driver TypeError when a conflictTarget string does not resolve to a column', async () => {
-    const queryImpl = jest.fn();
+    const queryImpl = vi.fn();
     const repo = createRealRepo(queryImpl);
     const aggregates = [makeAggregate({ id: '1', name: 'Alpha' })];
 
@@ -1281,7 +1282,7 @@ describe('masked-property query guard — wired through every hook (guard-masked
     // See the twin suite in drizzle-catalyst.repository.spec.ts for why the sibling hook must be
     // stubbed: without it the assertion passes even with the count hook reverted to a no-op,
     // because the merged statement then fails one layer down for an unrelated reason.
-    const composeSpy = jest
+    const composeSpy = vi
       .spyOn(repo, 'composeStatementPaginateHook')
       .mockImplementation((queryStatement, cQMetadata) => ({ queryStatement, cQMetadata }));
 
@@ -1295,7 +1296,7 @@ describe('masked-property query guard — wired through every hook (guard-masked
 
   it('paginate() rejects via composeStatementPaginateHook, in ISOLATION from the count hook', async () => {
     const { repo, db } = createRepo();
-    jest
+    vi
       .spyOn(repo, 'countStatementPaginateHook')
       .mockImplementation((queryStatement, cQMetadata) => ({ queryStatement, cQMetadata }));
 

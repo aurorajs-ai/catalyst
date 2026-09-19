@@ -8,7 +8,7 @@ describe('TenantPolicy', () => {
   const dTenants = ['T1', 'T2'];
 
   class ScalarTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     // Payload-first default shape: `main(payload, account, ...)`.
     @TenantPolicy()
@@ -18,7 +18,7 @@ describe('TenantPolicy', () => {
   }
 
   class ArrayColumnTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantPolicy({ targetProperty: 'tenantIds', isArray: true })
     main(payload: unknown, account: unknown): unknown {
@@ -27,7 +27,7 @@ describe('TenantPolicy', () => {
   }
 
   class NonDefaultIndicesTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantPolicy({ payloadIndex: 1, accountIndex: 2 })
     main(other: unknown, payload: unknown, account: unknown): unknown {
@@ -37,7 +37,7 @@ describe('TenantPolicy', () => {
 
   // FIX 2 (judgment-day round 1): the shape a generated UPDATE template emits.
   class UpdateStyleTarget {
-    handlerSpy = jest.fn((..._args: unknown[]) => undefined);
+    handlerSpy = vi.fn((..._args: unknown[]) => undefined);
 
     @TenantPolicy({ requireProperty: false })
     main(payload: unknown, account: unknown, meta?: unknown): unknown {

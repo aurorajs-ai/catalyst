@@ -530,7 +530,7 @@ describe('assertNoMaskedPropertyReferences — dot-path recursion is bounded lik
     // instead of splitting first"), so this test pins that mechanism white-box: no path segment
     // walk in this module may call `String.prototype.split`. That is a stronger, honest
     // replacement for a black-box assertion that cannot tell the two implementations apart.
-    const splitSpy = jest.spyOn(String.prototype, 'split');
+    const splitSpy = vi.spyOn(String.prototype, 'split');
     try {
       const statement: QueryStatement = {
         order: [{ field: deepParentPath(20000), dir: 'asc' }],
