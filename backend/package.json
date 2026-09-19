@@ -14,11 +14,11 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "graphql:types": "ts-node generate-typings",
     "db:generate": "tsx scripts/db/generate.ts",
     "db:migrate": "tsx scripts/db/migrate.ts",
@@ -86,11 +86,11 @@
     "@nestjs/testing": "^11.0.1",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^5.0.0",
-    "@types/jest": "^30.0.0",
     "@types/node": "^22.10.7",
     "@types/passport-jwt": "^4.0.1",
     "@types/pdfmake": "^0.3.3",
     "@types/supertest": "^6.0.2",
+    "@vitest/coverage-v8": "^4.1.5",
     "drizzle-kit": "1.0.0-rc.4",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",
@@ -99,55 +99,18 @@
     "eslint-plugin-prettier": "^5.2.2",
     "globals": "^16.0.0",
     "husky": "^9.1.7",
-    "jest": "^30.0.0",
     "prettier": "^3.4.2",
     "prettier-plugin-organize-attributes": "^1.0.0",
     "prettier-plugin-organize-imports": "^4.3.0",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
-    "ts-jest": "^29.2.5",
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^6.0.2",
-    "typescript-eslint": "^8.20.0"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "roots": [
-      "<rootDir>",
-      "<rootDir>/../scripts"
-    ],
-    "globalSetup": "<rootDir>/../test/jest-global-setup.ts",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node",
-    "restoreMocks": true,
-    "transformIgnorePatterns": [
-      "/node_modules/",
-      "packages/core-back/dist"
-    ],
-    "moduleNameMapper": {
-      "^uuid$": "<rootDir>/../test/mocks/uuid.mock.ts",
-      "^mime$": "<rootDir>/../test/mocks/mime.mock.ts",
-      "^mime/lite$": "<rootDir>/../test/mocks/mime.mock.ts",
-      "@api/(.*)": "<rootDir>/../src/@api/$1",
-      "@app/(.*)": "<rootDir>/../src/@app/$1",
-      "@aurora/(.*)": "<rootDir>/../src/@aurora/$1",
-      "@bridges/(.*)": "<rootDir>/../src/@bridges/$1",
-      "@config/(.*)": "<rootDir>/../src/@config/$1"
-    }
+    "typescript-eslint": "^8.20.0",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^4.1.5"
   }
 }
