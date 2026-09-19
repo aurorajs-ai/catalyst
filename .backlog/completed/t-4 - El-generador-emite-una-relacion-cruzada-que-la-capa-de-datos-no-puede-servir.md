@@ -14,7 +14,7 @@ labels:
 milestone: m-1
 dependencies: []
 references:
-  - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
+  - .backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md
   - packages/cli/src/generator/domain/relations-builder.ts
   - backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
 priority: high
@@ -25,7 +25,7 @@ ordinal: 125
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Un agregado puede declarar en su YAML una relacion hacia otro bounded context, y el generador la emite en TODAS las capas menos en la unica que tiene que resolverla. El documento de referencia es `.backlog/docs/PRD-RELACIONES-CRUZADAS.md`, escrito y luego corregido con mediciones; esta tarea es su entrada en el backlog, no su duplicado.
+Un agregado puede declarar en su YAML una relacion hacia otro bounded context, y el generador la emite en TODAS las capas menos en la unica que tiene que resolverla. El documento de referencia es `.backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md`, escrito y luego corregido con mediciones; esta tarea es su entrada en el backlog, no su duplicado.
 
 **Alcance medido:** 30 referencias cruzadas, 12 parejas de contextos, unos 18 modulos. No es un caso aislado de `biller`.
 
