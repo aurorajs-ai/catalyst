@@ -3,10 +3,10 @@ id: T-173
 title: >-
   El calendario de los selectores de fecha sigue el idioma del panel y un primer
   día de semana configurable
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-19 09:09'
-updated_date: '2026-09-19 09:55'
+updated_date: '2026-09-19 16:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,6 +62,17 @@ Files to touch:
 Implementacion. Nuevo frontend/src/@aurora/lib/calendar-i18n.ts con buildCalendarI18n y provideCalendarI18n, exportado por el barrel de lib. Los textos salen de Intl DateTimeFormat y Intl RelativeTimeFormat en UTC y leen un signal con el idioma activo de Transloco, por eso el calendario abierto se repinta al cambiar de idioma. El primer dia de la semana viene solo de environment.calendar.weekStartsOn, valor 1 en los cinco ficheros de entorno. Un unico provideCalendarI18n registrado en app.config.ts cubre date-picker y datetime-picker, ningun componente configura el calendario. AC1 evidencia: calendar-i18n.spec.ts prueba el config y renderiza HlmCalendar con el idioma es y luego en, y una mutacion con el idioma en una variable normal en vez de un signal hizo fallar solo el test de repintado. AC2 evidencia: environment.type.ts declara calendar.weekStartsOn con JSDoc y los cinco entornos lo definen a 1. AC3 evidencia: los tests renderizan la cabecera con weekStartsOn 1, 0 y 3, y con idioma en y weekStartsOn 1 empieza en Mon. AC4 evidencia: una sola llamada a provideBrnCalendarI18n en todo el repo, dentro de provideCalendarI18n, registrada en app.config.ts linea 27. AC5 evidencia: mutacion con nombres ingleses fijos y firstDayOfWeek 0 hizo fallar 8 de los 10 tests nuevos. Comando declarado pnpm --filter aurora-front test en verde, 161 ficheros y 1821 tests.
 
 Verificacion. Un juez ciego opus con veredicto doble. Hallazgo BLOCKER verificado y corregido: app.config.ts perdio el import de provideCalendarI18n porque el hook organize-imports poda un import cuyo uso aun no existe, se restauro y se comprobo por lectura. Aviso real aceptado sin cambio: las etiquetas de los botones anterior y siguiente salen como el mes pasado y el proximo mes, porque Intl no ofrece una frase de accion y el criterio exige derivarlas con Intl. Refutado por medicion: el aviso de que el test de repintado no prueba la reactividad. Teoricos o sugerencias sin incidente, sin cambio: dependencia de la version de ICU en los literales de los tests, los meses solo se usan con captionLayout dropdown que la app no usa, calendarios no gregorianos si se anadiera un idioma como arabe, coste de construir Intl en cada llamada. code-review medium sin hallazgos. Sin cubrir en este carril: prettier, el lint de barrels y el build de la aplicacion estan denegados por los permisos del carril, el hook de formato de escritura si formateo los ficheros. app.config.ts no lo compila ningun test, queda comprobado solo por lectura del import y del export. No se toco la superficie de seguridad, no aplica security-review.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-173/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -70,5 +81,10 @@ Verificacion. Un juez ciego opus con veredicto doble. Hallazgo BLOCKER verificad
 created: 2026-09-19 09:55
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/265
+---
+
+created: 2026-09-19 16:02
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
