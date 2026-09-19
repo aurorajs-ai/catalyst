@@ -16,7 +16,7 @@ milestone: m-1
 dependencies: []
 references:
   - openspec/changes/close-hub-accounts-query-oracle/design.md
-  - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
+  - .backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md
   - 'https://github.com/avvale/aurora-catalyst/pull/179'
 priority: medium
 type: bug

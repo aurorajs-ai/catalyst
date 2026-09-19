@@ -14,7 +14,7 @@ milestone: m-1
 dependencies: []
 references:
   - openspec/changes/generate-cross-bc-drizzle-relations
-  - .backlog/docs/PRD-RELACIONES-CRUZADAS.md
+  - .backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md
   - 'https://github.com/avvale/aurora-catalyst/pull/175'
   - 'https://github.com/avvale/aurora-catalyst/pull/177'
 priority: medium
@@ -64,7 +64,7 @@ Files to touch:
 - packages/cli/src/templates/frontend/application/public/i18n/en.json
 - packages/cli/src/templates/frontend/application/public/i18n/es.json
 - openspec/changes/close-hub-accounts-query-oracle/
-- .backlog/docs/PRD-RELACIONES-CRUZADAS.md
+- .backlog/archive/docs/T-4/PRD-RELACIONES-CRUZADAS.md
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
