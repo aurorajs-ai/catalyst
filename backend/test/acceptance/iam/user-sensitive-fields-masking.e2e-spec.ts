@@ -25,7 +25,7 @@
  * on the `secret` type); both rows are deleted in `afterAll`. No seeded/production row is read or
  * relied upon.
  *
- * Deferred `require()` after `app.init()` for the handler/repository VALUE imports: the
+ * Deferred `import()` after `app.init()` for the handler/repository VALUE imports: the
  * `@app/iam/user` and `@app/iam/account` barrels import their own handler/repository files,
  * which import services back FROM the same barrel (codegen convention) — a static top-level
  * VALUE import here would make this spec the module-graph entry point and risk freezing
@@ -56,7 +56,7 @@ vi.mock(
 );
 
 // TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE
-// import is deferred to a post-`app.init()` `require()`.
+// import is deferred to a post-`app.init()` `import()`.
 import type { IamCreateAccountPayload } from '@app/iam/account';
 import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
 import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler';
@@ -155,17 +155,20 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    // Deferred `require()` AFTER AppModule finished loading — see file-header comment.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const createUserHandlerModule = require('@app/iam/user/application/create/iam-create-user.handler');
+    // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
+    const createUserHandlerModule = await import(
+      '@app/iam/user/application/create/iam-create-user.handler'
+    );
     const CreateUserHandlerClass: typeof IamCreateUserHandler =
       createUserHandlerModule.IamCreateUserHandler;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const userRepositoryModule = require('@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository');
+    const userRepositoryModule = await import(
+      '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository'
+    );
     const UserRepositoryClass: typeof IamDrizzleUserRepository =
       userRepositoryModule.IamDrizzleUserRepository;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const accountRepositoryModule = require('@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository');
+    const accountRepositoryModule = await import(
+      '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository'
+    );
     const AccountRepositoryClass: typeof IamDrizzleAccountRepository =
       accountRepositoryModule.IamDrizzleAccountRepository;
 

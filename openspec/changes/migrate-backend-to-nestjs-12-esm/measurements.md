@@ -67,6 +67,27 @@ Resolved-specifier count under `backend/src`, obtained via a scratchpad script
 Status: **NOT ticked** — the task's own Verify clause ("exits 0 today") does not hold. The
 RESOLVED count (11075) is the number a later run must reproduce.
 
+## 5.10 — e2e suite restored under Vitest
+
+Command: `pnpm --filter aurora-back test:e2e` against the shared dev database.
+
+The 13 GraphQL-bootstrapping files that failed with "Cannot use GraphQLInputObjectType … from
+another module or realm" (open finding carried forward from 5.10) are fixed by
+`vitest.config.e2e.ts`'s `resolve.alias` forcing every `graphql` specifier to `graphql/index.js`,
+closing the dual CJS(`main`)/ESM(`module`) instance split. The remaining 4 files that failed with
+`Cannot find module '@app/…'` (deferred `require()` inside e2e specs — Vitest resolves aliases in
+`import`/`await import()`, not inside a raw `require()`) are fixed by converting those calls to
+`await import(...)`, at the same post-`app.init()` point.
+
+Result: **Test Files: 20 passed, 1 skipped (21). Tests: 229 passed, 3 skipped (232).** Zero
+failures. Compared against the 1.2 Nest 11 baseline (17 passed, 3 failed, 1 skipped of 21; 211
+passed, 18 failed, 3 skipped of 232): no file regressed, and the three files that failed under Jest
+on a 5000 ms `beforeAll` hook timeout (`test/app.e2e-spec.ts`,
+`test/acceptance/hub/hub-app-provisioning.e2e-spec.ts`,
+`test/acceptance/hub/hub-app-account-composite-key.e2e-spec.ts`) now pass under Vitest. The 3
+skipped tests are the same `reporting-execute-report-pipeline.e2e-spec.ts` DB-dependent skips as
+the baseline — unrelated to this migration.
+
 ## 1.4 — TypeScript 6 against the real code
 
 TypeScript 6.0.3 installed standalone in the scratchpad (`npm i typescript@6`), invoked as
