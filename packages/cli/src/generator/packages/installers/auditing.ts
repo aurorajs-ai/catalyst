@@ -14,7 +14,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
   await ctx.install(['@nestjs/axios', '@nestjs/schedule']);
   await ctx.install(['@types/cron'], { dev: true });
 
-  declareBackPackageModule(ctx, 'AuditingModule', '@app/modules/auditing/auditing.module');
+  declareBackPackageModule(ctx, 'AuditingModule', '@app/modules/auditing/auditing.module.js');
   addScheduleModule(ctx);
 
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
@@ -24,7 +24,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   ImportDriver.createImportItems(
     sharedModule,
-    '@app/modules/auditing/interceptors/auditing-axios-interceptor.service',
+    '@app/modules/auditing/interceptors/auditing-axios-interceptor.service.js',
     ['AuditingAxiosInterceptorService'],
   );
   DecoratorDriver.addModuleDecoratorProperty(
@@ -40,7 +40,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'providers',
     'AuditingRunner',
     'AuditingAxiosRunner',
-    '@app/modules/auditing/runners/auditing-axios.runner',
+    '@app/modules/auditing/runners/auditing-axios.runner.js',
     ['AuditingAxiosRunner'],
   );
 

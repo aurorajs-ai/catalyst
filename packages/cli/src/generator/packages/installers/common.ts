@@ -9,7 +9,7 @@ import {
 } from '../package-helpers.js';
 
 export default async function install(ctx: PackageInstallerContext): Promise<void> {
-  declareBackPackageModule(ctx, 'CommonModule', '@app/modules/common/common.module');
+  declareBackPackageModule(ctx, 'CommonModule', '@app/modules/common/common.module.js');
 
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
   changeSharedModuleAdapter(
@@ -17,13 +17,13 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'providers',
     'CoreGetLangsService',
     'CommonGetLangsService',
-    '@app/modules/common/lang/application/get/common-get-langs.service',
+    '@app/modules/common/lang/application/get/common-get-langs.service.js',
     ['CommonGetLangsService'],
   );
 
   ImportDriver.createImportItems(
     sharedModule,
-    '@app/modules/common/attachment/application/common-attachments.service',
+    '@app/modules/common/attachment/application/common-attachments.service.js',
     ['CommonAttachmentsService'],
   );
   DecoratorDriver.addModuleDecoratorProperty(

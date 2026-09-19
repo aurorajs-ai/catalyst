@@ -10,7 +10,7 @@ import {
 export default async function install(ctx: PackageInstallerContext): Promise<void> {
   await ctx.install(['@nestjs/axios', 'axios']);
 
-  declareBackPackageModule(ctx, 'SupportModule', '@app/modules/support/support.module');
+  declareBackPackageModule(ctx, 'SupportModule', '@app/modules/support/support.module.js');
 
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
   ImportDriver.createImportItems(sharedModule, '@nestjs/axios', ['HttpModule']);

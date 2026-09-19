@@ -19,11 +19,11 @@ function createTmpDir(): string {
 
 describe('package-helpers — authBridgesProvidersBarrel', () => {
   const EXPECTED_EXPORTS = [
-    './account-loader.bridge',
-    './credential-verifier.bridge',
-    './iam-bounded-context-seeder.bridge',
-    './iam-client-reader.bridge',
-    './iam-permission-seeder.bridge',
+    './account-loader.bridge.js',
+    './credential-verifier.bridge.js',
+    './iam-bounded-context-seeder.bridge.js',
+    './iam-client-reader.bridge.js',
+    './iam-permission-seeder.bridge.js',
   ];
 
   it('writes an index.ts that re-exports all five bridge consts', () => {

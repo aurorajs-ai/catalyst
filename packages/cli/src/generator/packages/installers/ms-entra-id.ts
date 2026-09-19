@@ -12,19 +12,19 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'passport-http-bearer',
   ]);
 
-  declareBackPackageModule(ctx, 'MsEntraIdModule', '@app/modules/ms-entra-id/ms-entra-id.module');
+  declareBackPackageModule(ctx, 'MsEntraIdModule', '@app/modules/ms-entra-id/ms-entra-id.module.js');
 
   // Replace UseGuards arg with the two new guards
   const authDecorator = ctx.sourceFile('app', 'shared', 'decorators', 'auth.decorator.ts');
 
   ImportDriver.createImportItems(
     authDecorator,
-    '@app/modules/ms-entra-id/shared/guards/azure-ad-bearer-auth.guard',
+    '@app/modules/ms-entra-id/shared/guards/azure-ad-bearer-auth.guard.js',
     ['AzureAdBearerAuthGuard'],
   );
   ImportDriver.createImportItems(
     authDecorator,
-    '@app/modules/ms-entra-id/shared/guards/authorization-permissions.guard',
+    '@app/modules/ms-entra-id/shared/guards/authorization-permissions.guard.js',
     ['AuthorizationPermissionsGuard'],
   );
 
