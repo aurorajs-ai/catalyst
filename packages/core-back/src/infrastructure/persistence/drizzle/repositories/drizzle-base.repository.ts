@@ -2,7 +2,8 @@ import { ConflictException, InternalServerErrorException } from '@nestjs/common'
 import { getColumns, sql } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { omit } from 'lodash';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
 import {
   AggregationBlock,
   AuditingRunner,
@@ -544,7 +545,7 @@ export abstract class DrizzleRepositoryBase {
     // aggregate row, and a carried `order` on a non-grouped aggregate is a SQL
     // error. Sequelize's max/min/sum ignore them too (parity).
     const statement: QueryStatement = {
-      ...omit(queryStatement, ['order', 'limit', 'offset']),
+      ...lodash.omit(queryStatement, ['order', 'limit', 'offset']),
       aggregation: { fields: [{ fn, field: column, as: 'value' }] },
     };
 
