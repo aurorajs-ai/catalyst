@@ -1,3 +1,9 @@
+---
+id: doc-9
+title: PRD — Relaciones entre bounded contexts
+type: specification
+created_date: '2026-09-10 00:39'
+---
 # PRD — Relaciones entre bounded contexts: cómo se declaran y cómo se sirven
 
 > **Estado**: implementado por el cambio OpenSpec `generate-cross-bc-drizzle-relations`. Escrito el
