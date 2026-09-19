@@ -1,10 +1,10 @@
 ---
 id: T-172
 title: El select generado aplica displayField del módulo destino
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 22:45'
-updated_date: '2026-09-19 08:21'
+updated_date: '2026-09-19 08:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Riesgos aceptados sin incidente: la expresión regular del runtime no admite el 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #263
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-19 08:32
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
