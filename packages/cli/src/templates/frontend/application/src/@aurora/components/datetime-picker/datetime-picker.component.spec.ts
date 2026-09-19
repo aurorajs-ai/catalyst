@@ -271,4 +271,26 @@ describe('DateTimePicker', () => {
     fixture.detectChanges();
     expect(priv(component).timeInputDisabled()).toBe(false);
   });
+
+  // ─── hideTime ─────────────────────────────────────────────────────────────
+
+  it('renders the time input by default', () => {
+    expect(fixture.nativeElement.querySelector('input[type="time"]')).not.toBeNull();
+  });
+
+  it('hideTime removes the time input from the DOM', () => {
+    componentRef.setInput('hideTime', true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[type="time"]')).toBeNull();
+  });
+
+  it('hideTime keeps the hidden time of the stored instant when the day changes', () => {
+    componentRef.setInput('hideTime', true);
+    componentRef.setInput('value', isoOfLocal(2026, 6, 13, 14, 30, 45));
+    fixture.detectChanges();
+
+    priv(component).onDateChange(localDay(2026, 6, 20));
+
+    expect(component.value()).toBe(isoOfLocal(2026, 6, 20, 14, 30, 45));
+  });
 });
