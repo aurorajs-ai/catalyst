@@ -7,6 +7,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideCalendarI18n } from '@aurora/lib';
 import { HealthService } from '@aurora/modules/health';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
@@ -23,6 +24,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideSpartanHlm(),
+    provideCalendarI18n(environment.calendar.weekStartsOn),
     provideRouter(routes),
     provideHttpClient(withXhr()),
     provideTransloco({
