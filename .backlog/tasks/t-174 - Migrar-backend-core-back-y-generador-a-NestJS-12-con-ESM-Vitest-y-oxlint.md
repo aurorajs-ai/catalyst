@@ -1,9 +1,10 @@
 ---
 id: T-174
 title: 'Migrar backend, core-back y generador a NestJS 12 con ESM, Vitest y oxlint'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-19 17:22'
+updated_date: '2026-09-19 17:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
