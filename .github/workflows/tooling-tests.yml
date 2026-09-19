@@ -1,7 +1,7 @@
 # Runs the repo's own tooling suites — the tests that guard the harness and the build scripts,
 # as opposed to the product code in `backend/` and `frontend/`.
 #
-# Why this exists: six of the nine `test:*` tooling scripts had no CI at all. They were written,
+# Why this exists: most of the `test:*` tooling scripts had no CI at all. They were written,
 # they pass, and nothing ran them on a pull request — so a regression in a hook or in the packager
 # reached `main` unnoticed as long as the author didn't run them by hand. `test:hooks` alone went
 # from 27 to 56 assertions in a single day of harness work with zero CI coverage behind it.
@@ -13,10 +13,10 @@
 #   • `test:peer-singleton`  → cli-tests.yml, core-back-tests.yml, core-front-tests.yml
 #
 # Path-filtered, same convention as the sibling workflows: an unrelated product PR has no reason to
-# run these. The filter is the UNION of what the eight suites cover — `.claude/hooks/**` and
-# `.claude/scripts/**` for the harness ones, `scripts/**` for packager/catalog/theme/release-helpers
-# — plus the lockfile and `package.json`, because a resolution change or a renamed script breaks
-# them without touching a single test file.
+# run these. The filter is the UNION of what the suites below cover — `.claude/hooks/**` and
+# `.claude/scripts/**` for the harness ones, `scripts/**` for packager/catalog/theme/release-helpers/
+# esm-specifiers — plus the lockfile and `package.json`, because a resolution change or a renamed
+# script breaks them without touching a single test file.
 #
 # `test:contracts` widens the filter beyond `scripts/**` on purpose. A contract suite must run when
 # the files it GUARDS change, not only when the suite itself changes — otherwise the one PR that
@@ -89,6 +89,9 @@ jobs:
 
       - name: Rule-catalog runtime
         run: pnpm test:catalog
+
+      - name: ESM specifier codemod
+        run: pnpm test:esm-specifiers
 
       - name: Theme adapter
         run: pnpm test:theme
