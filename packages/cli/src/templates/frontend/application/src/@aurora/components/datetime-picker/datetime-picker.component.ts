@@ -21,6 +21,8 @@ function inRange(value: number, max: number): boolean {
  *   `ControlValueAccessor` wrapper.
  * - The time input stays disabled until a day is picked.
  * - Picking a day with no prior time uses local midnight.
+ * - `hideTime` removes the time input for fields where only the day matters;
+ *   the value is still a full instant.
  *
  * **The model is UTC, the editing surface is local.** A `dateTime` is an
  * INSTANT, so the user reads and edits it on their own clock while the wire
@@ -82,15 +84,17 @@ function inRange(value: number, max: number): boolean {
         />
       </hlm-date-picker>
 
-      <input
-        type="time"
-        [attr.aria-label]="inputId() ? inputId() + '-time' : 'time'"
-        [value]="timeString()"
-        [disabled]="timeInputDisabled()"
-        hlmInput
-        step="1"
-        (input)="onTimeChange($any($event.target).value)"
-      />
+      @if (!hideTime()) {
+        <input
+          type="time"
+          [attr.aria-label]="inputId() ? inputId() + '-time' : 'time'"
+          [value]="timeString()"
+          [disabled]="timeInputDisabled()"
+          hlmInput
+          step="1"
+          (input)="onTimeChange($any($event.target).value)"
+        />
+      }
     </div>
   `,
 })
@@ -100,6 +104,13 @@ export class DateTimePicker {
   readonly value = model<string | null>(null);
   readonly inputId = input<string>('');
   readonly disabled = input<boolean>(false);
+
+  /**
+   * Hides the time input; the model stays an instant. A fresh day is stored as
+   * local midnight, and a day change keeps the time the stored instant already
+   * carries (e.g. one stamped by the server), even though it is not shown.
+   */
+  readonly hideTime = input<boolean>(false);
 
   /** Aliased as a class member because a template cannot reference a module-scope function. */
   protected readonly formatDate = formatLocalDate;
