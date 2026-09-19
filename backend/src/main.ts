@@ -46,10 +46,11 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  // set graphql upload files, workaround for import graphql-upload
-  const { default: graphqlUploadExpress } = await (eval(
-    "import('graphql-upload/graphqlUploadExpress.mjs')",
-  ) as Promise<typeof import('graphql-upload/graphqlUploadExpress.mjs')>);
+  // set graphql upload files — graphql-upload ships no CJS entry, so it is reached
+  // through a dynamic import even though the rest of this file resolves statically.
+  const { default: graphqlUploadExpress } = await import(
+    'graphql-upload/graphqlUploadExpress.mjs'
+  );
   app.use(
     '/graphql',
     graphqlUploadExpress({

@@ -60,6 +60,14 @@ const ASSETS_ROOT = join(import.meta.dirname, '..', '..', '..', '..', 'assets');
  * the port's barrel still imports clean; DO NOT "fix" the split back to the mailer's shape — it
  * would silently reintroduce the dependency this test exists to catch.
  */
+// `pdfMake` is now a properly typed import (previously an untyped `require`), so
+// `createPdf`'s first argument is pdfmake's own concrete `Content`-union AST — a type this
+// port deliberately does NOT mirror (`PdfContentNode` stays a loose bag, see
+// `pdf-document.types.ts`). Deriving the parameter type from `createPdf` itself, rather than
+// naming an unexported `@types/pdfmake` interface, keeps the cast anchored to the one function
+// signature this adapter actually calls.
+type PdfMakeDocumentDefinition = Parameters<typeof pdfMake.createPdf>[0];
+
 @Injectable()
 export class PdfmakeRendererService extends PdfRendererService {
   async render(document: PdfDocumentDefinition): Promise<Buffer> {
@@ -75,7 +83,7 @@ export class PdfmakeRendererService extends PdfRendererService {
       header: document.header ? this.toDynamicContent(document.header) : undefined,
       footer: document.footer ? this.toDynamicContent(document.footer) : undefined,
       pageMargins: document.pageMargins,
-    });
+    } as unknown as PdfMakeDocumentDefinition);
 
     return pdfDocGenerator.getBuffer();
   }
