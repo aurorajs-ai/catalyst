@@ -1,4 +1,6 @@
 import { Test } from '@nestjs/testing';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
 import { AURORA_REPORT } from './aurora-report.token.js';
 import { ExecuteReportService } from './execute-report.service.js';
@@ -144,12 +146,7 @@ describe('ExecuteReportService', () => {
 
   describe('Scenario: Engine does not import @app cube modules directly', () => {
     it('has no @app imports in engine source files (static assertion)', () => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const fs = require('fs');
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const path = require('path');
-
-      const engineDir = path.join(__dirname);
+      const engineDir = path.join(import.meta.dirname);
       const resultModesDir = path.join(engineDir, 'result-modes');
 
       const rootFiles = fs
