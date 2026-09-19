@@ -3,10 +3,10 @@ id: T-173
 title: >-
   El calendario de los selectores de fecha sigue el idioma del panel y un primer
   día de semana configurable
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-19 09:09'
-updated_date: '2026-09-19 09:09'
+updated_date: '2026-09-19 09:38'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +17,7 @@ milestone: m-11
 dependencies: []
 priority: medium
 type: enhancement
-ordinal: 51001
+ordinal: 1000
 ---
 
 ## Description
