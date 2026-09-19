@@ -28,11 +28,11 @@
 
 ## 3. The codemod, built before it is applied (test-first)
 
-- [ ] 3.1 RED — create `scripts/esm-specifiers/rewrite.test.ts` with the cases of the `backend-nestjs-12-esm` delta spec, over fixture trees: a directory target carrying an `index.ts` becomes `/index.js`; a file target becomes `.js`; a bare package specifier is untouched; an already-explicit specifier is untouched; an aliased specifier resolves through the tsconfig `paths` map; an unresolvable specifier FAILS the run and is listed. Add the `test:esm-specifiers` script, run `pnpm test:esm-specifiers` and see them all fail.
-- [ ] 3.2 GREEN — implement `scripts/esm-specifiers/rewrite.ts` reading only the tsconfig `paths` map and the file system, with a `--check` mode that exits non-zero when any specifier still needs rewriting. Verify `pnpm test:esm-specifiers` green.
-- [ ] 3.3 RED then GREEN — add an idempotence test (running the rewrite twice over the same fixture tree changes nothing on the second pass) and make it pass. Verify `pnpm test:esm-specifiers` green.
-- [ ] 3.4 Write `scripts/esm-specifiers/README.md`: what the script rewrites, how to re-run it after a rebase, that it is wired into no hook, and that it must not be generalized into a codemod framework. Verify the file exists and names its expiry condition.
-- [ ] 3.5 Add `esm:specifiers` to the root `package.json` and extend `tooling-tests.yml`'s path filter if needed so the new suite runs on a pull request. Verify by reading the workflow's filter against `scripts/esm-specifiers/**`.
+- [x] 3.1 RED — create `scripts/esm-specifiers/rewrite.test.ts` with the cases of the `backend-nestjs-12-esm` delta spec, over fixture trees: a directory target carrying an `index.ts` becomes `/index.js`; a file target becomes `.js`; a bare package specifier is untouched; an already-explicit specifier is untouched; an aliased specifier resolves through the tsconfig `paths` map; an unresolvable specifier FAILS the run and is listed. Add the `test:esm-specifiers` script, run `pnpm test:esm-specifiers` and see them all fail.
+- [x] 3.2 GREEN — implement `scripts/esm-specifiers/rewrite.ts` reading only the tsconfig `paths` map and the file system, with a `--check` mode that exits non-zero when any specifier still needs rewriting. Verify `pnpm test:esm-specifiers` green.
+- [x] 3.3 RED then GREEN — add an idempotence test (running the rewrite twice over the same fixture tree changes nothing on the second pass) and make it pass. Verify `pnpm test:esm-specifiers` green.
+- [x] 3.4 Write `scripts/esm-specifiers/README.md`: what the script rewrites, how to re-run it after a rebase, that it is wired into no hook, and that it must not be generalized into a codemod framework. Verify the file exists and names its expiry condition.
+- [x] 3.5 Add `esm:specifiers` to the root `package.json` and extend `tooling-tests.yml`'s path filter if needed so the new suite runs on a pull request. Verify by reading the workflow's filter against `scripts/esm-specifiers/**`.
 
 ## 4. `packages/core-back` to ESM 4.0.0 [SUPERVISED]
 
