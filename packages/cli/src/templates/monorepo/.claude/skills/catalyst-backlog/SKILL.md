@@ -8,7 +8,8 @@ description: >
   rules, the dependency view (`pnpm backlog:graph`) and its graph-holder task, and how to release a
   `Blocked`
   task. Trigger: creating a task for a Medium/Complex request, queueing or releasing a task,
-  planning a PRD, writing the «Registro de ejecución» block when a task moves to `Done`, or ANY
+  planning a PRD, archiving a document under `.backlog/docs/`, writing the «Registro de ejecución»
+  block when a task moves to `Done`, or ANY
   mention of backlog, Queued, Blocked, dispatcher, encolar, PRD, subtarea,
   milestone, `--depends-on`, grafo, `board:graph`, supervisada, headless, `tier:`, `lane:` or `mode:`
   — even if the user only says "encola esto" or "por qué está bloqueada T-12".
@@ -58,6 +59,7 @@ metadata:
 - Releasing a `Blocked` task after answering its question.
 - Closing a task: the «Registro de ejecución» block goes into its notes — written by the orchestrator
   when it opens the PR (supervisada), or by the reconciler when the PR merges (headless). Section 12.
+- Archiving a document under `.backlog/docs/` that nothing live cites any more. Section 14.
 
 Two worker-facing files live beside this one, both passed by the dispatcher via
 `--append-system-prompt-file`, and neither is for the orchestrator that creates tasks:
@@ -851,6 +853,31 @@ unchanged board produces no edit and no commit; it is skipped whole over an inco
 since a view derived from part of the board would show a waiting task as ready; and a failure in the
 refresh is reported and never stops the rest of the pass — closing merged tasks, recomputing
 parents, and committing the board all proceed regardless.
+
+## 14. Archiving a document
+
+A document under `.backlog/docs/` is usually the deliverable of one task (a ledger, an inventory, a
+PRD). It is archived when **nothing live cites it any more** — not when its task reaches `Done`. Live
+means an open task, an active milestone, code, a skill, or an active OpenSpec change; a `Done` task
+and an archived OpenSpec change do not count. The task's status is the wrong test: a spike can be
+`Done` while the milestone it spawned still names its inventory as the source of the work ahead.
+
+```bash
+# Who still cites it? Tracked files only, so ignored files are never read.
+git grep -l -- "<file name or doc id>" -- ':!.backlog/docs'
+```
+
+Archive = move it to `.backlog/archive/docs/T-nn/`, the folder named after the task that produced it
+(capital `T`), with `git mv`. Backlog has no `doc archive` command, and the location is load-bearing:
+`backlog doc list` and the browser panel read `.backlog/docs/` recursively, so a subfolder INSIDE
+`docs/` keeps the document listed; they do not read `.backlog/archive/`. Then rewrite the old path in
+the `.backlog/completed/` tasks that cite it, so their `documentation`/`references` still resolve.
+Archived OpenSpec changes that cite the old path stay as they are — a frozen record.
+
+A document written by hand needs the Backlog front matter (`id: doc-N`, `title`, `type`,
+`created_date`) to be listed at all; the file name does not register it. An archived document leaves
+id allocation together with the listing: with `doc-9` archived, the next `backlog doc create` issued
+`doc-9` again (measured 2026-09-19). Cite a document by its PATH, never by its id alone.
 
 ## Commands
 
