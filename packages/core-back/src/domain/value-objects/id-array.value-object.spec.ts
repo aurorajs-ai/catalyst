@@ -1,4 +1,4 @@
-jest.mock('../shared', () => ({
+vi.mock('../shared', () => ({
   Json: {
     isValid: (value: string): boolean => {
       try {

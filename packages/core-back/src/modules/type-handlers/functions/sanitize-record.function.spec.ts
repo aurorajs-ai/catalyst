@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { typeHandlers } from '../shared/type-handler.mapper';
 import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
@@ -516,7 +517,7 @@ describe('sanitizeRecord', () => {
     });
 
     it('runs the readonly rejection INSTEAD OF handler.validate — a readonly field with an otherwise-invalid value produces the readonly error, not a type error', () => {
-      const validateSpy = jest.spyOn(typeHandlers.enum, 'validate' as never);
+      const validateSpy = vi.spyOn(typeHandlers.enum, 'validate');
 
       expect.assertions(3);
       try {
@@ -661,7 +662,7 @@ describe('sanitizeRecord', () => {
           createOnly: true,
         },
       ];
-      const validateSpy = jest.spyOn(typeHandlers.enum, 'validate' as never);
+      const validateSpy = vi.spyOn(typeHandlers.enum, 'validate');
 
       expect.assertions(2);
       try {
@@ -677,10 +678,10 @@ describe('sanitizeRecord', () => {
   });
 
   describe('readOnly + createOnly conflict on the same entry (add-create-only-property-semantics)', () => {
-    let warnSpy: jest.SpyInstance;
+    let warnSpy: MockInstance;
 
     beforeEach(() => {
-      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     });
 
     afterEach(() => {

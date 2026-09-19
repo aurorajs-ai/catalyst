@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { InternalServerErrorException } from '@nestjs/common';
 import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -79,15 +80,15 @@ function createRepo({
   const db = {
     query: {
       [queryKey]: {
-        findMany: jest.fn().mockResolvedValue(rows),
-        findFirst: jest.fn().mockResolvedValue(row),
+        findMany: vi.fn().mockResolvedValue(rows),
+        findFirst: vi.fn().mockResolvedValue(row),
       },
     },
-    $count: jest.fn().mockResolvedValue(countResult),
+    $count: vi.fn().mockResolvedValue(countResult),
     select: builder.select,
-    insert: jest.fn().mockReturnValue(builder),
-    update: jest.fn().mockReturnValue(builder),
-    delete: jest.fn().mockReturnValue(builder),
+    insert: vi.fn().mockReturnValue(builder),
+    update: vi.fn().mockReturnValue(builder),
+    delete: vi.fn().mockReturnValue(builder),
   };
   const repo = new TestBaseRepository();
   Object.assign(repo, {
@@ -531,7 +532,7 @@ describe('DrizzleRepositoryBase', () => {
 
       expect(total).toBe(3);
       expect(db.$count).toHaveBeenCalledTimes(1);
-      const [table, whereSql] = (db.$count as jest.Mock).mock.calls[0];
+      const [table, whereSql] = (db.$count as Mock).mock.calls[0];
       expect(table).toBe(accountTable);
       expect(whereSql).toBeDefined();
     });

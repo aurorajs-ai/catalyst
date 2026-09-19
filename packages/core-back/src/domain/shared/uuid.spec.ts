@@ -9,7 +9,7 @@ const mockUuids: Record<string, string> = {
 
 let callCount = 0;
 
-jest.mock('../functions', () => ({
+vi.mock('../functions', () => ({
   uuid: (seed?: string): string => {
     if (seed) return mockUuids[seed] || 'aaaaaaaa-bbbb-5ccc-addd-eeeeeeeeeeee';
     callCount++;

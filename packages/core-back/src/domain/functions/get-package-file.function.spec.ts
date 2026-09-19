@@ -1,13 +1,14 @@
+import type { Mock } from 'vitest';
 import * as fs from 'node:fs';
 import { getPackageFile } from './get-package-file.function';
 
-jest.mock('node:fs');
+vi.mock('node:fs');
 
 describe('getPackageFile', () => {
-  const mockedReadFileSync = fs.readFileSync as jest.Mock;
+  const mockedReadFileSync = fs.readFileSync as Mock;
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test('should read package.json from the current working directory', () => {

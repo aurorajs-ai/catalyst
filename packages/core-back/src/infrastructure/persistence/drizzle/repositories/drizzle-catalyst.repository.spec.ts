@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import {
   BadRequestException,
   ConflictException,
@@ -84,15 +85,15 @@ function createRepo({
   const db = {
     query: {
       [queryKey]: {
-        findMany: jest.fn().mockResolvedValue(rows),
-        findFirst: jest.fn().mockResolvedValue(row),
+        findMany: vi.fn().mockResolvedValue(rows),
+        findFirst: vi.fn().mockResolvedValue(row),
       },
     },
-    $count: jest.fn().mockResolvedValue(countResult),
+    $count: vi.fn().mockResolvedValue(countResult),
     select: builder.select,
-    insert: jest.fn().mockReturnValue(builder),
-    update: jest.fn().mockReturnValue(builder),
-    delete: jest.fn().mockReturnValue(builder),
+    insert: vi.fn().mockReturnValue(builder),
+    update: vi.fn().mockReturnValue(builder),
+    delete: vi.fn().mockReturnValue(builder),
   };
   const repo = new TestRepository();
   Object.assign(repo, {
@@ -101,7 +102,7 @@ function createRepo({
     queryKey,
     criteria: new DrizzleCriteria(),
     aggregateName: 'TestAggregate',
-    auditingRunner: { create: jest.fn() },
+    auditingRunner: { create: vi.fn() },
   });
   return { repo, db, builder, builderCalls };
 }
@@ -110,7 +111,7 @@ const UUID_A = '22222222-2222-4222-8222-222222222222';
 
 describe('DrizzleCatalystRepository', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe('timestamp stamping (models with timestamps: false)', () => {
@@ -549,7 +550,7 @@ describe('attachRelations resolves the primary key from table metadata (limitati
     const result = await repo.get({ queryStatement: statement });
 
     expect(db.query.membership.findMany).toHaveBeenCalledTimes(1);
-    const findManyConfig = (db.query.membership.findMany as jest.Mock).mock.calls[0][0];
+    const findManyConfig = (db.query.membership.findMany as Mock).mock.calls[0][0];
     // composite key: one OR branch per parent row, matching BOTH pk columns
     expect(findManyConfig.with).toEqual({ role: true });
     expect(findManyConfig.where).toEqual({
@@ -635,7 +636,7 @@ describe('relation-key where on the $count path (relations context derivation)',
     // count (the composed query where). The compiled EXISTS filter must reach
     // the SECOND $count as real SQL, not undefined.
     expect(db.$count).toHaveBeenCalledTimes(2);
-    const countWhere = (db.$count as jest.Mock).mock.calls[1][1];
+    const countWhere = (db.$count as Mock).mock.calls[1][1];
     expect(countWhere).toBeDefined();
   });
 
@@ -671,7 +672,7 @@ describe('relation-key where on the $count path (relations context derivation)',
       repo.paginate({ queryStatement: { where: { name: { eq: 'Ana' } } } }),
     ).resolves.toEqual({ total: 0, count: 0, rows: [] });
     // Second $count = the filtered count carrying the column-only where.
-    expect((db.$count as jest.Mock).mock.calls[1][1]).toBeDefined();
+    expect((db.$count as Mock).mock.calls[1][1]).toBeDefined();
   });
 });
 
@@ -934,7 +935,7 @@ describe('masked-property query guard — wired through every hook (guard-masked
     // column the fixture table does not have, which an `instanceof` on the guard error then
     // reported as a failure for an unrelated reason. Stubbing the sibling hook pins the count hook
     // itself, and `not.toHaveBeenCalled()` proves it fired FIRST and aborted before any SQL.
-    const composeSpy = jest
+    const composeSpy = vi
       .spyOn(repo, 'composeStatementPaginateHook')
       .mockImplementation((queryStatement, handlerMeta) => ({ queryStatement, handlerMeta }));
 
@@ -950,7 +951,7 @@ describe('masked-property query guard — wired through every hook (guard-masked
     const { repo, db } = createRepo();
     // Mirror image: the count hook is neutralized, so only `composeStatementPaginateHook` can
     // reject the merged statement.
-    jest
+    vi
       .spyOn(repo, 'countStatementPaginateHook')
       .mockImplementation((queryStatement, handlerMeta) => ({ queryStatement, handlerMeta }));
 

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
 import { CoreGetLangsService } from './core-get-langs.service';
 import { CoreI18nEmbeddedService } from './core-i18n-embedded.service';
@@ -8,7 +9,7 @@ import { CoreI18nEmbeddedService } from './core-i18n-embedded.service';
  */
 describe('CoreI18nEmbeddedService', () => {
   let service: CoreI18nEmbeddedService;
-  const getLangsService: Pick<CoreGetLangsService, 'get'> = { get: jest.fn() };
+  const getLangsService: Pick<CoreGetLangsService, 'get'> = { get: vi.fn() };
 
   const activeLangs = [
     { isActive: true, iso6392: 'en' },
@@ -17,8 +18,8 @@ describe('CoreI18nEmbeddedService', () => {
   ];
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    (getLangsService.get as jest.Mock).mockResolvedValue(activeLangs);
+    vi.clearAllMocks();
+    (getLangsService.get as Mock).mockResolvedValue(activeLangs);
     service = new CoreI18nEmbeddedService(getLangsService as CoreGetLangsService);
   });
 
@@ -63,7 +64,7 @@ describe('CoreI18nEmbeddedService', () => {
     });
 
     it('ignores catalog rows with a malformed shape instead of trusting them blindly', async () => {
-      (getLangsService.get as jest.Mock).mockResolvedValue([
+      (getLangsService.get as Mock).mockResolvedValue([
         { isActive: true, iso6392: 'en' },
         { isActive: true, iso6392: undefined },
         { isActive: 'true', iso6392: 'es' },

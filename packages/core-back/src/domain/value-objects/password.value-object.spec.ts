@@ -1,6 +1,6 @@
-jest.mock('../shared', () => ({
+vi.mock('../shared', () => ({
   Crypt: {
-    hash: jest.fn((value: string) => `hashed_${value}`),
+    hash: vi.fn((value: string) => `hashed_${value}`),
   },
 }));
 
