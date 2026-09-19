@@ -42,8 +42,6 @@ vi.mock('@aurorajs.dev/core-back', () => ({
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
-}));
-vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: '[eq]', is: '[is]' },
   uuid: () => 'server-generated-uuid',
 }));
