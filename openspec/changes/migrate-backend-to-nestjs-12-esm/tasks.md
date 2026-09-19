@@ -6,6 +6,8 @@
 
 **`packages/cli` is not a workspace member.** Run `pnpm --dir packages/cli install` once in this worktree before the first `pnpm cli:test` / `pnpm cli:build`.
 
+**Execution order.** Group 5 (Vitest) runs BEFORE group 4 (`core-back` to ESM): once `core-back`'s `dist` is ESM, a Jest-run backend cannot load it (probe P2 — `Must use import to load ES Module`), while Vitest can. Task numbers below do not change to reflect this; read group 5 first.
+
 ## 1. Baselines and early measurements (nothing is edited)
 
 - [x] 1.1 Record the Nest 11 unit baselines: `pnpm --filter aurora-back test` and `pnpm --filter @aurorajs.dev/core-back test`. Verify the counts are 243 suites / 2150 tests and 61 suites / 1012 tests, and save the two summary lines for the PR.
@@ -25,6 +27,7 @@
 - [x] 2.2 **[SUPERVISED]** Bump `typescript` to `^6.0.2` in `packages/core-back/package.json`. Verify with `pnpm core:build` (0 errors) and `pnpm core:test` (61/1012).
 - [x] 2.3 Prove the unlock probe P8 predicts: hand-write ONE explicit alias specifier in a backend file (`…/index.js`), build, and boot `node dist/main.js`. Verify the CLI rewrote it and the app started; then revert the single edit. Without this, the sweep in group 6 is blind.
 - [x] 2.4 Commit steps 2.1-2.2 as one reviewable unit, then rebase onto `main` and re-run 2.1/2.2's verifications.
+- [x] 2.5 Fix `backend/nest-cli.json`'s three asset entries (`i18n/**/*`, `assets/**/*`, `database/**/*`): `outDir` moves from `dist/src` to `dist`. `@nestjs/cli` 12 strips the TypeScript rootDir (`backend/`) from an asset path instead of `sourceRoot` (`backend/src`) — nestjs/nest-cli#3387, cited in `assets-manager.js`. With `dist/src` the 109 asset files (i18n 6, database 100, assets 3) landed in `dist/src/src/…`; with `dist` they land in `dist/src/i18n`, `dist/src/database`, `dist/src/assets`, matching CLI 11's layout. Verify with a clean build.
 
 ## 3. The codemod, built before it is applied (test-first)
 
@@ -34,10 +37,10 @@
 - [x] 3.4 Write `scripts/esm-specifiers/README.md`: what the script rewrites, how to re-run it after a rebase, that it is wired into no hook, and that it must not be generalized into a codemod framework. Verify the file exists and names its expiry condition.
 - [x] 3.5 Add `esm:specifiers` to the root `package.json` and extend `tooling-tests.yml`'s path filter if needed so the new suite runs on a pull request. Verify by reading the workflow's filter against `scripts/esm-specifiers/**`.
 
-## 4. `packages/core-back` to ESM 4.0.0 [SUPERVISED]
+## 4. `packages/core-back` to native ESM format [SUPERVISED]
 
-- [ ] 4.1 **[SUPERVISED]** RED — add a test under `scripts/` (or extend `scripts/framework-boundary.test.ts`) asserting that `packages/core-back/package.json` declares `"type": "module"`, version `4.0.0`, and an `exports["."]` with no `require` condition. Run `pnpm test:boundary` and see it fail.
-- [ ] 4.2 **[SUPERVISED]** GREEN — set `"type": "module"`, `version: 4.0.0`, and `module`/`moduleResolution` to `nodenext` with `resolvePackageJsonExports: true` in `packages/core-back/tsconfig.json`. Verify `pnpm test:boundary` green and `pnpm core:build` failing only on missing import extensions (expected until 4.3).
+- [ ] 4.1 **[SUPERVISED]** RED — add a test under `scripts/` (or extend `scripts/framework-boundary.test.ts`) asserting that `packages/core-back/package.json` declares `"type": "module"` and an `exports["."]` with no `require` condition. Run `pnpm test:boundary` and see it fail. The version stays `3.0.0` in this change — `pnpm release:core-back` bumps it to `4.0.0` (major) after merge; do not assert or write `4.0.0` here.
+- [ ] 4.2 **[SUPERVISED]** GREEN — set `"type": "module"`, and `module`/`moduleResolution` to `nodenext` with `resolvePackageJsonExports: true` in `packages/core-back/tsconfig.json`. Verify `pnpm test:boundary` green and `pnpm core:build` failing only on missing import extensions (expected until 4.3).
 - [ ] 4.3 **[SUPERVISED]** Rewrite the 429 relative specifiers in `packages/core-back/src` with `pnpm esm:specifiers`. Verify `pnpm core:build` reports 0 errors and `pnpm esm:specifiers --check` exits 0 for that package.
 - [ ] 4.4 **[SUPERVISED]** Convert the package's direct imports of CommonJS-era packages (lodash 4, dayjs + plugins 11, uuid 1) to their ESM form, keeping the default-import convention `packages/core-back/CLAUDE.md` documents. Verify `pnpm core:build` 0 errors.
 - [ ] 4.5 **[SUPERVISED]** Verify `git ls-files packages/core-back/dist` still returns nothing (HR-ARTIFACTS-001 state 1) and that `prepare` still builds the package.
@@ -93,7 +96,7 @@
 
 - [ ] 9.1 Add `oxlint@^1.58.0` and `oxlint-tsgolint@^7.0.2001` to `backend`, write its oxlint configuration carrying over `eslint-plugin-boundaries` via `jsPlugins` with the typescript `import/resolver`, the six element types and the three rule groups from `backend/eslint.config.mjs`, in the CURRENT (non-deprecated) syntax: `dependencies`, `policies`, `partialMatch: false`, tuple selectors, `{{…}}`. Verify `pnpm back:lint` runs and emits no deprecation warning.
 - [ ] 9.2 Prove the boundary is enforced, not merely configured: seed a cross-BC import under `backend/src/@app/<bc>/` by ALIAS, run `pnpm back:lint`, confirm it is flagged, then remove it. Repeat with the same dependency written as a RELATIVE path. Verify both are flagged.
-- [ ] 9.3 Point `backend`'s `lint` script at oxlint (`oxlint --type-aware src/ test/`), delete `backend/eslint.config.mjs`, and remove ESLint and its plugins from `backend/package.json`. Verify `pnpm back:lint` is clean against the disposition agreed in 1.6.
+- [ ] 9.3 Point `backend`'s `lint` script at oxlint (`oxlint --type-aware src/ test/`), delete `backend/eslint.config.mjs`, and remove ESLint and its plugins from `backend/package.json`. Fix every real finding from 1.6's table, with two exceptions configured as disabled: `typescript/unbound-method` disabled ONLY for test files (`*.spec.ts`, `*.e2e-spec.ts`), where `expect(mock.method)` is legitimate; `typescript/no-useless-default-assignment` disabled with its reason written in the oxlint config — it needs `strictNullChecks`, which is off in `backend/tsconfig.json`, and turning it on is out of this change's scope. Verify `pnpm back:lint` is clean against this disposition.
 - [ ] 9.4 **[SUPERVISED]** Do the same for `packages/core-back`, carrying over its `no-restricted-imports` ban on `@app/*`, `@api/*`, `@bridges/*`, `@config/*` and `**/backend/src/**`. Verify by seeding one forbidden import, seeing it flagged, and removing it.
 - [ ] 9.5 **[SUPERVISED]** Delete `packages/core-back/eslint.config.mjs` and its ESLint dependencies. Verify `pnpm --filter @aurorajs.dev/core-back lint` clean and `pnpm core:test` still green.
 
@@ -115,8 +118,9 @@
 - [ ] 11.4 Correct the Jest references in `.claude/skills/catalyst-backlog/SKILL.md` (5) and `.claude/skills/catalyst-backlog/worker-system-prompt.md` (2). Verify the default backend `Test command:` they recommend is still `pnpm --filter aurora-back test`.
 - [ ] 11.5 Update `backend/CLAUDE.md` and `packages/core-back/CLAUDE.md` to the present state: module system, build, test runner, linter, the import convention, and core-back's version. Both must read as a snapshot of what IS — no before/after narrative. **[SUPERVISED]** for the core-back file.
 - [ ] 11.6 Invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` to regenerate `.claude/skills/REGISTRY.md` after 11.1-11.4. Verify `pnpm test:skills-index` passes and the registry lists every SKILL.md that exists.
-- [ ] 11.7 Regenerate the packager mirror with `node scripts/packager/monorepo.mjs`, last, because it mirrors everything above it. Verify `pnpm test:packager` passes and that a local run of the drift check finds no difference.
-- [ ] 11.8 Sweep every line added by this change for review-provenance language — "round N", "finding 7", "as the judge noted" — in code comments, test titles, skill text and commit messages. Verify with a search over the branch diff that none survives.
+- [ ] 11.7 Bump the scaffold's core-back dependency pin at `packages/cli/src/templates/backend/application/package.json:32` from `^3.0.0` to `^4.0.0`. Neither `scripts/packager/monorepo.mjs` nor `scripts/bump-version.ts` touches this line, so it is a hand edit. A freshly scaffolded app cannot install until `@aurorajs.dev/core-back@4.0.0` is published (`pnpm release:core-back`, after this change merges), so the CLI's own release follows core-back's. Verify by reading the line.
+- [ ] 11.8 Regenerate the packager mirror with `node scripts/packager/monorepo.mjs`, last, because it mirrors everything above it. Verify `pnpm test:packager` passes and that a local run of the drift check finds no difference.
+- [ ] 11.9 Sweep every line added by this change for review-provenance language — "round N", "finding 7", "as the judge noted" — in code comments, test titles, skill text and commit messages. Verify with a search over the branch diff that none survives.
 
 ## 12. Verification gates
 
@@ -133,5 +137,5 @@
 - [ ] 13.2 Regenerate the packager mirror once more after the final rebase (`node scripts/packager/monorepo.mjs`) and verify `cli-template-drift-check` would pass. The mirror is regenerated before every push, never hand-edited.
 - [ ] 13.3 `openspec validate "migrate-backend-to-nestjs-12-esm" --strict` clean.
 - [ ] 13.4 Tick EVERY acceptance criterion of Backlog task **T-174**, each with its evidence (command plus output, or `file:line`). No criterion is ticked on a self-report. This is an interactive session, so no automated acceptance gate stands behind it — the tick is the implementer's, and it happens BEFORE the PR is opened.
-- [ ] 13.5 Open the PR to `main` with its title, body, acceptance criteria and closing summary **in Spanish** (`Test command:` and `Files to touch:` are not translated). Conventional commits, no AI attribution anywhere in the commits or the PR footer. Attach the 12.2 evidence block, and state plainly that no CI job runs the backend suite on a pull request.
+- [ ] 13.5 Open the PR to `main` with its title, body, acceptance criteria and closing summary **in Spanish** (`Test command:` and `Files to touch:` are not translated). Conventional commits, no AI attribution anywhere in the commits or the PR footer. Attach the 12.2 evidence block, and state plainly that no CI job runs the backend suite on a pull request. State the release order in the PR body: `core-back` keeps `version: 3.0.0` at merge; a person runs `pnpm release:core-back` and picks `major` afterward, producing `4.0.0`; the CLI's own release follows, because its scaffold (`packages/cli/src/templates/backend/application/package.json:32`, moved by this PR to `^4.0.0`) cannot install until `4.0.0` is published.
 - [ ] 13.6 After the PR is merged and the change is archived with `/opsx:archive`, verify no `/business-rules:promote` run is needed: `proposal.md`'s "Business rules affected" section declares `None`, so the catalog has nothing to crystallize.
