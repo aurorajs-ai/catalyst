@@ -116,16 +116,12 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     // Deferred load AFTER AppModule finished loading — cache is complete, no cycle:
     // pulling this handler in at module scope would make this spec the value
-    // entry point into the cyclic aggregate barrel. Uses `require()` rather
-    // than `await import(...)` so resolution stays a plain CJS require that
-    // jest's `moduleNameMapper` intercepts, instead of a native-ESM `import()`
-    // specifier that would resolve outside the alias mapping under
-    // `moduleResolution: nodenext`. The class SHAPE comes from the type-only
-    // static import above (type-only imports are erased — they add no runtime
-    // edge to the module graph). Runtime timing is identical to the dynamic
-    // import it replaces — both run here, after `app.init()`.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const hubCreateAppHandlerModule = require('@app/hub/app/application/create/hub-create-app.handler');
+    // entry point into the cyclic aggregate barrel. The class SHAPE comes from
+    // the type-only static import above (type-only imports are erased — they
+    // add no runtime edge to the module graph).
+    const hubCreateAppHandlerModule = await import(
+      '@app/hub/app/application/create/hub-create-app.handler'
+    );
     const HubCreateAppHandlerClass: typeof HubCreateAppHandler =
       hubCreateAppHandlerModule.HubCreateAppHandler;
     // strict: false searches all DI sub-modules (models are registered per-module)

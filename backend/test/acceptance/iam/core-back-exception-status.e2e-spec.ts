@@ -35,7 +35,7 @@
  * for auditing). `findById` returns `undefined` and never reaches a throw.
  *
  * Bootstrap recipe (real `AppModule`, real DB, real repositories, real `@Auth` guards, only the
- * auth STRATEGY swapped) and the deferred `require()` after `app.init()` for VALUE imports are
+ * auth STRATEGY swapped) and the deferred `import()` after `app.init()` for VALUE imports are
  * taken verbatim from `user-sensitive-fields-masking.e2e-spec.ts` — the `@app/iam/tag` barrel
  * imports its own repository file, which imports back FROM the barrel (codegen convention), so a
  * static top-level VALUE import here would make this spec the module-graph entry point and risk
@@ -65,7 +65,7 @@ vi.mock(
 );
 
 // TYPE-ONLY static import (erased at runtime) — see file-header comment for why the VALUE import
-// is deferred to a post-`app.init()` `require()`.
+// is deferred to a post-`app.init()` `import()`.
 import type { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository';
 
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
@@ -167,9 +167,10 @@ describe('core-back exceptions — declared status survives the package boundary
     app = moduleRef.createNestApplication();
     await app.init();
 
-    // Deferred `require()` AFTER AppModule finished loading — see file-header comment.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const tagRepositoryModule = require('@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository');
+    // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
+    const tagRepositoryModule = await import(
+      '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository'
+    );
     const TagRepositoryClass: typeof IamDrizzleTagRepository =
       tagRepositoryModule.IamDrizzleTagRepository;
 
