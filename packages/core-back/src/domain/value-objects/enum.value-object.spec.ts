@@ -1,5 +1,5 @@
-import { ValidationRules } from '../types';
-import { EnumValueObject } from './enum.value-object';
+import { ValidationRules } from '../types/index.js';
+import { EnumValueObject } from './enum.value-object.js';
 
 class MockEnumValueObject extends EnumValueObject {
   public readonly type: string = 'MockEnumValueObject';

@@ -1,5 +1,5 @@
-import { QueryDslValidator } from './query-dsl-validator';
-import { QueryDslError } from './query-dsl.error';
+import { QueryDslValidator } from './query-dsl-validator.js';
+import { QueryDslError } from './query-dsl.error.js';
 
 describe('QueryDslValidator', () => {
   describe('default-deny: unknown operators/keys are rejected', () => {

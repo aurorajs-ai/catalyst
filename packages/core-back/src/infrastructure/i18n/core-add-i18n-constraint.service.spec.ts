@@ -1,8 +1,8 @@
 import { CACHE_MANAGER, CacheModule } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { CoreSearchKeyLang } from '../../domain/types';
-import { CoreAddI18nConstraintService } from './core-add-i18n-constraint.service';
+import { CoreSearchKeyLang } from '../../domain/types/index.js';
+import { CoreAddI18nConstraintService } from './core-add-i18n-constraint.service.js';
 
 const langs = [
   {

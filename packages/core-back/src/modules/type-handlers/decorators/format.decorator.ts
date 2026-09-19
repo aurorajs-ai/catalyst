@@ -1,6 +1,6 @@
-import { HandlerMeta } from '../../../domain';
-import { formatRecord } from '../functions/format-record.functions';
-import { FieldSchema } from '../shared/type-handler.types';
+import { HandlerMeta } from '../../../domain/index.js';
+import { formatRecord } from '../functions/format-record.functions.js';
+import { FieldSchema } from '../shared/type-handler.types.js';
 
 /**
  * Method decorator that formats the return value through the

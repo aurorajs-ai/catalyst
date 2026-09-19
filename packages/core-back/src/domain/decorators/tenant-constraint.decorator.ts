@@ -4,8 +4,8 @@ import {
   QueryStatement,
   WHERE_OPERATOR,
   WhereClause,
-} from '../persistence/query-dsl';
-import { resolveTenantScopedAccount } from './tenant-scope-account';
+} from '../persistence/query-dsl/index.js';
+import { resolveTenantScopedAccount } from './tenant-scope-account.js';
 
 export interface TenantConstraintOptions {
   /** Positional index of the {@link TenantScopedAccount} argument. Default matches

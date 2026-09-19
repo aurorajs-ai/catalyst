@@ -1,6 +1,6 @@
-import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function';
-import { typeHandlers } from '../shared/type-handler.mapper';
-import { FieldSchema, isFieldSchemaRelation, TypeHandlerOptions } from '../shared/type-handler.types';
+import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function.js';
+import { typeHandlers } from '../shared/type-handler.mapper.js';
+import { FieldSchema, isFieldSchemaRelation, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 /**
  * Pure function: format a record for output (apply timezone, mask data, etc.).

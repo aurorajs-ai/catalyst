@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { Json } from '../shared';
-import { ValueObject } from './value-object';
+import { Json } from '../shared/index.js';
+import { ValueObject } from './value-object.js';
 
 export abstract class JsonValueObject<T = string | object> extends ValueObject<T> {
   set value(value: any) {

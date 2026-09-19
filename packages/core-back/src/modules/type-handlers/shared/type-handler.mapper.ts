@@ -1,23 +1,23 @@
-import { ArrayTypeHandler } from '../handlers/array.type-handler';
-import { BigintTypeHandler } from '../handlers/bigint.type-handler';
-import { BlobTypeHandler } from '../handlers/blob.type-handler';
-import { BooleanTypeHandler } from '../handlers/boolean.type-handler';
-import { CharTypeHandler } from '../handlers/char.type-handler';
-import { DateTypeHandler } from '../handlers/date.type-handler';
-import { DateTimeTypeHandler } from '../handlers/datetime.type-handler';
-import { DecimalTypeHandler } from '../handlers/decimal.type-handler';
-import { EnumTypeHandler } from '../handlers/enum.type-handler';
-import { FloatTypeHandler } from '../handlers/float.type-handler';
-import { IdTypeHandler } from '../handlers/id.type-handler';
-import { IntTypeHandler } from '../handlers/int.type-handler';
-import { JsonTypeHandler, JsonbTypeHandler } from '../handlers/json.type-handler';
-import { PasswordTypeHandler } from '../handlers/password.type-handler';
-import { SecretTypeHandler } from '../handlers/secret.type-handler';
-import { SmallintTypeHandler } from '../handlers/smallint.type-handler';
-import { TextTypeHandler } from '../handlers/text.type-handler';
-import { TimestampTypeHandler } from '../handlers/timestamp.type-handler';
-import { VarcharTypeHandler } from '../handlers/varchar.type-handler';
-import { TypeHandler } from './type-handler.types';
+import { ArrayTypeHandler } from '../handlers/array.type-handler.js';
+import { BigintTypeHandler } from '../handlers/bigint.type-handler.js';
+import { BlobTypeHandler } from '../handlers/blob.type-handler.js';
+import { BooleanTypeHandler } from '../handlers/boolean.type-handler.js';
+import { CharTypeHandler } from '../handlers/char.type-handler.js';
+import { DateTypeHandler } from '../handlers/date.type-handler.js';
+import { DateTimeTypeHandler } from '../handlers/datetime.type-handler.js';
+import { DecimalTypeHandler } from '../handlers/decimal.type-handler.js';
+import { EnumTypeHandler } from '../handlers/enum.type-handler.js';
+import { FloatTypeHandler } from '../handlers/float.type-handler.js';
+import { IdTypeHandler } from '../handlers/id.type-handler.js';
+import { IntTypeHandler } from '../handlers/int.type-handler.js';
+import { JsonTypeHandler, JsonbTypeHandler } from '../handlers/json.type-handler.js';
+import { PasswordTypeHandler } from '../handlers/password.type-handler.js';
+import { SecretTypeHandler } from '../handlers/secret.type-handler.js';
+import { SmallintTypeHandler } from '../handlers/smallint.type-handler.js';
+import { TextTypeHandler } from '../handlers/text.type-handler.js';
+import { TimestampTypeHandler } from '../handlers/timestamp.type-handler.js';
+import { VarcharTypeHandler } from '../handlers/varchar.type-handler.js';
+import { TypeHandler } from './type-handler.types.js';
 
 /**
  * Direct mapping: Aurora YAML type → TypeHandler.

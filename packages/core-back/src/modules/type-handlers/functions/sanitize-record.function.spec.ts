@@ -1,8 +1,8 @@
 import type { MockInstance } from 'vitest';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
-import { typeHandlers } from '../shared/type-handler.mapper';
-import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
-import { sanitizeRecord } from './sanitize-record.function';
+import { typeHandlers } from '../shared/type-handler.mapper.js';
+import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
+import { sanitizeRecord } from './sanitize-record.function.js';
 
 describe('sanitizeRecord', () => {
   describe('baseline (scalar-only schemas)', () => {

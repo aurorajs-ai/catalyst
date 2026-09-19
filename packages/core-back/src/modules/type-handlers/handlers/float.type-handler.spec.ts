@@ -1,4 +1,4 @@
-import { FloatTypeHandler } from './float.type-handler';
+import { FloatTypeHandler } from './float.type-handler.js';
 
 describe('FloatTypeHandler', () => {
   describe('validate', () => {

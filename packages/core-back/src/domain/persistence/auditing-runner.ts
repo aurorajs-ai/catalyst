@@ -1,4 +1,4 @@
-import { AuditingMeta } from '../types';
+import { AuditingMeta } from '../types/index.js';
 
 export abstract class AuditingRunner {
   abstract create(

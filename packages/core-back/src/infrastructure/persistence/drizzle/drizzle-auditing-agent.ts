@@ -6,7 +6,7 @@ import {
   DateTime,
   LiteralObject,
   Obj,
-} from '../../../domain';
+} from '../../../domain/index.js';
 
 /** Columns excluded from audit payloads, matching the Sequelize agent. */
 const EXCLUDED_COLUMNS = ['createdAt', 'updatedAt', 'deletedAt'];

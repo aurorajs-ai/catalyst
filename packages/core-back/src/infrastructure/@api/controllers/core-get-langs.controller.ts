@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CoreGetLangsHandler } from '../handlers';
+import { CoreGetLangsHandler } from '../handlers/index.js';
 
 @ApiTags('[core] langs')
 @Controller('core/langs')

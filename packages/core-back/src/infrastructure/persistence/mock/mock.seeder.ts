@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AggregateBase, Obj, TimestampValueObject } from '../../../domain';
+import { AggregateBase, Obj, TimestampValueObject } from '../../../domain/index.js';
 
 @Injectable()
 export abstract class MockSeeder<Aggregate extends AggregateBase> {

@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { Uuid } from '../shared';
-import { StringValueObject } from './string.value-object';
+import { Uuid } from '../shared/index.js';
+import { StringValueObject } from './string.value-object.js';
 
 export abstract class UuidValueObject extends StringValueObject {
   set value(value: string) {

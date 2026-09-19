@@ -1,2 +1,2 @@
-export * from './mock.repository';
-export * from './mock.seeder';
+export * from './mock.repository.js';
+export * from './mock.seeder.js';

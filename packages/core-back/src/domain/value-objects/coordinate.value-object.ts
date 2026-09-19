@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { DecimalValueObject } from './decimal.value-object';
+import { DecimalValueObject } from './decimal.value-object.js';
 
 export abstract class CoordinateValueObject extends DecimalValueObject {
   set value(value: number | null | undefined) {

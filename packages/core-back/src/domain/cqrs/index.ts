@@ -1,2 +1,2 @@
-export * from './command-bus';
-export * from './query-bus';
+export * from './command-bus.js';
+export * from './query-bus.js';

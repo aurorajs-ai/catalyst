@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
-import { sanitizeRecord } from '../functions/sanitize-record.function';
-import { FieldSchema } from '../shared/type-handler.types';
-import { DateTypeHandler } from './date.type-handler';
+import { sanitizeRecord } from '../functions/sanitize-record.function.js';
+import { FieldSchema } from '../shared/type-handler.types.js';
+import { DateTypeHandler } from './date.type-handler.js';
 
 describe('DateTypeHandler', () => {
   describe('validate', () => {

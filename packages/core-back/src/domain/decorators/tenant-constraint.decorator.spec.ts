@@ -1,5 +1,5 @@
-import { LOGICAL_OPERATOR, QueryStatement, WHERE_OPERATOR } from '../persistence/query-dsl';
-import { TenantConstraint } from './tenant-constraint.decorator';
+import { LOGICAL_OPERATOR, QueryStatement, WHERE_OPERATOR } from '../persistence/query-dsl/index.js';
+import { TenantConstraint } from './tenant-constraint.decorator.js';
 
 /**
  * Every case asserts the STATEMENT handed to the wrapped method (via `handlerSpy`), never that a

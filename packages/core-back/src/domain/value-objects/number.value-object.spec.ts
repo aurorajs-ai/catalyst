@@ -1,7 +1,7 @@
-import { ValidationRules } from '../types';
+import { ValidationRules } from '../types/index.js';
 
 // custom items
-import { NumberValueObject } from './number.value-object';
+import { NumberValueObject } from './number.value-object.js';
 
 class MockNumberValueObject extends NumberValueObject {
   public readonly type: string = 'MockNumberValueObject';

@@ -1,4 +1,4 @@
-import { DateTimeTypeHandler } from './datetime.type-handler';
+import { DateTimeTypeHandler } from './datetime.type-handler.js';
 
 describe('DateTimeTypeHandler', () => {
   describe('validate', () => {

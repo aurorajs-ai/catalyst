@@ -2,7 +2,7 @@ import {
   StructuredHandlerError,
   TypeHandler,
   TypeHandlerOptions,
-} from '../shared/type-handler.types';
+} from '../shared/type-handler.types.js';
 
 // reject-null-elements-in-array-columns: `rules.minLength` and the null/undefined element
 // rejection below both need the identical dual error shape, so it lives here once instead of

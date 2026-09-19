@@ -1,4 +1,4 @@
-import { NumberValueObject } from './number.value-object';
+import { NumberValueObject } from './number.value-object.js';
 
 export abstract class BigintValueObject extends NumberValueObject {
   set value(value: number | null | undefined) {

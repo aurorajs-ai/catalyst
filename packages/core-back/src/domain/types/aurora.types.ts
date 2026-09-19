@@ -1,4 +1,4 @@
-import { AuditingRunner, QueryStatement } from '../persistence';
+import { AuditingRunner, QueryStatement } from '../persistence/index.js';
 
 export type LiteralObject = Record<string, any>;
 

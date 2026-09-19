@@ -1,4 +1,4 @@
-import { SecretTypeHandler } from './secret.type-handler';
+import { SecretTypeHandler } from './secret.type-handler.js';
 
 describe('SecretTypeHandler', () => {
   describe('validate', () => {

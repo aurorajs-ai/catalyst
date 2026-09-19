@@ -29,7 +29,7 @@ import {
   CQMetadata,
   DateTime,
   ICriteria,
-} from '../../../domain';
+} from '../../../domain/index.js';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

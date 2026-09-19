@@ -1,11 +1,11 @@
-vi.mock('../shared', () => ({
+vi.mock('../shared/index.js', () => ({
   Crypt: {
     hash: vi.fn((value: string) => `hashed_${value}`),
   },
 }));
 
-import { DataValueObject, ValidationRules } from '../types';
-import { PasswordValueObject } from './password.value-object';
+import { DataValueObject, ValidationRules } from '../types/index.js';
+import { PasswordValueObject } from './password.value-object.js';
 
 class MockPasswordValueObject extends PasswordValueObject {
   public readonly type: string = 'MockPasswordValueObject';

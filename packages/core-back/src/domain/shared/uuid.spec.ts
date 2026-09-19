@@ -1,4 +1,4 @@
-import { Uuid } from './uuid';
+import { Uuid } from './uuid.js';
 
 const mockUuids: Record<string, string> = {
   'test-seed': 'a1b2c3d4-e5f6-5789-a012-bcdef1234567',
@@ -9,7 +9,7 @@ const mockUuids: Record<string, string> = {
 
 let callCount = 0;
 
-vi.mock('../functions', () => ({
+vi.mock('../functions/index.js', () => ({
   uuid: (seed?: string): string => {
     if (seed) return mockUuids[seed] || 'aaaaaaaa-bbbb-5ccc-addd-eeeeeeeeeeee';
     callCount++;

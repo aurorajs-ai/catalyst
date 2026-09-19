@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import { System } from './system';
+import { System } from './system.js';
 
 describe('System', () => {
   const originalEnv = { ...process.env };

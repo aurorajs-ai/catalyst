@@ -1,6 +1,6 @@
-import { Arr } from '../shared/arr';
-import { resolveTenantScopedAccount } from './tenant-scope-account';
-import { TenantScopeMissingPropertyError, TenantScopeViolationError } from './tenant-scope.errors';
+import { Arr } from '../shared/arr.js';
+import { resolveTenantScopedAccount } from './tenant-scope-account.js';
+import { TenantScopeMissingPropertyError, TenantScopeViolationError } from './tenant-scope.errors.js';
 
 export interface TenantPolicyOptions {
   /** Positional index of the write payload. Default matches the payload-first signature
