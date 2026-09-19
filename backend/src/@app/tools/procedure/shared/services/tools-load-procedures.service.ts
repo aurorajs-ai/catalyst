@@ -32,16 +32,16 @@ interface ToolsProcedureSeedRow extends ToolsCreateProcedureInput {
  *   backend/src/database/procedures/<name>/<N>.sql   (N = 1, 2, 3, …)
  *
  * Path resolution:
- *   - Dev  (`ts-node` / `nest start`):  __dirname = src/@app/.../services/
+ *   - Dev  (`ts-node` / `nest start`):  import.meta.dirname = src/@app/.../services/
  *     → 5 × `..` → src/  → database/procedures
- *   - Prod (`nest build`):              __dirname = dist/src/@app/.../services/
+ *   - Prod (`nest build`):              import.meta.dirname = dist/src/@app/.../services/
  *     → 5 × `..` → dist/src/ → database/procedures
  *     (nest-cli copies src/database/ via assets config in nest-cli.json)
  */
 @Injectable()
 export class ToolsLoadProceduresService implements OnApplicationBootstrap {
   private static readonly PROCEDURES_DIR = path.join(
-    __dirname,
+    import.meta.dirname,
     '..',
     '..',
     '..',

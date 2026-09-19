@@ -25,7 +25,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BACKEND_ROOT = join(__dirname, '..', '..');
+const BACKEND_ROOT = join(import.meta.dirname, '..', '..');
 const MIGRATIONS_DIR = join(BACKEND_ROOT, 'src', 'database', 'migrations', 'drizzle');
 const PROBE_NAME = 'db-check-drift-probe';
 const PROBE_SUFFIX = `_${PROBE_NAME}`;

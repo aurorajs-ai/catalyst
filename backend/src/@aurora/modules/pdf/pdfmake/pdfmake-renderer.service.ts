@@ -1,12 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- pdfmake ships no ESM default
-// export ts-jest resolves cleanly; `import pdfMake from 'pdfmake'` and `require` load the SAME
-// CJS singleton (`js/index.js` exports `new pdfmake()`), so this is not a lazy-load trick — it is
-// the isolation boundary itself: this is the ONLY file below `@aurora/modules/pdf` allowed to
-// reach the library (design D2, HR-BARRELS-004).
-const pdfMake = require('pdfmake');
+// pdfmake's CJS build (`js/index.js`) exports `module.exports = new pdfmake()` — a default
+// export under Node's CJS/ESM interop, not a named one. This is the ONLY file below
+// `@aurora/modules/pdf` allowed to reach the library (design D2, HR-BARRELS-004).
+import pdfMake from 'pdfmake';
 
 import {
   PdfContentNode,
@@ -40,12 +38,12 @@ const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
   '.png': 'image/png',
 };
 
-// Mirrors `MailerCLientModule`'s `join(__dirname, '..', '..', '..')` + `assets/...` (design D2):
-// resolves identically from `src/` under ts-node/ts-jest and from `dist/src/` after a build,
-// because `nest-cli.json`'s `assets/**/*` copy mirrors the `src/` tree one-to-one into `dist/src/`.
-// This adapter sits one folder deeper than the mailer module (`pdf/pdfmake/`, not `mailer/`), hence
-// the extra `..`.
-const ASSETS_ROOT = join(__dirname, '..', '..', '..', '..', 'assets');
+// Mirrors `MailerCLientModule`'s `join(import.meta.dirname, '..', '..', '..')` + `assets/...`
+// (design D2): resolves identically from `src/` under `nest start`/Vitest and from `dist/src/`
+// after a build, because `nest-cli.json`'s `assets/**/*` copy mirrors the `src/` tree one-to-one
+// into `dist/src/`. This adapter sits one folder deeper than the mailer module (`pdf/pdfmake/`,
+// not `mailer/`), hence the extra `..`.
+const ASSETS_ROOT = join(import.meta.dirname, '..', '..', '..', '..', 'assets');
 
 /**
  * The `pdfmake`-backed implementation of `PdfRendererService` (design D1). It lives BESIDE the
