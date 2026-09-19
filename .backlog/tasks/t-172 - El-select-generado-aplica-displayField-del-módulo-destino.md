@@ -4,7 +4,7 @@ title: El select generado aplica displayField del módulo destino
 status: In Progress
 assignee: []
 created_date: '2026-09-18 22:45'
-updated_date: '2026-09-18 22:45'
+updated_date: '2026-09-19 08:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,17 +44,41 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 select.eta y multiple-select.eta emiten la etiqueta de cada opción con la plantilla de front.displayField del módulo destino; sin declaración, el resultado sigue siendo name
-- [ ] #2 El valor elegido en el disparador muestra el mismo texto que la opción de la lista
-- [ ] #3 Un test del CLI falla si el parcial vuelve a emitir option.name con un displayField declarado
-- [ ] #4 product.aurora.yaml declara displayField '{name} ({reference})' y el desplegable de productos de production-order-header muestra nombre (referencia)
-- [ ] #5 La skill catalyst-schema documenta que select y multiple-select aplican displayField
+- [x] #1 select.eta y multiple-select.eta emiten la etiqueta de cada opción con la plantilla de front.displayField del módulo destino; sin declaración, el resultado sigue siendo name
+- [x] #2 El valor elegido en el disparador muestra el mismo texto que la opción de la lista
+- [x] #3 Un test del CLI falla si el parcial vuelve a emitir option.name con un displayField declarado
+- [x] #4 product.aurora.yaml declara displayField '{name} ({reference})' y el desplegable de productos de production-order-header muestra nombre (referencia)
+- [x] #5 La skill catalyst-schema documenta que select y multiple-select aplican displayField
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit 3c8a5bffa):
+- AC1: select.eta y multiple-select.eta resuelven la plantilla con getTargetDisplayFieldTemplate y emiten una interpolación estática; con el valor por defecto la salida es la misma que antes. Test select-display-field-template.test.ts, 7 casos en verde.
+- AC2: el disparador usa itemLabelOf con la misma plantilla, en el formulario y en el formulario embed. Un test comprueba las dos salidas con el mismo fixture.
+- AC3: el test falla al restaurar option.name; rojo observado con 4 casos antes de la corrección.
+- AC4: product.aurora.yaml declara la plantilla de nombre y referencia; production-order-header-form.component.ts emite option.name y option.reference. No hay comprobación en navegador.
+- AC5: front-presentation.md y SKILL.md de catalyst-schema documentan el comportamiento; espejo del packager regenerado.
+Suite completa del CLI: 2972 en verde, 0 fallos. Lint del CLI: 0 errores. Specs del frontend del módulo: 38 en verde (medido por el sub-agente).
+Riesgos aceptados sin incidente: la expresión regular del runtime no admite el signo de dólar en un identificador; un literal con dólar o acento grave en displayField rompería el fichero generado; un destino con displayField i18n embebido ya fallaba antes con select.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.claude/skills/catalyst-schema/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #263
+<!-- SECTION:NOTES:END -->
