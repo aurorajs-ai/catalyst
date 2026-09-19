@@ -13,6 +13,9 @@ export const environment: Environment = {
     fallback: 'es',
     langs: ['es', 'en'],
   },
+  calendar: {
+    weekStartsOn: 1,
+  },
   oAuth: {
     applicationCode: 'aurora',
     applicationSecret: 'aurora-dev-secret',

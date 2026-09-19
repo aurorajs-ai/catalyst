@@ -1,3 +1,4 @@
+export * from './calendar-i18n';
 export * from './create-password';
 export * from './expand-display-field-template';
 export * from './format-iso-date';
