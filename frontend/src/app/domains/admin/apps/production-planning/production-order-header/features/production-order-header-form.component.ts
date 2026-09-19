@@ -147,6 +147,7 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             <au-datetime-picker
               [formField]="signalForm.startDate"
               inputId="startDate"
+              [hideTime]="true"
             />
             @for (error of signalForm.startDate().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
@@ -162,6 +163,7 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             <au-datetime-picker
               [formField]="signalForm.endDate"
               inputId="endDate"
+              [hideTime]="true"
             />
             @for (error of signalForm.endDate().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
