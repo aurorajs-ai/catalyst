@@ -207,9 +207,20 @@ cannot be used in a module with other exported elements"), plus warnings: `unico
 Because of finding 1, type-aware rules could not evaluate ANY real code in core-back today — the
 same 6 basic-mode findings are all that surfaced under `--type-aware` too.
 
-**Owner decision required** (per task 1.6, always): the fix-now vs. disable-with-reason split for
-the 67 real backend type-aware findings and the 3 pre-existing core-back findings (the `d.ts`
-parse error plus the 2 tsconfig errors) is NOT made here.
+**Decision** (owner, 2026-09-19): fix every finding, with two exceptions disabled in the oxlint
+config, each with its reason written down. `typescript/unbound-method` is disabled ONLY for test
+files (`*.spec.ts`, `*.e2e-spec.ts`), where `expect(mock.method)` is legitimate — that accounts for
+a share of the 32 `unbound-method` hits. `typescript/no-useless-default-assignment` is disabled
+repo-wide: it needs `strictNullChecks`, which is off in `backend/tsconfig.json`, and turning it on
+is out of this change's scope — this is the systemic 3,452-count bucket, not 3,452 real findings.
+Every other real backend finding (`no-base-to-string` 18, `restrict-template-expressions` 8,
+`no-floating-promises` 4, `await-thenable` 3, `no-redundant-type-constituents` 1,
+`no-misused-spread` 1, `no-eval` 1 — removed by task 8.1, `no-unused-vars` 75) is fixed in group 9,
+none disabled. The 2 core-back tsconfig findings (`node10` `moduleResolution` rejection, missing
+`rootDir`) are mechanical and resolved by task 4.2's `nodenext` move. The pre-existing
+`uuid-validate.d.ts:4:3` `TS(2309)` parse error is unrelated to this migration and out of scope —
+group 9 fixes it only if it still surfaces once type-aware linting can evaluate real code; if it
+does, it goes back to the owner rather than being disabled.
 
 ## 1.7 — Non-`nest` entry points under `"type": "module"`
 

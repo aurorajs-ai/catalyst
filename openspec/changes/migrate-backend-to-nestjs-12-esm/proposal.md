@@ -85,7 +85,8 @@ Backlog task: **T-174** (tier:complex, lane:frontier, path:sdd, mode:supervised,
 
 **Core package**
 
-- **BREAKING (published API):** `@aurorajs.dev/core-back` 3.0.0 → **4.0.0**, ESM-only, no dual build. Only the
+- **BREAKING (published API):** `@aurorajs.dev/core-back` becomes ESM-only, no dual build. This PR leaves
+  `version` at `3.0.0`; `pnpm release:core-back` bumps it to **4.0.0** (major) after the merge. Only the
   backend consumes it; `frontend/` and `packages/core-front/` do not import it.
 
 **Workarounds removed**
@@ -342,8 +343,9 @@ rebase, and what it must NOT be extended into; plus the design decision recorded
 (`-r tsconfig-paths/register -r ts-node/register`), `start:repl` and the four `tsx scripts/db/*.ts` entry
 points all need re-verification under `"type": "module"`.
 
-**`packages/core-back/`** — `package.json` (`type: module`, `exports`, version 4.0.0, the Jest block),
-`tsconfig.json` (currently `module: commonjs`, `moduleResolution: node`), `eslint.config.mjs` removed, 214
+**`packages/core-back/`** — `package.json` (`type: module`, `exports`, the Jest block; `version` stays `3.0.0`,
+bumped to `4.0.0` at release), `tsconfig.json` (currently `module: commonjs`, `moduleResolution: node`),
+`eslint.config.mjs` removed, 214
 source files for their 429 relative imports, and its direct imports of CJS-era packages (lodash 4, dayjs +
 plugins 11, uuid 1). **Supervised-only path** (`SUPERVISED_ONLY_PATHS`, `scripts/backlog/guards.ts`).
 `.github/workflows/core-back-tests.yml` runs `pnpm --filter @aurorajs.dev/core-back test` on PR and follows the
@@ -368,9 +370,12 @@ covered on PR by `tooling-tests.yml` via `pnpm test:catalog`, path-filtered on `
 `deploy-unified.yml` runs `pnpm --filter aurora-back test`, `test:e2e` and `build` only on push to
 `environments/**`. Verification of this change is therefore LOCAL, with its evidence recorded in the PR.
 
-**Release ordering** — `@aurorajs.dev/core-back@4.0.0` must be published (`pnpm release:core-back`) before a
-freshly scaffolded app can install. The backend itself consumes the package as `workspace:*` and is unaffected
-by the publish timing.
+**Release ordering** — after merge, `pnpm release:core-back` (major bump) publishes
+`@aurorajs.dev/core-back@4.0.0`. The scaffold pins the dependency by literal semver
+(`packages/cli/src/templates/backend/application/package.json:32`, moved by this PR from `^3.0.0` to
+`^4.0.0`), so a freshly scaffolded app cannot install until that publish happens, and the CLI's own release
+follows core-back's. The backend itself consumes the package as `workspace:*` and is unaffected by the
+publish timing.
 
 **Not affected** — `frontend/`, `packages/core-front/`, `cliter/` schemas, the Drizzle migrations, the
 business-rules and harness-rules catalogs, the dispatcher (`scripts/backlog/`) beyond the doc edits named above.

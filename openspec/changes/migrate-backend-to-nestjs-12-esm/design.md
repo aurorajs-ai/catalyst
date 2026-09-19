@@ -93,9 +93,13 @@ Probe P9: oxlint ^1.58 with `jsPlugins: ["eslint-plugin-boundaries"]` and the ty
 
 Rejected alternative: **keep ESLint, skip oxlint.** Costs nothing today and is the "existing code is context, not law" case — the shape would be kept only by inertia, against the change's stated goal of template parity.
 
-### 6. `core-back` goes ESM-only at 4.0.0; no dual build
+### 6. `core-back` goes ESM-only; the major bump is a release-time act, not a hand-edit
 
-The package's format changes, which is breaking for any consumer, so it takes a major: 3.0.0 → 4.0.0. Inside this repository the only consumer is `backend/`, through `workspace:*`; `frontend/` and `packages/core-front/` never import it.
+The package's format changes, which is breaking for any consumer, so it takes a major version — but the bump itself happens at release, not in this change. `pnpm release:core-back` (`scripts/release-helpers.ts`) always bumps from the CURRENT version through its `patch | minor | major | cancel` menu, then builds, tests, bumps, commits, tags and publishes. So this change does not hand-write `4.0.0`: `packages/core-back/package.json` keeps `version: 3.0.0` at merge time, and a person runs `pnpm release:core-back`, picking `major`, after the merge — that run produces `4.0.0`.
+
+The CLI is released AFTER core-back: the scaffold (`packages/cli/src/templates/backend/application/package.json:32`) pins `@aurorajs.dev/core-back` by a literal semver range, not `workspace:*`, so a scaffolded app cannot install until `4.0.0` exists on npm. Neither `scripts/packager/monorepo.mjs` nor `scripts/bump-version.ts` touches that line (confirmed by reading both), so this change moves it by hand from `^3.0.0` to `^4.0.0`.
+
+Inside this repository the only consumer is `backend/`, through `workspace:*`; `frontend/` and `packages/core-front/` never import it.
 
 Rejected alternative: **a dual CJS/ESM build** (`exports` with `require` and `import` conditions). Rejected on two grounds. It doubles the artifact and the test matrix for zero measured consumers — nobody is asking for the CJS half. And a dual package is the standard source of the dual-package hazard: two physical copies of every class, which is precisely the property `pnpm test:peer-singleton` exists to guard and which `core-back-workspace-package` was created to establish.
 
@@ -213,6 +217,6 @@ Nothing built from this repository is in production. There is no data migration,
 
 **Deploy.** The change reaches an environment only through the existing path: a push to `environments/**`, where `deploy-unified.yml` runs `pnpm --filter aurora-back test`, `test:e2e` and `build`. That workflow is the first automated run of the backend suite on this code, so its green is the deployment gate.
 
-**Publish.** `@aurorajs.dev/core-back@4.0.0` is published with `pnpm release:core-back`. The backend consumes the package as `workspace:*` and does not wait for it; a freshly scaffolded application does. The sequencing of that publish against the merge is the decision point recorded in the risk table.
+**Publish.** After merge, a person runs `pnpm release:core-back` and selects `major`, publishing `@aurorajs.dev/core-back@4.0.0`. The backend consumes the package as `workspace:*` and does not wait for it; a freshly scaffolded application does, because the scaffold pins a literal semver range — this change moves that pin from `^3.0.0` to `^4.0.0` so the CLI's own release, which follows core-back's, resolves against a version that exists.
 
 **Rollback.** Revert the pull request. The branch is self-contained: no database schema changes, no migration rows, no published state other than the npm package, which is additive (4.0.0 does not remove 3.0.0).

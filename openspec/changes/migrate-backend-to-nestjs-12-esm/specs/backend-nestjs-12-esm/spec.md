@@ -116,14 +116,19 @@ The boundary rules that materialize HR-BRIDGES-002, and the core package's ban o
 
 ### Requirement: The core package is published as an ESM-only major version
 
-`packages/core-back/package.json` MUST declare version `4.0.0`, MUST declare `"type": "module"`, and its `exports` map MUST expose a single ESM entry point with no CommonJS counterpart.
+`packages/core-back/package.json` MUST declare `"type": "module"`, and its `exports` map MUST expose a single ESM entry point with no CommonJS counterpart.
 
-The format change is breaking for any consumer, so it takes a major version. Only `backend/` consumes the package inside this repository, through `workspace:*`.
+The format change is breaking for any consumer, so it takes a major version once released. `pnpm release:core-back` MUST be run with the `major` bump after this change merges, and that run produces version `4.0.0`. Only `backend/` consumes the package inside this repository, through `workspace:*`.
 
 #### Scenario: The published manifest is ESM-only
 
 - **WHEN** `packages/core-back/package.json` is read
-- **THEN** `version` is `4.0.0`, `type` is `module`, and `exports["."]` declares `types` and `default` with no `require` condition
+- **THEN** `type` is `module`, and `exports["."]` declares `types` and `default` with no `require` condition
+
+#### Scenario: The release procedure produces the major version
+
+- **WHEN** `pnpm release:core-back` is run after this change merges
+- **THEN** the operator selects `major`, and the resulting published version is `4.0.0`
 
 #### Scenario: The built artifact stays untracked
 
