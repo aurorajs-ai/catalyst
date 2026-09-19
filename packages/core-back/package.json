@@ -5,6 +5,7 @@
   "author": "José Carlos Rodríguez Palacín <carlos.rodriguez.palacin@gmail.com>",
   "license": "MIT",
   "readmeFilename": "README.md",
+  "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
