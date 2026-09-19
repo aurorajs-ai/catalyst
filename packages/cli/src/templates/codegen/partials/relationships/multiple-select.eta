@@ -12,6 +12,17 @@
   const relSingular = it.fmt.toCamelCase(it.mappers.getRelationshipSingularName(it.property));
   const optionsName = relSingular + 'Options';
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
+  // The option label derives from the target's front.displayField, resolved
+  // through the same cross-schema helper the search-select family uses — a
+  // relationship-less property (a scalar array widget) falls back to the
+  // default. Rendered as a static Angular interpolation (no per-option
+  // lookup): the [itemToString] trigger summary below (a single lookup for
+  // the FIRST selected value, not one per option) is built from the SAME
+  // template, so both stay in sync.
+  const displayFieldTemplate = it.property.relationship?.modulePath
+    ? it.crossSchema.getTargetDisplayFieldTemplate(it.property.relationship.modulePath)
+    : '{name}';
+  const optionLabel = it.filters.templateToAngularInterpolation(displayFieldTemplate, 'option');
 _%>
 <hlm-field class="<%= it.colSpan %>">
   <%~ include('/partials/form/field-label', it) %>
@@ -32,7 +43,7 @@ _%>
     </hlm-select-trigger>
     <hlm-select-content *hlmSelectPortal>
       @for (option of <%= optionsName %>(); track option.id) {
-        <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+        <hlm-select-item [value]="option.id"><%= optionLabel %></hlm-select-item>
       }
     </hlm-select-content>
   </hlm-select-multiple>

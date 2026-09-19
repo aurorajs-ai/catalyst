@@ -1,5 +1,6 @@
 import { Pipe, type PipeTransform } from '@angular/core';
 import { type Option } from '../components/types';
+import { expandDisplayFieldTemplate } from '../lib/expand-display-field-template';
 
 /**
  * Adapts a `T[]` into the `Option[]` shape consumed by the search-select family
@@ -25,13 +26,9 @@ export class ToOptionsPipe implements PipeTransform {
     template: string = '{name}',
   ): Option[] {
     if (!items) return [];
-    const expr = /\{/.test(template) ? template : `{${template}}`;
     return items.flatMap((item) => {
       if (!item?.id) return [];
-      const label = expr.replace(/\{(\w+)\}/g, (_, key) => {
-        const value = (item as Record<string, unknown>)[key];
-        return value == null ? '' : String(value);
-      });
+      const label = expandDisplayFieldTemplate(template, item as Record<string, unknown>);
       return [{ value: item.id, label }];
     });
   }
