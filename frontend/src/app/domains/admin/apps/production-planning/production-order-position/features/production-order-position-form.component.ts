@@ -79,6 +79,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           <au-datetime-picker
             [formField]="signalForm.startDate"
             inputId="startDate"
+            [hideTime]="true"
           />
           @for (error of signalForm.startDate().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
@@ -94,6 +95,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           <au-datetime-picker
             [formField]="signalForm.endDate"
             inputId="endDate"
+            [hideTime]="true"
           />
           @for (error of signalForm.endDate().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
