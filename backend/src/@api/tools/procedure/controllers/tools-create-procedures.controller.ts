@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsCreateProcedureDto, ToolsProcedureDto } from '@api/tools/procedure';
-import { ToolsCreateProceduresHandler } from '@app/tools/procedure';
-import { Auth } from '@aurora/decorators';
+import { ToolsCreateProcedureDto, ToolsProcedureDto } from '@api/tools/procedure/index.js';
+import { ToolsCreateProceduresHandler } from '@app/tools/procedure/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

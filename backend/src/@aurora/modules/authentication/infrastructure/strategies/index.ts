@@ -8,4 +8,4 @@
  * NOT be surfaced here: `authentication` is a leaf module (HR-MODGRAPH-001) and this
  * surface stays intentionally bounded (HR-BARRELS-001).
  */
-export * from './authentication-cache-invalidator.adapter';
+export * from './authentication-cache-invalidator.adapter.js';

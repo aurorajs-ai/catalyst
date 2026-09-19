@@ -1,11 +1,11 @@
 import type { Mock } from 'vitest';
-import { IamAccount, IamUpdateTenantAccountByIdInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
+import { IamAccount, IamUpdateTenantAccountByIdInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service';
-import { IamUpdateTenantAccountByIdHandler } from './iam-update-tenant-account-by-id.handler';
-import { IamUpdateTenantAccountByIdService } from './iam-update-tenant-account-by-id.service';
+import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service.js';
+import { IamUpdateTenantAccountByIdHandler } from './iam-update-tenant-account-by-id.handler.js';
+import { IamUpdateTenantAccountByIdService } from './iam-update-tenant-account-by-id.service.js';
 
 const TENANT_ID = 'a1111111-a111-4111-8111-111111111111';
 const TENANT_NOT_HELD = '22222222-2222-4222-8222-222222222222';

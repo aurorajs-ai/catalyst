@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode';
+import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
 
 /**
  * Emits a prominent boot-time warning when `OAUTH_STRATEGY=none`.

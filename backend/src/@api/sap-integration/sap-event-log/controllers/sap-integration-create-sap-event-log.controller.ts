@@ -5,9 +5,9 @@
 import {
   SapIntegrationCreateSapEventLogDto,
   SapIntegrationSapEventLogDto,
-} from '@api/sap-integration/sap-event-log';
-import { SapIntegrationCreateSapEventLogHandler } from '@app/sap-integration/sap-event-log';
-import { Auth } from '@aurora/decorators';
+} from '@api/sap-integration/sap-event-log/index.js';
+import { SapIntegrationCreateSapEventLogHandler } from '@app/sap-integration/sap-event-log/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

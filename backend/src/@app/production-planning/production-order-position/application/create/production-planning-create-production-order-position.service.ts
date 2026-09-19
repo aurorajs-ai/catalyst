@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { ProductionPlanningDrizzleProductionOrderPositionRepository } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository';
+import { ProductionPlanningDrizzleProductionOrderPositionRepository } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import { ProductionPlanningCreateProductionOrderPositionPayload } from '../production-planning-production-order-position.payload-types';
+import { ProductionPlanningCreateProductionOrderPositionPayload } from '../production-planning-production-order-position.payload-types.js';
 
 @Injectable()
 export class ProductionPlanningCreateProductionOrderPositionService {

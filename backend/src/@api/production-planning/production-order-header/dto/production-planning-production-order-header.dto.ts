@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningProductionOrderHeaderStatusEnum } from '@api/graphql';
-import { ProductionPlanningProductDto } from '@api/production-planning/product';
-import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
-import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position';
+import { ProductionPlanningProductionOrderHeaderStatusEnum } from '@api/graphql.js';
+import { ProductionPlanningProductDto } from '@api/production-planning/product/index.js';
+import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
+import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningProductionOrderHeaderDto {

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningProductionOrderHeaderDto } from '@api/production-planning/production-order-header';
-import { ProductionPlanningGetProductionOrderHeadersHandler } from '@app/production-planning/production-order-header';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningProductionOrderHeaderDto } from '@api/production-planning/production-order-header/index.js';
+import { ProductionPlanningGetProductionOrderHeadersHandler } from '@app/production-planning/production-order-header/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

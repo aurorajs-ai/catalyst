@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
-import { ToolsCreateCustomFieldOptionInput } from '@api/graphql';
-import { ToolsCreateCustomFieldOptionsService } from '@app/tools/custom-field-option/application/create/tools-create-custom-field-options.service';
-import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain';
+import { ToolsCreateCustomFieldOptionInput } from '@api/graphql.js';
+import { ToolsCreateCustomFieldOptionsService } from '@app/tools/custom-field-option/application/create/tools-create-custom-field-options.service.js';
+import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-option/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,

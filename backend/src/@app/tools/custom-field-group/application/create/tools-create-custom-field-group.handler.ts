@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { ToolsCreateCustomFieldGroupInput, ToolsCustomFieldGroup } from '@api/graphql';
-import { ToolsCreateCustomFieldGroupService } from '@app/tools/custom-field-group/application/create/tools-create-custom-field-group.service';
-import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group-by-id.service';
-import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
+import { ToolsCreateCustomFieldGroupInput, ToolsCustomFieldGroup } from '@api/graphql.js';
+import { ToolsCreateCustomFieldGroupService } from '@app/tools/custom-field-group/application/create/tools-create-custom-field-group.service.js';
+import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group-by-id.service.js';
+import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,

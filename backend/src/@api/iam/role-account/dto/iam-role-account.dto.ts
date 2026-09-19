@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role-account.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
-import { IamRoleDto } from '@api/iam/role';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamRoleAccountDto {

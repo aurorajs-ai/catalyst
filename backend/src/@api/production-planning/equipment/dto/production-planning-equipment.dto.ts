@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment.aurora.yaml
  */
-import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql';
-import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format';
-import { ProductionPlanningProcessDto } from '@api/production-planning/process';
-import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
-import { ProductionPlanningRoomDto } from '@api/production-planning/room';
+import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql.js';
+import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/equipment-format/index.js';
+import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
+import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
+import { ProductionPlanningRoomDto } from '@api/production-planning/room/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningEquipmentDto {

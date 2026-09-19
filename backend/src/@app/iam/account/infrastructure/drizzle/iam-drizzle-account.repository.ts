@@ -7,10 +7,10 @@ import {
   IamCreateAccountInput,
   IamUpdateAccountByIdInput,
   IamUpdateAccountsInput,
-} from '@api/graphql';
-import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema';
-import { iamRoleAccountTable } from '@app/iam/role-account';
-import { iamTenantAccountTable } from '@app/iam/tenant-account';
+} from '@api/graphql.js';
+import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.js';
+import { iamRoleAccountTable } from '@app/iam/role-account/index.js';
+import { iamTenantAccountTable } from '@app/iam/tenant-account/index.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

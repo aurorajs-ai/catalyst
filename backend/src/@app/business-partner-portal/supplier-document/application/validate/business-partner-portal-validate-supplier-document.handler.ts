@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document';
+import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document/index.js';
 import {
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   BusinessPartnerPortalUpdateSupplierDocumentByIdInput,
-} from '@api/graphql';
-import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
-import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
+import { BusinessPartnerPortalUpdateSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 

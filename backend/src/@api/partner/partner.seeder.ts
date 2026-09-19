@@ -2,12 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/partner
  */
-import { boundedContexts, permissions } from '@app/partner/partner.seed';
+import { boundedContexts, permissions } from '@app/partner/partner.seed.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   type IIamBoundedContextSeeder,
-} from '@bridges/iam/bounded-context/ports';
-import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports';
+} from '@bridges/iam/bounded-context/ports/index.js';
+import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports/index.js';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()

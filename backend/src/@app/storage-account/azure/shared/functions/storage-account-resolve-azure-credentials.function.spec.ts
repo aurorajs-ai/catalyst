@@ -6,7 +6,7 @@ import {
   storageAccountResolveAzureContainerName,
   storageAccountResolveAzurePrivateContainerName,
   storageAccountResolveAzureSharedKeyCredential,
-} from './storage-account-resolve-azure-credentials.function';
+} from './storage-account-resolve-azure-credentials.function.js';
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const CONTAINER_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONTAINER_NAME';

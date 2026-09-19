@@ -1,5 +1,5 @@
-import { IamRole } from '@api/graphql';
-import { AccountPermissions } from '../iam-shared.types';
+import { IamRole } from '@api/graphql.js';
+import { AccountPermissions } from '../iam-shared.types.js';
 
 export const iamCreatePermissionsFromRoles = (roles: IamRole[]): AccountPermissions => {
   const accountPermissions: AccountPermissions = { all: [] };

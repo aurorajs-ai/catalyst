@@ -10,8 +10,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
 import { firstValueFrom } from 'rxjs';
-import type { SapConnectionPort } from '../ports/sap-connection.port';
-import { SAP_CONNECTION_TYPES, resolveSapConnectionType } from '../sap-connection-type';
+import type { SapConnectionPort } from '../ports/sap-connection.port.js';
+import { SAP_CONNECTION_TYPES, resolveSapConnectionType } from '../sap-connection-type.js';
 
 /** Minimum TTL floor in ms — tokens with a very short window are still cached briefly. */
 const TOKEN_CACHE_FLOOR_MS = 5000;

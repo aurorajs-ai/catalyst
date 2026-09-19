@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-mode.aurora.yaml
  */
-import { BusinessPartnerPortalPaymentMode } from '@api/graphql';
-import { BusinessPartnerPortalFindPaymentModeByIdService } from '@app/business-partner-portal/payment-mode/application/find/business-partner-portal-find-payment-mode-by-id.service';
-import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain';
+import { BusinessPartnerPortalPaymentMode } from '@api/graphql.js';
+import { BusinessPartnerPortalFindPaymentModeByIdService } from '@app/business-partner-portal/payment-mode/application/find/business-partner-portal-find-payment-mode-by-id.service.js';
+import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

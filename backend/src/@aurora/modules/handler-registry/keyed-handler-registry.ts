@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import { HANDLER_KEYS } from './handler.decorator';
+import { HANDLER_KEYS } from './handler.decorator.js';
 
 /**
  * Generic handler registry that discovers `@Handler`-decorated providers

@@ -2,47 +2,47 @@ import {
   BusinessPartnerPortalBusinessPartnerHandlers,
   BusinessPartnerPortalBusinessPartnerServices,
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
-} from './business-partner';
+} from './business-partner/index.js';
 import {
   BusinessPartnerPortalDrizzlePartnerContactRepository,
   BusinessPartnerPortalPartnerContactHandlers,
   BusinessPartnerPortalPartnerContactServices,
-} from './partner-contact';
+} from './partner-contact/index.js';
 import {
   BusinessPartnerPortalDrizzlePaymentCollectionModeRepository,
   BusinessPartnerPortalPaymentCollectionModeHandlers,
   BusinessPartnerPortalPaymentCollectionModeServices,
-} from './payment-collection-mode';
+} from './payment-collection-mode/index.js';
 import {
   BusinessPartnerPortalDrizzlePaymentModeRepository,
   BusinessPartnerPortalPaymentModeHandlers,
   BusinessPartnerPortalPaymentModeServices,
-} from './payment-mode';
+} from './payment-mode/index.js';
 import {
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository,
   BusinessPartnerPortalPurchaseInvoiceHeaderHandlers,
   BusinessPartnerPortalPurchaseInvoiceHeaderServices,
-} from './purchase-invoice-header';
+} from './purchase-invoice-header/index.js';
 import {
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository,
   BusinessPartnerPortalPurchaseInvoicePositionHandlers,
   BusinessPartnerPortalPurchaseInvoicePositionServices,
-} from './purchase-invoice-position';
+} from './purchase-invoice-position/index.js';
 import {
   BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository,
   BusinessPartnerPortalSalesInvoiceHeaderHandlers,
   BusinessPartnerPortalSalesInvoiceHeaderServices,
-} from './sales-invoice-header';
+} from './sales-invoice-header/index.js';
 import {
   BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
   BusinessPartnerPortalSalesInvoicePositionHandlers,
   BusinessPartnerPortalSalesInvoicePositionServices,
-} from './sales-invoice-position';
+} from './sales-invoice-position/index.js';
 import {
   BusinessPartnerPortalDrizzleSupplierDocumentRepository,
   BusinessPartnerPortalSupplierDocumentHandlers,
   BusinessPartnerPortalSupplierDocumentServices,
-} from './supplier-document';
+} from './supplier-document/index.js';
 
 /**
  * @aurora-catalyst-generated

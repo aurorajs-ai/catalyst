@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/common
  */
-import { commonCountryI18nTable, commonCountryTable } from '@app/common/country';
-import { commonLangTable } from '@app/common/lang';
+import { commonCountryI18nTable, commonCountryTable } from '@app/common/country/index.js';
+import { commonLangTable } from '@app/common/lang/index.js';
 import { defineRelations } from 'drizzle-orm';
 
 export const commonSchema = {

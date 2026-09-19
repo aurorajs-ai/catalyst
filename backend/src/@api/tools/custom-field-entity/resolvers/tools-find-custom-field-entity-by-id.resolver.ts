@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
-import { ToolsCustomFieldEntity } from '@api/graphql';
-import { ToolsFindCustomFieldEntityByIdHandler } from '@app/tools/custom-field-entity';
-import { Auth } from '@aurora/decorators';
+import { ToolsCustomFieldEntity } from '@api/graphql.js';
+import { ToolsFindCustomFieldEntityByIdHandler } from '@app/tools/custom-field-entity/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

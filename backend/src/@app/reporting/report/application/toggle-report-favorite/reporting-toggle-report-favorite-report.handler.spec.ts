@@ -13,7 +13,7 @@ import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ReportingToggleReportFavoriteReportHandler } from './reporting-toggle-report-favorite-report.handler';
+import { ReportingToggleReportFavoriteReportHandler } from './reporting-toggle-report-favorite-report.handler.js';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Stubs

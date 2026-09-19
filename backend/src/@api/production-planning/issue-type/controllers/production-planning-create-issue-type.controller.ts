@@ -5,9 +5,9 @@
 import {
   ProductionPlanningCreateIssueTypeDto,
   ProductionPlanningIssueTypeDto,
-} from '@api/production-planning/issue-type';
-import { ProductionPlanningCreateIssueTypeHandler } from '@app/production-planning/issue-type';
-import { Auth } from '@aurora/decorators';
+} from '@api/production-planning/issue-type/index.js';
+import { ProductionPlanningCreateIssueTypeHandler } from '@app/production-planning/issue-type/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

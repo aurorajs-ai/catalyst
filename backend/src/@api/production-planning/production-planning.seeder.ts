@@ -3,19 +3,19 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning
  */
-import { ProductionPlanningCreateProcessesHandler } from '@app/production-planning/process';
+import { ProductionPlanningCreateProcessesHandler } from '@app/production-planning/process/index.js';
 import {
   boundedContexts,
   keyValues,
   permissions,
   processes,
-} from '@app/production-planning/production-planning.seed';
+} from '@app/production-planning/production-planning.seed.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   type IIamBoundedContextSeeder,
-} from '@bridges/iam/bounded-context/ports';
-import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports';
-import { TOOLS_KEY_VALUE_SEEDER, type IToolsKeyValueSeeder } from '@bridges/tools/key-value/ports';
+} from '@bridges/iam/bounded-context/ports/index.js';
+import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports/index.js';
+import { TOOLS_KEY_VALUE_SEEDER, type IToolsKeyValueSeeder } from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()

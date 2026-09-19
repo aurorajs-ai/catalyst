@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsProcedure } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository';
+import { ToolsProcedure } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository.js';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

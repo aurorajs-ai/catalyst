@@ -6,9 +6,9 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { GraphQLSchema } from 'graphql';
 import GraphQLJSON from 'graphql-type-json';
 import { join } from 'path';
-import { Hello } from './hello.resolver';
-import { SchemaStoreModule } from './schema-store.module';
-import { SchemaStoreService } from './schema-store.service';
+import { Hello } from './hello.resolver.js';
+import { SchemaStoreModule } from './schema-store.module.js';
+import { SchemaStoreService } from './schema-store.service.js';
 
 @Module({
   imports: [

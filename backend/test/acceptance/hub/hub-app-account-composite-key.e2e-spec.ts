@@ -27,7 +27,7 @@
 
 // Block ESM cascade before any imports
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -49,14 +49,14 @@ import {
   HubCreateAppHandler,
   HubDeleteAppByIdHandler,
   HubToggleFavoriteAppHandler,
-} from '@app/hub/app';
+} from '@app/hub/app/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // IDs — unique per run to avoid collisions with seed data

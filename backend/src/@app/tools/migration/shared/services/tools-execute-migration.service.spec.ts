@@ -6,7 +6,7 @@
 import type { MockedFunction } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
-import { ToolsExecuteMigrationService } from './tools-execute-migration.service';
+import { ToolsExecuteMigrationService } from './tools-execute-migration.service.js';
 
 describe('ToolsExecuteMigrationService', () => {
   let service: ToolsExecuteMigrationService;

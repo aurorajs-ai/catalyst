@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-favorite.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
-import { ReportingReportDto } from '@api/reporting/report';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { ReportingReportDto } from '@api/reporting/report/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReportingReportFavoriteDto {

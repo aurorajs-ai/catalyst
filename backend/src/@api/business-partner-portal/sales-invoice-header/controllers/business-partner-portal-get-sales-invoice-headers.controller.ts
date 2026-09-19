@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalSalesInvoiceHeaderDto } from '@api/business-partner-portal/sales-invoice-header';
-import { BusinessPartnerPortalGetSalesInvoiceHeadersHandler } from '@app/business-partner-portal/sales-invoice-header';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalSalesInvoiceHeaderDto } from '@api/business-partner-portal/sales-invoice-header/index.js';
+import { BusinessPartnerPortalGetSalesInvoiceHeadersHandler } from '@app/business-partner-portal/sales-invoice-header/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

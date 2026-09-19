@@ -1,17 +1,17 @@
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
-} from '@api/graphql';
-import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services';
-import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry';
-import type { SapEvent, SapEventProjector } from '@bridges/sap-integration';
-import { SAP_SYNC_QUEUE } from '@config/bullmq';
+} from '@api/graphql.js';
+import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
+import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
+import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/index.js';
+import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
-import { EventLogService } from '../services/event-log.service';
-import { SapSyncErrorService } from '../services/sap-sync-error.service';
-import { SyncStateService } from '../services/sync-state.service';
+import { EventLogService } from '../services/event-log.service.js';
+import { SapSyncErrorService } from '../services/sap-sync-error.service.js';
+import { SyncStateService } from '../services/sync-state.service.js';
 
 /** Job payload shape — extends the CloudEvents SapEvent envelope with infrastructure fields. */
 export interface SapSyncJobPayload {

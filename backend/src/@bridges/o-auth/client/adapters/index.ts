@@ -1,1 +1,1 @@
-export * from './o-auth-client-reader.adapter';
+export * from './o-auth-client-reader.adapter.js';

@@ -3,10 +3,10 @@
 // (upScript/downScript/name/type/version) or system-managed by lifecycle endpoints/seeder
 // (hash/executedAt/checkedAt/isExecuted/isUpdated/sort).
 import type { MockedFunction } from 'vitest';
-import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/index.js';
 import { Test } from '@nestjs/testing';
-import { ToolsUpdateProceduresService } from './tools-update-procedures.service';
+import { ToolsUpdateProceduresService } from './tools-update-procedures.service.js';
 
 describe('ToolsUpdateProceduresService — write-path security', () => {
   let service: ToolsUpdateProceduresService;

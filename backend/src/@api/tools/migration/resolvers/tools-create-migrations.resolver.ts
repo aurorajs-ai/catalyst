@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { ToolsCreateMigrationInput } from '@api/graphql';
-import { ToolsCreateMigrationsHandler } from '@app/tools/migration';
-import { Auth } from '@aurora/decorators';
+import { ToolsCreateMigrationInput } from '@api/graphql.js';
+import { ToolsCreateMigrationsHandler } from '@app/tools/migration/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

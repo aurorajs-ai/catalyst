@@ -1,1 +1,1 @@
-export { langProviderBindings } from './lang.providers';
+export { langProviderBindings } from './lang.providers.js';

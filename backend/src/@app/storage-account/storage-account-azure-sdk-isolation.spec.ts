@@ -17,18 +17,18 @@ describe('storage-account core barrels stay Azure-SDK-free', () => {
   // extensions (.js/.json/.node) and does not know the `@app`/`@config` path aliases —
   // both are vite-tsconfig-paths/esbuild concerns that only a real `import()` goes through.
   it('does not pull @azure/storage-blob when importing the file-manager barrel', async () => {
-    await expect(import('@app/storage-account/file-manager')).resolves.toBeDefined();
+    await expect(import('@app/storage-account/file-manager/index.js')).resolves.toBeDefined();
   });
 
   it('does not pull @azure/storage-blob when importing the shared-access-signature barrel', async () => {
-    await expect(import('@app/storage-account/shared-access-signature')).resolves.toBeDefined();
+    await expect(import('@app/storage-account/shared-access-signature/index.js')).resolves.toBeDefined();
   });
 
   it('does not pull @azure/storage-blob when importing the shared barrel', async () => {
-    await expect(import('@app/storage-account/shared')).resolves.toBeDefined();
+    await expect(import('@app/storage-account/shared/index.js')).resolves.toBeDefined();
   });
 
   it('does not pull @azure/storage-blob when importing the @config composition point', async () => {
-    await expect(import('@config/storage-account')).resolves.toBeDefined();
+    await expect(import('@config/storage-account/index.js')).resolves.toBeDefined();
   });
 });

@@ -4,7 +4,7 @@ import {
   SapOnPremiseAdapter,
   SapPublicCloudAdapter,
   resolveSapConnectionType,
-} from '@app/sap-integration/infrastructure';
+} from '@app/sap-integration/infrastructure/index.js';
 import { ConfigService } from '@nestjs/config';
 
 /**

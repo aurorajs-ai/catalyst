@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalPurchaseInvoicePositionDto,
   BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdDto,
-} from '@api/business-partner-portal/purchase-invoice-position';
-import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdHandler } from '@app/business-partner-portal/purchase-invoice-position';
-import { Auth } from '@aurora/decorators';
+} from '@api/business-partner-portal/purchase-invoice-position/index.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdHandler } from '@app/business-partner-portal/purchase-invoice-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

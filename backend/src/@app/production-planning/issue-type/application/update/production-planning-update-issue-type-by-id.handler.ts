@@ -5,10 +5,10 @@
 import {
   ProductionPlanningIssueType,
   ProductionPlanningUpdateIssueTypeByIdInput,
-} from '@api/graphql';
-import { ProductionPlanningFindIssueTypeByIdService } from '@app/production-planning/issue-type/application/find/production-planning-find-issue-type-by-id.service';
-import { ProductionPlanningUpdateIssueTypeByIdService } from '@app/production-planning/issue-type/application/update/production-planning-update-issue-type-by-id.service';
-import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
+} from '@api/graphql.js';
+import { ProductionPlanningFindIssueTypeByIdService } from '@app/production-planning/issue-type/application/find/production-planning-find-issue-type-by-id.service.js';
+import { ProductionPlanningUpdateIssueTypeByIdService } from '@app/production-planning/issue-type/application/update/production-planning-update-issue-type-by-id.service.js';
+import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

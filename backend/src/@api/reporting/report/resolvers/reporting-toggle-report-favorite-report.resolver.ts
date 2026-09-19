@@ -12,9 +12,9 @@
  *    Without this accountId is undefined; the favorite lookup/delete becomes
  *    unscoped by account → IDOR (can delete another account's favorite).
  */
-import { IamAccount, ReportingUpdateReportByIdInput } from '@api/graphql';
-import { ReportingToggleReportFavoriteReportHandler } from '@app/reporting/report';
-import { Auth } from '@aurora/decorators';
+import { IamAccount, ReportingUpdateReportByIdInput } from '@api/graphql.js';
+import { ReportingToggleReportFavoriteReportHandler } from '@app/reporting/report/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

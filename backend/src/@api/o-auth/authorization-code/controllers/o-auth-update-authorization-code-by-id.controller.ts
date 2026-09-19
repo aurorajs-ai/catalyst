@@ -5,9 +5,9 @@
 import {
   OAuthAuthorizationCodeDto,
   OAuthUpdateAuthorizationCodeByIdDto,
-} from '@api/o-auth/authorization-code';
-import { OAuthUpdateAuthorizationCodeByIdHandler } from '@app/o-auth/authorization-code';
-import { Auth } from '@aurora/decorators';
+} from '@api/o-auth/authorization-code/index.js';
+import { OAuthUpdateAuthorizationCodeByIdHandler } from '@app/o-auth/authorization-code/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

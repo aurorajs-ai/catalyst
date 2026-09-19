@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/account-production-order-position.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
-import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningAccountProductionOrderPositionDto {

@@ -22,9 +22,9 @@ import { Test } from '@nestjs/testing';
 import {
   ReportingDeleteReportsFavoritesService,
   ReportingGetReportsFavoritesService,
-} from '@app/reporting/report-favorite';
+} from '@app/reporting/report-favorite/index.js';
 
-import { ReportingDeleteReportsFavoritesHandler } from './reporting-delete-reports-favorites.handler';
+import { ReportingDeleteReportsFavoritesHandler } from './reporting-delete-reports-favorites.handler.js';
 
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ATTACKER_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000002';

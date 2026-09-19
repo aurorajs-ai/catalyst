@@ -4,7 +4,7 @@ import { createHash, generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OAuthGetJwksHandler } from './o-auth-get-jwks.handler';
+import { OAuthGetJwksHandler } from './o-auth-get-jwks.handler.js';
 
 /**
  * Generates a fresh RSA keypair and writes the public PEM to a temp file so the handler

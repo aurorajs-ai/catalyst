@@ -6,13 +6,13 @@
  *   - HubPerAppPermissionSeeder: boot migration seeder for H2.5 per-app IAM provisioning.
  *     Registered directly in providers so it has access to HubModule's own services.
  */
-import { HubHandlers, HubRepositories, HubServices } from '@app/hub';
-import { SharedModule } from '@aurora/shared.module';
+import { HubHandlers, HubRepositories, HubServices } from '@app/hub/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
-import { HubAppApiControllers, HubAppApiResolvers } from './app';
-import { HubAppAccountApiControllers, HubAppAccountApiResolvers } from './app-account';
-import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder';
-import { HubSeeder } from './hub.seeder';
+import { HubAppApiControllers, HubAppApiResolvers } from './app/index.js';
+import { HubAppAccountApiControllers, HubAppAccountApiResolvers } from './app-account/index.js';
+import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder.js';
+import { HubSeeder } from './hub.seeder.js';
 
 @Module({
   imports: [SharedModule],

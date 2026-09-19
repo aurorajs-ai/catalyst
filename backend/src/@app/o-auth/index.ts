@@ -2,34 +2,34 @@ import {
   OAuthAccessTokenHandlers,
   OAuthAccessTokenServices,
   OAuthDrizzleAccessTokenRepository,
-} from './access-token';
+} from './access-token/index.js';
 import {
   OAuthApplicationHandlers,
   OAuthApplicationServices,
   OAuthDrizzleApplicationRepository,
-} from './application';
+} from './application/index.js';
 import {
   OAuthApplicationClientHandlers,
   OAuthApplicationClientServices,
   OAuthDrizzleApplicationClientRepository,
-} from './application-client';
+} from './application-client/index.js';
 import {
   OAuthAuthorizationCodeHandlers,
   OAuthAuthorizationCodeServices,
   OAuthDrizzleAuthorizationCodeRepository,
-} from './authorization-code';
-import { OAuthClientHandlers, OAuthClientServices, OAuthDrizzleClientRepository } from './client';
+} from './authorization-code/index.js';
+import { OAuthClientHandlers, OAuthClientServices, OAuthDrizzleClientRepository } from './client/index.js';
 import {
   OAuthCredentialHandlers,
   OAuthCredentialServices,
   OAuthDrizzleCredentialRepository,
-} from './credential';
+} from './credential/index.js';
 import {
   OAuthDrizzleRefreshTokenRepository,
   OAuthRefreshTokenHandlers,
   OAuthRefreshTokenServices,
-} from './refresh-token';
-import { OAuthDrizzleScopeRepository, OAuthScopeHandlers, OAuthScopeServices } from './scope';
+} from './refresh-token/index.js';
+import { OAuthDrizzleScopeRepository, OAuthScopeHandlers, OAuthScopeServices } from './scope/index.js';
 
 /**
  * @aurora-catalyst-generated

@@ -1,8 +1,8 @@
-import { ReportingCreateReportCategoryInput } from '@api/graphql';
-import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category';
+import { ReportingCreateReportCategoryInput } from '@api/graphql.js';
+import { ReportingDrizzleReportCategoryRepository } from '@app/reporting/report-category/index.js';
 import { Test } from '@nestjs/testing';
 
-import { ReportingSeedReportCategoriesService } from './reporting-seed-report-categories.service';
+import { ReportingSeedReportCategoriesService } from './reporting-seed-report-categories.service.js';
 
 describe('ReportingSeedReportCategoriesService', () => {
   let service: ReportingSeedReportCategoriesService;

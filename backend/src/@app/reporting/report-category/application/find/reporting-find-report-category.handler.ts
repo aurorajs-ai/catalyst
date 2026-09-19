@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-category.aurora.yaml
  */
-import { ReportingReportCategory } from '@api/graphql';
-import { ReportingFindReportCategoryService } from '@app/reporting/report-category/application/find/reporting-find-report-category.service';
-import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
+import { ReportingReportCategory } from '@api/graphql.js';
+import { ReportingFindReportCategoryService } from '@app/reporting/report-category/application/find/reporting-find-report-category.service.js';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

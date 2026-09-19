@@ -6,7 +6,7 @@ import type { Mock } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { AuthenticationBootWarning } from './authentication-boot-warning';
+import { AuthenticationBootWarning } from './authentication-boot-warning.js';
 
 describe('AuthenticationBootWarning', () => {
   let service: AuthenticationBootWarning;

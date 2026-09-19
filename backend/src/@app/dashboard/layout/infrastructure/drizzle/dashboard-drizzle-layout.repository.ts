@@ -7,8 +7,8 @@ import {
   DashboardLayout,
   DashboardUpdateLayoutByIdInput,
   DashboardUpdateLayoutsInput,
-} from '@api/graphql';
-import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema';
+} from '@api/graphql.js';
+import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

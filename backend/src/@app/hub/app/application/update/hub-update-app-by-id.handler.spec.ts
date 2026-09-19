@@ -4,8 +4,8 @@ import { ForbiddenException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
-import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app';
-import { HubUpdateAppByIdHandler } from './hub-update-app-by-id.handler';
+import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app/index.js';
+import { HubUpdateAppByIdHandler } from './hub-update-app-by-id.handler.js';
 
 // Valid UUIDs required because @Sanitize (id type-handler) validates UUID format before main() runs.
 const APP_ID = 'a1b2c3d4-0000-4000-a000-000000000001';

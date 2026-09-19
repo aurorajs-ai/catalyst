@@ -3,33 +3,33 @@
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { ProductionPlanningDrizzleEquipmentProcessRepository } from './infrastructure/drizzle/production-planning-drizzle-equipment-process.repository';
-export { productionPlanningEquipmentProcessTable } from './infrastructure/drizzle/production-planning-drizzle-equipment-process.schema';
+export { ProductionPlanningDrizzleEquipmentProcessRepository } from './infrastructure/drizzle/production-planning-drizzle-equipment-process.repository.js';
+export { productionPlanningEquipmentProcessTable } from './infrastructure/drizzle/production-planning-drizzle-equipment-process.schema.js';
 
 // 3 - import services
-import { ProductionPlanningCreateEquipmentProcessService } from './application/create/production-planning-create-equipment-process.service';
-import { ProductionPlanningCreateEquipmentsProcessesService } from './application/create/production-planning-create-equipments-processes.service';
-import { ProductionPlanningDeleteEquipmentProcessByIdService } from './application/delete/production-planning-delete-equipment-process-by-id.service';
-import { ProductionPlanningDeleteEquipmentsProcessesService } from './application/delete/production-planning-delete-equipments-processes.service';
-import { ProductionPlanningFindEquipmentProcessByIdService } from './application/find/production-planning-find-equipment-process-by-id.service';
-import { ProductionPlanningFindEquipmentProcessService } from './application/find/production-planning-find-equipment-process.service';
-import { ProductionPlanningGetEquipmentsProcessesService } from './application/get/production-planning-get-equipments-processes.service';
-import { ProductionPlanningPaginateEquipmentsProcessesService } from './application/paginate/production-planning-paginate-equipments-processes.service';
-import { ProductionPlanningUpdateEquipmentProcessByIdService } from './application/update/production-planning-update-equipment-process-by-id.service';
+import { ProductionPlanningCreateEquipmentProcessService } from './application/create/production-planning-create-equipment-process.service.js';
+import { ProductionPlanningCreateEquipmentsProcessesService } from './application/create/production-planning-create-equipments-processes.service.js';
+import { ProductionPlanningDeleteEquipmentProcessByIdService } from './application/delete/production-planning-delete-equipment-process-by-id.service.js';
+import { ProductionPlanningDeleteEquipmentsProcessesService } from './application/delete/production-planning-delete-equipments-processes.service.js';
+import { ProductionPlanningFindEquipmentProcessByIdService } from './application/find/production-planning-find-equipment-process-by-id.service.js';
+import { ProductionPlanningFindEquipmentProcessService } from './application/find/production-planning-find-equipment-process.service.js';
+import { ProductionPlanningGetEquipmentsProcessesService } from './application/get/production-planning-get-equipments-processes.service.js';
+import { ProductionPlanningPaginateEquipmentsProcessesService } from './application/paginate/production-planning-paginate-equipments-processes.service.js';
+import { ProductionPlanningUpdateEquipmentProcessByIdService } from './application/update/production-planning-update-equipment-process-by-id.service.js';
 
 // 4 - import handlers
-import { ProductionPlanningCreateEquipmentProcessHandler } from './application/create/production-planning-create-equipment-process.handler';
-import { ProductionPlanningCreateEquipmentsProcessesHandler } from './application/create/production-planning-create-equipments-processes.handler';
-import { ProductionPlanningDeleteEquipmentProcessByIdHandler } from './application/delete/production-planning-delete-equipment-process-by-id.handler';
-import { ProductionPlanningDeleteEquipmentsProcessesHandler } from './application/delete/production-planning-delete-equipments-processes.handler';
-import { ProductionPlanningFindEquipmentProcessByIdHandler } from './application/find/production-planning-find-equipment-process-by-id.handler';
-import { ProductionPlanningFindEquipmentProcessHandler } from './application/find/production-planning-find-equipment-process.handler';
-import { ProductionPlanningGetEquipmentsProcessesHandler } from './application/get/production-planning-get-equipments-processes.handler';
-import { ProductionPlanningPaginateEquipmentsProcessesHandler } from './application/paginate/production-planning-paginate-equipments-processes.handler';
-import { ProductionPlanningUpdateEquipmentProcessByIdHandler } from './application/update/production-planning-update-equipment-process-by-id.handler';
+import { ProductionPlanningCreateEquipmentProcessHandler } from './application/create/production-planning-create-equipment-process.handler.js';
+import { ProductionPlanningCreateEquipmentsProcessesHandler } from './application/create/production-planning-create-equipments-processes.handler.js';
+import { ProductionPlanningDeleteEquipmentProcessByIdHandler } from './application/delete/production-planning-delete-equipment-process-by-id.handler.js';
+import { ProductionPlanningDeleteEquipmentsProcessesHandler } from './application/delete/production-planning-delete-equipments-processes.handler.js';
+import { ProductionPlanningFindEquipmentProcessByIdHandler } from './application/find/production-planning-find-equipment-process-by-id.handler.js';
+import { ProductionPlanningFindEquipmentProcessHandler } from './application/find/production-planning-find-equipment-process.handler.js';
+import { ProductionPlanningGetEquipmentsProcessesHandler } from './application/get/production-planning-get-equipments-processes.handler.js';
+import { ProductionPlanningPaginateEquipmentsProcessesHandler } from './application/paginate/production-planning-paginate-equipments-processes.handler.js';
+import { ProductionPlanningUpdateEquipmentProcessByIdHandler } from './application/update/production-planning-update-equipment-process-by-id.handler.js';
 
 // 5 - export services
 export {

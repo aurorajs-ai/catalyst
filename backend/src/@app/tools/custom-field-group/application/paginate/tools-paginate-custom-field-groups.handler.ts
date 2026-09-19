@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ToolsPaginateCustomFieldGroupsService } from '@app/tools/custom-field-group/application/paginate/tools-paginate-custom-field-groups.service';
-import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
+import { Pagination } from '@api/graphql.js';
+import { ToolsPaginateCustomFieldGroupsService } from '@app/tools/custom-field-group/application/paginate/tools-paginate-custom-field-groups.service.js';
+import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

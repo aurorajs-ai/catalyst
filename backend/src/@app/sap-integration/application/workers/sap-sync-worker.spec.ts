@@ -18,12 +18,12 @@
  *    hook fires. No adjustment needed — pass job.attemptsMade directly.
  */
 import type { Mock } from 'vitest';
-import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration';
+import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/index.js';
 import { Job } from 'bullmq';
-import type { EventLogService } from '../services/event-log.service';
-import type { SapSyncErrorService } from '../services/sap-sync-error.service';
-import type { SyncStateService } from '../services/sync-state.service';
-import { SapSyncJobPayload, SapSyncWorker } from './sap-sync-worker';
+import type { EventLogService } from '../services/event-log.service.js';
+import type { SapSyncErrorService } from '../services/sap-sync-error.service.js';
+import type { SyncStateService } from '../services/sync-state.service.js';
+import { SapSyncJobPayload, SapSyncWorker } from './sap-sync-worker.js';
 
 // ---------------------------------------------------------------------------
 // Helpers

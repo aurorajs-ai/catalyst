@@ -12,7 +12,7 @@
 
 // Mock ESM-importing module BEFORE imports (same pattern as authentication-none-mode.e2e-spec.ts)
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions(): Record<string, unknown> {
@@ -25,7 +25,7 @@ vi.mock(
   }),
 );
 
-import { HealthModule } from '@aurora/modules/health';
+import { HealthModule } from '@aurora/modules/health/index.js';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';

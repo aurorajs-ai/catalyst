@@ -12,7 +12,7 @@
 
 // Mock ESM-importing module BEFORE imports
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -25,13 +25,13 @@ vi.mock(
   }),
 );
 
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   AuthenticationJwtGuard,
   AuthorizationPermissionsGuard,
-} from '@aurora/modules/authentication/infrastructure/guards';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+} from '@aurora/modules/authentication/infrastructure/guards/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Controller, Get, INestApplication, Module, SetMetadata, UseGuards } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

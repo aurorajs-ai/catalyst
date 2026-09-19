@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-center.aurora.yaml
  */
-import { ProductionPlanningProductionCenter } from '@api/graphql';
-import { ProductionPlanningGetProductionCentersService } from '@app/production-planning/production-center/application/get/production-planning-get-production-centers.service';
-import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
+import { ProductionPlanningProductionCenter } from '@api/graphql.js';
+import { ProductionPlanningGetProductionCentersService } from '@app/production-planning/production-center/application/get/production-planning-get-production-centers.service.js';
+import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

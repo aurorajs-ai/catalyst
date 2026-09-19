@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { CommonPaginateCountriesService } from '@app/common/country/application/paginate/common-paginate-countries.service';
-import { CommonCountryFieldSchema } from '@app/common/country/domain';
+import { Pagination } from '@api/graphql.js';
+import { CommonPaginateCountriesService } from '@app/common/country/application/paginate/common-paginate-countries.service.js';
+import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import {
   CoreAddI18nConstraintService,
   Format,

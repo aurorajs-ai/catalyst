@@ -5,9 +5,9 @@
 import {
   ProductionPlanningCreateEquipmentProcessInput,
   ProductionPlanningEquipmentProcess,
-} from '@api/graphql';
-import { ProductionPlanningCreateEquipmentProcessHandler } from '@app/production-planning/equipment-process';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ProductionPlanningCreateEquipmentProcessHandler } from '@app/production-planning/equipment-process/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

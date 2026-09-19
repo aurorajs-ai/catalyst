@@ -15,7 +15,7 @@
  */
 import { Test } from '@nestjs/testing';
 
-import { ReportingGetReportingCatalogReportHandler } from './reporting-get-reporting-catalog-report.handler';
+import { ReportingGetReportingCatalogReportHandler } from './reporting-get-reporting-catalog-report.handler.js';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Minimal stubs

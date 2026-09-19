@@ -6,7 +6,7 @@
  * (`storage-account-file-manager-rest.e2e-spec.ts`).
  */
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -20,9 +20,9 @@ vi.mock(
 );
 
 import type { Mock, Mocked } from 'vitest';
-import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller';
-import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler';
-import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules';
+import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.js';
+import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.js';
+import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';

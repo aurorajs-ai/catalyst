@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountry } from '@api/graphql';
-import { CommonDeleteCountriesService } from '@app/common/country/application/delete/common-delete-countries.service';
-import { CommonGetCountriesService } from '@app/common/country/application/get/common-get-countries.service';
-import { CommonCountryFieldSchema } from '@app/common/country/domain';
+import { CommonCountry } from '@api/graphql.js';
+import { CommonDeleteCountriesService } from '@app/common/country/application/delete/common-delete-countries.service.js';
+import { CommonGetCountriesService } from '@app/common/country/application/get/common-get-countries.service.js';
+import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
-import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment';
-import { ProductionPlanningProcessDto } from '@api/production-planning/process';
+import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment/index.js';
+import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningEquipmentProcessDto {

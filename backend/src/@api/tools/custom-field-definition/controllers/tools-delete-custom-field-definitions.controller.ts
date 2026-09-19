@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldDefinitionDto } from '@api/tools/custom-field-definition';
-import { ToolsDeleteCustomFieldDefinitionsHandler } from '@app/tools/custom-field-definition';
-import { Auth } from '@aurora/decorators';
+import { ToolsCustomFieldDefinitionDto } from '@api/tools/custom-field-definition/index.js';
+import { ToolsDeleteCustomFieldDefinitionsHandler } from '@app/tools/custom-field-definition/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

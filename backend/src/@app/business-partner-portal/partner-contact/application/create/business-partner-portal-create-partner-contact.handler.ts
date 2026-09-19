@@ -29,11 +29,11 @@ import {
   BusinessPartnerPortalCreatePartnerContactInput,
   BusinessPartnerPortalPartnerContact,
   IamAccount,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreatePartnerContactService } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.service';
-import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
-import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreatePartnerContactService } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.service.js';
+import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service.js';
+import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js';
 import { ApplySchema, DRIZZLE_CONNECTION, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -63,9 +63,9 @@
  * definition. Recorded in
  * `openspec/changes/generate-cross-bc-drizzle-relations/`.
  */
-import { hubAppTable } from '@app/hub/app';
-import { hubSanitizeEagerLoads } from '@app/hub/app/shared';
-import { oAuthApplicationTable } from '@app/o-auth/application';
+import { hubAppTable } from '@app/hub/app/index.js';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared/index.js';
+import { oAuthApplicationTable } from '@app/o-auth/application/index.js';
 import { DrizzleCriteria, QueryStatement } from '@aurorajs.dev/core-back';
 import { getTableColumns } from 'drizzle-orm';
 

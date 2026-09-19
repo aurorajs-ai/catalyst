@@ -20,7 +20,7 @@
 //     verified as a real BPP child (parentId match) before it is ever deleted.
 //   F3 (LOW) — the transient `password` field must never reach a persisted payload.
 
-vi.mock('@api/graphql', () => ({
+vi.mock('@api/graphql.js', () => ({
   IamAccountTypeEnum: { USER: 'USER', SERVICE: 'SERVICE' },
   // The rest are transitively imported (used only as TYPES) by every handler/service/
   // repository under the partner-contact barrel this spec imports. esbuild's single-file
@@ -34,11 +34,11 @@ vi.mock('@api/graphql', () => ({
   Pagination: class Pagination {},
 }));
 
-import { IamAccountTypeEnum } from '@api/graphql';
+import { IamAccountTypeEnum } from '@api/graphql.js';
 import { TenantScopeViolationError } from '@aurorajs.dev/core-back';
-import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
-import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
-import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value';
+import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
+import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/index.js';
 import {
   BadRequestException,
   ConflictException,
@@ -46,12 +46,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { BusinessPartnerPortalIamProvisioningService } from './business-partner-portal-iam-provisioning.service';
+import { BusinessPartnerPortalIamProvisioningService } from './business-partner-portal-iam-provisioning.service.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
-import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
+import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository.js';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 

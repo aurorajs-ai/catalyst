@@ -2,7 +2,7 @@ import {
   PartnerDrizzlePartnerReplicaRepository,
   PartnerPartnerReplicaHandlers,
   PartnerPartnerReplicaServices,
-} from './partner-replica';
+} from './partner-replica/index.js';
 
 /**
  * @aurora-catalyst-generated

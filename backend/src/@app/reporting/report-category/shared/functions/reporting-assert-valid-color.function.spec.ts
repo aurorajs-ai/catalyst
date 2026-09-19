@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 
-import { reportingAssertValidColor } from './reporting-assert-valid-color.function';
+import { reportingAssertValidColor } from './reporting-assert-valid-color.function.js';
 
 /**
  * Unit tests for reportingAssertValidColor.

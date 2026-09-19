@@ -5,8 +5,8 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TokenIssuanceDisabledError } from '../../../domain/errors';
-import { JwtSignerAdapter } from './jwt-signer.adapter';
+import { TokenIssuanceDisabledError } from '../../../domain/errors/index.js';
+import { JwtSignerAdapter } from './jwt-signer.adapter.js';
 
 describe('JwtSignerAdapter', () => {
   let tempDir: string;

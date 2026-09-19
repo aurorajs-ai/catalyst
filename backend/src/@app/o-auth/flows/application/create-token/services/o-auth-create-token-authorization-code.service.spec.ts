@@ -6,20 +6,20 @@ vi.mock('bcrypt', () => ({
 }));
 
 import type { Mock } from 'vitest';
-import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
+import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
 // Deep import — the '@aurora/modules' barrel drags the authentication module's
 // jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
-import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_LOADER, JWT_SIGNER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { createHash } from 'node:crypto';
-import { InvalidGrantError } from '../../../domain/errors';
-import type { OAuthCreateTokenAuthorizationCodeInput } from '../../../domain/flows.types';
-import { OAuthCreateTokenAuthorizationCodeService } from './o-auth-create-token-authorization-code.service';
+import { InvalidGrantError } from '../../../domain/errors/index.js';
+import type { OAuthCreateTokenAuthorizationCodeInput } from '../../../domain/flows.types.js';
+import { OAuthCreateTokenAuthorizationCodeService } from './o-auth-create-token-authorization-code.service.js';
 
 // ────────────────────────────────────────────────────────────────────────────────
 // Test fixtures

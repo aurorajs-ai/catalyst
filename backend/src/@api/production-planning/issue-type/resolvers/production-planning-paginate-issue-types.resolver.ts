@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateIssueTypesHandler } from '@app/production-planning/issue-type';
-import { Auth } from '@aurora/decorators';
+import { Pagination } from '@api/graphql.js';
+import { ProductionPlanningPaginateIssueTypesHandler } from '@app/production-planning/issue-type/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

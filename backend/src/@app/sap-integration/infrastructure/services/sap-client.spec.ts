@@ -4,8 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
 import { of, throwError } from 'rxjs';
-import { SAP_CONNECTION_PORT } from '../ports/sap-connection.port';
-import { SapClient, SapThrottleError, mergeSpecs } from './sap-client';
+import { SAP_CONNECTION_PORT } from '../ports/sap-connection.port.js';
+import { SapClient, SapThrottleError, mergeSpecs } from './sap-client.js';
 
 const BASE_URL = 'https://my-tenant.s4hana.cloud.sap';
 const AUTH_HEADER = 'Bearer test-bearer-token';

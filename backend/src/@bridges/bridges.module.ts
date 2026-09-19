@@ -1,24 +1,24 @@
-import { IamModule } from '@api/iam/iam.module';
-import { OAuthModule } from '@api/o-auth/o-auth.module';
-import { PartnerModule } from '@api/partner/partner.module';
-import { StorageAccountModule } from '@api/storage-account/storage-account.module';
-import { ToolsModule } from '@api/tools/tools.module';
+import { IamModule } from '@api/iam/iam.module.js';
+import { OAuthModule } from '@api/o-auth/o-auth.module.js';
+import { PartnerModule } from '@api/partner/partner.module.js';
+import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
+import { ToolsModule } from '@api/tools/tools.module.js';
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   ACCOUNT_LOADER,
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
-} from '@aurora/modules';
-import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
+} from '@aurora/modules/index.js';
+import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   IAM_BOUNDED_CONTEXT_WRITER,
-} from '@bridges/iam/bounded-context';
-import { IAM_CLIENT_READER } from '@bridges/iam/client';
-import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
-import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports';
+} from '@bridges/iam/bounded-context/index.js';
+import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
+import { IAM_PERMISSION_SEEDER, IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
+import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
 import {
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
@@ -39,13 +39,13 @@ import {
   toolsCustomFieldEntityRegistrarBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
-} from '@bridges/providers';
-import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration';
-import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager';
-import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
-import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field';
-import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity';
-import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value';
+} from '@bridges/providers/index.js';
+import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration/index.js';
+import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
+import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
+import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field/index.js';
+import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
+import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value/index.js';
 import { Global, Module } from '@nestjs/common';
 
 /**

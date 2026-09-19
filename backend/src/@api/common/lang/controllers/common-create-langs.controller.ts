@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonCreateLangDto, CommonLangDto } from '@api/common/lang';
-import { CommonCreateLangsHandler } from '@app/common/lang';
-import { Auth } from '@aurora/decorators';
+import { CommonCreateLangDto, CommonLangDto } from '@api/common/lang/index.js';
+import { CommonCreateLangsHandler } from '@app/common/lang/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

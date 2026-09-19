@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalCreatePaymentCollectionModeDto,
   BusinessPartnerPortalPaymentCollectionModeDto,
-} from '@api/business-partner-portal/payment-collection-mode';
-import { BusinessPartnerPortalCreatePaymentCollectionModeHandler } from '@app/business-partner-portal/payment-collection-mode';
-import { Auth } from '@aurora/decorators';
+} from '@api/business-partner-portal/payment-collection-mode/index.js';
+import { BusinessPartnerPortalCreatePaymentCollectionModeHandler } from '@app/business-partner-portal/payment-collection-mode/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -2,14 +2,14 @@ import type { Mock } from 'vitest';
 import {
   ProductionPlanningCreateEquipmentInput,
   ProductionPlanningEquipmentTypeEnum,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import {
   ProductionPlanningCreateEquipmentService,
   ProductionPlanningFindEquipmentByIdService,
-} from '@app/production-planning/equipment';
+} from '@app/production-planning/equipment/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ProductionPlanningCreateEquipmentHandler } from './production-planning-create-equipment.handler';
+import { ProductionPlanningCreateEquipmentHandler } from './production-planning-create-equipment.handler.js';
 
 const EQUIPMENT_ID = 'e1111111-e111-4111-8111-111111111111';
 const PRODUCTION_CENTER_ID = 'c1111111-c111-4111-8111-111111111111';

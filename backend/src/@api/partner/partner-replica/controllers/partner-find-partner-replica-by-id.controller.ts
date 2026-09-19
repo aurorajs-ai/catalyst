@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { PartnerPartnerReplicaDto } from '@api/partner/partner-replica';
-import { PartnerFindPartnerReplicaByIdHandler } from '@app/partner/partner-replica';
-import { Auth } from '@aurora/decorators';
+import { PartnerPartnerReplicaDto } from '@api/partner/partner-replica/index.js';
+import { PartnerFindPartnerReplicaByIdHandler } from '@app/partner/partner-replica/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -12,7 +12,7 @@
 
 // Mock @Auth before any import that loads the decorator chain.
 // This replaces the real @Auth (which uses jwks-rsa ESM) with a no-op.
-vi.mock('@aurora/decorators/auth.decorator', () => ({
+vi.mock('@aurora/decorators/auth.decorator.js', () => ({
   Auth:
     (..._permissions: string[]) =>
     () =>
@@ -20,13 +20,13 @@ vi.mock('@aurora/decorators/auth.decorator', () => ({
 }));
 
 import type { Mock, Mocked } from 'vitest';
-import type { IQueueInspectorPort, QueueManagerJobJson } from '@app/queue-manager/domain/ports';
+import type { IQueueInspectorPort, QueueManagerJobJson } from '@app/queue-manager/domain/ports/index.js';
 import {
   QueueManagerAuthorResolver,
   QueueManagerDestroyResolver,
   QueueManagerOperateResolver,
   QueueManagerReadResolver,
-} from './queue-manager.resolver';
+} from './queue-manager.resolver.js';
 
 const makeJobJson = (overrides: Partial<QueueManagerJobJson> = {}): QueueManagerJobJson => ({
   id: 'j1',

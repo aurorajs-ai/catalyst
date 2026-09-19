@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
-import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema';
+import { iamAccountTable } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.js';
 import {
   bigint,
   boolean,

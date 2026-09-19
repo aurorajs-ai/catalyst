@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql';
+import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class SapIntegrationUpdateSapEventLogsDto {

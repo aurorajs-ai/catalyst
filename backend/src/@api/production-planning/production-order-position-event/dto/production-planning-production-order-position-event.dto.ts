@@ -5,13 +5,13 @@
 import {
   ProductionPlanningProductionOrderPositionEventStatusEnum,
   ProductionPlanningProductionOrderPositionEventTypeStopEnum,
-} from '@api/graphql';
-import { IamAccountDto } from '@api/iam/account';
-import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment';
-import { ProductionPlanningIssueTypeDto } from '@api/production-planning/issue-type';
-import { ProductionPlanningProcessDto } from '@api/production-planning/process';
-import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position';
-import { ProductionPlanningRoomDto } from '@api/production-planning/room';
+} from '@api/graphql.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment/index.js';
+import { ProductionPlanningIssueTypeDto } from '@api/production-planning/issue-type/index.js';
+import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
+import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';
+import { ProductionPlanningRoomDto } from '@api/production-planning/room/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningProductionOrderPositionEventDto {

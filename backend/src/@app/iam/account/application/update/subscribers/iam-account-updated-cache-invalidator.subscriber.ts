@@ -1,10 +1,10 @@
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import type { IamAccount } from '@api/graphql';
+import type { IamAccount } from '@api/graphql.js';
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   type IAccountCacheInvalidator,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 

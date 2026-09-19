@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonLang, CommonUpdateLangByIdInput } from '@api/graphql';
-import { CommonFindLangByIdService } from '@app/common/lang/application/find/common-find-lang-by-id.service';
-import { CommonUpdateLangByIdService } from '@app/common/lang/application/update/common-update-lang-by-id.service';
-import { CommonLangFieldSchema } from '@app/common/lang/domain';
+import { CommonLang, CommonUpdateLangByIdInput } from '@api/graphql.js';
+import { CommonFindLangByIdService } from '@app/common/lang/application/find/common-find-lang-by-id.service.js';
+import { CommonUpdateLangByIdService } from '@app/common/lang/application/update/common-update-lang-by-id.service.js';
+import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

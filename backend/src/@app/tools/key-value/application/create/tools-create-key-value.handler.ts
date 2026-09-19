@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsCreateKeyValueInput, ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsCreateKeyValueService } from '@app/tools/key-value/application/create/tools-create-key-value.service';
-import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service';
-import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
-import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
+import { ToolsCreateKeyValueInput, ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ToolsCreateKeyValueService } from '@app/tools/key-value/application/create/tools-create-key-value.service.js';
+import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

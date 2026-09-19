@@ -14,9 +14,9 @@ import { UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
-import { ReportingCreateReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingCreateReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 
-import { ReportingCreateReportsFavoritesHandler } from './reporting-create-reports-favorites.handler';
+import { ReportingCreateReportsFavoritesHandler } from './reporting-create-reports-favorites.handler.js';
 
 const REPORT_ID_1 = 'aaaaaaaa-0000-4000-8000-000000000011';
 const REPORT_ID_2 = 'aaaaaaaa-0000-4000-8000-000000000012';

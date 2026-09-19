@@ -3,35 +3,35 @@
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { SapIntegrationDrizzleSapSyncStateRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository';
-export { sapIntegrationSapSyncStateTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema';
+export { SapIntegrationDrizzleSapSyncStateRepository } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.repository.js';
+export { sapIntegrationSapSyncStateTable } from './infrastructure/drizzle/sap-integration-drizzle-sap-sync-state.schema.js';
 
 // 3 - import services
-import { SapIntegrationCreateSapSyncStateService } from './application/create/sap-integration-create-sap-sync-state.service';
-import { SapIntegrationDeleteSapSyncStateByIdService } from './application/delete/sap-integration-delete-sap-sync-state-by-id.service';
-import { SapIntegrationDeleteSapSyncStatesService } from './application/delete/sap-integration-delete-sap-sync-states.service';
-import { SapIntegrationFindSapSyncStateByIdService } from './application/find/sap-integration-find-sap-sync-state-by-id.service';
-import { SapIntegrationFindSapSyncStateService } from './application/find/sap-integration-find-sap-sync-state.service';
-import { SapIntegrationGetSapSyncStatesService } from './application/get/sap-integration-get-sap-sync-states.service';
-import { SapIntegrationPaginateSapSyncStatesService } from './application/paginate/sap-integration-paginate-sap-sync-states.service';
-import { SapIntegrationUpdateSapSyncStateByIdService } from './application/update/sap-integration-update-sap-sync-state-by-id.service';
-import { SapIntegrationUpdateSapSyncStatesService } from './application/update/sap-integration-update-sap-sync-states.service';
-import { SapIntegrationUpsertSapSyncStateService } from './application/upsert/sap-integration-upsert-sap-sync-state.service';
+import { SapIntegrationCreateSapSyncStateService } from './application/create/sap-integration-create-sap-sync-state.service.js';
+import { SapIntegrationDeleteSapSyncStateByIdService } from './application/delete/sap-integration-delete-sap-sync-state-by-id.service.js';
+import { SapIntegrationDeleteSapSyncStatesService } from './application/delete/sap-integration-delete-sap-sync-states.service.js';
+import { SapIntegrationFindSapSyncStateByIdService } from './application/find/sap-integration-find-sap-sync-state-by-id.service.js';
+import { SapIntegrationFindSapSyncStateService } from './application/find/sap-integration-find-sap-sync-state.service.js';
+import { SapIntegrationGetSapSyncStatesService } from './application/get/sap-integration-get-sap-sync-states.service.js';
+import { SapIntegrationPaginateSapSyncStatesService } from './application/paginate/sap-integration-paginate-sap-sync-states.service.js';
+import { SapIntegrationUpdateSapSyncStateByIdService } from './application/update/sap-integration-update-sap-sync-state-by-id.service.js';
+import { SapIntegrationUpdateSapSyncStatesService } from './application/update/sap-integration-update-sap-sync-states.service.js';
+import { SapIntegrationUpsertSapSyncStateService } from './application/upsert/sap-integration-upsert-sap-sync-state.service.js';
 
 // 4 - import handlers
-import { SapIntegrationCreateSapSyncStateHandler } from './application/create/sap-integration-create-sap-sync-state.handler';
-import { SapIntegrationDeleteSapSyncStateByIdHandler } from './application/delete/sap-integration-delete-sap-sync-state-by-id.handler';
-import { SapIntegrationDeleteSapSyncStatesHandler } from './application/delete/sap-integration-delete-sap-sync-states.handler';
-import { SapIntegrationFindSapSyncStateByIdHandler } from './application/find/sap-integration-find-sap-sync-state-by-id.handler';
-import { SapIntegrationFindSapSyncStateHandler } from './application/find/sap-integration-find-sap-sync-state.handler';
-import { SapIntegrationGetSapSyncStatesHandler } from './application/get/sap-integration-get-sap-sync-states.handler';
-import { SapIntegrationPaginateSapSyncStatesHandler } from './application/paginate/sap-integration-paginate-sap-sync-states.handler';
-import { SapIntegrationUpdateSapSyncStateByIdHandler } from './application/update/sap-integration-update-sap-sync-state-by-id.handler';
-import { SapIntegrationUpdateSapSyncStatesHandler } from './application/update/sap-integration-update-sap-sync-states.handler';
-import { SapIntegrationUpsertSapSyncStateHandler } from './application/upsert/sap-integration-upsert-sap-sync-state.handler';
+import { SapIntegrationCreateSapSyncStateHandler } from './application/create/sap-integration-create-sap-sync-state.handler.js';
+import { SapIntegrationDeleteSapSyncStateByIdHandler } from './application/delete/sap-integration-delete-sap-sync-state-by-id.handler.js';
+import { SapIntegrationDeleteSapSyncStatesHandler } from './application/delete/sap-integration-delete-sap-sync-states.handler.js';
+import { SapIntegrationFindSapSyncStateByIdHandler } from './application/find/sap-integration-find-sap-sync-state-by-id.handler.js';
+import { SapIntegrationFindSapSyncStateHandler } from './application/find/sap-integration-find-sap-sync-state.handler.js';
+import { SapIntegrationGetSapSyncStatesHandler } from './application/get/sap-integration-get-sap-sync-states.handler.js';
+import { SapIntegrationPaginateSapSyncStatesHandler } from './application/paginate/sap-integration-paginate-sap-sync-states.handler.js';
+import { SapIntegrationUpdateSapSyncStateByIdHandler } from './application/update/sap-integration-update-sap-sync-state-by-id.handler.js';
+import { SapIntegrationUpdateSapSyncStatesHandler } from './application/update/sap-integration-update-sap-sync-states.handler.js';
+import { SapIntegrationUpsertSapSyncStateHandler } from './application/upsert/sap-integration-upsert-sap-sync-state.handler.js';
 
 export const SapIntegrationSapSyncStateHandlers = [
   SapIntegrationCreateSapSyncStateHandler,

@@ -1,8 +1,8 @@
 import { Test } from '@nestjs/testing';
-import { ProductionPlanningGetProcessesService } from '@app/production-planning/process';
-import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position';
-import { ProductionPlanningGetProductionOrderPositionEventsService } from '@app/production-planning/production-order-position-event';
-import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from './production-planning-get-processes-production-order-position.handler';
+import { ProductionPlanningGetProcessesService } from '@app/production-planning/process/index.js';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningGetProductionOrderPositionEventsService } from '@app/production-planning/production-order-position-event/index.js';
+import { ProductionPlanningGetProcessesProductionOrderPositionHandler } from './production-planning-get-processes-production-order-position.handler.js';
 
 describe('ProductionPlanningGetProcessesProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningGetProcessesProductionOrderPositionHandler;

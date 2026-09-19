@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalPurchaseInvoicePosition,
   BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput,
-} from '@api/graphql';
-import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdHandler } from '@app/business-partner-portal/purchase-invoice-position';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdHandler } from '@app/business-partner-portal/purchase-invoice-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

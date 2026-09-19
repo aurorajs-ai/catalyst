@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalSupplierDocument,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-} from '@api/graphql';
+} from '@api/graphql.js';
 
-import { businessPartnerPortalSignSupplierDocumentFileUrl } from './business-partner-portal-sign-supplier-document-file-url.function';
+import { businessPartnerPortalSignSupplierDocumentFileUrl } from './business-partner-portal-sign-supplier-document-file-url.function.js';
 
 const privateFile = {
   id: 'file-uuid-4444',

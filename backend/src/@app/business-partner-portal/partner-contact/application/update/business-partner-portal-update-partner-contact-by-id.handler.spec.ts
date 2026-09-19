@@ -22,13 +22,13 @@
 // Avoids dragging the real Drizzle repository (and its DrizzleCatalystRepository base
 // class) into the module graph — this suite only needs the service TOKENS for DI.
 vi.mock(
-  '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service',
+  '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service.js',
   () => ({
     BusinessPartnerPortalFindPartnerContactByIdService: class BusinessPartnerPortalFindPartnerContactByIdService {},
   }),
 );
 vi.mock(
-  '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service',
+  '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service.js',
   () => ({
     BusinessPartnerPortalUpdatePartnerContactByIdService: class BusinessPartnerPortalUpdatePartnerContactByIdService {},
   }),
@@ -36,7 +36,7 @@ vi.mock(
 // Same reasoning for the provisioning service — mocked wholesale as a class token so its
 // own cross-BC port imports (@bridges/iam/*, ACCOUNT_LOADER) never load.
 vi.mock(
-  '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service',
+  '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js',
   () => ({
     BusinessPartnerPortalIamProvisioningService: class BusinessPartnerPortalIamProvisioningService {},
   }),
@@ -55,14 +55,14 @@ vi.mock('@aurorajs.dev/core-back', () => ({
   },
 }));
 
-import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
-import { BusinessPartnerPortalUpdatePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
+import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service.js';
+import { BusinessPartnerPortalUpdatePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service.js';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from './business-partner-portal-update-partner-contact-by-id.handler';
+import { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from './business-partner-portal-update-partner-contact-by-id.handler.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 

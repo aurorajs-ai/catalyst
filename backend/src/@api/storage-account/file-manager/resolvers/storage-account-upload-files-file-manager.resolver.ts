@@ -1,9 +1,9 @@
-import { StorageAccountFileManagerFileUploadedInput as StorageAccountGraphqlUploadInput } from '@api/graphql';
-import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
-import { Auth } from '@aurora/decorators';
+import { StorageAccountFileManagerFileUploadedInput as StorageAccountGraphqlUploadInput } from '@api/graphql.js';
+import { StorageAccountFileManagerFile, StorageAccountFileManagerService } from '@app/storage-account/file-manager/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
-import { storageAccountMapResolverFilesWithStream } from '../shared';
+import { storageAccountMapResolverFilesWithStream } from '../shared/index.js';
 
 @Resolver()
 @Auth('storageAccount.fileManager.upload')

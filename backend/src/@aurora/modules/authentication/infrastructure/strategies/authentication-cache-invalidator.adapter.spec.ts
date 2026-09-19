@@ -16,8 +16,8 @@
 
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test } from '@nestjs/testing';
-import { AuthenticationCacheInvalidatorAdapter } from './authentication-cache-invalidator.adapter';
-import { buildJwtAccountCacheKey } from './cache-key';
+import { AuthenticationCacheInvalidatorAdapter } from './authentication-cache-invalidator.adapter.js';
+import { buildJwtAccountCacheKey } from './cache-key.js';
 
 describe('AuthenticationCacheInvalidatorAdapter', () => {
   let adapter: AuthenticationCacheInvalidatorAdapter;

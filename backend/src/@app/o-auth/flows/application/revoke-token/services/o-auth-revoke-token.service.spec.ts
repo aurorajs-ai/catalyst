@@ -6,16 +6,16 @@ vi.mock('bcrypt', () => ({
 }));
 
 import type { Mock } from 'vitest';
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
 // Deep import — the '@aurora/modules' barrel drags the authentication module's
 // jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidClientError } from '../../../domain/errors';
-import type { OAuthRevokeTokenInput } from '../../../domain/flows.types';
-import { OAuthRevokeTokenService } from './o-auth-revoke-token.service';
+import { InvalidClientError } from '../../../domain/errors/index.js';
+import type { OAuthRevokeTokenInput } from '../../../domain/flows.types.js';
+import { OAuthRevokeTokenService } from './o-auth-revoke-token.service.js';
 
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';

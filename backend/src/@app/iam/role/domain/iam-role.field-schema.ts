@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

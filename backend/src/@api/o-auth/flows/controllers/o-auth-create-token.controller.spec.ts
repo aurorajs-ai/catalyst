@@ -1,10 +1,10 @@
 import type { Mock } from 'vitest';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Request } from 'express';
-import { OAuthCreateTokenController } from './o-auth-create-token.controller';
+import { OAuthCreateTokenController } from './o-auth-create-token.controller.js';
 
 const FORM_URLENCODED = 'application/x-www-form-urlencoded';
 

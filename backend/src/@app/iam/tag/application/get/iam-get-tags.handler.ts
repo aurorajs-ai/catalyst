@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { IamTag } from '@api/graphql';
-import { IamGetTagsService } from '@app/iam/tag/application/get/iam-get-tags.service';
-import { IamTagFieldSchema } from '@app/iam/tag/domain';
+import { IamTag } from '@api/graphql.js';
+import { IamGetTagsService } from '@app/iam/tag/application/get/iam-get-tags.service.js';
+import { IamTagFieldSchema } from '@app/iam/tag/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

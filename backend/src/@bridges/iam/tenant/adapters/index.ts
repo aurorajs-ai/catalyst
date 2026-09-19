@@ -1,1 +1,1 @@
-export * from './iam-tenant-writer.adapter';
+export * from './iam-tenant-writer.adapter.js';

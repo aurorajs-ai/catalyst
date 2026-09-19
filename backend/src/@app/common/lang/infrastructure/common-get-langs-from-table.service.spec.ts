@@ -1,8 +1,8 @@
-import { CommonLang, CommonLangDirEnum, CoreLangDir } from '@api/graphql';
-import { CommonDrizzleLangRepository } from '@app/common/lang';
+import { CommonLang, CommonLangDirEnum, CoreLangDir } from '@api/graphql.js';
+import { CommonDrizzleLangRepository } from '@app/common/lang/index.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Test } from '@nestjs/testing';
-import { CommonGetLangsFromTableService } from './common-get-langs-from-table.service';
+import { CommonGetLangsFromTableService } from './common-get-langs-from-table.service.js';
 
 // SYNTHESIZED — anchored on the JSON adapter (core-get-langs-from-json.service.ts)
 // and the catalyst-backend-testing conventions. No @ApplySchema/@Format/@Sanitize

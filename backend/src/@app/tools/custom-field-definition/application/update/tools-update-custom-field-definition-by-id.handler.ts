@@ -5,10 +5,10 @@
 import {
   ToolsCustomFieldDefinition,
   ToolsUpdateCustomFieldDefinitionByIdInput,
-} from '@api/graphql';
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service';
-import { ToolsUpdateCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+} from '@api/graphql.js';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service.js';
+import { ToolsUpdateCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,

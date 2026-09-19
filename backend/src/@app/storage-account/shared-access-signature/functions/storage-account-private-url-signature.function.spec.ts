@@ -16,7 +16,7 @@ import {
   storageAccountCanonicalizePrivatePath,
   storageAccountSignPrivateUrl,
   storageAccountVerifyPrivateUrlSignature,
-} from '@app/storage-account/shared-access-signature';
+} from '@app/storage-account/shared-access-signature/index.js';
 
 const SIGNING_SECRET_ENV_KEY = 'STORAGE_ACCOUNT_SIGNING_SECRET';
 

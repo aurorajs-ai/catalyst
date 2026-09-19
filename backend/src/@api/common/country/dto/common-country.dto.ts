@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountryMapTypeEnum } from '@api/graphql';
+import { CommonCountryMapTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CommonCountryDto {

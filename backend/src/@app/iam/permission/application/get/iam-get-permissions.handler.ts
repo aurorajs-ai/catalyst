@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamPermission } from '@api/graphql';
-import { IamGetPermissionsService } from '@app/iam/permission/application/get/iam-get-permissions.service';
-import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
+import { IamPermission } from '@api/graphql.js';
+import { IamGetPermissionsService } from '@app/iam/permission/application/get/iam-get-permissions.service.js';
+import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

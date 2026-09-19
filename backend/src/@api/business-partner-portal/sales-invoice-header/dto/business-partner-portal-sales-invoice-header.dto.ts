@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner';
-import { BusinessPartnerPortalSalesInvoicePositionDto } from '@api/business-partner-portal/sales-invoice-position';
-import { BusinessPartnerPortalSalesInvoiceHeaderStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { BusinessPartnerPortalSalesInvoicePositionDto } from '@api/business-partner-portal/sales-invoice-position/index.js';
+import { BusinessPartnerPortalSalesInvoiceHeaderStatusEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalSalesInvoiceHeaderDto {

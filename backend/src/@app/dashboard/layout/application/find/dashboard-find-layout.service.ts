@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout.aurora.yaml
  */
-import { DashboardLayout } from '@api/graphql';
-import { DashboardDrizzleLayoutRepository } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.repository';
+import { DashboardLayout } from '@api/graphql.js';
+import { DashboardDrizzleLayoutRepository } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

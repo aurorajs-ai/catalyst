@@ -2,62 +2,62 @@ import {
   ProductionPlanningAccountProductionOrderPositionHandlers,
   ProductionPlanningAccountProductionOrderPositionServices,
   ProductionPlanningDrizzleAccountProductionOrderPositionRepository,
-} from './account-production-order-position';
+} from './account-production-order-position/index.js';
 import {
   ProductionPlanningDrizzleEquipmentRepository,
   ProductionPlanningEquipmentHandlers,
   ProductionPlanningEquipmentServices,
-} from './equipment';
+} from './equipment/index.js';
 import {
   ProductionPlanningDrizzleEquipmentFormatRepository,
   ProductionPlanningEquipmentFormatHandlers,
   ProductionPlanningEquipmentFormatServices,
-} from './equipment-format';
+} from './equipment-format/index.js';
 import {
   ProductionPlanningDrizzleEquipmentProcessRepository,
   ProductionPlanningEquipmentProcessHandlers,
   ProductionPlanningEquipmentProcessServices,
-} from './equipment-process';
+} from './equipment-process/index.js';
 import {
   ProductionPlanningDrizzleIssueTypeRepository,
   ProductionPlanningIssueTypeHandlers,
   ProductionPlanningIssueTypeServices,
-} from './issue-type';
+} from './issue-type/index.js';
 import {
   ProductionPlanningDrizzleProcessRepository,
   ProductionPlanningProcessHandlers,
   ProductionPlanningProcessServices,
-} from './process';
+} from './process/index.js';
 import {
   ProductionPlanningDrizzleProductRepository,
   ProductionPlanningProductHandlers,
   ProductionPlanningProductServices,
-} from './product';
+} from './product/index.js';
 import {
   ProductionPlanningDrizzleProductionCenterRepository,
   ProductionPlanningProductionCenterHandlers,
   ProductionPlanningProductionCenterServices,
-} from './production-center';
+} from './production-center/index.js';
 import {
   ProductionPlanningDrizzleProductionOrderHeaderRepository,
   ProductionPlanningProductionOrderHeaderHandlers,
   ProductionPlanningProductionOrderHeaderServices,
-} from './production-order-header';
+} from './production-order-header/index.js';
 import {
   ProductionPlanningDrizzleProductionOrderPositionRepository,
   ProductionPlanningProductionOrderPositionHandlers,
   ProductionPlanningProductionOrderPositionServices,
-} from './production-order-position';
+} from './production-order-position/index.js';
 import {
   ProductionPlanningDrizzleProductionOrderPositionEventRepository,
   ProductionPlanningProductionOrderPositionEventHandlers,
   ProductionPlanningProductionOrderPositionEventServices,
-} from './production-order-position-event';
+} from './production-order-position-event/index.js';
 import {
   ProductionPlanningDrizzleRoomRepository,
   ProductionPlanningRoomHandlers,
   ProductionPlanningRoomServices,
-} from './room';
+} from './room/index.js';
 
 /**
  * @aurora-catalyst-generated

@@ -5,14 +5,14 @@ import {
   ProductionPlanningDeleteProductionOrderPositionEventByIdService,
   ProductionPlanningFindProductionOrderPositionEventByIdService,
   ProductionPlanningGetProductionOrderPositionEventsService,
-} from '@app/production-planning/production-order-position-event';
+} from '@app/production-planning/production-order-position-event/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header';
-import { ProductionPlanningDeleteProductionOrderPositionEventByIdHandler } from './production-planning-delete-production-order-position-event-by-id.handler';
+} from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningDeleteProductionOrderPositionEventByIdHandler } from './production-planning-delete-production-order-position-event-by-id.handler.js';
 
 describe('ProductionPlanningDeleteProductionOrderPositionEventByIdHandler', () => {
   let handler: ProductionPlanningDeleteProductionOrderPositionEventByIdHandler;

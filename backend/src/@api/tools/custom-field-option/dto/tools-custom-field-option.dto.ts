@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
-import { ToolsCustomFieldDefinitionDto } from '@api/tools/custom-field-definition';
+import { ToolsCustomFieldDefinitionDto } from '@api/tools/custom-field-definition/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ToolsCustomFieldOptionDto {

@@ -6,9 +6,9 @@ import {
   IamAccount,
   ProductionPlanningCreateProductionOrderPositionEventInput,
   ProductionPlanningProductionOrderPositionEvent,
-} from '@api/graphql';
-import { ProductionPlanningCreateProductionOrderPositionEventHandler } from '@app/production-planning/production-order-position-event';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ProductionPlanningCreateProductionOrderPositionEventHandler } from '@app/production-planning/production-order-position-event/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

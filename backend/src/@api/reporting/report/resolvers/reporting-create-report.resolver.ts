@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingCreateReportInput, ReportingReport } from '@api/graphql';
-import { ReportingCreateReportHandler } from '@app/reporting/report';
-import { Auth } from '@aurora/decorators';
+import { ReportingCreateReportInput, ReportingReport } from '@api/graphql.js';
+import { ReportingCreateReportHandler } from '@app/reporting/report/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

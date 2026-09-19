@@ -13,10 +13,10 @@ import type { Mock } from 'vitest';
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
-} from '@api/graphql';
-import { SapIntegrationCreateSapSyncErrorService } from '@app/sap-integration/sap-sync-error';
+} from '@api/graphql.js';
+import { SapIntegrationCreateSapSyncErrorService } from '@app/sap-integration/sap-sync-error/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SapSyncErrorService } from './sap-sync-error.service';
+import { SapSyncErrorService } from './sap-sync-error.service.js';
 
 // ─── Suite ───────────────────────────────────────────────────────────────────
 

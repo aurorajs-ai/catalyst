@@ -2,7 +2,7 @@ import {
   SharedAccessSignatureExpiration,
   SharedAccessSignaturePermissions,
   StorageAccountSharedAccessSignatureService,
-} from '@app/storage-account/shared-access-signature/domain';
+} from '@app/storage-account/shared-access-signature/domain/index.js';
 import {
   BlobSASPermissions,
   generateBlobSASQueryParameters,
@@ -11,7 +11,7 @@ import {
 } from '@azure/storage-blob';
 import { Injectable } from '@nestjs/common';
 
-import { storageAccountResolveAzureSharedKeyCredential } from '../shared';
+import { storageAccountResolveAzureSharedKeyCredential } from '../shared/index.js';
 
 interface ParsedBlobUrl {
   containerName: string;

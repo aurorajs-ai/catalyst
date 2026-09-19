@@ -19,10 +19,10 @@ import {
   SAP_CONNECTION_TYPE_ENV,
   SapOnPremiseAdapter,
   SapPublicCloudAdapter,
-} from '@app/sap-integration/infrastructure';
+} from '@app/sap-integration/infrastructure/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { sapConnectionPortProvider } from './sap-connection-port.provider';
+import { sapConnectionPortProvider } from './sap-connection-port.provider.js';
 
 /** Minimal stubs — only the token identity matters for provider resolution. */
 const stubPublicCloud = { tag: 'public-cloud' } as unknown as SapPublicCloudAdapter;

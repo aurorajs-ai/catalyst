@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
-import { OAuthClientDto } from '@api/o-auth/client';
+import { OAuthClientDto } from '@api/o-auth/client/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthApplicationDto {

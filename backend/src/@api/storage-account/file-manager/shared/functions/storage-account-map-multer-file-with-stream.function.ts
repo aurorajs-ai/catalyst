@@ -1,4 +1,4 @@
-import { StorageAccountFileManagerFileUploadedInput } from '@app/storage-account/file-manager';
+import { StorageAccountFileManagerFileUploadedInput } from '@app/storage-account/file-manager/index.js';
 import { Readable } from 'node:stream';
 
 // This repo has no `@types/multer` installed (verified: no `@types/multer` in

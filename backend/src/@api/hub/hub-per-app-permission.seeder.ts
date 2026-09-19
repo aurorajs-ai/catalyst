@@ -24,14 +24,14 @@
 // reverse-layer import (@app → @api) closed a module-load cycle under Jest's
 // ordering — NestJS surfaced it as "A circular dependency has been detected
 // inside HubModule" (an undefined entry in HubModule's providers array).
-import { HubGetAppsService } from '@app/hub/app';
-import { hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
-import { bootstrapSeederIsEnabled } from '@aurora/services';
-import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import type { IIamPermissionWriter } from '@bridges/iam/permission';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import { HubGetAppsService } from '@app/hub/app/index.js';
+import { hubAppAccessPermissionName } from '@app/hub/app/domain/index.js';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared/index.js';
+import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
+import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context/index.js';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import type { IIamPermissionWriter } from '@bridges/iam/permission/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 

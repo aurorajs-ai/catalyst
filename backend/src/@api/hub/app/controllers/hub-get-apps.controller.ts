@@ -6,10 +6,10 @@
  *   - @Auth('hub.launchpad.access') — FIX 3: replaces bare @Auth().
  *   - @CurrentAccount() param: feeds the per-app permission filter (H2.5).
  */
-import { IamAccount } from '@api/graphql';
-import { HubAppDto } from '@api/hub/app';
-import { HubGetAppsHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { HubAppDto } from '@api/hub/app/index.js';
+import { HubGetAppsHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

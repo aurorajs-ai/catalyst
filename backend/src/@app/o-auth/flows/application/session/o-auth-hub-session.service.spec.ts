@@ -1,11 +1,11 @@
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
 import type { Mock } from 'vitest';
-import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports';
+import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
-import { OAuthHubSessionService } from './o-auth-hub-session.service';
+import { OAuthHubSessionService } from './o-auth-hub-session.service.js';
 
 const STUB_ACCOUNT_ID = 'account-uuid-1234';
 const STUB_TOKEN = 'eyJhbGciOiJSUzI1NiJ9.stub';

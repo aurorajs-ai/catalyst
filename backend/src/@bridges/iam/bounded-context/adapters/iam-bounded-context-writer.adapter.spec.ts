@@ -5,24 +5,24 @@
 //
 // ESM workarounds: mock @api/graphql and @aurorajs.dev packages.
 
-vi.mock('@api/graphql', () => ({}));
+vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-vi.mock('@app/iam/bounded-context', () => ({
+vi.mock('@app/iam/bounded-context/index.js', () => ({
   IamCreateBoundedContextsService: class IamCreateBoundedContextsService {},
   IamFindBoundedContextService: class IamFindBoundedContextService {},
   IamDeleteBoundedContextByIdService: class IamDeleteBoundedContextByIdService {},
 }));
-vi.mock('@bridges/iam/bounded-context/ports', () => ({}));
+vi.mock('@bridges/iam/bounded-context/ports/index.js', () => ({}));
 
 import {
   IamCreateBoundedContextsService,
   IamDeleteBoundedContextByIdService,
   IamFindBoundedContextService,
-} from '@app/iam/bounded-context';
+} from '@app/iam/bounded-context/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamBoundedContextWriterAdapter } from './iam-bounded-context-writer.adapter';
+import { IamBoundedContextWriterAdapter } from './iam-bounded-context-writer.adapter.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 

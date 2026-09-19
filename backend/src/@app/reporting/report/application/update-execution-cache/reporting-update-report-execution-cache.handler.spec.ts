@@ -13,7 +13,7 @@
  */
 import { Test } from '@nestjs/testing';
 
-import { ReportingUpdateReportExecutionCacheHandler } from './reporting-update-report-execution-cache.handler';
+import { ReportingUpdateReportExecutionCacheHandler } from './reporting-update-report-execution-cache.handler.js';
 
 const makeAccount = (id = 'account-uuid-1', dTenants: string[] = ['tenant-A']) => ({
   id,

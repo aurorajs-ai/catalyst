@@ -1,9 +1,9 @@
-import { ToolsCreateProcedureInput } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository';
+import { ToolsCreateProcedureInput } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository.js';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { toolsParseProcedureSql } from '../functions/tools-parse-procedure-sql.function';
+import { toolsParseProcedureSql } from '../functions/tools-parse-procedure-sql.function.js';
 
 /**
  * Concrete shape of a seed row: every field `ToolsCreateProcedureInput` requires

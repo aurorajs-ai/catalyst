@@ -1,9 +1,9 @@
 import type { Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidClientError, InvalidRequestError } from '../../domain/errors';
-import type { OAuthRevokeTokenInput } from '../../domain/flows.types';
-import { OAuthRevokeTokenHandler } from './o-auth-revoke-token.handler';
-import { OAuthRevokeTokenService } from './services/o-auth-revoke-token.service';
+import { InvalidClientError, InvalidRequestError } from '../../domain/errors/index.js';
+import type { OAuthRevokeTokenInput } from '../../domain/flows.types.js';
+import { OAuthRevokeTokenHandler } from './o-auth-revoke-token.handler.js';
+import { OAuthRevokeTokenService } from './services/o-auth-revoke-token.service.js';
 
 const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevokeTokenInput => ({
   clientId: 'aurora',

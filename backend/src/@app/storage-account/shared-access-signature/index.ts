@@ -1,3 +1,3 @@
-export * from './domain';
-export * from './functions';
-export * from './infrastructure';
+export * from './domain/index.js';
+export * from './functions/index.js';
+export * from './infrastructure/index.js';

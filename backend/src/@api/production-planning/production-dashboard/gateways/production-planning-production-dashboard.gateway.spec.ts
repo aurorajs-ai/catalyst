@@ -1,8 +1,8 @@
 import type { Mock } from 'vitest';
 import { Test } from '@nestjs/testing';
-import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports';
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
-import { ProductionPlanningProductionDashboardGateway } from './production-planning-production-dashboard.gateway';
+import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningProductionDashboardGateway } from './production-planning-production-dashboard.gateway.js';
 
 describe('ProductionPlanningProductionDashboardGateway', () => {
   let gateway: ProductionPlanningProductionDashboardGateway;

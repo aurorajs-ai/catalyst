@@ -3,7 +3,7 @@
 // jwks-rsa is an ESM-only package that ts-jest cannot transform under CommonJS mode.
 // See project memory: [Jest + @Auth ESM limitation].
 // We mock the barrel so the decorator becomes a no-op in this test environment.
-vi.mock('@aurora/decorators', () => ({
+vi.mock('@aurora/decorators/index.js', () => ({
   Auth:
     (..._args: unknown[]) =>
     (_target: unknown, _key: unknown, descriptor: PropertyDescriptor) =>
@@ -19,8 +19,8 @@ import type { AxiosError } from 'axios';
 import type { Response } from 'express';
 import { of, throwError } from 'rxjs';
 
-import { PkceVerifierStoreService } from '../pkce';
-import { AuthController } from './auth.controller';
+import { PkceVerifierStoreService } from '../pkce/index.js';
+import { AuthController } from './auth.controller.js';
 
 /**
  * Builds a minimal AxiosError-like object that resembles what Axios throws when the hub

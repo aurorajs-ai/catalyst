@@ -2,7 +2,7 @@
 // transitively loads the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
 // parse. `domain/` re-exports only this pure, side-effect-free function, so importing it does
 // not pull that chain in.
-import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain';
+import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain/index.js';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, createPublicKey } from 'node:crypto';

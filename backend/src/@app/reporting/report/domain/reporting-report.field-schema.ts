@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

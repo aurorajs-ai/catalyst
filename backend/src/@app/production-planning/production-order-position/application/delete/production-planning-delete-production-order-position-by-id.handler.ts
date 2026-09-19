@@ -6,16 +6,16 @@ import {
   ProductionPlanningProductionOrderHeaderStatusEnum,
   ProductionPlanningProductionOrderPosition,
   ProductionPlanningProductionOrderPositionStatusEnum,
-} from '@api/graphql';
+} from '@api/graphql.js';
 // Deep leaf imports (NOT the aggregate barrel): cross-aggregate barrel imports between
 // handlers close a circular require (header <-> position <-> position-event), leaving the
 // class undefined at decoration time and crashing NestJS DI at boot.
-import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service';
-import { ProductionPlanningDeleteProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/delete/production-planning-delete-production-order-position-by-id.service';
-import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service';
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service.js';
+import { ProductionPlanningDeleteProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/delete/production-planning-delete-production-order-position-by-id.service.js';
+import { ProductionPlanningFindProductionOrderPositionByIdService } from '@app/production-planning/production-order-position/application/find/production-planning-find-production-order-position-by-id.service.js';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service.js';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

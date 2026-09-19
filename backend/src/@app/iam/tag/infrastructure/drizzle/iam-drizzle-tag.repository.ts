@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { IamCreateTagInput, IamTag, IamUpdateTagByIdInput, IamUpdateTagsInput } from '@api/graphql';
-import { iamTagTable } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.schema';
+import { IamCreateTagInput, IamTag, IamUpdateTagByIdInput, IamUpdateTagsInput } from '@api/graphql.js';
+import { iamTagTable } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

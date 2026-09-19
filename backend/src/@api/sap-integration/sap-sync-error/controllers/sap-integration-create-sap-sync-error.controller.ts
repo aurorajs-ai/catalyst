@@ -5,9 +5,9 @@
 import {
   SapIntegrationCreateSapSyncErrorDto,
   SapIntegrationSapSyncErrorDto,
-} from '@api/sap-integration/sap-sync-error';
-import { SapIntegrationCreateSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error';
-import { Auth } from '@aurora/decorators';
+} from '@api/sap-integration/sap-sync-error/index.js';
+import { SapIntegrationCreateSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

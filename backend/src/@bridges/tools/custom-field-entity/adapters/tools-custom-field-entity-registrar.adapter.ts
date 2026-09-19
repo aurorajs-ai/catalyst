@@ -22,10 +22,10 @@ import {
   ToolsCreateCustomFieldEntityHandler,
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
-} from '@app/tools/custom-field-entity';
+} from '@app/tools/custom-field-entity/index.js';
 import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import type { IToolsCustomFieldEntityRegistrar } from '../ports';
+import type { IToolsCustomFieldEntityRegistrar } from '../ports/index.js';
 
 @Injectable()
 export class ToolsCustomFieldEntityRegistrarAdapter implements IToolsCustomFieldEntityRegistrar {

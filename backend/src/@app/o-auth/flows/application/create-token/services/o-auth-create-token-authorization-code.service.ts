@@ -1,10 +1,10 @@
-import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
-import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
+import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
+import { oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
@@ -13,15 +13,15 @@ import {
   type IAccountLoader,
   type IJwtSigner,
   JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { InvalidGrantError, InvalidRequestError } from '../../../domain/errors';
+import { InvalidGrantError, InvalidRequestError } from '../../../domain/errors/index.js';
 import type {
   OAuthCreateTokenAuthorizationCodeInput,
   OAuthCreateTokenResponse,
-} from '../../../domain/flows.types';
-import { oAuthVerifyPkceS256 } from '../../../shared/pkce/o-auth-verify-pkce-s256';
+} from '../../../domain/flows.types.js';
+import { oAuthVerifyPkceS256 } from '../../../shared/pkce/o-auth-verify-pkce-s256.js';
 
 /**
  * Authorization Code grant exchange service (RFC 6749 §4.1.3 + RFC 7636 PKCE).

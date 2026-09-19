@@ -18,11 +18,11 @@
  * deleted — refuses a delete when the tenant isn't actually this partner's
  * BPP-provisioned child.
  */
-import { BusinessPartnerPortalBusinessPartner } from '@api/graphql';
-import { BusinessPartnerPortalDeleteBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.service';
-import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service';
-import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
+import { BusinessPartnerPortalBusinessPartner } from '@api/graphql.js';
+import { BusinessPartnerPortalDeleteBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.service.js';
+import { BusinessPartnerPortalFindBusinessPartnerByIdService } from '@app/business-partner-portal/business-partner/application/find/business-partner-portal-find-business-partner-by-id.service.js';
+import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js';
 import {
   DRIZZLE_CONNECTION,
   EmitEvent,

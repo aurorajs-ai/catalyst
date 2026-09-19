@@ -5,14 +5,14 @@
 import {
   ProductionPlanningProductionOrderHeaderStatusEnum,
   ProductionPlanningProductionOrderPositionStatusEnum,
-} from '@api/graphql';
-import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service';
+} from '@api/graphql.js';
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/update/production-planning-update-production-order-header-by-id.service.js';
 // Deep leaf import (NOT the aggregate barrel): the position barrel imports handlers that
 // import the header barrel back (close/create/delete cascades), so importing the barrel here
 // closes a circular require — the class arrives undefined and NestJS crashes at boot with
 // "can't resolve dependencies ... at index [2]".
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 

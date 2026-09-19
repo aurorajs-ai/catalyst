@@ -11,8 +11,8 @@ import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { json, urlencoded } from 'express';
-import { logger } from './@aurora/services';
-import { AppModule } from './app.module';
+import { logger } from './@aurora/services/index.js';
+import { AppModule } from './app.module.js';
 
 // dayjs configuration
 dayjs.extend(utc);

@@ -1,1 +1,1 @@
-export * from './production-planning-production-order-header.field-schema';
+export * from './production-planning-production-order-header.field-schema.js';

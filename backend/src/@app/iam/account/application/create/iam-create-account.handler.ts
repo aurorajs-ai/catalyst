@@ -7,20 +7,20 @@ import {
   IamAccountTypeEnum,
   IamCreateAccountInput,
   IamCreateUserInput,
-} from '@api/graphql';
-import { IamCreateAccountService } from '@app/iam/account/application/create/iam-create-account.service';
-import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service';
-import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
-import { IamCreateAccountPayload } from '@app/iam/account/application/iam-account.payload-types';
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { IamGetRolesService } from '@app/iam/role';
+} from '@api/graphql.js';
+import { IamCreateAccountService } from '@app/iam/account/application/create/iam-create-account.service.js';
+import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service.js';
+import { IamCreateAccountPayload } from '@app/iam/account/application/iam-account.payload-types.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
 import {
   iamCreatePermissionsFromRoles,
   IamPermissions,
   iamResolveAccountTenants,
-} from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import { IamCreateUserService } from '@app/iam/user';
+} from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import { IamCreateUserService } from '@app/iam/user/index.js';
 import {
   ApplySchema,
   Arr,
@@ -30,7 +30,7 @@ import {
   uuid,
   type WhereClause,
 } from '@aurorajs.dev/core-back';
-import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client';
+import { IAM_CLIENT_READER, IIamClientReader } from '@bridges/iam/client/index.js';
 import { BadRequestException, ConflictException, Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

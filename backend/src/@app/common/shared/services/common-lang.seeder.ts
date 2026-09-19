@@ -1,6 +1,6 @@
-import { CommonLangDirEnum, CoreLangDir } from '@api/graphql';
-import { CommonCreateLangHandler, CommonFindLangByIdHandler } from '@app/common/lang';
-import { coreLangs } from '@aurora/modules/lang';
+import { CommonLangDirEnum, CoreLangDir } from '@api/graphql.js';
+import { CommonCreateLangHandler, CommonFindLangByIdHandler } from '@app/common/lang/index.js';
+import { coreLangs } from '@aurora/modules/lang/index.js';
 import { Injectable, Logger, NotFoundException, OnApplicationBootstrap } from '@nestjs/common';
 
 /**

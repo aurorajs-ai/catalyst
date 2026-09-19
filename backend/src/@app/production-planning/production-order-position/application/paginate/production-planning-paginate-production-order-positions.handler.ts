@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/paginate/production-planning-paginate-production-order-positions.service';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
+import { Pagination } from '@api/graphql.js';
+import { ProductionPlanningPaginateProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/paginate/production-planning-paginate-production-order-positions.service.js';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

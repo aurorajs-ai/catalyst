@@ -12,6 +12,6 @@ describe('@aurora/modules/pdf stays pdfmake-free', () => {
   // extensions (.js/.json/.node) and does not know the `@aurora` path alias — that is a
   // vite-tsconfig-paths/esbuild concern that only a real `import()` goes through.
   it('does not pull pdfmake when importing the port barrel', async () => {
-    await expect(import('@aurora/modules/pdf')).resolves.toBeDefined();
+    await expect(import('@aurora/modules/pdf/index.js')).resolves.toBeDefined();
   });
 });

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalUpdatePartnerContactByIdInput, IamAccount } from '@api/graphql';
-import { BusinessPartnerPortalDeleteByIdPartnerContactTenantHandler } from '@app/business-partner-portal/partner-contact';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalUpdatePartnerContactByIdInput, IamAccount } from '@api/graphql.js';
+import { BusinessPartnerPortalDeleteByIdPartnerContactTenantHandler } from '@app/business-partner-portal/partner-contact/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

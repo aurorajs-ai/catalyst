@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamRoleFieldSchema } from '@app/iam/role/domain';
-import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
-import { IamUserFieldSchema } from '@app/iam/user/domain';
-import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';
+import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
+import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
+import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
+import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

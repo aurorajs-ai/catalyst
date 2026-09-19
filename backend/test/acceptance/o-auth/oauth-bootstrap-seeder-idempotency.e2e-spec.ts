@@ -28,7 +28,7 @@
 
 // Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -41,14 +41,14 @@ vi.mock(
   }),
 );
 
-import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder';
+import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder.js';
 import {
   BOOTSTRAP_OAUTH_APP_CODE,
   BOOTSTRAP_OAUTH_APP_SECRET,
   BOOTSTRAP_OAUTH_CLIENT_ID,
   OAuthBootstrapSeeder,
-} from '@api/o-auth/o-auth-bootstrap.seeder';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
+} from '@api/o-auth/o-auth-bootstrap.seeder.js';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -56,7 +56,7 @@ import * as bcrypt from 'bcrypt';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test-specific IAM credentials — inserted via raw SQL; cleaned in afterAll

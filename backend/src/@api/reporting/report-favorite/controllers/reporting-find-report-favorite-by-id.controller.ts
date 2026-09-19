@@ -10,10 +10,10 @@
  *    guard rejects every request.
  *  - Route no longer takes an :accountId segment (IDOR fix).
  */
-import { IamAccount } from '@api/graphql';
-import { ReportingReportFavoriteDto } from '@api/reporting/report-favorite';
-import { ReportingFindReportFavoriteByIdHandler } from '@app/reporting/report-favorite';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { ReportingReportFavoriteDto } from '@api/reporting/report-favorite/index.js';
+import { ReportingFindReportFavoriteByIdHandler } from '@app/reporting/report-favorite/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

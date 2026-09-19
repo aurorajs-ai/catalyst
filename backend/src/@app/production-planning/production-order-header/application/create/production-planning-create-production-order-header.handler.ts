@@ -5,10 +5,10 @@
 import {
   ProductionPlanningCreateProductionOrderHeaderInput,
   ProductionPlanningProductionOrderHeader,
-} from '@api/graphql';
-import { ProductionPlanningCreateProductionOrderHeaderService } from '@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.service';
-import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
-import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain';
+} from '@api/graphql.js';
+import { ProductionPlanningCreateProductionOrderHeaderService } from '@app/production-planning/production-order-header/application/create/production-planning-create-production-order-header.service.js';
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.js';
+import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

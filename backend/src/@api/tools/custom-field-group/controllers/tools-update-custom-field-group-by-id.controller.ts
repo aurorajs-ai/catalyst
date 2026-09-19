@@ -5,9 +5,9 @@
 import {
   ToolsCustomFieldGroupDto,
   ToolsUpdateCustomFieldGroupByIdDto,
-} from '@api/tools/custom-field-group';
-import { ToolsUpdateCustomFieldGroupByIdHandler } from '@app/tools/custom-field-group';
-import { Auth } from '@aurora/decorators';
+} from '@api/tools/custom-field-group/index.js';
+import { ToolsUpdateCustomFieldGroupByIdHandler } from '@app/tools/custom-field-group/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

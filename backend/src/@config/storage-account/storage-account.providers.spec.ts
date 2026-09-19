@@ -1,9 +1,9 @@
 import { ClassProvider, Provider } from '@nestjs/common';
 
-import { StorageAccountFileManagerService } from '@app/storage-account/file-manager';
-import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature';
+import { StorageAccountFileManagerService } from '@app/storage-account/file-manager/index.js';
+import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/index.js';
 
-import { storageAccountProviderBindings } from './storage-account.providers';
+import { storageAccountProviderBindings } from './storage-account.providers.js';
 
 function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
   const binding = bindings.find(

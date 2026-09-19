@@ -4,9 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
-import { ACCOUNT_LOADER, type AuthenticatedAccount } from '../../../domain/ports';
-import { buildJwtAccountCacheKey } from '../cache-key';
-import { LocalProviderAdapter } from './local-provider.adapter';
+import { ACCOUNT_LOADER, type AuthenticatedAccount } from '../../../domain/ports/index.js';
+import { buildJwtAccountCacheKey } from '../cache-key.js';
+import { LocalProviderAdapter } from './local-provider.adapter.js';
 
 /** Builds a fake AuthenticatedAccount as IAccountLoader.loadById would return it — plain,
  * undecorated, with `impersonatedBy` defaulted to null (never set by the loader itself). */

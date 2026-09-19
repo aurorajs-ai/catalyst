@@ -13,35 +13,35 @@
  *     `reporting.seeder.ts` to seed categories and converge cube-declared system
  *     reports. Replace the deleted `ReportingSystemReportsSeeder`.
  */
-import { ReportingHandlers, ReportingRepositories, ReportingServices } from '@app/reporting';
+import { ReportingHandlers, ReportingRepositories, ReportingServices } from '@app/reporting/index.js';
 import {
   ReportingFindReportService,
   ReportingGetReportsService,
   ReportingUpdateReportByIdService,
   ReportingUpdateReportExecutionCacheHandler,
-} from '@app/reporting/report';
-import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service';
+} from '@app/reporting/report/index.js';
+import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service.js';
 import {
   ReportingCreateReportFavoriteService,
   ReportingDeleteReportsFavoritesService,
   ReportingFindReportFavoriteService,
   ReportingGetReportsFavoritesService,
-} from '@app/reporting/report-favorite';
-import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube';
-import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service';
-import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules';
-import { SharedModule } from '@aurora/shared.module';
+} from '@app/reporting/report-favorite/index.js';
+import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.js';
+import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
+import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
-import { ReportingReportApiControllers, ReportingReportApiResolvers } from './report';
+import { ReportingReportApiControllers, ReportingReportApiResolvers } from './report/index.js';
 import {
   ReportingReportCategoryApiControllers,
   ReportingReportCategoryApiResolvers,
-} from './report-category';
+} from './report-category/index.js';
 import {
   ReportingReportFavoriteApiControllers,
   ReportingReportFavoriteApiResolvers,
-} from './report-favorite';
-import { ReportingSeeder } from './reporting.seeder';
+} from './report-favorite/index.js';
+import { ReportingSeeder } from './reporting.seeder.js';
 
 @Module({
   imports: [

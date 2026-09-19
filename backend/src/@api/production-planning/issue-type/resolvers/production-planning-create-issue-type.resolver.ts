@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { ProductionPlanningCreateIssueTypeInput, ProductionPlanningIssueType } from '@api/graphql';
-import { ProductionPlanningCreateIssueTypeHandler } from '@app/production-planning/issue-type';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningCreateIssueTypeInput, ProductionPlanningIssueType } from '@api/graphql.js';
+import { ProductionPlanningCreateIssueTypeHandler } from '@app/production-planning/issue-type/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

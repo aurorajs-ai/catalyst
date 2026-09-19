@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationSapEventLogDto } from '@api/sap-integration/sap-event-log';
-import { SapIntegrationFindSapEventLogByIdHandler } from '@app/sap-integration/sap-event-log';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationSapEventLogDto } from '@api/sap-integration/sap-event-log/index.js';
+import { SapIntegrationFindSapEventLogByIdHandler } from '@app/sap-integration/sap-event-log/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

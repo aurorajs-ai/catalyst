@@ -5,10 +5,10 @@
 import {
   ProductionPlanningProductionCenter,
   ProductionPlanningUpdateProductionCenterByIdInput,
-} from '@api/graphql';
-import { ProductionPlanningFindProductionCenterByIdService } from '@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.service';
-import { ProductionPlanningUpdateProductionCenterByIdService } from '@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.service';
-import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain';
+} from '@api/graphql.js';
+import { ProductionPlanningFindProductionCenterByIdService } from '@app/production-planning/production-center/application/find/production-planning-find-production-center-by-id.service.js';
+import { ProductionPlanningUpdateProductionCenterByIdService } from '@app/production-planning/production-center/application/update/production-planning-update-production-center-by-id.service.js';
+import { ProductionPlanningProductionCenterFieldSchema } from '@app/production-planning/production-center/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

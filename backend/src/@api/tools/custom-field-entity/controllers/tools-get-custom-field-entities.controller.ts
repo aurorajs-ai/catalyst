@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
-import { ToolsCustomFieldEntityDto } from '@api/tools/custom-field-entity';
-import { ToolsGetCustomFieldEntitiesHandler } from '@app/tools/custom-field-entity';
-import { Auth } from '@aurora/decorators';
+import { ToolsCustomFieldEntityDto } from '@api/tools/custom-field-entity/index.js';
+import { ToolsGetCustomFieldEntitiesHandler } from '@app/tools/custom-field-entity/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

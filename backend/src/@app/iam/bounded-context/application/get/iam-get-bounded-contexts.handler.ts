@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { IamBoundedContext } from '@api/graphql';
-import { IamGetBoundedContextsService } from '@app/iam/bounded-context/application/get/iam-get-bounded-contexts.service';
-import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain';
+import { IamBoundedContext } from '@api/graphql.js';
+import { IamGetBoundedContextsService } from '@app/iam/bounded-context/application/get/iam-get-bounded-contexts.service.js';
+import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

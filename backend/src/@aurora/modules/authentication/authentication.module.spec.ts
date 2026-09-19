@@ -13,7 +13,7 @@
  */
 
 // Mock the ESM-importing adapter BEFORE any module imports run.
-vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.js', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return {
@@ -31,11 +31,11 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
-import { AuthenticationModule } from './authentication.module';
-import { ACCOUNT_LOADER, HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports';
-import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter';
-import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
-import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
+import { AuthenticationModule } from './authentication.module.js';
+import { ACCOUNT_LOADER, HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
+import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
+import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
+import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
 
 // ── Source-repo tests (with explicit ACCOUNT_LOADER override) ─────────────────
 // These represent the full-install (with IAM bridge) scenario.

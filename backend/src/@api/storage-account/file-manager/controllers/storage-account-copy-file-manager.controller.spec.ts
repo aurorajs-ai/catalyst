@@ -7,7 +7,7 @@
 // Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), matching what production code
 // (`authentication.module.ts`, `authentication-strategy.factory.ts`) now imports: mocking a
 // specifier different from production's leaves the real adapter loadable (vi.mock keys on the resolved module path).
-vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.js', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return { jwtFromRequest: () => null, secretOrKey: 'mock' };
@@ -19,13 +19,13 @@ vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', (
 }));
 
 import type { Mock, Mocked } from 'vitest';
-import { StorageAccountFileManagerFileInput } from '@api/graphql';
+import { StorageAccountFileManagerFileInput } from '@api/graphql.js';
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
-import { StorageAccountCopyFileManagerController } from './storage-account-copy-file-manager.controller';
+import { StorageAccountCopyFileManagerController } from './storage-account-copy-file-manager.controller.js';
 
 describe('StorageAccountCopyFileManagerController', () => {
   const fileManagerService = { copy: vi.fn() } as unknown as StorageAccountFileManagerService;

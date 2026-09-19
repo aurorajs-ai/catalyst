@@ -31,7 +31,7 @@
 
 // Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
 vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
+  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
   () => ({
     AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
       getPassportOptions() {
@@ -50,45 +50,45 @@ import {
   ToolsFindCustomFieldDefinitionByIdController,
   ToolsPaginateCustomFieldDefinitionsController,
   ToolsUpdateCustomFieldDefinitionByIdController,
-} from '@api/tools/custom-field-definition';
+} from '@api/tools/custom-field-definition/index.js';
 import {
   ToolsCreateCustomFieldGroupController,
   ToolsDeleteCustomFieldGroupByIdController,
   ToolsFindCustomFieldGroupByIdController,
   ToolsPaginateCustomFieldGroupsController,
   ToolsUpdateCustomFieldGroupByIdController,
-} from '@api/tools/custom-field-group';
+} from '@api/tools/custom-field-group/index.js';
 import {
   ToolsCreateCustomFieldOptionController,
   ToolsDeleteCustomFieldOptionByIdController,
   ToolsFindCustomFieldOptionByIdController,
   ToolsPaginateCustomFieldOptionsController,
   ToolsUpdateCustomFieldOptionByIdController,
-} from '@api/tools/custom-field-option';
+} from '@api/tools/custom-field-option/index.js';
 import {
   ToolsCreateCustomFieldDefinitionHandler,
   ToolsDeleteCustomFieldDefinitionByIdHandler,
   ToolsFindCustomFieldDefinitionByIdHandler,
   ToolsPaginateCustomFieldDefinitionsHandler,
   ToolsUpdateCustomFieldDefinitionByIdHandler,
-} from '@app/tools/custom-field-definition';
+} from '@app/tools/custom-field-definition/index.js';
 import {
   ToolsCreateCustomFieldGroupHandler,
   ToolsDeleteCustomFieldGroupByIdHandler,
   ToolsFindCustomFieldGroupByIdHandler,
   ToolsPaginateCustomFieldGroupsHandler,
   ToolsUpdateCustomFieldGroupByIdHandler,
-} from '@app/tools/custom-field-group';
+} from '@app/tools/custom-field-group/index.js';
 import {
   ToolsCreateCustomFieldOptionHandler,
   ToolsDeleteCustomFieldOptionByIdHandler,
   ToolsFindCustomFieldOptionByIdHandler,
   ToolsPaginateCustomFieldOptionsHandler,
   ToolsUpdateCustomFieldOptionByIdHandler,
-} from '@app/tools/custom-field-option';
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+} from '@app/tools/custom-field-option/index.js';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

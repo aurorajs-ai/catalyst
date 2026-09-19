@@ -7,8 +7,8 @@ import {
   ToolsCustomFieldGroup,
   ToolsUpdateCustomFieldGroupByIdInput,
   ToolsUpdateCustomFieldGroupsInput,
-} from '@api/graphql';
-import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.schema';
+} from '@api/graphql.js';
+import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

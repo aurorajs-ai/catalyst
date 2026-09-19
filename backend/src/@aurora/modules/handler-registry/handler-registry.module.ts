@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
-import { EventDispatcher } from './event-dispatcher';
-import { KeyedHandlerRegistry } from './keyed-handler-registry';
+import { EventDispatcher } from './event-dispatcher.js';
+import { KeyedHandlerRegistry } from './keyed-handler-registry.js';
 
 /**
  * Framework-level module that makes `KeyedHandlerRegistry` and `EventDispatcher`

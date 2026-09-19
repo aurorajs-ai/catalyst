@@ -5,9 +5,9 @@
 import {
   ProductionPlanningCreateProductionOrderPositionInput,
   ProductionPlanningProductionOrderPosition,
-} from '@api/graphql';
-import { ProductionPlanningCreateProductionOrderPositionHandler } from '@app/production-planning/production-order-position';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ProductionPlanningCreateProductionOrderPositionHandler } from '@app/production-planning/production-order-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

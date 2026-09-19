@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { CommonPaginateLangsService } from '@app/common/lang/application/paginate/common-paginate-langs.service';
-import { CommonLangFieldSchema } from '@app/common/lang/domain';
+import { Pagination } from '@api/graphql.js';
+import { CommonPaginateLangsService } from '@app/common/lang/application/paginate/common-paginate-langs.service.js';
+import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -1,5 +1,5 @@
-import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
-import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service';
+import { BusinessPartnerPortalSupplierDocument } from '@api/graphql.js';
+import { BusinessPartnerPortalFindSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document.service.js';
 import { HandlerMeta, WhereClause } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 

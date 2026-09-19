@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthAccessTokenDto } from '@api/o-auth/access-token';
-import { OAuthApplicationDto } from '@api/o-auth/application';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { OAuthApplicationDto } from '@api/o-auth/application/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthClientDto {

@@ -12,8 +12,8 @@ import {
   PdfContentNode,
   PdfDocumentDefinition,
   PdfHeaderFooterBuilder,
-} from '../pdf-document.types';
-import { PdfRendererService } from '../pdf-renderer.service';
+} from '../pdf-document.types.js';
+import { PdfRendererService } from '../pdf-renderer.service.js';
 
 // pdfmake's Node build renders through PDFKit, whose 14 "standard" font names (Helvetica among
 // them) need no font FILE at all — no TTF to ship, no licensing question. Design D11: this stands

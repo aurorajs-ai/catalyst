@@ -11,7 +11,7 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { DrizzleMigrationsRunner } from './drizzle-migrations.module';
+import { DrizzleMigrationsRunner } from './drizzle-migrations.module.js';
 
 const migrateMock = migrate as Mock;
 

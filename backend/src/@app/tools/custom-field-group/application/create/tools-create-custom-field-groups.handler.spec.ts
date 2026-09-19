@@ -2,8 +2,8 @@ import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldGroupsHandler } from './tools-create-custom-field-groups.handler';
-import { ToolsCreateCustomFieldGroupsService } from './tools-create-custom-field-groups.service';
+import { ToolsCreateCustomFieldGroupsHandler } from './tools-create-custom-field-groups.handler.js';
+import { ToolsCreateCustomFieldGroupsService } from './tools-create-custom-field-groups.service.js';
 
 /**
  * judgment-day Round 1, issue 6 — the bulk create bypassed the per-item i18n validation +

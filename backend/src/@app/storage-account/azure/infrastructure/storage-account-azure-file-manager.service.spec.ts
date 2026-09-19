@@ -2,10 +2,10 @@ import type { Mock } from 'vitest';
 import {
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 import { Readable } from 'node:stream';
 
-import { StorageAccountAzureFileManagerService } from './storage-account-azure-file-manager.service';
+import { StorageAccountAzureFileManagerService } from './storage-account-azure-file-manager.service.js';
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const CONTAINER_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONTAINER_NAME';

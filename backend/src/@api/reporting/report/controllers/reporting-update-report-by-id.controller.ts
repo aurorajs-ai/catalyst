@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingReportDto, ReportingUpdateReportByIdDto } from '@api/reporting/report';
-import { ReportingUpdateReportByIdHandler } from '@app/reporting/report';
-import { Auth } from '@aurora/decorators';
+import { ReportingReportDto, ReportingUpdateReportByIdDto } from '@api/reporting/report/index.js';
+import { ReportingUpdateReportByIdHandler } from '@app/reporting/report/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -1,13 +1,13 @@
 import type { Mock } from 'vitest';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
+import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidRequestError } from '../../domain/errors';
-import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types';
-import { OAuthAuthorizeHandler } from './o-auth-authorize.handler';
+import { InvalidRequestError } from '../../domain/errors/index.js';
+import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types.js';
+import { OAuthAuthorizeHandler } from './o-auth-authorize.handler.js';
 
 // NOTE: the real oAuthResolveApplicationClientWithoutSecret throws InvalidRequestError (400) —
 // NOT InvalidClientError (401) — for an unknown client_id at /authorize. The regression
@@ -16,7 +16,7 @@ import { OAuthAuthorizeHandler } from './o-auth-authorize.handler';
 // the resolver throws; it uses InvalidRequestError here to stay consistent with the real behavior.
 
 // Mock the shared module — only the function used by OAuthAuthorizeHandler.
-vi.mock('@app/o-auth/shared', () => ({
+vi.mock('@app/o-auth/shared/index.js', () => ({
   oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 

@@ -1,8 +1,8 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Cache } from 'cache-manager';
-import type { IAccountCacheInvalidator } from '../../domain/ports';
-import { buildJwtAccountCacheKey } from './cache-key';
+import type { IAccountCacheInvalidator } from '../../domain/ports/index.js';
+import { buildJwtAccountCacheKey } from './cache-key.js';
 
 /**
  * Adapter: AuthenticationCacheInvalidatorAdapter

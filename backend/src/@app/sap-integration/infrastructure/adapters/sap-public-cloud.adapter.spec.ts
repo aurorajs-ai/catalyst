@@ -22,7 +22,7 @@ import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
 import { of, throwError } from 'rxjs';
-import { SapPublicCloudAdapter } from './sap-public-cloud.adapter';
+import { SapPublicCloudAdapter } from './sap-public-cloud.adapter.js';
 
 const TOKEN_URL = 'https://my-tenant.authentication.eu10.hana.ondemand.com/oauth/token';
 const CLIENT_ID = 'sap-client-id';

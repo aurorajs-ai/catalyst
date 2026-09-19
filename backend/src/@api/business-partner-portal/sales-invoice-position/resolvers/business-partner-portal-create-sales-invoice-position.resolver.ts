@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalCreateSalesInvoicePositionInput,
   BusinessPartnerPortalSalesInvoicePosition,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreateSalesInvoicePositionHandler } from '@app/business-partner-portal/sales-invoice-position';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreateSalesInvoicePositionHandler } from '@app/business-partner-portal/sales-invoice-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

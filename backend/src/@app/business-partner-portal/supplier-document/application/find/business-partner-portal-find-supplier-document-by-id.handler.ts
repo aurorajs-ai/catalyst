@@ -2,18 +2,18 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
-import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service';
-import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain';
+import { BusinessPartnerPortalSupplierDocument } from '@api/graphql.js';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import {
   businessPartnerPortalSignSupplierDocumentFileUrl,
   SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS,
-} from '@app/business-partner-portal/supplier-document/shared';
+} from '@app/business-partner-portal/supplier-document/shared/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountSignedUrl,
   STORAGE_ACCOUNT_SIGNED_URL,
-} from '@bridges/storage-account/signed-url';
+} from '@bridges/storage-account/signed-url/index.js';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

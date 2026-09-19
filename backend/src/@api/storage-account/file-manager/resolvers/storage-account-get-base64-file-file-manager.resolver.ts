@@ -1,6 +1,6 @@
-import { StorageAccountFileManagerFileInput as StorageAccountGraphqlFileInput } from '@api/graphql';
-import { StorageAccountFileManagerBase64, StorageAccountFileManagerService } from '@app/storage-account/file-manager';
-import { Auth } from '@aurora/decorators';
+import { StorageAccountFileManagerFileInput as StorageAccountGraphqlFileInput } from '@api/graphql.js';
+import { StorageAccountFileManagerBase64, StorageAccountFileManagerService } from '@app/storage-account/file-manager/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()

@@ -2,7 +2,7 @@ import type { Provider } from '@nestjs/common';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Pool } from 'pg';
 
-import { REPORT_DB_POOL } from './report-db-pool.token';
+import { REPORT_DB_POOL } from './report-db-pool.token.js';
 
 /**
  * Creates the read-only `pg.Pool` connection pool for report execution.

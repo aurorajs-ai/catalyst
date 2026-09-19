@@ -3,9 +3,9 @@ import {
   ToolsCreateCustomFieldEntityHandler,
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
-} from '@app/tools/custom-field-entity';
+} from '@app/tools/custom-field-entity/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ToolsCustomFieldEntityRegistrarAdapter } from './tools-custom-field-entity-registrar.adapter';
+import { ToolsCustomFieldEntityRegistrarAdapter } from './tools-custom-field-entity-registrar.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 

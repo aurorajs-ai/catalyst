@@ -5,9 +5,9 @@
 import {
   ProductionPlanningProductionOrderHeaderDto,
   ProductionPlanningUpdateProductionOrderHeaderByIdDto,
-} from '@api/production-planning/production-order-header';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdHandler } from '@app/production-planning/production-order-header';
-import { Auth } from '@aurora/decorators';
+} from '@api/production-planning/production-order-header/index.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdHandler } from '@app/production-planning/production-order-header/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

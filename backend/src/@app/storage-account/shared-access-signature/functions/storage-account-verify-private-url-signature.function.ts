@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 
-import { storageAccountCanonicalizePrivatePath } from './storage-account-canonicalize-private-path.function';
-import { storageAccountResolveSigningSecret } from './storage-account-resolve-signing-secret.function';
+import { storageAccountCanonicalizePrivatePath } from './storage-account-canonicalize-private-path.function.js';
+import { storageAccountResolveSigningSecret } from './storage-account-resolve-signing-secret.function.js';
 
 // Verifies a private-URL signature. Designed to be called directly by the
 // signature-gated REST GET controller (a later slice). It:

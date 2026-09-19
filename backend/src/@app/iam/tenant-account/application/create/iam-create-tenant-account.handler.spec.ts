@@ -1,12 +1,12 @@
 import type { Mock } from 'vitest';
-import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
+import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service';
-import { IamCreateTenantAccountHandler } from './iam-create-tenant-account.handler';
-import { IamCreateTenantAccountService } from './iam-create-tenant-account.service';
+import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service.js';
+import { IamCreateTenantAccountHandler } from './iam-create-tenant-account.handler.js';
+import { IamCreateTenantAccountService } from './iam-create-tenant-account.service.js';
 
 const TENANT_ID = 'a1111111-a111-4111-8111-111111111111'; // T
 const CHILD_ID = 'a1111111-a111-4111-8111-111111111112'; // F, child of T

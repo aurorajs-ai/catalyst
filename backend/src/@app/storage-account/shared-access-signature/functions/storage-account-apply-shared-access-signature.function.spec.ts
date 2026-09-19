@@ -2,7 +2,7 @@ import {
   SharedAccessSignatureExpiration,
   StorageAccountSharedAccessSignatureService,
   storageAccountApplySharedAccessSignatureFunction,
-} from '@app/storage-account/shared-access-signature';
+} from '@app/storage-account/shared-access-signature/index.js';
 
 describe('storageAccountApplySharedAccessSignatureFunction', () => {
   const buildService = (

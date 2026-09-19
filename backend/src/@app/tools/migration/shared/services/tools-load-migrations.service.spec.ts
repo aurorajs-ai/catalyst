@@ -1,7 +1,7 @@
 import type { MockedFunction } from 'vitest';
-import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository.js';
 import { Test } from '@nestjs/testing';
-import { ToolsLoadMigrationsService } from './tools-load-migrations.service';
+import { ToolsLoadMigrationsService } from './tools-load-migrations.service.js';
 
 // `vi.mock('node:fs', ...)`, not `vi.spyOn`: the production service imports
 // `* as fs from 'node:fs'`, and Vitest's ESM namespace object for that import is frozen —

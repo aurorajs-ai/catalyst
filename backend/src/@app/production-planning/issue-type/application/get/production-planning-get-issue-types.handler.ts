@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { ProductionPlanningIssueType } from '@api/graphql';
-import { ProductionPlanningGetIssueTypesService } from '@app/production-planning/issue-type/application/get/production-planning-get-issue-types.service';
-import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
+import { ProductionPlanningIssueType } from '@api/graphql.js';
+import { ProductionPlanningGetIssueTypesService } from '@app/production-planning/issue-type/application/get/production-planning-get-issue-types.service.js';
+import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

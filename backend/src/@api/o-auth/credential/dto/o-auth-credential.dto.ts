@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/credential.aurora.yaml
  */
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { IamAccountDto } from '@api/iam/account';
-import { OAuthAccessTokenDto } from '@api/o-auth/access-token';
-import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token/index.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthCredentialDto {

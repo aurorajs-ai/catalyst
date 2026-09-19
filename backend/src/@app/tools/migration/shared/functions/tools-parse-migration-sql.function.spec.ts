@@ -1,4 +1,4 @@
-import { toolsParseMigrationSql } from './tools-parse-migration-sql.function';
+import { toolsParseMigrationSql } from './tools-parse-migration-sql.function.js';
 
 describe('toolsParseMigrationSql', () => {
   const VALID_SQL = `-- @up

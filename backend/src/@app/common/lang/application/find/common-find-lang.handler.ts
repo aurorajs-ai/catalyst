@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonLang } from '@api/graphql';
-import { CommonFindLangService } from '@app/common/lang/application/find/common-find-lang.service';
-import { CommonLangFieldSchema } from '@app/common/lang/domain';
+import { CommonLang } from '@api/graphql.js';
+import { CommonFindLangService } from '@app/common/lang/application/find/common-find-lang.service.js';
+import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

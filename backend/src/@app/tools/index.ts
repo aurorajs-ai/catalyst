@@ -2,37 +2,37 @@ import {
   ToolsCustomFieldDefinitionHandlers,
   ToolsCustomFieldDefinitionServices,
   ToolsDrizzleCustomFieldDefinitionRepository,
-} from './custom-field-definition';
+} from './custom-field-definition/index.js';
 import {
   ToolsCustomFieldEntityHandlers,
   ToolsCustomFieldEntityServices,
   ToolsDrizzleCustomFieldEntityRepository,
-} from './custom-field-entity';
+} from './custom-field-entity/index.js';
 import {
   ToolsCustomFieldGroupHandlers,
   ToolsCustomFieldGroupServices,
   ToolsDrizzleCustomFieldGroupRepository,
-} from './custom-field-group';
+} from './custom-field-group/index.js';
 import {
   ToolsCustomFieldOptionHandlers,
   ToolsCustomFieldOptionServices,
   ToolsDrizzleCustomFieldOptionRepository,
-} from './custom-field-option';
+} from './custom-field-option/index.js';
 import {
   ToolsDrizzleKeyValueRepository,
   ToolsKeyValueHandlers,
   ToolsKeyValueServices,
-} from './key-value';
+} from './key-value/index.js';
 import {
   ToolsDrizzleMigrationRepository,
   ToolsMigrationHandlers,
   ToolsMigrationServices,
-} from './migration';
+} from './migration/index.js';
 import {
   ToolsDrizzleProcedureRepository,
   ToolsProcedureHandlers,
   ToolsProcedureServices,
-} from './procedure';
+} from './procedure/index.js';
 
 /**
  * @aurora-catalyst-generated

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/lang.aurora.yaml
  */
-import { CommonCreateLangInput } from '@api/graphql';
-import { CommonCreateLangsService } from '@app/common/lang/application/create/common-create-langs.service';
-import { CommonLangFieldSchema } from '@app/common/lang/domain';
+import { CommonCreateLangInput } from '@api/graphql.js';
+import { CommonCreateLangsService } from '@app/common/lang/application/create/common-create-langs.service.js';
+import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

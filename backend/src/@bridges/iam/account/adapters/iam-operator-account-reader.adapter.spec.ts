@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
-import { IamGetAccountsService } from '@app/iam/account';
-import { IamOperatorAccountReaderAdapter } from './iam-operator-account-reader.adapter';
+import { IamGetAccountsService } from '@app/iam/account/index.js';
+import { IamOperatorAccountReaderAdapter } from './iam-operator-account-reader.adapter.js';
 
 describe('IamOperatorAccountReaderAdapter', () => {
   let adapter: IamOperatorAccountReaderAdapter;

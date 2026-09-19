@@ -3,7 +3,7 @@
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
 import { ApiProperty } from '@nestjs/swagger';
-import { BusinessPartnerPortalBusinessPartnerTenantGroupDto } from './business-partner-portal-create-business-partner.dto';
+import { BusinessPartnerPortalBusinessPartnerTenantGroupDto } from './business-partner-portal-create-business-partner.dto.js';
 
 export class BusinessPartnerPortalUpdateBusinessPartnerByIdDto {
   /* #region customizations */

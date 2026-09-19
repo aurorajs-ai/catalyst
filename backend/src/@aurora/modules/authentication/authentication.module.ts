@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
-import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports';
-import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory';
-import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider';
-import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider';
-import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub';
-import { AuthenticationCacheInvalidatorAdapter } from './infrastructure/strategies/authentication-cache-invalidator.adapter';
-import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy';
-import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
-import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
-import { AuthenticationBootWarning } from './infrastructure/warnings/authentication-boot-warning';
+import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
+import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory.js';
+import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider.js';
+import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider.js';
+import { AuroraHubConsumerAdapter } from './infrastructure/strategies/aurora-hub/index.js';
+import { AuthenticationCacheInvalidatorAdapter } from './infrastructure/strategies/authentication-cache-invalidator.adapter.js';
+import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.strategy.js';
+import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
+import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
+import { AuthenticationBootWarning } from './infrastructure/warnings/authentication-boot-warning.js';
 
 /**
  * Leaf module: depends ONLY on `@nestjs/passport` + the cross-BC port tokens exposed by

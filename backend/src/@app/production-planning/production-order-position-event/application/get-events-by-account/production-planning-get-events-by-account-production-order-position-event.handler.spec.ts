@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
-import { ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler } from './production-planning-get-events-by-account-production-order-position-event.handler';
-import { ProductionPlanningGetProductionOrderPositionEventsService } from '../get/production-planning-get-production-order-position-events.service';
+import { ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler } from './production-planning-get-events-by-account-production-order-position-event.handler.js';
+import { ProductionPlanningGetProductionOrderPositionEventsService } from '../get/production-planning-get-production-order-position-events.service.js';
 
 describe('ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler', () => {
   let handler: ProductionPlanningGetEventsByAccountProductionOrderPositionEventHandler;

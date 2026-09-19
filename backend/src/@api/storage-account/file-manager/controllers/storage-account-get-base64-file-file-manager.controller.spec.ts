@@ -1,6 +1,6 @@
 // See storage-account-copy-file-manager.controller.spec.ts header — same
 // documented "Jest + @Auth ESM limitation" workaround.
-vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
+vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.js', () => ({
   AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
     getPassportOptions() {
       return { jwtFromRequest: () => null, secretOrKey: 'mock' };
@@ -12,13 +12,13 @@ vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', (
 }));
 
 import type { Mock } from 'vitest';
-import { StorageAccountFileManagerFileInput } from '@api/graphql';
+import { StorageAccountFileManagerFileInput } from '@api/graphql.js';
 import {
   StorageAccountFileManagerBase64,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
-import { StorageAccountGetBase64FileFileManagerController } from './storage-account-get-base64-file-file-manager.controller';
+import { StorageAccountGetBase64FileFileManagerController } from './storage-account-get-base64-file-file-manager.controller.js';
 
 describe('StorageAccountGetBase64FileFileManagerController', () => {
   const fileManagerService = {

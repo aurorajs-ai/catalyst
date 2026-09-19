@@ -1,10 +1,10 @@
-import type { SapFetchSpec } from '@bridges/sap-integration';
+import type { SapFetchSpec } from '@bridges/sap-integration/index.js';
 import { HttpService } from '@nestjs/axios';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Agent as HttpsAgent } from 'node:https';
 import { firstValueFrom } from 'rxjs';
-import { SAP_CONNECTION_PORT, type SapConnectionPort } from '../ports/sap-connection.port';
+import { SAP_CONNECTION_PORT, type SapConnectionPort } from '../ports/sap-connection.port.js';
 
 export class SapODataError extends Error {
   constructor(

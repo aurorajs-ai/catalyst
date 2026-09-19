@@ -2,9 +2,9 @@ import {
   SapIntegrationSapEventLog,
   SapIntegrationSapEventLogStatusEnum,
   SapIntegrationSapSyncState,
-} from '@api/graphql';
-import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log';
-import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state';
+} from '@api/graphql.js';
+import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log/index.js';
+import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state/index.js';
 import { Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

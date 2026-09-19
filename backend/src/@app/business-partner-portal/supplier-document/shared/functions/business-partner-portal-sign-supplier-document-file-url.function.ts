@@ -1,9 +1,9 @@
-import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
+import { BusinessPartnerPortalSupplierDocument } from '@api/graphql.js';
 import {
   STORAGE_ACCOUNT_VISIBILITY,
   StorageAccountFileManagerFile,
-} from '@app/storage-account/file-manager';
-import { IStorageAccountSignedUrl } from '@bridges/storage-account/signed-url';
+} from '@app/storage-account/file-manager/index.js';
+import { IStorageAccountSignedUrl } from '@bridges/storage-account/signed-url/index.js';
 
 // BR-BPP-SUPPLIER-DOCUMENT (new): supplier-document files are ALWAYS private
 // — the persisted `file.url` is the canonical UNSIGNED reference (D2 of

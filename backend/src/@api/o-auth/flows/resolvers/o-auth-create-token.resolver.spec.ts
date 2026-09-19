@@ -1,12 +1,12 @@
 import type { Mock } from 'vitest';
-import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
+import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql.js';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
 // Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
 // authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { GqlThrottlerGuard } from '@aurora/modules/graphql/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
-import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver';
+import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver.js';
 
 /**
  * Encodes a `clientId:clientSecret` pair as HTTP Basic auth header value (RFC 6749 §2.3.1).

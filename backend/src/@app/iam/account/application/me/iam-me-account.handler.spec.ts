@@ -1,6 +1,6 @@
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamMeAccountHandler } from './iam-me-account.handler';
+import { IamMeAccountHandler } from './iam-me-account.handler.js';
 
 describe('IamMeAccountHandler', () => {
   let handler: IamMeAccountHandler;

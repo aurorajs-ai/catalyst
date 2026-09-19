@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-category.aurora.yaml
  */
-import { ReportingReportCategory } from '@api/graphql';
-import { ReportingDeleteReportCategoryByIdService } from '@app/reporting/report-category/application/delete/reporting-delete-report-category-by-id.service';
-import { ReportingFindReportCategoryByIdService } from '@app/reporting/report-category/application/find/reporting-find-report-category-by-id.service';
-import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain';
+import { ReportingReportCategory } from '@api/graphql.js';
+import { ReportingDeleteReportCategoryByIdService } from '@app/reporting/report-category/application/delete/reporting-delete-report-category-by-id.service.js';
+import { ReportingFindReportCategoryByIdService } from '@app/reporting/report-category/application/find/reporting-find-report-category-by-id.service.js';
+import { ReportingReportCategoryFieldSchema } from '@app/reporting/report-category/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -1,5 +1,5 @@
-import { IamFindUserByUsernamePasswordService } from '@app/iam/user';
-import type { ICredentialVerifier } from '@aurora/modules';
+import { IamFindUserByUsernamePasswordService } from '@app/iam/user/index.js';
+import type { ICredentialVerifier } from '@aurora/modules/index.js';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

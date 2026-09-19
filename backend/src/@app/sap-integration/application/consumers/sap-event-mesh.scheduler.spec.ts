@@ -11,8 +11,8 @@
  */
 import type { Mock } from 'vitest';
 import { ConfigService } from '@nestjs/config';
-import { SapEventMeshConsumer } from './sap-event-mesh.consumer';
-import { SapEventMeshScheduler } from './sap-event-mesh.scheduler';
+import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
+import { SapEventMeshScheduler } from './sap-event-mesh.scheduler.js';
 
 describe('SapEventMeshScheduler', () => {
   let consumer: Pick<SapEventMeshConsumer, 'pull'> & { pull: Mock };

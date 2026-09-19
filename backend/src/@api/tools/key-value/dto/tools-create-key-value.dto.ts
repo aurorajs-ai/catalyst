@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ToolsCreateKeyValueDto {

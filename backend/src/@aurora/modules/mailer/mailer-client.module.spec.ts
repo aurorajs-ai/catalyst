@@ -41,7 +41,7 @@ vi.mock('nestjs-i18n', () => {
   return { AcceptLanguageResolver, QueryResolver, I18nModule, I18nService: class {} };
 });
 
-vi.mock('@config/mailer', () => ({
+vi.mock('@config/mailer/index.js', () => ({
   MailerTransportModule: class MockMailerTransportModule {},
 }));
 
@@ -50,7 +50,7 @@ vi.mock('@config/mailer', () => ({
 // TypeScript file under Vitest — its require shim only tries the Node CJS extensions
 // (.js/.json/.node), not .ts, unlike ts-jest's moduleFileExtensions. Top-level await is
 // legal here because Vitest evaluates spec files as ES modules.
-const { MailerCLientModule } = (await import('./mailer-client.module')) as {
+const { MailerCLientModule } = (await import('./mailer-client.module.js')) as {
   MailerCLientModule: { forRootAsync: () => DynamicModule };
 };
 
