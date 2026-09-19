@@ -12,7 +12,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
   await ctx.install(['sharp', 'form-data']);
   await ctx.install(['@types/multer'], { dev: true });
 
-  declareBackPackageModule(ctx, 'StorageAccountModule', '@app/modules/storage-account/storage-account.module');
+  declareBackPackageModule(ctx, 'StorageAccountModule', '@app/modules/storage-account/storage-account.module.js');
 
   const sharedModule = ctx.sourceFile('app', 'shared.module.ts');
 
@@ -23,7 +23,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'providers',
     'FileManagerService',
     'StorageAccountFileManagerService',
-    '@app/modules/storage-account/file-manager/application/storage-account-file-manager.service',
+    '@app/modules/storage-account/file-manager/application/storage-account-file-manager.service.js',
     ['FileManagerService', 'StorageAccountFileManagerService'],
   );
 
@@ -37,7 +37,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   ImportDriver.createImportItems(
     sharedModule,
-    '@app/modules/storage-account/sas/application/storage-account-sas.service',
+    '@app/modules/storage-account/sas/application/storage-account-sas.service.js',
     ['SasService', 'StorageAccountSasService'],
   );
   addProviderToModule(
@@ -47,7 +47,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'providers',
     'SasService',
     'StorageAccountSasService',
-    '@app/modules/storage-account/sas/application/storage-account-sas.service',
+    '@app/modules/storage-account/sas/application/storage-account-sas.service.js',
     ['SasService', 'StorageAccountSasService'],
   );
 

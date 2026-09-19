@@ -164,23 +164,23 @@ export function addProviderToModule(
  */
 export function wireBridgesModule(sourceFile: SourceFile): void {
   // ── imports ─────────────────────────────────────────────────────────────────
-  ImportDriver.createImportItems(sourceFile, '@api/iam/iam.module', [
+  ImportDriver.createImportItems(sourceFile, '@api/iam/iam.module.js', [
     'IamModule',
   ]);
-  ImportDriver.createImportItems(sourceFile, '@api/o-auth/o-auth.module', [
+  ImportDriver.createImportItems(sourceFile, '@api/o-auth/o-auth.module.js', [
     'OAuthModule',
   ]);
   ImportDriver.createImportItems(
     sourceFile,
-    '@aurora/modules/authentication/domain/ports',
+    '@aurora/modules/authentication/domain/ports/index.js',
     ['ACCOUNT_LOADER', 'CREDENTIAL_VERIFIER'],
   );
-  ImportDriver.createImportItems(sourceFile, '@bridges/iam', [
+  ImportDriver.createImportItems(sourceFile, '@bridges/iam/index.js', [
     'IAM_BOUNDED_CONTEXT_SEEDER',
     'IAM_CLIENT_READER',
     'IAM_PERMISSION_SEEDER',
   ]);
-  ImportDriver.createImportItems(sourceFile, '@bridges/providers', [
+  ImportDriver.createImportItems(sourceFile, '@bridges/providers/index.js', [
     'accountLoaderBridge',
     'credentialVerifierBridge',
     'iamBoundedContextSeederBridge',
@@ -299,11 +299,11 @@ export function authBridgesProvidersBarrel(workspaceDir: string): void {
   fs.mkdirSync(providersDir, { recursive: true });
 
   const content = [
-    "export * from './account-loader.bridge';",
-    "export * from './credential-verifier.bridge';",
-    "export * from './iam-bounded-context-seeder.bridge';",
-    "export * from './iam-client-reader.bridge';",
-    "export * from './iam-permission-seeder.bridge';",
+    "export * from './account-loader.bridge.js';",
+    "export * from './credential-verifier.bridge.js';",
+    "export * from './iam-bounded-context-seeder.bridge.js';",
+    "export * from './iam-client-reader.bridge.js';",
+    "export * from './iam-permission-seeder.bridge.js';",
     '',
   ].join('\n');
 

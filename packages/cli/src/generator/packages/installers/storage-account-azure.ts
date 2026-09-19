@@ -12,7 +12,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'providers',
     'FileManagerService',
     'AzureBlobFileManagerService',
-    '@app/modules/storage-account-azure/file-manager/application/azure-blob-file-manager.service',
+    '@app/modules/storage-account-azure/file-manager/application/azure-blob-file-manager.service.js',
     ['AzureBlobFileManagerService'],
   );
 
@@ -21,7 +21,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
     'providers',
     'SasService',
     'AzureBlobSasService',
-    '@app/modules/storage-account-azure/sas/application/azure-blob-sas.service',
+    '@app/modules/storage-account-azure/sas/application/azure-blob-sas.service.js',
     ['AzureBlobSasService'],
   );
 
