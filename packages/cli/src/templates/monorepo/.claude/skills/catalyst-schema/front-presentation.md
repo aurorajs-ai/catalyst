@@ -30,6 +30,50 @@ which fields from the related entity are shown in the readonly input.
 
 **`displayFields` values MUST be valid field names from the related module.**
 
+Not to be confused with `front.displayField` (singular, aggregate-level) below — a different
+attribute for a different widget family.
+
+---
+
+## Aggregate — `front.displayField` (for `select`, `multiple-select`, and the `search-select` family)
+
+`front.displayField`, declared on the TARGET aggregate, controls the label the six select-type
+widgets below show for one of its rows — both the option list and the trigger/summary text.
+`grid-select-element` and `grid-select-multiple-elements` do not read it (see
+`webComponent.displayFields` above). Two shapes:
+
+- **Identifier** — a bare field name (`name`, `email`). Unset defaults to `name`.
+- **Template** — an interpolation pattern with one or more `{<field>}` placeholders
+  (`'{code} - {name}'`, `'{name} ({reference})'`). Text outside a placeholder, including a
+  separator, is emitted verbatim. A `null`/`undefined` field expands to an empty string.
+
+```yaml
+# cliter/production-planning/product.aurora.yaml
+front:
+  displayField: '{name} ({reference})'
+```
+
+Honored in both the form (`__module_name__-form.component.ts`) and the embedded-dialog form
+(`__module_name__-form-embed.component.ts`):
+
+- **`select` / `multiple-select`** (Spartan `<hlm-select>`) — the option list is a static Angular
+  interpolation of the resolved template, generated at codegen time (`{{ option.name }} ({{ option.reference }})`
+  for `'{name} ({reference})'`): each placeholder becomes its own `{{ option.<field> }}` binding, so
+  Angular's strict template type-checking (`strictTemplates`) catches a field that does not exist on
+  the target aggregate at compile time. The `[itemToString]` trigger label is `itemLabelOf(options, template)`
+  from `@aurora/lib`, given the SAME resolved template — both render identical text for the same
+  target.
+- **`search-select` / `multiple-search-select` / `async-search-select` / `async-multiple-search-select`**
+  — `ToOptionsPipe`, bound at `[options]`, given the same resolved template.
+
+Both `templateToAngularInterpolation` (`packages/cli/src/generator/domain/display-field.ts`, generator
+side) and `expandDisplayFieldTemplate` (`@aurora/lib`, runtime side, shared by `ToOptionsPipe` and
+`itemLabelOf`) parse the same `{<field>}` placeholder grammar. On the `select` / `multiple-select`
+path only, a literal `{`, `}`, or `@` outside a placeholder fails generation with an error that names
+the offending template — Angular would otherwise parse it as an interpolation or a control-flow
+block. The `search-select` family passes the template to `ToOptionsPipe` as a string and runs no
+such check.
+
 ---
 
 ## Front Config — `front.dialogWidth` (for `front.detailMode: dialog`)

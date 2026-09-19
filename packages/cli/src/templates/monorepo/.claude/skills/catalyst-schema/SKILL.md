@@ -195,6 +195,9 @@ tables and mechanics are in [front-presentation.md](front-presentation.md).
 - **`webComponent.displayFields`** (for `grid-select-element`) picks which fields of the related
   entity the readonly input shows. Values MUST be valid field names of the related module. Unset
   falls back to `?.name`.
+- **`front.displayField`** (aggregate-level, singular) drives the option label AND trigger text of
+  every OTHER relational widget — `select`/`multiple-select` and the `search-select` family.
+  Identifier (`email`) or `'{code} - {name}'` template; default `name`.
 - **`front.dialogWidth`** takes a named token — `sm | md | lg | xl | full`, default `md` — never
   raw CSS. It is inert unless `front.detailMode: dialog`.
 - **Form layout** — `widget.group` (section), `widget.span` (1–12 on a 12-column grid) and

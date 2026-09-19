@@ -1,4 +1,5 @@
 export * from './create-password';
+export * from './expand-display-field-template';
 export * from './format-iso-date';
 export * from './format-iso-datetime';
 export * from './format-local-date';

@@ -96,7 +96,9 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             </hlm-select-trigger>
             <hlm-select-content *hlmSelectPortal>
               @for (option of productOptions(); track option.id) {
-                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+                <hlm-select-item [value]="option.id">
+                  {{ option.name }} ({{ option.reference }})
+                </hlm-select-item>
               }
             </hlm-select-content>
           </hlm-select>
@@ -219,7 +221,7 @@ export class ProductionOrderHeaderFormComponent {
   readonly productOptions = input<ProductionPlanningProduct[]>([]);
 
   protected readonly productionCenterItemToString = itemLabelOf(this.productionCenterOptions);
-  protected readonly productItemToString = itemLabelOf(this.productOptions);
+  protected readonly productItemToString = itemLabelOf(this.productOptions, '{name} ({reference})');
 
   // form
   protected readonly model = linkedSignal<{

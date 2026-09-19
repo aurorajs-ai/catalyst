@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:6b319bedda42573888edf25c4fa82f0ce37ba827",
+      "integrity": "sha1:3a7f37dd4a3dc6fca57190bc1aab361d0690474b",
       "path": "frontend/src/app/domains/admin/apps/production-planning/production-order-header/features/production-order-header-form.component.ts"
     },
     {

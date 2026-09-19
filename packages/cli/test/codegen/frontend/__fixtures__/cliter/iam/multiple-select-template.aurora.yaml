@@ -1,0 +1,61 @@
+boundedContextName: iam
+moduleName: multiple-select-template
+moduleNames: multiple-select-templates
+aggregateName: IamMultipleSelectTemplate
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+# Regression fixture: a multiple-select widget whose target (iam/permission)
+# declares a template-shape front.displayField ('{code} - {name}'). Exercises
+# that the option list and the itemToString trigger label both render the
+# resolved template, not a hardcoded `.name`.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: permissions
+    type: relationship
+    nullable: true
+    widget:
+      type: multiple-select
+    relationship:
+      type: many-to-many
+      singularName: permission
+      aggregateName: IamPermission
+      modulePath: iam/permission
+      avoidConstraint: false
+      pivot:
+        boundedContextName: iam
+        moduleName: permission-multiple-select-template
+        moduleNames: permissions-multiple-select-templates
+        aggregateName: IamPermissionMultipleSelectTemplate
+        hasOAuth: false
+        hasAuditing: false
+        aggregateProperties:
+          - name: permissionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamPermission
+              modulePath: iam/permission
+              field: permission
+              avoidConstraint: true
+          - name: multipleSelectTemplateId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamMultipleSelectTemplate
+              modulePath: iam/multiple-select-template
+              field: multipleSelectTemplate
+              avoidConstraint: true
