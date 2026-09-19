@@ -40,6 +40,10 @@ import { utcDatePrefix } from '../../lib/utc-date-prefix';
  * `formatUtcDate`, replacing Spartan's default `toDateString()` output
  * (`Tue Aug 04 2026`).
  *
+ * **Calendar texts.** The popup calendar takes its weekday names, month names
+ * and first day of the week from the app-wide `provideCalendarI18n` (see
+ * `app.config.ts`); this component configures none of it.
+ *
  * @example
  * <au-date-picker inputId="expiresAt" [formField]="form.expiresAt" />
  */

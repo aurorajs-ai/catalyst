@@ -75,6 +75,19 @@ export interface Environment {
      */
     langs: string[];
   };
+  /**
+   * Calendar behaviour of the date pickers (`au-date-picker`, `au-datetime-picker`).
+   * The TEXTS of the calendar follow the active panel language; what is declared
+   * here is a per-project decision the language does not make.
+   */
+  calendar: {
+    /**
+     * First day of the week shown by the calendar: 0 (Sunday) to 6 (Saturday).
+     * Declared per project — the panel language never decides it, so a Spanish
+     * panel and an English panel of the same project start the week on the same day.
+     */
+    weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  };
   oAuth: {
     applicationCode: string;
     applicationSecret: string;
