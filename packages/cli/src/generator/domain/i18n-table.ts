@@ -62,7 +62,7 @@ export function getI18nTableAggregateName(schema: ModuleDefinitionSchema): strin
 
 /** Relative import specifier (same directory) for the parent module's own Drizzle schema file. */
 export function getI18nTableParentSchemaImportSpecifier(schema: ModuleDefinitionSchema): string {
-  return `./${toKebabCase(schema.boundedContextName)}-drizzle-${toKebabCase(schema.moduleName)}.schema`;
+  return `./${toKebabCase(schema.boundedContextName)}-drizzle-${toKebabCase(schema.moduleName)}.schema.js`;
 }
 
 /** `<bc><Module>Table` — the parent module's own Drizzle pgTable const. */

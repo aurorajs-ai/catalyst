@@ -336,7 +336,7 @@ export class CodeWriter {
 
     ImportDriver.createImportItems(
       sourceFile,
-      `${APP_CONTAINER}/${bcKebab}`,
+      `${APP_CONTAINER}/${bcKebab}/index.js`,
       appImports,
     );
 
@@ -345,7 +345,7 @@ export class CodeWriter {
       `${bcPascal}${modPascal}ApiResolvers`,
     ];
 
-    ImportDriver.createImportItems(sourceFile, `./${modKebab}`, apiImports);
+    ImportDriver.createImportItems(sourceFile, `./${modKebab}/index.js`, apiImports);
 
     const providerItems = [
       `...${bcPascal}Handlers`,
@@ -391,7 +391,7 @@ export class CodeWriter {
 
     ImportDriver.createImportItems(
       sourceFile,
-      `${API_CONTAINER}/${bcKebab}/${bcKebab}.module`,
+      `${API_CONTAINER}/${bcKebab}/${bcKebab}.module.js`,
       [`${bcPascal}Module`],
     );
 
@@ -705,7 +705,7 @@ export class CodeWriter {
       imports.push(`${bcPascal}Drizzle${modPascal}I18nRepository`);
     }
 
-    ImportDriver.createImportItems(sourceFile, `./${modKebab}`, imports);
+    ImportDriver.createImportItems(sourceFile, `./${modKebab}/index.js`, imports);
 
     ArrayDriver.addArrayItem(
       sourceFile,
@@ -1617,7 +1617,7 @@ export class CodeWriter {
    * (auto-register-bc-drizzle-schema, design.md D1–D5) — the manual-extension
    * step the scaffold's JSDoc used to require of every new BC.
    *
-   * Adds the import `import { <bc>Schema, <bc>Relations } from '@app/<bc>/<bc>.relations';`
+   * Adds the import `import { <bc>Schema, <bc>Relations } from '@app/<bc>/<bc>.relations.js';`
    * (only if absent) and upserts `...<bc>Schema` into `auroraDrizzleSchema`
    * and `...<bc>Relations` into `auroraDrizzleRelations`, both via
    * `ObjectDriver.upsertSpread` with `position: 'spread-region'` — inserted
@@ -1677,7 +1677,7 @@ export class CodeWriter {
 
     ImportDriver.createImportItems(
       sourceFile,
-      `@app/${bcKebab}/${bcKebab}.relations`,
+      `@app/${bcKebab}/${bcKebab}.relations.js`,
       [`${bcCamel}Schema`, `${bcCamel}Relations`],
     );
 
@@ -1758,7 +1758,7 @@ export class CodeWriter {
    * sibling is keyed per bounded context), one NAMED property per module
    * (`<AggregateName>: <Bc><Mod>FieldSchema`), never a spread.
    *
-   * Adds the import `import { <Bc><Mod>FieldSchema } from '@app/<bc>/<mod>/domain';`
+   * Adds the import `import { <Bc><Mod>FieldSchema } from '@app/<bc>/<mod>/domain/index.js';`
    * (only if absent) and appends the property (only if absent) — idempotent
    * by aggregate name. A missing registry file is a silent no-op (no throw),
    * like `registerBcInDrizzleAggregation`. Called from the same place the
@@ -1802,7 +1802,7 @@ export class CodeWriter {
 
     if (registryObj.getProperty(aggregateName)) return;
 
-    ImportDriver.createImportItems(sourceFile, `@app/${bcKebab}/${modKebab}/domain`, [
+    ImportDriver.createImportItems(sourceFile, `@app/${bcKebab}/${modKebab}/domain/index.js`, [
       symbolName,
     ]);
 

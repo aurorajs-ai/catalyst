@@ -76,7 +76,7 @@ describe('backend codegen — i18n table-strategy companion Drizzle schema templ
 
     it('imports the parent table symbol from the sibling schema file (same directory, relative import)', () => {
       expect(rendered).to.match(
-        /import\s*\{[^}]*\bcommonCountryTable\b[^}]*\}\s*from\s*'\.\/common-drizzle-country\.schema'/,
+        /import\s*\{[^}]*\bcommonCountryTable\b[^}]*\}\s*from\s*'\.\/common-drizzle-country\.schema\.js'/,
       );
     });
 

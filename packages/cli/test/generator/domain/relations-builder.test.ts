@@ -491,7 +491,7 @@ describe('buildBcRelationsModuleEntry', () => {
     // barrel is still the public surface to import from — not a reach-in
     // relative path to the module's internal infrastructure/ subdir
     // (HR-BARRELS-002).
-    expect(entry.importPath).to.equal('@app/iam/drizzle-showcase');
+    expect(entry.importPath).to.equal('@app/iam/drizzle-showcase/index.js');
   });
 
   it('emits a same-BC one-to-many relation as r.many.<target>({ from, to }) — explicit, self-contained', () => {

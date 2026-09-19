@@ -46,7 +46,7 @@ export function getCustomFieldValueFieldSchemaSymbol(schema: ModuleDefinitionSch
 
 /** Relative import specifier (same directory) for the parent module's own Drizzle schema file. */
 export function getParentSchemaImportSpecifier(schema: ModuleDefinitionSchema): string {
-  return `./${toKebabCase(schema.boundedContextName)}-drizzle-${toKebabCase(schema.moduleName)}.schema`;
+  return `./${toKebabCase(schema.boundedContextName)}-drizzle-${toKebabCase(schema.moduleName)}.schema.js`;
 }
 
 /** `<bc><Module>Table` — the parent module's own Drizzle pgTable const. */

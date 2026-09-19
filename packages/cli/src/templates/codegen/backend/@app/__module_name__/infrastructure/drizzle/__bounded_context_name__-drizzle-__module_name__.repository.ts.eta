@@ -51,17 +51,17 @@
         `${bcPascal}Update${modPascal}ByIdInput`,
         `${bcPascal}Update${it.fmt.toPascalCase(it.schema.moduleNames)}Input`,
       ],
-      path: '@api/graphql',
+      path: '@api/graphql.js',
     },
     {
       items: [tableSymbol],
-      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.schema`,
+      path: `${it.config.APP_CONTAINER}/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.schema.js`,
     },
   ];
   for (const prop of manyToManyProperties) {
     importsArray.push({
       items: [`${it.fmt.toCamelCase(prop.relationship.pivot.boundedContextName)}${it.fmt.toPascalCase(prop.relationship.pivot.moduleName)}Table`],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName)}/${it.fmt.toKebabCase(prop.relationship.pivot.moduleName)}`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(prop.relationship.pivot.boundedContextName)}/${it.fmt.toKebabCase(prop.relationship.pivot.moduleName)}/index.js`,
     });
   }
   if (manyToManyProperties.length > 0) {

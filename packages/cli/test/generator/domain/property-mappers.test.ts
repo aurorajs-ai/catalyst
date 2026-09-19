@@ -911,7 +911,7 @@ describe('property-mappers', () => {
       ];
       const imports = buildFieldSchemaImports(entries);
       expect(imports).to.deep.equal([
-        { items: ['IamAccountFieldSchema'], path: '@app/iam/account/domain' },
+        { items: ['IamAccountFieldSchema'], path: '@app/iam/account/domain/index.js' },
       ]);
     });
 
@@ -934,7 +934,7 @@ describe('property-mappers', () => {
       ];
       const imports = buildFieldSchemaImports(entries);
       expect(imports).to.have.lengthOf(1);
-      expect(imports[0].path).to.equal('@app/iam/account/domain');
+      expect(imports[0].path).to.equal('@app/iam/account/domain/index.js');
     });
 
     it('every emitted import path ends in /domain, never the bare module path', () => {
@@ -968,7 +968,7 @@ describe('property-mappers', () => {
         .map((entry) => entry.targetModulePath);
       const importPaths = imports.map((importEntry) => importEntry.path);
       for (const importPath of importPaths) {
-        expect(importPath.endsWith('/domain'), `expected ${importPath} to end in /domain`).to.be.true;
+        expect(importPath.endsWith('/domain/index.js'), `expected ${importPath} to end in /domain/index.js`).to.be.true;
       }
 
       for (const targetModulePath of targetModulePaths) {

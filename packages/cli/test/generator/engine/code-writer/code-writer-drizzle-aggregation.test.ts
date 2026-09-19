@@ -165,7 +165,7 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
 
     const written = readAggregationFile(sandbox.srcDir);
     expect(written).to.match(
-      /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations';/,
+      /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations\.js';/,
     );
     expect(written).to.contain('...commonSchema');
     expect(written).to.contain('...commonRelations');
@@ -202,10 +202,10 @@ describe('CodeWriter.registerBcInDrizzleAggregation', () => {
     expect(written).to.contain('...toolsSchema');
     expect(written).to.contain('...toolsRelations');
     expect(written).to.match(
-      /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations';/,
+      /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations\.js';/,
     );
     expect(written).to.match(
-      /import \{ toolsSchema, toolsRelations \} from '@app\/tools\/tools\.relations';/,
+      /import \{ toolsSchema, toolsRelations \} from '@app\/tools\/tools\.relations\.js';/,
     );
 
     const commonPos = written.indexOf('...commonSchema');
@@ -277,7 +277,7 @@ export const auroraDrizzleRelations = {};
 
     const written = readAggregationFile(sandbox.srcDir);
     expect(written).to.match(
-      /import \{ iamSchema, iamRelations \} from '@app\/iam\/iam\.relations';/,
+      /import \{ iamSchema, iamRelations \} from '@app\/iam\/iam\.relations\.js';/,
     );
     expect(written).to.contain('...iamSchema');
     expect(written).to.contain('...iamRelations');
@@ -298,7 +298,7 @@ export const auroraDrizzleRelations = {};
     expect(written).to.contain('...commonSchema');
     expect(written).to.contain('...commonRelations');
     expect(written).to.match(
-      /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations';/,
+      /import \{ commonSchema, commonRelations \} from '@app\/common\/common\.relations\.js';/,
     );
     // The schema's own BC ('iam') must NOT be registered in the aggregation.
     expect(written).to.not.contain('...iamSchema');

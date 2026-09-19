@@ -123,7 +123,7 @@ describe('backend codegen — Drizzle repository template (drizzle-showcase fixt
 
     it('imports the pivot table from its own module barrel', () => {
       expect(rendered).to.match(
-        /import\s*\{[^}]*iamRoleDrizzleShowcaseTable[^}]*\}\s*from\s*'@app\/iam\/role-drizzle-showcase'/,
+        /import\s*\{[^}]*iamRoleDrizzleShowcaseTable[^}]*\}\s*from\s*'@app\/iam\/role-drizzle-showcase\/index\.js'/,
       );
     });
 
