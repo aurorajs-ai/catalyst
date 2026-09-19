@@ -35,16 +35,16 @@ interface ToolsMigrationSeedRow extends ToolsCreateMigrationInput {
  * Fail-fast: a malformed file throws before any DB write, naming the bad file.
  *
  * Path resolution:
- *   - Dev  (`ts-node` / `nest start`):  __dirname = src/@app/.../services/
+ *   - Dev  (`ts-node` / `nest start`):  import.meta.dirname = src/@app/.../services/
  *     → 5 × `..` → src/  → database/migrations
- *   - Prod (`nest build`):              __dirname = dist/src/@app/.../services/
+ *   - Prod (`nest build`):              import.meta.dirname = dist/src/@app/.../services/
  *     → 5 × `..` → dist/src/ → database/migrations
  *     (nest-cli copies src/database/ via assets config in nest-cli.json)
  */
 @Injectable()
 export class ToolsLoadMigrationsService implements OnApplicationBootstrap {
   private static readonly MIGRATIONS_DIR = path.join(
-    __dirname,
+    import.meta.dirname,
     '..',
     '..',
     '..',

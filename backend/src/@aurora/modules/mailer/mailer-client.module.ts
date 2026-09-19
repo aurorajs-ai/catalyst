@@ -24,7 +24,7 @@ export class MailerCLientModule {
       };
     }
 
-    const srcPath = join(__dirname, '..', '..', '..');
+    const srcPath = join(import.meta.dirname, '..', '..', '..');
 
     return {
       module: MailerCLientModule,
