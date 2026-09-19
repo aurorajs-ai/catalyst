@@ -21,10 +21,10 @@
 
 ## 2. Tooling first: CLI 12 + TypeScript 6 on a still-CommonJS app
 
-- [ ] 2.1 Bump `@nestjs/cli` to `^12.0.3`, `@nestjs/schematics` to `^12.0.3` and `typescript` to `^6.0.2` in `backend/package.json`, leaving the Nest runtime at 11 and the app at CommonJS. Verify with `pnpm --filter aurora-back build` (0 errors) and `pnpm --filter aurora-back test` (baseline counts from 1.1).
-- [ ] 2.2 **[SUPERVISED]** Bump `typescript` to `^6.0.2` in `packages/core-back/package.json`. Verify with `pnpm core:build` (0 errors) and `pnpm core:test` (61/1012).
-- [ ] 2.3 Prove the unlock probe P8 predicts: hand-write ONE explicit alias specifier in a backend file (`…/index.js`), build, and boot `node dist/main.js`. Verify the CLI rewrote it and the app started; then revert the single edit. Without this, the sweep in group 6 is blind.
-- [ ] 2.4 Commit steps 2.1-2.2 as one reviewable unit, then rebase onto `main` and re-run 2.1/2.2's verifications.
+- [x] 2.1 Bump `@nestjs/cli` to `^12.0.3`, `@nestjs/schematics` to `^12.0.3` and `typescript` to `^6.0.2` in `backend/package.json`, leaving the Nest runtime at 11 and the app at CommonJS. Verify with `pnpm --filter aurora-back build` (0 errors) and `pnpm --filter aurora-back test` (baseline counts from 1.1).
+- [x] 2.2 **[SUPERVISED]** Bump `typescript` to `^6.0.2` in `packages/core-back/package.json`. Verify with `pnpm core:build` (0 errors) and `pnpm core:test` (61/1012).
+- [x] 2.3 Prove the unlock probe P8 predicts: hand-write ONE explicit alias specifier in a backend file (`…/index.js`), build, and boot `node dist/main.js`. Verify the CLI rewrote it and the app started; then revert the single edit. Without this, the sweep in group 6 is blind.
+- [x] 2.4 Commit steps 2.1-2.2 as one reviewable unit, then rebase onto `main` and re-run 2.1/2.2's verifications.
 
 ## 3. The codemod, built before it is applied (test-first)
 
