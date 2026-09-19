@@ -446,7 +446,7 @@ export function buildBcRelationsModuleEntry(schema: ModuleDefinitionSchema): BcR
     // SAME `@app/<bc>/` tree, the module barrel is still the public surface
     // a sibling file imports from (HR-BARRELS-002) — not a reach-in relative
     // path to the module's internal `infrastructure/drizzle/` subdirectory.
-    importPath: `@app/${bcKebab}/${modKebab}`,
+    importPath: `@app/${bcKebab}/${modKebab}/index.js`,
     key: schemaMapKey(schema.boundedContextName, schema.moduleName),
     relations,
     tableSymbol: tableSymbol(schema.boundedContextName, schema.moduleName),
@@ -476,7 +476,7 @@ export function buildCustomFieldValueRelationsModuleEntry(
     // Satellite of the parent module (design.md D2: "no separate .aurora.yaml
     // aggregate") — the value table's pgTable symbol is exported from the
     // SAME module barrel as the parent, not a barrel of its own.
-    importPath: `@app/${bcKebab}/${modKebab}`,
+    importPath: `@app/${bcKebab}/${modKebab}/index.js`,
     key: customFieldValueSchemaMapKey(schema),
     relations: [{ expression: `r.one.${ownKey}()`, label: toCamelCase(schema.moduleName) }],
     tableSymbol: getCustomFieldValueTableSymbol(schema),
@@ -508,7 +508,7 @@ export function buildI18nTableRelationsModuleEntry(
     // Satellite of the parent module (same convention as the custom-field-value
     // companion) — the i18n table's pgTable symbol is exported from the SAME
     // module barrel as the parent, not a barrel of its own.
-    importPath: `@app/${bcKebab}/${modKebab}`,
+    importPath: `@app/${bcKebab}/${modKebab}/index.js`,
     key: i18nTableSchemaMapKey(schema),
     relations: [{ expression: `r.one.${ownKey}()`, label: toCamelCase(schema.moduleName) }],
     tableSymbol: getI18nTableTableSymbol(schema),

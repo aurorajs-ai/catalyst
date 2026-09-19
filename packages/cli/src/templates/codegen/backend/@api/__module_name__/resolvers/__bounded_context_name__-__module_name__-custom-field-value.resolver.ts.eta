@@ -6,7 +6,7 @@
 <%_
   const importsArray = [
     { items: ['Parent', 'ResolveField', 'Resolver'], path: '@nestjs/graphql' },
-    { items: [it.schema.aggregateName], path: '@api/graphql' },
+    { items: [it.schema.aggregateName], path: '@api/graphql.js' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

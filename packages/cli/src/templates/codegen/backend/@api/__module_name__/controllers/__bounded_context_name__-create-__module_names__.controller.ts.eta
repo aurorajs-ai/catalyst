@@ -12,18 +12,18 @@
         `${it.schema.aggregateName}Dto`,
         `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Dto`,
       ],
-      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/index.js`,
     },
     {
       items: [
         `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
       ],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/index.js`,
     },
   ];
 _%>
 <% if (it.schema.hasOAuth) { -%>
-<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators/index.js' }); _%>
 <% } -%>
 <% if (it.schema.hasAuditing) { -%>
 <%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
@@ -33,7 +33,7 @@ _%>
 _%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: ['CurrentAccount', 'TenantPolicy'], path: it.config.AURORA_CORE_BACK }); _%>
-<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql.js' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')

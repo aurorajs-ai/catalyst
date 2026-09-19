@@ -57,7 +57,7 @@ describe('backend codegen — @app barrel exports the custom-field-value table (
   it('exports the value table symbol from the sibling schema file', () => {
     const rendered = render(INDEX_TPL, { schema: CUSTOM_FIELDS_SCHEMA });
     expect(rendered).to.match(
-      /export \{ iamCustomFieldsSampleCustomFieldValueTable \} from '\.\/infrastructure\/drizzle\/iam-drizzle-custom-fields-sample-custom-field-value\.schema'/,
+      /export \{ iamCustomFieldsSampleCustomFieldValueTable \} from '\.\/infrastructure\/drizzle\/iam-drizzle-custom-fields-sample-custom-field-value\.schema\.js'/,
     );
   });
 

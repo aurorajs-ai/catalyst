@@ -20,16 +20,16 @@ _%>
   { items: ['HandlerMeta', 'QueryStatement'], path: it.config.AURORA_CORE_BACK },
   {
       items: [`${bcPascal}Drizzle${modPascal}Repository`],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository.js`,
     },
 ]; _%>
 <% if (hasReadonly) { -%>
 <%_ importsArray.push({
   items: [updatePayloadTypeName],
-  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}.js`,
 }); _%>
 <% } else { -%>
-<%_ importsArray.push({ items: [updateInputName], path: '@api/graphql' }); _%>
+<%_ importsArray.push({ items: [updateInputName], path: '@api/graphql.js' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()

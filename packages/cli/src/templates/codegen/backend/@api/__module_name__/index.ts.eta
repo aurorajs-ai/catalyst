@@ -4,16 +4,16 @@
 */
 // 1 - export DTOs
 <% if (it.filters.isAllowPath(it.schema, 'get', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'dto', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-${it.fmt.toKebabCase(it.schema.moduleName)}.dto.ts`)) { -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.dto';
+export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.dto.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'dto', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.dto.ts`)) { -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.dto';
+export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.dto.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'dto', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.dto.ts`)) { -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.dto';
+export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.dto.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'update', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'dto', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleNames)}.dto.ts`)) { -%>
-export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Dto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.dto';
+export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Dto } from './dto/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.dto.js';
 <% } -%>
 
 // 2 - export controllers
@@ -132,111 +132,111 @@ export {
 
 // 4 - import controllers
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'createBatch', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleNames)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'paginate', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-paginate-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-paginate-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'get', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-${it.fmt.toKebabCase(it.schema.moduleNames)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'getRaw', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-raw-${it.fmt.toKebabCase(it.schema.moduleNames)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-raw-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-raw-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'findById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'update', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleNames)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'upsert', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-upsert-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-upsert-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-upsert-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdController } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'count', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-count-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-count-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'sum', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-sum-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sum-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sum-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'max', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-max-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-max-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'min', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-min-${it.fmt.toKebabCase(it.schema.moduleName)}.controller.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Controller } from './controllers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.controller.js';
 <% } -%>
 <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
 <% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'controllers', `${it.filters.getAdditionalApiFileName(additionalApi)}.controller.ts`)) { -%>
-import { <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Controller } from './controllers/<%= it.filters.getAdditionalApiFileName(additionalApi) %>.controller';
+import { <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Controller } from './controllers/<%= it.filters.getAdditionalApiFileName(additionalApi) %>.controller.js';
 <% } -%>
 <% } -%>
 
 // 5 - import resolvers
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'createBatch', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-create-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'paginate', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-paginate-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-paginate-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-paginate-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'get', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'getRaw', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-get-raw-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-raw-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>GetRaw<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-get-raw-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'findById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'update', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'upsert', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-upsert-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-upsert-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-upsert-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'deleteById', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdResolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'count', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-count-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-count-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'sum', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-sum-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sum-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sum-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'max', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-max-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-max-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'min', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-min-${it.fmt.toKebabCase(it.schema.moduleName)}.resolver.ts`)) { -%>
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver';
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Resolver } from './resolvers/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.resolver.js';
 <% } -%>
 <% for (const additionalApi of (it.schema.additionalApis ?? [])) { -%>
 <% if (it.filters.isAllowPath(it.schema, 'additionalApi', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'resolvers', `${it.filters.getAdditionalApiFileName(additionalApi)}.resolver.ts`)) { -%>
-import { <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Resolver } from './resolvers/<%= it.filters.getAdditionalApiFileName(additionalApi) %>.resolver';
+import { <%= it.filters.getClassNameAdditionalApi(additionalApi) %>Resolver } from './resolvers/<%= it.filters.getAdditionalApiFileName(additionalApi) %>.resolver.js';
 <% } -%>
 <% } -%>
 

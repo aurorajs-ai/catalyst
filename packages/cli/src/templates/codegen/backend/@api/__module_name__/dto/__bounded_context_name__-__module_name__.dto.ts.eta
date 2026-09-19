@@ -12,7 +12,7 @@ _%>
 <% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
 <%_ importsArray.push({
  items: `${it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}${it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}Dto`,
- path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}`,
+ path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}/index.js`,
 }); _%>
 <% } -%>
 <% } -%>
@@ -22,7 +22,7 @@ _%>
 <% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
 <%_ importsArray.push({
  items: `${it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}${it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}Dto`,
- path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}`,
+ path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}/index.js`,
 }); _%>
 <% } -%>
 <% } -%>
@@ -32,7 +32,7 @@ _%>
 <% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
 <%_ importsArray.push({
  items: `${it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}${it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}Dto`,
- path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}`,
+ path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}/index.js`,
 }); _%>
 <% } -%>
 <% } -%>
@@ -41,7 +41,7 @@ _%>
 <% if (prop.relationship.aggregateName !== it.schema.aggregateName) { -%>
 <%_ importsArray.push({
  items: `${it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}${it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}Dto`,
- path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}`,
+ path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath))}/${it.fmt.toKebabCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath))}/index.js`,
 }); _%>
 <% } -%>
 <% } -%>
@@ -49,14 +49,14 @@ _%>
 <% for (const prop of it.filters.getPrimaryKeyPropertiesFromPivotTable(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push({
  items: `${it.filters.getAggregateNameFromPropertyRelationship(prop.modulePath)}Dto`,
- path: `${it.config.API_CONTAINER}/${prop.modulePath}`,
+ path: `${it.config.API_CONTAINER}/${prop.modulePath}/index.js`,
 }); _%>
 <% } -%>
 <% if (it.filters.hasEnumProperties(it.schema.aggregateProperties)) { -%>
 <% for (const prop of it.filters.getEnumProperties(it.schema.aggregateProperties)) { -%>
 <%_ importsArray.push({
  items: `${it.schema.aggregateName}${it.fmt.toPascalCase(prop.name)}Enum`,
- path: '@api/graphql',
+ path: '@api/graphql.js',
 }); _%>
 <% } -%>
 <% } -%>

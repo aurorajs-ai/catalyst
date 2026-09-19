@@ -218,7 +218,7 @@ describe('backend codegen — i18n table-strategy CRUD', () => {
     it('exports the companion repository under table + i18n', () => {
       const out = render(T.barrel, buildTemplateData(tableSchema()));
       expect(out).to.match(
-        /export\s*\{\s*CommonDrizzleCountryI18nRepository\s*\}\s*from\s*'\.\/infrastructure\/drizzle\/common-drizzle-country-i18n\.repository'/,
+        /export\s*\{\s*CommonDrizzleCountryI18nRepository\s*\}\s*from\s*'\.\/infrastructure\/drizzle\/common-drizzle-country-i18n\.repository\.js'/,
       );
     });
 

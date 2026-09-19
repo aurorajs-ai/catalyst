@@ -95,8 +95,8 @@ describe('backend codegen — additional-api @ApplySchema emission', () => {
         currentAdditionalApi: MUTATION_API,
         schema: TENANT_SCHEMA,
       });
-      expect(out).to.match(/import\s*\{[^}]*\bMessageMessageFieldSchema\b[^}]*\}\s*from\s*'@app\/message\/message\/domain'/);
-      const domainImportLines = out.split('\n').filter((line) => line.includes("/domain'"));
+      expect(out).to.match(/import\s*\{[^}]*\bMessageMessageFieldSchema\b[^}]*\}\s*from\s*'@app\/message\/message\/domain\/index\.js'/);
+      const domainImportLines = out.split('\n').filter((line) => line.includes("/domain/index.js'"));
       expect(domainImportLines, 'the module domain import must not be duplicated').to.have.lengthOf(1);
     });
 

@@ -77,7 +77,7 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
 
     it('imports the parent table symbol from the sibling schema file (same directory, relative import)', () => {
       expect(rendered).to.match(
-        /import\s*\{[^}]*\biamTagTable\b[^}]*\}\s*from\s*'\.\/iam-drizzle-tag\.schema'/,
+        /import\s*\{[^}]*\biamTagTable\b[^}]*\}\s*from\s*'\.\/iam-drizzle-tag\.schema\.js'/,
       );
     });
 

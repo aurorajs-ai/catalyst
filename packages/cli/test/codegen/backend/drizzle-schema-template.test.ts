@@ -106,7 +106,7 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
     // drizzle-kit's parser follows imports from the schema glob, and a barrel
     // drags the whole module graph (domain/application, possibly cyclic) into it.
     expect(rendered).to.match(
-      /import\s*\{[^}]*oAuthClientTable[^}]*\}\s*from\s*'@app\/o-auth\/client\/infrastructure\/drizzle\/o-auth-drizzle-client\.schema'/,
+      /import\s*\{[^}]*oAuthClientTable[^}]*\}\s*from\s*'@app\/o-auth\/client\/infrastructure\/drizzle\/o-auth-drizzle-client\.schema\.js'/,
     );
     expect(rendered).to.not.match(/from\s*'@app\/o-auth\/client'/);
   });

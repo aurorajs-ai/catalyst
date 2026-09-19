@@ -23,27 +23,27 @@ _%>
   { items: isI18nTable ? ['HandlerMeta', 'Uuid'] : ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
     items: [`${bcPascal}Drizzle${modPascal}Repository`],
-    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository.js`,
   },
   ...(isI18nTable
     ? [
         {
           items: [`${bcPascal}Drizzle${modPascal}I18nRepository`],
-          path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-i18n.repository`,
+          path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-i18n.repository.js`,
         },
       ]
     : []),
 ]; _%>
 <% if (isI18nTable) { -%>
-<%_ importsArray.push({ items: [it.schema.aggregateName], path: '@api/graphql' }); _%>
+<%_ importsArray.push({ items: [it.schema.aggregateName], path: '@api/graphql.js' }); _%>
 <% } -%>
 <% if (hasReadonly) { -%>
 <%_ importsArray.push({
   items: [createPayloadTypeName],
-  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}.js`,
 }); _%>
 <% } else { -%>
-<%_ importsArray.push({ items: [createInputName], path: '@api/graphql' }); _%>
+<%_ importsArray.push({ items: [createInputName], path: '@api/graphql.js' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
