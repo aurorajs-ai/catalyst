@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 import { BusinessPartnerPortalBusinessPartnerTenantGroupDto } from './business-partner-portal-create-business-partner.dto.js';
 
@@ -11,12 +12,12 @@ export class BusinessPartnerPortalUpdateBusinessPartnerByIdDto {
   // present when the caller edits the tenant group. See the create DTO's
   // BusinessPartnerPortalBusinessPartnerTenantGroupDto header comment.
   @ApiProperty({
-    type: BusinessPartnerPortalBusinessPartnerTenantGroupDto,
+    type: () => BusinessPartnerPortalBusinessPartnerTenantGroupDto,
     description:
       'Nested tenant group (design D4): syncs the child IamTenant when present. Optional.',
     required: false,
   })
-  tenant?: BusinessPartnerPortalBusinessPartnerTenantGroupDto;
+  tenant?: WrapperType<BusinessPartnerPortalBusinessPartnerTenantGroupDto>;
   /* #endregion customizations */
 
   @ApiProperty({

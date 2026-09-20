@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
  */
 import { BusinessPartnerPortalSalesInvoiceHeaderDto } from '@api/business-partner-portal/sales-invoice-header/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalSalesInvoicePositionDto {
@@ -32,7 +33,7 @@ export class BusinessPartnerPortalSalesInvoicePositionDto {
     type: () => BusinessPartnerPortalSalesInvoiceHeaderDto,
     description: 'BusinessPartnerPortalSalesInvoiceHeader [input here api field description]',
   })
-  salesInvoiceHeader?: BusinessPartnerPortalSalesInvoiceHeaderDto;
+  salesInvoiceHeader?: WrapperType<BusinessPartnerPortalSalesInvoiceHeaderDto>;
 
   @ApiProperty({
     type: Number,

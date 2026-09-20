@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalUpdateSupplierDocumentByIdDto } from '@api/business-partner-portal/supplier-document/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
@@ -142,9 +143,9 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   approvalNotes?: string;
 
   @ApiProperty({
-    type: BusinessPartnerPortalUpdateSupplierDocumentByIdDto,
+    type: () => BusinessPartnerPortalUpdateSupplierDocumentByIdDto,
     description:
       'Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).',
   })
-  supplierDocument?: BusinessPartnerPortalUpdateSupplierDocumentByIdDto;
+  supplierDocument?: WrapperType<BusinessPartnerPortalUpdateSupplierDocumentByIdDto>;
 }

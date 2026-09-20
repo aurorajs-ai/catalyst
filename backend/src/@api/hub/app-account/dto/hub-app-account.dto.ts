@@ -4,6 +4,7 @@
  */
 import { HubAppDto } from '@api/hub/app/index.js';
 import { IamAccountDto } from '@api/iam/account/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class HubAppAccountDto {
@@ -19,7 +20,7 @@ export class HubAppAccountDto {
     type: () => HubAppDto,
     description: 'HubApp [input here api field description]',
   })
-  app?: HubAppDto;
+  app?: WrapperType<HubAppDto>;
 
   @ApiProperty({
     type: String,
@@ -33,7 +34,7 @@ export class HubAppAccountDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: Boolean,

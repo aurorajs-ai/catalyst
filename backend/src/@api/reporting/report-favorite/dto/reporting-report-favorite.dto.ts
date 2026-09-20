@@ -4,6 +4,7 @@
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { ReportingReportDto } from '@api/reporting/report/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReportingReportFavoriteDto {
@@ -19,7 +20,7 @@ export class ReportingReportFavoriteDto {
     type: () => ReportingReportDto,
     description: 'ReportingReport [input here api field description]',
   })
-  report?: ReportingReportDto;
+  report?: WrapperType<ReportingReportDto>;
 
   @ApiProperty({
     type: String,
@@ -33,7 +34,7 @@ export class ReportingReportFavoriteDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: Boolean,

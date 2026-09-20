@@ -3,6 +3,7 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamTenantDto {
@@ -32,7 +33,7 @@ export class IamTenantDto {
     type: () => IamTenantDto,
     description: 'IamTenant [input here api field description]',
   })
-  parent?: IamTenantDto;
+  parent?: WrapperType<IamTenantDto>;
 
   @ApiProperty({
     type: String,
@@ -75,7 +76,7 @@ export class IamTenantDto {
     description:
       'Many-to-many relationship defining which accounts (users/services) belong to this tenant. An account can be associated with multiple tenants, enabling cross-organizational access (e.g., consultants working with multiple clients, shared service accounts). A tenant typically has many accounts representing its users and service integrations. When accounts are added/removed from a tenant, the denormalizedTenantIds array in the account entity is automatically updated for query performance optimization. NULL or empty indicates a tenant with no assigned users (new or archived tenant). Critical for multi-tenancy data isolation and access control enforcement.',
   })
-  accounts?: IamAccountDto[];
+  accounts?: WrapperType<IamAccountDto>[];
 
   @ApiProperty({
     type: String,

@@ -4,6 +4,7 @@
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningAccountProductionOrderPositionDto {
@@ -19,7 +20,7 @@ export class ProductionPlanningAccountProductionOrderPositionDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: String,
@@ -32,5 +33,5 @@ export class ProductionPlanningAccountProductionOrderPositionDto {
     type: () => ProductionPlanningProductionOrderPositionDto,
     description: 'ProductionPlanningProductionOrderPosition [input here api field description]',
   })
-  productionOrderPosition?: ProductionPlanningProductionOrderPositionDto;
+  productionOrderPosition?: WrapperType<ProductionPlanningProductionOrderPositionDto>;
 }

@@ -6,6 +6,7 @@ import { ProductionPlanningProductionOrderPositionStatusEnum } from '@api/graphq
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { ProductionPlanningProductionOrderHeaderDto } from '@api/production-planning/production-order-header/index.js';
 import { ProductionPlanningProductionOrderPositionEventDto } from '@api/production-planning/production-order-position-event/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningProductionOrderPositionDto {
@@ -35,7 +36,7 @@ export class ProductionPlanningProductionOrderPositionDto {
     type: () => ProductionPlanningProductionOrderHeaderDto,
     description: 'ProductionPlanningProductionOrderHeader [input here api field description]',
   })
-  productionOrderHeader?: ProductionPlanningProductionOrderHeaderDto;
+  productionOrderHeader?: WrapperType<ProductionPlanningProductionOrderHeaderDto>;
 
   @ApiProperty({
     enum: ProductionPlanningProductionOrderPositionStatusEnum,
@@ -119,14 +120,14 @@ export class ProductionPlanningProductionOrderPositionDto {
     description:
       'Many-to-many relationship with IAM accounts representing operators assigned to this production order position. Each position can have multiple operators working on it, and each operator can be assigned to multiple positions. Used for workforce management, shift tracking, and production responsibility assignment.',
   })
-  accounts?: IamAccountDto[];
+  accounts?: WrapperType<IamAccountDto>[];
 
   @ApiProperty({
     type: () => [ProductionPlanningProductionOrderPositionEventDto],
     description:
       'One-to-many relationship with production events. Each position has a chronological log of manufacturing events (weighings, operations, stops) used for traceability and duration/yield tracking.',
   })
-  events?: ProductionPlanningProductionOrderPositionEventDto[];
+  events?: WrapperType<ProductionPlanningProductionOrderPositionEventDto>[];
 
   @ApiProperty({
     type: String,

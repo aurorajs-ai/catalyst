@@ -4,6 +4,7 @@
  */
 import { IamPermissionDto } from '@api/iam/permission/index.js';
 import { IamRoleDto } from '@api/iam/role/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamPermissionRoleDto {
@@ -18,7 +19,7 @@ export class IamPermissionRoleDto {
     type: () => IamPermissionDto,
     description: 'IamPermission [input here api field description]',
   })
-  permission?: IamPermissionDto;
+  permission?: WrapperType<IamPermissionDto>;
 
   @ApiProperty({
     type: String,
@@ -31,5 +32,5 @@ export class IamPermissionRoleDto {
     type: () => IamRoleDto,
     description: 'IamRole [input here api field description]',
   })
-  role?: IamRoleDto;
+  role?: WrapperType<IamRoleDto>;
 }

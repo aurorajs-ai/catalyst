@@ -4,6 +4,7 @@
  */
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
 import { BusinessPartnerPortalPaymentModeDto } from '@api/business-partner-portal/payment-mode/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalPaymentCollectionModeDto {
@@ -33,7 +34,7 @@ export class BusinessPartnerPortalPaymentCollectionModeDto {
     type: () => BusinessPartnerPortalBusinessPartnerDto,
     description: 'BusinessPartnerPortalBusinessPartner [input here api field description]',
   })
-  businessPartner?: BusinessPartnerPortalBusinessPartnerDto;
+  businessPartner?: WrapperType<BusinessPartnerPortalBusinessPartnerDto>;
 
   @ApiProperty({
     type: String,
@@ -47,7 +48,7 @@ export class BusinessPartnerPortalPaymentCollectionModeDto {
     type: () => BusinessPartnerPortalPaymentModeDto,
     description: 'BusinessPartnerPortalPaymentMode [input here api field description]',
   })
-  paymentMode?: BusinessPartnerPortalPaymentModeDto;
+  paymentMode?: WrapperType<BusinessPartnerPortalPaymentModeDto>;
 
   @ApiProperty({
     type: String,

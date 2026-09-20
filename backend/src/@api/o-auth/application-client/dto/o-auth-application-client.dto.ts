@@ -4,6 +4,7 @@
  */
 import { OAuthApplicationDto } from '@api/o-auth/application/index.js';
 import { OAuthClientDto } from '@api/o-auth/client/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthApplicationClientDto {
@@ -18,7 +19,7 @@ export class OAuthApplicationClientDto {
     type: () => OAuthApplicationDto,
     description: 'OAuthApplication [input here api field description]',
   })
-  application?: OAuthApplicationDto;
+  application?: WrapperType<OAuthApplicationDto>;
 
   @ApiProperty({
     type: String,
@@ -31,5 +32,5 @@ export class OAuthApplicationClientDto {
     type: () => OAuthClientDto,
     description: 'OAuthClient [input here api field description]',
   })
-  client?: OAuthClientDto;
+  client?: WrapperType<OAuthClientDto>;
 }
