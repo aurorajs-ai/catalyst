@@ -11,10 +11,8 @@
 export { DashboardLayoutItemDto } from './dto/dashboard-layout-item.dto.js';
 
 // 2 - export controllers
-export {};
 
 // 3 - export resolvers
-export {};
 
 // 4 - import controllers
 
