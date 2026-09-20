@@ -4,6 +4,7 @@
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { IamPermissionDto } from '@api/iam/permission/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamRoleDto {
@@ -62,14 +63,14 @@ export class IamRoleDto {
     description:
       'Many-to-many relationship defining the permissions granted to this role. Each role can have zero or more permissions representing specific capabilities (e.g., "Iam.CreateUser", "Sales.ViewReports"). Users assigned this role inherit all associated permissions for authorization checks. Managed through the iam_permissions_roles pivot table. Changes to role permissions automatically trigger updates to denormalized permission data in all associated accounts. NULL or empty indicates a role with no permissions (no access granted).',
   })
-  permissions?: IamPermissionDto[];
+  permissions?: WrapperType<IamPermissionDto>[];
 
   @ApiProperty({
     type: () => [IamAccountDto],
     description:
       "Many-to-many relationship with accounts that have been assigned this role. An account can have multiple roles, and a role can be assigned to multiple accounts. This enables flexible RBAC where users inherit permissions from all their assigned roles. Managed through the iam_roles_accounts pivot table. When this relationship changes, the affected accounts' denormalized permission structures (denormalizedPermissions, denormalizedApplicationCodes) are automatically recalculated for fast authorization. NULL or empty indicates a role not yet assigned to any accounts.",
   })
-  accounts?: IamAccountDto[];
+  accounts?: WrapperType<IamAccountDto>[];
 
   @ApiProperty({
     type: String,

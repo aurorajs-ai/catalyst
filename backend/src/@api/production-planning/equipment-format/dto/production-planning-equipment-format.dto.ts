@@ -3,6 +3,7 @@
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
 import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningEquipmentFormatDto {
@@ -37,7 +38,7 @@ export class ProductionPlanningEquipmentFormatDto {
     type: () => ProductionPlanningEquipmentDto,
     description: 'ProductionPlanningEquipment [input here api field description]',
   })
-  equipment?: ProductionPlanningEquipmentDto;
+  equipment?: WrapperType<ProductionPlanningEquipmentDto>;
 
   @ApiProperty({
     type: String,

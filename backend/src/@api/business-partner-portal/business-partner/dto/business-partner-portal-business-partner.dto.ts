@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeDto } from '@api/business-partner-portal/payment-collection-mode/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalBusinessPartnerDto {
@@ -28,7 +29,7 @@ export class BusinessPartnerPortalBusinessPartnerDto {
     description:
       'Foreign key reference to the IAM tenant that owns this business partner. One-to-one relationship — each business partner belongs to exactly one tenant for multi-tenancy data isolation. Required field. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal).',
   })
-  tenant?: IamTenantDto;
+  tenant?: WrapperType<IamTenantDto>;
 
   @ApiProperty({
     type: Number,
@@ -95,14 +96,14 @@ export class BusinessPartnerPortalBusinessPartnerDto {
     description:
       'One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.',
   })
-  contacts?: BusinessPartnerPortalPartnerContactDto[];
+  contacts?: WrapperType<BusinessPartnerPortalPartnerContactDto>[];
 
   @ApiProperty({
     type: () => [BusinessPartnerPortalPaymentCollectionModeDto],
     description:
       'One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.',
   })
-  paymentCollectionModes?: BusinessPartnerPortalPaymentCollectionModeDto[];
+  paymentCollectionModes?: WrapperType<BusinessPartnerPortalPaymentCollectionModeDto>[];
 
   @ApiProperty({
     type: Object,

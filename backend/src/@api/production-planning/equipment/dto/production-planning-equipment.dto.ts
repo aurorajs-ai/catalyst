@@ -7,6 +7,7 @@ import { ProductionPlanningEquipmentFormatDto } from '@api/production-planning/e
 import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
 import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
 import { ProductionPlanningRoomDto } from '@api/production-planning/room/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningEquipmentDto {
@@ -41,7 +42,7 @@ export class ProductionPlanningEquipmentDto {
     description:
       'Many-to-many relationship defining the processes this equipment can perform. Managed through the production_planning_equipment_process pivot table; processes deleted from the process module no longer surface in equipment reads (the pivot join drops them), though pivot rows are not FK-enforced (per project convention). NULL or empty indicates equipment with no processes assigned yet. Note: production-order-position.equipments snapshots this list at assignment time and does NOT stay in sync with later changes here (by design).',
   })
-  processes: ProductionPlanningProcessDto[];
+  processes: WrapperType<ProductionPlanningProcessDto>[];
 
   @ApiProperty({
     type: String,
@@ -54,7 +55,7 @@ export class ProductionPlanningEquipmentDto {
     type: () => ProductionPlanningProductionCenterDto,
     description: 'ProductionPlanningProductionCenter [input here api field description]',
   })
-  productionCenter?: ProductionPlanningProductionCenterDto;
+  productionCenter?: WrapperType<ProductionPlanningProductionCenterDto>;
 
   @ApiProperty({
     type: String,
@@ -67,14 +68,14 @@ export class ProductionPlanningEquipmentDto {
     type: () => ProductionPlanningRoomDto,
     description: 'ProductionPlanningRoom [input here api field description]',
   })
-  room?: ProductionPlanningRoomDto;
+  room?: WrapperType<ProductionPlanningRoomDto>;
 
   @ApiProperty({
     type: () => [ProductionPlanningEquipmentFormatDto],
     description:
       'Collection of format accessories attached to this equipment. For example, sieve meshes with different grain sizes. Each format defines a configuration variant for production.',
   })
-  equipmentFormats?: ProductionPlanningEquipmentFormatDto[];
+  equipmentFormats?: WrapperType<ProductionPlanningEquipmentFormatDto>[];
 
   @ApiProperty({
     type: String,

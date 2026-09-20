@@ -4,6 +4,7 @@
  */
 import { IamAccountTypeEnum } from '@api/graphql.js';
 import { IamUpdateUserByIdDto } from '@api/iam/user/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamUpdateAccountByIdDto {
@@ -103,9 +104,9 @@ export class IamUpdateAccountByIdDto {
   tenantIds?: string[];
 
   @ApiProperty({
-    type: IamUpdateUserByIdDto,
+    type: () => IamUpdateUserByIdDto,
     description:
       "One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data.",
   })
-  user?: IamUpdateUserByIdDto;
+  user?: WrapperType<IamUpdateUserByIdDto>;
 }

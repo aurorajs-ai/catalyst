@@ -12,6 +12,7 @@ import { ProductionPlanningIssueTypeDto } from '@api/production-planning/issue-t
 import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
 import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';
 import { ProductionPlanningRoomDto } from '@api/production-planning/room/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningProductionOrderPositionEventDto {
@@ -41,7 +42,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
     type: () => ProductionPlanningProductionOrderPositionDto,
     description: 'ProductionPlanningProductionOrderPosition [input here api field description]',
   })
-  productionOrderPosition?: ProductionPlanningProductionOrderPositionDto;
+  productionOrderPosition?: WrapperType<ProductionPlanningProductionOrderPositionDto>;
 
   @ApiProperty({
     type: String,
@@ -55,7 +56,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     enum: ProductionPlanningProductionOrderPositionEventStatusEnum,
@@ -76,7 +77,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
     type: () => ProductionPlanningProcessDto,
     description: 'ProductionPlanningProcess [input here api field description]',
   })
-  process?: ProductionPlanningProcessDto;
+  process?: WrapperType<ProductionPlanningProcessDto>;
 
   @ApiProperty({
     type: String,
@@ -90,7 +91,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
     type: () => ProductionPlanningRoomDto,
     description: 'ProductionPlanningRoom [input here api field description]',
   })
-  room?: ProductionPlanningRoomDto;
+  room?: WrapperType<ProductionPlanningRoomDto>;
 
   @ApiProperty({
     type: String,
@@ -104,7 +105,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
     type: () => ProductionPlanningEquipmentDto,
     description: 'ProductionPlanningEquipment [input here api field description]',
   })
-  equipment?: ProductionPlanningEquipmentDto;
+  equipment?: WrapperType<ProductionPlanningEquipmentDto>;
 
   @ApiProperty({
     type: String,
@@ -139,7 +140,7 @@ export class ProductionPlanningProductionOrderPositionEventDto {
     type: () => ProductionPlanningIssueTypeDto,
     description: 'ProductionPlanningIssueType [input here api field description]',
   })
-  issueType?: ProductionPlanningIssueTypeDto;
+  issueType?: WrapperType<ProductionPlanningIssueTypeDto>;
 
   @ApiProperty({
     type: Number,

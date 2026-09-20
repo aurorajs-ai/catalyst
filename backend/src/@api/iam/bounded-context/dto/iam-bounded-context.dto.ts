@@ -3,6 +3,7 @@
  * @source cliter/iam/bounded-context.aurora.yaml
  */
 import { IamPermissionDto } from '@api/iam/permission/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamBoundedContextDto {
@@ -54,7 +55,7 @@ export class IamBoundedContextDto {
     description:
       "Collection of permissions associated with this bounded context. Each permission defines access to specific operations within the bounded context's modules. Managed through the grid elements manager component.",
   })
-  permissions?: IamPermissionDto[];
+  permissions?: WrapperType<IamPermissionDto>[];
 
   @ApiProperty({
     type: String,

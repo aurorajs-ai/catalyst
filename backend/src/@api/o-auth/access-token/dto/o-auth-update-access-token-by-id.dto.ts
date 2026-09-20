@@ -3,6 +3,7 @@
  * @source cliter/o-auth/access-token.aurora.yaml
  */
 import { OAuthUpdateRefreshTokenByIdDto } from '@api/o-auth/refresh-token/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthUpdateAccessTokenByIdDto {
@@ -57,9 +58,9 @@ export class OAuthUpdateAccessTokenByIdDto {
   expiresAt?: string;
 
   @ApiProperty({
-    type: OAuthUpdateRefreshTokenByIdDto,
+    type: () => OAuthUpdateRefreshTokenByIdDto,
     description:
       'One-to-one relationship with a refresh token. When present, the refresh token can be used to obtain a new access token after this one expires.',
   })
-  refreshToken?: OAuthUpdateRefreshTokenByIdDto;
+  refreshToken?: WrapperType<OAuthUpdateRefreshTokenByIdDto>;
 }

@@ -4,6 +4,7 @@
  */
 import { IamBoundedContextDto } from '@api/iam/bounded-context/index.js';
 import { IamRoleDto } from '@api/iam/role/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamPermissionDto {
@@ -40,14 +41,14 @@ export class IamPermissionDto {
     type: () => IamBoundedContextDto,
     description: 'IamBoundedContext [input here api field description]',
   })
-  boundedContext?: IamBoundedContextDto;
+  boundedContext?: WrapperType<IamBoundedContextDto>;
 
   @ApiProperty({
     type: () => [IamRoleDto],
     description:
       'Many-to-many relationship with roles. Represents all roles that have been granted this permission. Used to determine which roles can perform the actions covered by this permission.',
   })
-  roles?: IamRoleDto[];
+  roles?: WrapperType<IamRoleDto>[];
 
   @ApiProperty({
     type: String,

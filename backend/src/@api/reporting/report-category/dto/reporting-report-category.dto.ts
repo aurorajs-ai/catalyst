@@ -3,6 +3,7 @@
  * @source cliter/reporting/report-category.aurora.yaml
  */
 import { ReportingReportDto } from '@api/reporting/report/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReportingReportCategoryDto {
@@ -37,7 +38,7 @@ export class ReportingReportCategoryDto {
     description:
       'Inverse navigation: the set of Report rows classified under this category.The FK lives on Report.categoryId — this side is navigation only (no FK onreport_category). Used for cascade awareness and admin tooling.',
   })
-  reports?: ReportingReportDto[];
+  reports?: WrapperType<ReportingReportDto>[];
 
   @ApiProperty({
     type: String,

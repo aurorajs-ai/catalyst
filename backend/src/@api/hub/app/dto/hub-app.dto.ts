@@ -3,6 +3,7 @@
  * @source cliter/hub/app.aurora.yaml
  */
 import { OAuthApplicationDto } from '@api/o-auth/application/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class HubAppDto {
@@ -82,7 +83,7 @@ export class HubAppDto {
     description:
       "Foreign-key reference to the OAuthApplication provisioned for this satellite app. One-to-one (avoidConstraint: no physical FK, keeping hub and o-auth decoupled at the DB level). Set during registration by the HUB create-app handler and never updated afterwards. The referenced OAuthApplication holds code = client_id and secret = client_secret used by the satellite's .env.",
   })
-  application?: OAuthApplicationDto;
+  application?: WrapperType<OAuthApplicationDto>;
 
   @ApiProperty({
     type: Boolean,

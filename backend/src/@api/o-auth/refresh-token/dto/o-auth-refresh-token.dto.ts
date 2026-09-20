@@ -3,6 +3,7 @@
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
 import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthRefreshTokenDto {
@@ -33,7 +34,7 @@ export class OAuthRefreshTokenDto {
     description:
       'ID of the associated access token. One-to-one relationship ensures each refresh token is tied to a specific access token instance.',
   })
-  accessToken?: OAuthAccessTokenDto;
+  accessToken?: WrapperType<OAuthAccessTokenDto>;
 
   @ApiProperty({
     type: String,

@@ -4,6 +4,7 @@
  */
 import { IamAccountDto } from '@api/iam/account/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamTenantAccountDto {
@@ -18,7 +19,7 @@ export class IamTenantAccountDto {
     type: () => IamTenantDto,
     description: 'IamTenant [input here api field description]',
   })
-  tenant?: IamTenantDto;
+  tenant?: WrapperType<IamTenantDto>;
 
   @ApiProperty({
     type: String,
@@ -31,5 +32,5 @@ export class IamTenantAccountDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 }
