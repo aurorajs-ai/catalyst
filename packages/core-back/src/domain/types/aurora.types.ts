@@ -128,3 +128,11 @@ export interface ValidationRules {
   unsigned?: boolean;
   default?: any;
 }
+
+/**
+ * Identity alias for a decorated property/parameter typed with a class that can sit in an
+ * import cycle. `emitDecoratorMetadata` reads a direct class reference eagerly into
+ * `design:type`, which native ESM's per-binding TDZ throws on if the cycle has not finished
+ * evaluating; wrapping the reference here makes TypeScript emit `Object` instead.
+ */
+export type WrapperType<T> = T;
