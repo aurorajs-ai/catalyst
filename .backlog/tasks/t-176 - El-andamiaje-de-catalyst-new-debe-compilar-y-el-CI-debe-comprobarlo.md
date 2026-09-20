@@ -1,10 +1,10 @@
 ---
 id: T-176
 title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-09-20 21:49'
+updated_date: '2026-09-20 22:29'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -57,3 +57,25 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Medición del 2026-09-20 y decisión de aplazar
+
+Decisión del propietario (2026-09-21): T-176 se aplaza hasta que haga falta generar una instalación nueva con catalyst new. Vuelve a To Do sin cambios de código. La rama task/T-176 y su worktree se retiraron vacíos.
+
+El problema NO viene de T-174 (NestJS 12). Medido en el commit 8d582e4d4 (2026-09-05, NestJS 11): el espejo ya llevaba 73 imports de @app en aurora-field-schemas.ts y 5 de @api en app.module.ts, con src/@app y src/@api vacíos. Causa: catalyst generate añade entradas a los agregadores (registerBcInDrizzleAggregation y registerModuleInFieldSchemaRegistry en packages/cli/src/generator, code-writer.ts) y nada las quita; el empaquetador limpia dos ficheros con una lista de nombres a mano.
+
+Backend ensamblado con catalyst new, sin paquetes: nest build da 155 errores (no 158). Por fichero: aurora-drizzle-schema.ts 69 (12 imports rotos más 57 en cascada de tipos), aurora-field-schemas.ts 60, bridges.module.ts 14 (5 imports rotos más 9 identificadores sin import), app.module.ts 5, storage-account.providers.ts 2, @bridges/storage-account 5. Sin paso de limpieza hoy: los dos agregadores de @config/drizzle, @config/storage-account y @bridges/storage-account (el glob de exclusión de copyApplication no lo cubre). La forma vacía válida de los agregadores es un objeto literal vacío por cada constante exportada; el generador ancla por estructura, no por marcador.
+
+El diseño del cambio OpenSpec verify-scaffolded-app-builds solo cubre app.module.ts y bridges.module.ts (19 de los 155 errores) y no tiene tarea para el criterio 5. Su contexto está caducado: gap-finder ya no se importa, el conjunto de imports rotos de bridges.module.ts cambió, core-back va por ^4.0.0 y no ^2.0.0, y su afirmación de que el frontend no tiene el problema es falsa. Hay que reescribir design.md y tasks.md antes de aplicar.
+
+Frontend ensamblado con catalyst new, sin paquetes: no puede compilar. El prebuild (graphql-codegen) falla porque @aurora/modules/authentication usa OAuthCreateTokenInput, OAuthRevokeTokenInput y OAuthCreateImpersonateTokenInput, que viven en @api/o-auth/flows/graphql/flows.graphql y solo llegan con el paquete identity de catalyst add. Ninguna limpieza del empaquetador lo arregla. El criterio 2, leído literal, no se puede cumplir sin decidir antes qué unidad compila.
+
+Con new más add identity: el codegen del frontend pasa, pero ng build da 22 errores porque la plantilla pide core-front ^1.0.9, npm tiene hasta 1.1.0 sin el Query DSL, y la 2.0.0 local está sin publicar. El backend baja a 138 errores y aparecen defectos nuevos: o-auth depende de @bridges/tools/key-value y tools no tiene paquete en BACK_PACKAGES; wireBridgesModule escribe un import a @bridges/iam/index.js que el paquete iam no distribuye. catalyst add no tiene modo no interactivo (falla sin TTY), así que un CI no lo puede ejecutar. Los paquetes hub y dashboard existen en disco y ningún menú los alcanza.
+
+Funciones silenciosas de code-writer.mjs: en una pasada real de publish.mjs solo dos llamadas caen en el camino silencioso, ambas removeObjectProperty sobre environment.msEntraId desde scripts/packager/frontend/application.mjs línea 294. Esa propiedad ya no existe en el origen; la llamada es código muerto y hay que retirarla al hacer que la función lance.
+
+Decisión pendiente al retomar, antes de tocar código: qué unidad debe compilar el CI. Opción 1, new para el backend y new más add identity para los dos stacks; amplía el alcance a packages/cli/src/generator y a la dependencia de tools. Opción 2, mover identity a la base del andamiaje; cambia el contrato de generación. Opción 3, partir la tarea: backend, guarda, funciones silenciosas y CI de backend aquí, y el frontend en una tarea nueva. Requisito previo en cualquier caso: publicar core-front 2.0.0 y subir el suelo de la plantilla.
+<!-- SECTION:NOTES:END -->
