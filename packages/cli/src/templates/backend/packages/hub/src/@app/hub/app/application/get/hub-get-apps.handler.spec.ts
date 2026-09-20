@@ -32,7 +32,7 @@ vi.mock('@app/hub/app/application/get/hub-get-apps.service.js', () => ({
 }));
 vi.mock('@app/hub/app/index.js', async () => {
   const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service.js')>(
-    '@app/hub/app/application/get/hub-get-apps.service',
+    '@app/hub/app/application/get/hub-get-apps.service.js',
   );
   return { HubGetAppsService: mod.HubGetAppsService };
 });
