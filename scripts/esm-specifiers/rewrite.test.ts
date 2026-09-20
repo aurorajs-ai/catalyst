@@ -216,51 +216,76 @@ describe('extractSpecifiers', () => {
     );
   });
 
-  it('extracts jest.requireMock(...) and vi.importMock(...)', () => {
+  it('extracts jest.requireMock(...) and vi.importMock(...), reporting the exact offset of each', () => {
     const source = [
       `const mocked = jest.requireMock('@app/iam');`,
       `const mod = await vi.importMock('./domain');`,
       '',
     ].join('\n');
+    const found = extractSpecifiers(source);
 
     assert.deepEqual(
-      extractSpecifiers(source).map((s) => s.specifier),
+      found.map((s) => s.specifier),
+      ['@app/iam', './domain'],
+    );
+    assert.deepEqual(
+      found.map((s) => source.slice(s.start, s.end)),
       ['@app/iam', './domain'],
     );
   });
 
-  it('extracts vi.importMock<typeof import(...)>(...), generic and call on the same line', () => {
+  it('extracts vi.importMock<typeof import(...)>(...), generic and call on the same line, at their own offsets', () => {
     const source = [
       `const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service.js')>(`,
       `  '@app/hub/app/application/get/hub-get-apps.service',`,
       `);`,
       '',
     ].join('\n');
+    const found = extractSpecifiers(source);
 
     assert.deepEqual(
-      extractSpecifiers(source).map((s) => s.specifier),
+      found.map((s) => s.specifier),
       [
         '@app/hub/app/application/get/hub-get-apps.service.js',
         '@app/hub/app/application/get/hub-get-apps.service',
       ],
     );
+    // Each offset must point at ITS OWN occurrence — the generic's `typeof import('...')` and
+    // the call argument are two distinct spans, not the same text found twice.
+    assert.deepEqual(
+      found.map((s) => source.slice(s.start, s.end)),
+      [
+        '@app/hub/app/application/get/hub-get-apps.service.js',
+        '@app/hub/app/application/get/hub-get-apps.service',
+      ],
+    );
+    assert.ok(found[1] !== undefined && found[1].start > (found[0]?.end ?? -1));
   });
 
-  it('extracts vi.importMock<\\n typeof import(...)\\n>(...), generic split across lines', () => {
+  it('extracts vi.importMock<\\n typeof import(...)\\n>(...), generic split across lines, at their own offsets', () => {
     const source = [
       `const createMod = await vi.importMock<`,
       `  typeof import('@app/hub/app/application/create/hub-create-app.service.js')`,
       `>('@app/hub/app/application/create/hub-create-app.service');`,
       '',
     ].join('\n');
+    const found = extractSpecifiers(source);
 
     assert.deepEqual(
-      extractSpecifiers(source).map((s) => s.specifier),
+      found.map((s) => s.specifier),
       [
         '@app/hub/app/application/create/hub-create-app.service.js',
         '@app/hub/app/application/create/hub-create-app.service',
       ],
     );
+    assert.deepEqual(
+      found.map((s) => source.slice(s.start, s.end)),
+      [
+        '@app/hub/app/application/create/hub-create-app.service.js',
+        '@app/hub/app/application/create/hub-create-app.service',
+      ],
+    );
+    assert.ok(found[1] !== undefined && found[1].start > (found[0]?.end ?? -1));
   });
 
   it('leaves a bare package specifier out of nothing special — it is still extracted, resolution decides', () => {
@@ -351,6 +376,35 @@ describe('rewriteSource', () => {
     assert.equal(result.changed, false);
     assert.equal(result.newSource, source);
     assert.deepEqual(result.unresolved, [{ specifier: '../missing', line: 1 }]);
+  });
+
+  // Shape copied from hub-get-apps.handler.spec.ts's `vi.importMock<typeof import('...')>(...)`
+  // call, generic split across the opening line and the argument on its own line. Proves the
+  // call argument and the generic's `typeof import('...')` are spliced independently: each
+  // gains `.js` at its OWN offset, not by re-finding the same text twice.
+  it('rewrites a real vi.importMock<typeof import(...)>(...) call, generic and argument each at their own offset', () => {
+    const exists = (p: string): boolean =>
+      p === '/repo/src/@app/hub/app/application/get/hub-get-apps.service.ts';
+    const source = [
+      `  const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service')>(`,
+      `    '@app/hub/app/application/get/hub-get-apps.service',`,
+      `  );`,
+      '',
+    ].join('\n');
+
+    const result = rewriteSource(source, importer, aliasPaths, exists);
+
+    assert.equal(
+      result.newSource,
+      [
+        `  const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service.js')>(`,
+        `    '@app/hub/app/application/get/hub-get-apps.service.js',`,
+        `  );`,
+        '',
+      ].join('\n'),
+    );
+    assert.equal(result.changed, true);
+    assert.deepEqual(result.unresolved, []);
   });
 
   it('is a no-op when nothing needs rewriting', () => {
