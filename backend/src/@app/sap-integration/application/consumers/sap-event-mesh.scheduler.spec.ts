@@ -8,8 +8,8 @@
  * ConfigService once per drainQueue() tick and threads it into every pull()
  * call in the batch. No DB / SapConnection lookup is performed.
  */
-import type { Mock } from 'vitest';
 import { ConfigService } from '@nestjs/config';
+import type { Mock } from 'vitest';
 import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
 import { SapEventMeshScheduler } from './sap-event-mesh.scheduler.js';
 

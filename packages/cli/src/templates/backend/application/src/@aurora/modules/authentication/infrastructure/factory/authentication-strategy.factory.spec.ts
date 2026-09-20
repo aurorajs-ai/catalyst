@@ -10,9 +10,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ACCOUNT_LOADER } from '../../domain/ports/index.js';
-import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
 import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
+import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
 
 // ---------------------------------------------------------------------------
 // JwtSignerAdapter — none mode

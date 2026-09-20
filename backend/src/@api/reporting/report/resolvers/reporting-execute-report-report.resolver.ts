@@ -12,7 +12,10 @@
  *    Without this the handler throws UnauthorizedException for every caller.
  */
 import { IamAccount } from '@api/graphql.js';
-import { ExecuteReportInput, ReportingExecuteReportReportHandler } from '@app/reporting/report/index.js';
+import {
+  ExecuteReportInput,
+  ReportingExecuteReportReportHandler,
+} from '@app/reporting/report/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import type { ReportResult } from '@aurora/modules/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';

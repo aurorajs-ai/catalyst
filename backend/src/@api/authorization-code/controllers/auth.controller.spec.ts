@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -6,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import type { AxiosError } from 'axios';
 import type { Response } from 'express';
 import { of, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 
 import { PkceVerifierStoreService } from '../pkce/index.js';
 import { AuthController } from './auth.controller.js';

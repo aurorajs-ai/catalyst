@@ -4,11 +4,11 @@
  * This test exercises the guard CLASS DIRECTLY with a faked ExecutionContext, so it
  * needs no TestingModule and no real ConfigService/CACHE_MANAGER wiring.
  */
-import type { Mock } from 'vitest';
 import { Api } from '@aurorajs.dev/core-back';
 import { ExecutionContext } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import * as anonymousAccountModule from '../../domain/anonymous-account.js';
 import { AuthenticationJwtGuard } from './authentication-jwt.guard.js';
 
@@ -132,8 +132,7 @@ describe('AuthenticationJwtGuard', () => {
       const ctxA = makeHttpContext(containerA);
       const ctxB = makeHttpContext(containerB);
 
-      vi
-        .spyOn(Api, 'getRequestFromExecutionContext')
+      vi.spyOn(Api, 'getRequestFromExecutionContext')
         .mockReturnValueOnce(containerA)
         .mockReturnValueOnce(containerB);
 
@@ -173,9 +172,10 @@ describe('AuthenticationJwtGuard', () => {
       // code path (none mode) never fires when JWT mode is active.
       const createAnonymousSpy = vi.spyOn(anonymousAccountModule, 'createAnonymousAccount');
 
-      vi
-        .spyOn(Object.getPrototypeOf(Object.getPrototypeOf(guard)), 'canActivate')
-        .mockResolvedValue(true);
+      vi.spyOn(
+        Object.getPrototypeOf(Object.getPrototypeOf(guard)),
+        'canActivate',
+      ).mockResolvedValue(true);
 
       await guard.canActivate(ctx);
 

@@ -34,12 +34,12 @@ vi.mock('@aurora/services/bootstrap-gate.js', () => ({
   bootstrapSeederIsEnabled: vi.fn().mockReturnValue(true),
 }));
 
-import type { Mock } from 'vitest';
 import { HubGetAppsService } from '@app/hub/app/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
 import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder.js';
 
 // ─── helpers ────────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
-import type { Mock } from 'vitest';
 import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account/index.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).

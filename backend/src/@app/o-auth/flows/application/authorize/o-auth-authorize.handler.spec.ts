@@ -1,10 +1,10 @@
-import type { Mock } from 'vitest';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { InvalidRequestError } from '../../domain/errors/index.js';
 import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types.js';
 import { OAuthAuthorizeHandler } from './o-auth-authorize.handler.js';

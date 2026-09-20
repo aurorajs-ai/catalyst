@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationSapSyncError, SapIntegrationUpdateSapSyncErrorsInput } from '@api/graphql.js';
+import {
+  SapIntegrationSapSyncError,
+  SapIntegrationUpdateSapSyncErrorsInput,
+} from '@api/graphql.js';
 import { SapIntegrationGetSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/get/sap-integration-get-sap-sync-errors.service.js';
 import { SapIntegrationUpdateSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-errors.service.js';
 import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';

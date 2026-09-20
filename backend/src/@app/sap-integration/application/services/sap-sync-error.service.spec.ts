@@ -9,13 +9,13 @@
  * assert that record() maps its input to the expected create payload,
  * and that a create service failure is logged and swallowed.
  */
-import type { Mock } from 'vitest';
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
 import { SapIntegrationCreateSapSyncErrorService } from '@app/sap-integration/sap-sync-error/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { SapSyncErrorService } from './sap-sync-error.service.js';
 
 // ─── Suite ───────────────────────────────────────────────────────────────────

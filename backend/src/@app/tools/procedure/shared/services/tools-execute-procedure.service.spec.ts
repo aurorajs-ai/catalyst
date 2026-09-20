@@ -2,10 +2,10 @@
 // Drizzle raw-SQL contract: DRIZZLE_CONNECTION exposes `execute`/`transaction`
 // (see DrizzleRawSqlConnection in the service), no more Sequelize `Transaction`
 // or a live model *instance* — flag updates are parameterized UPDATE by id.
-import type { MockedFunction } from 'vitest';
 import { ToolsProcedureTypeEnum } from '@api/graphql.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
+import type { MockedFunction } from 'vitest';
 import { ToolsExecuteProcedureService } from './tools-execute-procedure.service.js';
 
 describe('ToolsExecuteProcedureService', () => {

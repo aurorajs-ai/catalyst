@@ -4,11 +4,6 @@ import {
   ProductionPlanningDrizzleAccountProductionOrderPositionRepository,
 } from './account-production-order-position/index.js';
 import {
-  ProductionPlanningDrizzleEquipmentRepository,
-  ProductionPlanningEquipmentHandlers,
-  ProductionPlanningEquipmentServices,
-} from './equipment/index.js';
-import {
   ProductionPlanningDrizzleEquipmentFormatRepository,
   ProductionPlanningEquipmentFormatHandlers,
   ProductionPlanningEquipmentFormatServices,
@@ -18,6 +13,11 @@ import {
   ProductionPlanningEquipmentProcessHandlers,
   ProductionPlanningEquipmentProcessServices,
 } from './equipment-process/index.js';
+import {
+  ProductionPlanningDrizzleEquipmentRepository,
+  ProductionPlanningEquipmentHandlers,
+  ProductionPlanningEquipmentServices,
+} from './equipment/index.js';
 import {
   ProductionPlanningDrizzleIssueTypeRepository,
   ProductionPlanningIssueTypeHandlers,
@@ -44,15 +44,15 @@ import {
   ProductionPlanningProductionOrderHeaderServices,
 } from './production-order-header/index.js';
 import {
-  ProductionPlanningDrizzleProductionOrderPositionRepository,
-  ProductionPlanningProductionOrderPositionHandlers,
-  ProductionPlanningProductionOrderPositionServices,
-} from './production-order-position/index.js';
-import {
   ProductionPlanningDrizzleProductionOrderPositionEventRepository,
   ProductionPlanningProductionOrderPositionEventHandlers,
   ProductionPlanningProductionOrderPositionEventServices,
 } from './production-order-position-event/index.js';
+import {
+  ProductionPlanningDrizzleProductionOrderPositionRepository,
+  ProductionPlanningProductionOrderPositionHandlers,
+  ProductionPlanningProductionOrderPositionServices,
+} from './production-order-position/index.js';
 import {
   ProductionPlanningDrizzleRoomRepository,
   ProductionPlanningRoomHandlers,

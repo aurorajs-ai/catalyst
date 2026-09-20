@@ -8,8 +8,11 @@
  * Permission enforcement is tested at integration level via the seed pattern.
  */
 
+import type {
+  IQueueInspectorPort,
+  QueueManagerJobJson,
+} from '@app/queue-manager/domain/ports/index.js';
 import type { Mocked } from 'vitest';
-import type { IQueueInspectorPort, QueueManagerJobJson } from '@app/queue-manager/domain/ports/index.js';
 import {
   QueueManagerAuthorResolver,
   QueueManagerDestroyResolver,

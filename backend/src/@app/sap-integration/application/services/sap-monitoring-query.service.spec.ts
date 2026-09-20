@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql.js';
 import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log/index.js';
 import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { SapMonitoringQueryService } from './sap-monitoring-query.service.js';
 
 describe('SapMonitoringQueryService', () => {

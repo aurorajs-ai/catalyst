@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import {
   PartnerCreatePartnerReplicaService,
   PartnerFindPartnerReplicaService,
@@ -8,6 +7,7 @@ import {
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { SapEvent } from '@bridges/sap-integration/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -139,7 +139,7 @@ describe('BusinessPartnerProjectorAdapter', () => {
       );
     });
 
-    it('coerces a numeric BusinessPartner key to a string, matching origin/main\'s String(value)', () => {
+    it("coerces a numeric BusinessPartner key to a string, matching origin/main's String(value)", () => {
       const numericEvent = { ...CREATED_EVENT, data: { BusinessPartner: 1000667 } };
 
       const spec = adapter.fetchSpec(numericEvent as unknown as typeof CREATED_EVENT);

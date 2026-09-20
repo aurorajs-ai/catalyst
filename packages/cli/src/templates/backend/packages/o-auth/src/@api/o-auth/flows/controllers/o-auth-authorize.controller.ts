@@ -1,4 +1,7 @@
-import type { OAuthAuthorizeCodeResult, OAuthAuthorizeRedirectResult } from '@app/o-auth/flows/index.js';
+import type {
+  OAuthAuthorizeCodeResult,
+  OAuthAuthorizeRedirectResult,
+} from '@app/o-auth/flows/index.js';
 import { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import { Controller, Get, Query, Req, Res, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';

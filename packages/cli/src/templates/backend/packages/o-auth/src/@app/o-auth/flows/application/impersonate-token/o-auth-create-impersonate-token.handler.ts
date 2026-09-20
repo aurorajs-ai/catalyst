@@ -1,5 +1,11 @@
-import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports/index.js';
-import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/ports/index.js';
+import {
+  ACCOUNT_LOADER,
+  type IAccountLoader,
+} from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  TOOLS_KEY_VALUE_CONFIG,
+  type IToolsKeyValueConfig,
+} from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   ImpersonationChainError,

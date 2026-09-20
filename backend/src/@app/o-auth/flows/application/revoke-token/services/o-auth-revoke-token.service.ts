@@ -11,7 +11,10 @@ import {
   type IAccountCacheInvalidator,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { OAuthRevokeTokenInput, OAuthRevokeTokenResponse } from '../../../domain/flows.types.js';
+import type {
+  OAuthRevokeTokenInput,
+  OAuthRevokeTokenResponse,
+} from '../../../domain/flows.types.js';
 
 @Injectable()
 export class OAuthRevokeTokenService {

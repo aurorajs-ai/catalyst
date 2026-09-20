@@ -3,10 +3,10 @@
 // PARENT (user) by the child (account) via EXISTS, `relations.account: true`
 // loads the child so `user.account.isActive` is readable — the two are
 // separate DSL blocks by design (D3a: dar-forma-a-hijos ≠ filtrar-padres).
-import type { Mock } from 'vitest';
 import { IamDrizzleUserRepository } from '@app/iam/user/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
+import type { Mock } from 'vitest';
 import { IamFindUserByUsernamePasswordService } from './iam-find-user-by-username-password.service.js';
 
 const KNOWN_USERNAME = 'carlos';

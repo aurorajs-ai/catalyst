@@ -1,6 +1,6 @@
-import type { Mock } from 'vitest';
 import { InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { Mock } from 'vitest';
 import { setTimeZoneApplication } from './dayjs-config.function.js';
 
 describe('setTimeZoneApplication', () => {

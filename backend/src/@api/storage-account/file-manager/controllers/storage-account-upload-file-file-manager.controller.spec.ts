@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
 } from '@app/storage-account/file-manager/index.js';
 import { BadRequestException } from '@nestjs/common';
+import type { Mock } from 'vitest';
 
 import { StorageAccountMulterFile } from '../shared/index.js';
 import { StorageAccountUploadFileFileManagerController } from './storage-account-upload-file-file-manager.controller.js';

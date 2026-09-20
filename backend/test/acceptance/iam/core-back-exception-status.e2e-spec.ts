@@ -152,9 +152,8 @@ describe('core-back exceptions — declared status survives the package boundary
     await app.init();
 
     // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
-    const tagRepositoryModule = await import(
-      '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js'
-    );
+    const tagRepositoryModule =
+      await import('@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js');
     const TagRepositoryClass: typeof IamDrizzleTagRepository =
       tagRepositoryModule.IamDrizzleTagRepository;
 

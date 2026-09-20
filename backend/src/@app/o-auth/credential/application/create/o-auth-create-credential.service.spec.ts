@@ -5,10 +5,10 @@
 // runtime value IS the same string the writer specs already assert — so the genuine red→green
 // proof here is the `@ts-expect-error` directive itself: red while `payload: any` raises no
 // error (TS2578, unused directive), green once the payload is typed.
-import type { MockedFunction } from 'vitest';
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
 import { OAuthDrizzleCredentialRepository } from '@app/o-auth/credential/index.js';
 import { Test } from '@nestjs/testing';
+import type { MockedFunction } from 'vitest';
 import { OAuthCreateCredentialService } from './o-auth-create-credential.service.js';
 
 describe('OAuthCreateCredentialService — typed write contract (grantType compile-time)', () => {

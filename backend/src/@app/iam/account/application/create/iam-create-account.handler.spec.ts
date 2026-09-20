@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import { IamAccount, IamAccountTypeEnum, IamCreateAccountInput } from '@api/graphql.js';
 import {
   IamCreateAccountService,
@@ -14,6 +13,7 @@ import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { IamCreateAccountHandler } from './iam-create-account.handler.js';
 
 const ACCOUNT_ID = 'a1111111-a111-4111-8111-111111111111';

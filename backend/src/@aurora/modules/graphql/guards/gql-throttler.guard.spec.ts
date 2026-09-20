@@ -1,5 +1,5 @@
-import type { Mock } from 'vitest';
 import { ExecutionContext } from '@nestjs/common';
+import type { Mock } from 'vitest';
 
 vi.mock('@aurorajs.dev/core-back', () => ({
   Api: { getRequestFromExecutionContext: vi.fn() },

@@ -2,7 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
-import { HubApp, HubCreateAppInput, HubUpdateAppByIdInput, HubUpdateAppsInput } from '@api/graphql.js';
+import {
+  HubApp,
+  HubCreateAppInput,
+  HubUpdateAppByIdInput,
+  HubUpdateAppsInput,
+} from '@api/graphql.js';
 import { hubAppTable } from '@app/hub/app/infrastructure/drizzle/hub-drizzle-app.schema.js';
 import {
   AuditingRunner,

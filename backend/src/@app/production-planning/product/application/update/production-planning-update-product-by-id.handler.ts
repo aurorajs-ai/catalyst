@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
-import { ProductionPlanningProduct, ProductionPlanningUpdateProductByIdInput } from '@api/graphql.js';
+import {
+  ProductionPlanningProduct,
+  ProductionPlanningUpdateProductByIdInput,
+} from '@api/graphql.js';
 import { ProductionPlanningFindProductByIdService } from '@app/production-planning/product/application/find/production-planning-find-product-by-id.service.js';
 import { ProductionPlanningUpdateProductByIdService } from '@app/production-planning/product/application/update/production-planning-update-product-by-id.service.js';
 import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain/index.js';

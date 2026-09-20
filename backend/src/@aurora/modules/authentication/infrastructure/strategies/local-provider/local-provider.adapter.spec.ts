@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { randomUUID } from 'node:crypto';
+import type { Mock } from 'vitest';
 import { ACCOUNT_LOADER, type AuthenticatedAccount } from '../../../domain/ports/index.js';
 import { buildJwtAccountCacheKey } from '../cache-key.js';
 import { LocalProviderAdapter } from './local-provider.adapter.js';

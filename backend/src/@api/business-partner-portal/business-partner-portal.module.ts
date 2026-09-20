@@ -22,11 +22,11 @@ import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from 
 /* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
+import { BusinessPartnerPortalSeeder } from './business-partner-portal.seeder.js';
 import {
   BusinessPartnerPortalBusinessPartnerApiControllers,
   BusinessPartnerPortalBusinessPartnerApiResolvers,
 } from './business-partner/index.js';
-import { BusinessPartnerPortalSeeder } from './business-partner-portal.seeder.js';
 import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,

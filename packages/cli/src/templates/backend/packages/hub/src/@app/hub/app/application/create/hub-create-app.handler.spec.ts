@@ -66,7 +66,6 @@ vi.mock('@bridges/iam/bounded-context/index.js', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
-import type { Mock } from 'vitest';
 import { HubCreateAppInput } from '@api/graphql.js';
 import { HubCreateAppService, HubFindAppByIdService } from '@app/hub/app/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
@@ -80,6 +79,7 @@ import {
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { HubCreateAppHandler } from './hub-create-app.handler.js';
 
 // ——— Test data ———————————————————————————————————————————————————————————————

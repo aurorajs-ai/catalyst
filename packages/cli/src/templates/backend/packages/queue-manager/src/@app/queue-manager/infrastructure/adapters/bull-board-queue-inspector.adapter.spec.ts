@@ -7,9 +7,9 @@
  *
  * Design D3: build Queue by name + global connection, map results to DTOs.
  */
-import type { Mock } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';
+import type { Mock } from 'vitest';
 import type {
   QueueManagerJobJson,
   QueueManagerQueueSummary,

@@ -1,7 +1,7 @@
-import type { Mock } from 'vitest';
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
+import type { Mock } from 'vitest';
 // Sub-barrel imports, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/errors` and
 // `domain/ports` are both zero-side-effect (plain error classes; interfaces + Symbol tokens).
