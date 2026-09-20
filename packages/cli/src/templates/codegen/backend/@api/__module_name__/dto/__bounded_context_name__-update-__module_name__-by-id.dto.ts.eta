@@ -7,6 +7,9 @@
     { items: ['ApiProperty'], path: '@nestjs/swagger' },
   ];
 _%>
+<% if (it.filters.getWithImportRelationshipOneToOneProperties(it.schema.aggregateProperties).some((prop) => prop.type !== it.propertyType.ID)) { -%>
+<%_ importsArray.push({ items: ['WrapperType'], path: it.config.AURORA_CORE_BACK }); _%>
+<% } -%>
 <% for (const prop of it.filters.getWithImportRelationshipOneToOneProperties(it.schema.aggregateProperties)) { -%>
 <% if (prop.type !== it.propertyType.ID) { -%>
 <%_ importsArray.push({
@@ -66,13 +69,13 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
 <% } else { -%>
   @ApiProperty({
-    type       : <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdDto,
+    type       : () => <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdDto,
     description: '<%= prop.description ? it.filters.escapeSingleQuotes(it.filters.singleLine(prop.description)) : `${it.fmt.toCamelCase(prop.name)} [input here api field description]` %>',
 <% if (prop.example) { -%>
     example    : <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
 <% } -%>
   })
-  <%= it.fmt.toCamelCase(prop.name) %>?: <%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdDto;
+  <%= it.fmt.toCamelCase(prop.name) %>?: WrapperType<<%= it.fmt.toPascalCase(it.filters.getBoundedContextNameFromPropertyRelationship(prop.relationship.modulePath)) %>Update<%= it.fmt.toPascalCase(it.filters.getModuleNameFromPropertyRelationship(prop.relationship.modulePath)) %>ByIdDto>;
 
 <% } -%>
 <% } else if (prop.type === it.propertyType.ENUM) { -%>
