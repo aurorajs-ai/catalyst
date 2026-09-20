@@ -21,7 +21,7 @@ describe('IamMeAccountHandler', () => {
       user: { name: 'Ada', surname: 'Lovelace' },
     } as unknown as IamAccount;
 
-    const result = await handler.main(account);
+    const result = handler.main(account);
 
     // Same reference back: the handler surfaces the context account; it does not re-fetch.
     expect(result).toBe(account);

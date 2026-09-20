@@ -16,9 +16,7 @@ const basic = (clientId: string, clientSecret: string): string =>
 
 const buildContext = (overrides: { authorization?: string } = {}): { req: Request } => ({
   req: {
-    headers: {
-      ...(overrides.authorization !== undefined ? { authorization: overrides.authorization } : {}),
-    },
+    headers: overrides.authorization !== undefined ? { authorization: overrides.authorization } : {},
   } as unknown as Request,
 });
 

@@ -118,4 +118,4 @@ async function bootstrap(): Promise<void> {
   await app.listen(configService.get<number>('APP_PORT') ?? 3000);
 }
 
-bootstrap();
+void bootstrap();

@@ -5,4 +5,4 @@ async function bootstrap(): Promise<void> {
   await repl(AppModule);
 }
 
-bootstrap();
+void bootstrap();

@@ -159,7 +159,7 @@ export class ReportQueryBuilder {
     tenantPredicates: string[],
     options: BuildExecuteOptions = {},
   ): { sql: string; bind: Record<string, unknown> } {
-    const bind: Record<string, unknown> = { ...(options.binds ?? {}) };
+    const bind: Record<string, unknown> = { ...options.binds };
 
     const selectParts = this.buildSelectParts(cube, selection);
     const fromClause = cube.primaryTableSql;
