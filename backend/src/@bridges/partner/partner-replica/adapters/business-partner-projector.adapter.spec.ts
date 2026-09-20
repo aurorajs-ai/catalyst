@@ -131,6 +131,13 @@ describe('BusinessPartnerProjectorAdapter', () => {
       expect(createService.main).not.toHaveBeenCalled();
       expect(updateByIdService.main).not.toHaveBeenCalled();
     });
+
+    it('throws instead of building a key from a non-string BusinessPartner field', () => {
+      const malformedEvent = { ...CREATED_EVENT, data: { BusinessPartner: { nested: true } } };
+      expect(() => adapter.fetchSpec(malformedEvent as typeof CREATED_EVENT)).toThrow(
+        /BusinessPartner/,
+      );
+    });
   });
 
   // ─── project() — INSERT path (row does not exist) ────────────────────────
