@@ -4,7 +4,7 @@ paths:
   - "backend/test/**"
 ---
 
-# Ámbito backend (NestJS 11 + Drizzle + DDD por capas)
+# Ámbito backend (NestJS 12 + Drizzle + DDD por capas)
 
 Antes de escribir código, lee **`backend/CLAUDE.md`** — lleva la tabla
 `Skills (Auto-invoke based on context)` que enruta cada tarea a su skill.
