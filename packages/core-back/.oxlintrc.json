@@ -11,14 +11,24 @@
   // `src/` and `test/` relative to its own directory and never visits this
   // package, so a rule declared there would evaluate nothing.
   //
-  // oxlint has no native `no-restricted-imports` (measured: absent from
-  // `oxlint --rules`), so the check is a minimal local jsPlugin instead of
-  // the former ESLint rule — see tools/oxlint-plugins/no-solution-imports.js
-  // for why `eslint-plugin-boundaries` does not fit this specific check.
+  // `oxlint --rules` prints nothing for every query in this install — an empty output, not a
+  // negative — so it does NOT mean the native rule is absent. MEASURED with oxlint 1.83.0: the
+  // native `no-restricted-imports` exists and flags these same patterns; the glob needs the
+  // double star (`@app/**`), not the single star ESLint used (`@app/*`), which does not match a
+  // deep specifier like `@app/iam/index.js`.
   // ─────────────────────────────────────────────────────────────────────
-  "jsPlugins": ["./tools/oxlint-plugins/no-solution-imports.js"],
   "rules": {
-    "no-solution-imports/no-solution-imports": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/backend/src/**", "@app/**", "@api/**", "@bridges/**", "@config/**"],
+            "message": "The framework package cannot import solution code. Invert the dependency: declare a port here and let the solution supply the adapter."
+          }
+        ]
+      }
+    ],
     // `expect(x.fn).toHaveBeenCalled()` is a legitimate unbound reference in a test.
     "typescript/unbound-method": "off",
     // Method decorators in this codebase (e.g. @Format) wrap sync methods into async at

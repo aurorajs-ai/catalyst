@@ -24,9 +24,9 @@
  * side would evaluate nothing. See design.md D4 (corrected during apply, for core-back) — the same
  * reasoning applies to core-front, which had no `eslint.config.mjs` at all before that change.
  *
- * core-back's own `.oxlintrc.json` has no native `no-restricted-imports` (oxlint ships none —
- * confirmed against `oxlint --rules`), so the check is a local jsPlugin,
- * `tools/oxlint-plugins/no-solution-imports.js`; this section drives oxlint directly (`--format
+ * core-back's own `.oxlintrc.json` configures the NATIVE `no-restricted-imports` rule (oxlint
+ * 1.83.0 has one, despite `oxlint --rules` printing nothing for every query in this install —
+ * that is an empty output, not a negative); this section drives oxlint directly (`--format
  * json`) instead of ESLint's `--format json`.
  *
  * The fixture is written to a real file inside each package's `src/` because oxlint's type-aware
@@ -148,7 +148,7 @@ function parseOxlintJson(stdout: string): LintMessage[] {
 describe('framework/solution import boundary — core-back', () => {
   const packageRoot = path.join(repoRoot, 'packages', 'core-back');
   const { lint: lintInPackage, cleanup } = makePackageOxlintLinter(packageRoot);
-  const BOUNDARY_RULE = 'no-solution-imports(no-solution-imports)';
+  const BOUNDARY_RULE = 'eslint(no-restricted-imports)';
 
   after(cleanup);
 
