@@ -149,7 +149,7 @@
     // (`const { unwanted, ...rest } = x; return rest;`) — already the convention core-back's own
     // former ESLint config declared for the same pattern.
     "eslint/no-unused-vars": [
-      "warn",
+      "error",
       {
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_",
