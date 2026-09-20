@@ -26,7 +26,7 @@ export default async function install(
   declareBackPackageModule(
     ctx,
     'AuthorizationCodeModule',
-    '@api/authorization-code/authorization-code.module',
+    '@api/authorization-code/authorization-code.module.js',
   );
 
   const sharedModule = ctx.sourceFile('@aurora', 'shared.module.ts');
@@ -42,10 +42,11 @@ export default async function install(
     'auth.decorator.ts',
   );
 
-  ImportDriver.createImportItems(authDecorator, '@app/authorization-code', [
-    'AuthenticationJwtGuard',
-    'AuthorizationPermissionsGuard',
-  ]);
+  ImportDriver.createImportItems(
+    authDecorator,
+    '@app/authorization-code/index.js',
+    ['AuthenticationJwtGuard', 'AuthorizationPermissionsGuard'],
+  );
 
   const callExpr = CallExpressionDriver.findCallExpression(
     authDecorator,

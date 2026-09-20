@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
-import { OAuthCreateScopeInput, OAuthScope } from '@api/graphql';
-import { OAuthCreateScopeHandler } from '@app/o-auth/scope';
-import { Auth } from '@aurora/decorators';
+import { OAuthCreateScopeInput, OAuthScope } from '@api/graphql.js';
+import { OAuthCreateScopeHandler } from '@app/o-auth/scope/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

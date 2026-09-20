@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { ToolsCustomFieldGroup, ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql';
-import { ToolsUpdateCustomFieldGroupByIdHandler } from '@app/tools/custom-field-group';
-import { Auth } from '@aurora/decorators';
+import { ToolsCustomFieldGroup, ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql.js';
+import { ToolsUpdateCustomFieldGroupByIdHandler } from '@app/tools/custom-field-group/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

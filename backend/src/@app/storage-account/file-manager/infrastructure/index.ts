@@ -1,1 +1,1 @@
-export * from './storage-account-local-file-manager.service';
+export * from './storage-account-local-file-manager.service.js';

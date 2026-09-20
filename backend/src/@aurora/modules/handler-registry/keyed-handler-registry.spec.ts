@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Handler } from './handler.decorator';
-import { KeyedHandlerRegistry } from './keyed-handler-registry';
+import { Handler } from './handler.decorator.js';
+import { KeyedHandlerRegistry } from './keyed-handler-registry.js';
 
 // ---------------------------------------------------------------------------
 // Fake handler classes — used across scenarios

@@ -1,10 +1,10 @@
-import { DEFAULT_MAX_DEPTH, QueryStatement } from '../../../domain/persistence/query-dsl';
-import { FieldSchema } from '../shared/type-handler.types';
-import type { MaskedPropertyQueryExemption } from './masked-property-exemption';
-import { unsafeAllowMaskedPropertyQuery } from './masked-property-exemption';
-import { MaskedPropertyQueryError } from './masked-property-query.error';
-import { assertNoMaskedPropertyReferences } from './masked-property-query.guard';
-import { MASKED_PROPERTY_TYPES, registerMaskedPropertySchemas } from './masked-property-registry';
+import { DEFAULT_MAX_DEPTH, QueryStatement } from '../../../domain/persistence/query-dsl/index.js';
+import { FieldSchema } from '../shared/type-handler.types.js';
+import type { MaskedPropertyQueryExemption } from './masked-property-exemption.js';
+import { unsafeAllowMaskedPropertyQuery } from './masked-property-exemption.js';
+import { MaskedPropertyQueryError } from './masked-property-query.error.js';
+import { assertNoMaskedPropertyReferences } from './masked-property-query.guard.js';
+import { MASKED_PROPERTY_TYPES, registerMaskedPropertySchemas } from './masked-property-registry.js';
 
 const IamUserSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false },
@@ -530,7 +530,7 @@ describe('assertNoMaskedPropertyReferences — dot-path recursion is bounded lik
     // instead of splitting first"), so this test pins that mechanism white-box: no path segment
     // walk in this module may call `String.prototype.split`. That is a stronger, honest
     // replacement for a black-box assertion that cannot tell the two implementations apart.
-    const splitSpy = jest.spyOn(String.prototype, 'split');
+    const splitSpy = vi.spyOn(String.prototype, 'split');
     try {
       const statement: QueryStatement = {
         order: [{ field: deepParentPath(20000), dir: 'asc' }],

@@ -8,23 +8,22 @@
  * Security invariant:
  *   The handler NEVER uses a caller-supplied accountId; it always uses currentAccount.id.
  *
- * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller —
- *   Jest+@Auth ESM limitation, project memory).
+ * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller).
  *
- * ESM cascade workaround: the hub/app module chain imports o-auth → core-back.
- * We mock the modules that trigger the cascade, following the pattern in hub-create-app.handler.spec.ts.
+ * Dependency-isolation mocking: the hub/app module chain imports o-auth → core-back,
+ * a heavy dependency graph this unit test does not need. We mock the modules that
+ * pull it in, following the pattern in hub-create-app.handler.spec.ts.
  */
 
-// Block the ESM cascade before any imports
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({}));
-jest.mock('@app/hub/app/domain', () => ({}));
-jest.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/hub/app/index.js', () => ({}));
+vi.mock('@app/hub/app/domain/index.js', () => ({}));
+vi.mock('@app/hub/app-account/index.js', () => ({
   HubFindAppAccountByIdService: class HubFindAppAccountByIdService {},
   HubCreateAppAccountService: class HubCreateAppAccountService {},
   HubUpdateAppAccountByIdService: class HubUpdateAppAccountByIdService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
@@ -35,10 +34,10 @@ import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
-} from '@app/hub/app-account';
+} from '@app/hub/app-account/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubToggleFavoriteAppHandler } from './hub-toggle-favorite-app.handler';
+import { HubToggleFavoriteAppHandler } from './hub-toggle-favorite-app.handler.js';
 
 const ACCOUNT_ID = 'acc01111-0000-4000-8000-000000000001';
 const APP_ID_A = 'a000aaaa-0000-4000-8000-000000000001';
@@ -58,13 +57,13 @@ function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, u
 describe('HubToggleFavoriteAppHandler', () => {
   let handler: HubToggleFavoriteAppHandler;
 
-  const findByIdService = { main: jest.fn() };
-  const createService = { main: jest.fn() };
-  const updateService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const createService = { main: vi.fn() };
+  const updateService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         HubToggleFavoriteAppHandler,

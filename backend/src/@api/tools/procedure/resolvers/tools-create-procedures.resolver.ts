@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsCreateProcedureInput } from '@api/graphql';
-import { ToolsCreateProceduresHandler } from '@app/tools/procedure';
-import { Auth } from '@aurora/decorators';
+import { ToolsCreateProcedureInput } from '@api/graphql.js';
+import { ToolsCreateProceduresHandler } from '@app/tools/procedure/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

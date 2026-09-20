@@ -1,6 +1,6 @@
-import { checkCardinality } from './report-cardinality.guard';
-import type { ReportCube } from './report-cube.types';
-import { validateReportSelection } from './report-selection.validator';
+import { checkCardinality } from './report-cardinality.guard.js';
+import type { ReportCube } from './report-cube.types.js';
+import { validateReportSelection } from './report-selection.validator.js';
 
 /**
  * Validates a cube at registration time:

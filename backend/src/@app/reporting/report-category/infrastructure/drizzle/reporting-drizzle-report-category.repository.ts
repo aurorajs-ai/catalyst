@@ -7,8 +7,8 @@ import {
   ReportingReportCategory,
   ReportingUpdateReportCategoriesInput,
   ReportingUpdateReportCategoryByIdInput,
-} from '@api/graphql';
-import { reportingReportCategoryTable } from '@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.schema';
+} from '@api/graphql.js';
+import { reportingReportCategoryTable } from '@app/reporting/report-category/infrastructure/drizzle/reporting-drizzle-report-category.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

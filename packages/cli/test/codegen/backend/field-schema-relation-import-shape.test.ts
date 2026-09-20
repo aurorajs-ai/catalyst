@@ -43,9 +43,9 @@ import {
 const TEMPLATE_FIELD_SCHEMA =
   'backend/@app/__module_name__/domain/__bounded_context_name__-__module_name__.field-schema.ts.eta';
 
-const TARGET_ROOT_BARREL = `@app/${RELATION_TARGET_MODULE_PATH}`;
-const TARGET_DOMAIN_SUB_BARREL = `${TARGET_ROOT_BARREL}/domain`;
-const OWN_ROOT_BARREL = '@app/iam/regen-widget';
+const TARGET_ROOT_BARREL = `@app/${RELATION_TARGET_MODULE_PATH}/index.js`;
+const TARGET_DOMAIN_SUB_BARREL = `@app/${RELATION_TARGET_MODULE_PATH}/domain/index.js`;
+const OWN_ROOT_BARREL = '@app/iam/regen-widget/index.js';
 
 describe('backend codegen — the field-schema and Drizzle-relations sites keep DIFFERENT import shapes', () => {
   it('the field-schema relation import is the domain sub-barrel, never the target root barrel', () => {

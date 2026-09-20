@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-category.aurora.yaml
  */
-import { ReportingCreateReportCategoryInput, ReportingReportCategory } from '@api/graphql';
-import { ReportingCreateReportCategoryHandler } from '@app/reporting/report-category';
-import { Auth } from '@aurora/decorators';
+import { ReportingCreateReportCategoryInput, ReportingReportCategory } from '@api/graphql.js';
+import { ReportingCreateReportCategoryHandler } from '@app/reporting/report-category/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

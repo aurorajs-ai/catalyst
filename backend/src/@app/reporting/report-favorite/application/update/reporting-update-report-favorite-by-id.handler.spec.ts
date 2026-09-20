@@ -18,9 +18,9 @@ import { Test } from '@nestjs/testing';
 import {
   ReportingFindReportFavoriteByIdService,
   ReportingUpdateReportFavoriteByIdService,
-} from '@app/reporting/report-favorite';
+} from '@app/reporting/report-favorite/index.js';
 
-import { ReportingUpdateReportFavoriteByIdHandler } from './reporting-update-report-favorite-by-id.handler';
+import { ReportingUpdateReportFavoriteByIdHandler } from './reporting-update-report-favorite-by-id.handler.js';
 
 const REPORT_ID = 'aaaaaaaa-0000-4000-8000-000000000011';
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -35,12 +35,12 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingUpdateReportFavoriteByIdHandler', () => {
   let handler: ReportingUpdateReportFavoriteByIdHandler;
 
-  const mockEventEmitter = { emit: jest.fn() };
-  const mockUpdateByIdService = { main: jest.fn() };
-  const mockFindByIdService = { main: jest.fn() };
+  const mockEventEmitter = { emit: vi.fn() };
+  const mockUpdateByIdService = { main: vi.fn() };
+  const mockFindByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingUpdateReportFavoriteByIdHandler,

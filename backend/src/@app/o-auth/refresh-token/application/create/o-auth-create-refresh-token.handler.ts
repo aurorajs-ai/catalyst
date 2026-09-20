@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
-import { OAuthCreateRefreshTokenInput, OAuthRefreshToken } from '@api/graphql';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service';
-import { OAuthFindRefreshTokenByIdService } from '@app/o-auth/refresh-token/application/find/o-auth-find-refresh-token-by-id.service';
-import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain';
+import { OAuthCreateRefreshTokenInput, OAuthRefreshToken } from '@api/graphql.js';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/application/create/o-auth-create-refresh-token.service.js';
+import { OAuthFindRefreshTokenByIdService } from '@app/o-auth/refresh-token/application/find/o-auth-find-refresh-token-by-id.service.js';
+import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

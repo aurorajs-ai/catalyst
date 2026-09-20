@@ -1,10 +1,10 @@
 import { InternalServerErrorException } from '@nestjs/common';
-import { typeHandlers } from './type-handler.mapper';
+import { typeHandlers } from './type-handler.mapper.js';
 import {
   buildUnregisteredTypeErrorMessage,
   FieldSchema,
   isFieldSchemaRelation,
-} from './type-handler.types';
+} from './type-handler.types.js';
 
 /**
  * Schema-level guard, independent of any runtime payload/record:

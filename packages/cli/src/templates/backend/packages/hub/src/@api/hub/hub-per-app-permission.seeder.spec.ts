@@ -10,35 +10,37 @@
 // Gate: only runs when bootstrapSeederIsEnabled() returns true.
 // Registration: OnApplicationBootstrap provider in HubModule.
 //
-// ESM workarounds: mock the packages that pull ESM into the test environment.
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/iam/shared', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/iam/shared/index.js', () => ({
   BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
 }));
-jest.mock('@app/hub/app', () => ({
+vi.mock('@app/hub/app/index.js', () => ({
   HubGetAppsService: class HubGetAppsService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({}));
-jest.mock('@bridges/iam/permission', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({}));
+vi.mock('@bridges/iam/permission/index.js', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context', () => ({
+vi.mock('@bridges/iam/bounded-context/index.js', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
-jest.mock('@app/hub/app/domain', () => ({
+vi.mock('@app/hub/app/domain/index.js', () => ({
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
-jest.mock('@aurora/services/bootstrap-gate', () => ({
-  bootstrapSeederIsEnabled: jest.fn().mockReturnValue(true),
+vi.mock('@aurora/services/bootstrap-gate.js', () => ({
+  bootstrapSeederIsEnabled: vi.fn().mockReturnValue(true),
 }));
 
-import { HubGetAppsService } from '@app/hub/app';
-import { bootstrapSeederIsEnabled } from '@aurora/services';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
+import type { Mock } from 'vitest';
+import { HubGetAppsService } from '@app/hub/app/index.js';
+import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder';
+import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder.js';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -51,23 +53,23 @@ function makeApp(code: string, id: string = `app-${code}-uuid`) {
 describe('HubPerAppPermissionSeeder', () => {
   let seeder: HubPerAppPermissionSeeder;
 
-  const getAppsService = { main: jest.fn() };
+  const getAppsService = { main: vi.fn() };
   const permissionWriter = {
-    createForBoundedContext: jest.fn(),
-    findIdByName: jest.fn(),
-    deleteByName: jest.fn(),
-    attachToRole: jest.fn(),
+    createForBoundedContext: vi.fn(),
+    findIdByName: vi.fn(),
+    deleteByName: vi.fn(),
+    attachToRole: vi.fn(),
   };
   const boundedContextWriter = {
-    createForApp: jest.fn(),
-    findIdByName: jest.fn(),
-    deleteByName: jest.fn(),
+    createForApp: vi.fn(),
+    findIdByName: vi.fn(),
+    deleteByName: vi.fn(),
   };
 
-  const mockBootstrapSeederIsEnabled = bootstrapSeederIsEnabled as jest.Mock;
+  const mockBootstrapSeederIsEnabled = bootstrapSeederIsEnabled as Mock;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockBootstrapSeederIsEnabled.mockReturnValue(true);
     getAppsService.main.mockResolvedValue([]);
     permissionWriter.findIdByName.mockResolvedValue(null);

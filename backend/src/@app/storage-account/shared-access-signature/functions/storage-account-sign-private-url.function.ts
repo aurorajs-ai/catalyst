@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 
-import { storageAccountCanonicalizePrivatePath } from './storage-account-canonicalize-private-path.function';
-import { storageAccountResolveSigningSecret } from './storage-account-resolve-signing-secret.function';
+import { storageAccountCanonicalizePrivatePath } from './storage-account-canonicalize-private-path.function.js';
+import { storageAccountResolveSigningSecret } from './storage-account-resolve-signing-secret.function.js';
 
 export interface StorageAccountPrivateUrlSignature {
   // Expiration as epoch SECONDS.

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsProcedureDto } from '@api/tools/procedure';
-import { ToolsDeleteProcedureByIdHandler } from '@app/tools/procedure';
-import { Auth } from '@aurora/decorators';
+import { ToolsProcedureDto } from '@api/tools/procedure/index.js';
+import { ToolsDeleteProcedureByIdHandler } from '@app/tools/procedure/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

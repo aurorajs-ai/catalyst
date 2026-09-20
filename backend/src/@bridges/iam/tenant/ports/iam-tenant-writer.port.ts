@@ -21,7 +21,7 @@
  *
  * See: openspec/changes/add-bpp-iam-provisioning/design.md — D3.
  */
-import type { IamCreateTenantInput, IamUpdateTenantByIdInput } from '@api/graphql';
+import type { IamCreateTenantInput, IamUpdateTenantByIdInput } from '@api/graphql.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 
 /** The subset of `IamUpdateTenantByIdInput` BPP's `tenant` group can edit. */

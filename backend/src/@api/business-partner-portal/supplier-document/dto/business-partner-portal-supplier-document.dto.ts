@@ -2,13 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header';
+import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
 import {
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-} from '@api/graphql';
-import { IamTenantDto } from '@api/iam/tenant';
+} from '@api/graphql.js';
+import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalSupplierDocumentDto {
@@ -38,7 +39,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
     type: () => IamTenantDto,
     description: 'IamTenant [input here api field description]',
   })
-  tenant?: IamTenantDto;
+  tenant?: WrapperType<IamTenantDto>;
 
   @ApiProperty({
     type: String,
@@ -52,7 +53,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
     type: () => BusinessPartnerPortalBusinessPartnerDto,
     description: 'BusinessPartnerPortalBusinessPartner [input here api field description]',
   })
-  businessPartner?: BusinessPartnerPortalBusinessPartnerDto;
+  businessPartner?: WrapperType<BusinessPartnerPortalBusinessPartnerDto>;
 
   @ApiProperty({
     type: String,
@@ -150,7 +151,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
     type: () => BusinessPartnerPortalPurchaseInvoiceHeaderDto,
     description: 'BusinessPartnerPortalPurchaseInvoiceHeader [input here api field description]',
   })
-  purchaseInvoiceHeader?: BusinessPartnerPortalPurchaseInvoiceHeaderDto;
+  purchaseInvoiceHeader?: WrapperType<BusinessPartnerPortalPurchaseInvoiceHeaderDto>;
 
   @ApiProperty({
     type: Number,

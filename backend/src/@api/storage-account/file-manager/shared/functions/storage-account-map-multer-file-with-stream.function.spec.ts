@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 
-import { storageAccountMapMulterFileWithStream } from './storage-account-map-multer-file-with-stream.function';
+import { storageAccountMapMulterFileWithStream } from './storage-account-map-multer-file-with-stream.function.js';
 
 async function readAll(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];

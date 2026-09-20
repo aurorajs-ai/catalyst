@@ -6,12 +6,12 @@
  * Re-apply after regen: payload type, currentAccount injection, lazy upsert logic.
  * sort field removed — (x, y) is the sole position state; toggle only flips isFavorite.
  */
-import { HubToggleFavoriteAppInput, HubToggleFavoriteResult, IamAccount } from '@api/graphql';
+import { HubToggleFavoriteAppInput, HubToggleFavoriteResult, IamAccount } from '@api/graphql.js';
 import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
-} from '@app/hub/app-account';
+} from '@app/hub/app-account/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

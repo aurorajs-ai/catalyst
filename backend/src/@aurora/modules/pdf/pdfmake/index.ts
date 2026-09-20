@@ -2,4 +2,4 @@
 // `@config/pdf` (the composition point) and this adapter's own spec — never from `@app/<bc>/**` or
 // from the top-level `@aurora/modules/pdf` barrel, which would defeat the isolation this sub-barrel
 // exists to enforce.
-export { PdfmakeRendererService } from './pdfmake-renderer.service';
+export { PdfmakeRendererService } from './pdfmake-renderer.service.js';

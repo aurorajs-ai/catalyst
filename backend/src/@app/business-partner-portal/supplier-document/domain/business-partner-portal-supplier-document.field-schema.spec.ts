@@ -1,17 +1,20 @@
 // Contract spec for the additional-API `@ApplySchema` emission
 // (emit-apply-schema-in-additional-apis-template): drives the REAL decorator,
 // over the REAL BusinessPartnerPortalSupplierDocumentFieldSchema, through a
-// stub class shaped exactly like the mutation scaffold the template emits
-// (payload at argument 0, account at argument 1, constraint?, handlerMeta?).
+// stub class shaped like the mutation scaffold the template emits (payload
+// at argument 0, account at argument 1). The scaffold also carries optional
+// trailing constraint/handlerMeta arguments; the stub omits them since the
+// decorator dispatches on the runtime args array, not the declared arity.
 //
 // The five values below are the ones `.backlog/docs/doc-7` section 5 measured
 // as ACCEPTED by the undecorated additional-API path today. This spec proves
 // the decorated shape rejects every one of them with a 400.
-import { IamAccount } from '@api/graphql';
-import { ApplySchema, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import type { Mock } from 'vitest';
+import { IamAccount } from '@api/graphql.js';
+import { ApplySchema } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 
-import { BusinessPartnerPortalSupplierDocumentFieldSchema } from './business-partner-portal-supplier-document.field-schema';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from './business-partner-portal-supplier-document.field-schema.js';
 
 interface StubPayload {
   [key: string]: unknown;
@@ -28,8 +31,6 @@ class StubAdditionalApiMutationHandler {
   async main(
     payload: StubPayload,
     account?: IamAccount,
-    constraint?: QueryStatement,
-    handlerMeta?: HandlerMeta,
   ): Promise<{ account?: IamAccount; payload: StubPayload }> {
     // Stands in for the real handler's write service (persistence, event
     // emission, etc.) — a rejection MUST short-circuit before this runs.
@@ -54,11 +55,11 @@ async function expectRejectedWithBadRequest(invoke: () => unknown): Promise<void
 
 describe('BusinessPartnerPortalSupplierDocumentFieldSchema — @ApplySchema on the additional-API mutation shape', () => {
   let handler: StubAdditionalApiMutationHandler;
-  let writeCollaborator: WriteCollaborator & { write: jest.Mock };
+  let writeCollaborator: WriteCollaborator & { write: Mock };
   const fakeAccount = { id: '11111111-1111-4111-8111-111111111111' } as IamAccount;
 
   beforeEach(() => {
-    writeCollaborator = { write: jest.fn() };
+    writeCollaborator = { write: vi.fn() };
     handler = new StubAdditionalApiMutationHandler(writeCollaborator);
   });
 

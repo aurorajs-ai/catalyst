@@ -1,4 +1,4 @@
-import { BlobTypeHandler } from './blob.type-handler';
+import { BlobTypeHandler } from './blob.type-handler.js';
 
 // Registered for FOUR type keys — `blob`, `blob.tiny`, `blob.medium`, `blob.long`
 // (aurora-2.0.json's `type` enum) — as ONE shared handler instance: the size

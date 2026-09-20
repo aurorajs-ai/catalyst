@@ -7,9 +7,9 @@
  *   - No body payload — result is always scoped to currentAccount.
  *   - @CurrentAccount() param decorator for account injection.
  */
-import { IamAccount } from '@api/graphql';
-import { HubMyPreferencesAppHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { HubMyPreferencesAppHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

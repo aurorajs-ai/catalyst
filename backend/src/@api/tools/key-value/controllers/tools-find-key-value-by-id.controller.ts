@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsKeyValueDto } from '@api/tools/key-value';
-import { ToolsFindKeyValueByIdHandler } from '@app/tools/key-value';
-import { Auth } from '@aurora/decorators';
+import { ToolsKeyValueDto } from '@api/tools/key-value/index.js';
+import { ToolsFindKeyValueByIdHandler } from '@app/tools/key-value/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

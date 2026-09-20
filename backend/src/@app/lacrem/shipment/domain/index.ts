@@ -1,1 +1,1 @@
-export * from './lacrem-shipment.field-schema';
+export * from './lacrem-shipment.field-schema.js';

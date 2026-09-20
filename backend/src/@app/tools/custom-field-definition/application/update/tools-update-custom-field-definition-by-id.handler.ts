@@ -5,10 +5,10 @@
 import {
   ToolsCustomFieldDefinition,
   ToolsUpdateCustomFieldDefinitionByIdInput,
-} from '@api/graphql';
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service';
-import { ToolsUpdateCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+} from '@api/graphql.js';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service.js';
+import { ToolsUpdateCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/update/tools-update-custom-field-definition-by-id.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,
@@ -84,14 +84,12 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     }
     const i18nRecompute = {
       ...(payload.labelI18n !== undefined
-        ? {
-            labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
-          }
+        ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) }
         : {}),
       ...(payload.labelI18n !== undefined
         ? {
             translatedLocales: [
-              ...new Set([...this.i18nService.computeTranslatedLocales(payload.labelI18n)]),
+              ...new Set(this.i18nService.computeTranslatedLocales(payload.labelI18n)),
             ],
           }
         : {}),

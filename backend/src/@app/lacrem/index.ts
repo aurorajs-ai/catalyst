@@ -2,7 +2,7 @@ import {
   LacremDrizzleShipmentRepository,
   LacremShipmentHandlers,
   LacremShipmentServices,
-} from './shipment';
+} from './shipment/index.js';
 
 /**
  * @aurora-catalyst-generated

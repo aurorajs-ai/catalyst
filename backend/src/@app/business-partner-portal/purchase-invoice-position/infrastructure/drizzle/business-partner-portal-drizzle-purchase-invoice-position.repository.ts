@@ -7,8 +7,8 @@ import {
   BusinessPartnerPortalPurchaseInvoicePosition,
   BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput,
   BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput,
-} from '@api/graphql';
-import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position.schema';
+} from '@api/graphql.js';
+import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-position.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

@@ -6,7 +6,7 @@ import {
   IamCreateAccountInput,
   IamUpdateAccountByIdInput,
   IamUpdateAccountsInput,
-} from '@api/graphql';
+} from '@api/graphql.js';
 
 /**
  * Internal service payload types for IamAccount — the public

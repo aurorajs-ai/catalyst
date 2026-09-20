@@ -13,8 +13,8 @@
  */
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
-import { ExecuteReportService } from './execute-report.service';
-import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types';
+import { ExecuteReportService } from './execute-report.service.js';
+import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
 
 // ---------------------------------------------------------------------------
 // Fixture helpers
@@ -54,11 +54,11 @@ const defaultSelection = { dimensions: ['dim1'], measures: ['m1'] };
 function makeService(cubeOrUndefined: ReportCube | undefined): ExecuteReportService {
   return new ExecuteReportService(
     { findByKey: () => cubeOrUndefined } as any,
-    { validateReportSelection: jest.fn() },
-    { checkCardinality: jest.fn() },
-    { buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
+    { validateReportSelection: vi.fn() },
+    { checkCardinality: vi.fn() },
+    { buildPredicates: vi.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
     {
-      execute: jest.fn().mockResolvedValue(stubClientResult),
+      execute: vi.fn().mockResolvedValue(stubClientResult),
     } as any,
     null,
     {} as any, // builder — not exercised in these tests

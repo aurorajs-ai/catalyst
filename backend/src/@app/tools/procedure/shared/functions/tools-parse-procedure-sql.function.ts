@@ -1,4 +1,4 @@
-import { ToolsProcedureTypeEnum } from '@api/graphql';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
 
 export interface ToolsParsedProcedureSql {
   upScript: string;

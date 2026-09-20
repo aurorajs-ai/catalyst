@@ -2,30 +2,20 @@
  * Task 4.2 / 4.6 — Resolver permission-gating unit tests.
  *
  * TDD: tests the business logic guards (obliterate-paused, retry-state).
- * Direct instantiation pattern from catalyst-backend-testing SKILL (avoids
- * @Auth/ESM ts-jest limitation).
- *
- * @Auth pulls in jwks-rsa (ESM) which ts-jest cannot transform.
- * We mock the decorator at module level so the resolver file can load in Jest.
+ * Direct instantiation pattern from catalyst-backend-testing SKILL: the resolvers
+ * are constructed directly, never through a TestingModule, so `@Auth`'s guards
+ * (only invoked by a real HTTP/GraphQL pipeline) never need to be provided here.
  * Permission enforcement is tested at integration level via the seed pattern.
  */
 
-// Mock @Auth before any import that loads the decorator chain.
-// This replaces the real @Auth (which uses jwks-rsa ESM) with a no-op.
-jest.mock('@aurora/decorators/auth.decorator', () => ({
-  Auth:
-    (..._permissions: string[]) =>
-    () =>
-      undefined,
-}));
-
-import type { IQueueInspectorPort, QueueManagerJobJson } from '@app/queue-manager/domain/ports';
+import type { Mocked } from 'vitest';
+import type { IQueueInspectorPort, QueueManagerJobJson } from '@app/queue-manager/domain/ports/index.js';
 import {
   QueueManagerAuthorResolver,
   QueueManagerDestroyResolver,
   QueueManagerOperateResolver,
   QueueManagerReadResolver,
-} from './queue-manager.resolver';
+} from './queue-manager.resolver.js';
 
 const makeJobJson = (overrides: Partial<QueueManagerJobJson> = {}): QueueManagerJobJson => ({
   id: 'j1',
@@ -44,32 +34,32 @@ const makeJobJson = (overrides: Partial<QueueManagerJobJson> = {}): QueueManager
   ...overrides,
 });
 
-const mockPort: jest.Mocked<IQueueInspectorPort> = {
-  getQueues: jest.fn(),
-  findQueue: jest.fn(),
-  paginateJobs: jest.fn(),
-  findJob: jest.fn(),
-  getRedisStats: jest.fn(),
-  getMetrics: jest.fn(),
-  retryJob: jest.fn(),
-  retryAllJobs: jest.fn(),
-  promoteJob: jest.fn(),
-  promoteAllJobs: jest.fn(),
-  pauseQueue: jest.fn(),
-  resumeQueue: jest.fn(),
-  addJob: jest.fn(),
-  duplicateJob: jest.fn(),
-  updateJobData: jest.fn(),
-  cleanQueue: jest.fn(),
-  emptyQueue: jest.fn(),
-  obliterateQueue: jest.fn(),
+const mockPort: Mocked<IQueueInspectorPort> = {
+  getQueues: vi.fn(),
+  findQueue: vi.fn(),
+  paginateJobs: vi.fn(),
+  findJob: vi.fn(),
+  getRedisStats: vi.fn(),
+  getMetrics: vi.fn(),
+  retryJob: vi.fn(),
+  retryAllJobs: vi.fn(),
+  promoteJob: vi.fn(),
+  promoteAllJobs: vi.fn(),
+  pauseQueue: vi.fn(),
+  resumeQueue: vi.fn(),
+  addJob: vi.fn(),
+  duplicateJob: vi.fn(),
+  updateJobData: vi.fn(),
+  cleanQueue: vi.fn(),
+  emptyQueue: vi.fn(),
+  obliterateQueue: vi.fn(),
 };
 
 describe('QueueManagerReadResolver', () => {
   let resolver: QueueManagerReadResolver;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resolver = new QueueManagerReadResolver(mockPort);
   });
 
@@ -97,7 +87,7 @@ describe('QueueManagerOperateResolver — retry state guard', () => {
   let resolver: QueueManagerOperateResolver;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resolver = new QueueManagerOperateResolver(mockPort);
   });
 
@@ -134,7 +124,7 @@ describe('QueueManagerDestroyResolver — obliterate guard', () => {
   let resolver: QueueManagerDestroyResolver;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resolver = new QueueManagerDestroyResolver(mockPort);
   });
 
@@ -197,7 +187,7 @@ describe('QueueManagerAuthorResolver', () => {
   let resolver: QueueManagerAuthorResolver;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     resolver = new QueueManagerAuthorResolver(mockPort);
   });
 

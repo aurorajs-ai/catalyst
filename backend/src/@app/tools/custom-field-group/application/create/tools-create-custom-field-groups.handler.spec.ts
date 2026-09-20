@@ -2,8 +2,8 @@ import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldGroupsHandler } from './tools-create-custom-field-groups.handler';
-import { ToolsCreateCustomFieldGroupsService } from './tools-create-custom-field-groups.service';
+import { ToolsCreateCustomFieldGroupsHandler } from './tools-create-custom-field-groups.handler.js';
+import { ToolsCreateCustomFieldGroupsService } from './tools-create-custom-field-groups.service.js';
 
 /**
  * judgment-day Round 1, issue 6 — the bulk create bypassed the per-item i18n validation +
@@ -14,17 +14,17 @@ const GROUP_ID_2 = '22222222-2222-4222-8222-222222222222';
 
 describe('ToolsCreateCustomFieldGroupsHandler', () => {
   let handler: ToolsCreateCustomFieldGroupsHandler;
-  const createService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockImplementation((labelI18n?: Record<string, string>) =>
       labelI18n ? Object.keys(labelI18n) : [],

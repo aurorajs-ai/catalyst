@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
-import { ReportingReportCategoryDto } from '@api/reporting/report-category';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { ReportingReportCategoryDto } from '@api/reporting/report-category/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ReportingReportDto {
@@ -51,7 +52,7 @@ export class ReportingReportDto {
     type: () => ReportingReportCategoryDto,
     description: 'ReportingReportCategory [input here api field description]',
   })
-  category?: ReportingReportCategoryDto;
+  category?: WrapperType<ReportingReportCategoryDto>;
 
   @ApiProperty({
     type: String,
@@ -138,5 +139,5 @@ export class ReportingReportDto {
     description:
       'Per-account favorites: the set of IamAccount records that have favorited this report.Pivot aggregate is ReportFavorite. accountId always from JWT, never from payload.',
   })
-  favorites?: IamAccountDto[];
+  favorites?: WrapperType<IamAccountDto>[];
 }

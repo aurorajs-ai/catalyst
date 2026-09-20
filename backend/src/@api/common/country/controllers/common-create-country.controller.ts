@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountryDto, CommonCreateCountryDto } from '@api/common/country';
-import { CommonCreateCountryHandler } from '@app/common/country';
-import { Auth } from '@aurora/decorators';
+import { CommonCountryDto, CommonCreateCountryDto } from '@api/common/country/index.js';
+import { CommonCreateCountryHandler } from '@app/common/country/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, ContentLanguage, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -45,8 +45,9 @@ export function readAppVersion(packageJsonPath: string): string {
  * Resolves the backend `package.json` path at runtime (not at build time).
  * Primary: `process.cwd()/package.json` — works correctly when the NestJS process
  *           is started from the `backend/` directory (the normal case).
- * Fallback: walks up from __dirname until a `package.json` with `name === 'aurora-back'`
- *           is found, capped at 6 levels to avoid an infinite loop.
+ * Fallback: walks up from import.meta.dirname until a `package.json` with
+ *           `name === 'aurora-back'` is found, capped at 6 levels to avoid an
+ *           infinite loop.
  */
 export function resolvePackageJsonPath(): string {
   const cwdCandidate = path.join(process.cwd(), 'package.json');
@@ -68,7 +69,7 @@ export function resolvePackageJsonPath(): string {
   }
 
   // Walk up from this file's directory
-  let dir = __dirname;
+  let dir = import.meta.dirname;
   for (let depth = 0; depth < 6; depth++) {
     const candidate = path.join(dir, 'package.json');
     try {

@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner';
-import { IamAccountDto } from '@api/iam/account';
-import { IamTenantDto } from '@api/iam/tenant';
+import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalPartnerContactDto {
@@ -34,7 +35,7 @@ export class BusinessPartnerPortalPartnerContactDto {
     type: () => IamTenantDto,
     description: 'IamTenant [input here api field description]',
   })
-  tenant?: IamTenantDto;
+  tenant?: WrapperType<IamTenantDto>;
 
   @ApiProperty({
     type: String,
@@ -48,7 +49,7 @@ export class BusinessPartnerPortalPartnerContactDto {
     type: () => BusinessPartnerPortalBusinessPartnerDto,
     description: 'BusinessPartnerPortalBusinessPartner [input here api field description]',
   })
-  businessPartner?: BusinessPartnerPortalBusinessPartnerDto;
+  businessPartner?: WrapperType<BusinessPartnerPortalBusinessPartnerDto>;
 
   @ApiProperty({
     type: String,
@@ -161,7 +162,7 @@ export class BusinessPartnerPortalPartnerContactDto {
     description:
       "Foreign key reference to the IAM account for portal authentication. One-to-one relationship - each contact can have at most one account. NULL when isUser is false (contact without portal access). When set, the contact can authenticate using the linked account's credentials. Unique index ensures no two contacts share the same account. Constraint avoided to prevent circular dependencies across bounded contexts (iam ↔ business-partner-portal).",
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: String,

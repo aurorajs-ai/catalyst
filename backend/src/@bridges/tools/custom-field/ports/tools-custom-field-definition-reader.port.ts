@@ -20,7 +20,7 @@
  * does not exist, is soft-deleted, or is not associated with the requesting
  * `entityType` is REJECTED explicitly — never defaulted silently.
  */
-import type { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
+import type { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 
 /** Minimal, consumer-agnostic snapshot of a `custom_field_definition`'s metadata. */
 export interface ToolsCustomFieldDefinitionSnapshot {

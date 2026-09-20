@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { LacremCreateShipmentInput, LacremShipment } from '@api/graphql';
-import { LacremCreateShipmentHandler } from '@app/lacrem/shipment';
-import { Auth } from '@aurora/decorators';
+import { LacremCreateShipmentInput, LacremShipment } from '@api/graphql.js';
+import { LacremCreateShipmentHandler } from '@app/lacrem/shipment/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

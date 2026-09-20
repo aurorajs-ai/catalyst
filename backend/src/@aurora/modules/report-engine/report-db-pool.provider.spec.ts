@@ -1,7 +1,7 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import { Pool } from 'pg';
 
-import { reportDbPoolProvider } from './report-db-pool.provider';
+import { reportDbPoolProvider } from './report-db-pool.provider.js';
 
 const EXPECTED_POOL_CLASS = Pool;
 

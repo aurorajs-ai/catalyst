@@ -2,7 +2,7 @@
 // dependency: the barrel re-exports MailerCLientModule, which imports this very module
 // (@config/mailer) — going through the barrel would read MailerSMTPTransportService off a
 // half-initialized module and bake `useClass: undefined` into the provider, crashing bootstrap.
-import { MailerSMTPTransportService } from '@aurora/modules/mailer/mailer-smtp-transport.service';
+import { MailerSMTPTransportService } from '@aurora/modules/mailer/mailer-smtp-transport.service.js';
 import { MailerTransportService } from '@aurorajs.dev/core-back';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';

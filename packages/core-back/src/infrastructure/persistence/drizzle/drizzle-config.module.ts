@@ -2,8 +2,8 @@ import { DynamicModule, Inject, Module, OnApplicationShutdown, Optional } from '
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { registerMaskedPropertySchemas } from '../../../modules/type-handlers/masked-properties/masked-property-registry';
-import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types';
+import { registerMaskedPropertySchemas } from '../../../modules/type-handlers/masked-properties/masked-property-registry.js';
+import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types.js';
 
 /**
  * Injection token that resolves to the Drizzle instance built by

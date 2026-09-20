@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
+// dayjs ships no `exports` map, so `nodenext` needs each plugin's real file extension.
+import timezone from 'dayjs/plugin/timezone.js';
+import utc from 'dayjs/plugin/utc.js';
 import {
   asc,
   avg,
@@ -13,7 +14,8 @@ import {
   relationsFilterToSQL,
   sum,
 } from 'drizzle-orm';
-import { isEmpty, merge } from 'lodash';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
 import {
   LOGICAL_OPERATOR,
   WHERE_OPERATOR,
@@ -29,7 +31,7 @@ import {
   CQMetadata,
   DateTime,
   ICriteria,
-} from '../../../domain';
+} from '../../../domain/index.js';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -211,12 +213,12 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     // Deep-merge (not a shallow spread) so a constraint's `relations`/`order`
     // do not wholesale-replace the query's — mirrors SequelizeCriteria's
     // `merge({}, queryStatement, constraint)`.
-    const merged: QueryStatement = merge({}, query, constraintDsl);
+    const merged: QueryStatement = lodash.merge({}, query, constraintDsl);
 
     // Only combine under AND when BOTH sides provide a NON-EMPTY `where` —
     // an empty object `{}` is truthy in JS but counts as "absent" here,
     // otherwise an empty branch leaks into the AND (`{ and: [{}, x] }`).
-    if (!isEmpty(query.where) && !isEmpty(constraintDsl.where)) {
+    if (!lodash.isEmpty(query.where) && !lodash.isEmpty(constraintDsl.where)) {
       merged.where = { [LOGICAL_OPERATOR.AND]: [query.where, constraintDsl.where] };
     }
 

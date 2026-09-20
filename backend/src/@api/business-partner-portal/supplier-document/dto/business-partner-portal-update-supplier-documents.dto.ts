@@ -5,7 +5,7 @@
 import {
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalUpdateSupplierDocumentsDto {

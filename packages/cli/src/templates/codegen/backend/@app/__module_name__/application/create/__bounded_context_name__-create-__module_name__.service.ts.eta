@@ -25,25 +25,25 @@ _%>
   { items: isI18nTable ? ['HandlerMeta', 'Uuid'] : ['HandlerMeta'], path: it.config.AURORA_CORE_BACK },
   {
     items: [`${bcPascal}Drizzle${modPascal}Repository`],
-    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository`,
+    path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository.js`,
   },
   ...(isI18nTable
     ? [
         {
           items: [`${bcPascal}Drizzle${modPascal}I18nRepository`],
-          path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-i18n.repository`,
+          path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}-i18n.repository.js`,
         },
       ]
     : []),
   {
     items: hasReadonly ? [it.schema.aggregateName] : [it.schema.aggregateName, createInputName],
-    path: '@api/graphql',
+    path: '@api/graphql.js',
   },
 ]; _%>
 <% if (hasReadonly) { -%>
 <%_ importsArray.push({
   items: [createPayloadTypeName],
-  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}`,
+  path: `../${it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema)}.js`,
 }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

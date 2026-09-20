@@ -14,17 +14,18 @@
 // transaction wrapper while the session-level lock (held by that same dedicated
 // client) still guarantees mutual exclusion; the client is unlocked + released in a
 // `finally`, including on the failure path.
+import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { LacremShipmentSyncService } from './lacrem-shipment-sync.service';
-import { LacremStockScheduler } from './lacrem-stock.scheduler';
+import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
+import { LacremStockScheduler } from './lacrem-stock.scheduler.js';
 
 describe('LacremStockScheduler', () => {
   let scheduler: LacremStockScheduler;
-  let client: { query: jest.Mock; release: jest.Mock };
-  let db: { $client: { connect: jest.Mock } };
-  let syncService: { syncStock: jest.Mock };
+  let client: { query: Mock; release: Mock };
+  let db: { $client: { connect: Mock } };
+  let syncService: { syncStock: Mock };
 
   const ORIGINAL_ENABLED = process.env['LACREM_SCHEDULER_ENABLED'];
   afterEach(() => {
@@ -39,11 +40,11 @@ describe('LacremStockScheduler', () => {
     const lockAcquired = options.lockAcquired !== false;
 
     client = {
-      query: jest.fn().mockResolvedValue({ rows: [{ acquired: lockAcquired }] }),
-      release: jest.fn(),
+      query: vi.fn().mockResolvedValue({ rows: [{ acquired: lockAcquired }] }),
+      release: vi.fn(),
     };
-    db = { $client: { connect: jest.fn().mockResolvedValue(client) } };
-    syncService = { syncStock: jest.fn().mockResolvedValue(undefined) };
+    db = { $client: { connect: vi.fn().mockResolvedValue(client) } };
+    syncService = { syncStock: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -181,11 +182,11 @@ describe('LacremStockScheduler', () => {
     it('the second call sees lockAcquired=false and returns immediately while the first "holds" the lock', async () => {
       process.env['LACREM_SCHEDULER_ENABLED'] = 'true';
 
-      const firstClient = { query: jest.fn(), release: jest.fn() };
-      const secondClient = { query: jest.fn(), release: jest.fn() };
+      const firstClient = { query: vi.fn(), release: vi.fn() };
+      const secondClient = { query: vi.fn(), release: vi.fn() };
       db = {
         $client: {
-          connect: jest.fn().mockResolvedValueOnce(firstClient).mockResolvedValueOnce(secondClient),
+          connect: vi.fn().mockResolvedValueOnce(firstClient).mockResolvedValueOnce(secondClient),
         },
       };
 
@@ -206,7 +207,7 @@ describe('LacremStockScheduler', () => {
       // Second client sees the lock refused — never blocks on the first client's hang.
       secondClient.query.mockResolvedValue({ rows: [{ acquired: false }] });
 
-      syncService = { syncStock: jest.fn().mockResolvedValue(undefined) };
+      syncService = { syncStock: vi.fn().mockResolvedValue(undefined) };
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           LacremStockScheduler,

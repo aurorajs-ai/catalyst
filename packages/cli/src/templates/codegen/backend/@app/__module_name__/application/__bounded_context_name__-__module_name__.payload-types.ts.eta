@@ -23,7 +23,7 @@
       .filter((t) => t.endsWith('Enum')),
   )];
   const importsArray = [
-    { items: [createInput, updateByIdInput, updateInput, ...enumFieldTypes], path: '@api/graphql' },
+    { items: [createInput, updateByIdInput, updateInput, ...enumFieldTypes], path: '@api/graphql.js' },
   ];
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

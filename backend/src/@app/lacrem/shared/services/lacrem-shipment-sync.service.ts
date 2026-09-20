@@ -16,18 +16,18 @@
  *   connection. The advisory lock lives in the scheduler wrapper.
  *
  * @Cron wiring:
- *   Registered by lacrem-stock.scheduler.ts (grupo 6). Not placed here to avoid
- *   the ts-jest/ESM decorator gotcha — see catalyst-backend-testing skill.
+ *   Registered by lacrem-stock.scheduler.ts (grupo 6), not here, so this service
+ *   stays unit-testable without booting a NestJS application.
  */
 
 import { randomUUID } from 'crypto';
 
-import { LacremShipmentStatusEnum } from '@api/graphql';
-import { LacremCreateShipmentHandler } from '@app/lacrem/shipment';
+import { LacremShipmentStatusEnum } from '@api/graphql.js';
+import { LacremCreateShipmentHandler } from '@app/lacrem/shipment/index.js';
 import { Injectable, Logger } from '@nestjs/common';
-import { LacremDatasphereService } from './lacrem-datasphere.service';
-import { LacremPushService } from './lacrem-push.service';
-import { LacremStockMapper } from './lacrem-stock.mapper';
+import { LacremDatasphereService } from './lacrem-datasphere.service.js';
+import { LacremPushService } from './lacrem-push.service.js';
+import { LacremStockMapper } from './lacrem-stock.mapper.js';
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY_MS = 15 * 60 * 1000; // 15 minutes

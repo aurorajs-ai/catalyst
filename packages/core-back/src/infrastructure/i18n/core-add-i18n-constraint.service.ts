@@ -2,8 +2,8 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
-import { QueryStatement } from '../../domain';
-import { CoreSearchKeyLang } from '../../domain/types';
+import { QueryStatement } from '../../domain/index.js';
+import { CoreSearchKeyLang } from '../../domain/types/index.js';
 
 /**
  * F5 D1 cascade (task 3.3) — retyped from the legacy `QueryStatement`

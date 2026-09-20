@@ -1,21 +1,21 @@
 // SYNTHESIZED — TDD spec for ToolsDownScriptMigrationHandler (Drizzle port, F3).
-import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql';
-import { ToolsFindMigrationByIdService } from '@app/tools/migration';
-import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
+import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
+import { ToolsFindMigrationByIdService } from '@app/tools/migration/index.js';
+import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services/index.js';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsDownScriptMigrationHandler } from './tools-down-script-migration.handler';
+import { ToolsDownScriptMigrationHandler } from './tools-down-script-migration.handler.js';
 
 describe('ToolsDownScriptMigrationHandler', () => {
   let handler: ToolsDownScriptMigrationHandler;
 
-  const findMigrationByIdService = { main: jest.fn() };
-  const executeMigrationService = { executeDdl: jest.fn() };
+  const findMigrationByIdService = { main: vi.fn() };
+  const executeMigrationService = { executeDdl: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsDownScriptMigrationHandler,

@@ -5,10 +5,10 @@
 import {
   BusinessPartnerPortalPartnerContactDto,
   BusinessPartnerPortalUpdatePartnerContactsDto,
-} from '@api/business-partner-portal/partner-contact';
-import { IamAccount } from '@api/graphql';
-import { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact';
-import { Auth } from '@aurora/decorators';
+} from '@api/business-partner-portal/partner-contact/index.js';
+import { IamAccount } from '@api/graphql.js';
+import { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

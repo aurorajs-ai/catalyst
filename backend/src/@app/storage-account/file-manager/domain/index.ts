@@ -1,2 +1,2 @@
-export * from './storage-account-file-manager.service';
-export * from './storage-account-file-manager.types';
+export * from './storage-account-file-manager.service.js';
+export * from './storage-account-file-manager.types.js';

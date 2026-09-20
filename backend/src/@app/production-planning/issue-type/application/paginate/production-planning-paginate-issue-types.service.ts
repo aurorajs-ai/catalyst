@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { ProductionPlanningIssueType } from '@api/graphql';
-import { ProductionPlanningDrizzleIssueTypeRepository } from '@app/production-planning/issue-type/infrastructure/drizzle/production-planning-drizzle-issue-type.repository';
+import { ProductionPlanningIssueType } from '@api/graphql.js';
+import { ProductionPlanningDrizzleIssueTypeRepository } from '@app/production-planning/issue-type/infrastructure/drizzle/production-planning-drizzle-issue-type.repository.js';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

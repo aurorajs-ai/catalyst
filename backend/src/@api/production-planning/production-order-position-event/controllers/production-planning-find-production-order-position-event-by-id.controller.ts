@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { ProductionPlanningProductionOrderPositionEventDto } from '@api/production-planning/production-order-position-event';
-import { ProductionPlanningFindProductionOrderPositionEventByIdHandler } from '@app/production-planning/production-order-position-event';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningProductionOrderPositionEventDto } from '@api/production-planning/production-order-position-event/index.js';
+import { ProductionPlanningFindProductionOrderPositionEventByIdHandler } from '@app/production-planning/production-order-position-event/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

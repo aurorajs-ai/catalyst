@@ -1,6 +1,6 @@
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service';
-import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ToolsFindKeyValueService } from '@app/tools/key-value/application/find/tools-find-key-value.service.js';
+import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service.js';
 import { Crypt } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
@@ -178,12 +178,39 @@ export class ToolsKeyValueConfigService {
 
       case ToolsKeyValueTypeEnum.SECRET: {
         // Centralised encrypt — no Crypt call outside this service.
-        const plaintext = typeof value === 'string' ? value : String(value);
+        const plaintext = this.assertPrimitiveValue(value, type);
         return Crypt.encryptWithAuroraPublicKey(plaintext);
       }
 
       default:
-        return String(value);
+        return this.assertPrimitiveValue(value, type);
     }
+  }
+
+  /**
+   * Every non-OBJECT/ARRAY type stores a string built directly from `value` — OBJECT/ARRAY
+   * already go through `JSON.stringify` above. `value` is `unknown` (the config API accepts
+   * anything), so a caller passing an object/array for e.g. SECRET or STRING would otherwise
+   * silently persist "[object Object]" instead of failing at the call that got the type wrong.
+   *
+   * `null`/`undefined`/`bigint` are NOT rejected here: `String(value)` handles them the same
+   * way the rest of this codebase's `String(value)` calls do ("null"/"undefined"/the decimal
+   * digits), matching what this method returned before an object/array guard existed. Only a
+   * non-null `object` (arrays included, a `Date` still accepted) or a `function`/`symbol` — the
+   * cases that would otherwise silently serialize to "[object Object]", "[object Array]" or
+   * similar — are rejected.
+   */
+  private assertPrimitiveValue(value: unknown, type: ToolsKeyValueTypeEnum): string {
+    const isRejectedObject = typeof value === 'object' && value !== null && !(value instanceof Date);
+    const isRejectedType = typeof value === 'function' || typeof value === 'symbol';
+
+    if (isRejectedObject || isRejectedType) {
+      const article = typeof value === 'object' ? 'an' : 'a';
+      throw new Error(
+        `Cannot serialize ${article} ${typeof value} value as ToolsKeyValue type "${type as string}": expected a string, number, boolean or Date.`,
+      );
+    }
+
+    return String(value);
   }
 }

@@ -1,6 +1,6 @@
 import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
-import { APP_VERSION } from './app-version.provider';
+import { APP_VERSION } from './app-version.provider.js';
 
 export interface HealthStatus {
   status: 'ok';

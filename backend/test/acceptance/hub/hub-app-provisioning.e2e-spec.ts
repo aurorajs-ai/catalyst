@@ -2,14 +2,12 @@
  * E2E smoke test — HUB atomic OAuth provisioning (Task Group 7).
  *
  * Strategy: bootstrap the full AppModule (real DB, real Drizzle), then retrieve
- * HubCreateAppHandler directly from the NestJS DI container and call handler.main().
- * This avoids the Jest+@Auth ESM limitation (the @Auth decorator drags in jwks-rsa
- * and cache-manager ESM that ts-jest cannot transform) while still exercising the
- * real transaction, real repositories, and real DB.
+ * HubCreateAppHandler directly from the NestJS DI container and call handler.main(),
+ * bypassing HTTP/JWT, while still exercising the real transaction, real repositories,
+ * and real DB.
  *
  * Auth approach: handler invoked directly — no HTTP transport, no JWT.
  * The @Auth decorator lives on the resolver/controller, not on the handler.
- * @see project memory "Jest + @Auth ESM limitation"
  *
  * DB assertions: Drizzle connection retrieved via
  * `moduleRef.get(DRIZZLE_CONNECTION, { strict: false })` and used for raw SQL
@@ -35,21 +33,6 @@
  * Cleanup: all rows created during the test are deleted in afterAll.
  */
 
-// The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // TYPE-ONLY static import (erased at runtime) — a VALUE import here would make
 // this spec the module-graph ENTRY POINT into the hub aggregate: the handler
 // file and its aggregate barrel import each other (codegen convention), so
@@ -58,14 +41,14 @@ jest.mock(
 // "A circular dependency has been detected inside HubModule" at compile().
 // The class VALUE is dynamically imported in beforeAll AFTER AppModule has
 // fully loaded the aggregate in its own (safe) order.
-import type { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
+import type { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data
@@ -116,16 +99,12 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
 
     // Deferred load AFTER AppModule finished loading — cache is complete, no cycle:
     // pulling this handler in at module scope would make this spec the value
-    // entry point into the cyclic aggregate barrel. Uses `require()` rather
-    // than `await import(...)` so resolution stays a plain CJS require that
-    // jest's `moduleNameMapper` intercepts, instead of a native-ESM `import()`
-    // specifier that would resolve outside the alias mapping under
-    // `moduleResolution: nodenext`. The class SHAPE comes from the type-only
-    // static import above (type-only imports are erased — they add no runtime
-    // edge to the module graph). Runtime timing is identical to the dynamic
-    // import it replaces — both run here, after `app.init()`.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const hubCreateAppHandlerModule = require('@app/hub/app/application/create/hub-create-app.handler');
+    // entry point into the cyclic aggregate barrel. The class SHAPE comes from
+    // the type-only static import above (type-only imports are erased — they
+    // add no runtime edge to the module graph).
+    const hubCreateAppHandlerModule = await import(
+      '@app/hub/app/application/create/hub-create-app.handler.js'
+    );
     const HubCreateAppHandlerClass: typeof HubCreateAppHandler =
       hubCreateAppHandlerModule.HubCreateAppHandler;
     // strict: false searches all DI sub-modules (models are registered per-module)

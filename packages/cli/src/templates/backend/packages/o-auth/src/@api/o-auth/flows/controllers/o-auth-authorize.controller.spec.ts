@@ -10,13 +10,14 @@
  * the NestJS route-level @Header() metadata (passthrough: true is not set). The
  * controller must call res.setHeader() explicitly.
  *
- * @Auth/ESM limitation: decorating the controller class with NestJS + passport guards
- * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
- * directly (not via TestingModule) with mocked dependencies.
+ * The controller is instantiated directly (not via TestingModule) with mocked
+ * dependencies, so this unit test does not need to wire the guard chain's own
+ * dependencies (ConfigService, CACHE_MANAGER, …).
  */
-import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows';
+import type { Mocked } from 'vitest';
+import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import type { Request, Response } from 'express';
-import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller';
+import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller.js';
 
 // ---------------------------------------------------------------------------
 // Controller-level tests: Cache-Control header and redirect behaviour
@@ -24,12 +25,12 @@ import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-author
 
 describe('OAuthAuthorizeController', () => {
   let controller: OAuthAuthorizeController;
-  let mockHandler: jest.Mocked<Pick<OAuthAuthorizeHandler, 'main'>>;
-  let mockSessionService: jest.Mocked<Pick<OAuthHubSessionService, 'verifyHubSession'>>;
+  let mockHandler: Mocked<Pick<OAuthAuthorizeHandler, 'main'>>;
+  let mockSessionService: Mocked<Pick<OAuthHubSessionService, 'verifyHubSession'>>;
 
-  const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
-    setHeader: jest.fn(),
-    redirect: jest.fn(),
+  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
+    setHeader: vi.fn(),
+    redirect: vi.fn(),
   });
 
   const makeReq = (cookie?: string): Pick<Request, 'headers' | 'originalUrl'> => ({
@@ -38,8 +39,8 @@ describe('OAuthAuthorizeController', () => {
   });
 
   beforeEach(() => {
-    mockHandler = { main: jest.fn() };
-    mockSessionService = { verifyHubSession: jest.fn() };
+    mockHandler = { main: vi.fn() };
+    mockSessionService = { verifyHubSession: vi.fn() };
 
     controller = new OAuthAuthorizeController(
       mockHandler as unknown as OAuthAuthorizeHandler,

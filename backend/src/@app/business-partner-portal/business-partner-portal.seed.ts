@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal
  */
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types';
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 
 export const boundedContexts = [
   {

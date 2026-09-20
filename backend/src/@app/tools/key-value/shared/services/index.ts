@@ -1,1 +1,1 @@
-export { ToolsKeyValueConfigService } from './tools-key-value-config.service';
+export { ToolsKeyValueConfigService } from './tools-key-value-config.service.js';

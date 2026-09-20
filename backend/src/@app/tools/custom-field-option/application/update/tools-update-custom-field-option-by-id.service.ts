@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
-import { ToolsUpdateCustomFieldOptionByIdInput } from '@api/graphql';
-import { ToolsDrizzleCustomFieldOptionRepository } from '@app/tools/custom-field-option/infrastructure/drizzle/tools-drizzle-custom-field-option.repository';
+import { ToolsUpdateCustomFieldOptionByIdInput } from '@api/graphql.js';
+import { ToolsDrizzleCustomFieldOptionRepository } from '@app/tools/custom-field-option/infrastructure/drizzle/tools-drizzle-custom-field-option.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

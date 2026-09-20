@@ -7,9 +7,9 @@
  *   - Payload type: HubToggleFavoriteAppInput from @api/graphql (canonical, no local duplicate).
  *   - @CurrentAccount() param decorator for account injection.
  */
-import { HubToggleFavoriteAppInput, IamAccount } from '@api/graphql';
-import { HubToggleFavoriteAppHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { HubToggleFavoriteAppInput, IamAccount } from '@api/graphql.js';
+import { HubToggleFavoriteAppHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

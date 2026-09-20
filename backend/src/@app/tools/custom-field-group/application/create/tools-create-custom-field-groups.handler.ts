@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { ToolsCreateCustomFieldGroupInput } from '@api/graphql';
-import { ToolsCreateCustomFieldGroupsService } from '@app/tools/custom-field-group/application/create/tools-create-custom-field-groups.service';
-import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
+import { ToolsCreateCustomFieldGroupInput } from '@api/graphql.js';
+import { ToolsCreateCustomFieldGroupsService } from '@app/tools/custom-field-group/application/create/tools-create-custom-field-groups.service.js';
+import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,
@@ -38,7 +38,7 @@ export class ToolsCreateCustomFieldGroupsHandler {
         const i18nRecompute = {
           labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n),
           translatedLocales: [
-            ...new Set([...this.i18nService.computeTranslatedLocales(item.labelI18n)]),
+            ...new Set(this.i18nService.computeTranslatedLocales(item.labelI18n)),
           ],
         };
 

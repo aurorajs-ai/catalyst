@@ -1,4 +1,4 @@
-import { AggregateFunction, OrderDirection } from './operator';
+import { AggregateFunction, OrderDirection } from './operator.js';
 
 /** A JSON-safe scalar — the only value shape accepted by comparison operators. */
 export type ScalarValue = string | number | boolean | null;

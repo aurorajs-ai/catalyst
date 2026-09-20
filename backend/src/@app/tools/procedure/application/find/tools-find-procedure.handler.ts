@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsProcedure } from '@api/graphql';
-import { ToolsFindProcedureService } from '@app/tools/procedure/application/find/tools-find-procedure.service';
-import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain';
+import { ToolsProcedure } from '@api/graphql.js';
+import { ToolsFindProcedureService } from '@app/tools/procedure/application/find/tools-find-procedure.service.js';
+import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

@@ -6,31 +6,32 @@
 // - deprovision() calls IamDeleteUserByIdHandler BEFORE IamDeleteAccountByIdHandler
 //   (leaf-first order — IamUser.accountId has no cascade onto IamAccount).
 //
-// ESM workarounds: mock @api/graphql and @aurorajs.dev packages, mirroring
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface, mirroring
 // iam-bounded-context-writer.adapter.spec.ts / iam-permission-writer.adapter.spec.ts.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/account', () => ({
+vi.mock('@app/iam/account/index.js', () => ({
   IamCreateAccountHandler: class IamCreateAccountHandler {},
   IamDeleteAccountByIdHandler: class IamDeleteAccountByIdHandler {},
   IamUpdateAccountByIdHandler: class IamUpdateAccountByIdHandler {},
 }));
-jest.mock('@app/iam/user', () => ({
+vi.mock('@app/iam/user/index.js', () => ({
   IamDeleteUserByIdHandler: class IamDeleteUserByIdHandler {},
 }));
-jest.mock('@bridges/iam/account/ports', () => ({}));
+vi.mock('@bridges/iam/account/ports/index.js', () => ({}));
 
 import {
   IamCreateAccountHandler,
   IamDeleteAccountByIdHandler,
   IamUpdateAccountByIdHandler,
-} from '@app/iam/account';
-import { IamDeleteUserByIdHandler } from '@app/iam/user';
+} from '@app/iam/account/index.js';
+import { IamDeleteUserByIdHandler } from '@app/iam/user/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamAccountProvisionerAdapter } from './iam-account-provisioner.adapter';
+import { IamAccountProvisionerAdapter } from './iam-account-provisioner.adapter.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 
@@ -50,13 +51,13 @@ const currentAccount = { id: 'caller-account-uuid', dPermissions: { all: ['sudo'
 describe('IamAccountProvisionerAdapter', () => {
   let adapter: IamAccountProvisionerAdapter;
 
-  const createAccountHandler = { main: jest.fn() };
-  const deleteUserByIdHandler = { main: jest.fn() };
-  const deleteAccountByIdHandler = { main: jest.fn() };
-  const updateAccountByIdHandler = { main: jest.fn() };
+  const createAccountHandler = { main: vi.fn() };
+  const deleteUserByIdHandler = { main: vi.fn() };
+  const deleteAccountByIdHandler = { main: vi.fn() };
+  const updateAccountByIdHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

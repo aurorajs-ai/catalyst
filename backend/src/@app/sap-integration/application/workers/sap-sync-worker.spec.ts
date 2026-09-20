@@ -2,8 +2,8 @@
  * TDD — W6 Phase 8.1 + W2 Phase 3.1 + fix-sap-event-log-attempt-semantics
  *
  * Tests the dispatch logic of SapSyncWorker directly (NOT via the full NestJS
- * TestingModule with the real @Processor decorator) to avoid the BullMQ +
- * ts-jest ESM incompatibility documented in gotcha 3 of the backend map.
+ * TestingModule with the real @Processor decorator), so this unit test needs no
+ * real BullMQ/Redis connection.
  *
  * Strategy: instantiate SapSyncWorker with manually constructed mock deps and
  * call dispatch() / onWorkerFailed() directly.
@@ -17,12 +17,13 @@
  *    'failed', so job.attemptsMade is already the real count (1-indexed) when the
  *    hook fires. No adjustment needed — pass job.attemptsMade directly.
  */
-import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration';
+import type { Mock } from 'vitest';
+import type { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/index.js';
 import { Job } from 'bullmq';
-import type { EventLogService } from '../services/event-log.service';
-import type { SapSyncErrorService } from '../services/sap-sync-error.service';
-import type { SyncStateService } from '../services/sync-state.service';
-import { SapSyncJobPayload, SapSyncWorker } from './sap-sync-worker';
+import type { EventLogService } from '../services/event-log.service.js';
+import type { SapSyncErrorService } from '../services/sap-sync-error.service.js';
+import type { SyncStateService } from '../services/sync-state.service.js';
+import { SapSyncJobPayload, SapSyncWorker } from './sap-sync-worker.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -64,9 +65,9 @@ const BASE_SPEC: SapFetchSpec = {
 function makeProjector(keys: string[], fetchSpec: SapFetchSpec = BASE_SPEC): SapEventProjector {
   const projector: SapEventProjector = {
     handles: keys,
-    fetchSpec: jest.fn().mockReturnValue(fetchSpec),
-    project: jest.fn().mockResolvedValue(undefined),
-    remove: jest.fn().mockResolvedValue(undefined),
+    fetchSpec: vi.fn().mockReturnValue(fetchSpec),
+    project: vi.fn().mockResolvedValue(undefined),
+    remove: vi.fn().mockResolvedValue(undefined),
   };
   return projector;
 }
@@ -76,25 +77,25 @@ function makeProjector(keys: string[], fetchSpec: SapFetchSpec = BASE_SPEC): Sap
 // ---------------------------------------------------------------------------
 
 interface MockRegistry {
-  resolveAll: jest.Mock<SapEventProjector[], [string]>;
+  resolveAll: Mock<(code: string) => SapEventProjector[]>;
 }
 
 function makeRegistry(projectors: SapEventProjector[]): MockRegistry {
-  return { resolveAll: jest.fn().mockReturnValue(projectors) };
+  return { resolveAll: vi.fn().mockReturnValue(projectors) };
 }
 
 // ---------------------------------------------------------------------------
-// Factory: build a worker with mock deps (bypasses @Processor ESM limit)
+// Factory: build a worker with mock deps (no real BullMQ/Redis connection)
 // ---------------------------------------------------------------------------
 
 function buildWorker(
   registry: MockRegistry,
-  sap: { fetch: jest.Mock },
+  sap: { fetch: Mock },
   eventLog: Partial<EventLogService>,
   syncState: Partial<SyncStateService>,
-  sapSyncError: Partial<SapSyncErrorService> = { record: jest.fn().mockResolvedValue(undefined) },
+  sapSyncError: Partial<SapSyncErrorService> = { record: vi.fn().mockResolvedValue(undefined) },
 ): SapSyncWorker {
-  // Direct instantiation avoids @Processor ESM wiring in ts-jest
+  // Direct instantiation avoids wiring a real @Processor/BullMQ worker
   return new SapSyncWorker(
     registry as never,
     sap as never,
@@ -109,18 +110,18 @@ function buildWorker(
 // ---------------------------------------------------------------------------
 
 describe('SapSyncWorker — dispatch()', () => {
-  let sap: { fetch: jest.Mock };
-  let eventLog: { markProcessed: jest.Mock; markDeadLettered: jest.Mock };
-  let syncState: { updateSyncState: jest.Mock };
+  let sap: { fetch: Mock };
+  let eventLog: { markProcessed: Mock; markDeadLettered: Mock };
+  let syncState: { updateSyncState: Mock };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    sap = { fetch: jest.fn().mockResolvedValue({ BusinessPartner: '1000667' }) };
+    vi.clearAllMocks();
+    sap = { fetch: vi.fn().mockResolvedValue({ BusinessPartner: '1000667' }) };
     eventLog = {
-      markProcessed: jest.fn().mockResolvedValue(undefined),
-      markDeadLettered: jest.fn().mockResolvedValue(undefined),
+      markProcessed: vi.fn().mockResolvedValue(undefined),
+      markDeadLettered: vi.fn().mockResolvedValue(undefined),
     };
-    syncState = { updateSyncState: jest.fn().mockResolvedValue(undefined) };
+    syncState = { updateSyncState: vi.fn().mockResolvedValue(undefined) };
   });
 
   // -------------------------------------------------------------------------
@@ -315,7 +316,7 @@ describe('SapSyncWorker — dispatch()', () => {
     // (1) dispatch() throws → markProcessed NOT called
     // (2) onWorkerFailed called with attemptsMade < maxAttempts → markDeadLettered NOT called
     const projector = makeProjector(['sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1']);
-    (projector.project as jest.Mock).mockRejectedValue(new Error('Transient DB error'));
+    (projector.project as Mock).mockRejectedValue(new Error('Transient DB error'));
     const registry = makeRegistry([projector]);
     const worker = buildWorker(registry, sap, eventLog, syncState);
 
@@ -336,7 +337,7 @@ describe('SapSyncWorker — dispatch()', () => {
 
   it('(f) project() throw propagates out of dispatch() so BullMQ can retry', async () => {
     const projector = makeProjector(['sap.s4.beh.businesspartner.v1.BusinessPartner.Created.v1']);
-    (projector.project as jest.Mock).mockRejectedValue(new Error('Sequelize connection lost'));
+    (projector.project as Mock).mockRejectedValue(new Error('Sequelize connection lost'));
     const registry = makeRegistry([projector]);
     const worker = buildWorker(registry, sap, eventLog, syncState);
 
@@ -369,20 +370,20 @@ describe('SapSyncWorker — dispatch()', () => {
 // ---------------------------------------------------------------------------
 
 describe('SapSyncWorker — onWorkerFailed()', () => {
-  let sap: { fetch: jest.Mock };
-  let eventLog: { markProcessed: jest.Mock; markDeadLettered: jest.Mock };
-  let syncState: { updateSyncState: jest.Mock };
-  let sapSyncError: { record: jest.Mock };
+  let sap: { fetch: Mock };
+  let eventLog: { markProcessed: Mock; markDeadLettered: Mock };
+  let syncState: { updateSyncState: Mock };
+  let sapSyncError: { record: Mock };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    sap = { fetch: jest.fn() };
+    vi.clearAllMocks();
+    sap = { fetch: vi.fn() };
     eventLog = {
-      markProcessed: jest.fn().mockResolvedValue(undefined),
-      markDeadLettered: jest.fn().mockResolvedValue(undefined),
+      markProcessed: vi.fn().mockResolvedValue(undefined),
+      markDeadLettered: vi.fn().mockResolvedValue(undefined),
     };
-    syncState = { updateSyncState: jest.fn().mockResolvedValue(undefined) };
-    sapSyncError = { record: jest.fn().mockResolvedValue(undefined) };
+    syncState = { updateSyncState: vi.fn().mockResolvedValue(undefined) };
+    sapSyncError = { record: vi.fn().mockResolvedValue(undefined) };
   });
 
   it('(e-exhausted) EXHAUSTED job (attemptsMade=3, opts.attempts=3): calls markDeadLettered(eventId, 3) + updateSyncState(null, _, false)', async () => {

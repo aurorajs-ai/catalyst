@@ -86,6 +86,38 @@ describe('code-gen', () => {
       });
       expect(result).to.contain("import React from 'react';");
     });
+
+    it('emits an explicit ESM specifier verbatim, appending no suffix (golden rule 1: the template declares, importManager never infers)', () => {
+      const result = importManager({
+        imports: [
+          { items: ['IamTagRepository'], path: '@app/iam/tag/domain/ports/index.js' },
+        ],
+      });
+      expect(result).to.contain(
+        "import { IamTagRepository } from '@app/iam/tag/domain/ports/index.js';",
+      );
+    });
+
+    it('groups, deduplicates and sorts two statements whose paths differ only in suffix, rewriting neither suffix', () => {
+      const result = importManager({
+        imports: [
+          { items: ['IamTagRepository'], path: '@app/iam/tag/domain/ports/iam-tag.repository.js' },
+          { items: ['IamTag'], path: '@app/iam/tag/domain/index.js' },
+        ],
+      });
+      // Two distinct paths differing only in their suffix (file vs barrel) must
+      // stay two distinct import statements — never collapsed or resuffixed.
+      expect(result).to.contain(
+        "import { IamTag } from '@app/iam/tag/domain/index.js';",
+      );
+      expect(result).to.contain(
+        "import { IamTagRepository } from '@app/iam/tag/domain/ports/iam-tag.repository.js';",
+      );
+      // The barrel path sorts before the file path (shorter string, same prefix).
+      const barrelIdx = result.indexOf('@app/iam/tag/domain/index.js');
+      const fileIdx = result.indexOf('@app/iam/tag/domain/ports/iam-tag.repository.js');
+      expect(barrelIdx).to.be.lessThan(fileIdx);
+    });
   });
 
   describe('constructorInjectorManager', () => {

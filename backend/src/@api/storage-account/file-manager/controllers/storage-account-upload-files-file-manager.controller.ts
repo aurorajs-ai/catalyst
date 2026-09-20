@@ -1,8 +1,8 @@
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
-import { Auth } from '@aurora/decorators';
+} from '@app/storage-account/file-manager/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   BadRequestException,
   Body,
@@ -17,7 +17,7 @@ import {
   storageAccountMapMulterFileWithStream,
   StorageAccountMulterFile,
   StorageAccountUploadFilePayload,
-} from '../shared';
+} from '../shared/index.js';
 
 // D5 — same env-driven limits as the single-upload controller and the
 // GraphQL upload transport. See that controller's comment for the module-scope

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount, IamUpdateAccountsInput } from '@api/graphql';
-import { IamUpdateAccountsHandler } from '@app/iam/account';
-import { Auth } from '@aurora/decorators';
+import { IamAccount, IamUpdateAccountsInput } from '@api/graphql.js';
+import { IamUpdateAccountsHandler } from '@app/iam/account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

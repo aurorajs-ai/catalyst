@@ -1,6 +1,7 @@
+import type { Mock } from 'vitest';
 import { InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { setTimeZoneApplication } from './dayjs-config.function';
+import { setTimeZoneApplication } from './dayjs-config.function.js';
 
 describe('setTimeZoneApplication', () => {
   let configService: ConfigService;
@@ -9,13 +10,13 @@ describe('setTimeZoneApplication', () => {
 
   beforeEach(() => {
     configService = {
-      get: jest.fn(),
+      get: vi.fn(),
     } as unknown as ConfigService;
 
     dayjs = Object.assign(
-      jest.fn(() => ({ tz: jest.fn(() => true) })),
+      vi.fn(() => ({ tz: vi.fn(() => true) })),
       {
-        tz: { setDefault: jest.fn() },
+        tz: { setDefault: vi.fn() },
       },
     );
   });
@@ -25,7 +26,7 @@ describe('setTimeZoneApplication', () => {
   });
 
   test('throws InternalServerErrorException when APP_TIMEZONE is not defined', () => {
-    (configService.get as jest.Mock).mockReturnValue(undefined);
+    (configService.get as Mock).mockReturnValue(undefined);
 
     expect(() => setTimeZoneApplication(configService, dayjs)).toThrow(
       InternalServerErrorException,
@@ -36,7 +37,7 @@ describe('setTimeZoneApplication', () => {
   });
 
   test('throws InternalServerErrorException when APP_TIMEZONE is empty string', () => {
-    (configService.get as jest.Mock).mockReturnValue('');
+    (configService.get as Mock).mockReturnValue('');
 
     expect(() => setTimeZoneApplication(configService, dayjs)).toThrow(
       InternalServerErrorException,
@@ -44,8 +45,8 @@ describe('setTimeZoneApplication', () => {
   });
 
   test('throws InternalServerErrorException when APP_TIMEZONE is invalid', () => {
-    (configService.get as jest.Mock).mockReturnValue('Invalid/Timezone');
-    dayjs.mockReturnValue({ tz: jest.fn(() => null) });
+    (configService.get as Mock).mockReturnValue('Invalid/Timezone');
+    dayjs.mockReturnValue({ tz: vi.fn(() => null) });
 
     expect(() => setTimeZoneApplication(configService, dayjs)).toThrow(
       InternalServerErrorException,
@@ -56,8 +57,8 @@ describe('setTimeZoneApplication', () => {
   });
 
   test('sets process.env.TZ with valid timezone', () => {
-    (configService.get as jest.Mock).mockReturnValue('Europe/Madrid');
-    dayjs.mockReturnValue({ tz: jest.fn(() => true) });
+    (configService.get as Mock).mockReturnValue('Europe/Madrid');
+    dayjs.mockReturnValue({ tz: vi.fn(() => true) });
 
     setTimeZoneApplication(configService, dayjs);
 
@@ -65,8 +66,8 @@ describe('setTimeZoneApplication', () => {
   });
 
   test('calls dayjs.tz.setDefault with the configured timezone', () => {
-    (configService.get as jest.Mock).mockReturnValue('America/New_York');
-    dayjs.mockReturnValue({ tz: jest.fn(() => true) });
+    (configService.get as Mock).mockReturnValue('America/New_York');
+    dayjs.mockReturnValue({ tz: vi.fn(() => true) });
 
     setTimeZoneApplication(configService, dayjs);
 
@@ -74,8 +75,8 @@ describe('setTimeZoneApplication', () => {
   });
 
   test('validates timezone by calling dayjs().tz() with the value', () => {
-    const tzMock = jest.fn(() => true);
-    (configService.get as jest.Mock).mockReturnValue('UTC');
+    const tzMock = vi.fn(() => true);
+    (configService.get as Mock).mockReturnValue('UTC');
     dayjs.mockReturnValue({ tz: tzMock });
 
     setTimeZoneApplication(configService, dayjs);

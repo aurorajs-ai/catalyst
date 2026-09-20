@@ -21,9 +21,9 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
-import { resolveDrizzleMigrationsJournalConfig } from '@config/drizzle/drizzle-migrations-journal.config';
+import { resolveDrizzleMigrationsJournalConfig } from '@config/drizzle/drizzle-migrations-journal.config.js';
 
-const BACKEND_ROOT = join(__dirname, '..', '..');
+const BACKEND_ROOT = join(import.meta.dirname, '..', '..');
 const MIGRATIONS_FOLDER = join(BACKEND_ROOT, 'src', 'database', 'migrations', 'drizzle');
 
 /**

@@ -25,13 +25,13 @@
  * CLOSED and returns an empty list — there is no fallback path that skips
  * the filter.
  */
-import { HubApp, IamAccount } from '@api/graphql';
+import { HubApp, IamAccount } from '@api/graphql.js';
 // Deep service import (NOT the '@app/hub/app' barrel) — see
 // hub-create-app.handler.ts: self-barrel imports break under the hub e2e
 // specs' deep-import-first module order (undefined entry in HubAppHandlers).
-import { HubGetAppsService } from '@app/hub/app/application/get/hub-get-apps.service';
-import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { HubGetAppsService } from '@app/hub/app/application/get/hub-get-apps.service.js';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain/index.js';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

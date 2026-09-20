@@ -5,9 +5,9 @@
 import {
   PartnerCreatePartnerReplicaDto,
   PartnerPartnerReplicaDto,
-} from '@api/partner/partner-replica';
-import { PartnerCreatePartnerReplicaHandler } from '@app/partner/partner-replica';
-import { Auth } from '@aurora/decorators';
+} from '@api/partner/partner-replica/index.js';
+import { PartnerCreatePartnerReplicaHandler } from '@app/partner/partner-replica/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

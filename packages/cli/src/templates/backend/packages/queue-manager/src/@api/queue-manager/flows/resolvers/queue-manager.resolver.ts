@@ -19,9 +19,9 @@ import type {
   QueueManagerPaginatedJobs,
   QueueManagerQueueSummary,
   QueueManagerRedisStats,
-} from '@app/queue-manager/domain/ports';
-import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports';
-import { Auth } from '@aurora/decorators';
+} from '@app/queue-manager/domain/ports/index.js';
+import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 

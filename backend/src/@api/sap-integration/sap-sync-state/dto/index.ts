@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
-export { SapIntegrationCreateSapSyncStateDto } from './sap-integration-create-sap-sync-state.dto';
-export { SapIntegrationSapSyncStateDto } from './sap-integration-sap-sync-state.dto';
-export { SapIntegrationUpdateSapSyncStateByIdDto } from './sap-integration-update-sap-sync-state-by-id.dto';
-export { SapIntegrationUpdateSapSyncStatesDto } from './sap-integration-update-sap-sync-states.dto';
+export { SapIntegrationCreateSapSyncStateDto } from './sap-integration-create-sap-sync-state.dto.js';
+export { SapIntegrationSapSyncStateDto } from './sap-integration-sap-sync-state.dto.js';
+export { SapIntegrationUpdateSapSyncStateByIdDto } from './sap-integration-update-sap-sync-state-by-id.dto.js';
+export { SapIntegrationUpdateSapSyncStatesDto } from './sap-integration-update-sap-sync-states.dto.js';

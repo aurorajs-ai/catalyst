@@ -7,8 +7,8 @@ import {
   OAuthRefreshToken,
   OAuthUpdateRefreshTokenByIdInput,
   OAuthUpdateRefreshTokensInput,
-} from '@api/graphql';
-import { oAuthRefreshTokenTable } from '@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.schema';
+} from '@api/graphql.js';
+import { oAuthRefreshTokenTable } from '@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

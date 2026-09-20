@@ -1,28 +1,16 @@
-// See storage-account-copy-file-manager.controller.spec.ts header — same
-// documented "Jest + @Auth ESM limitation" workaround.
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-    getPassportOptions() {
-      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-    }
-    validate(): Promise<Record<string, never>> {
-      return Promise.resolve({});
-    }
-  },
-}));
-
+import type { Mock } from 'vitest';
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 import { BadRequestException } from '@nestjs/common';
 
-import { StorageAccountMulterFile } from '../shared';
-import { StorageAccountUploadFileFileManagerController } from './storage-account-upload-file-file-manager.controller';
+import { StorageAccountMulterFile } from '../shared/index.js';
+import { StorageAccountUploadFileFileManagerController } from './storage-account-upload-file-file-manager.controller.js';
 
 describe('StorageAccountUploadFileFileManagerController', () => {
   const fileManagerService = {
-    uploadFile: jest.fn(),
+    uploadFile: vi.fn(),
   } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountUploadFileFileManagerController;
 
@@ -33,7 +21,7 @@ describe('StorageAccountUploadFileFileManagerController', () => {
   };
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     controller = new StorageAccountUploadFileFileManagerController(fileManagerService);
   });
 
@@ -47,7 +35,7 @@ describe('StorageAccountUploadFileFileManagerController', () => {
       relativePathSegments: ['docs'],
       isUploaded: true,
     };
-    (fileManagerService.uploadFile as jest.Mock).mockResolvedValue(uploaded);
+    (fileManagerService.uploadFile as Mock).mockResolvedValue(uploaded);
     const payloadRaw = JSON.stringify({ id: 'uuid-1', relativePathSegments: ['docs'] });
 
     const result = await controller.uploadFile(multerFile, payloadRaw);

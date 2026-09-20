@@ -8,8 +8,8 @@
  * removed — immediately breaks this test.
  *
  * QUEUE_REGISTRY_PROVIDERS lives at @app/queue-manager/queue-registry.providers (not in
- * the @api module) to avoid importing the @api module chain, which drags in
- * @aurora/decorators → jwks-rsa (ESM) and crashes ts-jest.  The @api module spreads it,
+ * the @api module) so this test stays scoped to the wiring array itself, without the
+ * controllers/resolvers the @api module also registers.  The @api module spreads it,
  * so both the test and the production module stay structurally coupled to one
  * declaration.
  *
@@ -23,13 +23,13 @@
  */
 import { Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers';
-import type { QueueRetentionPolicy } from './queue-inspector.port';
+import { QUEUE_REGISTRY_PROVIDERS } from '../../queue-registry.providers.js';
+import type { QueueRetentionPolicy } from './queue-inspector.port.js';
 import {
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
-} from './queue-registry.token';
+} from './queue-registry.token.js';
 
 /**
  * Minimal consumer that mirrors BullBoardQueueInspectorAdapter's injection point.

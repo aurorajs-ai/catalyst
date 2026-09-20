@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
-import { OAuthApplication, OAuthUpdateApplicationByIdInput } from '@api/graphql';
-import { OAuthUpdateApplicationByIdHandler } from '@app/o-auth/application';
-import { Auth } from '@aurora/decorators';
+import { OAuthApplication, OAuthUpdateApplicationByIdInput } from '@api/graphql.js';
+import { OAuthUpdateApplicationByIdHandler } from '@app/o-auth/application/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

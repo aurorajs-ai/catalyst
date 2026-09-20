@@ -22,9 +22,9 @@ import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite';
+import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 
-import { ReportingPaginateReportsFavoritesHandler } from './reporting-paginate-reports-favorites.handler';
+import { ReportingPaginateReportsFavoritesHandler } from './reporting-paginate-reports-favorites.handler.js';
 
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ATTACKER_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -38,10 +38,10 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingPaginateReportsFavoritesHandler', () => {
   let handler: ReportingPaginateReportsFavoritesHandler;
 
-  const mockPaginateService = { main: jest.fn() };
+  const mockPaginateService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingPaginateReportsFavoritesHandler,

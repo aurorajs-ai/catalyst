@@ -5,7 +5,7 @@
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class SapIntegrationUpdateSapSyncErrorByIdDto {

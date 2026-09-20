@@ -1,5 +1,5 @@
-import type { ReportCube, ReportSelection } from './report-cube.types';
-import { validateReportSelection } from './report-selection.validator';
+import type { ReportCube, ReportSelection } from './report-cube.types.js';
+import { validateReportSelection } from './report-selection.validator.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cube

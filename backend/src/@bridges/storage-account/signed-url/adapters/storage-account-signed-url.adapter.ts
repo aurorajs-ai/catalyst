@@ -1,10 +1,10 @@
 import {
   storageAccountApplySharedAccessSignatureFunction,
   StorageAccountSharedAccessSignatureService,
-} from '@app/storage-account/shared-access-signature';
+} from '@app/storage-account/shared-access-signature/index.js';
 import { Injectable } from '@nestjs/common';
 
-import type { IStorageAccountSignedUrl } from '@bridges/storage-account/signed-url/ports';
+import type { IStorageAccountSignedUrl } from '@bridges/storage-account/signed-url/ports/index.js';
 
 /**
  * StorageAccountSignedUrlAdapter

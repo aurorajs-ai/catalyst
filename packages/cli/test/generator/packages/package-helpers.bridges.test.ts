@@ -116,58 +116,67 @@ describe('package-helpers — wireBridgesModule', () => {
       expect(elements).to.include('IAM_PERMISSION_SEEDER');
     });
 
-    it('imports IamModule from @api/iam/iam.module', () => {
+    it('imports IamModule from @api/iam/iam.module.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration('@api/iam/iam.module');
-      expect(importDecl, 'import from @api/iam/iam.module must exist').to.exist;
+      const importDecl = sourceFile.getImportDeclaration(
+        '@api/iam/iam.module.js',
+      );
+      expect(importDecl, 'import from @api/iam/iam.module.js must exist').to
+        .exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('IamModule');
     });
 
-    it('imports OAuthModule from @api/o-auth/o-auth.module', () => {
+    it('imports OAuthModule from @api/o-auth/o-auth.module.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const importDecl = sourceFile.getImportDeclaration(
-        '@api/o-auth/o-auth.module',
+        '@api/o-auth/o-auth.module.js',
       );
-      expect(importDecl, 'import from @api/o-auth/o-auth.module must exist').to
-        .exist;
+      expect(
+        importDecl,
+        'import from @api/o-auth/o-auth.module.js must exist',
+      ).to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('OAuthModule');
     });
 
-    it('imports ACCOUNT_LOADER and CREDENTIAL_VERIFIER from @aurora/modules/authentication/domain/ports', () => {
+    it('imports ACCOUNT_LOADER and CREDENTIAL_VERIFIER from @aurora/modules/authentication/domain/ports/index.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
       const importDecl = sourceFile.getImportDeclaration(
-        '@aurora/modules/authentication/domain/ports',
+        '@aurora/modules/authentication/domain/ports/index.js',
       );
       expect(
         importDecl,
-        'import from @aurora/modules/authentication/domain/ports must exist',
+        'import from @aurora/modules/authentication/domain/ports/index.js must exist',
       ).to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('ACCOUNT_LOADER');
       expect(names).to.include('CREDENTIAL_VERIFIER');
     });
 
-    it('imports iam tokens from @bridges/iam', () => {
+    it('imports iam tokens from @bridges/iam/index.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration('@bridges/iam');
-      expect(importDecl, 'import from @bridges/iam must exist').to.exist;
+      const importDecl = sourceFile.getImportDeclaration('@bridges/iam/index.js');
+      expect(importDecl, 'import from @bridges/iam/index.js must exist').to
+        .exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('IAM_BOUNDED_CONTEXT_SEEDER');
       expect(names).to.include('IAM_CLIENT_READER');
       expect(names).to.include('IAM_PERMISSION_SEEDER');
     });
 
-    it('imports bridge providers from @bridges/providers', () => {
+    it('imports bridge providers from @bridges/providers/index.js', () => {
       const sourceFile = makeSourceFile();
       wireBridgesModule(sourceFile);
-      const importDecl = sourceFile.getImportDeclaration('@bridges/providers');
-      expect(importDecl, 'import from @bridges/providers must exist').to.exist;
+      const importDecl = sourceFile.getImportDeclaration(
+        '@bridges/providers/index.js',
+      );
+      expect(importDecl, 'import from @bridges/providers/index.js must exist')
+        .to.exist;
       const names = importDecl!.getNamedImports().map((n) => n.getName());
       expect(names).to.include('accountLoaderBridge');
       expect(names).to.include('credentialVerifierBridge');

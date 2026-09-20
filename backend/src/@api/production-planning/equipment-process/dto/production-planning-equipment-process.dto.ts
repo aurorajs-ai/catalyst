@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
-import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment';
-import { ProductionPlanningProcessDto } from '@api/production-planning/process';
+import { ProductionPlanningEquipmentDto } from '@api/production-planning/equipment/index.js';
+import { ProductionPlanningProcessDto } from '@api/production-planning/process/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningEquipmentProcessDto {
@@ -18,7 +19,7 @@ export class ProductionPlanningEquipmentProcessDto {
     type: () => ProductionPlanningEquipmentDto,
     description: 'ProductionPlanningEquipment [input here api field description]',
   })
-  equipment?: ProductionPlanningEquipmentDto;
+  equipment?: WrapperType<ProductionPlanningEquipmentDto>;
 
   @ApiProperty({
     type: String,
@@ -31,5 +32,5 @@ export class ProductionPlanningEquipmentProcessDto {
     type: () => ProductionPlanningProcessDto,
     description: 'ProductionPlanningProcess [input here api field description]',
   })
-  process?: ProductionPlanningProcessDto;
+  process?: WrapperType<ProductionPlanningProcessDto>;
 }

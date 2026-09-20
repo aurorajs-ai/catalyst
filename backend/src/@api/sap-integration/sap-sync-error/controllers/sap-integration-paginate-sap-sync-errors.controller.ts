@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationPaginateSapSyncErrorsHandler } from '@app/sap-integration/sap-sync-error';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationPaginateSapSyncErrorsHandler } from '@app/sap-integration/sap-sync-error/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Pagination, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

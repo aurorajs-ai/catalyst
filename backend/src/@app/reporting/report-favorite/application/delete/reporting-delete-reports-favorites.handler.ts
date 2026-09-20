@@ -11,10 +11,10 @@
  * own filter can narrow the result but can never widen it past the caller's
  * own account.
  */
-import { ReportingReportFavorite } from '@api/graphql';
-import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.service';
-import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.service';
-import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavorite } from '@api/graphql.js';
+import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite/application/delete/reporting-delete-reports-favorites.service.js';
+import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/application/get/reporting-get-reports-favorites.service.js';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -12,7 +12,7 @@ export default async function install(ctx: PackageInstallerContext): Promise<voi
 
   ImportDriver.createImportItems(
     mailerModule,
-    '@app/modules/ms-email/application/ms-graph-mailer-transport.service',
+    '@app/modules/ms-email/application/ms-graph-mailer-transport.service.js',
     ['MsGraphMailerTransportService'],
   );
 

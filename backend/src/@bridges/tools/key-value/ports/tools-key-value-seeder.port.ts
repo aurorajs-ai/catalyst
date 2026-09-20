@@ -13,7 +13,7 @@
  *
  * See `.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md`.
  */
-import type { ToolsCreateKeyValueInput } from '@api/graphql';
+import type { ToolsCreateKeyValueInput } from '@api/graphql.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 
 export interface IToolsKeyValueSeeder {

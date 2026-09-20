@@ -8,15 +8,15 @@
  *   3. Returns null when no layout exists for that account (not an error).
  *   4. Two different accounts each get only their own layout.
  *
- * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
+ * Dependency-isolation mocking: mock heavy modules this unit test does not need.
  */
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@api/dashboard/layout', () => ({}));
-jest.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@api/dashboard/layout/index.js', () => ({}));
+vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service.js', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
@@ -24,10 +24,10 @@ jest.mock('@aurorajs.dev/core-back', () => ({
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { DashboardMyLayoutLayoutHandler } from './dashboard-my-layout-layout.handler';
+import { DashboardMyLayoutLayoutHandler } from './dashboard-my-layout-layout.handler.js';
 
 const ACCOUNT_ID_A = 'acc-AAAA-0000-0000-000000000001';
 const ACCOUNT_ID_B = 'acc-BBBB-0000-0000-000000000002';
@@ -41,11 +41,11 @@ function makeLayout(id: string, accountId: string, items: unknown[] = []): Recor
 describe('DashboardMyLayoutLayoutHandler', () => {
   let handler: DashboardMyLayoutLayoutHandler;
 
-  const findLayoutService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findLayoutService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         DashboardMyLayoutLayoutHandler,

@@ -397,7 +397,7 @@ Mock the port directly with an object literal — **much simpler** than mocking 
 ```ts
 beforeEach(async () => {
   const clientReader = {
-    findByIdWithApplications: jest
+    findByIdWithApplications: vi
       .fn()
       .mockResolvedValue({ id: CLIENT_ID, applicationCodes: ['APP_A'] }),
   };

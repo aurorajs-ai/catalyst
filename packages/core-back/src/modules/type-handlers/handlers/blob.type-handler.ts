@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 /**
  * Deliberate pass-through handler for `blob` / `blob.tiny` / `blob.medium` /

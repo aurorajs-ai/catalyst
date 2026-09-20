@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
  */
-import { BusinessPartnerPortalSalesInvoicePosition } from '@api/graphql';
-import { BusinessPartnerPortalFindSalesInvoicePositionService } from '@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.service';
-import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain';
+import { BusinessPartnerPortalSalesInvoicePosition } from '@api/graphql.js';
+import { BusinessPartnerPortalFindSalesInvoicePositionService } from '@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position.service.js';
+import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

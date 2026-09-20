@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationSapSyncError, SapIntegrationUpdateSapSyncErrorsInput } from '@api/graphql';
-import { SapIntegrationGetSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/get/sap-integration-get-sap-sync-errors.service';
-import { SapIntegrationUpdateSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-errors.service';
-import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
+import { SapIntegrationSapSyncError, SapIntegrationUpdateSapSyncErrorsInput } from '@api/graphql.js';
+import { SapIntegrationGetSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/get/sap-integration-get-sap-sync-errors.service.js';
+import { SapIntegrationUpdateSapSyncErrorsService } from '@app/sap-integration/sap-sync-error/application/update/sap-integration-update-sap-sync-errors.service.js';
+import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

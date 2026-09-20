@@ -2,18 +2,18 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning
  */
-import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position';
-import { productionPlanningEquipmentTable } from '@app/production-planning/equipment';
-import { productionPlanningEquipmentFormatTable } from '@app/production-planning/equipment-format';
-import { productionPlanningEquipmentProcessTable } from '@app/production-planning/equipment-process';
-import { productionPlanningIssueTypeTable } from '@app/production-planning/issue-type';
-import { productionPlanningProcessTable } from '@app/production-planning/process';
-import { productionPlanningProductTable } from '@app/production-planning/product';
-import { productionPlanningProductionCenterTable } from '@app/production-planning/production-center';
-import { productionPlanningProductionOrderHeaderTable } from '@app/production-planning/production-order-header';
-import { productionPlanningProductionOrderPositionTable } from '@app/production-planning/production-order-position';
-import { productionPlanningProductionOrderPositionEventTable } from '@app/production-planning/production-order-position-event';
-import { productionPlanningRoomTable } from '@app/production-planning/room';
+import { productionPlanningAccountProductionOrderPositionTable } from '@app/production-planning/account-production-order-position/index.js';
+import { productionPlanningEquipmentTable } from '@app/production-planning/equipment/index.js';
+import { productionPlanningEquipmentFormatTable } from '@app/production-planning/equipment-format/index.js';
+import { productionPlanningEquipmentProcessTable } from '@app/production-planning/equipment-process/index.js';
+import { productionPlanningIssueTypeTable } from '@app/production-planning/issue-type/index.js';
+import { productionPlanningProcessTable } from '@app/production-planning/process/index.js';
+import { productionPlanningProductTable } from '@app/production-planning/product/index.js';
+import { productionPlanningProductionCenterTable } from '@app/production-planning/production-center/index.js';
+import { productionPlanningProductionOrderHeaderTable } from '@app/production-planning/production-order-header/index.js';
+import { productionPlanningProductionOrderPositionTable } from '@app/production-planning/production-order-position/index.js';
+import { productionPlanningProductionOrderPositionEventTable } from '@app/production-planning/production-order-position-event/index.js';
+import { productionPlanningRoomTable } from '@app/production-planning/room/index.js';
 import { defineRelations } from 'drizzle-orm';
 
 export const productionPlanningSchema = {

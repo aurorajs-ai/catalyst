@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccountDto, IamUpdateAccountsDto } from '@api/iam/account';
-import { IamUpdateAccountsHandler } from '@app/iam/account';
-import { Auth } from '@aurora/decorators';
+import { IamAccountDto, IamUpdateAccountsDto } from '@api/iam/account/index.js';
+import { IamUpdateAccountsHandler } from '@app/iam/account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

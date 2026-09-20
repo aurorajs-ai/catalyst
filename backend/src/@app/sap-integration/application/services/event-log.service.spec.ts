@@ -5,14 +5,15 @@
 // operator key — `{ eventId: { eq: eventId } }` — NOT a computed-key bracket
 // (`{ eventId: { [Operator.eq]: eventId } }`). QueryDslValidator's
 // default-deny whitelist rejects the bracketed/legacy shape at runtime.
-import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql';
+import type { Mock } from 'vitest';
+import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql.js';
 import {
   SapIntegrationFindSapEventLogService,
   SapIntegrationUpdateSapEventLogByIdService,
-} from '@app/sap-integration/sap-event-log';
+} from '@app/sap-integration/sap-event-log/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
-import { EventLogService } from './event-log.service';
+import { EventLogService } from './event-log.service.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -35,12 +36,12 @@ const expectedQuery = (eventId: string) => ({
 
 describe('EventLogService', () => {
   let service: EventLogService;
-  let findService: { main: jest.Mock };
-  let updateByIdService: { main: jest.Mock };
+  let findService: { main: Mock };
+  let updateByIdService: { main: Mock };
 
   beforeEach(async () => {
-    findService = { main: jest.fn() };
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
+    findService = { main: vi.fn() };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -53,7 +54,7 @@ describe('EventLogService', () => {
     service = module.get(EventLogService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ─── markProcessed ──────────────────────────────────────────────────────────
 

@@ -1,4 +1,4 @@
-import { toolsParseProcedureSql } from './tools-parse-procedure-sql.function';
+import { toolsParseProcedureSql } from './tools-parse-procedure-sql.function.js';
 
 describe('toolsParseProcedureSql', () => {
   const VALID_SQL = `-- @up

@@ -3,8 +3,8 @@ import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/com
 import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import { Observable } from 'rxjs';
-import { createAnonymousAccount } from '../../domain/anonymous-account';
-import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode';
+import { createAnonymousAccount } from '../../domain/anonymous-account.js';
+import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
 
 @Injectable()
 export class AuthenticationJwtGuard extends AuthGuard('jwt') {

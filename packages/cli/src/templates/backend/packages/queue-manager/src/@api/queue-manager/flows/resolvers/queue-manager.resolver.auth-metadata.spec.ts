@@ -14,29 +14,11 @@
  * This file loads the REAL @Auth decorator and asserts the metadata is stamped
  * on the class itself.
  *
- * ESM workaround: auth.decorator.ts imports AuthenticationJwtGuard, whose module
- * barrel re-exports authentication.module.ts, which imports AuroraHubConsumerAdapter
- * (uses jwks-rsa, an ESM-only package ts-jest cannot transform). We mock only
- * that adapter — not @Auth itself — so Permissions(...) still runs and stamps
- * the class-level metadata we need to assert.
- *
  * TDD regression proof: if @Auth were moved back to method level, the
  * Permissions(...) call would set metadata on the METHOD descriptor, not on the
  * class constructor. Reflect.getMetadata('permissions', TheClass) would return
  * undefined, and every assertion in this file would fail.
  */
-
-// Mock the ESM-importing adapter BEFORE any imports that load the decorator chain.
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-    getPassportOptions() {
-      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-    }
-    validate(): Promise<Record<string, never>> {
-      return Promise.resolve({});
-    }
-  },
-}));
 
 import 'reflect-metadata';
 import {
@@ -44,7 +26,7 @@ import {
   QueueManagerDestroyResolver,
   QueueManagerOperateResolver,
   QueueManagerReadResolver,
-} from './queue-manager.resolver';
+} from './queue-manager.resolver.js';
 
 describe('@Auth class-level metadata — authorization bypass regression', () => {
   /**

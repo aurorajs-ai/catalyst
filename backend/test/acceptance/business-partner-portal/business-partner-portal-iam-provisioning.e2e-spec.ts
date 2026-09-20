@@ -5,23 +5,21 @@
  * the 6 wired `business-partner`/`partner-contact` handlers directly from the
  * NestJS DI container and call `handler.main()`. This mirrors
  * `test/acceptance/hub/hub-app-provisioning.e2e-spec.ts` /
- * `hub-app-deprovisioning.e2e-spec.ts` — same atomic-transaction precedent —
- * and avoids the Jest+@Auth ESM limitation (the @Auth decorator drags in
- * jwks-rsa/cache-manager ESM ts-jest cannot transform); the decorator lives on
- * the resolver/controller, never on the handler.
- * @see project memory "Jest + @Auth ESM limitation"
+ * `hub-app-deprovisioning.e2e-spec.ts` — same atomic-transaction precedent — bypassing
+ * HTTP/JWT entirely; the `@Auth` decorator lives on the resolver/controller, never on
+ * the handler, so calling the handler directly needs neither.
  *
- * Deferred `require()` after `app.init()`: the business-partner-portal
+ * Deferred `import()` after `app.init()`: the business-partner-portal
  * aggregate barrels (`@app/business-partner-portal/business-partner`,
  * `.../partner-contact`) import their own handler files, which in turn import
  * services back FROM that same barrel — the identical self-referencing cycle
  * documented in `hub-app-provisioning.e2e-spec.ts`. A static top-level VALUE
  * import of a deep handler path would make THIS spec file the module-graph
  * entry point and risk freezing an `undefined` provider into the barrel's
- * exported arrays. Requiring the deep path only AFTER `app.init()` (when
- * Nest's own module resolution has already fully warmed every module in
- * `require.cache`) sidesteps the ordering risk entirely. Only TYPE-ONLY
- * imports (erased at compile time) are used at module scope.
+ * exported arrays. Importing the deep path only AFTER `app.init()` (when
+ * Nest's own module resolution has already fully evaluated every module)
+ * sidesteps the ordering risk entirely. Only TYPE-ONLY imports (erased at
+ * compile time) are used at module scope.
  *
  * Config: the 3 `tools/key-value` records the provisioning service depends on
  * seed as `value: null` (real values are an environment concern — design.md
@@ -85,35 +83,19 @@
  * Cleanup: all rows created during the suite are deleted in `afterAll`.
  */
 
-// The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any
-// import — mirrors every other acceptance suite that boots the full AppModule.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // TYPE-ONLY imports (erased at runtime) — see the file-header comment for why
-// the VALUE import is deferred to a post-`app.init()` `require()`.
-import type { BusinessPartnerPortalCreateBusinessPartnerHandler } from '@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler';
-import type { BusinessPartnerPortalDeleteBusinessPartnerByIdHandler } from '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler';
-import type { BusinessPartnerPortalCreatePartnerContactHandler } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler';
-import type { BusinessPartnerPortalDeletePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler';
-import type { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler';
-import type { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler';
-import type { OAuthCreateClientHandler } from '@app/o-auth/client/application/create/o-auth-create-client.handler';
-import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/tools-key-value-config.service';
+// the VALUE import is deferred to a post-`app.init()` `import()`.
+import type { BusinessPartnerPortalCreateBusinessPartnerHandler } from '@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.js';
+import type { BusinessPartnerPortalDeleteBusinessPartnerByIdHandler } from '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.js';
+import type { BusinessPartnerPortalCreatePartnerContactHandler } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.js';
+import type { BusinessPartnerPortalDeletePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler.js';
+import type { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.js';
+import type { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.js';
+import type { OAuthCreateClientHandler } from '@app/o-auth/client/application/create/o-auth-create-client.handler.js';
+import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/tools-key-value-config.service.js';
 
-import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types';
-import { IamAccount, OAuthClientGrantTypeEnum, ToolsKeyValueTypeEnum } from '@api/graphql';
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
+import { IamAccount, OAuthClientGrantTypeEnum, ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -121,7 +103,7 @@ import * as bcrypt from 'bcrypt';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed/other-run data
@@ -229,7 +211,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
   let createPartnerContactHandler: BusinessPartnerPortalCreatePartnerContactHandler;
   let updatePartnerContactByIdHandler: BusinessPartnerPortalUpdatePartnerContactByIdHandler;
   let updatePartnerContactsHandler: BusinessPartnerPortalUpdatePartnerContactsHandler;
-  let deletePartnerContactByIdHandler: BusinessPartnerPortalDeletePartnerContactByIdHandler;
+  let _deletePartnerContactByIdHandler: BusinessPartnerPortalDeletePartnerContactByIdHandler;
 
   let oauthClientId: string;
 
@@ -248,25 +230,33 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
 
     db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
 
-    // Deferred require() — see file-header comment. Deep paths, NOT barrels:
+    // Deferred import() — see file-header comment. Deep paths, NOT barrels:
     // by this point Nest's own module resolution already fully evaluated
-    // every module in require.cache, so this just reads the warm cache.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const createBpModule = require('@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const deleteBpModule = require('@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const createContactModule = require('@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const updateContactModule = require('@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const deleteContactModule = require('@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const updateContactsModule = require('@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const oauthCreateClientModule = require('@app/o-auth/client/application/create/o-auth-create-client.handler');
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const toolsKeyValueConfigModule = require('@app/tools/key-value/shared/services/tools-key-value-config.service');
+    // every module, so this just reads the warm module graph.
+    const createBpModule = await import(
+      '@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.js'
+    );
+    const deleteBpModule = await import(
+      '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.js'
+    );
+    const createContactModule = await import(
+      '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.js'
+    );
+    const updateContactModule = await import(
+      '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.js'
+    );
+    const deleteContactModule = await import(
+      '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler.js'
+    );
+    const updateContactsModule = await import(
+      '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.js'
+    );
+    const oauthCreateClientModule = await import(
+      '@app/o-auth/client/application/create/o-auth-create-client.handler.js'
+    );
+    const toolsKeyValueConfigModule = await import(
+      '@app/tools/key-value/shared/services/tools-key-value-config.service.js'
+    );
 
     const CreateBpHandlerClass: typeof BusinessPartnerPortalCreateBusinessPartnerHandler =
       createBpModule.BusinessPartnerPortalCreateBusinessPartnerHandler;
@@ -289,7 +279,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     deleteBusinessPartnerByIdHandler = moduleRef.get(DeleteBpHandlerClass, { strict: false });
     createPartnerContactHandler = moduleRef.get(CreateContactHandlerClass, { strict: false });
     updatePartnerContactByIdHandler = moduleRef.get(UpdateContactHandlerClass, { strict: false });
-    deletePartnerContactByIdHandler = moduleRef.get(DeleteContactHandlerClass, { strict: false });
+    _deletePartnerContactByIdHandler = moduleRef.get(DeleteContactHandlerClass, { strict: false });
     updatePartnerContactsHandler = moduleRef.get(UpdateContactsHandlerClass, { strict: false });
     const oauthCreateClientHandler: OAuthCreateClientHandler = moduleRef.get(
       OAuthCreateClientHandlerClass,

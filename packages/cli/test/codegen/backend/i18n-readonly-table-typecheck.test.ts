@@ -158,7 +158,7 @@ function buildApiGraphqlAmbientReadonlyAware(
     .join('\n  ');
 
   return `
-declare module '@api/graphql' {
+declare module '@api/graphql.js' {
   export interface ${schema.aggregateName} {
   ${readFields}
   }
@@ -196,13 +196,13 @@ function buildRepositoryAmbient(
   const modPascal = toPascalCase(schema.moduleName);
 
   return `
-declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.repository' {
+declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.repository.js' {
   import { DrizzleCatalystRepository } from '@aurorajs.dev/core-back';
   export declare class ${bcPascal}Drizzle${modPascal}Repository extends DrizzleCatalystRepository<Record<string, unknown>> {}
 }
 ${
   isI18nTable
-    ? `declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.repository' {
+    ? `declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.repository.js' {
   import { DrizzleCatalystRepository } from '@aurorajs.dev/core-back';
   export declare class ${bcPascal}Drizzle${modPascal}I18nRepository extends DrizzleCatalystRepository<Record<string, unknown>> {}
 }`

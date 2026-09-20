@@ -1,9 +1,10 @@
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';

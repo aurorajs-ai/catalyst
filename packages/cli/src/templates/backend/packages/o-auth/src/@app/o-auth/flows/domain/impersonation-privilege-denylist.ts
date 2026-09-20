@@ -1,4 +1,4 @@
-import type { IToolsKeyValueConfig } from '@bridges/tools/key-value/ports';
+import type { IToolsKeyValueConfig } from '@bridges/tools/key-value/ports/index.js';
 import type { Logger } from '@nestjs/common';
 
 /**

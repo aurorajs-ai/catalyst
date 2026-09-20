@@ -1,1 +1,1 @@
-export { SapSyncWorker } from './sap-sync-worker';
+export { SapSyncWorker } from './sap-sync-worker.js';

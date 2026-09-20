@@ -123,9 +123,9 @@ describe('backend codegen — internal service payload types (non-editable-field
     it('imports the three public input types from @api/graphql', () => {
       const out = render(TEMPLATE_PAYLOAD_TYPES, { schema: READONLY_SCHEMA });
 
-      expect(out).to.match(/import \{[^}]*ProductionPlanningCreateProductionOrderHeaderInput[^}]*\} from '@api\/graphql';/);
-      expect(out).to.match(/import \{[^}]*ProductionPlanningUpdateProductionOrderHeaderByIdInput[^}]*\} from '@api\/graphql';/);
-      expect(out).to.match(/import \{[^}]*ProductionPlanningUpdateProductionOrderHeadersInput[^}]*\} from '@api\/graphql';/);
+      expect(out).to.match(/import \{[^}]*ProductionPlanningCreateProductionOrderHeaderInput[^}]*\} from '@api\/graphql\.js';/);
+      expect(out).to.match(/import \{[^}]*ProductionPlanningUpdateProductionOrderHeaderByIdInput[^}]*\} from '@api\/graphql\.js';/);
+      expect(out).to.match(/import \{[^}]*ProductionPlanningUpdateProductionOrderHeadersInput[^}]*\} from '@api\/graphql\.js';/);
     });
   });
 

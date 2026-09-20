@@ -1,4 +1,4 @@
-import { Encrypt } from './encrypt';
+import { Encrypt } from './encrypt.js';
 
 describe('Encrypt', () => {
   describe('sha1', () => {

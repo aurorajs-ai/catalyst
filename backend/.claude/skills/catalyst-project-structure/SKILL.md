@@ -89,6 +89,19 @@ freely.
 
 ---
 
+## `WrapperType<T>` on a decorated property typed with a class
+
+Use `WrapperType<T>` (imported from `@aurorajs.dev/core-back`) whenever a decorated property or
+constructor parameter is typed as another class that can sit on the other side of an import
+cycle — every relation-typed DTO property (`account?: WrapperType<IamAccountDto>`) is the
+recurring case, generated that way by the CLI templates. Reason: `emitDecoratorMetadata` reads a
+direct class reference eagerly into `design:type`, and native ESM's per-binding TDZ throws if the
+cycle has not finished evaluating; `WrapperType<T>` is an identity alias (`T` at compile time, `T`
+at runtime) that makes TypeScript emit `Object` instead. It changes nothing else — Swagger's own
+`@ApiProperty({ type: () => X })` factory is unaffected.
+
+---
+
 ## Where the `.module.ts` lives (composition root convention)
 
 NestJS `@Module()` declarations are **composition roots**, not domain code. They wire controllers
@@ -399,15 +412,45 @@ installed, list `cliter/`. To add a BC, create its `cliter/<bc>/` schemas and ru
 
 | Kind                     | Location                                                                            | Notes                                                                                                                                                                                                                                                                        |
 | ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit `.spec.ts`          | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by the default Jest config                                                                                                                                                                                                                                        |
+| Unit `.spec.ts`          | Co-located next to the file under test (e.g. `handler.spec.ts` beside `handler.ts`) | Discovered by `backend/vitest.config.ts`'s `include` glob                                                                                                                                                                                                                    |
 | App-level scaffold smoke | `backend/test/app.e2e-spec.ts`                                                      | Stays at `test/` root; not a BC acceptance test                                                                                                                                                                                                                              |
 | BC e2e / acceptance      | `backend/test/acceptance/<bounded-context>/`                                        | One folder per bounded context (or shared module) under test. Name it after the `cliter/<bc>` directory for Cliter-managed BCs (e.g. `o-auth`, `iam`, `hub`), or after the `@aurora`/`@app` module for hand-written features with no `cliter/` entry (e.g. `authentication`) |
 
 **Import style in acceptance tests**: use the `@`-aliases (`@api/`, `@app/`, `@aurora/`,
-`@bridges/`, `@config/`) for anything inside `src/@…/`. Both `test/jest-e2e.json` and
-`tsconfig.json` map these aliases to `src/@…/`, so the imports are location-independent — depth from
-`test/acceptance/<bc>/` does not matter. Only `src/app.module` and other top-level `src/` files that
-have no alias need a relative path (`../../../src/…`).
+`@bridges/`, `@config/`) for anything inside `src/@…/`. Both `backend/vitest.config.e2e.ts` (via
+the `vite-tsconfig-paths` plugin) and `tsconfig.json` map these aliases to `src/@…/`, so the
+imports are location-independent — depth from `test/acceptance/<bc>/` does not matter. Only
+`src/app.module` and other top-level `src/` files that have no alias need a relative path
+(`../../../src/…`).
+
+## Import specifiers — explicit, always
+
+Every relative or aliased specifier is explicit ESM: a FILE target ends in `.js`
+(`./tag.repository.js`), a BARREL directory target (one carrying an `index.ts`) ends in
+`/index.js` (`@app/iam/tag/index.js`, `./domain/index.js`). A bare package specifier
+(`@nestjs/common`, `rxjs`, `dayjs`) gains nothing — its own `exports` map resolves it. Node's ESM
+loader requires this form once a package declares `"type": "module"`; TypeScript under
+`module: nodenext` refuses to compile the extensionless form (`TS2307`) rather than silently
+resolving it.
+
+```typescript
+// Barrel target (directory carrying an index.ts)
+import { IamCreateTagService, IamFindTagByIdService } from '@app/iam/tag/index.js';
+
+// File target
+import { IamCreateTagHandler } from './iam-create-tag.handler.js';
+
+// Bare package — untouched
+import { EventEmitter2 } from '@nestjs/event-emitter';
+```
+
+This binds hand-written AND generated code identically: `catalyst generate` declares the full
+specifier at every template call site (golden rule 1 — the generator states what it wants, it
+never infers a barrel vs. a file from the bare path string), so a freshly generated module compiles
+under `nodenext` with no hand edit. `tsc` rejects a specifier missing its suffix in an
+`import`/`export` statement with `TS2307`/`TS2835`. A specifier written as a string argument
+(`vi.mock('…')`, `vi.importMock('…')`, `vi.importActual('…')`) is not checked by the compiler and
+takes the same explicit form by hand.
 
 ## Reference
 

@@ -29,66 +29,51 @@
  * for the GraphQL transport too. Flagged as a known gap in the task report.
  */
 
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 import {
   ToolsCreateCustomFieldDefinitionController,
   ToolsDeleteCustomFieldDefinitionByIdController,
   ToolsFindCustomFieldDefinitionByIdController,
   ToolsPaginateCustomFieldDefinitionsController,
   ToolsUpdateCustomFieldDefinitionByIdController,
-} from '@api/tools/custom-field-definition';
+} from '@api/tools/custom-field-definition/index.js';
 import {
   ToolsCreateCustomFieldGroupController,
   ToolsDeleteCustomFieldGroupByIdController,
   ToolsFindCustomFieldGroupByIdController,
   ToolsPaginateCustomFieldGroupsController,
   ToolsUpdateCustomFieldGroupByIdController,
-} from '@api/tools/custom-field-group';
+} from '@api/tools/custom-field-group/index.js';
 import {
   ToolsCreateCustomFieldOptionController,
   ToolsDeleteCustomFieldOptionByIdController,
   ToolsFindCustomFieldOptionByIdController,
   ToolsPaginateCustomFieldOptionsController,
   ToolsUpdateCustomFieldOptionByIdController,
-} from '@api/tools/custom-field-option';
+} from '@api/tools/custom-field-option/index.js';
 import {
   ToolsCreateCustomFieldDefinitionHandler,
   ToolsDeleteCustomFieldDefinitionByIdHandler,
   ToolsFindCustomFieldDefinitionByIdHandler,
   ToolsPaginateCustomFieldDefinitionsHandler,
   ToolsUpdateCustomFieldDefinitionByIdHandler,
-} from '@app/tools/custom-field-definition';
+} from '@app/tools/custom-field-definition/index.js';
 import {
   ToolsCreateCustomFieldGroupHandler,
   ToolsDeleteCustomFieldGroupByIdHandler,
   ToolsFindCustomFieldGroupByIdHandler,
   ToolsPaginateCustomFieldGroupsHandler,
   ToolsUpdateCustomFieldGroupByIdHandler,
-} from '@app/tools/custom-field-group';
+} from '@app/tools/custom-field-group/index.js';
 import {
   ToolsCreateCustomFieldOptionHandler,
   ToolsDeleteCustomFieldOptionByIdHandler,
   ToolsFindCustomFieldOptionByIdHandler,
   ToolsPaginateCustomFieldOptionsHandler,
   ToolsUpdateCustomFieldOptionByIdHandler,
-} from '@app/tools/custom-field-option';
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+} from '@app/tools/custom-field-option/index.js';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -165,7 +150,7 @@ const accounts = [
   accountOptionGetOnly,
 ];
 
-const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) });
+const noopHandler = () => ({ main: vi.fn().mockResolvedValue({ id: 'stub' }) });
 
 @Module({
   imports: [
@@ -193,7 +178,7 @@ const noopHandler = () => ({ main: jest.fn().mockResolvedValue({ id: 'stub' }) }
   ],
   providers: [
     Reflector,
-    { provide: ACCOUNT_LOADER, useValue: { loadById: jest.fn() } },
+    { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } },
     { provide: ToolsCreateCustomFieldGroupHandler, useValue: noopHandler() },
     { provide: ToolsUpdateCustomFieldGroupByIdHandler, useValue: noopHandler() },
     { provide: ToolsDeleteCustomFieldGroupByIdHandler, useValue: noopHandler() },
@@ -243,7 +228,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
       imports: [CustomFieldPermissionsTestModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({
@@ -298,10 +283,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
     ],
   ] as const)('%s', (_name, basePath, ownAccount, foreignAccount, getOnlyAccount) => {
     // NOTE: no request body is sent on any request. The auth guards run BEFORE the handler
-    // reads the body, so the 403 assertions never need one; and the e2e harness's `mime` mock
-    // (jest-e2e moduleNameMapper) breaks superagent's JSON body serialization
-    // (`.send({...})` throws a byteLength TypeError). Same constraint documented in
-    // test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts. The "accepts" cases hit a
+    // reads the body, so the 403 assertions never need one. The "accepts" cases hit a
     // mocked handler that ignores the payload, so an empty body still yields the success status.
     it('rejects CREATE without any custom-field permission (403)', async () => {
       const res = await request(app.getHttpServer())

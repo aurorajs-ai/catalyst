@@ -1,13 +1,13 @@
 // Deep import of the subscriber's implementation file (not a barrel): it is a hand-written
 // provider registered directly in IamModule, with no barrel entry of its own.
-import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber';
+import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import type { Cache } from 'cache-manager';
-import { ACCOUNT_CACHE_INVALIDATOR, type AuthenticatedAccount } from '../../../domain/ports';
-import { AuthenticationCacheInvalidatorAdapter } from '../authentication-cache-invalidator.adapter';
-import { buildJwtAccountCacheKey } from '../cache-key';
+import { ACCOUNT_CACHE_INVALIDATOR, type AuthenticatedAccount } from '../../../domain/ports/index.js';
+import { AuthenticationCacheInvalidatorAdapter } from '../authentication-cache-invalidator.adapter.js';
+import { buildJwtAccountCacheKey } from '../cache-key.js';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const CACHE_TTL_MS = 300_000; // mirrors LocalProviderAdapter's own CACHE_TTL_MS

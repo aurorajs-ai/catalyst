@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import type { StrategyOptionsWithRequest } from 'passport-jwt';
-import type { AuthenticatedAccount } from './account-loader.port';
+import type { AuthenticatedAccount } from './account-loader.port.js';
 
 export interface IAuthenticationStrategy {
   getPassportOptions(): StrategyOptionsWithRequest;

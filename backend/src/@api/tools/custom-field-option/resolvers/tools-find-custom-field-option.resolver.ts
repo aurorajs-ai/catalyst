@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
-import { ToolsCustomFieldOption } from '@api/graphql';
-import { ToolsFindCustomFieldOptionHandler } from '@app/tools/custom-field-option';
-import { Auth } from '@aurora/decorators';
+import { ToolsCustomFieldOption } from '@api/graphql.js';
+import { ToolsFindCustomFieldOptionHandler } from '@app/tools/custom-field-option/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

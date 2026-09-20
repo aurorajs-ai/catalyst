@@ -5,17 +5,18 @@
 // via `storageAccountApplySharedAccessSignatureFunction`, which is
 // FAIL-CLOSED (a signing error propagates — the adapter never returns a raw
 // or unsigned URL).
-import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature';
+import type { Mock } from 'vitest';
+import { StorageAccountSharedAccessSignatureService } from '@app/storage-account/shared-access-signature/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { StorageAccountSignedUrlAdapter } from './storage-account-signed-url.adapter';
+import { StorageAccountSignedUrlAdapter } from './storage-account-signed-url.adapter.js';
 
 describe('StorageAccountSignedUrlAdapter', () => {
   let adapter: StorageAccountSignedUrlAdapter;
-  let sharedAccessSignatureService: { generateReadSharedAccessSignature: jest.Mock };
+  let sharedAccessSignatureService: { generateReadSharedAccessSignature: Mock };
 
   beforeEach(async () => {
-    sharedAccessSignatureService = { generateReadSharedAccessSignature: jest.fn() };
+    sharedAccessSignatureService = { generateReadSharedAccessSignature: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

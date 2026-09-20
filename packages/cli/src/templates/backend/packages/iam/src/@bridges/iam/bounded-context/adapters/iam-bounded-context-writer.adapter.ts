@@ -14,10 +14,10 @@ import {
   IamCreateBoundedContextsService,
   IamDeleteBoundedContextByIdService,
   IamFindBoundedContextService,
-} from '@app/iam/bounded-context';
+} from '@app/iam/bounded-context/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import type { IamBoundedContextWriterInput, IIamBoundedContextWriter } from '../ports';
+import type { IamBoundedContextWriterInput, IIamBoundedContextWriter } from '../ports/index.js';
 
 @Injectable()
 export class IamBoundedContextWriterAdapter implements IIamBoundedContextWriter {

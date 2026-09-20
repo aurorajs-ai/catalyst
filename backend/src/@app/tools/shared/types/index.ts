@@ -1,1 +1,1 @@
-export * from './tools-drizzle-raw-sql-connection.type';
+export * from './tools-drizzle-raw-sql-connection.type.js';

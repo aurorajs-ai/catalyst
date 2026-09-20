@@ -1,1 +1,1 @@
-export * from './token-issuance-disabled.error';
+export * from './token-issuance-disabled.error.js';

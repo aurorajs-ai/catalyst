@@ -1,3 +1,3 @@
-export { CoreGetFallbackLangFromJsonService } from './core-get-fallback-lang-from-json.service';
-export { CoreGetLangsFromJsonService } from './core-get-langs-from-json.service';
-export { coreLangs } from './core-langs';
+export { CoreGetFallbackLangFromJsonService } from './core-get-fallback-lang-from-json.service.js';
+export { CoreGetLangsFromJsonService } from './core-get-langs-from-json.service.js';
+export { coreLangs } from './core-langs.js';

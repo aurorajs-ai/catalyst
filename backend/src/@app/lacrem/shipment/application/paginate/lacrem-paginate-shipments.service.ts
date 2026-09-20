@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { LacremShipment } from '@api/graphql';
-import { LacremDrizzleShipmentRepository } from '@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.repository';
+import { LacremShipment } from '@api/graphql.js';
+import { LacremDrizzleShipmentRepository } from '@app/lacrem/shipment/infrastructure/drizzle/lacrem-drizzle-shipment.repository.js';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

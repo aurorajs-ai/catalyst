@@ -1,18 +1,18 @@
-import { CommonLangDirEnum } from '@api/graphql';
-import { CommonCreateLangHandler, CommonFindLangByIdHandler } from '@app/common/lang';
-import { coreLangs } from '@aurora/modules/lang';
+import { CommonLangDirEnum } from '@api/graphql.js';
+import { CommonCreateLangHandler, CommonFindLangByIdHandler } from '@app/common/lang/index.js';
+import { coreLangs } from '@aurora/modules/lang/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { CommonLangSeeder } from './common-lang.seeder';
+import { CommonLangSeeder } from './common-lang.seeder.js';
 
 describe('CommonLangSeeder', () => {
   let seeder: CommonLangSeeder;
-  const findByIdHandler = { main: jest.fn() };
-  const createHandler = { main: jest.fn() };
+  const findByIdHandler = { main: vi.fn() };
+  const createHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         CommonLangSeeder,

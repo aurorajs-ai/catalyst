@@ -1,27 +1,7 @@
-/**
- * ESM blocker (project memory "Jest + @Auth ESM limitation"): `@aurora/decorators` (the
- * `@Auth(...)` composite the controller uses) pulls in `@aurora/modules` →
- * `AuthenticationModule` → `aurora-hub-consumer.adapter` → `jwks-rsa` (ESM, untransformed by
- * ts-jest). Mocked below BEFORE any import, matching the established pattern
- * (`storage-account-file-manager-rest.e2e-spec.ts`).
- */
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller';
-import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler';
-import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules';
+import type { Mock } from 'vitest';
+import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.js';
+import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.js';
+import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
@@ -43,10 +23,10 @@ const POSITION_ID = '5d6e2b3a-1f4c-4b8a-9c3e-2a7d8f6b1e0a';
  */
 describe('POST /production-planning/production-order-position/close', () => {
   let app: INestApplication;
-  let handlerMain: jest.Mock;
+  let handlerMain: Mock;
 
   beforeAll(async () => {
-    handlerMain = jest.fn();
+    handlerMain = vi.fn();
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductionPlanningCloseProductionOrderPositionController],

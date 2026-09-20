@@ -1,8 +1,8 @@
-import { IamGetAccountsService } from '@app/iam/account';
+import { IamGetAccountsService } from '@app/iam/account/index.js';
 import type {
   IProductionPlanningOperatorAccountReader,
   ProductionPlanningOperatorAccount,
-} from '@bridges/production-planning/operator-account/ports';
+} from '@bridges/production-planning/operator-account/ports/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

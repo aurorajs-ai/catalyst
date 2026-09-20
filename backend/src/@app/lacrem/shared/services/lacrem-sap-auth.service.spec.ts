@@ -14,12 +14,13 @@
  *   (d) Does NOT retry a second 401 — propagates the error.
  */
 
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
-import { LacremSapAuthService } from './lacrem-sap-auth.service';
+import { LacremSapAuthService } from './lacrem-sap-auth.service.js';
 
 const TOKEN_URL = 'https://sap-uaa.example.com/oauth/token';
 const CLIENT_ID = 'my-client-id';
@@ -45,15 +46,15 @@ const buildTokenResponse = (expiresIn = 3600): { data: SapTokenResponse } => ({
 
 describe('LacremSapAuthService', () => {
   let service: LacremSapAuthService;
-  let httpService: { post: jest.Mock };
-  let cacheManager: { get: jest.Mock; set: jest.Mock; del: jest.Mock };
+  let httpService: { post: Mock };
+  let cacheManager: { get: Mock; set: Mock; del: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    jest.useFakeTimers();
+    vi.clearAllMocks();
+    vi.useFakeTimers();
 
-    httpService = { post: jest.fn() };
-    cacheManager = { get: jest.fn(), set: jest.fn(), del: jest.fn() };
+    httpService = { post: vi.fn() };
+    cacheManager = { get: vi.fn(), set: vi.fn(), del: vi.fn() };
 
     const configMap: Record<string, string> = {
       LACREM_SAP_TOKEN_URL: TOKEN_URL,
@@ -84,7 +85,7 @@ describe('LacremSapAuthService', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   describe('getAccessToken()', () => {
@@ -165,7 +166,7 @@ describe('LacremSapAuthService', () => {
       expect(firstToken).toBe(firstResponse.data.access_token);
 
       // External caller invalidates the token (e.g. after receiving a 401 from a downstream service).
-      service.invalidateToken();
+      await service.invalidateToken();
       expect(cacheManager.del).toHaveBeenCalledWith(LacremSapAuthService.CACHE_KEY);
 
       // Next call — cache was evicted, so a new token is fetched from SAP UAA.
@@ -201,9 +202,28 @@ describe('LacremSapAuthService', () => {
     it('deletes the cache key so the next getAccessToken() call fetches a fresh token', async () => {
       cacheManager.del.mockResolvedValue(undefined);
 
-      service.invalidateToken();
+      await service.invalidateToken();
 
       expect(cacheManager.del).toHaveBeenCalledWith(LacremSapAuthService.CACHE_KEY);
+    });
+
+    it('awaits the cache deletion before resolving, so a caller retrying right after it is guaranteed a cleared cache', async () => {
+      cacheManager.del.mockImplementation(
+        () => new Promise((resolve) => setTimeout(() => resolve(undefined), 10)),
+      );
+
+      let resolved = false;
+      void service.invalidateToken().then(() => {
+        resolved = true;
+      });
+
+      // The deletion has a 10ms delay; nothing should have resolved yet.
+      await vi.advanceTimersByTimeAsync(0);
+      expect(resolved).toBe(false);
+
+      // Once the deletion actually completes, invalidateToken() must resolve too.
+      await vi.advanceTimersByTimeAsync(10);
+      expect(resolved).toBe(true);
     });
   });
 });

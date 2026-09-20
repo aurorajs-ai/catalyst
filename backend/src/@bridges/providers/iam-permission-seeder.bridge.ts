@@ -1,5 +1,5 @@
-import { IAM_PERMISSION_SEEDER } from '@bridges/iam/permission';
-import { IamPermissionSeederAdapter } from '@bridges/iam/permission/adapters';
+import { IAM_PERMISSION_SEEDER } from '@bridges/iam/permission/index.js';
+import { IamPermissionSeederAdapter } from '@bridges/iam/permission/adapters/index.js';
 import { Provider } from '@nestjs/common';
 
 export const iamPermissionSeederBridge: Provider = {

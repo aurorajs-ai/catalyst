@@ -4,8 +4,8 @@ import {
   InvalidRequestError,
   type OAuthRevokeTokenInput,
   type OAuthRevokeTokenResponse,
-} from '../../domain';
-import { OAuthRevokeTokenService } from './services/o-auth-revoke-token.service';
+} from '../../domain/index.js';
+import { OAuthRevokeTokenService } from './services/o-auth-revoke-token.service.js';
 
 /**
  * Composite handler for OAuth2 token revocation (RFC 7009) — one business flow, two transports.

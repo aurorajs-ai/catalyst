@@ -1,7 +1,8 @@
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value';
+import type { Mock } from 'vitest';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ToolsKeyValueSeederAdapter } from './tools-key-value-seeder.adapter';
+import { ToolsKeyValueSeederAdapter } from './tools-key-value-seeder.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -28,10 +29,10 @@ const options = {
 
 describe('ToolsKeyValueSeederAdapter', () => {
   let adapter: ToolsKeyValueSeederAdapter;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   beforeEach(async () => {
-    handler = { main: jest.fn() };
+    handler = { main: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

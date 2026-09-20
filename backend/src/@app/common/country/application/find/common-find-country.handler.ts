@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountry } from '@api/graphql';
-import { CommonFindCountryService } from '@app/common/country/application/find/common-find-country.service';
-import { CommonCountryFieldSchema } from '@app/common/country/domain';
+import { CommonCountry } from '@api/graphql.js';
+import { CommonFindCountryService } from '@app/common/country/application/find/common-find-country.service.js';
+import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import {
   CoreAddI18nConstraintService,
   Format,

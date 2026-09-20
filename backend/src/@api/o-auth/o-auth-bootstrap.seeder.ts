@@ -19,18 +19,18 @@
  * Sequelize association — the DB allows the insert regardless of insertion order.
  */
 
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import {
   OAuthCreateApplicationHandler,
   OAuthFindApplicationService,
   OAuthUpdateApplicationByIdHandler,
-} from '@app/o-auth/application';
+} from '@app/o-auth/application/index.js';
 import {
   OAuthCreateApplicationClientService,
   OAuthFindApplicationClientByIdService,
-} from '@app/o-auth/application-client';
-import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
-import { bootstrapSeederIsEnabled } from '@aurora/services';
+} from '@app/o-auth/application-client/index.js';
+import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client/index.js';
+import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 

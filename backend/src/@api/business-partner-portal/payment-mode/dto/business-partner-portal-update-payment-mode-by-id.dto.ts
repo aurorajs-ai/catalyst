@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-mode.aurora.yaml
  */
-import { BusinessPartnerPortalPaymentModeTypeEnum } from '@api/graphql';
+import { BusinessPartnerPortalPaymentModeTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalUpdatePaymentModeByIdDto {

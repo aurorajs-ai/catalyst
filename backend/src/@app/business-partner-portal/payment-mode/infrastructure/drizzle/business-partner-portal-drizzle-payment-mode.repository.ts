@@ -7,8 +7,8 @@ import {
   BusinessPartnerPortalPaymentMode,
   BusinessPartnerPortalUpdatePaymentModeByIdInput,
   BusinessPartnerPortalUpdatePaymentModesInput,
-} from '@api/graphql';
-import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode/infrastructure/drizzle/business-partner-portal-drizzle-payment-mode.schema';
+} from '@api/graphql.js';
+import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode/infrastructure/drizzle/business-partner-portal-drizzle-payment-mode.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

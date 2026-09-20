@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
-import { ProductionPlanningProductDto } from '@api/production-planning/product';
-import { ProductionPlanningGetProductsHandler } from '@app/production-planning/product';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningProductDto } from '@api/production-planning/product/index.js';
+import { ProductionPlanningGetProductsHandler } from '@app/production-planning/product/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

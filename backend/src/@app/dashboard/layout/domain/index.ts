@@ -1,1 +1,1 @@
-export * from './dashboard-layout.field-schema';
+export * from './dashboard-layout.field-schema.js';

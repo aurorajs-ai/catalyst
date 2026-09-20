@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain';
-import { IamRoleFieldSchema } from '@app/iam/role/domain';
+import { IamBoundedContextFieldSchema } from '@app/iam/bounded-context/domain/index.js';
+import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

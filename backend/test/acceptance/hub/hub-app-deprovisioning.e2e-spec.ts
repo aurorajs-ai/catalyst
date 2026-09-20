@@ -3,16 +3,15 @@
  *
  * Strategy: bootstrap the full AppModule (real DB, real Drizzle), then pull
  * HubCreateAppHandler and HubDeleteAppByIdHandler directly from DI and invoke
- * handler.main(). This avoids the Jest+@Auth ESM limitation while exercising the
- * real transaction, real repositories, and real DB.
+ * handler.main(), bypassing HTTP/JWT, while exercising the real transaction,
+ * real repositories, and real DB.
  *
  * Auth approach: handlers invoked directly — no HTTP, no JWT.
  * The @Auth decorator lives on resolver/controller, not the handler.
- * @see project memory "Jest + @Auth ESM limitation"
  *
  * Token seeding: raw SQL INSERT into o_auth_access_token and o_auth_refresh_token.
- * The issuance flow drags the @Auth ESM surface; raw SQL is simpler and consistent
- * with the provisioning e2e style (hub-app-provisioning.e2e-spec.ts).
+ * Simpler and consistent with the provisioning e2e style
+ * (hub-app-provisioning.e2e-spec.ts) than issuing real tokens through the flow.
  *
  * What this suite asserts:
  *   5.1a Happy path: provision → seed tokens → delete via handler →
@@ -31,34 +30,19 @@
  * Cleanup: all rows created during the test are deleted in afterAll.
  */
 
-// Mock the aurora-hub-consumer adapter (imports jwks-rsa ESM) before any import.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // BARREL import (not deep paths) — mirrors production boot order. A deep-path-first
 // entry makes the '@app/hub/app' barrel build its provider arrays while the handler
 // module is still mid-evaluation (CJS cycle) → undefined provider → Nest "circular
 // dependency inside HubModule" crash at TestingModule.compile().
-import { HubCreateAppHandler, HubDeleteAppByIdHandler } from '@app/hub/app';
-import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application';
+import { HubCreateAppHandler, HubDeleteAppByIdHandler } from '@app/hub/app/index.js';
+import { OAuthDrizzleApplicationRepository } from '@app/o-auth/application/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test IDs — unique per suite run to avoid collisions with seed data

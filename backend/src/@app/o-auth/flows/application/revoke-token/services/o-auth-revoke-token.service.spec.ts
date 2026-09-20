@@ -1,20 +1,22 @@
 // Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
 // oAuthAuthenticateApplication now uses bcrypt.compare(presented, stored);
 // stubbing it to do a simple equality check preserves match/mismatch semantics.
-jest.mock('bcrypt', () => ({
-  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
-// Deep import — the '@aurora/modules' barrel drags the authentication module's
-// jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
+import type { Mock } from 'vitest';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidClientError } from '../../../domain/errors';
-import type { OAuthRevokeTokenInput } from '../../../domain/flows.types';
-import { OAuthRevokeTokenService } from './o-auth-revoke-token.service';
+import { InvalidClientError } from '../../../domain/errors/index.js';
+import type { OAuthRevokeTokenInput } from '../../../domain/flows.types.js';
+import { OAuthRevokeTokenService } from './o-auth-revoke-token.service.js';
 
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';
@@ -39,28 +41,28 @@ const buildInput = (overrides: Partial<OAuthRevokeTokenInput> = {}): OAuthRevoke
 
 describe('OAuthRevokeTokenService', () => {
   let service: OAuthRevokeTokenService;
-  let findApplication: { main: jest.Mock };
-  let refreshTokenRepo: { find: jest.Mock; updateById: jest.Mock };
-  let accessTokenRepo: { find: jest.Mock; updateById: jest.Mock };
-  let cacheInvalidator: { invalidate: jest.Mock };
+  let findApplication: { main: Mock };
+  let refreshTokenRepo: { find: Mock; updateById: Mock };
+  let accessTokenRepo: { find: Mock; updateById: Mock };
+  let cacheInvalidator: { invalidate: Mock };
 
   beforeEach(async () => {
-    findApplication = { main: jest.fn().mockResolvedValue(buildApplication()) };
+    findApplication = { main: vi.fn().mockResolvedValue(buildApplication()) };
     refreshTokenRepo = {
-      find: jest.fn().mockResolvedValue({
+      find: vi.fn().mockResolvedValue({
         id: REFRESH_TOKEN_ID,
         accessTokenId: ACCESS_TOKEN_ID,
         isRevoked: false,
       }),
-      updateById: jest.fn().mockResolvedValue(undefined),
+      updateById: vi.fn().mockResolvedValue(undefined),
     };
     accessTokenRepo = {
       // The accountId — needed to invalidate the cached JWT account — lives on the
       // paired access token, not on the refresh token.
-      find: jest.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
-      updateById: jest.fn().mockResolvedValue(undefined),
+      find: vi.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
+      updateById: vi.fn().mockResolvedValue(undefined),
     };
-    cacheInvalidator = { invalidate: jest.fn().mockResolvedValue(undefined) };
+    cacheInvalidator = { invalidate: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

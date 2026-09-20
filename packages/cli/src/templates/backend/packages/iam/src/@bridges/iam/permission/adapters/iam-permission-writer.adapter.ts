@@ -14,17 +14,17 @@ import {
   IamCreatePermissionsService,
   IamDeletePermissionByIdService,
   IamFindPermissionService,
-} from '@app/iam/permission';
+} from '@app/iam/permission/index.js';
 import {
   IamCreatePermissionsRolesService,
   IamDeletePermissionsRolesService,
   IamGetPermissionsRolesService,
-} from '@app/iam/permission-role';
-import { IamFindRoleByIdService } from '@app/iam/role';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared';
+} from '@app/iam/permission-role/index.js';
+import { IamFindRoleByIdService } from '@app/iam/role/index.js';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
-import type { IamPermissionWriterInput, IIamPermissionWriter } from '../ports';
+import type { IamPermissionWriterInput, IIamPermissionWriter } from '../ports/index.js';
 
 @Injectable()
 export class IamPermissionWriterAdapter implements IIamPermissionWriter {

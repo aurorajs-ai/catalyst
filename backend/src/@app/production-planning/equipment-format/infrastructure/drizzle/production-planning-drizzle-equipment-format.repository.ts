@@ -7,8 +7,8 @@ import {
   ProductionPlanningEquipmentFormat,
   ProductionPlanningUpdateEquipmentFormatByIdInput,
   ProductionPlanningUpdateEquipmentFormatsInput,
-} from '@api/graphql';
-import { productionPlanningEquipmentFormatTable } from '@app/production-planning/equipment-format/infrastructure/drizzle/production-planning-drizzle-equipment-format.schema';
+} from '@api/graphql.js';
+import { productionPlanningEquipmentFormatTable } from '@app/production-planning/equipment-format/infrastructure/drizzle/production-planning-drizzle-equipment-format.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

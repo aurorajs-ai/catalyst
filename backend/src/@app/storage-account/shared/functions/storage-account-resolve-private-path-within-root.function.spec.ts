@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { join } from 'node:path';
 
-import { storageAccountResolvePrivatePathWithinRoot } from '@app/storage-account/shared';
+import { storageAccountResolvePrivatePathWithinRoot } from '@app/storage-account/shared/index.js';
 
 const PRIVATE_PATH_ENV_KEY = 'STORAGE_ACCOUNT_PRIVATE_PATH';
 

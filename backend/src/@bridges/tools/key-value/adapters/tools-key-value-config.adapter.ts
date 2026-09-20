@@ -1,7 +1,7 @@
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Injectable } from '@nestjs/common';
-import { IToolsKeyValueConfig } from '../ports';
+import { IToolsKeyValueConfig } from '../ports/index.js';
 
 /**
  * ToolsKeyValueConfigAdapter

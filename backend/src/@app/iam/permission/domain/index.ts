@@ -1,1 +1,1 @@
-export * from './iam-permission.field-schema';
+export * from './iam-permission.field-schema.js';

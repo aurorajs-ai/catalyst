@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report-category.aurora.yaml
  */
-import { ReportingReportCategoryDto } from '@api/reporting/report-category';
-import { ReportingGetReportCategoriesHandler } from '@app/reporting/report-category';
-import { Auth } from '@aurora/decorators';
+import { ReportingReportCategoryDto } from '@api/reporting/report-category/index.js';
+import { ReportingGetReportCategoriesHandler } from '@app/reporting/report-category/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

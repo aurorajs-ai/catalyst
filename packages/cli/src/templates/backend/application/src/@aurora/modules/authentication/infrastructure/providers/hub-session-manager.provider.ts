@@ -1,6 +1,6 @@
 import type { Provider } from '@nestjs/common';
-import { HUB_SESSION_MANAGER } from '../../domain/ports';
-import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter';
+import { HUB_SESSION_MANAGER } from '../../domain/ports/index.js';
+import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
 
 /**
  * Port-to-adapter binding for the hub session manager (intra-module DI, NOT a cross-BC bridge).

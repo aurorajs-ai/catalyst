@@ -1,1 +1,1 @@
-export * from './sap-integration-sap-sync-state.field-schema';
+export * from './sap-integration-sap-sync-state.field-schema.js';

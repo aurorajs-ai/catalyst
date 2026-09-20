@@ -3,10 +3,10 @@
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
 // 1 - export DTOs
-export { OAuthAuthorizationCodeDto } from './dto/o-auth-authorization-code.dto';
-export { OAuthCreateAuthorizationCodeDto } from './dto/o-auth-create-authorization-code.dto';
-export { OAuthUpdateAuthorizationCodeByIdDto } from './dto/o-auth-update-authorization-code-by-id.dto';
-export { OAuthUpdateAuthorizationCodesDto } from './dto/o-auth-update-authorization-codes.dto';
+export { OAuthAuthorizationCodeDto } from './dto/o-auth-authorization-code.dto.js';
+export { OAuthCreateAuthorizationCodeDto } from './dto/o-auth-create-authorization-code.dto.js';
+export { OAuthUpdateAuthorizationCodeByIdDto } from './dto/o-auth-update-authorization-code-by-id.dto.js';
+export { OAuthUpdateAuthorizationCodesDto } from './dto/o-auth-update-authorization-codes.dto.js';
 
 // 2 - export controllers
 export {
@@ -33,24 +33,24 @@ export {
 };
 
 // 4 - import controllers
-import { OAuthCreateAuthorizationCodeController } from './controllers/o-auth-create-authorization-code.controller';
-import { OAuthDeleteAuthorizationCodeByIdController } from './controllers/o-auth-delete-authorization-code-by-id.controller';
-import { OAuthDeleteAuthorizationCodesController } from './controllers/o-auth-delete-authorization-codes.controller';
-import { OAuthFindAuthorizationCodeByIdController } from './controllers/o-auth-find-authorization-code-by-id.controller';
-import { OAuthFindAuthorizationCodeController } from './controllers/o-auth-find-authorization-code.controller';
-import { OAuthGetAuthorizationCodesController } from './controllers/o-auth-get-authorization-codes.controller';
-import { OAuthPaginateAuthorizationCodesController } from './controllers/o-auth-paginate-authorization-codes.controller';
-import { OAuthUpdateAuthorizationCodeByIdController } from './controllers/o-auth-update-authorization-code-by-id.controller';
+import { OAuthCreateAuthorizationCodeController } from './controllers/o-auth-create-authorization-code.controller.js';
+import { OAuthDeleteAuthorizationCodeByIdController } from './controllers/o-auth-delete-authorization-code-by-id.controller.js';
+import { OAuthDeleteAuthorizationCodesController } from './controllers/o-auth-delete-authorization-codes.controller.js';
+import { OAuthFindAuthorizationCodeByIdController } from './controllers/o-auth-find-authorization-code-by-id.controller.js';
+import { OAuthFindAuthorizationCodeController } from './controllers/o-auth-find-authorization-code.controller.js';
+import { OAuthGetAuthorizationCodesController } from './controllers/o-auth-get-authorization-codes.controller.js';
+import { OAuthPaginateAuthorizationCodesController } from './controllers/o-auth-paginate-authorization-codes.controller.js';
+import { OAuthUpdateAuthorizationCodeByIdController } from './controllers/o-auth-update-authorization-code-by-id.controller.js';
 
 // 5 - import resolvers
-import { OAuthCreateAuthorizationCodeResolver } from './resolvers/o-auth-create-authorization-code.resolver';
-import { OAuthDeleteAuthorizationCodeByIdResolver } from './resolvers/o-auth-delete-authorization-code-by-id.resolver';
-import { OAuthDeleteAuthorizationCodesResolver } from './resolvers/o-auth-delete-authorization-codes.resolver';
-import { OAuthFindAuthorizationCodeByIdResolver } from './resolvers/o-auth-find-authorization-code-by-id.resolver';
-import { OAuthFindAuthorizationCodeResolver } from './resolvers/o-auth-find-authorization-code.resolver';
-import { OAuthGetAuthorizationCodesResolver } from './resolvers/o-auth-get-authorization-codes.resolver';
-import { OAuthPaginateAuthorizationCodesResolver } from './resolvers/o-auth-paginate-authorization-codes.resolver';
-import { OAuthUpdateAuthorizationCodeByIdResolver } from './resolvers/o-auth-update-authorization-code-by-id.resolver';
+import { OAuthCreateAuthorizationCodeResolver } from './resolvers/o-auth-create-authorization-code.resolver.js';
+import { OAuthDeleteAuthorizationCodeByIdResolver } from './resolvers/o-auth-delete-authorization-code-by-id.resolver.js';
+import { OAuthDeleteAuthorizationCodesResolver } from './resolvers/o-auth-delete-authorization-codes.resolver.js';
+import { OAuthFindAuthorizationCodeByIdResolver } from './resolvers/o-auth-find-authorization-code-by-id.resolver.js';
+import { OAuthFindAuthorizationCodeResolver } from './resolvers/o-auth-find-authorization-code.resolver.js';
+import { OAuthGetAuthorizationCodesResolver } from './resolvers/o-auth-get-authorization-codes.resolver.js';
+import { OAuthPaginateAuthorizationCodesResolver } from './resolvers/o-auth-paginate-authorization-codes.resolver.js';
+import { OAuthUpdateAuthorizationCodeByIdResolver } from './resolvers/o-auth-update-authorization-code-by-id.resolver.js';
 
 export const OAuthAuthorizationCodeApiControllers = [
   OAuthCreateAuthorizationCodeController,

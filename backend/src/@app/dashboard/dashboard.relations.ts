@@ -4,8 +4,8 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
-import { dashboardLayoutTable } from '@app/dashboard/layout';
-import { dashboardLayoutItemTable } from '@app/dashboard/layout-item';
+import { dashboardLayoutTable } from '@app/dashboard/layout/index.js';
+import { dashboardLayoutItemTable } from '@app/dashboard/layout-item/index.js';
 
 export const dashboardSchema = {
   dashboardLayout: dashboardLayoutTable,

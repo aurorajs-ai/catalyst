@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { productionPlanningProductionOrderPositionTable } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.schema';
+import { productionPlanningProductionOrderPositionTable } from '@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.schema.js';
 import {
   bigint,
   index,

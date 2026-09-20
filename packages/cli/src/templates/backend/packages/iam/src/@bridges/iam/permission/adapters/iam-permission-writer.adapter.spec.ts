@@ -7,44 +7,44 @@
 // Per the cross-BC ports skill: mock the iam services directly (not the port)
 // since we ARE testing the adapter (the supplier-side implementation).
 //
-// ESM workarounds: mock @api/graphql and all @aurorajs.dev packages to avoid
-// pulling in ESM chains.
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/shared', () => ({
+vi.mock('@app/iam/shared/index.js', () => ({
   BOOTSTRAP_ADMIN_ROLE_ID: 'a0000000-0000-4000-8000-000000000003',
 }));
-jest.mock('@app/iam/permission', () => ({
+vi.mock('@app/iam/permission/index.js', () => ({
   IamCreatePermissionsService: class IamCreatePermissionsService {},
   IamFindPermissionService: class IamFindPermissionService {},
   IamDeletePermissionByIdService: class IamDeletePermissionByIdService {},
 }));
-jest.mock('@app/iam/permission-role', () => ({
+vi.mock('@app/iam/permission-role/index.js', () => ({
   IamCreatePermissionsRolesService: class IamCreatePermissionsRolesService {},
   IamDeletePermissionsRolesService: class IamDeletePermissionsRolesService {},
   IamGetPermissionsRolesService: class IamGetPermissionsRolesService {},
 }));
-jest.mock('@app/iam/role', () => ({
+vi.mock('@app/iam/role/index.js', () => ({
   IamFindRoleByIdService: class IamFindRoleByIdService {},
 }));
-jest.mock('@bridges/iam/permission/ports', () => ({}));
+vi.mock('@bridges/iam/permission/ports/index.js', () => ({}));
 
 import {
   IamCreatePermissionsService,
   IamDeletePermissionByIdService,
   IamFindPermissionService,
-} from '@app/iam/permission';
+} from '@app/iam/permission/index.js';
 import {
   IamCreatePermissionsRolesService,
   IamDeletePermissionsRolesService,
   IamGetPermissionsRolesService,
-} from '@app/iam/permission-role';
-import { IamFindRoleByIdService } from '@app/iam/role';
+} from '@app/iam/permission-role/index.js';
+import { IamFindRoleByIdService } from '@app/iam/role/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamPermissionWriterAdapter } from './iam-permission-writer.adapter';
+import { IamPermissionWriterAdapter } from './iam-permission-writer.adapter.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 
@@ -64,16 +64,16 @@ const txOptions = {
 describe('IamPermissionWriterAdapter', () => {
   let adapter: IamPermissionWriterAdapter;
 
-  const createService = { main: jest.fn() };
-  const findService = { main: jest.fn() };
-  const deleteByIdService = { main: jest.fn() };
-  const createPermissionsRolesService = { main: jest.fn() };
-  const deletePermissionsRolesService = { main: jest.fn() };
-  const getPermissionsRolesService = { main: jest.fn() };
-  const findRoleByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findService = { main: vi.fn() };
+  const deleteByIdService = { main: vi.fn() };
+  const createPermissionsRolesService = { main: vi.fn() };
+  const deletePermissionsRolesService = { main: vi.fn() };
+  const getPermissionsRolesService = { main: vi.fn() };
+  const findRoleByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

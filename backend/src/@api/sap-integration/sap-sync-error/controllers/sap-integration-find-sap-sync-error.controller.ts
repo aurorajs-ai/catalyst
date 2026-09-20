@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationSapSyncErrorDto } from '@api/sap-integration/sap-sync-error';
-import { SapIntegrationFindSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationSapSyncErrorDto } from '@api/sap-integration/sap-sync-error/index.js';
+import { SapIntegrationFindSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

@@ -3,36 +3,36 @@
  * @source cliter/iam/permission.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { IamDrizzlePermissionRepository } from './infrastructure/drizzle/iam-drizzle-permission.repository';
-export { iamPermissionTable } from './infrastructure/drizzle/iam-drizzle-permission.schema';
+export { IamDrizzlePermissionRepository } from './infrastructure/drizzle/iam-drizzle-permission.repository.js';
+export { iamPermissionTable } from './infrastructure/drizzle/iam-drizzle-permission.schema.js';
 
 // 3 - import services
-import { IamCreatePermissionService } from './application/create/iam-create-permission.service';
-import { IamCreatePermissionsService } from './application/create/iam-create-permissions.service';
-import { IamDeletePermissionByIdService } from './application/delete/iam-delete-permission-by-id.service';
-import { IamDeletePermissionsService } from './application/delete/iam-delete-permissions.service';
-import { IamFindPermissionByIdService } from './application/find/iam-find-permission-by-id.service';
-import { IamFindPermissionService } from './application/find/iam-find-permission.service';
-import { IamGetPermissionsService } from './application/get/iam-get-permissions.service';
-import { IamPaginatePermissionsService } from './application/paginate/iam-paginate-permissions.service';
-import { IamUpdatePermissionByIdService } from './application/update/iam-update-permission-by-id.service';
-import { IamUpdatePermissionsService } from './application/update/iam-update-permissions.service';
+import { IamCreatePermissionService } from './application/create/iam-create-permission.service.js';
+import { IamCreatePermissionsService } from './application/create/iam-create-permissions.service.js';
+import { IamDeletePermissionByIdService } from './application/delete/iam-delete-permission-by-id.service.js';
+import { IamDeletePermissionsService } from './application/delete/iam-delete-permissions.service.js';
+import { IamFindPermissionByIdService } from './application/find/iam-find-permission-by-id.service.js';
+import { IamFindPermissionService } from './application/find/iam-find-permission.service.js';
+import { IamGetPermissionsService } from './application/get/iam-get-permissions.service.js';
+import { IamPaginatePermissionsService } from './application/paginate/iam-paginate-permissions.service.js';
+import { IamUpdatePermissionByIdService } from './application/update/iam-update-permission-by-id.service.js';
+import { IamUpdatePermissionsService } from './application/update/iam-update-permissions.service.js';
 
 // 4 - import handlers
-import { IamCreatePermissionHandler } from './application/create/iam-create-permission.handler';
-import { IamCreatePermissionsHandler } from './application/create/iam-create-permissions.handler';
-import { IamDeletePermissionByIdHandler } from './application/delete/iam-delete-permission-by-id.handler';
-import { IamDeletePermissionsHandler } from './application/delete/iam-delete-permissions.handler';
-import { IamFindPermissionByIdHandler } from './application/find/iam-find-permission-by-id.handler';
-import { IamFindPermissionHandler } from './application/find/iam-find-permission.handler';
-import { IamGetPermissionsWithoutRoleHandler } from './application/get-permissions-without-role/iam-get-permissions-without-role.handler';
-import { IamGetPermissionsHandler } from './application/get/iam-get-permissions.handler';
-import { IamPaginatePermissionsHandler } from './application/paginate/iam-paginate-permissions.handler';
-import { IamUpdatePermissionByIdHandler } from './application/update/iam-update-permission-by-id.handler';
-import { IamUpdatePermissionsHandler } from './application/update/iam-update-permissions.handler';
+import { IamCreatePermissionHandler } from './application/create/iam-create-permission.handler.js';
+import { IamCreatePermissionsHandler } from './application/create/iam-create-permissions.handler.js';
+import { IamDeletePermissionByIdHandler } from './application/delete/iam-delete-permission-by-id.handler.js';
+import { IamDeletePermissionsHandler } from './application/delete/iam-delete-permissions.handler.js';
+import { IamFindPermissionByIdHandler } from './application/find/iam-find-permission-by-id.handler.js';
+import { IamFindPermissionHandler } from './application/find/iam-find-permission.handler.js';
+import { IamGetPermissionsWithoutRoleHandler } from './application/get-permissions-without-role/iam-get-permissions-without-role.handler.js';
+import { IamGetPermissionsHandler } from './application/get/iam-get-permissions.handler.js';
+import { IamPaginatePermissionsHandler } from './application/paginate/iam-paginate-permissions.handler.js';
+import { IamUpdatePermissionByIdHandler } from './application/update/iam-update-permission-by-id.handler.js';
+import { IamUpdatePermissionsHandler } from './application/update/iam-update-permissions.handler.js';
 
 // 5 - export services
 export {

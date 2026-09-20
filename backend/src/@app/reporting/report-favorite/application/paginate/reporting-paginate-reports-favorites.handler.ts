@@ -11,9 +11,9 @@
  * own filter can narrow the result but can never widen it past the caller's
  * own account. Mirrors the already-hardened get-list handler.
  */
-import { Pagination } from '@api/graphql';
-import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite/application/paginate/reporting-paginate-reports-favorites.service';
-import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { Pagination } from '@api/graphql.js';
+import { ReportingPaginateReportsFavoritesService } from '@app/reporting/report-favorite/application/paginate/reporting-paginate-reports-favorites.service.js';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 

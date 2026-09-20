@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
-import { BusinessPartnerPortalPaginatePurchaseInvoicePositionsHandler } from '@app/business-partner-portal/purchase-invoice-position';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalPaginatePurchaseInvoicePositionsHandler } from '@app/business-partner-portal/purchase-invoice-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

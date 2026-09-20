@@ -19,7 +19,7 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import type { LacremStockRecord } from './lacrem-stock.mapper';
+import type { LacremStockRecord } from './lacrem-stock.mapper.js';
 
 /** Timeout for the push request in milliseconds (5 minutes). */
 const PUSH_TIMEOUT_MS = 300_000;

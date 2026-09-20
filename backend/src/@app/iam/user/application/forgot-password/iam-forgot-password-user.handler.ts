@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
-import { IamUpdateUserByIdInput } from '@api/graphql';
-import { IamUpdateUserByIdDto } from '@api/iam/user';
+import { IamUpdateUserByIdInput } from '@api/graphql.js';
+import { IamUpdateUserByIdDto } from '@api/iam/user/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app-account.aurora.yaml
  */
-import { HubAppAccount } from '@api/graphql';
-import { HubFindAppAccountService } from '@app/hub/app-account/application/find/hub-find-app-account.service';
-import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
+import { HubAppAccount } from '@api/graphql.js';
+import { HubFindAppAccountService } from '@app/hub/app-account/application/find/hub-find-app-account.service.js';
+import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

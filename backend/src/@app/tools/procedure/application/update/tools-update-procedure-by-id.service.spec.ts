@@ -2,17 +2,18 @@
 // The ONLY user-writable field is `isActive`. All other fields are either file-sourced
 // (upScript/downScript/name/type/version) or system-managed by lifecycle endpoints/seeder
 // (hash/executedAt/checkedAt/isExecuted/isUpdated/sort).
-import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
+import type { MockedFunction } from 'vitest';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/index.js';
 import { Test } from '@nestjs/testing';
-import { ToolsUpdateProcedureByIdService } from './tools-update-procedure-by-id.service';
+import { ToolsUpdateProcedureByIdService } from './tools-update-procedure-by-id.service.js';
 
 describe('ToolsUpdateProcedureByIdService — write-path security', () => {
   let service: ToolsUpdateProcedureByIdService;
-  let repositoryStub: { updateById: jest.MockedFunction<any> };
+  let repositoryStub: { updateById: MockedFunction<any> };
 
   beforeEach(async () => {
-    repositoryStub = { updateById: jest.fn().mockResolvedValue(undefined) };
+    repositoryStub = { updateById: vi.fn().mockResolvedValue(undefined) };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -22,7 +23,7 @@ describe('ToolsUpdateProcedureByIdService — write-path security', () => {
     }).compile();
 
     service = moduleRef.get(ToolsUpdateProcedureByIdService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('strips all file-sourced and system-managed fields; forwards only id + isActive', async () => {

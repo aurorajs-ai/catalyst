@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
-import { ToolsCustomFieldGroupDto } from '@api/tools/custom-field-group';
+import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
+import { ToolsCustomFieldGroupDto } from '@api/tools/custom-field-group/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ToolsCustomFieldDefinitionDto {
@@ -40,7 +41,7 @@ export class ToolsCustomFieldDefinitionDto {
     type: () => ToolsCustomFieldGroupDto,
     description: 'ToolsCustomFieldGroup [input here api field description]',
   })
-  group?: ToolsCustomFieldGroupDto;
+  group?: WrapperType<ToolsCustomFieldGroupDto>;
 
   @ApiProperty({
     type: Object,

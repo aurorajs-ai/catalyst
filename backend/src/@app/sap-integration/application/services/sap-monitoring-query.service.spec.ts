@@ -1,20 +1,21 @@
-import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql';
-import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log';
-import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state';
+import type { Mock } from 'vitest';
+import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql.js';
+import { SapIntegrationPaginateSapEventLogsService } from '@app/sap-integration/sap-event-log/index.js';
+import { SapIntegrationPaginateSapSyncStatesService } from '@app/sap-integration/sap-sync-state/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SapMonitoringQueryService } from './sap-monitoring-query.service';
+import { SapMonitoringQueryService } from './sap-monitoring-query.service.js';
 
 describe('SapMonitoringQueryService', () => {
   let service: SapMonitoringQueryService;
-  let paginateEventLogs: { main: jest.Mock };
-  let paginateSyncStates: { main: jest.Mock };
+  let paginateEventLogs: { main: Mock };
+  let paginateSyncStates: { main: Mock };
 
   const emptyPagination = { total: 0, count: 0, rows: [] };
 
   beforeEach(async () => {
-    paginateEventLogs = { main: jest.fn().mockResolvedValue(emptyPagination) };
-    paginateSyncStates = { main: jest.fn().mockResolvedValue(emptyPagination) };
+    paginateEventLogs = { main: vi.fn().mockResolvedValue(emptyPagination) };
+    paginateSyncStates = { main: vi.fn().mockResolvedValue(emptyPagination) };
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
@@ -27,7 +28,7 @@ describe('SapMonitoringQueryService', () => {
     service = moduleRef.get(SapMonitoringQueryService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ── eventLogsFilter ──────────────────────────────────────────────────────────
 

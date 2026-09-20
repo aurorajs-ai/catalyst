@@ -17,8 +17,8 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { LacremSapAuthService } from './lacrem-sap-auth.service';
-import type { SapDatasphereStockResponse } from './lacrem-stock.mapper';
+import { LacremSapAuthService } from './lacrem-sap-auth.service.js';
+import type { SapDatasphereStockResponse } from './lacrem-stock.mapper.js';
 
 /**
  * Name of the Datasphere analytical view that contains equipment stock data
@@ -67,7 +67,7 @@ export class LacremDatasphereService {
       const status = (error as { response?: { status?: number } })?.response?.status;
       if (status === 401) {
         this.logger.debug('Datasphere returned 401, invalidating token and retrying');
-        this.sapAuthService.invalidateToken();
+        await this.sapAuthService.invalidateToken();
         const freshToken = await this.sapAuthService.getAccessToken();
 
         const { data } = await firstValueFrom(

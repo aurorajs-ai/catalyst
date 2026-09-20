@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/process.aurora.yaml
  */
-import { ProductionPlanningProcess, ProductionPlanningUpdateProcessByIdInput } from '@api/graphql';
-import { ProductionPlanningFindProcessByIdService } from '@app/production-planning/process/application/find/production-planning-find-process-by-id.service';
-import { ProductionPlanningUpdateProcessByIdService } from '@app/production-planning/process/application/update/production-planning-update-process-by-id.service';
-import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain';
+import { ProductionPlanningProcess, ProductionPlanningUpdateProcessByIdInput } from '@api/graphql.js';
+import { ProductionPlanningFindProcessByIdService } from '@app/production-planning/process/application/find/production-planning-find-process-by-id.service.js';
+import { ProductionPlanningUpdateProcessByIdService } from '@app/production-planning/process/application/update/production-planning-update-process-by-id.service.js';
+import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

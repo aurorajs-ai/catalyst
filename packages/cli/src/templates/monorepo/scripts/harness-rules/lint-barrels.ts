@@ -243,18 +243,33 @@ export function resolveSpecifier(
 
 /**
  * Prueba las extensiones/index habituales para un path base.
- * Orden: directorio con index.ts, .ts directo, /index.ts explícito.
+ *
+ * GROUP 10 (10.2): si `base` ya trae un specifier ESM explícito (termina en `/index.js` o en
+ * `.js`), el candidato de esa forma se prueba PRIMERO, mapeado a la extensión `.ts` que el
+ * compilador realmente emite (`x/index.js` → `x/index.ts`; `x.js` → `x.ts`) — el mismo mapeo
+ * que `scripts/packager/monorepo-script-paths.test.mjs` ya aplica sobre el árbol de plantillas.
+ * Esto REPARA la resolución; no afloja nada: un specifier que no resuelve en ninguna forma sigue
+ * sin resolver (fail-open intacto, D lint original).
  */
 function resolveWithExtensions(
   base: string,
   exists: (p: string) => boolean,
 ): string | undefined {
-  // Candidatos en orden de preferencia
-  const candidates = [
+  const candidates: string[] = [];
+
+  // `/index.js` (carpeta con barrel) y `.js` (fichero) son el MISMO caso aquí: ambos
+  // terminan en `.js`, y mapear ese sufijo a `.ts` da la ruta correcta en los dos —
+  // `x/index.js` → `x/index.ts`, `x.js` → `x.ts`.
+  if (base.endsWith('.js')) {
+    candidates.push(base.slice(0, -'.js'.length) + '.ts');
+  }
+
+  // Candidatos de la forma extensionless histórica, en el mismo orden de preferencia.
+  candidates.push(
     base + '/index.ts', // carpeta con index
-    base + '.ts',       // fichero con extensión
-    base,               // ruta literal (si ya tiene extensión)
-  ];
+    base + '.ts', // fichero con extensión
+    base, // ruta literal (si ya tiene extensión)
+  );
 
   for (const candidate of candidates) {
     if (exists(candidate)) return candidate;
@@ -308,8 +323,9 @@ export function extractSpecifiers(source: string): ExtractedSpecifier[] {
   //
   // Regex 1: import('<specifier>') dinámico con literal
   const DYNAMIC_RE = /\bimport\(\s*(['"])(.*?)\1\s*\)/g;
-  // Regex 2: jest.mock('<specifier>')
-  const MOCK_RE = /jest\.mock\(\s*(['"])(.*?)\1\s*[,)]/g;
+  // Regex 2: jest.mock('<specifier>') o vi.mock('<specifier>') — el backend migró a Vitest
+  // (81 ficheros) y el frontend ya tenía 12 ficheros vi.mock que la extracción jest-only nunca vio.
+  const MOCK_RE = /\b(?:jest|vi)\.mock\(\s*(['"])(.*?)\1\s*[,)]/g;
 
   // Verificamos que un "from '...'" esté precedido de import/export (no el from de otros contextos)
   // Usamos una segunda regex para confirmar el contexto del "from" encontrado.
@@ -520,9 +536,10 @@ export const checkBarrels002 = {
 
     lines.forEach((lineText, idx) => {
       const lineNum = idx + 1;
-      // Detecta "export ... from './adapters'" (el sub-barrel completo) — caso 3 prohibido
-      // NO detecta './adapters/validate-redirect-uri' (helper puro, caso 7 permitido)
-      if (/export\s+.*\s+from\s+['"]\.\/adapters['"]/.test(lineText)) {
+      // Detecta "export ... from './adapters'" o su forma explícita './adapters/index.js'
+      // (el sub-barrel completo) — caso 3 prohibido. NO detecta './adapters/validate-redirect-uri'
+      // ni su forma explícita './adapters/validate-redirect-uri.js' (helper puro, caso 7 permitido).
+      if (/export\s+.*\s+from\s+['"]\.\/adapters(?:\/index\.js)?['"]/.test(lineText)) {
         const specMatch = lineText.match(/from\s+['"]([^'"]+)['"]/);
         const specifier = specMatch ? specMatch[1] : './adapters';
         violations.push({
@@ -533,9 +550,9 @@ export const checkBarrels002 = {
         });
         return;
       }
-      // Detecta re-export de fichero *.adapter (p.ej. './adapters/x.adapter')
-      // Pero NO detecta helpers puros (sin sufijo .adapter)
-      if (/export\s+.*\s+from\s+['"][^'"]*\.adapter['"]/.test(lineText)) {
+      // Detecta re-export de fichero *.adapter (p.ej. './adapters/x.adapter' o './adapters/x.adapter.js')
+      // Pero NO detecta helpers puros (sin sufijo .adapter, con o sin '.js' explícito)
+      if (/export\s+.*\s+from\s+['"][^'"]*\.adapter(?:\.js)?['"]/.test(lineText)) {
         const specMatch = lineText.match(/from\s+['"]([^'"]+)['"]/);
         const specifier = specMatch ? specMatch[1] : '*.adapter';
         violations.push({
@@ -562,8 +579,9 @@ export const checkBarrels002 = {
     specifier: string,
     repoRoot: string,
   ): Check002Violation[] {
-    // Solo chequear cuando el specifier termina en '/adapters'
-    if (!/^@bridges\/[^/]+\/[^/]+\/adapters$/.test(specifier)) return [];
+    // Solo chequear cuando el specifier termina en '/adapters' o en su forma explícita
+    // '/adapters/index.js'.
+    if (!/^@bridges\/[^/]+\/[^/]+\/adapters(?:\/index\.js)?$/.test(specifier)) return [];
 
     if (isCompositionRoot(importerAbsPath, repoRoot)) return [];
 

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { IamPaginateRolesService } from '@app/iam/role/application/paginate/iam-paginate-roles.service';
-import { IamRoleFieldSchema } from '@app/iam/role/domain';
+import { Pagination } from '@api/graphql.js';
+import { IamPaginateRolesService } from '@app/iam/role/application/paginate/iam-paginate-roles.service.js';
+import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -1,10 +1,10 @@
-import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option';
+import { ToolsFindCustomFieldOptionByIdService } from '@app/tools/custom-field-option/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldOptionHandler } from './tools-create-custom-field-option.handler';
-import { ToolsCreateCustomFieldOptionService } from './tools-create-custom-field-option.service';
+import { ToolsCreateCustomFieldOptionHandler } from './tools-create-custom-field-option.handler.js';
+import { ToolsCreateCustomFieldOptionService } from './tools-create-custom-field-option.service.js';
 
 /** Covers design.md D3 (i18n-of-data) and the spec's label_i18n_search_text computation requirement. */
 describe('ToolsCreateCustomFieldOptionHandler', () => {
@@ -12,18 +12,18 @@ describe('ToolsCreateCustomFieldOptionHandler', () => {
   const DEFINITION_ID = '33333333-3333-4333-8333-333333333333';
 
   let handler: ToolsCreateCustomFieldOptionHandler;
-  const createService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
     i18nService.computeSearchText.mockReturnValue('Red Rojo');

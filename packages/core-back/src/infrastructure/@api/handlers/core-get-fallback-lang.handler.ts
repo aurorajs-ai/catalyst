@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CoreGetFallbackLangService } from '../../../domain';
+import { CoreGetFallbackLangService } from '../../../domain/index.js';
 
 @Injectable()
 export class CoreGetFallbackLangHandler {

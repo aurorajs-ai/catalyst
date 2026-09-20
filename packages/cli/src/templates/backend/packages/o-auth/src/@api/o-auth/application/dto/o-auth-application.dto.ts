@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
-import { OAuthClientDto } from '@api/o-auth/client';
+import { OAuthClientDto } from '@api/o-auth/client/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthApplicationDto {
@@ -53,7 +54,7 @@ export class OAuthApplicationDto {
     description:
       'Many-to-many relationship with OAuth clients. An application can have multiple clients representing different grant types or deployment environments.',
   })
-  clients?: OAuthClientDto[];
+  clients?: WrapperType<OAuthClientDto>[];
 
   @ApiProperty({
     type: String,

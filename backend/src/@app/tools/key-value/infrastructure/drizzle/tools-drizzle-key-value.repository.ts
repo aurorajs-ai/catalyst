@@ -7,8 +7,8 @@ import {
   ToolsKeyValue,
   ToolsUpdateKeyValueByIdInput,
   ToolsUpdateKeyValuesInput,
-} from '@api/graphql';
-import { toolsKeyValueTable } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.schema';
+} from '@api/graphql.js';
+import { toolsKeyValueTable } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

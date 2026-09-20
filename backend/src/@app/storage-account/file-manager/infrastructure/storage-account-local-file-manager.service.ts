@@ -1,7 +1,7 @@
 import {
   storageAccountResolvePrivatePathWithinRoot,
   storageAccountResolvePublicPathWithinRoot,
-} from '@app/storage-account/shared';
+} from '@app/storage-account/shared/index.js';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { constants, createReadStream } from 'node:fs';
@@ -18,7 +18,7 @@ import {
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
-} from '../domain';
+} from '../domain/index.js';
 
 const DEFAULT_COPY_MIMETYPE = 'application/octet-stream';
 // Canonical UNSIGNED private reference (D2) — signing is per-read, never at

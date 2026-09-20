@@ -20,12 +20,9 @@
  * a reader account holding ONLY the module's own `get` permission (never `dPermissions.all`), and
  * a sentinel value seeded by raw SQL so the assertions never depend on the create/update path.
  *
- * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import — same mock
- * every full-AppModule e2e uses.
- *
  * FIXTURE ISOLATION. The deploy pipeline runs `pnpm --filter aurora-back test:e2e` UNSCOPED, and
- * `jest-e2e.json` sets neither `maxWorkers` nor `runInBand`, so all 20 acceptance suites execute in
- * PARALLEL WORKERS against the one dev database. This suite therefore owns every row it touches:
+ * Vitest runs the acceptance suites in PARALLEL WORKERS against the one dev database. This suite
+ * therefore owns every row it touches:
  * its own `o_auth_application` / `o_auth_client` / pivot (never the shared bootstrap constants),
  * its own accounts, users and tokens, all keyed to ids generated per run and all deleted in
  * `afterAll` — including the credential and token rows the grant flows issue. Do not reintroduce a
@@ -33,23 +30,10 @@
  * mutating at the same instant.
  */
 
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-// Deep import (NOT the '@aurora/modules' barrel) — see the ESM note above.
-import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -62,7 +46,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const ACCESS_TOKEN_GET_PERMISSION = 'oAuth.accessToken.get';
 const USER_GET_PERMISSION = 'iam.user.get';
@@ -85,10 +69,12 @@ const expectMaskedPropertyRejection = (
   expectedAggregate: string,
 ): void => {
   const originalError = body.errors?.[0]?.extensions?.originalError;
-  expect(originalError).toBeDefined();
-  expect(originalError?.statusCode).toBe(403);
-  expect(originalError?.translation).toBe('Errors.MaskedPropertyNotQueryable');
-  expect((originalError?.params as { aggregate?: string }).aggregate).toBe(expectedAggregate);
+  if (!originalError) {
+    throw new Error('Expected body.errors[0].extensions.originalError to be defined');
+  }
+  expect(originalError.statusCode).toBe(403);
+  expect(originalError.translation).toBe('Errors.MaskedPropertyNotQueryable');
+  expect((originalError.params as { aggregate?: string }).aggregate).toBe(expectedAggregate);
 };
 
 describe('masked-property query guard — the six measured attack shapes (e2e)', () => {

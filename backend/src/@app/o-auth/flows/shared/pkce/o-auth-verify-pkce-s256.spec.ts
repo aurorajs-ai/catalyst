@@ -1,5 +1,6 @@
-import { InvalidRequestError } from '../../domain/errors';
-import { oAuthVerifyPkceS256 } from './o-auth-verify-pkce-s256';
+import { createHash } from 'node:crypto';
+import { InvalidRequestError } from '../../domain/errors/index.js';
+import { oAuthVerifyPkceS256 } from './o-auth-verify-pkce-s256.js';
 
 /**
  * Tests for PKCE S256 verification helper.
@@ -13,7 +14,6 @@ describe('oAuthVerifyPkceS256', () => {
   let VALID_CHALLENGE: string;
 
   beforeAll(() => {
-    const { createHash } = require('node:crypto');
     VALID_CHALLENGE = createHash('sha256').update(VALID_VERIFIER).digest('base64url');
   });
 

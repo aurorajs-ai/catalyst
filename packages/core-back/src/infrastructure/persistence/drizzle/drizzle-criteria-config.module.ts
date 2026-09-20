@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ICriteria } from '../../../domain/persistence';
-import { DrizzleCriteria } from './drizzle.criteria';
+import { ICriteria } from '../../../domain/persistence/index.js';
+import { DrizzleCriteria } from './drizzle.criteria.js';
 
 /**
  * The documented `ICriteria` → `DrizzleCriteria` DI swap point.

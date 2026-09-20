@@ -4,14 +4,14 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
-import { oAuthAccessTokenTable } from '@app/o-auth/access-token';
-import { oAuthApplicationTable } from '@app/o-auth/application';
-import { oAuthApplicationClientTable } from '@app/o-auth/application-client';
-import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code';
-import { oAuthClientTable } from '@app/o-auth/client';
-import { oAuthCredentialTable } from '@app/o-auth/credential';
-import { oAuthRefreshTokenTable } from '@app/o-auth/refresh-token';
-import { oAuthScopeTable } from '@app/o-auth/scope';
+import { oAuthAccessTokenTable } from '@app/o-auth/access-token/index.js';
+import { oAuthApplicationTable } from '@app/o-auth/application/index.js';
+import { oAuthApplicationClientTable } from '@app/o-auth/application-client/index.js';
+import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code/index.js';
+import { oAuthClientTable } from '@app/o-auth/client/index.js';
+import { oAuthCredentialTable } from '@app/o-auth/credential/index.js';
+import { oAuthRefreshTokenTable } from '@app/o-auth/refresh-token/index.js';
+import { oAuthScopeTable } from '@app/o-auth/scope/index.js';
 
 export const oAuthSchema = {
   oAuthAccessToken: oAuthAccessTokenTable,

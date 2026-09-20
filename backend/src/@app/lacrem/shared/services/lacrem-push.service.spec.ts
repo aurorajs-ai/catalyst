@@ -12,12 +12,13 @@
  * HttpService is always mocked — zero network.
  */
 
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
-import { LacremPushService } from './lacrem-push.service';
-import type { LacremStockRecord } from './lacrem-stock.mapper';
+import { LacremPushService } from './lacrem-push.service.js';
+import type { LacremStockRecord } from './lacrem-stock.mapper.js';
 
 const API_URL = 'https://lacrem-api.example.com/stock';
 const USERNAME = 'lacrem-user';
@@ -42,12 +43,12 @@ const FAKE_RECORDS: LacremStockRecord[] = [
 
 describe('LacremPushService', () => {
   let service: LacremPushService;
-  let httpService: { post: jest.Mock };
+  let httpService: { post: Mock };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    httpService = { post: jest.fn() };
+    httpService = { post: vi.fn() };
 
     const moduleRef = await Test.createTestingModule({
       providers: [

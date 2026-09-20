@@ -1,10 +1,11 @@
-import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
+import type { Mock } from 'vitest';
+import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamCreateTenantsAccountsHandler } from './iam-create-tenants-accounts.handler';
-import { IamCreateTenantsAccountsService } from './iam-create-tenants-accounts.service';
+import { IamCreateTenantsAccountsHandler } from './iam-create-tenants-accounts.handler.js';
+import { IamCreateTenantsAccountsService } from './iam-create-tenants-accounts.service.js';
 
 const TENANT_HELD = 'a1111111-a111-4111-8111-111111111111'; // T
 const CHILD_ID = 'a1111111-a111-4111-8111-111111111112'; // F, child of T
@@ -22,14 +23,14 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamCreateTenantsAccountsHandler — bulk tenant-scope escalation guard', () => {
   let handler: IamCreateTenantsAccountsHandler;
-  let createService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

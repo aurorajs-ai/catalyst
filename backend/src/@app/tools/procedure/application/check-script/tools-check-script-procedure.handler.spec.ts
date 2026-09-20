@@ -1,21 +1,21 @@
 // SYNTHESIZED — TDD spec for ToolsCheckScriptProcedureHandler (Drizzle port, F3).
-import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
-import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
+import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql.js';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/index.js';
+import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsCheckScriptProcedureHandler } from './tools-check-script-procedure.handler';
+import { ToolsCheckScriptProcedureHandler } from './tools-check-script-procedure.handler.js';
 
 describe('ToolsCheckScriptProcedureHandler', () => {
   let handler: ToolsCheckScriptProcedureHandler;
 
-  const findProcedureByIdService = { main: jest.fn() };
-  const executeProcedureService = { computeLiveHash: jest.fn(), updateFlags: jest.fn() };
+  const findProcedureByIdService = { main: vi.fn() };
+  const executeProcedureService = { computeLiveHash: vi.fn(), updateFlags: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsCheckScriptProcedureHandler,

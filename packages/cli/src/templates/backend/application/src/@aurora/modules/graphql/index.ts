@@ -1,3 +1,3 @@
-export { GraphQLConfigModule } from './graphql-config.module';
-export { GqlThrottlerGuard } from './guards/gql-throttler.guard';
-export { SchemaStoreService } from './schema-store.service';
+export { GraphQLConfigModule } from './graphql-config.module.js';
+export { GqlThrottlerGuard } from './guards/gql-throttler.guard.js';
+export { SchemaStoreService } from './schema-store.service.js';

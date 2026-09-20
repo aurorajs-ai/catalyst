@@ -1,36 +1,45 @@
-import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository';
+import type { MockedFunction } from 'vitest';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository.js';
 import { Test } from '@nestjs/testing';
-import { ToolsLoadMigrationsService } from './tools-load-migrations.service';
-import fs = require('fs');
+import { ToolsLoadMigrationsService } from './tools-load-migrations.service.js';
 
-// Targeted per-method spies (NOT jest.mock('node:fs') — that hoists above every import and
-// auto-mocks the whole module, which also clobbers fs for transitive imports: the Drizzle
-// repository barrel pulls in bcrypt's native loader, which needs a REAL fs.readdirSync to find
-// its .node binding at import time). spyOn on the CJS `fs` module object (not the frozen
-// `node:fs` ESM namespace) keeps every untouched export real and redefinable.
-//
-// Re-created in `beforeEach`, NOT at module scope: `restoreMocks` in the jest config restores
-// every mock's ORIGINAL implementation before each test, which detaches a module-scope spy from
-// `fs.readdirSync` after the first test — every later test then hits the REAL filesystem instead
-// of the mock, and the assertions silently start reading this repo's actual migration files.
-let mockReaddir: jest.SpiedFunction<typeof fs.readdirSync>;
-let mockReadFile: jest.SpiedFunction<typeof fs.readFileSync>;
-let mockExists: jest.SpiedFunction<typeof fs.existsSync>;
+// `vi.mock('node:fs', ...)`, not `vi.spyOn`: the production service imports
+// `* as fs from 'node:fs'`, and Vitest's ESM namespace object for that import is frozen —
+// `vi.spyOn(fs, 'readdirSync')` on it throws "Module namespace is not configurable in ESM"
+// (measured). A `require('fs')` object is redefinable but is a DIFFERENT object identity
+// from the `node:fs` namespace under Vitest, so spying on it never intercepts the service's
+// own calls either (measured: both reference the same underlying function only until one is
+// reassigned). `vi.mock` intercepts the specifier itself, so every importer of `node:fs` in
+// this file's module graph — including the service under test — resolves to the SAME mocked
+// module. The factory spreads the real module and wraps only the three functions this suite
+// exercises, so bcrypt's native-binding lookup (a separate `require('fs')` call, untouched by
+// mocking the `node:fs` specifier) and every other fs export stay real.
+const { mockReaddir, mockReadFile, mockExists } = vi.hoisted(() => ({
+  mockReaddir: vi.fn(),
+  mockReadFile: vi.fn(),
+  mockExists: vi.fn(),
+}));
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return {
+    ...actual,
+    readdirSync: mockReaddir,
+    readFileSync: mockReadFile,
+    existsSync: mockExists,
+  };
+});
 
 describe('ToolsLoadMigrationsService', () => {
   let service: ToolsLoadMigrationsService;
 
   const mockRepository = {
-    insert: jest.fn(),
+    insert: vi.fn(),
   };
 
   beforeEach(async () => {
-    mockReaddir = jest.spyOn(fs, 'readdirSync');
-    mockReadFile = jest.spyOn(fs, 'readFileSync');
-    mockExists = jest.spyOn(fs, 'existsSync');
-    // `restoreMocks` only restores spies created with jest.spyOn(); it does NOT clear a plain
-    // jest.fn() like mockRepository.insert (which is created once, above, not per test), so its
-    // call history must still be cleared explicitly.
+    // `restoreMocks` resets these to a blank implementation before each test; every test
+    // (or its `mockFsForMigrations` helper) sets the implementation it needs immediately.
     mockRepository.insert.mockClear();
 
     const moduleRef = await Test.createTestingModule({
@@ -59,8 +68,8 @@ describe('ToolsLoadMigrationsService', () => {
   ): void {
     mockExists.mockReturnValue(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mockReaddir as jest.MockedFunction<any>).mockImplementation((dirPath: unknown) => {
-      const p = String(dirPath);
+    (mockReaddir as MockedFunction<any>).mockImplementation((dirPath: string) => {
+      const p = dirPath;
       if (p.endsWith('migrations')) {
         return sqlFiles;
       }
@@ -69,8 +78,8 @@ describe('ToolsLoadMigrationsService', () => {
     // readFileSync is overloaded; cast the mock at the boundary so the string
     // return type matches the utf-8 overload without a value-level double-cast.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mockReadFile as jest.MockedFunction<any>).mockImplementation((filePath: unknown) => {
-      const p = String(filePath);
+    (mockReadFile as MockedFunction<any>).mockImplementation((filePath: string) => {
+      const p = filePath;
       const fileName = p.split('/').pop() ?? '';
       return fileContentMap[fileName] ?? validSql;
     });

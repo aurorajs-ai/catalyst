@@ -3,16 +3,16 @@
 // service mock via useValue, no DB, no HTTP).
 import { Test } from '@nestjs/testing';
 
-import { IamGetPermissionsService } from '@app/iam/permission';
+import { IamGetPermissionsService } from '@app/iam/permission/index.js';
 
-import { IamGetPermissionsWithoutRoleHandler } from './iam-get-permissions-without-role.handler';
+import { IamGetPermissionsWithoutRoleHandler } from './iam-get-permissions-without-role.handler.js';
 
 describe('IamGetPermissionsWithoutRoleHandler', () => {
   let handler: IamGetPermissionsWithoutRoleHandler;
-  const getPermissionsService = { main: jest.fn() };
+  const getPermissionsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         IamGetPermissionsWithoutRoleHandler,

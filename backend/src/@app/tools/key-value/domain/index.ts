@@ -1,1 +1,1 @@
-export * from './tools-key-value.field-schema';
+export * from './tools-key-value.field-schema.js';

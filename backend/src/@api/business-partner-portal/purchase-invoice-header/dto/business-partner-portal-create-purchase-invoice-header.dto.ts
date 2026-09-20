@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalCreateSupplierDocumentDto } from '@api/business-partner-portal/supplier-document';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalCreateSupplierDocumentDto } from '@api/business-partner-portal/supplier-document/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
@@ -142,9 +143,9 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   approvalNotes?: string;
 
   @ApiProperty({
-    type: BusinessPartnerPortalCreateSupplierDocumentDto,
+    type: () => BusinessPartnerPortalCreateSupplierDocumentDto,
     description:
       'Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).',
   })
-  supplierDocument?: BusinessPartnerPortalCreateSupplierDocumentDto;
+  supplierDocument?: WrapperType<BusinessPartnerPortalCreateSupplierDocumentDto>;
 }

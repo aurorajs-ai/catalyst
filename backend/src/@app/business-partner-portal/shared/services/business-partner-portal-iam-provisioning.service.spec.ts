@@ -20,15 +20,25 @@
 //     verified as a real BPP child (parentId match) before it is ever deleted.
 //   F3 (LOW) — the transient `password` field must never reach a persisted payload.
 
-jest.mock('@api/graphql', () => ({
+vi.mock('@api/graphql.js', () => ({
   IamAccountTypeEnum: { USER: 'USER', SERVICE: 'SERVICE' },
+  // The rest are transitively imported (used only as TYPES) by every handler/service/
+  // repository under the partner-contact barrel this spec imports. esbuild's single-file
+  // transform cannot tell type-only usage from value usage on a plain specifier, so it
+  // keeps each import as a real binding that must resolve at runtime.
+  BusinessPartnerPortalCreatePartnerContactInput: class BusinessPartnerPortalCreatePartnerContactInput {},
+  BusinessPartnerPortalPartnerContact: class BusinessPartnerPortalPartnerContact {},
+  BusinessPartnerPortalUpdatePartnerContactByIdInput: class BusinessPartnerPortalUpdatePartnerContactByIdInput {},
+  BusinessPartnerPortalUpdatePartnerContactsInput: class BusinessPartnerPortalUpdatePartnerContactsInput {},
+  IamAccount: class IamAccount {},
+  Pagination: class Pagination {},
 }));
 
-import { IamAccountTypeEnum } from '@api/graphql';
+import { IamAccountTypeEnum } from '@api/graphql.js';
 import { TenantScopeViolationError } from '@aurorajs.dev/core-back';
-import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account';
-import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
-import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value';
+import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
+import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/index.js';
 import {
   BadRequestException,
   ConflictException,
@@ -36,12 +46,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { BusinessPartnerPortalIamProvisioningService } from './business-partner-portal-iam-provisioning.service';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
-import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
+import { BusinessPartnerPortalIamProvisioningService } from './business-partner-portal-iam-provisioning.service.js';
+import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository.js';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 
@@ -97,19 +108,19 @@ const buildContact = (overrides: Record<string, unknown> = {}) => ({
 describe('BusinessPartnerPortalIamProvisioningService', () => {
   let service: BusinessPartnerPortalIamProvisioningService;
 
-  const tenantWriter = { create: jest.fn(), update: jest.fn(), deleteById: jest.fn() };
+  const tenantWriter = { create: vi.fn(), update: vi.fn(), deleteById: vi.fn() };
   const accountProvisioner = {
-    provision: jest.fn(),
-    syncAccount: jest.fn(),
-    deprovision: jest.fn(),
+    provision: vi.fn(),
+    syncAccount: vi.fn(),
+    deprovision: vi.fn(),
   };
-  const keyValueConfig = { getKeyValue: jest.fn(), setKeyValue: jest.fn() };
-  const accountLoader = { loadById: jest.fn() };
-  const getPartnerContactsService = { main: jest.fn() };
-  const businessPartnerRepository = { findById: jest.fn() };
+  const keyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
+  const accountLoader = { loadById: vi.fn() };
+  const getPartnerContactsService = { main: vi.fn() };
+  const businessPartnerRepository = { findById: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     keyValueConfig.getKeyValue.mockImplementation((key: string) => {
       const values: Record<string, string> = {

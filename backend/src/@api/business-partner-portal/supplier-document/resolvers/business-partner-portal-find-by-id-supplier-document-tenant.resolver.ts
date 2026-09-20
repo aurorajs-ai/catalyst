@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
-import { BusinessPartnerPortalSupplierDocument } from '@api/graphql';
-import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalSupplierDocument } from '@api/graphql.js';
+import { BusinessPartnerPortalFindByIdSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

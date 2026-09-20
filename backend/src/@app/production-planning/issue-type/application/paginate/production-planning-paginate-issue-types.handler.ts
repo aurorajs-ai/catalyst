@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/issue-type.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateIssueTypesService } from '@app/production-planning/issue-type/application/paginate/production-planning-paginate-issue-types.service';
-import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
+import { Pagination } from '@api/graphql.js';
+import { ProductionPlanningPaginateIssueTypesService } from '@app/production-planning/issue-type/application/paginate/production-planning-paginate-issue-types.service.js';
+import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

@@ -1,28 +1,28 @@
-import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group';
+import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateCustomFieldGroupHandler } from './tools-create-custom-field-group.handler';
-import { ToolsCreateCustomFieldGroupService } from './tools-create-custom-field-group.service';
+import { ToolsCreateCustomFieldGroupHandler } from './tools-create-custom-field-group.handler.js';
+import { ToolsCreateCustomFieldGroupService } from './tools-create-custom-field-group.service.js';
 
 /** Covers design.md D3 (i18n-of-data: active-locale validation + translatedLocales computation). */
 describe('ToolsCreateCustomFieldGroupHandler', () => {
   const GROUP_ID = '11111111-1111-4111-8111-111111111111';
 
   let handler: ToolsCreateCustomFieldGroupHandler;
-  const createService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const createService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue(['en', 'es']);
     i18nService.computeSearchText.mockReturnValue('Shipping Envío');

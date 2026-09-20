@@ -1,33 +1,33 @@
-import { IamAccountHandlers, IamAccountServices, IamDrizzleAccountRepository } from './account';
+import { IamAccountHandlers, IamAccountServices, IamDrizzleAccountRepository } from './account/index.js';
 import {
   IamBoundedContextHandlers,
   IamBoundedContextServices,
   IamDrizzleBoundedContextRepository,
-} from './bounded-context';
+} from './bounded-context/index.js';
 import {
   IamDrizzlePermissionRepository,
   IamPermissionHandlers,
   IamPermissionServices,
-} from './permission';
+} from './permission/index.js';
 import {
   IamDrizzlePermissionRoleRepository,
   IamPermissionRoleHandlers,
   IamPermissionRoleServices,
-} from './permission-role';
-import { IamDrizzleRoleRepository, IamRoleHandlers, IamRoleServices } from './role';
+} from './permission-role/index.js';
+import { IamDrizzleRoleRepository, IamRoleHandlers, IamRoleServices } from './role/index.js';
 import {
   IamDrizzleRoleAccountRepository,
   IamRoleAccountHandlers,
   IamRoleAccountServices,
-} from './role-account';
-import { IamDrizzleTagRepository, IamTagHandlers, IamTagServices } from './tag';
-import { IamDrizzleTenantRepository, IamTenantHandlers, IamTenantServices } from './tenant';
+} from './role-account/index.js';
+import { IamDrizzleTagRepository, IamTagHandlers, IamTagServices } from './tag/index.js';
+import { IamDrizzleTenantRepository, IamTenantHandlers, IamTenantServices } from './tenant/index.js';
 import {
   IamDrizzleTenantAccountRepository,
   IamTenantAccountHandlers,
   IamTenantAccountServices,
-} from './tenant-account';
-import { IamDrizzleUserRepository, IamUserHandlers, IamUserServices } from './user';
+} from './tenant-account/index.js';
+import { IamDrizzleUserRepository, IamUserHandlers, IamUserServices } from './user/index.js';
 
 /**
  * @aurora-catalyst-generated

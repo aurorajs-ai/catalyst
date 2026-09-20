@@ -3,11 +3,11 @@ import {
   InvalidClientError,
   InvalidRequestError,
   UnsupportedGrantTypeError,
-} from '../../domain/errors';
-import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '../../domain/flows.types';
-import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
-import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
-import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
+} from '../../domain/errors/index.js';
+import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '../../domain/flows.types.js';
+import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service.js';
+import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service.js';
+import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service.js';
 
 /**
  * Composite handler for OAuth2 token issuance — one business flow, two transports.

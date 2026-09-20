@@ -1,12 +1,13 @@
-import { ProductionPlanningUpdateEquipmentByIdInput } from '@api/graphql';
+import type { Mock } from 'vitest';
+import { ProductionPlanningUpdateEquipmentByIdInput } from '@api/graphql.js';
 import {
   ProductionPlanningFindEquipmentByIdService,
   ProductionPlanningUpdateEquipmentByIdService,
-} from '@app/production-planning/equipment';
+} from '@app/production-planning/equipment/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ProductionPlanningUpdateEquipmentByIdHandler } from './production-planning-update-equipment-by-id.handler';
+import { ProductionPlanningUpdateEquipmentByIdHandler } from './production-planning-update-equipment-by-id.handler.js';
 
 const EQUIPMENT_ID = 'e1111111-e111-4111-8111-111111111111';
 const PROCESS_ID = 'p1111111-p111-4111-8111-111111111111';
@@ -22,14 +23,14 @@ const existingEquipment = { id: EQUIPMENT_ID, name: 'Mixer' };
 
 describe('ProductionPlanningUpdateEquipmentByIdHandler', () => {
   let handler: ProductionPlanningUpdateEquipmentByIdHandler;
-  let updateByIdService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let updateByIdService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue(existingEquipment) };
-    eventEmitter = { emit: jest.fn() };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(existingEquipment) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

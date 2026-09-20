@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ToolsPaginateProceduresHandler } from '@app/tools/procedure';
-import { Auth } from '@aurora/decorators';
+import { Pagination } from '@api/graphql.js';
+import { ToolsPaginateProceduresHandler } from '@app/tools/procedure/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

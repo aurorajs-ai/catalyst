@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app-account.aurora.yaml
  */
-import { HubAppAccountDto } from '@api/hub/app-account';
-import { HubFindAppAccountHandler } from '@app/hub/app-account';
-import { Auth } from '@aurora/decorators';
+import { HubAppAccountDto } from '@api/hub/app-account/index.js';
+import { HubFindAppAccountHandler } from '@app/hub/app-account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

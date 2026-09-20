@@ -9,7 +9,7 @@ import {
   runReadOnlyQuery,
   STATEMENT_TIMEOUT_QUERY,
   validateReadOnlyQuery,
-} from './query';
+} from './query.js';
 
 describe('resolveQueryCredentials', () => {
   it('rejects a missing DATABASE_QUERY_USER, naming both env vars', () => {
@@ -304,7 +304,7 @@ describe('formatAsJson', () => {
 describe('runReadOnlyQuery', () => {
   function createMockPool(client: Partial<PoolClient>): Pool {
     return {
-      connect: jest.fn().mockResolvedValue(client),
+      connect: vi.fn().mockResolvedValue(client),
     } as unknown as Pool;
   }
 
@@ -314,14 +314,14 @@ describe('runReadOnlyQuery', () => {
   it('runs BEGIN TRANSACTION READ ONLY, the probe, the query, then COMMIT, and releases the client', async () => {
     const calls: unknown[] = [];
     const client: Partial<PoolClient> = {
-      query: jest.fn((sql: string) => {
+      query: vi.fn((sql: string) => {
         calls.push(sql);
         if (sql === PRIVILEGE_PROBE_QUERY) {
           return Promise.resolve({ rows: [SAFE_PROBE_ROW] });
         }
         return Promise.resolve({ rows: [{ id: 'uuid-1' }] });
       }) as unknown as PoolClient['query'],
-      release: jest.fn(),
+      release: vi.fn(),
     };
     const pool = createMockPool(client);
 
@@ -342,7 +342,7 @@ describe('runReadOnlyQuery', () => {
     const calls: unknown[] = [];
     const failure = new Error('boom');
     const client: Partial<PoolClient> = {
-      query: jest.fn((sql: string) => {
+      query: vi.fn((sql: string) => {
         calls.push(sql);
         if (sql === PRIVILEGE_PROBE_QUERY) {
           return Promise.resolve({ rows: [SAFE_PROBE_ROW] });
@@ -352,7 +352,7 @@ describe('runReadOnlyQuery', () => {
         }
         return Promise.resolve({ rows: [] });
       }) as unknown as PoolClient['query'],
-      release: jest.fn(),
+      release: vi.fn(),
     };
     const pool = createMockPool(client);
 
@@ -376,7 +376,7 @@ describe('runReadOnlyQuery', () => {
     const originalFailure = new Error('connection terminated unexpectedly');
     const rollbackFailure = new Error('rollback failed: connection already closed');
     const client: Partial<PoolClient> = {
-      query: jest.fn((sql: string) => {
+      query: vi.fn((sql: string) => {
         calls.push(sql);
         if (sql === PRIVILEGE_PROBE_QUERY) {
           return Promise.resolve({ rows: [SAFE_PROBE_ROW] });
@@ -389,7 +389,7 @@ describe('runReadOnlyQuery', () => {
         }
         return Promise.resolve({ rows: [] });
       }) as unknown as PoolClient['query'],
-      release: jest.fn(),
+      release: vi.fn(),
     };
     const pool = createMockPool(client);
 
@@ -415,14 +415,14 @@ describe('runReadOnlyQuery', () => {
     ): { client: Partial<PoolClient>; calls: string[] } {
       const calls: string[] = [];
       const client: Partial<PoolClient> = {
-        query: jest.fn((sql: string) => {
+        query: vi.fn((sql: string) => {
           calls.push(sql);
           if (sql === PRIVILEGE_PROBE_QUERY) {
             return Promise.resolve({ rows: [probeRow] });
           }
           return Promise.resolve({ rows: callerRows });
         }) as unknown as PoolClient['query'],
-        release: jest.fn(),
+        release: vi.fn(),
       };
       return { client, calls };
     }

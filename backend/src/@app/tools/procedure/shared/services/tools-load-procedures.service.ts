@@ -1,9 +1,9 @@
-import { ToolsCreateProcedureInput } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository';
+import { ToolsCreateProcedureInput } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository.js';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { toolsParseProcedureSql } from '../functions/tools-parse-procedure-sql.function';
+import { toolsParseProcedureSql } from '../functions/tools-parse-procedure-sql.function.js';
 
 /**
  * Concrete shape of a seed row: every field `ToolsCreateProcedureInput` requires
@@ -32,16 +32,16 @@ interface ToolsProcedureSeedRow extends ToolsCreateProcedureInput {
  *   backend/src/database/procedures/<name>/<N>.sql   (N = 1, 2, 3, …)
  *
  * Path resolution:
- *   - Dev  (`ts-node` / `nest start`):  __dirname = src/@app/.../services/
+ *   - Dev  (`ts-node` / `nest start`):  import.meta.dirname = src/@app/.../services/
  *     → 5 × `..` → src/  → database/procedures
- *   - Prod (`nest build`):              __dirname = dist/src/@app/.../services/
+ *   - Prod (`nest build`):              import.meta.dirname = dist/src/@app/.../services/
  *     → 5 × `..` → dist/src/ → database/procedures
  *     (nest-cli copies src/database/ via assets config in nest-cli.json)
  */
 @Injectable()
 export class ToolsLoadProceduresService implements OnApplicationBootstrap {
   private static readonly PROCEDURES_DIR = path.join(
-    __dirname,
+    import.meta.dirname,
     '..',
     '..',
     '..',

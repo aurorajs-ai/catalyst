@@ -37,11 +37,12 @@
  *   pnpm db:query "SELECT * FROM iam.account LIMIT 5"
  *   pnpm db:query "SELECT * FROM iam.account LIMIT 5" --json
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
 
-const BACKEND_ROOT = join(__dirname, '..', '..');
+const BACKEND_ROOT = join(import.meta.dirname, '..', '..');
 
 /**
  * Minimal `.env` loader: `KEY = value` per line (matches this repo's `.env`
@@ -397,7 +398,11 @@ async function main(): Promise<void> {
 // Guarded so this module can be `import`ed from a test (to unit-test
 // `runReadOnlyQuery` against a mocked `pg.Pool`) without immediately
 // connecting to a real database as a side effect of the import.
-if (require.main === module) {
+// Both sides go through realpath — Node resolves a symlinked project directory for the
+// ESM entry module (`import.meta.url`) but leaves `process.argv[1]` as typed, so a plain
+// compare silently misses on a symlinked path (e.g. macOS `/tmp` → `/private/tmp`).
+const entryPath = process.argv[1];
+if (entryPath !== undefined && realpathSync(entryPath) === realpathSync(fileURLToPath(import.meta.url))) {
   main().catch((error: unknown) => {
     console.error('[db:query] Failed:', error);
     process.exitCode = 1;

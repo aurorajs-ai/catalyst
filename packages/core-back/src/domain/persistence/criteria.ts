@@ -1,5 +1,5 @@
-import { CQMetadata } from '../types';
-import { QueryStatement } from './query-dsl';
+import { CQMetadata } from '../types/index.js';
+import { QueryStatement } from './query-dsl/index.js';
 
 /**
  * The criteria port — translates an Aurora Query DSL statement into whatever

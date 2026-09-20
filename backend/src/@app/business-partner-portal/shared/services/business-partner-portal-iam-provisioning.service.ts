@@ -82,7 +82,7 @@ import {
   IamAccount,
   IamAccountTypeEnum,
   IamTenant,
-} from '@api/graphql';
+} from '@api/graphql.js';
 // Deep import of the REPOSITORY (not BusinessPartnerPortalFindBusinessPartnerByIdService,
 // and NOT the '@app/business-partner-portal/business-partner' barrel): that
 // barrel's own handlers import BusinessPartnerPortalIamProvisioningService FROM
@@ -99,22 +99,22 @@ import {
 // injecting it directly (and calling `.findById()` ourselves, mirroring what
 // the generated service's `main()` does) sidesteps the cycle entirely.
 // Confirmed via business-partner-portal-iam-provisioning.e2e-spec.ts Scenario 7.
-import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
+import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/business-partner-portal/business-partner/infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository.js';
 // Deep import, NOT the '@app/business-partner-portal/partner-contact' barrel: that
 // barrel's own create/update/delete handlers deep-import
 // BusinessPartnerPortalIamProvisioningService (this file) — the same
 // self-referencing cycle as the business-partner case above. Entering the
 // barrel from here leaves this class `undefined` in those handlers'
 // constructor metadata at real AppModule boot.
-import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads
-// the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
-// parse (mirrors @app/o-auth/flows/.../o-auth-create-token-password.service.ts).
-import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports';
+import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports/index.js';
 import { TenantScopeViolationError, type RepositoryOptions } from '@aurorajs.dev/core-back';
-import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account';
-import { IAM_TENANT_WRITER, type IIamTenantWriter } from '@bridges/iam/tenant';
-import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value';
+import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account/index.js';
+import { IAM_TENANT_WRITER, type IIamTenantWriter } from '@bridges/iam/tenant/index.js';
+import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/index.js';
 import {
   BadRequestException,
   ConflictException,

@@ -1,2 +1,2 @@
-export * from './storage-account-signed-url.port';
-export * from './storage-account-signed-url.token';
+export * from './storage-account-signed-url.port.js';
+export * from './storage-account-signed-url.token.js';

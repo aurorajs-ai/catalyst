@@ -22,11 +22,11 @@
  * (New rule — immutability of code/applicationId in HubApp update — will be promoted to
  * the catalog after /opsx:archive of change add-hub-app-edit.)
  */
-import { HubApp, HubUpdateAppByIdInput } from '@api/graphql';
-import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
-import { HubUpdateAppByIdService } from '@app/hub/app/application/update/hub-update-app-by-id.service';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { HubApp, HubUpdateAppByIdInput } from '@api/graphql.js';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service.js';
+import { HubUpdateAppByIdService } from '@app/hub/app/application/update/hub-update-app-by-id.service.js';
+import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

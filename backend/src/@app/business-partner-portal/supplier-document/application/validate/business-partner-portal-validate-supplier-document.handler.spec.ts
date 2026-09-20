@@ -14,15 +14,15 @@
 // cycle: the barrel self-import risk documented on
 // BusinessPartnerPortalIamProvisioningService is a CROSS-module A->B->A cycle
 // (shared/ <-> business-partner/), not this same-module case).
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
 import {
   BusinessPartnerPortalFindSupplierDocumentByIdService,
   BusinessPartnerPortalUpdateSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+} from '@app/business-partner-portal/supplier-document/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { BusinessPartnerPortalValidateSupplierDocumentHandler } from './business-partner-portal-validate-supplier-document.handler';
+import { BusinessPartnerPortalValidateSupplierDocumentHandler } from './business-partner-portal-validate-supplier-document.handler.js';
 
 const DOCUMENT_ID = 'doc-uuid-1111';
 
@@ -33,11 +33,11 @@ const buildDocument = (status: BusinessPartnerPortalSupplierDocumentStatusEnum) 
 
 describe('BusinessPartnerPortalValidateSupplierDocumentHandler', () => {
   let handler: BusinessPartnerPortalValidateSupplierDocumentHandler;
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalValidateSupplierDocumentHandler,

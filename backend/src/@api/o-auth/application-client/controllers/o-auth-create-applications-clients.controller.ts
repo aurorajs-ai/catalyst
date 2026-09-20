@@ -5,9 +5,9 @@
 import {
   OAuthApplicationClientDto,
   OAuthCreateApplicationClientDto,
-} from '@api/o-auth/application-client';
-import { OAuthCreateApplicationsClientsHandler } from '@app/o-auth/application-client';
-import { Auth } from '@aurora/decorators';
+} from '@api/o-auth/application-client/index.js';
+import { OAuthCreateApplicationsClientsHandler } from '@app/o-auth/application-client/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

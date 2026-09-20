@@ -1,6 +1,7 @@
-import { type JwksDocument, OAuthGetJwksHandler } from '@app/o-auth/flows';
+import type { Mock } from 'vitest';
+import { type JwksDocument, OAuthGetJwksHandler } from '@app/o-auth/flows/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { OAuthGetJwksController } from './o-auth-get-jwks.controller';
+import { OAuthGetJwksController } from './o-auth-get-jwks.controller.js';
 
 const buildJwks = (overrides: Partial<JwksDocument['keys'][number]> = {}): JwksDocument => ({
   keys: [
@@ -18,10 +19,10 @@ const buildJwks = (overrides: Partial<JwksDocument['keys'][number]> = {}): JwksD
 
 describe('OAuthGetJwksController (transport — pure delegation)', () => {
   let controller: OAuthGetJwksController;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   beforeEach(async () => {
-    handler = { main: jest.fn().mockReturnValue(buildJwks()) };
+    handler = { main: vi.fn().mockReturnValue(buildJwks()) };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OAuthGetJwksController],

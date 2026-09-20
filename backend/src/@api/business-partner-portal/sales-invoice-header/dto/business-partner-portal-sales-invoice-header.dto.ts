@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner';
-import { BusinessPartnerPortalSalesInvoicePositionDto } from '@api/business-partner-portal/sales-invoice-position';
-import { BusinessPartnerPortalSalesInvoiceHeaderStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { BusinessPartnerPortalSalesInvoicePositionDto } from '@api/business-partner-portal/sales-invoice-position/index.js';
+import { BusinessPartnerPortalSalesInvoiceHeaderStatusEnum } from '@api/graphql.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalSalesInvoiceHeaderDto {
@@ -55,7 +56,7 @@ export class BusinessPartnerPortalSalesInvoiceHeaderDto {
     type: () => BusinessPartnerPortalBusinessPartnerDto,
     description: 'BusinessPartnerPortalBusinessPartner [input here api field description]',
   })
-  businessPartner?: BusinessPartnerPortalBusinessPartnerDto;
+  businessPartner?: WrapperType<BusinessPartnerPortalBusinessPartnerDto>;
 
   @ApiProperty({
     type: String,
@@ -146,7 +147,7 @@ export class BusinessPartnerPortalSalesInvoiceHeaderDto {
     description:
       'One-to-many relationship with sales invoice positions. Each invoice contains one or more positions representing products, services, or charges. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and discounts. Used to calculate invoice totals and provide itemized breakdown to customers.',
   })
-  positions?: BusinessPartnerPortalSalesInvoicePositionDto[];
+  positions?: WrapperType<BusinessPartnerPortalSalesInvoicePositionDto>[];
 
   @ApiProperty({
     type: String,

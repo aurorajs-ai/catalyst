@@ -1,9 +1,9 @@
-import { ToolsCreateMigrationInput } from '@api/graphql';
-import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository';
+import { ToolsCreateMigrationInput } from '@api/graphql.js';
+import { ToolsDrizzleMigrationRepository } from '@app/tools/migration/infrastructure/drizzle/tools-drizzle-migration.repository.js';
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { toolsParseMigrationSql } from '../functions/tools-parse-migration-sql.function';
+import { toolsParseMigrationSql } from '../functions/tools-parse-migration-sql.function.js';
 
 /**
  * Concrete shape of a seed row: every field `ToolsCreateMigrationInput` requires
@@ -35,16 +35,16 @@ interface ToolsMigrationSeedRow extends ToolsCreateMigrationInput {
  * Fail-fast: a malformed file throws before any DB write, naming the bad file.
  *
  * Path resolution:
- *   - Dev  (`ts-node` / `nest start`):  __dirname = src/@app/.../services/
+ *   - Dev  (`ts-node` / `nest start`):  import.meta.dirname = src/@app/.../services/
  *     → 5 × `..` → src/  → database/migrations
- *   - Prod (`nest build`):              __dirname = dist/src/@app/.../services/
+ *   - Prod (`nest build`):              import.meta.dirname = dist/src/@app/.../services/
  *     → 5 × `..` → dist/src/ → database/migrations
  *     (nest-cli copies src/database/ via assets config in nest-cli.json)
  */
 @Injectable()
 export class ToolsLoadMigrationsService implements OnApplicationBootstrap {
   private static readonly MIGRATIONS_DIR = path.join(
-    __dirname,
+    import.meta.dirname,
     '..',
     '..',
     '..',

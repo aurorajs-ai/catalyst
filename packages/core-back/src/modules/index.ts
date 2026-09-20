@@ -1,1 +1,1 @@
-export * from './type-handlers';
+export * from './type-handlers/index.js';

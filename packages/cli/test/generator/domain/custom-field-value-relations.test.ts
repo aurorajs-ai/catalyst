@@ -90,7 +90,7 @@ describe('add-custom-fields — per-BC relations builder extension', () => {
 
     it('imports the value table symbol from the SAME barrel as the parent module (satellite, no own module)', () => {
       const entry = buildCustomFieldValueRelationsModuleEntry(CUSTOM_FIELDS_SCHEMA);
-      expect(entry!.importPath).to.equal('@app/iam/custom-fields-sample');
+      expect(entry!.importPath).to.equal('@app/iam/custom-fields-sample/index.js');
     });
 
     it('emits the inverse r.one relation back to the parent', () => {

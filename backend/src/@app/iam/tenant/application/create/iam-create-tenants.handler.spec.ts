@@ -1,10 +1,11 @@
-import { IamAccount, IamCreateTenantInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
+import type { Mock } from 'vitest';
+import { IamAccount, IamCreateTenantInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamGetTenantsService } from '../get/iam-get-tenants.service';
-import { IamCreateTenantsHandler } from './iam-create-tenants.handler';
-import { IamCreateTenantsService } from './iam-create-tenants.service';
+import { IamGetTenantsService } from '../get/iam-get-tenants.service.js';
+import { IamCreateTenantsHandler } from './iam-create-tenants.handler.js';
+import { IamCreateTenantsService } from './iam-create-tenants.service.js';
 
 const TENANT_ID_1 = 'a1111111-a111-4111-8111-111111111111';
 const TENANT_ID_2 = 'b2222222-b222-4222-8222-222222222222';
@@ -25,14 +26,14 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamCreateTenantsHandler — orphan-adoption integrity guard (bulk)', () => {
   let handler: IamCreateTenantsHandler;
-  let createService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

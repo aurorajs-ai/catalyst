@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/payment-mode.aurora.yaml
  */
-import { BusinessPartnerPortalPaymentModeDto } from '@api/business-partner-portal/payment-mode';
-import { BusinessPartnerPortalFindPaymentModeHandler } from '@app/business-partner-portal/payment-mode';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalPaymentModeDto } from '@api/business-partner-portal/payment-mode/index.js';
+import { BusinessPartnerPortalFindPaymentModeHandler } from '@app/business-partner-portal/payment-mode/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

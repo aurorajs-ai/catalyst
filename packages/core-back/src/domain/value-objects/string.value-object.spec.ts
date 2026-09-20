@@ -1,7 +1,7 @@
-import { ValidationRules } from '../types';
+import { ValidationRules } from '../types/index.js';
 
 // custom items
-import { StringValueObject } from './string.value-object';
+import { StringValueObject } from './string.value-object.js';
 
 class MockStringValueObject extends StringValueObject {
   public readonly type: string = 'MockStringValueObject';

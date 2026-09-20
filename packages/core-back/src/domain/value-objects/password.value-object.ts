@@ -1,5 +1,5 @@
-import { Crypt } from '../shared';
-import { StringValueObject } from './string.value-object';
+import { Crypt } from '../shared/index.js';
+import { StringValueObject } from './string.value-object.js';
 
 export abstract class PasswordValueObject extends StringValueObject {
   set value(value: string) {

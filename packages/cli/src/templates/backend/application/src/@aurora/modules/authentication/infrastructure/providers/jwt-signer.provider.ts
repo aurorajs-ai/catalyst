@@ -1,6 +1,6 @@
 import type { Provider } from '@nestjs/common';
-import { JWT_SIGNER } from '../../domain/ports';
-import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter';
+import { JWT_SIGNER } from '../../domain/ports/index.js';
+import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
 
 /**
  * Port-to-adapter binding for the JWT signer (intra-module DI, NOT a cross-BC bridge).

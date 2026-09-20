@@ -1,13 +1,14 @@
+import type { Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
   InvalidRequestError,
   UnsupportedGrantTypeError,
-} from '../../domain/errors';
-import { OAuthCreateTokenHandler } from './o-auth-create-token.handler';
-import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service';
-import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service';
-import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service';
+} from '../../domain/errors/index.js';
+import { OAuthCreateTokenHandler } from './o-auth-create-token.handler.js';
+import { OAuthCreateTokenAuthorizationCodeService } from './services/o-auth-create-token-authorization-code.service.js';
+import { OAuthCreateTokenPasswordService } from './services/o-auth-create-token-password.service.js';
+import { OAuthCreateTokenRefreshService } from './services/o-auth-create-token-refresh.service.js';
 
 const buildResponse = () => ({
   access_token: 'header.payload.signature',
@@ -25,14 +26,14 @@ const CTX = {
 
 describe('OAuthCreateTokenHandler (composite)', () => {
   let handler: OAuthCreateTokenHandler;
-  let passwordService: { main: jest.Mock };
-  let refreshService: { main: jest.Mock };
-  let authCodeService: { main: jest.Mock };
+  let passwordService: { main: Mock };
+  let refreshService: { main: Mock };
+  let authCodeService: { main: Mock };
 
   beforeEach(async () => {
-    passwordService = { main: jest.fn().mockResolvedValue(buildResponse()) };
-    refreshService = { main: jest.fn().mockResolvedValue(buildResponse()) };
-    authCodeService = { main: jest.fn().mockResolvedValue(buildResponse()) };
+    passwordService = { main: vi.fn().mockResolvedValue(buildResponse()) };
+    refreshService = { main: vi.fn().mockResolvedValue(buildResponse()) };
+    authCodeService = { main: vi.fn().mockResolvedValue(buildResponse()) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

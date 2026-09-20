@@ -12,9 +12,9 @@ import {
   IamAccount,
   ReportingReportFavorite,
   ReportingUpdateReportFavoriteByIdInput,
-} from '@api/graphql';
-import { ReportingUpdateReportFavoriteByIdHandler } from '@app/reporting/report-favorite';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ReportingUpdateReportFavoriteByIdHandler } from '@app/reporting/report-favorite/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

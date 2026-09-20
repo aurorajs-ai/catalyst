@@ -5,23 +5,23 @@ import {
   ToolsProcedure,
   ToolsProcedureTypeEnum,
   ToolsUpdateProcedureByIdInput,
-} from '@api/graphql';
-import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
+} from '@api/graphql.js';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/index.js';
+import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services/index.js';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsUpScriptProcedureHandler } from './tools-up-script-procedure.handler';
+import { ToolsUpScriptProcedureHandler } from './tools-up-script-procedure.handler.js';
 
 describe('ToolsUpScriptProcedureHandler', () => {
   let handler: ToolsUpScriptProcedureHandler;
 
-  const findProcedureByIdService = { main: jest.fn() };
-  const executeProcedureService = { executeDdl: jest.fn() };
+  const findProcedureByIdService = { main: vi.fn() };
+  const executeProcedureService = { executeDdl: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsUpScriptProcedureHandler,

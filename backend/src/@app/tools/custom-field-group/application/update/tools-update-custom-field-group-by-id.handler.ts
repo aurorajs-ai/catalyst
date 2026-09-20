@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { ToolsCustomFieldGroup, ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql';
-import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group-by-id.service';
-import { ToolsUpdateCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/update/tools-update-custom-field-group-by-id.service';
-import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
+import { ToolsCustomFieldGroup, ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql.js';
+import { ToolsFindCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group-by-id.service.js';
+import { ToolsUpdateCustomFieldGroupByIdService } from '@app/tools/custom-field-group/application/update/tools-update-custom-field-group-by-id.service.js';
+import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,
@@ -50,14 +50,12 @@ export class ToolsUpdateCustomFieldGroupByIdHandler {
     }
     const i18nRecompute = {
       ...(payload.labelI18n !== undefined
-        ? {
-            labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
-          }
+        ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) }
         : {}),
       ...(payload.labelI18n !== undefined
         ? {
             translatedLocales: [
-              ...new Set([...this.i18nService.computeTranslatedLocales(payload.labelI18n)]),
+              ...new Set(this.i18nService.computeTranslatedLocales(payload.labelI18n)),
             ],
           }
         : {}),

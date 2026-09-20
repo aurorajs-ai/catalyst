@@ -1,1 +1,1 @@
-export * from './production-planning-equipment-format.field-schema';
+export * from './production-planning-equipment-format.field-schema.js';

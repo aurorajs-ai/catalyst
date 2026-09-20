@@ -35,7 +35,7 @@
  * for auditing). `findById` returns `undefined` and never reaches a throw.
  *
  * Bootstrap recipe (real `AppModule`, real DB, real repositories, real `@Auth` guards, only the
- * auth STRATEGY swapped) and the deferred `require()` after `app.init()` for VALUE imports are
+ * auth STRATEGY swapped) and the deferred `import()` after `app.init()` for VALUE imports are
  * taken verbatim from `user-sensitive-fields-masking.e2e-spec.ts` — the `@app/iam/tag` barrel
  * imports its own repository file, which imports back FROM the barrel (codegen convention), so a
  * static top-level VALUE import here would make this spec the module-graph entry point and risk
@@ -46,30 +46,14 @@
  * @see openspec/changes/consolidate-core-back-into-monorepo/design.md — D8
  * @see openspec/changes/consolidate-core-back-into-monorepo/results-1.2-exception-status.md
  * @see scripts/check-peer-singleton.ts — the static half of the same property
- * @see project memory "Jest + @Auth ESM limitation"
  */
 
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // TYPE-ONLY static import (erased at runtime) — see file-header comment for why the VALUE import
-// is deferred to a post-`app.init()` `require()`.
-import type { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository';
+// is deferred to a post-`app.init()` `import()`.
+import type { IamDrizzleTagRepository } from '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js';
 
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 // `HttpException` MUST come from the BACKEND's own `@nestjs/common`. This import is the load-
 // bearing part of group A: if core-back ever resolves a second copy again, the exception it
 // constructs stops being an instance of THIS class and group A goes red.
@@ -83,7 +67,7 @@ import { join } from 'node:path';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const TEST_JWT_SECRET = 'core-back-exception-status-e2e-secret';
 
@@ -151,7 +135,7 @@ describe('core-back exceptions — declared status survives the package boundary
       imports: [AppModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({
@@ -167,9 +151,10 @@ describe('core-back exceptions — declared status survives the package boundary
     app = moduleRef.createNestApplication();
     await app.init();
 
-    // Deferred `require()` AFTER AppModule finished loading — see file-header comment.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const tagRepositoryModule = require('@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository');
+    // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
+    const tagRepositoryModule = await import(
+      '@app/iam/tag/infrastructure/drizzle/iam-drizzle-tag.repository.js'
+    );
     const TagRepositoryClass: typeof IamDrizzleTagRepository =
       tagRepositoryModule.IamDrizzleTagRepository;
 
@@ -241,10 +226,7 @@ describe('core-back exceptions — declared status survives the package boundary
       const res = await request(app.getHttpServer())
         .put('/iam/tag/update')
         .set('Authorization', authHeader())
-        // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
-        // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
-        // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
-        // constraint as `user-sensitive-fields-masking.e2e-spec.ts`.
+        // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
         .set('Content-Type', 'application/json')
         .send({ id: missingTagId, name: 'does-not-matter' });
 

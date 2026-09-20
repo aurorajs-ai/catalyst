@@ -2,17 +2,18 @@
 // The ONLY user-writable field is `isActive`. All other fields are either file-sourced
 // (upScript/downScript/name/type/version) or system-managed by lifecycle endpoints/seeder
 // (hash/executedAt/checkedAt/isExecuted/isUpdated/sort).
-import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
+import type { MockedFunction } from 'vitest';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/index.js';
 import { Test } from '@nestjs/testing';
-import { ToolsUpdateProceduresService } from './tools-update-procedures.service';
+import { ToolsUpdateProceduresService } from './tools-update-procedures.service.js';
 
 describe('ToolsUpdateProceduresService — write-path security', () => {
   let service: ToolsUpdateProceduresService;
-  let repositoryStub: { update: jest.MockedFunction<any> };
+  let repositoryStub: { update: MockedFunction<any> };
 
   beforeEach(async () => {
-    repositoryStub = { update: jest.fn().mockResolvedValue(undefined) };
+    repositoryStub = { update: vi.fn().mockResolvedValue(undefined) };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -22,7 +23,7 @@ describe('ToolsUpdateProceduresService — write-path security', () => {
     }).compile();
 
     service = moduleRef.get(ToolsUpdateProceduresService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('strips all file-sourced and system-managed fields; forwards only id + isActive', async () => {

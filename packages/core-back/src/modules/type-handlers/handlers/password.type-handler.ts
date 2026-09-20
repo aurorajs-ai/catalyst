@@ -1,5 +1,5 @@
 import * as bcrypt from 'bcrypt';
-import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 const SALT_ROUNDS = 10;
 

@@ -1,1 +1,1 @@
-export * from './hub-app-account.field-schema';
+export * from './hub-app-account.field-schema.js';

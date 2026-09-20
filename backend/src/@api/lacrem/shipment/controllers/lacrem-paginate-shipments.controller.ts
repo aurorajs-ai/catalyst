@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { LacremPaginateShipmentsHandler } from '@app/lacrem/shipment';
-import { Auth } from '@aurora/decorators';
+import { LacremPaginateShipmentsHandler } from '@app/lacrem/shipment/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

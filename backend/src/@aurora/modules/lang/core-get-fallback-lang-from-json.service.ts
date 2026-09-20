@@ -1,10 +1,10 @@
-import { CoreLang } from '@api/graphql';
+import { CoreLang } from '@api/graphql.js';
 import { CoreGetFallbackLangService } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
-import { coreLangs } from './core-langs';
+import { coreLangs } from './core-langs.js';
 
 @Injectable()
 export class CoreGetFallbackLangFromJsonService implements CoreGetFallbackLangService {
@@ -33,6 +33,8 @@ export class CoreGetFallbackLangFromJsonService implements CoreGetFallbackLangSe
   }
 
   onApplicationBootstrap(): void {
-    this.init();
+    // Fire-and-forget: get() already falls back to calling init() inline (line 22) when the
+    // cache has not been populated yet, so a request racing this warm-up still resolves.
+    void this.init();
   }
 }

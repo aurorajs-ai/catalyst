@@ -21,29 +21,27 @@
  *     Items are persisted through DashboardCreateLayoutItemHandler.main (so @ApplySchema
  *     runs); smallint geometry is range-validated and the item count is capped (DoS).
  *
- * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
+ * Dependency-isolation mocking: mock heavy modules this unit test does not need.
  */
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@api/dashboard/layout', () => ({}));
-jest.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@api/dashboard/layout/index.js', () => ({}));
+vi.mock('@app/dashboard/layout/application/find/dashboard-find-layout.service.js', () => ({
   DashboardFindLayoutService: class DashboardFindLayoutService {},
 }));
-jest.mock('@app/dashboard/layout/application/create/dashboard-create-layout.service', () => ({
+vi.mock('@app/dashboard/layout/application/create/dashboard-create-layout.service.js', () => ({
   DashboardCreateLayoutService: class DashboardCreateLayoutService {},
 }));
-jest.mock('@app/dashboard/layout-item', () => ({
+vi.mock('@app/dashboard/layout-item/index.js', () => ({
   DashboardCreateLayoutItemHandler: class DashboardCreateLayoutItemHandler {},
   DashboardGetLayoutItemsService: class DashboardGetLayoutItemsService {},
   DashboardDeleteLayoutItemByIdService: class DashboardDeleteLayoutItemByIdService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
-}));
-jest.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: '[eq]', is: '[is]' },
   uuid: () => 'server-generated-uuid',
 }));
@@ -52,16 +50,16 @@ import {
   DashboardCreateLayoutItemHandler,
   DashboardDeleteLayoutItemByIdService,
   DashboardGetLayoutItemsService,
-} from '@app/dashboard/layout-item';
-import { DashboardCreateLayoutService } from '@app/dashboard/layout/application/create/dashboard-create-layout.service';
-import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
+} from '@app/dashboard/layout-item/index.js';
+import { DashboardCreateLayoutService } from '@app/dashboard/layout/application/create/dashboard-create-layout.service.js';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service.js';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   DashboardSaveMyLayoutLayoutHandler,
   assertXorOwner,
-} from './dashboard-save-my-layout-layout.handler';
+} from './dashboard-save-my-layout-layout.handler.js';
 
 const SERVER_LAYOUT_ID = 'layout-OWNED-0000-0000-000000000001';
 const FOREIGN_LAYOUT_ID = 'layout-VICTIM-0000-0000-00000000ffff';
@@ -69,7 +67,7 @@ const ACCOUNT_ID = 'acc-AAAA-0000-0000-000000000001';
 const ROLE_ID = 'role-BBBB-0000-0000-000000000001';
 
 // Structural mirror of DashboardSaveMyLayoutItemInput. Defined locally because
-// '@api/graphql' is jest.mock'd to {} at runtime, so a named import from it is unsafe;
+// '@api/graphql' is vi.mock'd to {} at runtime, so a named import from it is unsafe;
 // the shape matches the generated interface (id, widgetId, x, y, cols, rows, sort?).
 type SaveMyLayoutItem = {
   id: string;
@@ -123,15 +121,15 @@ describe('assertXorOwner — BR-DASHBOARD-LAYOUT-001 XOR guard', () => {
 describe('DashboardSaveMyLayoutLayoutHandler', () => {
   let handler: DashboardSaveMyLayoutLayoutHandler;
 
-  const findLayoutService = { main: jest.fn() };
-  const createLayoutService = { main: jest.fn() };
-  const createLayoutItemHandler = { main: jest.fn() };
-  const getLayoutItemsService = { main: jest.fn() };
-  const deleteLayoutItemByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findLayoutService = { main: vi.fn() };
+  const createLayoutService = { main: vi.fn() };
+  const createLayoutItemHandler = { main: vi.fn() };
+  const getLayoutItemsService = { main: vi.fn() };
+  const deleteLayoutItemByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         DashboardSaveMyLayoutLayoutHandler,

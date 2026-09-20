@@ -1,16 +1,16 @@
 import { Test } from '@nestjs/testing';
-import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports';
-import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports';
-import { ProductionPlanningKeysEnum } from '@app/production-planning/shared';
-import { ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler } from './production-planning-get-operator-accounts-production-order-position.handler';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
+import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
+import { ProductionPlanningKeysEnum } from '@app/production-planning/shared/index.js';
+import { ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler } from './production-planning-get-operator-accounts-production-order-position.handler.js';
 
 describe('ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler', () => {
   let handler: ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler;
-  const keyValueConfig = { getKeyValue: jest.fn(), setKeyValue: jest.fn() };
-  const operatorAccountReader = { findByRoleId: jest.fn() };
+  const keyValueConfig = { getKeyValue: vi.fn(), setKeyValue: vi.fn() };
+  const operatorAccountReader = { findByRoleId: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningGetOperatorAccountsProductionOrderPositionHandler,

@@ -5,8 +5,8 @@
 import {
   ProductionPlanningCreateEquipmentProcessInput,
   ProductionPlanningEquipmentProcess,
-} from '@api/graphql';
-import { ProductionPlanningDrizzleEquipmentProcessRepository } from '@app/production-planning/equipment-process/infrastructure/drizzle/production-planning-drizzle-equipment-process.repository';
+} from '@api/graphql.js';
+import { ProductionPlanningDrizzleEquipmentProcessRepository } from '@app/production-planning/equipment-process/infrastructure/drizzle/production-planning-drizzle-equipment-process.repository.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

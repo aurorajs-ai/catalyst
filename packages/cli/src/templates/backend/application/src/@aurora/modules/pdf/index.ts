@@ -3,5 +3,5 @@
 // since `@aurora/modules/index.ts` re-exports this barrel and `app.module.ts` imports from it
 // (design D2). The adapter is reachable only via the explicit `@aurora/modules/pdf/pdfmake`
 // sub-import, from `@config/pdf` and its own spec.
-export * from './pdf-document.types';
-export * from './pdf-renderer.service';
+export * from './pdf-document.types.js';
+export * from './pdf-renderer.service.js';

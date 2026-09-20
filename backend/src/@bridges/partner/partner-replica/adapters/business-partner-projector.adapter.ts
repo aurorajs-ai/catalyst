@@ -1,16 +1,16 @@
 import {
   PartnerCreatePartnerReplicaInput,
   PartnerUpdatePartnerReplicaByIdInput,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import {
   PartnerCreatePartnerReplicaService,
   PartnerFindPartnerReplicaService,
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
-} from '@app/partner/partner-replica';
-import { Handler } from '@aurora/modules/handler-registry';
+} from '@app/partner/partner-replica/index.js';
+import { Handler } from '@aurora/modules/handler-registry/index.js';
 import { QueryStatement, uuid } from '@aurorajs.dev/core-back';
-import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration';
+import { SapEvent, SapEventProjector, SapFetchSpec } from '@bridges/sap-integration/index.js';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 
 // ─── SAP BusinessPartner event type constants ─────────────────────────────────
@@ -115,10 +115,17 @@ export class BusinessPartnerProjectorAdapter implements SapEventProjector {
   ) {}
 
   fetchSpec(event: SapEvent): SapFetchSpec {
+    const businessPartnerKey = event.data['BusinessPartner'];
+    if (typeof businessPartnerKey !== 'string' && typeof businessPartnerKey !== 'number') {
+      throw new UnprocessableEntityException(
+        'SAP event is missing a string or number "BusinessPartner" key in its data payload.',
+      );
+    }
+
     return {
       service: 'API_BUSINESS_PARTNER',
       entitySet: 'A_BusinessPartner',
-      key: { BusinessPartner: String(event.data['BusinessPartner']) },
+      key: { BusinessPartner: String(businessPartnerKey) },
       expand: ['to_BusinessPartnerAddress', 'to_BusinessPartnerRole'],
       odataVersion: 'v2',
     };

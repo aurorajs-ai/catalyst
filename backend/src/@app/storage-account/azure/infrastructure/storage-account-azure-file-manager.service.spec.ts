@@ -1,10 +1,11 @@
+import type { Mock } from 'vitest';
 import {
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 import { Readable } from 'node:stream';
 
-import { StorageAccountAzureFileManagerService } from './storage-account-azure-file-manager.service';
+import { StorageAccountAzureFileManagerService } from './storage-account-azure-file-manager.service.js';
 
 const CONNECTION_STRING_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONNECTION_STRING';
 const CONTAINER_NAME_ENV_KEY = 'AZURE_STORAGE_ACCOUNT_CONTAINER_NAME';
@@ -96,10 +97,10 @@ describe('StorageAccountAzureFileManagerService (uploadFile visibility routing)'
 
   // Stubs `blobServiceClient.getContainerClient` on the real (offline)
   // service instance so `uploadFile` never performs a network call.
-  function stubBlobClients(service: StorageAccountAzureFileManagerService): jest.Mock {
-    const getContainerClient = jest.fn((containerName: string) => ({
-      getBlockBlobClient: jest.fn((blobPath: string) => ({
-        uploadStream: jest.fn().mockResolvedValue(undefined),
+  function stubBlobClients(service: StorageAccountAzureFileManagerService): Mock {
+    const getContainerClient = vi.fn((containerName: string) => ({
+      getBlockBlobClient: vi.fn((blobPath: string) => ({
+        uploadStream: vi.fn().mockResolvedValue(undefined),
         url: `https://devstoreaccount1.blob.core.windows.net/${containerName}/${blobPath}`,
       })),
     }));

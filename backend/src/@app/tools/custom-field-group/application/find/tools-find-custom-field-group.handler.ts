@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { ToolsCustomFieldGroup } from '@api/graphql';
-import { ToolsFindCustomFieldGroupService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group.service';
-import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
+import { ToolsCustomFieldGroup } from '@api/graphql.js';
+import { ToolsFindCustomFieldGroupService } from '@app/tools/custom-field-group/application/find/tools-find-custom-field-group.service.js';
+import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

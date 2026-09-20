@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { IamBoundedContextDto, IamCreateBoundedContextDto } from '@api/iam/bounded-context';
-import { IamCreateBoundedContextsHandler } from '@app/iam/bounded-context';
-import { Auth } from '@aurora/decorators';
+import { IamBoundedContextDto, IamCreateBoundedContextDto } from '@api/iam/bounded-context/index.js';
+import { IamCreateBoundedContextsHandler } from '@app/iam/bounded-context/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

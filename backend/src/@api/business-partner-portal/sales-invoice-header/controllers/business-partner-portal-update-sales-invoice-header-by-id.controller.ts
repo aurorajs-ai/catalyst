@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalSalesInvoiceHeaderDto,
   BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdDto,
-} from '@api/business-partner-portal/sales-invoice-header';
-import { BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdHandler } from '@app/business-partner-portal/sales-invoice-header';
-import { Auth } from '@aurora/decorators';
+} from '@api/business-partner-portal/sales-invoice-header/index.js';
+import { BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdHandler } from '@app/business-partner-portal/sales-invoice-header/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

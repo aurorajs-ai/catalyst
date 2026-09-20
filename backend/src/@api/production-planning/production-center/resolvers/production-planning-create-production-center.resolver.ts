@@ -5,9 +5,9 @@
 import {
   ProductionPlanningCreateProductionCenterInput,
   ProductionPlanningProductionCenter,
-} from '@api/graphql';
-import { ProductionPlanningCreateProductionCenterHandler } from '@app/production-planning/production-center';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { ProductionPlanningCreateProductionCenterHandler } from '@app/production-planning/production-center/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

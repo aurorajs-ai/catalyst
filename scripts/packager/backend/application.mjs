@@ -81,6 +81,16 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 4.0.0 — migrate-backend-to-nestjs-12-esm. @aurorajs.dev/core-back becomes
+  // ESM-only (no dual CJS/ESM build), a BREAKING change to how the package is
+  // consumed regardless of any type-level compatibility, hence the MAJOR bump. A
+  // scaffold pinned below 4.0.0 would resolve a CommonJS core-back that cannot be
+  // `require()`d from an ESM-flipped `backend/` (`"type": "module"`, `nodenext`) —
+  // the scaffold's own `backend/package.json` template carries the same flip, so
+  // the two must move together. `version` stays `3.0.0` at merge time (released
+  // afterward via `pnpm release:core-back`, picking `major`); this pin is bumped
+  // ahead of that release because a scaffolded app cannot install until it exists.
+  //
   // 3.0.0 — mandatory-schema-decorator-operation. @ApplySchema/@Sanitize drop the
   // FieldSchema[] array-form parameter entirely and make `operation` a REQUIRED
   // option; every generated write handler now emits the object form unconditionally
@@ -104,7 +114,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^3.0.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.0.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
@@ -133,7 +143,7 @@ function cleanAppModule() {
   ]);
 
   // remove AuthorizationCodeModule
-  codeWriter.removeImport(sourceFile, '@api/authorization-code/authorization-code.module');
+  codeWriter.removeImport(sourceFile, '@api/authorization-code/authorization-code.module.js');
   codeWriter.removeDecoratorProperty(
     sourceFile,
     'AppModule',
@@ -143,48 +153,49 @@ function cleanAppModule() {
   );
 
   // remove IamModule
-  codeWriter.removeImport(sourceFile, '@api/iam/iam.module');
+  codeWriter.removeImport(sourceFile, '@api/iam/iam.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'IamModule');
 
   // remove OAuthModule
-  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
+  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'OAuthModule');
 
   // remove HubModule
-  codeWriter.removeImport(sourceFile, '@api/hub/hub.module');
+  codeWriter.removeImport(sourceFile, '@api/hub/hub.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'HubModule');
 
-  // remove LibraryModule, module to test AI capabilities in code modification
-  codeWriter.removeImport(sourceFile, '@api/library/library.module');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'LibraryModule');
+  // No `@api/library` BC exists and app.module.ts imports no LibraryModule — nothing
+  // left here for this script to remove.
 
   // remove DashboardModule (reference-app module, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/dashboard/dashboard.module');
+  codeWriter.removeImport(sourceFile, '@api/dashboard/dashboard.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'DashboardModule');
 
   // remove LacremModule (reference-app sample BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/lacrem/lacrem.module');
+  codeWriter.removeImport(sourceFile, '@api/lacrem/lacrem.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'LacremModule');
 
   // remove SapIntegrationModule (reference-app custom BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/sap-integration/sap-integration.module');
+  codeWriter.removeImport(sourceFile, '@api/sap-integration/sap-integration.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'SapIntegrationModule');
 
-  // remove SapQueueModule (BullMQ config for SAP integration; @config/bullmq is excluded
-  // from the copy and its @nestjs/bullmq dep is stripped from package.json)
-  codeWriter.removeImport(sourceFile, '@config/bullmq');
-  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'SapQueueModule');
+  // SapQueueModule now lives only inside sap-integration.module.ts's own `imports` (not
+  // here) — removing SapIntegrationModule above already drops that whole file from the
+  // copy, so app.module.ts itself has no SapQueueModule import or decorator entry to
+  // remove. @config/bullmq stays excluded from the copy regardless (see
+  // stubBullmqConfig()): @config/index.ts re-exports it, so the barrel needs a stub even
+  // with no consumer left in app.module.ts.
 
   // remove PartnerModule (SAP integration companion BC, not part of the base template)
-  codeWriter.removeImport(sourceFile, '@api/partner/partner.module');
+  codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'PartnerModule');
 
   // remove QueueManagerModule
-  codeWriter.removeImport(sourceFile, '@api/queue-manager/queue-manager.module');
+  codeWriter.removeImport(sourceFile, '@api/queue-manager/queue-manager.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'QueueManagerModule');
 
   // remove ToolsModule
-  codeWriter.removeImport(sourceFile, '@api/tools/tools.module');
+  codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'ToolsModule');
 
   // Currently no modules to remove in catalyst — placeholder for future use
@@ -219,28 +230,11 @@ function cleanSharedModule() {
     'AuditingRunnerDisabledImplementationService',
   );
 
-  // Replace DB lang services with JSON-based ones
-  codeWriter.removeImport(sourceFile, '@api/common/shared');
-  ImportDriver.createImportItems(sourceFile, './modules', [
-    'CoreGetFallbackLangFromJsonService',
-    'CoreGetLangsFromJsonService',
-  ]);
-  codeWriter.changeProviderUseClass(
-    sourceFile,
-    'SharedModule',
-    'Module',
-    'providers',
-    'CoreGetLangsService',
-    'CoreGetLangsFromJsonService',
-  );
-  codeWriter.changeProviderUseClass(
-    sourceFile,
-    'SharedModule',
-    'Module',
-    'providers',
-    'CoreGetFallbackLangService',
-    'CoreGetFallbackLangFromJsonService',
-  );
+  // Lang provider selection needs no packager step: `@config/lang/lang.providers.ts`
+  // (copied verbatim — @config is not excluded) is the ONE composition point that wires
+  // CoreGetLangsService/CoreGetFallbackLangService to the JSON adapter. shared.module.ts
+  // only spreads `langProviderBindings` — it carries no hardcoded
+  // `{ provide: CoreGetLangsService, ... }` object for this script to swap.
 
   sourceFile.saveSync();
   console.log('✓ Cleaned shared.module.ts');
@@ -255,23 +249,23 @@ function cleanBridgesModule() {
     'bridges.module.ts',
   ]);
 
-  codeWriter.removeImport(sourceFile, '@api/iam/iam.module');
-  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module');
-  codeWriter.removeImport(sourceFile, '@api/partner/partner.module');
-  codeWriter.removeImport(sourceFile, '@api/tools/tools.module');
+  codeWriter.removeImport(sourceFile, '@api/iam/iam.module.js');
+  codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module.js');
+  codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
+  codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
 
-  codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context');
-  codeWriter.removeImport(sourceFile, '@bridges/iam/client');
-  codeWriter.removeImport(sourceFile, '@bridges/iam/permission');
-  codeWriter.removeImport(sourceFile, '@bridges/o-auth/application');
-  codeWriter.removeImport(sourceFile, '@bridges/providers');
-  codeWriter.removeImport(sourceFile, '@bridges/sap-integration');
-  codeWriter.removeImport(sourceFile, '@bridges/tools/key-value');
+  codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/iam/client/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/iam/permission/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/o-auth/application/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/providers/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/sap-integration/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/tools/key-value/index.js');
 
   // The base template needs no cross-BC auth wiring: dropping the cache-invalidator bridge
-  // (below) leaves every symbol of the authentication barrel unused, so remove the whole
-  // import. (The barrel replaced the former `@aurora/modules/authentication/domain/ports`.)
-  codeWriter.removeImport(sourceFile, '@aurora/modules/authentication');
+  // (below) leaves every symbol this file reads from the `@aurora/modules` barrel unused, so
+  // remove the whole import.
+  codeWriter.removeImport(sourceFile, '@aurora/modules/index.js');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AuthenticationModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
@@ -321,10 +315,10 @@ function cleanAuthenticationModule() {
   // Add imports for the adapter class and the DI token
   ImportDriver.createImportItems(
     sourceFile,
-    './infrastructure/strategies/local-provider/anonymous-account-loader.adapter',
+    './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js',
     ['AnonymousAccountLoaderAdapter'],
   );
-  ImportDriver.createImportItems(sourceFile, './domain/ports', ['ACCOUNT_LOADER']);
+  ImportDriver.createImportItems(sourceFile, './domain/ports/index.js', ['ACCOUNT_LOADER']);
 
   // Register the adapter class so NestJS can instantiate it
   codeWriter.addDecoratorPropertyItem(
@@ -363,7 +357,7 @@ function cleanAuthGuard() {
     'AuthorizationDisabledAdapterGuard',
   ]);
 
-  codeWriter.removeImport(sourceFile, '@app/authorization-code');
+  codeWriter.removeImport(sourceFile, '@aurora/modules/index.js');
   codeWriter.removeCallExpressionArgument(sourceFile, 'UseGuards', 'AuthenticationJwtGuard');
   codeWriter.removeCallExpressionArgument(sourceFile, 'UseGuards', 'AuthorizationPermissionsGuard');
   codeWriter.addCallExpressionArgument(

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
-import { ToolsDownScriptMigrationHandler } from '@app/tools/migration';
-import { Auth } from '@aurora/decorators';
+import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration/index.js';
+import { ToolsDownScriptMigrationHandler } from '@app/tools/migration/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

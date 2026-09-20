@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
+import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningRoomDto {
@@ -35,7 +36,7 @@ export class ProductionPlanningRoomDto {
     type: () => ProductionPlanningProductionCenterDto,
     description: 'ProductionPlanningProductionCenter [input here api field description]',
   })
-  productionCenter?: ProductionPlanningProductionCenterDto;
+  productionCenter?: WrapperType<ProductionPlanningProductionCenterDto>;
 
   @ApiProperty({
     type: String,

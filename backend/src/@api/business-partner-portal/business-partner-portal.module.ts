@@ -6,59 +6,59 @@ import {
   BusinessPartnerPortalHandlers,
   BusinessPartnerPortalRepositories,
   BusinessPartnerPortalServices,
-} from '@app/business-partner-portal';
+} from '@app/business-partner-portal/index.js';
 /* #region customizations */
 // MANUALLY MAINTAINED (add-bpp-iam-provisioning, task 3.4) — registered
 // directly here (HR-MODULES-001: no parallel module). Not part of the
 // generated BusinessPartnerPortalServices array because it orchestrates
 // cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
 // CRUD service.
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/index.js';
 // Application-level guard for the supplier-document ↔ purchase-invoice 1:1 link
 // (DB UNIQUE index enforcer). Module-scoped shared service consumed by the
 // supplier-document create + update handlers; registered here (not in the
 // generated Services array) per HR-MODULES-001 (no parallel module).
-import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared';
+import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 /* #endregion customizations */
-import { SharedModule } from '@aurora/shared.module';
+import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
 import {
   BusinessPartnerPortalBusinessPartnerApiControllers,
   BusinessPartnerPortalBusinessPartnerApiResolvers,
-} from './business-partner';
-import { BusinessPartnerPortalSeeder } from './business-partner-portal.seeder';
+} from './business-partner/index.js';
+import { BusinessPartnerPortalSeeder } from './business-partner-portal.seeder.js';
 import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,
-} from './partner-contact';
+} from './partner-contact/index.js';
 import {
   BusinessPartnerPortalPaymentCollectionModeApiControllers,
   BusinessPartnerPortalPaymentCollectionModeApiResolvers,
-} from './payment-collection-mode';
+} from './payment-collection-mode/index.js';
 import {
   BusinessPartnerPortalPaymentModeApiControllers,
   BusinessPartnerPortalPaymentModeApiResolvers,
-} from './payment-mode';
+} from './payment-mode/index.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers,
   BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers,
-} from './purchase-invoice-header';
+} from './purchase-invoice-header/index.js';
 import {
   BusinessPartnerPortalPurchaseInvoicePositionApiControllers,
   BusinessPartnerPortalPurchaseInvoicePositionApiResolvers,
-} from './purchase-invoice-position';
+} from './purchase-invoice-position/index.js';
 import {
   BusinessPartnerPortalSalesInvoiceHeaderApiControllers,
   BusinessPartnerPortalSalesInvoiceHeaderApiResolvers,
-} from './sales-invoice-header';
+} from './sales-invoice-header/index.js';
 import {
   BusinessPartnerPortalSalesInvoicePositionApiControllers,
   BusinessPartnerPortalSalesInvoicePositionApiResolvers,
-} from './sales-invoice-position';
+} from './sales-invoice-position/index.js';
 import {
   BusinessPartnerPortalSupplierDocumentApiControllers,
   BusinessPartnerPortalSupplierDocumentApiResolvers,
-} from './supplier-document';
+} from './supplier-document/index.js';
 
 @Module({
   imports: [SharedModule],

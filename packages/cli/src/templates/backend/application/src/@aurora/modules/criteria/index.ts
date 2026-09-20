@@ -1,1 +1,1 @@
-export { CriteriaConfigModule } from './criteria-config.module';
+export { CriteriaConfigModule } from './criteria-config.module.js';

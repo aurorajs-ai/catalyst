@@ -136,7 +136,7 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
     await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
 
     const written = readRegistryFile(sandbox.srcDir);
-    expect(written).to.match(/import \{ IamUserFieldSchema \} from '@app\/iam\/user\/domain';/);
+    expect(written).to.match(/import \{ IamUserFieldSchema \} from '@app\/iam\/user\/domain\/index\.js';/);
     expect(written).to.contain('IamUser: IamUserFieldSchema');
   });
 

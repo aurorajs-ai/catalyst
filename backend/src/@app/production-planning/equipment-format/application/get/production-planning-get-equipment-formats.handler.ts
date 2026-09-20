@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { ProductionPlanningEquipmentFormat } from '@api/graphql';
-import { ProductionPlanningGetEquipmentFormatsService } from '@app/production-planning/equipment-format/application/get/production-planning-get-equipment-formats.service';
-import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
+import { ProductionPlanningEquipmentFormat } from '@api/graphql.js';
+import { ProductionPlanningGetEquipmentFormatsService } from '@app/production-planning/equipment-format/application/get/production-planning-get-equipment-formats.service.js';
+import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

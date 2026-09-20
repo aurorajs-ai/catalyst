@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsProcedureTypeEnum } from '@api/graphql';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ToolsCreateProcedureDto {

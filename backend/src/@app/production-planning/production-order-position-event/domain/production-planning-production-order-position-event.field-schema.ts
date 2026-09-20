@@ -2,12 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
-import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain';
-import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
-import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
+import { ProductionPlanningIssueTypeFieldSchema } from '@app/production-planning/issue-type/domain/index.js';
+import { ProductionPlanningProcessFieldSchema } from '@app/production-planning/process/domain/index.js';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
+import { ProductionPlanningRoomFieldSchema } from '@app/production-planning/room/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

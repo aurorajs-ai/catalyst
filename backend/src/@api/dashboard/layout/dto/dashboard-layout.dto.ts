@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout.aurora.yaml
  */
-import { DashboardLayoutItemDto } from '@api/dashboard/layout-item';
-import { IamAccountDto } from '@api/iam/account';
-import { IamRoleDto } from '@api/iam/role';
+import { DashboardLayoutItemDto } from '@api/dashboard/layout-item/index.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class DashboardLayoutDto {
@@ -34,7 +35,7 @@ export class DashboardLayoutDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: String,
@@ -48,7 +49,7 @@ export class DashboardLayoutDto {
     type: () => IamRoleDto,
     description: 'IamRole [input here api field description]',
   })
-  role?: IamRoleDto;
+  role?: WrapperType<IamRoleDto>;
 
   @ApiProperty({
     type: String,
@@ -62,7 +63,7 @@ export class DashboardLayoutDto {
     description:
       'The placed widgets that make up this layout. Each item records the widget identifier and its gridster geometry (x, y, cols, rows, sort). The geometry maps 1:1 to the gridster itemChange/itemResize callback payload.',
   })
-  items?: DashboardLayoutItemDto[];
+  items?: WrapperType<DashboardLayoutItemDto>[];
 
   @ApiProperty({
     type: String,

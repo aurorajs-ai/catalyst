@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsKeyValue } from '@api/graphql';
-import { ToolsFindKeyValueByIdHandler } from '@app/tools/key-value';
-import { Auth } from '@aurora/decorators';
+import { ToolsKeyValue } from '@api/graphql.js';
+import { ToolsFindKeyValueByIdHandler } from '@app/tools/key-value/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

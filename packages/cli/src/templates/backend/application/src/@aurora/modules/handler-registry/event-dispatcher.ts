@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { KeyedHandlerRegistry } from './keyed-handler-registry';
+import { KeyedHandlerRegistry } from './keyed-handler-registry.js';
 
 /**
  * Contract for any handler that participates in single-method fan-out dispatch.

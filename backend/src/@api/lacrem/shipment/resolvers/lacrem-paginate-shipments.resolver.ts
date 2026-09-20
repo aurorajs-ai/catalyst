@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { LacremPaginateShipmentsHandler } from '@app/lacrem/shipment';
-import { Auth } from '@aurora/decorators';
+import { Pagination } from '@api/graphql.js';
+import { LacremPaginateShipmentsHandler } from '@app/lacrem/shipment/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

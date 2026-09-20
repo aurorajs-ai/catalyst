@@ -11,8 +11,8 @@
  *   - Mapea correctamente los ~11 campos SAP → Lacrem para registros únicos.
  */
 
-import type { SapStockRecord } from './lacrem-stock.mapper';
-import { LacremStockMapper } from './lacrem-stock.mapper';
+import type { SapStockRecord } from './lacrem-stock.mapper.js';
+import { LacremStockMapper } from './lacrem-stock.mapper.js';
 
 const buildRecord = (overrides: Partial<SapStockRecord> = {}): SapStockRecord => ({
   WERKS: 'ES10',

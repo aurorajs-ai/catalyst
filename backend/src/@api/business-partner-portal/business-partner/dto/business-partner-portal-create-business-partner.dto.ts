@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 /* #region customizations */
@@ -30,11 +31,11 @@ export class BusinessPartnerPortalBusinessPartnerTenantGroupDto {
 export class BusinessPartnerPortalCreateBusinessPartnerDto {
   /* #region customizations */
   @ApiProperty({
-    type: BusinessPartnerPortalBusinessPartnerTenantGroupDto,
+    type: () => BusinessPartnerPortalBusinessPartnerTenantGroupDto,
     description:
       'Nested tenant group (design D4): seeds the child IamTenant atomically with this create. Required.',
   })
-  tenant: BusinessPartnerPortalBusinessPartnerTenantGroupDto;
+  tenant: WrapperType<BusinessPartnerPortalBusinessPartnerTenantGroupDto>;
   /* #endregion customizations */
 
   @ApiProperty({

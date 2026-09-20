@@ -12,12 +12,12 @@
  *   - No existing row  → create with isFavorite = true.
  *   - Existing row     → delete (removes the favorite).
  */
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import {
   ReportingCreateReportFavoriteService,
   ReportingDeleteReportsFavoritesService,
   ReportingFindReportFavoriteService,
-} from '@app/reporting/report-favorite';
+} from '@app/reporting/report-favorite/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 

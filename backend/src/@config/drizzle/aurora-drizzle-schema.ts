@@ -30,24 +30,24 @@
 import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
-} from '@app/business-partner-portal/business-partner-portal.relations';
-import { commonRelations, commonSchema } from '@app/common/common.relations';
-import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations';
-import { hubRelations, hubSchema } from '@app/hub/hub.relations';
-import { iamRelations, iamSchema } from '@app/iam/iam.relations';
-import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations';
-import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations';
-import { partnerRelations, partnerSchema } from '@app/partner/partner.relations';
+} from '@app/business-partner-portal/business-partner-portal.relations.js';
+import { commonRelations, commonSchema } from '@app/common/common.relations.js';
+import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
+import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
+import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
+import { lacremRelations, lacremSchema } from '@app/lacrem/lacrem.relations.js';
+import { oAuthRelations, oAuthSchema } from '@app/o-auth/o-auth.relations.js';
+import { partnerRelations, partnerSchema } from '@app/partner/partner.relations.js';
 import {
   productionPlanningRelations,
   productionPlanningSchema,
-} from '@app/production-planning/production-planning.relations';
-import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations';
+} from '@app/production-planning/production-planning.relations.js';
+import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import {
   sapIntegrationRelations,
   sapIntegrationSchema,
-} from '@app/sap-integration/sap-integration.relations';
-import { toolsRelations, toolsSchema } from '@app/tools/tools.relations';
+} from '@app/sap-integration/sap-integration.relations.js';
+import { toolsRelations, toolsSchema } from '@app/tools/tools.relations.js';
 import { defineRelationsPart } from 'drizzle-orm';
 
 export const auroraDrizzleSchema = {

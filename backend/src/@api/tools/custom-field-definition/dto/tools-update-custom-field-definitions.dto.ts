@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
+import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ToolsUpdateCustomFieldDefinitionsDto {

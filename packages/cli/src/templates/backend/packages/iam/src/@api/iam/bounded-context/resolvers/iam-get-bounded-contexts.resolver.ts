@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { IamBoundedContext } from '@api/graphql';
-import { IamGetBoundedContextsHandler } from '@app/iam/bounded-context';
-import { Auth } from '@aurora/decorators';
+import { IamBoundedContext } from '@api/graphql.js';
+import { IamGetBoundedContextsHandler } from '@app/iam/bounded-context/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

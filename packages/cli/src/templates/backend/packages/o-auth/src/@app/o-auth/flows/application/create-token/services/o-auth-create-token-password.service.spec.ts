@@ -1,31 +1,33 @@
 // Mock bcrypt.compare so tests can use plaintext-vs-plaintext fixtures.
 // oAuthAuthenticateApplication now uses bcrypt.compare(presented, stored);
 // stubbing it to do a simple equality check preserves match/mismatch semantics.
-jest.mock('bcrypt', () => ({
-  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import type { Mock } from 'vitest';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   ACCOUNT_LOADER,
   CREDENTIAL_VERIFIER,
   JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   InvalidClientError,
   InvalidGrantError,
   UnauthorizedClientError,
-} from '../../../domain/errors';
-import type { OAuthCreateTokenPasswordInput } from '../../../domain/flows.types';
-import { OAuthCreateTokenPasswordService } from './o-auth-create-token-password.service';
+} from '../../../domain/errors/index.js';
+import type { OAuthCreateTokenPasswordInput } from '../../../domain/flows.types.js';
+import { OAuthCreateTokenPasswordService } from './o-auth-create-token-password.service.js';
 
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
@@ -54,31 +56,31 @@ const buildInput = (
 
 describe('OAuthCreateTokenPasswordService', () => {
   let handler: OAuthCreateTokenPasswordService;
-  let credentialVerifier: { verify: jest.Mock };
-  let accountLoader: { loadById: jest.Mock };
-  let jwtSigner: { signAccess: jest.Mock; signRefresh: jest.Mock };
-  let findApplication: { main: jest.Mock };
-  let createAccessToken: { main: jest.Mock };
-  let createRefreshToken: { main: jest.Mock };
-  let createCredential: { main: jest.Mock };
+  let credentialVerifier: { verify: Mock };
+  let accountLoader: { loadById: Mock };
+  let jwtSigner: { signAccess: Mock; signRefresh: Mock };
+  let findApplication: { main: Mock };
+  let createAccessToken: { main: Mock };
+  let createRefreshToken: { main: Mock };
+  let createCredential: { main: Mock };
 
   beforeEach(async () => {
-    credentialVerifier = { verify: jest.fn().mockResolvedValue({ accountId: ACCOUNT_ID }) };
-    accountLoader = { loadById: jest.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
+    credentialVerifier = { verify: vi.fn().mockResolvedValue({ accountId: ACCOUNT_ID }) };
+    accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
     jwtSigner = {
-      signAccess: jest.fn().mockResolvedValue({
+      signAccess: vi.fn().mockResolvedValue({
         token: 'header.payload.signature',
         expiresAt: new Date(Date.now() + 3600_000),
       }),
-      signRefresh: jest.fn().mockResolvedValue({
+      signRefresh: vi.fn().mockResolvedValue({
         token: 'opaque-refresh-token-64-chars-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
-    findApplication = { main: jest.fn().mockResolvedValue(buildApplication()) };
-    createAccessToken = { main: jest.fn().mockResolvedValue(undefined) };
-    createRefreshToken = { main: jest.fn().mockResolvedValue(undefined) };
-    createCredential = { main: jest.fn().mockResolvedValue(undefined) };
+    findApplication = { main: vi.fn().mockResolvedValue(buildApplication()) };
+    createAccessToken = { main: vi.fn().mockResolvedValue(undefined) };
+    createRefreshToken = { main: vi.fn().mockResolvedValue(undefined) };
+    createCredential = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

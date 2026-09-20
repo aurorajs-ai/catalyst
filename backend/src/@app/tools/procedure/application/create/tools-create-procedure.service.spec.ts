@@ -2,17 +2,18 @@
 // therefore ABSENT from ToolsCreateProcedureInput at the GraphQL schema level.
 // This spec verifies that the service forwards the payload to the repository unchanged —
 // no application-layer stripping is needed because the schema enforces the restriction.
-import { ToolsProcedureTypeEnum } from '@api/graphql';
-import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure';
+import type { MockedFunction } from 'vitest';
+import { ToolsProcedureTypeEnum } from '@api/graphql.js';
+import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/index.js';
 import { Test } from '@nestjs/testing';
-import { ToolsCreateProcedureService } from './tools-create-procedure.service';
+import { ToolsCreateProcedureService } from './tools-create-procedure.service.js';
 
 describe('ToolsCreateProcedureService — schema-enforced write-path security (SR-1.1)', () => {
   let service: ToolsCreateProcedureService;
-  let repositoryStub: { create: jest.MockedFunction<any> };
+  let repositoryStub: { create: MockedFunction<any> };
 
   beforeEach(async () => {
-    repositoryStub = { create: jest.fn().mockResolvedValue(undefined) };
+    repositoryStub = { create: vi.fn().mockResolvedValue(undefined) };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -22,7 +23,7 @@ describe('ToolsCreateProcedureService — schema-enforced write-path security (S
     }).compile();
 
     service = moduleRef.get(ToolsCreateProcedureService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('forwards the payload to the repository unchanged (upScript/downScript excluded at schema level)', async () => {

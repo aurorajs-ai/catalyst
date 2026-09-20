@@ -262,7 +262,7 @@ The full contract (scenarios, argument order, exclusion) lives in `openspec/spec
 
 ## CI/CD
 
-Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-filtered on `packages/cli/**`: `pnpm --dir packages/cli install --frozen-lockfile` then `pnpm cli:test` (mocha, 2153 tests), plus `test:peer-singleton` and `test:bump-version`. `.github/workflows/cli-template-drift-check.yml` separately guards that the committed scaffold mirror (`src/templates/{backend,frontend,monorepo}`) matches what `scripts/packager/` would emit from the monorepo's current `backend/`/`frontend`/root.
+Testing runs via `.github/workflows/cli-tests.yml` (root of the monorepo), path-filtered on `packages/cli/**`: `pnpm --dir packages/cli install --frozen-lockfile` then `pnpm cli:test` (mocha, 2988 tests), plus `test:peer-singleton` and `test:bump-version`. `.github/workflows/cli-template-drift-check.yml` separately guards that the committed scaffold mirror (`src/templates/{backend,frontend,monorepo}`) matches what `scripts/packager/` would emit from the monorepo's current `backend/`/`frontend`/root.
 
 Publishing is manual, through the monorepo's shared release orchestration: `pnpm release:cli` from the root (`scripts/release-cli.ts` → `scripts/release-helpers.ts`) runs build → test → version bump → commit → tag (`catalyst-cli-vX.Y.Z`) → `pnpm publish` (OTP prompt) → push. See `openspec/changes/consolidate-cli-into-monorepo/design.md` (D2/D3) for why this replaced the package's own CI-driven release (retired: no automatic release-on-push, no CI publish token) — once archived, that decision record moves to `openspec/changes/archive/`.
 

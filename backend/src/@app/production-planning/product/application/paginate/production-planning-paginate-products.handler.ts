@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/product.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateProductsService } from '@app/production-planning/product/application/paginate/production-planning-paginate-products.service';
-import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain';
+import { Pagination } from '@api/graphql.js';
+import { ProductionPlanningPaginateProductsService } from '@app/production-planning/product/application/paginate/production-planning-paginate-products.service.js';
+import { ProductionPlanningProductFieldSchema } from '@app/production-planning/product/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

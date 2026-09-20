@@ -22,41 +22,41 @@ import {
   SapIntegrationHandlers,
   SapIntegrationRepositories,
   SapIntegrationServices,
-} from '@app/sap-integration';
+} from '@app/sap-integration/index.js';
 import {
   BusinessPartnerPollingSync,
   SapEventMeshConsumer,
   SapEventMeshScheduler,
   SapIngestHandler,
-} from '@app/sap-integration/application/consumers';
+} from '@app/sap-integration/application/consumers/index.js';
 import {
   EventLogService,
   SapMonitoringQueryService,
   SapSyncErrorService,
   SyncStateService,
-} from '@app/sap-integration/application/services';
-import { SapSyncWorker } from '@app/sap-integration/application/workers';
-import { SapOnPremiseAdapter, SapPublicCloudAdapter } from '@app/sap-integration/infrastructure';
-import { SapClient } from '@app/sap-integration/infrastructure/services';
-import { SharedModule } from '@aurora/shared.module';
-import { SapQueueModule } from '@config/bullmq';
+} from '@app/sap-integration/application/services/index.js';
+import { SapSyncWorker } from '@app/sap-integration/application/workers/index.js';
+import { SapOnPremiseAdapter, SapPublicCloudAdapter } from '@app/sap-integration/infrastructure/index.js';
+import { SapClient } from '@app/sap-integration/infrastructure/services/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
+import { SapQueueModule } from '@config/bullmq/index.js';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
-import { sapConnectionPortProvider } from './sap-connection-port.provider';
+import { sapConnectionPortProvider } from './sap-connection-port.provider.js';
 import {
   SapIntegrationSapEventLogApiControllers,
   SapIntegrationSapEventLogApiResolvers,
-} from './sap-event-log';
-import { SapIntegrationSeeder } from './sap-integration.seeder';
+} from './sap-event-log/index.js';
+import { SapIntegrationSeeder } from './sap-integration.seeder.js';
 import {
   SapIntegrationSapSyncErrorApiControllers,
   SapIntegrationSapSyncErrorApiResolvers,
-} from './sap-sync-error';
+} from './sap-sync-error/index.js';
 import {
   SapIntegrationSapSyncStateApiControllers,
   SapIntegrationSapSyncStateApiResolvers,
-} from './sap-sync-state';
+} from './sap-sync-state/index.js';
 
 @Module({
   imports: [

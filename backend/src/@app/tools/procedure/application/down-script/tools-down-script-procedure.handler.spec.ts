@@ -1,21 +1,21 @@
 // SYNTHESIZED — TDD spec for ToolsDownScriptProcedureHandler (Drizzle port, F3).
-import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql';
-import { ToolsFindProcedureByIdService } from '@app/tools/procedure';
-import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
+import { ToolsProcedureTypeEnum, ToolsUpdateProcedureByIdInput } from '@api/graphql.js';
+import { ToolsFindProcedureByIdService } from '@app/tools/procedure/index.js';
+import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services/index.js';
 import { HttpException, NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsDownScriptProcedureHandler } from './tools-down-script-procedure.handler';
+import { ToolsDownScriptProcedureHandler } from './tools-down-script-procedure.handler.js';
 
 describe('ToolsDownScriptProcedureHandler', () => {
   let handler: ToolsDownScriptProcedureHandler;
 
-  const findProcedureByIdService = { main: jest.fn() };
-  const executeProcedureService = { executeDdl: jest.fn() };
+  const findProcedureByIdService = { main: vi.fn() };
+  const executeProcedureService = { executeDdl: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsDownScriptProcedureHandler,

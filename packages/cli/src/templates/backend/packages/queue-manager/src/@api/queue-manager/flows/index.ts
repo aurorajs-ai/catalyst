@@ -7,7 +7,7 @@ import {
   QueueManagerDestroyResolver,
   QueueManagerOperateResolver,
   QueueManagerReadResolver,
-} from './resolvers/queue-manager.resolver';
+} from './resolvers/queue-manager.resolver.js';
 
 export {
   QueueManagerAuthorResolver,

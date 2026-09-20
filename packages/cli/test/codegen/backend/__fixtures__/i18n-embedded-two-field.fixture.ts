@@ -35,6 +35,28 @@ export function buildEmbeddedTwoFieldSchema(
   };
 }
 
+/** ONE i18n field only — the `translatedLocales` union has nothing to union, matching the
+ * real `tools/custom-field-*` aggregates (a single `labelI18n` field). */
+export function buildEmbeddedOneFieldSchema(
+  overrides: Partial<ModuleDefinitionSchema> = {},
+): ModuleDefinitionSchema {
+  return {
+    aggregateName: 'IamI18nEmbeddedOneFieldSample',
+    aggregateProperties: [
+      { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+      { isI18n: true, maxLength: 255, name: 'label', nullable: true, type: 'varchar' },
+    ],
+    boundedContextName: 'iam',
+    hasAuditing: false,
+    hasOAuth: false,
+    hasTenant: false,
+    i18nStrategy: 'embedded',
+    moduleName: 'i18n-embedded-one-field-sample',
+    moduleNames: 'i18n-embedded-one-field-samples',
+    ...overrides,
+  };
+}
+
 /** Same two fields, but `table` strategy — embedded recompute/validation must NOT be emitted. */
 export function buildTableTwoFieldSchema(
   overrides: Partial<ModuleDefinitionSchema> = {},

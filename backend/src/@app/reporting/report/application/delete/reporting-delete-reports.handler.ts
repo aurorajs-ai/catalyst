@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting/report.aurora.yaml
  */
-import { ReportingReport } from '@api/graphql';
-import { ReportingDeleteReportsService } from '@app/reporting/report/application/delete/reporting-delete-reports.service';
-import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service';
-import { ReportingReportFieldSchema } from '@app/reporting/report/domain';
+import { ReportingReport } from '@api/graphql.js';
+import { ReportingDeleteReportsService } from '@app/reporting/report/application/delete/reporting-delete-reports.service.js';
+import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service.js';
+import { ReportingReportFieldSchema } from '@app/reporting/report/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

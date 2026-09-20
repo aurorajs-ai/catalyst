@@ -2,33 +2,33 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth
  */
-import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth';
-import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows';
-import { TokenRetentionService } from '@app/o-auth/shared';
-import { AuthenticationModule } from '@aurora/modules';
-import { SharedModule } from '@aurora/shared.module';
-import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters';
-import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters';
+import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth/index.js';
+import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows/index.js';
+import { TokenRetentionService } from '@app/o-auth/shared/index.js';
+import { AuthenticationModule } from '@aurora/modules/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
+import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/index.js';
+import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { OAuthAccessTokenApiControllers, OAuthAccessTokenApiResolvers } from './access-token';
-import { OAuthApplicationApiControllers, OAuthApplicationApiResolvers } from './application';
+import { OAuthAccessTokenApiControllers, OAuthAccessTokenApiResolvers } from './access-token/index.js';
+import { OAuthApplicationApiControllers, OAuthApplicationApiResolvers } from './application/index.js';
 import {
   OAuthApplicationClientApiControllers,
   OAuthApplicationClientApiResolvers,
-} from './application-client';
+} from './application-client/index.js';
 import {
   OAuthAuthorizationCodeApiControllers,
   OAuthAuthorizationCodeApiResolvers,
-} from './authorization-code';
-import { OAuthClientApiControllers, OAuthClientApiResolvers } from './client';
-import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './credential';
-import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows';
-import { OAuthBootstrapSeeder } from './o-auth-bootstrap.seeder';
-import { OAuthSeeder } from './o-auth.seeder';
-import { OAuthRefreshTokenApiControllers, OAuthRefreshTokenApiResolvers } from './refresh-token';
-import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope';
+} from './authorization-code/index.js';
+import { OAuthClientApiControllers, OAuthClientApiResolvers } from './client/index.js';
+import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './credential/index.js';
+import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows/index.js';
+import { OAuthBootstrapSeeder } from './o-auth-bootstrap.seeder.js';
+import { OAuthSeeder } from './o-auth.seeder.js';
+import { OAuthRefreshTokenApiControllers, OAuthRefreshTokenApiResolvers } from './refresh-token/index.js';
+import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.js';
 
 @Module({
   imports: [

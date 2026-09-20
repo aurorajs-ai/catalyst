@@ -5,7 +5,7 @@
  */
 
 // Token
-export { AURORA_REPORT } from './aurora-report.token';
+export { AURORA_REPORT } from './aurora-report.token.js';
 
 // Core types
 export type {
@@ -32,7 +32,7 @@ export type {
   TenantColumnDeclaration,
   TimeGrain,
   TooLargeResult,
-} from './report-cube.types';
+} from './report-cube.types.js';
 
 // Const maps
 export {
@@ -42,41 +42,41 @@ export {
   JOIN_TYPE,
   RESULT_MODE,
   TIME_GRAIN,
-} from './report-cube.types';
+} from './report-cube.types.js';
 
 // Validators
-export { validateCubeRegistration } from './report-cube.validator';
-export { SelectionValidationError, validateReportSelection } from './report-selection.validator';
+export { validateCubeRegistration } from './report-cube.validator.js';
+export { SelectionValidationError, validateReportSelection } from './report-selection.validator.js';
 
 // Cardinality guard
-export { CardinalityError, checkCardinality } from './report-cardinality.guard';
+export { CardinalityError, checkCardinality } from './report-cardinality.guard.js';
 
 // Builder
-export { ReportQueryBuilder } from './report-query.builder';
-export type { BuildExecuteOptions, BuilderResult } from './report-query.builder';
+export { ReportQueryBuilder } from './report-query.builder.js';
+export type { BuildExecuteOptions, BuilderResult } from './report-query.builder.js';
 
 // Tenant scoper
-export { ReportTenantScoper } from './report-tenant.scoper';
-export type { TenantScopeResult } from './report-tenant.scoper';
+export { ReportTenantScoper } from './report-tenant.scoper.js';
+export type { TenantScopeResult } from './report-tenant.scoper.js';
 
 // Result modes
-export { ClientMode } from './result-modes/client-mode';
-export type { ClientModeConfig, ClientModeExecuteOptions } from './result-modes/client-mode';
-export { ServerMode } from './result-modes/server-mode';
-export type { ServerModeExecuteOptions } from './result-modes/server-mode';
+export { ClientMode } from './result-modes/client-mode.js';
+export type { ClientModeConfig, ClientModeExecuteOptions } from './result-modes/client-mode.js';
+export { ServerMode } from './result-modes/server-mode.js';
+export type { ServerModeExecuteOptions } from './result-modes/server-mode.js';
 
 // Registry + composite entry point
 export {
   CARDINALITY_GUARD_TOKEN,
   ExecuteReportService,
   SELECTION_VALIDATOR_TOKEN,
-} from './execute-report.service';
-export { ReportRegistry } from './report-registry';
+} from './execute-report.service.js';
+export { ReportRegistry } from './report-registry.js';
 
 // Read-only pool
-export { reportDbPoolProvider } from './report-db-pool.provider';
-export { REPORT_DB_POOL } from './report-db-pool.token';
-export { ReportPreflightService } from './report-preflight.service';
+export { reportDbPoolProvider } from './report-db-pool.provider.js';
+export { REPORT_DB_POOL } from './report-db-pool.token.js';
+export { ReportPreflightService } from './report-preflight.service.js';
 
 // Module (imported by consumer BCs)
-export { ReportEngineModule } from './report-engine.module';
+export { ReportEngineModule } from './report-engine.module.js';

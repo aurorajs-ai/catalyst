@@ -2,10 +2,10 @@ import { ClassProvider, Provider } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { PdfRendererService } from '@aurora/modules/pdf';
-import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake';
+import { PdfRendererService } from '@aurora/modules/pdf/index.js';
+import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake/index.js';
 
-import { pdfRendererProviderBindings } from './pdf-renderer.module';
+import { pdfRendererProviderBindings } from './pdf-renderer.module.js';
 
 function findClassBinding(bindings: Provider[], token: unknown): ClassProvider {
   const binding = bindings.find(
@@ -45,7 +45,7 @@ describe('pdfRendererProviderBindings', () => {
   // environment read, no ternary" is a property of the FILE TEXT, not of any runtime value it
   // could produce.
   it('reads no environment variable and branches on nothing to pick the implementation', () => {
-    const source = readFileSync(join(__dirname, 'pdf-renderer.module.ts'), 'utf8');
+    const source = readFileSync(join(import.meta.dirname, 'pdf-renderer.module.ts'), 'utf8');
 
     expect(source).not.toMatch(/process\.env/);
     expect(source).not.toMatch(/\?\s*[A-Za-z]/); // no ternary selecting a class

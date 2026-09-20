@@ -16,7 +16,7 @@ import {
   SAP_SYNC_COMPLETED_RETENTION,
   SAP_SYNC_FAILED_RETENTION,
   SAP_SYNC_QUEUE,
-} from './sap-queue.constants';
+} from './sap-queue.constants.js';
 
 @Module({
   imports: [

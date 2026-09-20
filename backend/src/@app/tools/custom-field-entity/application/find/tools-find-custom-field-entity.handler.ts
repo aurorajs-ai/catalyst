@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-entity.aurora.yaml
  */
-import { ToolsCustomFieldEntity } from '@api/graphql';
-import { ToolsFindCustomFieldEntityService } from '@app/tools/custom-field-entity/application/find/tools-find-custom-field-entity.service';
-import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain';
+import { ToolsCustomFieldEntity } from '@api/graphql.js';
+import { ToolsFindCustomFieldEntityService } from '@app/tools/custom-field-entity/application/find/tools-find-custom-field-entity.service.js';
+import { ToolsCustomFieldEntityFieldSchema } from '@app/tools/custom-field-entity/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

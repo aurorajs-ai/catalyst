@@ -1,1 +1,1 @@
-export * from './iam-role-account.field-schema';
+export * from './iam-role-account.field-schema.js';

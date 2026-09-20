@@ -1,4 +1,4 @@
-jest.mock('../shared', () => ({
+vi.mock('../shared/index.js', () => ({
   Json: {
     isValid: (value: string): boolean => {
       try {
@@ -11,8 +11,8 @@ jest.mock('../shared', () => ({
   },
 }));
 
-import { ValidationRules } from '../types';
-import { JsonValueObject } from './json.value-object';
+import { ValidationRules } from '../types/index.js';
+import { JsonValueObject } from './json.value-object.js';
 
 class MockJsonValueObject extends JsonValueObject {
   public readonly type: string = 'MockJsonValueObject';
