@@ -9,8 +9,9 @@ import type { Mock } from 'vitest';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
-// Deep import — the '@aurora/modules' barrel drags the authentication module's
-// jwks-rsa/jose ESM chain, which ts-jest cannot parse (pre-existing limitation).
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvalidClientError } from '../../../domain/errors/index.js';

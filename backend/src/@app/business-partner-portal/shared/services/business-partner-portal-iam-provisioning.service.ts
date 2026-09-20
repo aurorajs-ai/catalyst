@@ -107,9 +107,9 @@ import { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from '@app/busi
 // barrel from here leaves this class `undefined` in those handlers'
 // constructor metadata at real AppModule boot.
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/application/get/business-partner-portal-get-partner-contacts.service.js';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads
-// the authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot
-// parse (mirrors @app/o-auth/flows/.../o-auth-create-token-password.service.ts).
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports/index.js';
 import { TenantScopeViolationError, type RepositoryOptions } from '@aurorajs.dev/core-back';
 import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account/index.js';

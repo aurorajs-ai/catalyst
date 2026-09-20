@@ -11,10 +11,9 @@ import {
 } from '@app/o-auth/refresh-token/index.js';
 import { oAuthAuthenticateApplication } from '@app/o-auth/shared/index.js';
 import { unsafeAllowMaskedPropertyQuery, type QueryStatement } from '@aurorajs.dev/core-back';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — the
-// ports sub-barrel is pure tokens/interfaces (same precedent as the barrel-cycle
-// deep-import fix; see memory 'Jest + @Auth ESM limitation').
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   ACCOUNT_LOADER,
   JWT_SIGNER,
