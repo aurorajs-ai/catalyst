@@ -1,4 +1,4 @@
-import type { Mock, Mocked } from 'vitest';
+import type { Mock } from 'vitest';
 import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.js';
 import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.js';
 import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules/index.js';
