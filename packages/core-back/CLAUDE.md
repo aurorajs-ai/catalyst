@@ -12,7 +12,7 @@ projects.
 ## Commands
 
 ```bash
-# Build (CJS, via tsc: rimraf dist && tsc)
+# Build (native ESM, via tsc: rimraf dist && tsc)
 pnpm run build
 
 # Dev mode with watch
@@ -22,7 +22,7 @@ pnpm run start:dev
 pnpm test
 
 # Run a single test file
-pnpm exec jest --testPathPatterns="path/to/file.spec.ts" --no-coverage
+pnpm exec vitest run path/to/file.spec.ts
 
 # Run tests with coverage
 pnpm run test:cov
@@ -30,18 +30,21 @@ pnpm run test:cov
 # Format
 pnpm run format
 
-# Lint with autofix
+# Lint (oxlint, type-aware)
 pnpm run lint
 ```
 
 ## Testing
 
-- Jest 30 with ts-jest. Test files use `*.spec.ts` suffix, colocated with source files.
-- ts-jest overrides tsconfig to use `module: "CommonJS"` with `esModuleInterop: true` (configured in
-  package.json jest section).
-- Use `toThrow` (not `toThrowError` — removed in Jest 30).
+- Vitest. Test files use `*.spec.ts` suffix, colocated with source files.
+- Configured in `vitest.config.ts` (`globals: true`); no separate transform override — the
+  package's own `tsconfig.json` (native ESM, `module`/`moduleResolution: nodenext`) is what Vitest
+  compiles against.
+- Use `toThrow` (not `toThrowError` — removed upstream).
 - Mock classes extend the abstract value objects with `public readonly type: string = 'MockXxx'`.
-- Missing external modules in tests require `jest.mock('module', factory, { virtual: true })`.
+- A module with no real export to stand in for still needs a `vi.mock('module', factory)` — the
+  factory return value IS the module's exports, so every export the code under test reads must be
+  present on it.
 
 ## Architecture
 
@@ -94,9 +97,17 @@ pnpm run lint
 
 - `strict: true` in tsconfig. Value objects use `!` definite assignment assertions for properties
   set via setters.
-- Build targets CommonJS (`module: "commonjs"`, `moduleResolution: "node"`, `target: "ES2021"`) —
-  which is what `main`/`exports` point at inside `dist`.
-- Use default imports for CJS packages (`import dayjs from 'dayjs'`, not `import * as dayjs`).
+- Native ESM (`"type": "module"` in `package.json`; `module`/`moduleResolution: nodenext`,
+  `resolvePackageJsonExports: true` in `tsconfig.json`) — `main`/`exports` inside `dist` point at
+  `.js` files with no `require` condition. Version `3.0.0` today; the format change is breaking for
+  any consumer, so it is released as a major (`4.0.0`) via `pnpm release:core-back`, not hand-edited
+  in a feature change.
+- Every relative import specifier is explicit: `./x.js` for a file, `./x/index.js` for a barrel
+  directory carrying an `index.ts`. A bare package specifier (`@nestjs/common`, `dayjs`) is
+  untouched.
+- Use default imports for CJS-era packages (`import dayjs from 'dayjs'`, not `import * as dayjs`);
+  a dayjs plugin subpath needs its own explicit `.js` extension (`dayjs/plugin/utc.js`) — the
+  package's `exports` map does not cover the plugin subpaths.
 - `WrapperType<T> = T` (`domain/types/aurora.types.ts`) is an identity alias for a decorated
   property or constructor parameter typed with a class that can sit in an import cycle.
   `emitDecoratorMetadata` reads a direct class reference eagerly into `design:type`; a generic

@@ -25,7 +25,7 @@ regenerable y reconciliable — no una caja negra.
 
 | Capa | Stack |
 | --- | --- |
-| Backend | NestJS 11, Drizzle ORM, PostgreSQL, GraphQL + REST, Jest/Supertest |
+| Backend | NestJS 12, Drizzle ORM, PostgreSQL, GraphQL + REST, Vitest/Supertest |
 | Frontend | Angular (standalone, signals), Spartan UI, Tailwind 4, Apollo GraphQL, TanStack Table |
 | Arquitectura | Hexagonal / DDD por bounded contexts; monorepo pnpm |
 | Infra | SOPS (secretos), despliegue por ramas de entorno vía CI/CD |
