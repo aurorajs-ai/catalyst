@@ -44,7 +44,7 @@
     // Matches the destructure-to-omit idiom used throughout this codebase
     // (`const { unwanted, ...rest } = x; return rest;`).
     "eslint/no-unused-vars": [
-      "warn",
+      "error",
       {
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_",
@@ -54,5 +54,14 @@
         "ignoreRestSiblings": true
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      // Drizzle query-builder test doubles are thenable on purpose; the real builder is too.
+      "files": ["*.spec.ts"],
+      "rules": {
+        "unicorn/no-thenable": "off"
+      }
+    }
+  ]
 }
