@@ -319,8 +319,10 @@ function main(): void {
 }
 
 // Entry point guard: only run when invoked directly, not when imported by the test runner.
-const scriptPath = fileURLToPath(import.meta.url);
-const callerPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
-if (callerPath === path.resolve(scriptPath)) {
+// Both sides go through realpath — Node resolves a symlinked project directory for the ESM
+// entry module (`import.meta.url`) but leaves `process.argv[1]` as typed, so a plain compare
+// silently misses on a symlinked path (e.g. macOS `/tmp` → `/private/tmp`).
+const entryPath = process.argv[1];
+if (entryPath !== undefined && fs.realpathSync(entryPath) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   main();
 }
