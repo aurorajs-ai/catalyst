@@ -16,7 +16,7 @@ El gotcha específico de catalyst, y el que más tests rompe: `@ApplySchema` / `
   mock del service recibe el hash, no el texto plano.
 - `@Format` enmascara el valor de retorno: `expect(result.password).toBeDefined()` **falla** en un
   read handler.
-- `@EmitEvent` lee `this.eventEmitter`: sin `{ provide: EventEmitter2, useValue: { emit: jest.fn() } }`
+- `@EmitEvent` lee `this.eventEmitter`: sin `{ provide: EventEmitter2, useValue: { emit: vi.fn() } }`
   en `providers`, el emit revienta o se fuga a un bus real.
 
 Los handlers de catalyst tienen `main()`, no `execute()`.
