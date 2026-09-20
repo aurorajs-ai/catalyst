@@ -356,6 +356,17 @@ describe('backend codegen — i18n table-strategy READ', () => {
         );
       });
 
+      it('returns the Pagination fields explicitly instead of spreading the class instance', () => {
+        // Spreading `pagination` (a `Pagination<T>` class instance from core-back) into a plain
+        // object literal drops its prototype (typescript/no-misused-spread) for no benefit — the
+        // class carries no methods, only `total`/`count`/`rows`, so naming them is exact and
+        // avoids the warning.
+        expect(rendered).to.match(
+          /return\s*\{\s*total:\s*pagination\.total,\s*count:\s*pagination\.count,\s*rows:\s*pagination\.rows\.map\(\s*\(row\)\s*=>\s*this\.flattenI18n\(row\)\s*\),?\s*\}/,
+        );
+        expect(rendered).to.not.match(/\{\s*\.\.\.pagination,/);
+      });
+
       it('the flatten step destructures the shared relation label off the row', () => {
         expect(rendered).to.match(
           /const\s*\{\s*countryI18n,\s*\.\.\.base\s*\}\s*=\s*row/,
