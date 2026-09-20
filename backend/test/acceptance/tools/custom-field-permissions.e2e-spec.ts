@@ -29,21 +29,6 @@
  * for the GraphQL transport too. Flagged as a known gap in the task report.
  */
 
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 import {
   ToolsCreateCustomFieldDefinitionController,
   ToolsDeleteCustomFieldDefinitionByIdController,
@@ -298,10 +283,7 @@ describe('tools custom-fields — per-aggregate permission gate (e2e)', () => {
     ],
   ] as const)('%s', (_name, basePath, ownAccount, foreignAccount, getOnlyAccount) => {
     // NOTE: no request body is sent on any request. The auth guards run BEFORE the handler
-    // reads the body, so the 403 assertions never need one; and the e2e harness's `mime` mock
-    // (jest-e2e moduleNameMapper) breaks superagent's JSON body serialization
-    // (`.send({...})` throws a byteLength TypeError). Same constraint documented in
-    // test/acceptance/iam/user-sensitive-fields-masking.e2e-spec.ts. The "accepts" cases hit a
+    // reads the body, so the 403 assertions never need one. The "accepts" cases hit a
     // mocked handler that ignores the payload, so an empty body still yields the success status.
     it('rejects CREATE without any custom-field permission (403)', async () => {
       const res = await request(app.getHttpServer())

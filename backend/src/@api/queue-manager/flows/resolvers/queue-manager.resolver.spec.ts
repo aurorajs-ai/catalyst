@@ -2,22 +2,11 @@
  * Task 4.2 / 4.6 — Resolver permission-gating unit tests.
  *
  * TDD: tests the business logic guards (obliterate-paused, retry-state).
- * Direct instantiation pattern from catalyst-backend-testing SKILL (avoids
- * @Auth/ESM ts-jest limitation).
- *
- * @Auth pulls in jwks-rsa (ESM) which ts-jest cannot transform.
- * We mock the decorator at module level so the resolver file can load in Jest.
+ * Direct instantiation pattern from catalyst-backend-testing SKILL: the resolvers
+ * are constructed directly, never through a TestingModule, so `@Auth`'s guards
+ * (only invoked by a real HTTP/GraphQL pipeline) never need to be provided here.
  * Permission enforcement is tested at integration level via the seed pattern.
  */
-
-// Mock @Auth before any import that loads the decorator chain.
-// This replaces the real @Auth (which uses jwks-rsa ESM) with a no-op.
-vi.mock('@aurora/decorators/auth.decorator.js', () => ({
-  Auth:
-    (..._permissions: string[]) =>
-    () =>
-      undefined,
-}));
 
 import type { Mock, Mocked } from 'vitest';
 import type { IQueueInspectorPort, QueueManagerJobJson } from '@app/queue-manager/domain/ports/index.js';

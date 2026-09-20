@@ -10,21 +10,6 @@
  * The global 'api' prefix is applied via app.setGlobalPrefix to mirror the real bootstrap.
  */
 
-// Mock ESM-importing module BEFORE imports (same pattern as authentication-none-mode.e2e-spec.ts)
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions(): Record<string, unknown> {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 import { HealthModule } from '@aurora/modules/health/index.js';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

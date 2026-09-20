@@ -13,8 +13,8 @@
  *           (x/y grid model). Coverage for the x/y layout lives with HubSaveMyLaunchpadLayoutHandler.
  *   FIX-1c: two accounts' rows are isolated (one account's update does NOT touch the other).
  *
- * Pattern: bootstrap full AppModule, DI-resolve the handlers, call handler.main() directly
- * (avoids the Jest+@Auth ESM limitation — @Auth lives on resolver/controller, not handler).
+ * Pattern: bootstrap full AppModule, DI-resolve the handlers, call handler.main() directly,
+ * bypassing HTTP/JWT — `@Auth` lives on resolver/controller, not handler.
  * Real DB at localhost:5432. Cleanup in afterAll.
  *
  * Account strategy: account 1 is the existing bootstrap-seeded iam_account; account 2 is
@@ -24,21 +24,6 @@
  * requires a dev DB that happens to contain 2+ accounts (the isolated e2e container seeds
  * exactly one).
  */
-
-// Block ESM cascade before any imports
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 // NOTE: handlers are imported from the module BARREL (@app/hub/app), NOT deep paths.
 // The handlers themselves import their services from the barrel, so a deep-path-first

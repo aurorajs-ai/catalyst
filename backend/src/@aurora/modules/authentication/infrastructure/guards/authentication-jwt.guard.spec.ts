@@ -1,10 +1,8 @@
 /**
  * Unit test for AuthenticationJwtGuard.canActivate — none-mode shortcircuit.
  *
- * Note: testing @Auth-decorated classes via ts-jest pulls in ESM modules (cache-manager,
- * jwks-rsa) that are not transpiled and break the test runner. This test exercises the
- * guard CLASS DIRECTLY with a faked ExecutionContext, per the known ts-jest limitation
- * documented in catalyst-backend-testing SKILL.md.
+ * This test exercises the guard CLASS DIRECTLY with a faked ExecutionContext, so it
+ * needs no TestingModule and no real ConfigService/CACHE_MANAGER wiring.
  */
 import type { Mock } from 'vitest';
 import { Api } from '@aurorajs.dev/core-back';

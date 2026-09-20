@@ -19,27 +19,9 @@
  *  - Simulate second boot by calling OAuthBootstrapSeeder.onApplicationBootstrap() again.
  *  - Clean up test-specific IAM rows in afterAll.
  *
- * Jest + @Auth ESM limitation: the AuroraHubConsumerAdapter is mocked to avoid
- * the jwks-rsa ESM import that ts-jest cannot transform.
- *
  * Cleanup: test-specific IAM rows are deleted in afterAll; bootstrap seed rows
  * (OAuthApplication + OAuthClient + pivot) are left intact (idempotent by design).
  */
-
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder.js';
 import {
@@ -89,7 +71,6 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
 
   beforeAll(async () => {
     // local-provider enables JWT signing (OAUTH_STRATEGY=none disables it).
-    // AuroraHubConsumerAdapter is mocked to avoid the jwks-rsa ESM issue.
     process.env.OAUTH_STRATEGY = 'local-provider';
 
     const moduleRef: TestingModule = await Test.createTestingModule({

@@ -8,24 +8,7 @@
  * - (scaffold scenario) Verify that AuthenticationModule bootstraps with the anonymous
  *   ACCOUNT_LOADER wiring that the packager injects — no IAM module, no override needed.
  *
- * The AuroraHubConsumerAdapter imports jwks-rsa (ESM-only); we mock it before imports run
- * to avoid the known ts-jest/ESM limitation (catalyst-backend-testing SKILL.md).
  */
-
-// Mock the ESM-importing adapter BEFORE any module imports run.
-vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.js', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-    getPassportOptions() {
-      return {
-        jwtFromRequest: () => null,
-        secretOrKey: 'mock',
-      };
-    }
-    validate(): Promise<Record<string, never>> {
-      return Promise.resolve({});
-    }
-  },
-}));
 
 import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigModule } from '@nestjs/config';

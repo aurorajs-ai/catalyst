@@ -1,23 +1,3 @@
-// The `@Auth` decorator on this controller transitively pulls
-// `@aurora/modules/authentication.module.ts`, which references
-// `AuroraHubConsumerAdapter` (imports `jwks-rsa`, ESM-only — not transformed
-// by ts-jest). Mocked BEFORE any import, per the documented "Jest + @Auth ESM
-// limitation" (catalyst-backend-testing SKILL.md) — same workaround used by
-// `authentication.module.spec.ts` and the storage-account GraphQL e2e spec.
-// Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), matching what production code
-// (`authentication.module.ts`, `authentication-strategy.factory.ts`) now imports: mocking a
-// specifier different from production's leaves the real adapter loadable (vi.mock keys on the resolved module path).
-vi.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub/index.js', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-    getPassportOptions() {
-      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-    }
-    validate(): Promise<Record<string, never>> {
-      return Promise.resolve({});
-    }
-  },
-}));
-
 import type { Mock, Mocked } from 'vitest';
 import { StorageAccountFileManagerFileInput } from '@api/graphql.js';
 import {

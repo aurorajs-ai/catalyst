@@ -14,19 +14,13 @@
  *   - missing client_id or unknown client → 400, no redirect
  *   - Cache-Control: no-store is always set before redirecting
  *
- * Controller is instantiated directly (not via TestingModule) to avoid the
- * @Auth/ESM limitation documented in [Jest + @Auth ESM limitation].
- * `OAuthFindApplicationService` and `OAuthHubSessionService` are mocked.
- *
- * ESM break: `@app/o-auth/application` barrel pulls in field-schema → @aurorajs.dev/core-back
- * → aurora-core-back → mime/lite (ESM-only). Mock the barrel so ts-jest stays in CJS mode.
- * Similarly, the `@app/o-auth/flows` barrel (the import surface mandated by HR-BARRELS-001)
- * pulls in `OAuthHubSessionService` → @aurora/modules/authentication ports which also pull in
- * ESM — mocking the barrel cuts that whole chain at the specifier the controller imports.
+ * Controller is instantiated directly (not via TestingModule), with its two
+ * constructor dependencies (`OAuthFindApplicationService`, `OAuthHubSessionService`)
+ * replaced by test doubles via `vi.mock` on their barrels, so this unit test controls
+ * their behaviour without wiring the real services or a database.
  * `@app/o-auth/shared` is mocked to isolate the controller from the resolver's DB call.
  */
 
-// Break the ESM import chain via the application and flows barrels.
 vi.mock('@app/o-auth/application/index.js', () => ({
   OAuthFindApplicationService: class OAuthFindApplicationService {},
 }));

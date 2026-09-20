@@ -163,18 +163,7 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
 
 // ---------------------------------------------------------------------------
 // Authentication strategy factory — none mode returns a dormant strategy
-//
-// Note: the factory module imports AuroraHubConsumerAdapter which imports
-// `jwks-rsa` (ESM-only — not transformable by ts-jest). To work around this
-// known limitation (catalyst-backend-testing SKILL.md), we mock the entire
-// adapter module so the import chain doesn't reach jwks-rsa, then call the
-// factory's useFactory directly.
 // ---------------------------------------------------------------------------
-
-// Mock the ESM-importing module before any imports run.
-vi.mock('../strategies/aurora-hub/index.js', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {},
-}));
 
 describe('authenticationStrategyProvider — none mode (direct factory call)', () => {
   it('returns a dormant strategy with valid getPassportOptions() when mode is none', () => {

@@ -1,15 +1,3 @@
-// Break the ESM import chain that @Auth → @aurora/decorators → @aurora/modules/authentication
-// → authentication.module → aurora-hub-consumer.adapter → jwks-rsa (ESM) would trigger.
-// jwks-rsa is an ESM-only package that ts-jest cannot transform under CommonJS mode.
-// See project memory: [Jest + @Auth ESM limitation].
-// We mock the barrel so the decorator becomes a no-op in this test environment.
-vi.mock('@aurora/decorators/index.js', () => ({
-  Auth:
-    (..._args: unknown[]) =>
-    (_target: unknown, _key: unknown, descriptor: PropertyDescriptor) =>
-      descriptor,
-}));
-
 import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
@@ -49,10 +37,9 @@ function makeAxiosError(status: number, errorBody: Record<string, string>): Axio
  * Unit tests for AuthController.
  *
  * The BFF calls the hub via HttpService — all hub calls are mocked.
- * The controller is PUBLIC (no @Auth on the login/token/refresh paths), so it is
- * unit-testable without the ESM-import limitation noted in project memory
- * [Jest + @Auth ESM limitation]. The @Auth-decorated endpoints (verify, me) are
- * covered by code-review + smoke as per that convention.
+ * The controller is instantiated directly via `TestingModule.get()` and its methods
+ * called as plain functions, so the `@Auth`-decorated endpoints' guards (never invoked
+ * outside a real HTTP pipeline) do not need to be provided here.
  *
  * Tasks covered:
  *   3.2 — login: PKCE redirect assertions

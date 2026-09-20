@@ -17,47 +17,24 @@
  * GraphQL transport instead of REST — there is no prior GraphQL e2e precedent
  * in this repo, so this suite establishes the pattern.
  *
- * ESM blocker #1 (project memory "Jest + @Auth ESM limitation"): the
- * `aurora-hub-consumer.adapter` pulls in `jwks-rsa` (ESM, untransformed by
- * ts-jest). Mocked below BEFORE any import, same as every other acceptance
- * suite that boots `AuthenticationModule`.
- *
- * ESM blocker #2 (NEW — documented here, no prior precedent): `graphql-upload`
- * (the real multipart transport `src/main.ts` wires via `graphqlUploadExpress`)
- * ships ONLY `.mjs` entry points (verified: its `package.json` `exports` map
- * has no CJS path). `src/main.ts` loads it with a dynamic `import()` wrapped in
- * `eval` specifically so ts-jest/tsc never rewrites it to a `require()` call.
- * That trick works when Node runs the COMPILED CJS output directly (`node
- * dist/main.js`), because a genuine ES dynamic `import()` from a CJS file
- * works natively in Node. It does NOT work under Jest's default (non-ESM)
- * runtime: Jest intercepts `import()` through its own VM module loader, which
- * throws `TypeError: A dynamic import callback was invoked without
- * --experimental-vm-modules` unless that Node flag is set — and it is NOT set
- * in `test/jest-e2e.json` or any npm script in this repo (confirmed: no other
- * e2e spec imports an ESM-only package). Enabling `--experimental-vm-modules`
- * globally to unblock ONE suite was rejected as out of scope for this slice —
- * it is a repo-wide Jest runtime change with unverified blast radius on every
- * other e2e spec, not a fix owned by storage-account.
- *
- * WORKAROUND (documented, not hidden): the `Upload` GraphQL scalar is replaced
- * by `TestUploadScalar` below, a synchronous, ESM-free test double. It accepts
- * a JSON-safe `{ filename, mimetype, base64 }` descriptor instead of a real
- * multipart part, and resolves to the EXACT SAME shape the real
- * `graphql-upload` `Upload` promise resolves to (`{ filename, mimetype,
- * createReadStream() }`) — the resolver
+ * TEST DOUBLE (documented, not hidden): the `Upload` GraphQL scalar is replaced
+ * by `TestUploadScalar` below, a synchronous test double. It accepts a JSON-safe
+ * `{ filename, mimetype, base64 }` descriptor instead of a real multipart part,
+ * and resolves to the EXACT SAME shape the real `graphql-upload` `Upload` promise
+ * resolves to (`{ filename, mimetype, createReadStream() }`) — the resolver
  * (`storageAccountMapResolverFileWithStream`) and every layer below it
  * (`StorageAccountUploadFileFileManagerResolver`,
  * `StorageAccountLocalFileManagerService`) run UNMODIFIED and REAL; only the
  * wire-level encoding of "how the file bytes got from the HTTP request into a
- * stream" is swapped from multipart to base64-JSON. What this suite does NOT
- * exercise: `graphqlUploadExpress`'s own multipart parsing (that is
- * `graphql-upload`'s code, not this BC's) and the real `UploadScalar` from
- * `@aurorajs.dev/core-back` (a two-line delegation to `graphql-upload`'s own
- * `GraphQLUpload.parseValue`, equally untestable here for the same ESM
- * reason). Both are pre-existing, already-wired production code exercised
- * today only by manual/real-server testing — this gap is NOT new debt
- * introduced by storage-account, and is orthogonal to the file-manager logic
- * this task is verifying.
+ * stream" is swapped from multipart to base64-JSON, avoiding real multipart
+ * fixtures in this suite. What this suite does NOT exercise:
+ * `graphqlUploadExpress`'s own multipart parsing (that is `graphql-upload`'s
+ * code, not this BC's) and the real `UploadScalar` from `@aurorajs.dev/core-back`
+ * (a two-line delegation to `graphql-upload`'s own `GraphQLUpload.parseValue`).
+ * Both are pre-existing, already-wired production code exercised today only by
+ * manual/real-server testing — this gap is NOT new debt introduced by
+ * storage-account, and is orthogonal to the file-manager logic this task is
+ * verifying.
  *
  * Superagent's `.send(object)` calls `.type('json')` internally ONLY when no
  * `content-type` header is already set (see `superagent/lib/request-base.js`
@@ -65,21 +42,6 @@
  * `Content-Type: application/json` explicitly BEFORE `.send(...)` — this
  * predates the Vitest migration and stays regardless of any `mime` double.
  */
-
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 import {
   StorageAccountGetBase64FileFileManagerResolver,
@@ -130,10 +92,9 @@ interface TestUploadValue {
   base64: string;
 }
 
-// See file-header "WORKAROUND" note — replaces the real `graphql-upload`
-// `Upload` scalar (ESM-only, cannot run under this repo's Jest config) with a
-// JSON-safe descriptor that resolves to the IDENTICAL shape
-// (`{ filename, mimetype, createReadStream() }`) the real transport produces.
+// See file-header "TEST DOUBLE" note — replaces the real `graphql-upload`
+// `Upload` scalar with a JSON-safe descriptor that resolves to the IDENTICAL
+// shape (`{ filename, mimetype, createReadStream() }`) the real transport produces.
 @Scalar('Upload', () => TestUploadScalar)
 class TestUploadScalar implements CustomScalar<TestUploadValue, unknown> {
   description = 'e2e test double for the Upload scalar (see spec file header).';
