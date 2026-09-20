@@ -51,9 +51,9 @@ Rejected alternatives:
 - **Jest with the flag.** Above.
 - **`node:test` + `tsx`**, the runner the harness scripts use. It has no module mocking; 81 backend/core-back files mock modules and 190 files use `jest.fn`. That is a rewrite of the suite, not a runner swap.
 
-**Configuration shape.** `vitest.config.ts` and `vitest.config.e2e.ts` at the package root, `plugins: [tsconfigPaths()]`, `test: { globals: true }`. Two things must move rather than disappear:
+**Configuration shape.** `vitest.config.ts` and `vitest.config.e2e.ts` at the package root, `plugins: [tsconfigPaths()]`, `test: { globals: true }`. One thing is dropped and one moves:
 
-- The `moduleNameMapper` doubles for `uuid`, `mime` and `mime/lite` become Vitest `alias` entries pointing at the same files under `backend/test/mocks/`.
+- The `moduleNameMapper` doubles for `uuid`, `mime` and `mime/lite` existed only because ts-jest's CommonJS transform could not `require()` either pure-ESM package. Vitest loads real ESM natively, so the doubles are deleted rather than ported to Vitest's `alias`: `backend/test/mocks/` goes away with them.
 - The `TZ=Europe/Madrid` pin currently in `backend/test/jest-global-setup.ts` moves into Vitest's own setup. It must NOT move into a test body: a `TZ` assignment inside an `it()` is inert (measured previously in this project).
 
 **Two known Vitest traps, carried as constraints.** `vi.mock` leaks between files when `isolate: false` — isolation stays on. And a test that passes whether or not the logic exists is a defect: each converted file is checked by breaking the logic it covers and seeing the test go red.
@@ -185,11 +185,11 @@ Those are run locally and their output is pasted into the PR as evidence, each a
 | Evidence | Command | Passing condition |
 | --- | --- | --- |
 | Backend build | `pnpm --filter aurora-back build` | 0 errors |
-| Backend unit | `pnpm --filter aurora-back test` | 243 suites / 2150 tests, matching the baseline |
+| Backend unit | `pnpm --filter aurora-back test` | every collected suite passes with none skipped, matching or exceeding the step-1 baseline count |
 | Backend e2e | `pnpm --filter aurora-back test:e2e` | matches the step-1 baseline, not the spike's unbaselined 228/232 |
-| Core-back build + unit | `pnpm core:build`, `pnpm core:test` | 0 errors; 61 suites / 1012 tests |
-| Lint | `pnpm back:lint`, `pnpm --filter @aurorajs.dev/core-back lint` | clean, and a seeded cross-BC import is flagged |
-| Boot | `node dist/main.js` against a reachable database | starts with no experimental flag |
+| Core-back build + unit | `pnpm core:build`, `pnpm core:test` | 0 errors; every collected suite passes with none skipped |
+| Lint | `pnpm back:lint`, `pnpm --filter @aurorajs.dev/core-back lint` | both exit 0, and a seeded cross-BC import is flagged |
+| Boot | `node dist/src/main.js` against a reachable database | starts with no experimental flag |
 | Barrels | `pnpm hr:lint-barrels` | exits 0 AND resolves the same specifier count as the baseline |
 | Regen | `catalyst generate` on one module, then build | 0 errors with no hand edit |
 | Idempotence | `pnpm esm:specifiers --check` | exit 0 |
