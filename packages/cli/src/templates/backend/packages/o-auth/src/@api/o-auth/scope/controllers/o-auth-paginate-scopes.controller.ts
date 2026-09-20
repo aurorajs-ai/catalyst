@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
-import { OAuthPaginateScopesHandler } from '@app/o-auth/scope';
-import { Auth } from '@aurora/decorators';
+import { OAuthPaginateScopesHandler } from '@app/o-auth/scope/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

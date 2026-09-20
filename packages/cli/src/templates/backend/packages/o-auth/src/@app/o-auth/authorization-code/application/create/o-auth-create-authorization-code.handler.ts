@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { OAuthAuthorizationCode, OAuthCreateAuthorizationCodeInput } from '@api/graphql';
-import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/application/create/o-auth-create-authorization-code.service';
-import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.service';
-import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain';
+import { OAuthAuthorizationCode, OAuthCreateAuthorizationCodeInput } from '@api/graphql.js';
+import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/application/create/o-auth-create-authorization-code.service.js';
+import { OAuthFindAuthorizationCodeByIdService } from '@app/o-auth/authorization-code/application/find/o-auth-find-authorization-code-by-id.service.js';
+import { OAuthAuthorizationCodeFieldSchema } from '@app/o-auth/authorization-code/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

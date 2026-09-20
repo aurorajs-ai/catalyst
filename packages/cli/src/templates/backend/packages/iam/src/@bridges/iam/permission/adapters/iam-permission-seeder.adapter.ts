@@ -1,7 +1,7 @@
-import { IamCreatePermissionsHandler } from '@app/iam/permission';
+import { IamCreatePermissionsHandler } from '@app/iam/permission/index.js';
 import type { RepositoryOptions, SeederPermission } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import type { IIamPermissionSeeder } from '../ports';
+import type { IIamPermissionSeeder } from '../ports/index.js';
 
 @Injectable()
 export class IamPermissionSeederAdapter implements IIamPermissionSeeder {

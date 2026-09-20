@@ -1,3 +1,3 @@
-export * from './app-version.provider';
-export * from './health.controller';
-export * from './health.module';
+export * from './app-version.provider.js';
+export * from './health.controller.js';
+export * from './health.module.js';

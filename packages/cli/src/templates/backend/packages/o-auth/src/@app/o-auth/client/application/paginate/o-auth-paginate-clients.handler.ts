@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { OAuthPaginateClientsService } from '@app/o-auth/client/application/paginate/o-auth-paginate-clients.service';
-import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';
+import { Pagination } from '@api/graphql.js';
+import { OAuthPaginateClientsService } from '@app/o-auth/client/application/paginate/o-auth-paginate-clients.service.js';
+import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

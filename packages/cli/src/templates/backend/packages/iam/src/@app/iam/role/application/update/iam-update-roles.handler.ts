@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamRole, IamUpdateRolesInput } from '@api/graphql';
-import { IamGetRolesService } from '@app/iam/role/application/get/iam-get-roles.service';
-import { IamUpdateRolesService } from '@app/iam/role/application/update/iam-update-roles.service';
-import { IamRoleFieldSchema } from '@app/iam/role/domain';
+import { IamRole, IamUpdateRolesInput } from '@api/graphql.js';
+import { IamGetRolesService } from '@app/iam/role/application/get/iam-get-roles.service.js';
+import { IamUpdateRolesService } from '@app/iam/role/application/update/iam-update-roles.service.js';
+import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

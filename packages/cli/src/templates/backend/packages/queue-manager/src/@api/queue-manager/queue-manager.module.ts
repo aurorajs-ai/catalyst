@@ -16,15 +16,15 @@
  * HR-MODULES-001 COMPLY: real new BC module (not a shadow module).
  * HR-FLOWS-001 COMPLY: providers registered by barrel-and-spread.
  */
-import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports';
-import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure';
-import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers';
-import { SharedModule } from '@aurora/shared.module';
+import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
+import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure/index.js';
+import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers.js';
+import { SharedModule } from '@aurora/shared.module.js';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { QueueManagerFlowsApiResolvers } from './flows';
-import { QueueManagerSeeder } from './queue-manager.seeder';
+import { QueueManagerFlowsApiResolvers } from './flows/index.js';
+import { QueueManagerSeeder } from './queue-manager.seeder.js';
 
 @Module({
   imports: [

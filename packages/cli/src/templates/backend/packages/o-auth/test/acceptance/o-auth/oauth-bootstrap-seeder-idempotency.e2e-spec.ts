@@ -19,36 +19,18 @@
  *  - Simulate second boot by calling OAuthBootstrapSeeder.onApplicationBootstrap() again.
  *  - Clean up test-specific IAM rows in afterAll.
  *
- * Jest + @Auth ESM limitation: the AuroraHubConsumerAdapter is mocked to avoid
- * the jwks-rsa ESM import that ts-jest cannot transform.
- *
  * Cleanup: test-specific IAM rows are deleted in afterAll; bootstrap seed rows
  * (OAuthApplication + OAuthClient + pivot) are left intact (idempotent by design).
  */
 
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder';
+import { IamBootstrapSeeder } from '@api/iam/iam-bootstrap.seeder.js';
 import {
   BOOTSTRAP_OAUTH_APP_CODE,
   BOOTSTRAP_OAUTH_APP_SECRET,
   BOOTSTRAP_OAUTH_CLIENT_ID,
   OAuthBootstrapSeeder,
-} from '@api/o-auth/o-auth-bootstrap.seeder';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler';
+} from '@api/o-auth/o-auth-bootstrap.seeder.js';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/application/create-token/o-auth-create-token.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -56,7 +38,7 @@ import * as bcrypt from 'bcrypt';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // Test-specific IAM credentials — inserted via raw SQL; cleaned in afterAll
@@ -89,7 +71,6 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
 
   beforeAll(async () => {
     // local-provider enables JWT signing (OAUTH_STRATEGY=none disables it).
-    // AuroraHubConsumerAdapter is mocked to avoid the jwks-rsa ESM issue.
     process.env.OAUTH_STRATEGY = 'local-provider';
 
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -118,7 +99,9 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
         VALUES (${TEST_ACCOUNT_ID}, 'USER', ${TEST_USER_EMAIL}, ${TEST_USER_EMAIL}, true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[${BOOTSTRAP_OAUTH_APP_CODE}]::varchar[], '{}'::jsonb, ARRAY[]::uuid[], NOW())
       `);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
+      // A non-Error throw stringifies to "[object Object]" via String(); JSON.stringify gives an
+      // actually readable diagnostic line for whatever the driver threw.
+      const message = err instanceof Error ? err.message : JSON.stringify(err);
       console.error('[e2e-crown-jewel] iam_account INSERT error:', message);
       throw err;
     }

@@ -3,35 +3,35 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { IamDrizzleTenantAccountRepository } from './infrastructure/drizzle/iam-drizzle-tenant-account.repository';
-export { iamTenantAccountTable } from './infrastructure/drizzle/iam-drizzle-tenant-account.schema';
+export { IamDrizzleTenantAccountRepository } from './infrastructure/drizzle/iam-drizzle-tenant-account.repository.js';
+export { iamTenantAccountTable } from './infrastructure/drizzle/iam-drizzle-tenant-account.schema.js';
 
 // 3 - import services
-import { IamCreateTenantAccountService } from './application/create/iam-create-tenant-account.service';
-import { IamCreateTenantsAccountsService } from './application/create/iam-create-tenants-accounts.service';
-import { IamDeleteTenantAccountByIdService } from './application/delete/iam-delete-tenant-account-by-id.service';
-import { IamDeleteTenantsAccountsService } from './application/delete/iam-delete-tenants-accounts.service';
-import { IamFindTenantAccountByIdService } from './application/find/iam-find-tenant-account-by-id.service';
-import { IamFindTenantAccountService } from './application/find/iam-find-tenant-account.service';
-import { IamGetTenantsAccountsService } from './application/get/iam-get-tenants-accounts.service';
-import { IamPaginateTenantsAccountsService } from './application/paginate/iam-paginate-tenants-accounts.service';
-import { IamUpdateTenantAccountByIdService } from './application/update/iam-update-tenant-account-by-id.service';
-import { IamUpdateTenantsAccountsService } from './application/update/iam-update-tenants-accounts.service';
+import { IamCreateTenantAccountService } from './application/create/iam-create-tenant-account.service.js';
+import { IamCreateTenantsAccountsService } from './application/create/iam-create-tenants-accounts.service.js';
+import { IamDeleteTenantAccountByIdService } from './application/delete/iam-delete-tenant-account-by-id.service.js';
+import { IamDeleteTenantsAccountsService } from './application/delete/iam-delete-tenants-accounts.service.js';
+import { IamFindTenantAccountByIdService } from './application/find/iam-find-tenant-account-by-id.service.js';
+import { IamFindTenantAccountService } from './application/find/iam-find-tenant-account.service.js';
+import { IamGetTenantsAccountsService } from './application/get/iam-get-tenants-accounts.service.js';
+import { IamPaginateTenantsAccountsService } from './application/paginate/iam-paginate-tenants-accounts.service.js';
+import { IamUpdateTenantAccountByIdService } from './application/update/iam-update-tenant-account-by-id.service.js';
+import { IamUpdateTenantsAccountsService } from './application/update/iam-update-tenants-accounts.service.js';
 
 // 4 - import handlers
-import { IamCreateTenantAccountHandler } from './application/create/iam-create-tenant-account.handler';
-import { IamCreateTenantsAccountsHandler } from './application/create/iam-create-tenants-accounts.handler';
-import { IamDeleteTenantAccountByIdHandler } from './application/delete/iam-delete-tenant-account-by-id.handler';
-import { IamDeleteTenantsAccountsHandler } from './application/delete/iam-delete-tenants-accounts.handler';
-import { IamFindTenantAccountByIdHandler } from './application/find/iam-find-tenant-account-by-id.handler';
-import { IamFindTenantAccountHandler } from './application/find/iam-find-tenant-account.handler';
-import { IamGetTenantsAccountsHandler } from './application/get/iam-get-tenants-accounts.handler';
-import { IamPaginateTenantsAccountsHandler } from './application/paginate/iam-paginate-tenants-accounts.handler';
-import { IamUpdateTenantAccountByIdHandler } from './application/update/iam-update-tenant-account-by-id.handler';
-import { IamUpdateTenantsAccountsHandler } from './application/update/iam-update-tenants-accounts.handler';
+import { IamCreateTenantAccountHandler } from './application/create/iam-create-tenant-account.handler.js';
+import { IamCreateTenantsAccountsHandler } from './application/create/iam-create-tenants-accounts.handler.js';
+import { IamDeleteTenantAccountByIdHandler } from './application/delete/iam-delete-tenant-account-by-id.handler.js';
+import { IamDeleteTenantsAccountsHandler } from './application/delete/iam-delete-tenants-accounts.handler.js';
+import { IamFindTenantAccountByIdHandler } from './application/find/iam-find-tenant-account-by-id.handler.js';
+import { IamFindTenantAccountHandler } from './application/find/iam-find-tenant-account.handler.js';
+import { IamGetTenantsAccountsHandler } from './application/get/iam-get-tenants-accounts.handler.js';
+import { IamPaginateTenantsAccountsHandler } from './application/paginate/iam-paginate-tenants-accounts.handler.js';
+import { IamUpdateTenantAccountByIdHandler } from './application/update/iam-update-tenant-account-by-id.handler.js';
+import { IamUpdateTenantsAccountsHandler } from './application/update/iam-update-tenants-accounts.handler.js';
 
 // 5 - export services
 export {

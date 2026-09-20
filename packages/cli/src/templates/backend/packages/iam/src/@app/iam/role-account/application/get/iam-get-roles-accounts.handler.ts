@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role-account.aurora.yaml
  */
-import { IamRoleAccount } from '@api/graphql';
-import { IamGetRolesAccountsService } from '@app/iam/role-account/application/get/iam-get-roles-accounts.service';
-import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain';
+import { IamRoleAccount } from '@api/graphql.js';
+import { IamGetRolesAccountsService } from '@app/iam/role-account/application/get/iam-get-roles-accounts.service.js';
+import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

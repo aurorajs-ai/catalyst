@@ -1,11 +1,11 @@
-import { type OAuthClient, OAuthClientGrantTypeEnum } from '@api/graphql';
+import { type OAuthClient, OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
-import { InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors';
+import { InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors/index.js';
 import {
   oAuthAuthenticateApplication,
   type OAuthFindApplicationPort,
-} from './o-auth-authenticate-application.function';
+} from './o-auth-authenticate-application.function.js';
 
 const logger = new Logger('oAuthResolveApplicationClient');
 

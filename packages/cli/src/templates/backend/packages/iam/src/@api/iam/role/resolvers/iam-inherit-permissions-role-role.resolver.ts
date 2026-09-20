@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamUpdateRoleByIdInput } from '@api/graphql';
-import { IamInheritPermissionsRoleRoleHandler } from '@app/iam/role';
-import { Auth } from '@aurora/decorators';
+import { IamUpdateRoleByIdInput } from '@api/graphql.js';
+import { IamInheritPermissionsRoleRoleHandler } from '@app/iam/role/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

@@ -29,6 +29,7 @@
     "strictNullChecks": false,
     "strictPropertyInitialization": false,
     "target": "ES2023",
+    "types": ["vitest/globals", "node"],
     "useDefineForClassFields": false
   }
 }

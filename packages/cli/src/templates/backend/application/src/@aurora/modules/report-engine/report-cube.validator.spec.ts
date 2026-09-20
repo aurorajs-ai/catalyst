@@ -1,7 +1,7 @@
-import { CardinalityError } from './report-cardinality.guard';
-import type { ReportCube } from './report-cube.types';
-import { validateCubeRegistration } from './report-cube.validator';
-import { SelectionValidationError } from './report-selection.validator';
+import { CardinalityError } from './report-cardinality.guard.js';
+import type { ReportCube } from './report-cube.types.js';
+import { validateCubeRegistration } from './report-cube.validator.js';
+import { SelectionValidationError } from './report-selection.validator.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cubes

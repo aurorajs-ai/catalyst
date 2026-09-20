@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPermissionRoleDto } from '@api/iam/permission-role';
-import { IamFindPermissionRoleByIdHandler } from '@app/iam/permission-role';
-import { Auth } from '@aurora/decorators';
+import { IamPermissionRoleDto } from '@api/iam/permission-role/index.js';
+import { IamFindPermissionRoleByIdHandler } from '@app/iam/permission-role/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

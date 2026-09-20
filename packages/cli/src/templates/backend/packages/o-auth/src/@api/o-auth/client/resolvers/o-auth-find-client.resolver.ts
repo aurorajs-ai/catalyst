@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthClient } from '@api/graphql';
-import { OAuthFindClientHandler } from '@app/o-auth/client';
-import { Auth } from '@aurora/decorators';
+import { OAuthClient } from '@api/graphql.js';
+import { OAuthFindClientHandler } from '@app/o-auth/client/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

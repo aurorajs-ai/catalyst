@@ -19,17 +19,17 @@ import {
   IamCreateAccountService,
   IamFindAccountService,
   IamUpdateAccountByIdService,
-} from '@app/iam/account';
-import { IamGetPermissionsService } from '@app/iam/permission';
+} from '@app/iam/account/index.js';
+import { IamGetPermissionsService } from '@app/iam/permission/index.js';
 import {
   IamCreatePermissionsRolesService,
   IamGetPermissionsRolesService,
-} from '@app/iam/permission-role';
-import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role';
-import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account';
-import { IamCreateUserHandler } from '@app/iam/user';
+} from '@app/iam/permission-role/index.js';
+import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role/index.js';
+import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account/index.js';
+import { IamCreateUserHandler } from '@app/iam/user/index.js';
 
-import { BOOTSTRAP_ADMIN_ACCOUNT_ID, IamBootstrapSeeder } from './iam-bootstrap.seeder';
+import { BOOTSTRAP_ADMIN_ACCOUNT_ID, IamBootstrapSeeder } from './iam-bootstrap.seeder.js';
 
 // Re-exported from the seeder for test assertions
 const ROLE_ID = process.env.BOOTSTRAP_ADMIN_ROLE_ID ?? 'a0000000-0000-4000-8000-000000000003';
@@ -38,21 +38,21 @@ describe('IamBootstrapSeeder', () => {
   let seeder: IamBootstrapSeeder;
 
   // Mock services
-  const findAccount = { main: jest.fn() };
-  const countAccount = { main: jest.fn() };
-  const createAccount = { main: jest.fn() };
-  const updateAccount = { main: jest.fn() };
-  const createUser = { main: jest.fn() };
-  const findRole = { main: jest.fn() };
-  const createRole = { main: jest.fn() };
-  const getPermissions = { main: jest.fn() };
-  const getPermissionsRoles = { main: jest.fn() };
-  const createPermissionsRoles = { main: jest.fn() };
-  const findRoleAccountById = { main: jest.fn() };
-  const createRoleAccount = { main: jest.fn() };
-  const getRoles = { main: jest.fn() };
+  const findAccount = { main: vi.fn() };
+  const countAccount = { main: vi.fn() };
+  const createAccount = { main: vi.fn() };
+  const updateAccount = { main: vi.fn() };
+  const createUser = { main: vi.fn() };
+  const findRole = { main: vi.fn() };
+  const createRole = { main: vi.fn() };
+  const getPermissions = { main: vi.fn() };
+  const getPermissionsRoles = { main: vi.fn() };
+  const createPermissionsRoles = { main: vi.fn() };
+  const findRoleAccountById = { main: vi.fn() };
+  const createRoleAccount = { main: vi.fn() };
+  const getRoles = { main: vi.fn() };
   // MANDATORY — @EmitEvent inside IamCreateUserHandler reads this.eventEmitter
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   const buildModule = async (): Promise<void> => {
     const module: TestingModule = await Test.createTestingModule({
@@ -83,7 +83,7 @@ describe('IamBootstrapSeeder', () => {
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Ensure seeder runs (non-production env)
     process.env.NODE_ENV = 'test';
     delete process.env.BOOTSTRAP_SEED;

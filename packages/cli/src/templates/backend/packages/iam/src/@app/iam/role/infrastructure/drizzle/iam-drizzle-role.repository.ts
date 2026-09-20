@@ -7,10 +7,10 @@ import {
   IamRole,
   IamUpdateRoleByIdInput,
   IamUpdateRolesInput,
-} from '@api/graphql';
-import { iamPermissionRoleTable } from '@app/iam/permission-role';
-import { iamRoleAccountTable } from '@app/iam/role-account';
-import { iamRoleTable } from '@app/iam/role/infrastructure/drizzle/iam-drizzle-role.schema';
+} from '@api/graphql.js';
+import { iamPermissionRoleTable } from '@app/iam/permission-role/index.js';
+import { iamRoleAccountTable } from '@app/iam/role-account/index.js';
+import { iamRoleTable } from '@app/iam/role/infrastructure/drizzle/iam-drizzle-role.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

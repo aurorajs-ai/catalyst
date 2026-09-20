@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
-import { IamAccountDto, IamUpdateAccountByIdDto } from '@api/iam/account';
-import { IamUpdateAccountByIdHandler } from '@app/iam/account';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { IamAccountDto, IamUpdateAccountByIdDto } from '@api/iam/account/index.js';
+import { IamUpdateAccountByIdHandler } from '@app/iam/account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

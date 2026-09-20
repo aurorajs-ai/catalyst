@@ -1,4 +1,4 @@
-import { iamResolveAccountTenants } from './iam-resolve-account-tenants.function';
+import { iamResolveAccountTenants } from './iam-resolve-account-tenants.function.js';
 
 const T_ROOT = '11111111-1111-4111-8111-111111111111';
 const T_CHILD = '11111111-1111-4111-8111-111111111112';

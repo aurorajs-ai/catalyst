@@ -24,29 +24,14 @@
  * `iam_account` and to each other are `avoidConstraint: true` in the YAML, so this suite's rows
  * never risk orphaning a shared table and need no real `OAuthClient`.
  *
- * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import to avoid
- * the jwks-rsa ESM chain ts-jest cannot transform (same mock every full-AppModule e2e uses).
  */
 
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder';
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
-// Deep import (NOT the '@aurora/modules' barrel) — see the ESM note above.
-import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports';
+import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -58,7 +43,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const ACCESS_TOKEN_GET_PERMISSION = 'oAuth.accessToken.get';
 const REFRESH_TOKEN_GET_PERMISSION = 'oAuth.refreshToken.get';

@@ -1,12 +1,12 @@
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
+import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { InvalidRequestError } from '../../domain/errors';
-import type { OAuthAuthorizeInput, OAuthAuthorizeResult } from '../../domain/flows.types';
+import { InvalidRequestError } from '../../domain/errors/index.js';
+import type { OAuthAuthorizeInput, OAuthAuthorizeResult } from '../../domain/flows.types.js';
 
 const CODE_TTL_SECONDS_DEFAULT = 60;
 

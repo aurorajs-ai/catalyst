@@ -8,10 +8,10 @@
  * cannot eager-load OAuthApplication through this path either
  * (F3 security review, ITEM 2).
  */
-import { Pagination } from '@api/graphql';
-import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { Pagination } from '@api/graphql.js';
+import { HubPaginateAppsService } from '@app/hub/app/application/paginate/hub-paginate-apps.service.js';
+import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

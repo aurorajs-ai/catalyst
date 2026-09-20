@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app-account.aurora.yaml
  */
-import { HubAppAccount } from '@api/graphql';
-import { HubDeleteAppsAccountsService } from '@app/hub/app-account/application/delete/hub-delete-apps-accounts.service';
-import { HubGetAppsAccountsService } from '@app/hub/app-account/application/get/hub-get-apps-accounts.service';
-import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain';
+import { HubAppAccount } from '@api/graphql.js';
+import { HubDeleteAppsAccountsService } from '@app/hub/app-account/application/delete/hub-delete-apps-accounts.service.js';
+import { HubGetAppsAccountsService } from '@app/hub/app-account/application/get/hub-get-apps-accounts.service.js';
+import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

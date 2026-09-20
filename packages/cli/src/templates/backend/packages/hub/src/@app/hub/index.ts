@@ -1,9 +1,9 @@
-import { HubAppHandlers, HubAppServices, HubDrizzleAppRepository } from './app';
+import { HubAppHandlers, HubAppServices, HubDrizzleAppRepository } from './app/index.js';
 import {
   HubAppAccountHandlers,
   HubAppAccountServices,
   HubDrizzleAppAccountRepository,
-} from './app-account';
+} from './app-account/index.js';
 
 /**
  * @aurora-catalyst-generated

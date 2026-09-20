@@ -1,5 +1,5 @@
-import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports';
-import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/ports';
+import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports/index.js';
+import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import {
   ImpersonationChainError,
@@ -8,16 +8,16 @@ import {
   ImpersonationTargetNoClientError,
   ImpersonationTargetNotFoundError,
   ImpersonationTargetPrivilegedError,
-} from '../../domain/errors';
+} from '../../domain/errors/index.js';
 import type {
   OAuthCreateImpersonateTokenInput,
   OAuthCreateImpersonateTokenResponse,
-} from '../../domain/flows.types';
+} from '../../domain/flows.types.js';
 import {
   permissionGrantsPrivilege,
   resolveImpersonationPrivilegeDenylist,
-} from '../../domain/impersonation-privilege-denylist';
-import { OAuthCreateImpersonateTokenService } from './services/o-auth-create-impersonate-token.service';
+} from '../../domain/impersonation-privilege-denylist.js';
+import { OAuthCreateImpersonateTokenService } from './services/o-auth-create-impersonate-token.service.js';
 
 /**
  * Composite handler for the impersonate-token flow — one business flow, two transports

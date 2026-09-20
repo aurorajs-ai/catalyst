@@ -1,4 +1,4 @@
-import { PkceVerifierStoreService } from './pkce-verifier-store.service';
+import { PkceVerifierStoreService } from './pkce-verifier-store.service.js';
 
 /**
  * Unit tests for PkceVerifierStoreService.

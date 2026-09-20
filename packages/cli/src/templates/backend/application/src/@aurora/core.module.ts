@@ -15,8 +15,8 @@ import {
   DrizzleConfigModuleOptions,
 } from '@aurorajs.dev/core-back';
 import { DynamicModule, Module } from '@nestjs/common';
-import { CriteriaConfigModule, GraphQLConfigModule, MailerCLientModule } from './modules';
-import { SharedModule } from './shared.module';
+import { CriteriaConfigModule, GraphQLConfigModule, MailerCLientModule } from './modules/index.js';
+import { SharedModule } from './shared.module.js';
 
 /**
  * `forRoot`-parameterized (group 12.2, HR-PORTS-001 fix — decisión del

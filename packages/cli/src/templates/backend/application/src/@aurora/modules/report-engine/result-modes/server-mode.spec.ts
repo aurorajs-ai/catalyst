@@ -1,6 +1,7 @@
-import type { ReportCube, ReportSelection } from '../report-cube.types';
-import type { BuilderResult } from '../report-query.builder';
-import { ServerMode } from './server-mode';
+import type { Mock } from 'vitest';
+import type { ReportCube, ReportSelection } from '../report-cube.types.js';
+import type { BuilderResult } from '../report-query.builder.js';
+import { ServerMode } from './server-mode.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cube
@@ -56,9 +57,9 @@ function makeRows(n: number): unknown[][] {
 function makeBuilder(
   totalGroups: number,
   pageRows: unknown[][] = [],
-): { buildAndExecute: jest.Mock } {
+): { buildAndExecute: Mock } {
   return {
-    buildAndExecute: jest.fn().mockImplementation((_cube, _sel, _predicates, options) => {
+    buildAndExecute: vi.fn().mockImplementation((_cube, _sel, _predicates, options) => {
       if (options?.countOnly) {
         const countResult: BuilderResult = {
           columns: [{ key: 'group_count', type: 'measure' }],
@@ -175,7 +176,7 @@ describe('ServerMode', () => {
       // Arrange: builder returns a non-parseable count value on the countOnly call.
       // This test must FAIL if extractGroupCount is reverted to `return 0` on NaN.
       const badBuilder = {
-        buildAndExecute: jest.fn().mockImplementation((_cube, _sel, _predicates, options) => {
+        buildAndExecute: vi.fn().mockImplementation((_cube, _sel, _predicates, options) => {
           if (options?.countOnly) {
             return Promise.resolve({
               columns: [],

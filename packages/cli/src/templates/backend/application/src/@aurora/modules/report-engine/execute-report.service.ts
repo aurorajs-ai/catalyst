@@ -1,18 +1,18 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { checkCardinality } from './report-cardinality.guard';
+import { checkCardinality } from './report-cardinality.guard.js';
 import type {
   ExecuteReportParams,
   ReportAccount,
   ReportResult,
   ReportSelection,
-} from './report-cube.types';
-import { ReportQueryBuilder } from './report-query.builder';
-import { ReportRegistry } from './report-registry';
-import { validateReportSelection } from './report-selection.validator';
-import { ReportTenantScoper } from './report-tenant.scoper';
-import { ClientMode } from './result-modes/client-mode';
-import { ServerMode } from './result-modes/server-mode';
+} from './report-cube.types.js';
+import { ReportQueryBuilder } from './report-query.builder.js';
+import { ReportRegistry } from './report-registry.js';
+import { validateReportSelection } from './report-selection.validator.js';
+import { ReportTenantScoper } from './report-tenant.scoper.js';
+import { ClientMode } from './result-modes/client-mode.js';
+import { ServerMode } from './result-modes/server-mode.js';
 
 /** DI tokens for the duck-typed validator/guard dependencies. */
 export const SELECTION_VALIDATOR_TOKEN = 'REPORT_SELECTION_VALIDATOR';

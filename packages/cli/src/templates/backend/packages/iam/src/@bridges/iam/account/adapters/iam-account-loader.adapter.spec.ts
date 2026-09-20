@@ -1,11 +1,13 @@
-import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account';
-import { IamGetRolesService } from '@app/iam/role';
-import { IamGetTenantsService } from '@app/iam/tenant';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports';
+import type { Mock } from 'vitest';
+import { IamFindAccountService, IamUpdateAccountByIdService } from '@app/iam/account/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamAccountLoaderAdapter } from './iam-account-loader.adapter';
+import { IamAccountLoaderAdapter } from './iam-account-loader.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -80,18 +82,18 @@ const STORED_D_PERMISSIONS_STALE: Record<string, string[]> = {
 
 describe('IamAccountLoaderAdapter', () => {
   let adapter: IamAccountLoaderAdapter;
-  let findAccount: { main: jest.Mock };
-  let updateAccountById: { main: jest.Mock };
-  let getRoles: { main: jest.Mock };
-  let getTenants: { main: jest.Mock };
-  let accountCacheInvalidator: { invalidate: jest.Mock };
+  let findAccount: { main: Mock };
+  let updateAccountById: { main: Mock };
+  let getRoles: { main: Mock };
+  let getTenants: { main: Mock };
+  let accountCacheInvalidator: { invalidate: Mock };
 
   beforeEach(async () => {
-    findAccount = { main: jest.fn() };
-    updateAccountById = { main: jest.fn().mockResolvedValue(undefined) };
-    getRoles = { main: jest.fn().mockResolvedValue([]) };
-    getTenants = { main: jest.fn().mockResolvedValue([]) };
-    accountCacheInvalidator = { invalidate: jest.fn().mockResolvedValue(undefined) };
+    findAccount = { main: vi.fn() };
+    updateAccountById = { main: vi.fn().mockResolvedValue(undefined) };
+    getRoles = { main: vi.fn().mockResolvedValue([]) };
+    getTenants = { main: vi.fn().mockResolvedValue([]) };
+    accountCacheInvalidator = { invalidate: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

@@ -2,12 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql';
-import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared';
-import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service';
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
-import { IamUpdateTenantByIdService } from '@app/iam/tenant/application/update/iam-update-tenant-by-id.service';
-import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
+import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql.js';
+import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared/index.js';
+import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service.js';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
+import { IamUpdateTenantByIdService } from '@app/iam/tenant/application/update/iam-update-tenant-by-id.service.js';
+import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import {
   ApplySchema,
   Arr,

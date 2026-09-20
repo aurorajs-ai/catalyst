@@ -1,5 +1,5 @@
 import { CoreGetFallbackLangService, CoreGetLangsService } from '@aurorajs.dev/core-back';
-import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from '@aurora/modules/lang';
+import { CoreGetFallbackLangFromJsonService, CoreGetLangsFromJsonService } from '@aurora/modules/lang/index.js';
 import { Provider } from '@nestjs/common';
 
 // Composition point (D1): the ONLY file that wires each abstract contract

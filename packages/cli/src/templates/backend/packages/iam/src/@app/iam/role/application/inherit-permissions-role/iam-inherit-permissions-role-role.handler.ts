@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamUpdateRoleByIdInput } from '@api/graphql';
-import { IamUpdateRoleByIdDto } from '@api/iam/role';
+import { IamUpdateRoleByIdInput } from '@api/graphql.js';
+import { IamUpdateRoleByIdDto } from '@api/iam/role/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

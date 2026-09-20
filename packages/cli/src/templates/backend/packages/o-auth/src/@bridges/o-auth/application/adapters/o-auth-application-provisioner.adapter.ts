@@ -22,26 +22,26 @@
  * See: openspec/changes/add-hub-oauth-provisioning/design.md, decision D2 + D3.
  * See: openspec/changes/add-hub-app-deprovisioning/design.md, decision D3 + D4.
  */
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import {
   OAuthCreateApplicationHandler,
   OAuthDrizzleApplicationRepository,
-} from '@app/o-auth/application';
+} from '@app/o-auth/application/index.js';
 import {
   OAuthCreateApplicationClientService,
   OAuthDrizzleApplicationClientRepository,
-} from '@app/o-auth/application-client';
-import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { generateApplicationSecret } from '@app/o-auth/shared';
+} from '@app/o-auth/application-client/index.js';
+import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client/index.js';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
+import { generateApplicationSecret } from '@app/o-auth/shared/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import type {
   IOAuthApplicationProvisioner,
   OAuthProvisionInput,
   OAuthProvisionResult,
-} from '../ports';
+} from '../ports/index.js';
 
 @Injectable()
 export class OAuthApplicationProvisionerAdapter implements IOAuthApplicationProvisioner {

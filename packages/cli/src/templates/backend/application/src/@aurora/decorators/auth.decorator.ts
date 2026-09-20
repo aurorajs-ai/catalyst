@@ -1,4 +1,4 @@
-import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules';
+import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules/index.js';
 import { Permissions, AuthenticationDisabledAdapterGuard, AuthorizationDisabledAdapterGuard } from '@aurorajs.dev/core-back';
 import { applyDecorators, UseGuards } from '@nestjs/common';
 

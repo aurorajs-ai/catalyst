@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamCreatePermissionInput } from '@api/graphql';
-import { IamCreatePermissionsService } from '@app/iam/permission/application/create/iam-create-permissions.service';
-import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
+import { IamCreatePermissionInput } from '@api/graphql.js';
+import { IamCreatePermissionsService } from '@app/iam/permission/application/create/iam-create-permissions.service.js';
+import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

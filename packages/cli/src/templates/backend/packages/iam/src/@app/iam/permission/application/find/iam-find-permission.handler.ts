@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamPermission } from '@api/graphql';
-import { IamFindPermissionService } from '@app/iam/permission/application/find/iam-find-permission.service';
-import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
+import { IamPermission } from '@api/graphql.js';
+import { IamFindPermissionService } from '@app/iam/permission/application/find/iam-find-permission.service.js';
+import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

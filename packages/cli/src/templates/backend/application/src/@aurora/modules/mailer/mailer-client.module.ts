@@ -1,5 +1,5 @@
 import { MailerTransportService } from '@aurorajs.dev/core-back';
-import { MailerTransportModule } from '@config/mailer';
+import { MailerTransportModule } from '@config/mailer/index.js';
 import { MailerModule, MailerOptions } from '@nestjs-modules/mailer';
 import { MjmlAdapter } from '@nestjs-modules/mailer/adapters/mjml.adapter';
 import { DynamicModule, Module } from '@nestjs/common';
@@ -24,7 +24,7 @@ export class MailerCLientModule {
       };
     }
 
-    const srcPath = join(__dirname, '..', '..', '..');
+    const srcPath = join(import.meta.dirname, '..', '..', '..');
 
     return {
       module: MailerCLientModule,

@@ -7,8 +7,8 @@
 // fall back to their Aggregate default. CreateInput IS typed (OAuthCreateCredentialInput,
 // mask-oauth-token-columns) since the credential write payload is now typed too — see
 // OAuthCreateCredentialService.
-import { type OAuthCreateCredentialInput, OAuthCredential } from '@api/graphql';
-import { oAuthCredentialTable } from '@app/o-auth/credential/infrastructure/drizzle/o-auth-drizzle-credential.schema';
+import { type OAuthCreateCredentialInput, OAuthCredential } from '@api/graphql.js';
+import { oAuthCredentialTable } from '@app/o-auth/credential/infrastructure/drizzle/o-auth-drizzle-credential.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

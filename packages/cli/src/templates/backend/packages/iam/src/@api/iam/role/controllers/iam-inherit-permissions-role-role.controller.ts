@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamUpdateRoleByIdDto } from '@api/iam/role';
-import { IamInheritPermissionsRoleRoleHandler } from '@app/iam/role';
-import { Auth } from '@aurora/decorators';
+import { IamUpdateRoleByIdDto } from '@api/iam/role/index.js';
+import { IamInheritPermissionsRoleRoleHandler } from '@app/iam/role/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

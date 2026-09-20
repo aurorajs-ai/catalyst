@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamTenantAccount } from '@api/graphql';
-import { IamFindTenantAccountByIdHandler } from '@app/iam/tenant-account';
-import { Auth } from '@aurora/decorators';
+import { IamTenantAccount } from '@api/graphql.js';
+import { IamFindTenantAccountByIdHandler } from '@app/iam/tenant-account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

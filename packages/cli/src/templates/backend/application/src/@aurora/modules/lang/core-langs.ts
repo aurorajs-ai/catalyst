@@ -1,4 +1,4 @@
-import { CoreLang, CoreLangDir } from '@api/graphql';
+import { CoreLang, CoreLangDir } from '@api/graphql.js';
 
 export const coreLangs: CoreLang[] = [
   {

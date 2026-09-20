@@ -7,8 +7,8 @@ import {
   IamUpdateUserByIdInput,
   IamUpdateUsersInput,
   IamUser,
-} from '@api/graphql';
-import { iamUserTable } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema';
+} from '@api/graphql.js';
+import { iamUserTable } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

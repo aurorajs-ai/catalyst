@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthClient, OAuthCreateClientInput } from '@api/graphql';
-import { OAuthCreateClientService } from '@app/o-auth/client/application/create/o-auth-create-client.service';
-import { OAuthFindClientByIdService } from '@app/o-auth/client/application/find/o-auth-find-client-by-id.service';
-import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';
+import { OAuthClient, OAuthCreateClientInput } from '@api/graphql.js';
+import { OAuthCreateClientService } from '@app/o-auth/client/application/create/o-auth-create-client.service.js';
+import { OAuthFindClientByIdService } from '@app/o-auth/client/application/find/o-auth-find-client-by-id.service.js';
+import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

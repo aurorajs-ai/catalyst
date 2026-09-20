@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthAccessToken } from '@api/graphql';
-import { OAuthFindAccessTokenHandler } from '@app/o-auth/access-token';
-import { Auth } from '@aurora/decorators';
+import { OAuthAccessToken } from '@api/graphql.js';
+import { OAuthFindAccessTokenHandler } from '@app/o-auth/access-token/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

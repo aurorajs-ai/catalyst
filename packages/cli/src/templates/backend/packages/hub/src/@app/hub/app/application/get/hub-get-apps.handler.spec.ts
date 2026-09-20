@@ -14,46 +14,56 @@
  * before calling the service.  `where` / `order` / `limit` / `offset` are
  * legitimate filters and MUST be preserved.
  *
- * ESM cascade workaround — same jest.mock pattern as hub-create-app.handler.spec.ts:
+ * Dependency-isolation mocking — same vi.mock pattern as hub-create-app.handler.spec.ts:
  *   @api/graphql, @app/hub/app, @app/hub/app/domain, @aurorajs.dev/core-back
- *   all pull in ESM that ts-jest cannot transform; we replace them with no-op shims.
+ *   all pull in a heavy dependency graph; we replace them with no-op shims.
  *   @Format is shimmed to a no-op so the handler's return value is not transformed;
  *   the tests assert on service call arguments, not on formatted output.
  */
 
-// Block the ESM cascade before any imports.
-// The handler imports QueryStatement from @aurorajs.dev/core-back, which transitively
-// pulls in mime (an ESM-only package) that ts-jest cannot transform.
-// We mock the whole chain to prevent the ESM parse error.
-jest.mock('@api/graphql', () => ({}));
+vi.mock('@api/graphql.js', () => ({}));
 // The handler deep-imports its service (cycle-proofing — see the handler's
 // import comment), so the DEEP path carries the canonical stub class; the
 // barrel mock ALIASES it (same class identity) because the spec's DI provider
 // references the class via the barrel — two distinct classes would break
 // Nest's paramtype-token matching ("can't resolve dependencies").
-jest.mock('@app/hub/app/application/get/hub-get-apps.service', () => ({
+vi.mock('@app/hub/app/application/get/hub-get-apps.service.js', () => ({
   HubGetAppsService: class HubGetAppsService {},
 }));
-jest.mock('@app/hub/app', () => ({
-  HubGetAppsService: jest.requireMock('@app/hub/app/application/get/hub-get-apps.service')
-    .HubGetAppsService,
-}));
-jest.mock('@app/hub/app/domain', () => ({
-  hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
-}));
-jest.mock('@aurorajs.dev/core-back', () => ({
-  Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
-  HandlerMeta: class {},
-  QueryStatement: class QueryStatement {},
-  // The real DSL constants hubAssertNoAccountsReference walks with — re-exported, not copied.
-  DEFAULT_MAX_DEPTH: jest.requireActual('@aurorajs.dev/core-back').DEFAULT_MAX_DEPTH,
-  LOGICAL_OPERATOR: jest.requireActual('@aurorajs.dev/core-back').LOGICAL_OPERATOR,
-}));
+vi.mock('@app/hub/app/index.js', async () => {
+  const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service.js')>(
+    '@app/hub/app/application/get/hub-get-apps.service',
+  );
+  return { HubGetAppsService: mod.HubGetAppsService };
+});
+// Vitest's ESM-backed mocking is stricter than Jest's CJS interop: accessing an export the
+// factory did not return THROWS ("No X export is defined on the mock") instead of silently
+// yielding undefined. The handler's `@Format(HubAppFieldSchema)` decorator reads HubAppFieldSchema
+// from this same module, so the factory must spread the real module and override only the target.
+vi.mock('@app/hub/app/domain/index.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@app/hub/app/domain/index.js')>();
+  return {
+    ...actual,
+    hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
+  };
+});
+vi.mock('@aurorajs.dev/core-back', async () => {
+  const actual =
+    await vi.importActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+  return {
+    Format: () => (_t: unknown, _k: unknown, d: unknown) => d,
+    HandlerMeta: class {},
+    QueryStatement: class QueryStatement {},
+    // The real DSL constants hubAssertNoAccountsReference walks with — re-exported, not copied.
+    DEFAULT_MAX_DEPTH: actual.DEFAULT_MAX_DEPTH,
+    LOGICAL_OPERATOR: actual.LOGICAL_OPERATOR,
+  };
+});
 
-import { HubGetAppsService } from '@app/hub/app';
+import { HubGetAppsService } from '@app/hub/app/index.js';
 import { ForbiddenException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubGetAppsHandler } from './hub-get-apps.handler';
+import { HubGetAppsHandler } from './hub-get-apps.handler.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -67,10 +77,10 @@ const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
 describe('HubGetAppsHandler — include-stripping security fix', () => {
   let handler: HubGetAppsHandler;
-  const getService = { main: jest.fn() };
+  const getService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     getService.main.mockResolvedValue([]);
 
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -247,10 +257,10 @@ describe('HubGetAppsHandler — include-stripping security fix', () => {
 
 describe('HubGetAppsHandler — per-app permission launchpad filter', () => {
   let handler: HubGetAppsHandler;
-  const getService = { main: jest.fn() };
+  const getService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [HubGetAppsHandler, { provide: HubGetAppsService, useValue: getService }],
