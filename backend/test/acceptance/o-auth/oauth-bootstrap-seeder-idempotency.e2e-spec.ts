@@ -99,7 +99,9 @@ describe('OAuthBootstrapSeeder — idempotency + bcrypt secret hashing (e2e)', (
         VALUES (${TEST_ACCOUNT_ID}, 'USER', ${TEST_USER_EMAIL}, ${TEST_USER_EMAIL}, true, ${BOOTSTRAP_OAUTH_CLIENT_ID}, ARRAY[${BOOTSTRAP_OAUTH_APP_CODE}]::varchar[], '{}'::jsonb, ARRAY[]::uuid[], NOW())
       `);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
+      // A non-Error throw stringifies to "[object Object]" via String(); JSON.stringify gives an
+      // actually readable diagnostic line for whatever the driver threw.
+      const message = err instanceof Error ? err.message : JSON.stringify(err);
       console.error('[e2e-crown-jewel] iam_account INSERT error:', message);
       throw err;
     }

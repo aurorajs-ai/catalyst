@@ -316,7 +316,9 @@ describe('ReportQueryBuilder', () => {
       expect(result.rows).toHaveLength(1);
       expect(result.rows[0]).toHaveLength(1);
       // Must be parseable as 42, not undefined/NaN/0
-      expect(parseInt(String(result.rows[0][0]), 10)).toBe(42);
+      const cell = result.rows[0][0];
+      expect(typeof cell === 'string' || typeof cell === 'number').toBe(true);
+      expect(parseInt(String(cell as string | number), 10)).toBe(42);
     });
 
     it('baseFilter predicates appear in the generated WHERE clause', async () => {

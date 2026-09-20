@@ -68,8 +68,8 @@ describe('ToolsLoadMigrationsService', () => {
   ): void {
     mockExists.mockReturnValue(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mockReaddir as MockedFunction<any>).mockImplementation((dirPath: unknown) => {
-      const p = String(dirPath);
+    (mockReaddir as MockedFunction<any>).mockImplementation((dirPath: string) => {
+      const p = dirPath;
       if (p.endsWith('migrations')) {
         return sqlFiles;
       }
@@ -78,8 +78,8 @@ describe('ToolsLoadMigrationsService', () => {
     // readFileSync is overloaded; cast the mock at the boundary so the string
     // return type matches the utf-8 overload without a value-level double-cast.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mockReadFile as MockedFunction<any>).mockImplementation((filePath: unknown) => {
-      const p = String(filePath);
+    (mockReadFile as MockedFunction<any>).mockImplementation((filePath: string) => {
+      const p = filePath;
       const fileName = p.split('/').pop() ?? '';
       return fileContentMap[fileName] ?? validSql;
     });
