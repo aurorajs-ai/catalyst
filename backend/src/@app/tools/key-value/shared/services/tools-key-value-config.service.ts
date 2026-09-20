@@ -192,19 +192,25 @@ export class ToolsKeyValueConfigService {
    * already go through `JSON.stringify` above. `value` is `unknown` (the config API accepts
    * anything), so a caller passing an object/array for e.g. SECRET or STRING would otherwise
    * silently persist "[object Object]" instead of failing at the call that got the type wrong.
+   *
+   * `null`/`undefined`/`bigint` are NOT rejected here: `String(value)` handles them the same
+   * way the rest of this codebase's `String(value)` calls do ("null"/"undefined"/the decimal
+   * digits), matching what this method returned before an object/array guard existed. Only a
+   * non-null `object` (arrays included, a `Date` still accepted) or a `function`/`symbol` — the
+   * cases that would otherwise silently serialize to "[object Object]", "[object Array]" or
+   * similar — are rejected.
    */
   private assertPrimitiveValue(value: unknown, type: ToolsKeyValueTypeEnum): string {
-    if (
-      typeof value === 'string' ||
-      typeof value === 'number' ||
-      typeof value === 'boolean' ||
-      value instanceof Date
-    ) {
-      return String(value);
+    const isRejectedObject = typeof value === 'object' && value !== null && !(value instanceof Date);
+    const isRejectedType = typeof value === 'function' || typeof value === 'symbol';
+
+    if (isRejectedObject || isRejectedType) {
+      const article = typeof value === 'object' ? 'an' : 'a';
+      throw new Error(
+        `Cannot serialize ${article} ${typeof value} value as ToolsKeyValue type "${type as string}": expected a string, number, boolean or Date.`,
+      );
     }
 
-    throw new Error(
-      `Cannot serialize a ${typeof value} value as ToolsKeyValue type "${type as string}": expected a string, number, boolean or Date.`,
-    );
+    return String(value);
   }
 }

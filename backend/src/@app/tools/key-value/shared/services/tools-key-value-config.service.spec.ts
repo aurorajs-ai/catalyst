@@ -360,6 +360,36 @@ describe('ToolsKeyValueConfigService', () => {
       expect(updateKeyValueByIdService.main).not.toHaveBeenCalled();
     });
 
+    it('serializes null as the string "null" (matches origin/main behaviour)', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.STRING, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.nullable', null, ToolsKeyValueTypeEnum.STRING);
+
+      expect(updateKeyValueByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'null' }),
+        undefined,
+        undefined,
+      );
+    });
+
+    it('serializes undefined as the string "undefined" (matches origin/main behaviour)', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.STRING, isCached: false }),
+      );
+      updateKeyValueByIdService.main.mockResolvedValue(undefined);
+
+      await service.setKeyValue('app.undef', undefined, ToolsKeyValueTypeEnum.STRING);
+
+      expect(updateKeyValueByIdService.main).toHaveBeenCalledWith(
+        expect.objectContaining({ value: 'undefined' }),
+        undefined,
+        undefined,
+      );
+    });
+
     it('persists JSON string for OBJECT type', async () => {
       findKeyValueService.main.mockResolvedValue(
         buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.OBJECT, isCached: false }),
