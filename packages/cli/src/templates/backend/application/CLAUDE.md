@@ -14,9 +14,9 @@
   formats separately (`pnpm --filter aurora-back format`) and does not run through the linter.
 - Import convention: every relative or aliased specifier is explicit — a file target ends in
   `.js`, a barrel directory target (one carrying an `index.ts`) ends in `/index.js`. A bare
-  package specifier (`@nestjs/common`, `dayjs`) is untouched. `pnpm esm:specifiers <tsconfig>
-  <dirs…>` (repo root) rewrites a tree that has drifted from this; `--check` verifies one with no
-  writes. See `.claude/skills/catalyst-project-structure/SKILL.md` for the barrel-vs-file rule.
+  package specifier (`@nestjs/common`, `dayjs`) is untouched. The compiler enforces it: `tsc`
+  under `nodenext` rejects a missing suffix with `TS2307`/`TS2835`. See
+  `.claude/skills/catalyst-project-structure/SKILL.md` for the barrel-vs-file rule.
 
 ## Skills (Auto-invoke based on context)
 
