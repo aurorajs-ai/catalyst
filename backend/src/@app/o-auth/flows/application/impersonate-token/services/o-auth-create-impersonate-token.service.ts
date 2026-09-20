@@ -1,9 +1,9 @@
 import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
 import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse — same reason the
-// existing grant services (o-auth-create-token-password.service.ts, etc.) do it.
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/errors` is
+// plain error classes, zero side-effects.
 import { TokenIssuanceDisabledError } from '@aurora/modules/authentication/domain/errors/index.js';
 import {
   ACCOUNT_LOADER,

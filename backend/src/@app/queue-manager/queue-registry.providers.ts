@@ -15,8 +15,9 @@
  * declaration keeps them structurally coupled: any change to the wiring breaks
  * both the module (runtime) and the spec (compile-time) at the same time.
  *
- * The spec imports from this path directly (not from the @api module chain) to
- * avoid pulling in @aurora/decorators → jwks-rsa (ESM) which crashes ts-jest.
+ * The spec imports from this path directly (not from the @api module chain) to stay
+ * scoped to the wiring array itself, without the controllers/resolvers the @api
+ * module also registers.
  */
 import {
   SAP_SYNC_COMPLETED_RETENTION,

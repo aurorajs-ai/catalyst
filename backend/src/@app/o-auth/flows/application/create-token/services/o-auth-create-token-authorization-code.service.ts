@@ -6,8 +6,9 @@ import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
 import { oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   ACCOUNT_LOADER,
   type IAccountLoader,

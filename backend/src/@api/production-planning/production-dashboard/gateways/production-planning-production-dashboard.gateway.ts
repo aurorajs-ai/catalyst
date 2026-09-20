@@ -3,10 +3,9 @@ import {
   ProductionPlanningProductionOrderPosition,
 } from '@api/graphql.js';
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
-// Sub-barrel import (not the module root `@aurora/modules`): the root barrel drags the full
-// `AuthenticationModule` implementation graph, which pulls `jwks-rsa` (ESM, untransformed by
-// ts-jest — project memory "Jest + @Auth ESM limitation"). `domain/ports` is contracts-only
-// (interfaces + Symbol tokens, zero side-effects) — see HR-BARRELS-001 case 2.
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects) — see HR-BARRELS-004 case 2.
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,

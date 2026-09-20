@@ -1,8 +1,9 @@
 import type { Mock } from 'vitest';
 import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql.js';
 import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel re-exports
+// `authentication/index.js`, which evaluates AuthenticationModule — a leaf module per
+// HR-MODGRAPH-001 this file has no reason to pull in.
 import { GqlThrottlerGuard } from '@aurora/modules/graphql/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
