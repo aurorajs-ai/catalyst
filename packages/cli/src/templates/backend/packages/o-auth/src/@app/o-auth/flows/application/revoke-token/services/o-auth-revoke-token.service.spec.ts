@@ -5,10 +5,10 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import type { Mock } from 'vitest';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
+import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).

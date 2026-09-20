@@ -3,7 +3,10 @@
  * @source cliter/iam/tenant-account.aurora.yaml
  */
 import { IamAccount } from '@api/graphql.js';
-import { IamTenantAccountDto, IamUpdateTenantAccountByIdDto } from '@api/iam/tenant-account/index.js';
+import {
+  IamTenantAccountDto,
+  IamUpdateTenantAccountByIdDto,
+} from '@api/iam/tenant-account/index.js';
 import { IamUpdateTenantAccountByIdHandler } from '@app/iam/tenant-account/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import {

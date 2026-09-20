@@ -140,19 +140,16 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     await app.init();
 
     // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
-    const createUserHandlerModule = await import(
-      '@app/iam/user/application/create/iam-create-user.handler.js'
-    );
+    const createUserHandlerModule =
+      await import('@app/iam/user/application/create/iam-create-user.handler.js');
     const CreateUserHandlerClass: typeof IamCreateUserHandler =
       createUserHandlerModule.IamCreateUserHandler;
-    const userRepositoryModule = await import(
-      '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js'
-    );
+    const userRepositoryModule =
+      await import('@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js');
     const UserRepositoryClass: typeof IamDrizzleUserRepository =
       userRepositoryModule.IamDrizzleUserRepository;
-    const accountRepositoryModule = await import(
-      '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js'
-    );
+    const accountRepositoryModule =
+      await import('@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js');
     const AccountRepositoryClass: typeof IamDrizzleAccountRepository =
       accountRepositoryModule.IamDrizzleAccountRepository;
 

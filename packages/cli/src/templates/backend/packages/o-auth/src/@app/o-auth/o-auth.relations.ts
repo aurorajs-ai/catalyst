@@ -5,8 +5,8 @@
 import { defineRelations } from 'drizzle-orm';
 
 import { oAuthAccessTokenTable } from '@app/o-auth/access-token/index.js';
-import { oAuthApplicationTable } from '@app/o-auth/application/index.js';
 import { oAuthApplicationClientTable } from '@app/o-auth/application-client/index.js';
+import { oAuthApplicationTable } from '@app/o-auth/application/index.js';
 import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code/index.js';
 import { oAuthClientTable } from '@app/o-auth/client/index.js';
 import { oAuthCredentialTable } from '@app/o-auth/credential/index.js';

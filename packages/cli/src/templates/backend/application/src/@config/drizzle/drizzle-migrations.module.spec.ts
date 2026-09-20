@@ -5,12 +5,12 @@ vi.mock('drizzle-orm/node-postgres/migrator', () => ({
   migrate: vi.fn().mockResolvedValue(undefined),
 }));
 
-import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import type { Mock } from 'vitest';
 import { DrizzleMigrationsRunner } from './drizzle-migrations.module.js';
 
 const migrateMock = migrate as Mock;
