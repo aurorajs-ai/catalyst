@@ -10,6 +10,6 @@ export const partnerSchema = {
   partnerPartnerReplica: partnerPartnerReplicaTable,
 };
 
-export const partnerRelations = defineRelations(partnerSchema, (r) => ({
+export const partnerRelations = defineRelations(partnerSchema, () => ({
   partnerPartnerReplica: {},
 }));

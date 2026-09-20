@@ -150,6 +150,60 @@ describe('upsertBcRelationsFile', () => {
     expect(written).to.not.contain('account: r.one.iamAccount()');
   });
 
+  it('emits the callback with NO parameter when every module has empty relations (nothing reads `r`)', () => {
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', ROLE_ENTRY);
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(\)\s*=>\s*\(\{/);
+    expect(written).to.not.match(/defineRelations\(iamSchema,\s*\(r\)/);
+  });
+
+  it('emits the callback WITH the `r` parameter once a module declares a relation', () => {
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      ...ROLE_ENTRY,
+      relations: [{ expression: 'r.many.iamPermission()', label: 'permissions' }],
+    });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(r\)\s*=>\s*\(\{/);
+  });
+
+  it('drops the `r` parameter again once the only relation-carrying module is cleared back to empty', () => {
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      ...ROLE_ENTRY,
+      relations: [{ expression: 'r.many.iamPermission()', label: 'permissions' }],
+    });
+    upsertBcRelationsFile(sourceFile, 'iam', { ...ROLE_ENTRY, relations: [] });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(\)\s*=>\s*\(\{/);
+  });
+
+  it('keeps the `r` parameter when a SECOND module still carries a relation after the first is cleared', () => {
+    const sourceFile = makeSourceFile(SKELETON);
+
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      ...ROLE_ENTRY,
+      relations: [{ expression: 'r.many.iamPermission()', label: 'permissions' }],
+    });
+    upsertBcRelationsFile(sourceFile, 'iam', {
+      importPath: '@app/iam/tag',
+      key: 'iamTag',
+      relations: [{ expression: 'r.one.iamAccount()', label: 'account' }],
+      tableSymbol: 'iamTagTable',
+    });
+    upsertBcRelationsFile(sourceFile, 'iam', { ...ROLE_ENTRY, relations: [] });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(r\)\s*=>\s*\(\{/);
+  });
+
   it('emptyBcRelationsSkeleton names the schema/relations exports after the BC (camelCase), marker-free', () => {
     expect(SKELETON).to.contain('export const iamSchema');
     expect(SKELETON).to.contain('export const iamRelations');
