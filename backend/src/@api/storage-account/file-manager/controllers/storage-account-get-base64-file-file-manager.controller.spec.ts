@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import { StorageAccountFileManagerFileInput } from '@api/graphql.js';
 import {
   StorageAccountFileManagerBase64,
   StorageAccountFileManagerService,
 } from '@app/storage-account/file-manager/index.js';
+import type { Mock } from 'vitest';
 
 import { StorageAccountGetBase64FileFileManagerController } from './storage-account-get-base64-file-file-manager.controller.js';
 

@@ -25,14 +25,17 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import {
+  OAuthCreateApplicationClientService,
+  OAuthDrizzleApplicationClientRepository,
+} from '@app/o-auth/application-client/index.js';
+import {
   OAuthCreateApplicationHandler,
   OAuthDrizzleApplicationRepository,
 } from '@app/o-auth/application/index.js';
 import {
-  OAuthCreateApplicationClientService,
-  OAuthDrizzleApplicationClientRepository,
-} from '@app/o-auth/application-client/index.js';
-import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client/index.js';
+  OAuthCreateClientHandler,
+  OAuthDrizzleClientRepository,
+} from '@app/o-auth/client/index.js';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
 import { generateApplicationSecret } from '@app/o-auth/shared/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';

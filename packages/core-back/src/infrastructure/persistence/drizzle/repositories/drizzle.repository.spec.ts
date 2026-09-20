@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import {
   BadRequestException,
   ConflictException,
@@ -9,6 +8,7 @@ import { defineRelations } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
 import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
 import { MaskedPropertyQueryError } from '../../../../modules/type-handlers/masked-properties/masked-property-query.error.js';
@@ -135,9 +135,7 @@ function createRepo(dbOptions: Parameters<typeof createMockDb>[0] = {}) {
   const repo = new TestRepository();
   const mapper = {
     mapModelToAggregate: vi.fn((model: unknown) => ({ mapped: model })),
-    mapModelsToAggregates: vi.fn((models: unknown[]) =>
-      models.map((model) => ({ mapped: model })),
-    ),
+    mapModelsToAggregates: vi.fn((models: unknown[]) => models.map((model) => ({ mapped: model }))),
   };
   Object.assign(repo, {
     db,
@@ -1296,9 +1294,9 @@ describe('masked-property query guard — wired through every hook (guard-masked
 
   it('paginate() rejects via composeStatementPaginateHook, in ISOLATION from the count hook', async () => {
     const { repo, db } = createRepo();
-    vi
-      .spyOn(repo, 'countStatementPaginateHook')
-      .mockImplementation((queryStatement, cQMetadata) => ({ queryStatement, cQMetadata }));
+    vi.spyOn(repo, 'countStatementPaginateHook').mockImplementation(
+      (queryStatement, cQMetadata) => ({ queryStatement, cQMetadata }),
+    );
 
     await expect(
       repo.paginate({ queryStatement: { where: { secretField: { eq: 'x' } } } }),

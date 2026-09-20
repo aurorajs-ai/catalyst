@@ -1,11 +1,11 @@
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
-import type { Mock } from 'vitest';
 import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
+import type { Mock } from 'vitest';
 import { OAuthHubSessionService } from './o-auth-hub-session.service.js';
 
 const STUB_ACCOUNT_ID = 'account-uuid-1234';

@@ -14,9 +14,9 @@
 // transaction wrapper while the session-level lock (held by that same dedicated
 // client) still guarantees mutual exclusion; the client is unlocked + released in a
 // `finally`, including on the failure path.
-import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 
 import { LacremShipmentSyncService } from './lacrem-shipment-sync.service.js';
 import { LacremStockScheduler } from './lacrem-stock.scheduler.js';

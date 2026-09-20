@@ -32,12 +32,12 @@ import { join } from 'node:path';
 import { Pool } from 'pg';
 
 import { iamBoundedContextTable } from '@app/iam/bounded-context/index.js';
-import { iamPermissionTable } from '@app/iam/permission/index.js';
 import { iamPermissionRoleTable } from '@app/iam/permission-role/index.js';
 import {
   groupIamPermissionsWithoutRoleByBoundedContext,
   type IamPermissionWithRolesAndBoundedContext,
 } from '@app/iam/permission/application/get-permissions-without-role/iam-get-permissions-without-role.handler.js';
+import { iamPermissionTable } from '@app/iam/permission/index.js';
 
 const BACKEND_ROOT = join(import.meta.dirname, '..', '..');
 

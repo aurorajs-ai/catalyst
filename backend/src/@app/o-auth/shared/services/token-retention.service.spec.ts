@@ -1,10 +1,10 @@
 // TDD RED phase (F3 Drizzle port) — rewrites the Sequelize-era spec to the raw-SQL
 // contract over DRIZZLE_CONNECTION (design D3c): advisory lock + 3 DELETEs run via
 // `tx.execute(sql...)` inside ONE `db.transaction`, counts read from pg's rowCount.
-import type { Mock } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { TokenRetentionService } from './token-retention.service.js';
 
 // Drizzle `sql` tagged templates produce queryChunks mixing StringChunk (static

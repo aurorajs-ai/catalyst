@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationSapEventLog, SapIntegrationUpdateSapEventLogByIdInput } from '@api/graphql.js';
+import {
+  SapIntegrationSapEventLog,
+  SapIntegrationUpdateSapEventLogByIdInput,
+} from '@api/graphql.js';
 import { SapIntegrationFindSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/find/sap-integration-find-sap-event-log-by-id.service.js';
 import { SapIntegrationUpdateSapEventLogByIdService } from '@app/sap-integration/sap-event-log/application/update/sap-integration-update-sap-event-log-by-id.service.js';
 import { SapIntegrationSapEventLogFieldSchema } from '@app/sap-integration/sap-event-log/domain/index.js';

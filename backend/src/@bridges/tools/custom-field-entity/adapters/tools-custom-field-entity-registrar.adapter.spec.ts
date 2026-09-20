@@ -1,10 +1,10 @@
-import type { Mock } from 'vitest';
 import {
   ToolsCreateCustomFieldEntityHandler,
   ToolsFindCustomFieldEntityService,
   ToolsUpdateCustomFieldEntityByIdHandler,
 } from '@app/tools/custom-field-entity/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { ToolsCustomFieldEntityRegistrarAdapter } from './tools-custom-field-entity-registrar.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────

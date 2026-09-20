@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import { SapIntegrationCreateSapEventLogService } from '@app/sap-integration/sap-event-log/index.js';
 import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { getQueueToken } from '@nestjs/bullmq';
 import { ConflictException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { SapIngestHandler } from './sap-ingest-handler.js';
 
 // ---------------------------------------------------------------------------

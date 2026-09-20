@@ -21,7 +21,9 @@ describe('storage-account core barrels stay Azure-SDK-free', () => {
   });
 
   it('does not pull @azure/storage-blob when importing the shared-access-signature barrel', async () => {
-    await expect(import('@app/storage-account/shared-access-signature/index.js')).resolves.toBeDefined();
+    await expect(
+      import('@app/storage-account/shared-access-signature/index.js'),
+    ).resolves.toBeDefined();
   });
 
   it('does not pull @azure/storage-blob when importing the shared barrel', async () => {

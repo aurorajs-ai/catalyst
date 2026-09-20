@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import {
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
 } from '@app/storage-account/file-manager/index.js';
 import { Readable } from 'node:stream';
+import type { Mock } from 'vitest';
 
 import { StorageAccountAzureFileManagerService } from './storage-account-azure-file-manager.service.js';
 

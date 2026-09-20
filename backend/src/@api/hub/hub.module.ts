@@ -9,8 +9,8 @@
 import { HubHandlers, HubRepositories, HubServices } from '@app/hub/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
-import { HubAppApiControllers, HubAppApiResolvers } from './app/index.js';
 import { HubAppAccountApiControllers, HubAppAccountApiResolvers } from './app-account/index.js';
+import { HubAppApiControllers, HubAppApiResolvers } from './app/index.js';
 import { HubPerAppPermissionSeeder } from './hub-per-app-permission.seeder.js';
 import { HubSeeder } from './hub.seeder.js';
 

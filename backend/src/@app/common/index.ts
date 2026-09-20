@@ -4,7 +4,11 @@ import {
   CommonDrizzleCountryI18nRepository,
   CommonDrizzleCountryRepository,
 } from './country/index.js';
-import { CommonDrizzleLangRepository, CommonLangHandlers, CommonLangServices } from './lang/index.js';
+import {
+  CommonDrizzleLangRepository,
+  CommonLangHandlers,
+  CommonLangServices,
+} from './lang/index.js';
 
 /**
  * @aurora-catalyst-generated

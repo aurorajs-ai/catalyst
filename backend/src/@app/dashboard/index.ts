@@ -1,13 +1,13 @@
 import {
-  DashboardDrizzleLayoutRepository,
-  DashboardLayoutHandlers,
-  DashboardLayoutServices,
-} from './layout/index.js';
-import {
   DashboardDrizzleLayoutItemRepository,
   DashboardLayoutItemHandlers,
   DashboardLayoutItemServices,
 } from './layout-item/index.js';
+import {
+  DashboardDrizzleLayoutRepository,
+  DashboardLayoutHandlers,
+  DashboardLayoutServices,
+} from './layout/index.js';
 
 /**
  * @aurora-catalyst-generated
