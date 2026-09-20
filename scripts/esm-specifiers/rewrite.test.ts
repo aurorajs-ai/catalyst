@@ -216,6 +216,53 @@ describe('extractSpecifiers', () => {
     );
   });
 
+  it('extracts jest.requireMock(...) and vi.importMock(...)', () => {
+    const source = [
+      `const mocked = jest.requireMock('@app/iam');`,
+      `const mod = await vi.importMock('./domain');`,
+      '',
+    ].join('\n');
+
+    assert.deepEqual(
+      extractSpecifiers(source).map((s) => s.specifier),
+      ['@app/iam', './domain'],
+    );
+  });
+
+  it('extracts vi.importMock<typeof import(...)>(...), generic and call on the same line', () => {
+    const source = [
+      `const mod = await vi.importMock<typeof import('@app/hub/app/application/get/hub-get-apps.service.js')>(`,
+      `  '@app/hub/app/application/get/hub-get-apps.service',`,
+      `);`,
+      '',
+    ].join('\n');
+
+    assert.deepEqual(
+      extractSpecifiers(source).map((s) => s.specifier),
+      [
+        '@app/hub/app/application/get/hub-get-apps.service.js',
+        '@app/hub/app/application/get/hub-get-apps.service',
+      ],
+    );
+  });
+
+  it('extracts vi.importMock<\\n typeof import(...)\\n>(...), generic split across lines', () => {
+    const source = [
+      `const createMod = await vi.importMock<`,
+      `  typeof import('@app/hub/app/application/create/hub-create-app.service.js')`,
+      `>('@app/hub/app/application/create/hub-create-app.service');`,
+      '',
+    ].join('\n');
+
+    assert.deepEqual(
+      extractSpecifiers(source).map((s) => s.specifier),
+      [
+        '@app/hub/app/application/create/hub-create-app.service.js',
+        '@app/hub/app/application/create/hub-create-app.service',
+      ],
+    );
+  });
+
   it('leaves a bare package specifier out of nothing special — it is still extracted, resolution decides', () => {
     const source = `import { z } from 'zod';\n`;
 
