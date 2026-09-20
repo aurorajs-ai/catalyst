@@ -3,9 +3,10 @@ id: T-175
 title: >-
   Revisar las 18 APIs adicionales sin implementar: implementar o retirar del
   YAML
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-20 14:54'
+updated_date: '2026-09-20 21:12'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
