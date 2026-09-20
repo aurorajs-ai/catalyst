@@ -14,8 +14,10 @@
   formats separately (`pnpm --filter aurora-back format`) and does not run through the linter.
 - Import convention: every relative or aliased specifier is explicit — a file target ends in
   `.js`, a barrel directory target (one carrying an `index.ts`) ends in `/index.js`. A bare
-  package specifier (`@nestjs/common`, `dayjs`) is untouched. The compiler enforces it: `tsc`
-  under `nodenext` rejects a missing suffix with `TS2307`/`TS2835`. See
+  package specifier (`@nestjs/common`, `dayjs`) is untouched. `tsc` under `nodenext` rejects a
+  missing suffix in an `import`/`export` statement with `TS2307`/`TS2835`. A specifier written
+  as a string argument (`vi.mock('…')`, `vi.importMock('…')`, `vi.importActual('…')`) is not
+  checked by the compiler and takes the same explicit form by hand. See
   `.claude/skills/catalyst-project-structure/SKILL.md` for the barrel-vs-file rule.
 
 ## Skills (Auto-invoke based on context)
