@@ -93,6 +93,8 @@ Probe P9: oxlint ^1.58 with `jsPlugins: ["eslint-plugin-boundaries"]` and the ty
 
 Rejected alternative: **keep ESLint, skip oxlint.** Costs nothing today and is the "existing code is context, not law" case — the shape would be kept only by inertia, against the change's stated goal of template parity.
 
+**Disposition of 1.6's findings.** Every real finding is fixed. Two exceptions stay disabled, each with its reason in the oxlint config: `typescript/unbound-method`, off only for `*.spec.ts`/`*.e2e-spec.ts` (`expect(mock.method)` is a legitimate unbound reference in a test), and `typescript/no-useless-default-assignment`, off repo-wide (needs `strictNullChecks`, off in `tsconfig.json`, out of scope). `unicorn/no-thenable` is off only for `*.spec.ts` in `packages/core-back/.oxlintrc.json` — the three findings are Drizzle query-builder test doubles, and the real builder is thenable on purpose. `eslint/no-unused-vars` is `"error"` in both packages, matching the severity ESLint carried on `origin/main`: the 59 findings it now surfaces in `backend` are all inside the 18 generated `additionalApis` scaffolds awaiting an implementation, a true signal this change does not fix.
+
 ### 6. `core-back` goes ESM-only; the major bump is a release-time act, not a hand-edit
 
 The package's format changes, which is breaking for any consumer, so it takes a major version — but the bump itself happens at release, not in this change. `pnpm release:core-back` (`scripts/release-helpers.ts`) always bumps from the CURRENT version through its `patch | minor | major | cancel` menu, then builds, tests, bumps, commits, tags and publishes. So this change does not hand-write `4.0.0`: `packages/core-back/package.json` keeps `version: 3.0.0` at merge time, and a person runs `pnpm release:core-back`, picking `major`, after the merge — that run produces `4.0.0`.
@@ -188,7 +190,7 @@ Those are run locally and their output is pasted into the PR as evidence, each a
 | Backend unit | `pnpm --filter aurora-back test` | every collected suite passes with none skipped, matching or exceeding the step-1 baseline count |
 | Backend e2e | `pnpm --filter aurora-back test:e2e` | matches the step-1 baseline, not the spike's unbaselined 228/232 |
 | Core-back build + unit | `pnpm core:build`, `pnpm core:test` | 0 errors; every collected suite passes with none skipped |
-| Lint | `pnpm back:lint`, `pnpm --filter @aurorajs.dev/core-back lint` | both exit 0, and a seeded cross-BC import is flagged |
+| Lint | `pnpm back:lint`, `pnpm --filter @aurorajs.dev/core-back lint` | core-back exits 0 with 0 findings; backend reports only the `no-unused-vars` errors of the 18 unimplemented `additionalApis` scaffolds; a seeded cross-BC import is flagged |
 | Boot | `node dist/src/main.js` against a reachable database | starts with no experimental flag |
 | Barrels | `pnpm hr:lint-barrels` | exits 0 AND resolves the same specifier count as the baseline |
 | Regen | `catalyst generate` on one module, then build | 0 errors with no hand edit |

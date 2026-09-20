@@ -243,6 +243,18 @@ none disabled. The 2 core-back tsconfig findings (`node10` `moduleResolution` re
 group 9 fixes it only if it still surfaces once type-aware linting can evaluate real code; if it
 does, it goes back to the owner rather than being disabled.
 
+**`eslint/no-unused-vars` severity** (owner, 2026-09-20): restored to `"error"` in both
+`backend/.oxlintrc.json` and `packages/core-back/.oxlintrc.json`, matching `origin/main`'s ESLint
+severity (`'@typescript-eslint/no-unused-vars': ['error', …]`, inherited from the recommended
+presets) instead of the `"warn"` the oxlint migration set without a decision. Measured:
+`pnpm back:lint` now exits non-zero with 59 `no-unused-vars` errors, 100% confined to the 18
+generated `additionalApis` handler scaffolds whose body is `// TODO: implement business logic` —
+the same signal `origin/main` gave under ESLint, and not this change's job to fix.
+`pnpm --filter @aurorajs.dev/core-back lint` exits 0 with 0 findings. `unicorn/no-thenable` is
+disabled for `*.spec.ts` only in `packages/core-back/.oxlintrc.json`, in the same shape as the
+`typescript/unbound-method` test override: the three findings are Drizzle query-builder test
+doubles, and the real builder is thenable on purpose.
+
 ## 1.7 — Non-`nest` entry points under `"type": "module"`
 
 `"type": "module"` added temporarily to `backend/package.json` only (no other change), each entry
