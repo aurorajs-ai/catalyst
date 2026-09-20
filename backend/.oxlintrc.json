@@ -1,0 +1,171 @@
+{
+  "jsPlugins": ["eslint-plugin-boundaries"],
+  "settings": {
+    "import/resolver": {
+      "typescript": {
+        "project": "./tsconfig.json"
+      }
+    },
+    "boundaries/root-path": ".",
+    // The plugin default dependency-node set is import-only; a re-export or a dynamic
+    // `import()` would cross a boundary silently otherwise.
+    "boundaries/dependency-nodes": ["import", "export", "dynamic-import", "require"],
+    // File-shaped classifications (a single literal path, or a filename-terminal glob) MUST be
+    // declared under `boundaries/files`, not `boundaries/elements`: an element descriptor in this
+    // plugin version only matches folders, and silently never matches a filename-terminal pattern
+    // (measured — `src/@app/*/**/domain/**/*.field-schema.ts` as an element never classifies any
+    // file, with no error, only an advisory warning naming the three affected patterns below).
+    "boundaries/files": [
+      {
+        "category": "drizzle-assembly",
+        "pattern": "src/@config/drizzle/aurora-drizzle-schema.ts"
+      },
+      {
+        "category": "app-relations",
+        "pattern": "src/@app/*/*.relations.ts",
+        "capture": ["bc"]
+      },
+      {
+        "category": "app-field-schema",
+        "pattern": "src/@app/*/**/domain/**/*.field-schema.ts",
+        "capture": ["bc"]
+      }
+    ],
+    // Folder-shaped classifications. Order matters (first match wins, single-match is the
+    // default): `app-domain` must precede `app-behavioral` because `o-auth` has a MODULE named
+    // `application`, so `@app/o-auth/application/domain` would otherwise classify as behavioral
+    // and flag every generated field-schema that targets it. `app-other` is the broadest pattern
+    // and stays last so it only catches what the other two do not (e.g. `<bc>.relations.ts`,
+    // `shared/`).
+    "boundaries/elements": [
+      {
+        "type": "app-domain",
+        "pattern": "src/@app/*/**/domain/**",
+        "capture": ["bc"],
+        "partialMatch": false
+      },
+      {
+        "type": "app-behavioral",
+        "pattern": "src/@app/*/**/{application,infrastructure}/**",
+        "capture": ["bc"],
+        "partialMatch": false
+      },
+      {
+        "type": "app-other",
+        "pattern": "src/@app/*/**",
+        "capture": ["bc"],
+        "partialMatch": false
+      }
+    ]
+  },
+  "rules": {
+    // ── Cross-BC isolation (HR-BRIDGES-002, section "Enforcement mecánico") ──
+    // This checks EXACTLY what the rule declares as mechanically enforced, and only for a
+    // string-literal specifier:
+    //   - files under a folder named application/, infrastructure/ or domain/ of `@app/<bc>`
+    //     (other than an E1 field-schema) import nothing from another `@app/<other-bc>`;
+    //   - E1: a `domain/**/*.field-schema.ts` imports from another `@app/<other-bc>` only its
+    //     domain/;
+    //   - E2: `@config/drizzle/aurora-drizzle-schema.ts` imports from `@app` only a BC-root
+    //     `*.relations.ts`.
+    // Declared limit, NOT an exemption: other files of `@app/<bc>/` (e.g. `shared/`,
+    // `<bc>.relations.ts`), all of `@api/**`, any other file outside `@app/**` except the assembly
+    // point (e.g. `@bridges/**`, other `@config/` files), and imports whose target is `@api/**` or
+    // `@bridges/**` are not linted here. The rule still applies to them by review; do not read a
+    // clean run as proof that they comply. No file-glob scope is declared on this rule (an
+    // `overrides` entry silently never fires for a jsPlugins rule, measured): the element/file
+    // patterns above only ever classify paths under `src/@app/**` and the one assembly file, so
+    // every other tree is naturally never a `from` match and default:"allow" leaves it untouched.
+    // ─────────────────────────────────────────────────────────────────────────
+    "boundaries/dependencies": [
+      "error",
+      {
+        "default": "allow",
+        "policies": [
+          {
+            "from": [{ "file": { "categories": "app-field-schema" } }],
+            "disallow": [
+              {
+                "to": {
+                  "file": { "categories": "app-relations", "captured": { "bc": "!{{from.file.captured.bc}}" } }
+                }
+              },
+              {
+                "to": {
+                  "element": { "type": "app-behavioral", "captured": { "bc": "!{{from.file.captured.bc}}" } }
+                }
+              },
+              { "to": { "element": { "type": "app-other", "captured": { "bc": "!{{from.file.captured.bc}}" } } } }
+            ],
+            "message": "Cross-BC import forbidden: a field-schema of \"{{from.file.captured.bc}}\" may import only the domain/ of another BC (HR-BRIDGES-002, E1)."
+          },
+          {
+            "from": [
+              { "element": { "type": "app-behavioral" } },
+              { "element": { "type": "app-domain", "fileInternalPath": "!*.field-schema.ts" } }
+            ],
+            "disallow": [
+              {
+                "to": {
+                  "file": { "categories": "app-relations", "captured": { "bc": "!{{from.element.captured.bc}}" } }
+                }
+              },
+              {
+                "to": {
+                  "file": { "categories": "app-field-schema", "captured": { "bc": "!{{from.element.captured.bc}}" } }
+                }
+              },
+              {
+                "to": { "element": { "type": "app-domain", "captured": { "bc": "!{{from.element.captured.bc}}" } } }
+              },
+              {
+                "to": {
+                  "element": { "type": "app-behavioral", "captured": { "bc": "!{{from.element.captured.bc}}" } }
+                }
+              },
+              { "to": { "element": { "type": "app-other", "captured": { "bc": "!{{from.element.captured.bc}}" } } } }
+            ],
+            "message": "Cross-BC import forbidden: \"{{from.element.captured.bc}}\" cannot import from \"@app/{{to.element.captured.bc}}\". Route the dependency through a @bridges/ port (HR-BRIDGES-002)."
+          },
+          {
+            "from": [{ "file": { "categories": "drizzle-assembly" } }],
+            "disallow": [
+              { "to": { "file": { "categories": "app-field-schema" } } },
+              { "to": { "element": { "type": "app-domain" } } },
+              { "to": { "element": { "type": "app-behavioral" } } },
+              { "to": { "element": { "type": "app-other", "fileInternalPath": "!**/*.relations.ts" } } }
+            ],
+            "message": "The cross-BC relations assembly point may import from @app only a BC-root \"<bc>.relations\" module (HR-BRIDGES-002, E2)."
+          }
+        ]
+      }
+    ],
+    // `expect(mock.method)` is a legitimate unbound reference in a test; see the `overrides` entry
+    // below rather than a blanket disable.
+    // `no-useless-default-assignment` needs `strictNullChecks`, which is off in tsconfig.json;
+    // turning it on is out of scope for this change (measurements.md, 1.6).
+    "typescript/no-useless-default-assignment": "off",
+    // `ignoreRestSiblings` matches the destructure-to-omit idiom used throughout this codebase
+    // (`const { unwanted, ...rest } = x; return rest;`) — already the convention core-back's own
+    // former ESLint config declared for the same pattern.
+    "eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_",
+        "caughtErrors": "all",
+        "caughtErrorsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["*.spec.ts", "*.e2e-spec.ts"],
+      "rules": {
+        "typescript/unbound-method": "off"
+      }
+    }
+  ]
+}
