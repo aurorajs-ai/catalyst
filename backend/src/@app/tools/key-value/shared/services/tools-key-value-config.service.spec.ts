@@ -349,6 +349,17 @@ describe('ToolsKeyValueConfigService', () => {
       );
     });
 
+    it('rejects a non-primitive value for a non-OBJECT/ARRAY type instead of storing "[object Object]"', async () => {
+      findKeyValueService.main.mockResolvedValue(
+        buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.STRING, isCached: false }),
+      );
+
+      await expect(
+        service.setKeyValue('app.malformed', { nested: true }, ToolsKeyValueTypeEnum.STRING),
+      ).rejects.toThrow(/Cannot serialize/);
+      expect(updateKeyValueByIdService.main).not.toHaveBeenCalled();
+    });
+
     it('persists JSON string for OBJECT type', async () => {
       findKeyValueService.main.mockResolvedValue(
         buildFakeKeyValue({ type: ToolsKeyValueTypeEnum.OBJECT, isCached: false }),
