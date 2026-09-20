@@ -97,6 +97,11 @@ pnpm run lint
 - Build targets CommonJS (`module: "commonjs"`, `moduleResolution: "node"`, `target: "ES2021"`) —
   which is what `main`/`exports` point at inside `dist`.
 - Use default imports for CJS packages (`import dayjs from 'dayjs'`, not `import * as dayjs`).
+- `WrapperType<T> = T` (`domain/types/aurora.types.ts`) is an identity alias for a decorated
+  property or constructor parameter typed with a class that can sit in an import cycle.
+  `emitDecoratorMetadata` reads a direct class reference eagerly into `design:type`; a generic
+  alias makes it emit `Object` instead, which is what stops native ESM's per-binding TDZ from
+  throwing when the cycle has not finished evaluating.
 
 ## Commit Conventions
 
