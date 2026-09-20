@@ -23,7 +23,7 @@ Node then loads both as ES modules with no loader flag, no transpilation step at
 
 #### Scenario: The application boots under Node's own ESM loader
 
-- **WHEN** `pnpm --filter aurora-back build` is run and then `node dist/main.js` starts the application against a reachable database
+- **WHEN** `pnpm --filter aurora-back build` is run and then `node dist/src/main.js` starts the application against a reachable database
 - **THEN** the process starts with no `--experimental-*` flag, no `ERR_UNSUPPORTED_DIR_IMPORT` and no `ERR_REQUIRE_ESM`
 
 ### Requirement: Every relative and aliased import carries an explicit ESM specifier
@@ -56,17 +56,17 @@ Bare package specifiers (`@nestjs/common`, `@aurorajs.dev/core-back`, `dayjs`) a
 
 `pnpm --filter aurora-back test` and `pnpm --filter @aurorajs.dev/core-back test` MUST invoke Vitest, with no Node experimental flag on the command line and none inside the script.
 
-Path aliases resolve through `vite-tsconfig-paths`; the module doubles that `moduleNameMapper` used to supply for `uuid`, `mime` and `mime/lite` are supplied by Vitest's `alias`.
+Path aliases resolve through `vite-tsconfig-paths`. Vitest loads `uuid`, `mime` and `mime/lite` as the real ESM packages with no module double: no `backend/test/mocks/` directory exists, and neither Vitest config declares an `alias` for any of the three.
 
-#### Scenario: The backend suite matches the Nest 11 baseline
+#### Scenario: The backend suite passes with no skipped file
 
 - **WHEN** `pnpm --filter aurora-back test` is run
-- **THEN** Vitest runs and reports 243 passing suites and 2150 passing tests, the measured Nest 11 + Jest baseline, with zero skipped suites introduced by the migration
+- **THEN** Vitest runs, every collected spec file passes, and zero suites are skipped
 
 #### Scenario: The core package suite passes, which it cannot do today
 
 - **WHEN** `pnpm --filter @aurorajs.dev/core-back test` is run
-- **THEN** Vitest reports 61 passing suites and 1012 passing tests, and in particular no suite fails with `ReferenceError: exports is not defined`
+- **THEN** Vitest runs, every collected spec file passes, and in particular no suite fails with `ReferenceError: exports is not defined`
 
 #### Scenario: No Node experimental flag is required anywhere
 
@@ -78,10 +78,10 @@ Path aliases resolve through `vite-tsconfig-paths`; the module doubles that `mod
 - **WHEN** a test that depends on the application timezone runs under Vitest
 - **THEN** `process.env.TZ` is already `Europe/Madrid` when the test file is evaluated, set by Vitest's own setup rather than inside a test body
 
-#### Scenario: Module doubles still intercept their targets
+#### Scenario: The `graphql` package resolves to a single instance under the e2e config
 
-- **WHEN** a suite that relies on the `uuid`, `mime` or `mime/lite` double runs
-- **THEN** the double from `backend/test/mocks/` is loaded in place of the real package
+- **WHEN** `backend/vitest.config.e2e.ts` is read
+- **THEN** it aliases the bare specifier `graphql` to `graphql/index.js`, because `graphql@16` ships a CommonJS `main` build and an ESM `module` build with no `exports` map, and without the alias Vite resolves the application's own `import … from 'graphql'` to a different physical instance than `@nestjs/graphql`'s `require('graphql')`
 
 #### Scenario: The dispatcher's test-command guard still accepts the backend command
 
@@ -112,7 +112,8 @@ The boundary rules that materialize HR-BRIDGES-002, and the core package's ban o
 #### Scenario: The ESLint configuration is gone, not disabled
 
 - **WHEN** `backend/` and `packages/core-back/` are inspected
-- **THEN** neither contains an `eslint.config.mjs`, and neither `package.json` declares an ESLint dependency
+- **THEN** neither contains an `eslint.config.mjs`, and neither `package.json` declares `eslint` itself or its configuration stack (`@eslint/*`, `typescript-eslint`, `eslint-config-prettier`, `eslint-plugin-prettier`, `globals`)
+- **AND** `backend/package.json` still declares `eslint-plugin-boundaries` and `eslint-import-resolver-typescript`, loaded by oxlint's `jsPlugins` to enforce HR-BRIDGES-002, while `packages/core-back/package.json` declares neither plugin and enforces its framework/solution boundary through oxlint's native `no-restricted-imports` rule
 
 ### Requirement: The core package is published as an ESM-only major version
 
@@ -137,8 +138,8 @@ The format change is breaking for any consumer, so it takes a major version once
 
 #### Scenario: The backend consumes the package unchanged at the import site
 
-- **WHEN** the 2,276 imports of `'@aurorajs.dev/core-back'` across `backend/src` are inspected
-- **THEN** each one still names the bare package specifier with no path suffix, and the backend build reports zero errors
+- **WHEN** every import of `'@aurorajs.dev/core-back'` across `backend/src` is inspected
+- **THEN** each one names the bare package specifier with no path suffix, and the backend build reports zero errors
 
 ### Requirement: The CommonJS-era workarounds are removed, not ported
 

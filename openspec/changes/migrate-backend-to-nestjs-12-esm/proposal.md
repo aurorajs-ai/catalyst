@@ -56,8 +56,9 @@ Backlog task: **T-174** (tier:complex, lane:frontier, path:sdd, mode:supervised,
 - Jest → **Vitest 4** in `backend` and `packages/core-back`, with `vite-tsconfig-paths` for the five path
   aliases. The inline `jest` block in `backend/package.json`, `backend/test/jest-e2e.json`,
   `backend/test/jest-global-setup.ts` and the inline `jest` block in `packages/core-back/package.json` are
-  replaced by `vitest.config.ts` / `vitest.config.e2e.ts`. The 81 files calling `jest.mock` move to `vi.mock`,
-  and the `moduleNameMapper` doubles for `uuid`, `mime` and `mime/lite` move to Vitest's `alias`.
+  replaced by `vitest.config.ts` / `vitest.config.e2e.ts`. The 81 files calling `jest.mock` move to `vi.mock`.
+  The `moduleNameMapper` doubles for `uuid`, `mime` and `mime/lite` are deleted rather than ported: Vitest
+  loads both packages as real ESM with no double needed, and `backend/test/mocks/` goes away with them.
 
 **Linter**
 
@@ -333,7 +334,8 @@ rebase, and what it must NOT be extended into; plus the design decision recorded
 **`backend/`** — `package.json` (`type`, deps, every `test*` script, `lint`), `tsconfig.json`,
 `tsconfig.build.json`, `nest-cli.json`, new `vitest.config.ts` + `vitest.config.e2e.ts`, removed
 `eslint.config.mjs` / `test/jest-e2e.json` / `test/jest-global-setup.ts` (its `TZ=Europe/Madrid` pin moves),
-`test/mocks/` (rewired from `moduleNameMapper` to Vitest `alias`). All 3,452 files in `src` and every spec in
+`test/mocks/` (deleted — its `moduleNameMapper` doubles are unneeded under Vitest's native ESM loading).
+All 3,452 files in `src` and every spec in
 `test` for their import lines. CJS idioms to convert: `const pdfMake = require('pdfmake')`
 (`pdfmake-renderer.service.ts:9`); `__dirname` in `tools-load-procedures.service.ts:44`,
 `tools-load-migrations.service.ts:47`, `app-version.provider.ts:71`, `pdfmake-renderer.service.ts:48`,
