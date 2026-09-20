@@ -23,7 +23,8 @@ export class CommonPaginateCountriesService {
     });
 
     return {
-      ...pagination,
+      total: pagination.total,
+      count: pagination.count,
       rows: pagination.rows.map((row) => this.flattenI18n(row)),
     };
   }

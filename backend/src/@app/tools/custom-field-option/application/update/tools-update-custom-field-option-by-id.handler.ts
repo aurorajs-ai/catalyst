@@ -84,7 +84,7 @@ export class ToolsUpdateCustomFieldOptionByIdHandler {
       ...(payload.labelI18n !== undefined
         ? {
             translatedLocales: [
-              ...new Set([...this.i18nService.computeTranslatedLocales(payload.labelI18n)]),
+              ...new Set(this.i18nService.computeTranslatedLocales(payload.labelI18n)),
             ],
           }
         : {}),
