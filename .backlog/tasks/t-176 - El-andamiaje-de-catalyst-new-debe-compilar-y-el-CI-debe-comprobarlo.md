@@ -1,9 +1,10 @@
 ---
 id: T-176
 title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-20 20:48'
+updated_date: '2026-09-20 21:49'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
