@@ -1,7 +1,7 @@
-import type { Mock } from 'vitest';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import {
   ImpersonationChainError,
   ImpersonationPermissionRefreshFailedError,

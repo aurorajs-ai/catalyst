@@ -1,5 +1,5 @@
-import type { Mock } from 'vitest';
 import type { IamAccount } from '@api/graphql.js';
+import type { Mock } from 'vitest';
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from './iam-account-updated-cache-invalidator.subscriber.js';
 
 // The subscriber only ever reads `.id`; the event's real payload is a full IamAccount, but

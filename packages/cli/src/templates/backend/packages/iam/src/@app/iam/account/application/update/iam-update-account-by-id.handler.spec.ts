@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql.js';
 import {
   IamFindAccountByIdService,
@@ -13,6 +12,7 @@ import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-acc
 import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler.js';
 
 const ACCOUNT_ID = 'a1111111-a111-4111-8111-111111111111';
@@ -97,9 +97,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     getRolesService = { main: vi.fn().mockResolvedValue([]) };
     getTenantsService = { main: vi.fn().mockResolvedValue([]) };
     clientReader = {
-      findByIdWithApplications: vi
-        .fn()
-        .mockResolvedValue({ id: CLIENT_OLD, applicationCodes: [] }),
+      findByIdWithApplications: vi.fn().mockResolvedValue({ id: CLIENT_OLD, applicationCodes: [] }),
     };
     userUpdateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
     eventEmitter = { emit: vi.fn() };

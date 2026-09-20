@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql.js';
 import { IamPermissions } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { IamCreateTenantsAccountsHandler } from './iam-create-tenants-accounts.handler.js';
 import { IamCreateTenantsAccountsService } from './iam-create-tenants-accounts.service.js';
 

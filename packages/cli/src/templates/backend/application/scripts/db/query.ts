@@ -402,7 +402,10 @@ async function main(): Promise<void> {
 // ESM entry module (`import.meta.url`) but leaves `process.argv[1]` as typed, so a plain
 // compare silently misses on a symlinked path (e.g. macOS `/tmp` → `/private/tmp`).
 const entryPath = process.argv[1];
-if (entryPath !== undefined && realpathSync(entryPath) === realpathSync(fileURLToPath(import.meta.url))) {
+if (
+  entryPath !== undefined &&
+  realpathSync(entryPath) === realpathSync(fileURLToPath(import.meta.url))
+) {
   main().catch((error: unknown) => {
     console.error('[db:query] Failed:', error);
     process.exitCode = 1;

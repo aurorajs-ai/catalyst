@@ -6,9 +6,9 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import type { Mock } from 'vitest';
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
+import type { Mock } from 'vitest';
 import {
   InvalidClientError,
   InvalidRequestError,
@@ -93,9 +93,7 @@ describe('oAuthResolveApplicationClient', () => {
   });
 
   it('throws UnauthorizedClientError when the application has no clients at all', async () => {
-    const findApplication = buildFind(
-      vi.fn().mockResolvedValue(buildApplication({ clients: [] })),
-    );
+    const findApplication = buildFind(vi.fn().mockResolvedValue(buildApplication({ clients: [] })));
 
     await expect(oAuthResolveApplicationClient(findApplication, args())).rejects.toBeInstanceOf(
       UnauthorizedClientError,

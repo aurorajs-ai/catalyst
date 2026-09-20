@@ -26,7 +26,10 @@ import type {
   QueueManagerRedisStats,
   QueueRetentionPolicy,
 } from '../../domain/ports/index.js';
-import { QUEUE_REGISTRY_AGGREGATOR_TOKEN, QUEUE_RETENTION_TOKEN } from '../../domain/ports/index.js';
+import {
+  QUEUE_REGISTRY_AGGREGATOR_TOKEN,
+  QUEUE_RETENTION_TOKEN,
+} from '../../domain/ports/index.js';
 
 // Redis-info raw fields we parse for the stats DTO
 const REDIS_INFO_KEYS = {
