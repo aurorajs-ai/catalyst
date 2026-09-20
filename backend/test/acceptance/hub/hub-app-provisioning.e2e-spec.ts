@@ -2,14 +2,12 @@
  * E2E smoke test — HUB atomic OAuth provisioning (Task Group 7).
  *
  * Strategy: bootstrap the full AppModule (real DB, real Drizzle), then retrieve
- * HubCreateAppHandler directly from the NestJS DI container and call handler.main().
- * This avoids the Jest+@Auth ESM limitation (the @Auth decorator drags in jwks-rsa
- * and cache-manager ESM that ts-jest cannot transform) while still exercising the
- * real transaction, real repositories, and real DB.
+ * HubCreateAppHandler directly from the NestJS DI container and call handler.main(),
+ * bypassing HTTP/JWT, while still exercising the real transaction, real repositories,
+ * and real DB.
  *
  * Auth approach: handler invoked directly — no HTTP transport, no JWT.
  * The @Auth decorator lives on the resolver/controller, not on the handler.
- * @see project memory "Jest + @Auth ESM limitation"
  *
  * DB assertions: Drizzle connection retrieved via
  * `moduleRef.get(DRIZZLE_CONNECTION, { strict: false })` and used for raw SQL
@@ -34,21 +32,6 @@
  *
  * Cleanup: all rows created during the test are deleted in afterAll.
  */
-
-// The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import.
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 // TYPE-ONLY static import (erased at runtime) — a VALUE import here would make
 // this spec the module-graph ENTRY POINT into the hub aggregate: the handler

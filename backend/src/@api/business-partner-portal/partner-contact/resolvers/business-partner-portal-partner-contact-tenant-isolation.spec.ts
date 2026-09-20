@@ -13,23 +13,6 @@
  * write) — never merely that a mock function was called.
  */
 
-// The resolvers carry `@Auth`, which drags in `@aurora/modules/authentication` and transitively
-// `jwks-rsa` (ESM ts-jest cannot transform). Mock the adapter before any import — same "Jest + @Auth
-// ESM limitation" workaround `partner-contact-tenant-scoping.e2e-spec.ts` uses.
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 import { IamAccount } from '@api/graphql.js';
 import {
   BusinessPartnerPortalCreatePartnerContactHandler,

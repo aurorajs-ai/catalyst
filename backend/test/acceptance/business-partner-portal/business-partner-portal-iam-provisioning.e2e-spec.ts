@@ -5,11 +5,9 @@
  * the 6 wired `business-partner`/`partner-contact` handlers directly from the
  * NestJS DI container and call `handler.main()`. This mirrors
  * `test/acceptance/hub/hub-app-provisioning.e2e-spec.ts` /
- * `hub-app-deprovisioning.e2e-spec.ts` — same atomic-transaction precedent —
- * and avoids the Jest+@Auth ESM limitation (the @Auth decorator drags in
- * jwks-rsa/cache-manager ESM ts-jest cannot transform); the decorator lives on
- * the resolver/controller, never on the handler.
- * @see project memory "Jest + @Auth ESM limitation"
+ * `hub-app-deprovisioning.e2e-spec.ts` — same atomic-transaction precedent — bypassing
+ * HTTP/JWT entirely; the `@Auth` decorator lives on the resolver/controller, never on
+ * the handler, so calling the handler directly needs neither.
  *
  * Deferred `import()` after `app.init()`: the business-partner-portal
  * aggregate barrels (`@app/business-partner-portal/business-partner`,
@@ -84,22 +82,6 @@
  *
  * Cleanup: all rows created during the suite are deleted in `afterAll`.
  */
-
-// The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any
-// import — mirrors every other acceptance suite that boots the full AppModule.
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 // TYPE-ONLY imports (erased at runtime) — see the file-header comment for why
 // the VALUE import is deferred to a post-`app.init()` `import()`.

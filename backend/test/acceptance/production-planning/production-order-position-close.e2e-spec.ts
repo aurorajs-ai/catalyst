@@ -1,24 +1,3 @@
-/**
- * ESM blocker (project memory "Jest + @Auth ESM limitation"): `@aurora/decorators` (the
- * `@Auth(...)` composite the controller uses) pulls in `@aurora/modules` →
- * `AuthenticationModule` → `aurora-hub-consumer.adapter` → `jwks-rsa` (ESM, untransformed by
- * ts-jest). Mocked below BEFORE any import, matching the established pattern
- * (`storage-account-file-manager-rest.e2e-spec.ts`).
- */
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 import type { Mock, Mocked } from 'vitest';
 import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.js';
 import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.js';

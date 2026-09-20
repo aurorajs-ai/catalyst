@@ -5,10 +5,6 @@ import { Readable } from 'node:stream';
 
 import { storageAccountSignPrivateUrl } from '@app/storage-account/shared-access-signature/index.js';
 
-// Import the controller directly (NOT via the @api/.../file-manager barrel):
-// the barrel re-exports the @Auth resolvers, whose transitive ESM deps break
-// ts-jest (the documented Jest + @Auth limitation). The controller itself has
-// no @Auth and no ESM deps, so a direct import is unit-testable.
 import { StorageAccountGetPrivateFileController } from './storage-account-get-private-file.controller.js';
 
 const SIGNING_SECRET_ENV_KEY = 'STORAGE_ACCOUNT_SIGNING_SECRET';

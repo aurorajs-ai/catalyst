@@ -10,8 +10,8 @@
  *   - The call is idempotent: calling del on a missing key does not throw
  *     (cache-manager's del is a no-op when the key is absent).
  *
- * ESM break: CACHE_MANAGER is a plain string token from @nestjs/cache-manager;
- * no ESM issues here. We provide it directly as a mock object literal.
+ * CACHE_MANAGER is a plain injection token from @nestjs/cache-manager; we provide
+ * it directly as a mock object literal.
  */
 
 import { CACHE_MANAGER } from '@nestjs/cache-manager';

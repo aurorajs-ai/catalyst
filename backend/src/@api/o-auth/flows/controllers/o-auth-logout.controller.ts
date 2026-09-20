@@ -27,8 +27,7 @@ import type { Response } from 'express';
  *   - On success: 302-redirects to `post_logout_redirect_uri`, echoing `state` when supplied.
  *
  * This endpoint is PUBLIC (no @Auth decorator) — authentication state is carried by the
- * hub_session cookie, not a Bearer token. This also sidesteps the known Jest + @Auth ESM
- * limitation (see project memory [Jest + @Auth ESM limitation]).
+ * hub_session cookie, not a Bearer token.
  *
  * @rule BR-OAUTH-AUTHCODE-005 — anti-open-redirect principle applied to post_logout_redirect_uri.
  */

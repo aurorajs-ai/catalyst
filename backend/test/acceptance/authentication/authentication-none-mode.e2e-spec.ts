@@ -7,23 +7,8 @@
  * - An endpoint protected with @Auth('x') returns 403 (anonymous account has dPermissions.all=[]).
  *
  * Uses a minimal NestJS application (no database, no Sequelize, no full AppModule) so the test
- * is isolated and fast. The AuroraHubConsumerAdapter is mocked to avoid the jwks-rsa ESM issue.
+ * is isolated and fast.
  */
-
-// Mock ESM-importing module BEFORE imports
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
 import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';

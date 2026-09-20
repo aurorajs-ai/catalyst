@@ -2,12 +2,10 @@
  * E2E suite — HUB per-app IAM access permission (Task Group 7, add-hub-per-app-access-permission).
  *
  * Strategy: bootstrap the full AppModule (real DB, real Drizzle), pull handlers and seeders
- * directly from the NestJS DI container, and call them without HTTP transport.
- * This avoids the Jest+@Auth ESM limitation while exercising real transactions, real
- * repositories, and the real PostgreSQL DB.
+ * directly from the NestJS DI container, and call them without HTTP transport, while
+ * exercising real transactions, real repositories, and the real PostgreSQL DB.
  *
  * Auth approach: handlers invoked directly — no JWT, no HTTP.
- * @see project memory "Jest + @Auth ESM limitation"
  *
  * DB assertions: raw SQL via `db.execute(sql\`...\`)` (drizzle-orm tagged-template helper —
  * `${value}` interpolates as a safe parameterized value, no manual escaping needed).
@@ -33,21 +31,6 @@
  *   permission_role → iam_permission → iam_bounded_context
  *   o_auth_application_client → o_auth_client → o_auth_application → hub_app
  */
-
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 import { HubPerAppPermissionSeeder } from '@api/hub/hub-per-app-permission.seeder.js';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder.js';

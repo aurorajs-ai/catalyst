@@ -16,26 +16,8 @@
  *
  * DB-DEPENDENT: This test is SKIPPED by default (see REPORTING_E2E=true env-var gate below).
  * To run locally:
- *   REPORTING_E2E=true pnpm --filter aurora-back test:e2e -- --testPathPattern=reporting
- *
- * Jest + @Auth ESM limitation: AuroraHubConsumerAdapter is mocked to prevent the
- * jwks-rsa ESM import that ts-jest cannot transform (same pattern as o-auth e2e).
+ *   REPORTING_E2E=true pnpm --filter aurora-back test:e2e reporting-execute-report-pipeline
  */
-
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 import type { ExecuteReportInput } from '@app/reporting/report/index.js';
 import {

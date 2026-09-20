@@ -37,23 +37,7 @@
  * it costs nothing extra once the module is bootstrapped for the other cases.
  *
  * @see cliter/iam/business-rules/user.md — BR-IAM-USER-001
- * @see project memory "Jest + @Auth ESM limitation"
  */
-
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 // TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE
 // import is deferred to a post-`app.init()` `import()`.
@@ -259,11 +243,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     const res = await request(app.getHttpServer())
       .post('/iam/users/paginate')
       .set('Authorization', authHeader(tokenWithUserGet))
-      // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
-      // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
-      // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
-      // constraint as test/acceptance/tools/custom-field-permissions.e2e-spec.ts — setting the
-      // full mime type explicitly skips the shorthand lookup entirely.
+      // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
       .set('Content-Type', 'application/json')
       .send({ query: { where: { id: { eq: sentinelUserId } } } })
       .expect(200);

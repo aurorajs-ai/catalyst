@@ -10,9 +10,9 @@
  * explicitly — because @Res() without passthrough: true causes NestJS to skip route-level
  * @Header() metadata. The controller must call res.setHeader() for each header.
  *
- * @Auth/ESM limitation: decorating the controller class with NestJS + passport guards
- * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
- * directly (not via TestingModule) with mocked dependencies.
+ * The controller is instantiated directly (not via TestingModule) with mocked
+ * dependencies, so this unit test does not need to wire the guard chain's own
+ * dependencies (ConfigService, CACHE_MANAGER, …).
  */
 import type { Mocked } from 'vitest';
 import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';

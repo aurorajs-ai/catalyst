@@ -46,23 +46,7 @@
  * @see openspec/changes/consolidate-core-back-into-monorepo/design.md — D8
  * @see openspec/changes/consolidate-core-back-into-monorepo/results-1.2-exception-status.md
  * @see scripts/check-peer-singleton.ts — the static half of the same property
- * @see project memory "Jest + @Auth ESM limitation"
  */
-
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 // TYPE-ONLY static import (erased at runtime) — see file-header comment for why the VALUE import
 // is deferred to a post-`app.init()` `import()`.
@@ -242,10 +226,7 @@ describe('core-back exceptions — declared status survives the package boundary
       const res = await request(app.getHttpServer())
         .put('/iam/tag/update')
         .set('Authorization', authHeader())
-        // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
-        // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
-        // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
-        // constraint as `user-sensitive-fields-masking.e2e-spec.ts`.
+        // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
         .set('Content-Type', 'application/json')
         .send({ id: missingTagId, name: 'does-not-matter' });
 

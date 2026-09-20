@@ -10,11 +10,7 @@
  * `storage-account-private-file-signature.e2e-spec.ts`, but exercises the NEW
  * REST transport (JSON bodies for copy/base64, real multipart for upload).
  *
- * ESM blocker (project memory "Jest + @Auth ESM limitation"): the
- * `aurora-hub-consumer.adapter` pulls in `jwks-rsa` (ESM, untransformed by
- * ts-jest). Mocked below BEFORE any import.
- *
- * Env-at-module-scope gotcha (NEW, specific to this suite): the upload
+ * Env-at-module-scope gotcha (specific to this suite): the upload
  * controllers read `APP_MAX_FILE_SIZE_UPLOADED` / `APP_MAX_FILES_UPLOADED`
  * at MODULE-SCOPE (outside any class, mirroring `storage-account.module.ts`'s
  * own `isAzureProvider` convention) so `FileInterceptor`/`FilesInterceptor`
@@ -30,21 +26,6 @@
  * resolves — ts-jest's CommonJS output had no such hoisting, so the plain
  * statement order happened to work there.
  */
-
-// Mock the ESM-importing module BEFORE any import.
-vi.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter.js',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
 
 // See file-header note — MUST run before the controllers barrel import below.
 vi.hoisted(() => {
