@@ -14,17 +14,15 @@
  * controllers read `APP_MAX_FILE_SIZE_UPLOADED` / `APP_MAX_FILES_UPLOADED`
  * at MODULE-SCOPE (outside any class, mirroring `storage-account.module.ts`'s
  * own `isAzureProvider` convention) so `FileInterceptor`/`FilesInterceptor`
- * can receive static `limits` at decoration time. Under Vitest the env vars
- * MUST be set via `vi.hoisted`, not a plain statement placed before the
- * import: ECMAScript modules hoist every static `import` above any other
- * top-level code regardless of source order, so a plain assignment written
- * "before" the controllers barrel import still runs AFTER it — the
- * controllers would read `undefined` limits (measured: every upload/copy/
- * base64 test failed with an empty written file or a spurious 400, because
- * `FileInterceptor`'s static `limits` silently defaulted). `vi.hoisted` (like
- * `vi.mock`) is hoisted to the very top of the file, before the import graph
- * resolves — ts-jest's CommonJS output had no such hoisting, so the plain
- * statement order happened to work there.
+ * can receive static `limits` at decoration time. The env vars MUST be set
+ * via `vi.hoisted`, not a plain statement placed before the import:
+ * ECMAScript modules hoist every static `import` above any other top-level
+ * code regardless of source order, so a plain assignment written "before"
+ * the controllers barrel import still runs AFTER it — the controllers would
+ * read `undefined` limits (measured: every upload/copy/base64 test failed
+ * with an empty written file or a spurious 400, because `FileInterceptor`'s
+ * static `limits` silently defaulted). `vi.hoisted` (like `vi.mock`) is
+ * hoisted to the very top of the file, before the import graph resolves.
  */
 
 // See file-header note — MUST run before the controllers barrel import below.

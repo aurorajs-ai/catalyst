@@ -134,9 +134,9 @@ class TestUploadScalar implements CustomScalar<TestUploadValue, unknown> {
       // storage-account schema depends on, mirroring how `GraphQLConfigModule`
       // assembles the real schema from every BC's `*.graphql` file.
       typePaths: [
-        join(__dirname, '../../../src/@aurora/modules/graphql/core.graphql'),
+        join(import.meta.dirname, '../../../src/@aurora/modules/graphql/core.graphql'),
         join(
-          __dirname,
+          import.meta.dirname,
           '../../../src/@api/storage-account/file-manager/graphql/storage-account-file-manager.graphql',
         ),
       ],
