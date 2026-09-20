@@ -9,7 +9,7 @@ import {
   runReadOnlyQuery,
   STATEMENT_TIMEOUT_QUERY,
   validateReadOnlyQuery,
-} from './query';
+} from './query.js';
 
 describe('resolveQueryCredentials', () => {
   it('rejects a missing DATABASE_QUERY_USER, naming both env vars', () => {
