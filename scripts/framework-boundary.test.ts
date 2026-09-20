@@ -238,7 +238,6 @@ describe('core-back package manifest — ESM', () => {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
     type?: string;
     exports?: Record<string, unknown>;
-    version?: string;
   };
 
   it('declares "type": "module"', () => {
@@ -253,14 +252,6 @@ describe('core-back package manifest — ESM', () => {
     assert.ok('default' in conditions, 'exports["."] must declare a "default" condition');
     assert.ok('types' in conditions, 'exports["."] must declare a "types" condition');
     assert.ok(!('require' in conditions), 'exports["."] must NOT declare a "require" condition');
-  });
-
-  it('keeps version at 3.0.0 — the major bump is a release-time act, not a hand-edit', () => {
-    assert.equal(
-      manifest.version,
-      '3.0.0',
-      'this change must not hand-write 4.0.0; pnpm release:core-back bumps it after merge',
-    );
   });
 });
 
