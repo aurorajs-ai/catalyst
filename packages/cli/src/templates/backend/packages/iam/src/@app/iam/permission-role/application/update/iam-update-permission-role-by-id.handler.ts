@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPermissionRole, IamUpdatePermissionRoleByIdInput } from '@api/graphql';
-import { IamFindPermissionRoleByIdService } from '@app/iam/permission-role/application/find/iam-find-permission-role-by-id.service';
-import { IamUpdatePermissionRoleByIdService } from '@app/iam/permission-role/application/update/iam-update-permission-role-by-id.service';
-import { IamPermissionRoleFieldSchema } from '@app/iam/permission-role/domain';
+import { IamPermissionRole, IamUpdatePermissionRoleByIdInput } from '@api/graphql.js';
+import { IamFindPermissionRoleByIdService } from '@app/iam/permission-role/application/find/iam-find-permission-role-by-id.service.js';
+import { IamUpdatePermissionRoleByIdService } from '@app/iam/permission-role/application/update/iam-update-permission-role-by-id.service.js';
+import { IamPermissionRoleFieldSchema } from '@app/iam/permission-role/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

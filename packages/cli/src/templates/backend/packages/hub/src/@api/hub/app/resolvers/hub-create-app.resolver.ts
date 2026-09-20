@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
-import { HubApp, HubCreateAppInput } from '@api/graphql';
-import { HubCreateAppHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { HubApp, HubCreateAppInput } from '@api/graphql.js';
+import { HubCreateAppHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

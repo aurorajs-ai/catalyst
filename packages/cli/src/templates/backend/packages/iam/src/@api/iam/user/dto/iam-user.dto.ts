@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamUserDto {
@@ -33,7 +34,7 @@ export class IamUserDto {
     description:
       'Reference to the associated account entity (one-to-one relationship). Each user must be linked to exactly one account, which handles authentication, authorization, and role assignments. The account contains type, email, username, and OAuth client information. This separation allows service accounts to exist without user profiles, while user accounts always have profile data. Must reference an existing active account.',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: String,

@@ -14,40 +14,35 @@
  *   - missing client_id or unknown client → 400, no redirect
  *   - Cache-Control: no-store is always set before redirecting
  *
- * Controller is instantiated directly (not via TestingModule) to avoid the
- * @Auth/ESM limitation documented in [Jest + @Auth ESM limitation].
- * `OAuthFindApplicationService` and `OAuthHubSessionService` are mocked.
- *
- * ESM break: `@app/o-auth/application` barrel pulls in field-schema → @aurorajs.dev/core-back
- * → aurora-core-back → mime/lite (ESM-only). Mock the barrel so ts-jest stays in CJS mode.
- * Similarly, the `@app/o-auth/flows` barrel (the import surface mandated by HR-BARRELS-001)
- * pulls in `OAuthHubSessionService` → @aurora/modules/authentication ports which also pull in
- * ESM — mocking the barrel cuts that whole chain at the specifier the controller imports.
+ * Controller is instantiated directly (not via TestingModule), with its two
+ * constructor dependencies (`OAuthFindApplicationService`, `OAuthHubSessionService`)
+ * replaced by test doubles via `vi.mock` on their barrels, so this unit test controls
+ * their behaviour without wiring the real services or a database.
  * `@app/o-auth/shared` is mocked to isolate the controller from the resolver's DB call.
  */
 
-// Break the ESM import chain via the application and flows barrels.
-jest.mock('@app/o-auth/application', () => ({
+vi.mock('@app/o-auth/application/index.js', () => ({
   OAuthFindApplicationService: class OAuthFindApplicationService {},
 }));
-jest.mock('@app/o-auth/flows', () => ({
+vi.mock('@app/o-auth/flows/index.js', () => ({
   OAuthHubSessionService: class OAuthHubSessionService {},
 }));
 
 // Mock the shared module so the controller's call to oAuthResolveApplicationClientWithoutSecret
 // can be controlled in tests without hitting the DB (same pattern as o-auth-authorize.handler.spec.ts).
-jest.mock('@app/o-auth/shared', () => ({
-  oAuthResolveApplicationClientWithoutSecret: jest.fn(),
+vi.mock('@app/o-auth/shared/index.js', () => ({
+  oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
-import type { OAuthFindApplicationService } from '@app/o-auth/application';
-import type { OAuthHubSessionService } from '@app/o-auth/flows';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import type { Mock, Mocked } from 'vitest';
+import type { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
+import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import type { Response } from 'express';
-import { OAuthLogoutController } from './o-auth-logout.controller';
+import { OAuthLogoutController } from './o-auth-logout.controller.js';
 
-const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as jest.Mock;
+const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as Mock;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -73,9 +68,9 @@ const buildClient = (redirectOverride?: string | null) => ({
   redirect: redirectOverride !== undefined ? redirectOverride : REGISTERED_REDIRECT,
 });
 
-const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
-  setHeader: jest.fn(),
-  redirect: jest.fn(),
+const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
+  setHeader: vi.fn(),
+  redirect: vi.fn(),
 });
 
 // ---------------------------------------------------------------------------
@@ -84,13 +79,13 @@ const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
 
 describe('OAuthLogoutController', () => {
   let controller: OAuthLogoutController;
-  let mockFindApplication: jest.Mocked<Pick<OAuthFindApplicationService, 'main'>>;
-  let mockSessionService: jest.Mocked<Pick<OAuthHubSessionService, 'clearSessionCookie'>>;
+  let mockFindApplication: Mocked<Pick<OAuthFindApplicationService, 'main'>>;
+  let mockSessionService: Mocked<Pick<OAuthHubSessionService, 'clearSessionCookie'>>;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    mockFindApplication = { main: jest.fn() };
-    mockSessionService = { clearSessionCookie: jest.fn() };
+    vi.clearAllMocks();
+    mockFindApplication = { main: vi.fn() };
+    mockSessionService = { clearSessionCookie: vi.fn() };
 
     // Default: resolver returns a valid client.
     mockResolveClientWithoutSecret.mockResolvedValue(buildClient());

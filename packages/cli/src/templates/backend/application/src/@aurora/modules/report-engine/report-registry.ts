@@ -1,7 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 
-import { AURORA_REPORT } from './aurora-report.token';
-import type { ReportCube } from './report-cube.types';
+import { AURORA_REPORT } from './aurora-report.token.js';
+import type { ReportCube } from './report-cube.types.js';
 
 /**
  * Holds all registered `ReportCube` definitions, received via DI inversion

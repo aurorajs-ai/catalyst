@@ -1,19 +1,20 @@
-import { IamAccount, IamAccountTypeEnum, IamCreateAccountInput } from '@api/graphql';
+import type { Mock } from 'vitest';
+import { IamAccount, IamAccountTypeEnum, IamCreateAccountInput } from '@api/graphql.js';
 import {
   IamCreateAccountService,
   IamFindAccountByIdService,
   IamGetAccountsService,
-} from '@app/iam/account';
-import { IamGetRolesService } from '@app/iam/role';
-import { IamPermissions } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import { IamCreateUserService } from '@app/iam/user';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
-import { IAM_CLIENT_READER } from '@bridges/iam/client';
+} from '@app/iam/account/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import { IamCreateUserService } from '@app/iam/user/index.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamCreateAccountHandler } from './iam-create-account.handler';
+import { IamCreateAccountHandler } from './iam-create-account.handler.js';
 
 const ACCOUNT_ID = 'a1111111-a111-4111-8111-111111111111';
 const CLIENT_ID = 'c1111111-c111-4111-8111-111111111111';
@@ -67,28 +68,28 @@ const readonlyRejection = (field: string) => ({
 
 describe('IamCreateAccountHandler', () => {
   let handler: IamCreateAccountHandler;
-  let createService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let getAccountsService: { main: jest.Mock };
-  let getRolesService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let clientReader: { findByIdWithApplications: jest.Mock };
-  let userCreateService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getAccountsService: { main: Mock };
+  let getRolesService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let clientReader: { findByIdWithApplications: Mock };
+  let userCreateService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
-    getAccountsService = { main: jest.fn().mockResolvedValue([]) };
-    getRolesService = { main: jest.fn().mockResolvedValue([]) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
+    getAccountsService = { main: vi.fn().mockResolvedValue([]) };
+    getRolesService = { main: vi.fn().mockResolvedValue([]) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
     clientReader = {
-      findByIdWithApplications: jest
+      findByIdWithApplications: vi
         .fn()
         .mockResolvedValue({ id: CLIENT_ID, applicationCodes: ['APP_A'] }),
     };
-    userCreateService = { main: jest.fn().mockResolvedValue(undefined) };
-    eventEmitter = { emit: jest.fn() };
+    userCreateService = { main: vi.fn().mockResolvedValue(undefined) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

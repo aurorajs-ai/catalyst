@@ -23,7 +23,7 @@ import { Pool } from 'pg';
 
 import { resolveDrizzleMigrationsJournalConfig } from '@config/drizzle/drizzle-migrations-journal.config';
 
-const BACKEND_ROOT = join(__dirname, '..', '..');
+const BACKEND_ROOT = join(import.meta.dirname, '..', '..');
 const MIGRATIONS_FOLDER = join(BACKEND_ROOT, 'src', 'database', 'migrations', 'drizzle');
 
 /**

@@ -7,8 +7,8 @@ import {
   IamCreateBoundedContextInput,
   IamUpdateBoundedContextByIdInput,
   IamUpdateBoundedContextsInput,
-} from '@api/graphql';
-import { iamBoundedContextTable } from '@app/iam/bounded-context/infrastructure/drizzle/iam-drizzle-bounded-context.schema';
+} from '@api/graphql.js';
+import { iamBoundedContextTable } from '@app/iam/bounded-context/infrastructure/drizzle/iam-drizzle-bounded-context.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

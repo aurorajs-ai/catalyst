@@ -1,4 +1,4 @@
-import { PdfmakeRendererService } from './pdfmake-renderer.service';
+import { PdfmakeRendererService } from './pdfmake-renderer.service.js';
 
 describe('PdfmakeRendererService', () => {
   let service: PdfmakeRendererService;

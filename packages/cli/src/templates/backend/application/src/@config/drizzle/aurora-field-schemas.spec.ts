@@ -12,13 +12,13 @@
  * `scripts/contracts/masked-property-guard.test.ts` (task 9) owns the general completeness check
  * against the repositories on disk; this spec pins the CONCRETE inventory for this repository.
  */
-import { IamUserFieldSchema } from '@app/iam/user';
-import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token';
-import { OAuthApplicationFieldSchema } from '@app/o-auth/application';
-import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token';
+import { IamUserFieldSchema } from '@app/iam/user/index.js';
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/index.js';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application/index.js';
+import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/index.js';
 import { FieldSchema, isMaskedPropertyType } from '@aurorajs.dev/core-back';
 
-import { auroraFieldSchemas } from './aurora-field-schemas';
+import { auroraFieldSchemas } from './aurora-field-schemas.js';
 
 /** Scalar (non-relation) entries whose declared type is masked, by declaration order. */
 function maskedNames(schema: FieldSchema[]): string[] {

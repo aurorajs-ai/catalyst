@@ -7,26 +7,26 @@
  *   3. Returns an empty array (not an error) when the account has no preferences.
  *   4. Two different accounts each get only their own rows.
  *
- * ESM cascade workaround: same jest.mock pattern as hub-create-app.handler.spec.ts.
+ * Dependency-isolation mocking: same vi.mock pattern as hub-create-app.handler.spec.ts.
  */
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({}));
-jest.mock('@app/hub/app/domain', () => ({}));
-jest.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/hub/app/index.js', () => ({}));
+vi.mock('@app/hub/app/domain/index.js', () => ({}));
+vi.mock('@app/hub/app-account/index.js', () => ({
   HubGetAppsAccountsService: class HubGetAppsAccountsService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
   CurrentAccount: () => (_t: unknown, _k: unknown) => {},
 }));
 
-import { HubGetAppsAccountsService } from '@app/hub/app-account';
+import { HubGetAppsAccountsService } from '@app/hub/app-account/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubMyPreferencesAppHandler } from './hub-my-preferences-app.handler';
+import { HubMyPreferencesAppHandler } from './hub-my-preferences-app.handler.js';
 
 const ACCOUNT_ID_A = 'acc-AAAA-0000-0000-000000000001';
 const ACCOUNT_ID_B = 'acc-BBBB-0000-0000-000000000002';
@@ -46,11 +46,11 @@ function makePrefRow(
 describe('HubMyPreferencesAppHandler', () => {
   let handler: HubMyPreferencesAppHandler;
 
-  const getService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const getService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         HubMyPreferencesAppHandler,
@@ -130,12 +130,12 @@ describe('HubMyPreferencesAppHandler', () => {
   // shorthand `{ accountId: 'x' }` — every comparison must be an operator
   // object (`{ eq: 'x' }`). getService is mocked above, so that runtime
   // failure is invisible unless the exact `where` shape is fed through the
-  // REAL validator here. `@aurorajs.dev/core-back` is jest.mock'd at the top
-  // of this file for the ESM cascade workaround, so the real validator is
-  // pulled via requireActual.
+  // REAL validator here. `@aurorajs.dev/core-back` is vi.mock'd at the top
+  // of this file for dependency isolation, so the real validator is
+  // pulled via importActual.
   it('builds a where clause the real QueryDslValidator accepts', async () => {
     const { QueryDslValidator } =
-      jest.requireActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
+      await vi.importActual<typeof import('@aurorajs.dev/core-back')>('@aurorajs.dev/core-back');
     getService.main.mockResolvedValue([]);
 
     await handler.main({ id: ACCOUNT_ID_A } as any);

@@ -1,11 +1,12 @@
-import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateCredentialService } from '@app/o-auth/credential';
-import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token';
-import { oAuthResolveApplicationClient } from '@app/o-auth/shared';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+import { OAuthClientGrantTypeEnum, OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
+import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
+import { oAuthResolveApplicationClient } from '@app/o-auth/shared/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   ACCOUNT_LOADER,
   CREDENTIAL_VERIFIER,
@@ -13,14 +14,14 @@ import {
   type ICredentialVerifier,
   type IJwtSigner,
   JWT_SIGNER,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { InvalidGrantError } from '../../../domain/errors';
+import { InvalidGrantError } from '../../../domain/errors/index.js';
 import type {
   OAuthCreateTokenPasswordInput,
   OAuthCreateTokenResponse,
-} from '../../../domain/flows.types';
+} from '../../../domain/flows.types.js';
 
 @Injectable()
 export class OAuthCreateTokenPasswordService {

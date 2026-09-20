@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-export { IamCreateTenantAccountDto } from './iam-create-tenant-account.dto';
-export { IamTenantAccountDto } from './iam-tenant-account.dto';
-export { IamUpdateTenantAccountByIdDto } from './iam-update-tenant-account-by-id.dto';
-export { IamUpdateTenantsAccountsDto } from './iam-update-tenants-accounts.dto';
+export { IamCreateTenantAccountDto } from './iam-create-tenant-account.dto.js';
+export { IamTenantAccountDto } from './iam-tenant-account.dto.js';
+export { IamUpdateTenantAccountByIdDto } from './iam-update-tenant-account-by-id.dto.js';
+export { IamUpdateTenantsAccountsDto } from './iam-update-tenants-accounts.dto.js';

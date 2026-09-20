@@ -1,5 +1,6 @@
-import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
-import { ReportQueryBuilder } from './report-query.builder';
+import type { Mock } from 'vitest';
+import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types.js';
+import { ReportQueryBuilder } from './report-query.builder.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cube
@@ -42,9 +43,9 @@ const salesSelection: ReportSelection = {
  * bare array Sequelize's `QueryTypes.SELECT` returned. Objects are keyed by
  * the column alias used in the SELECT clause, same as before.
  */
-function makeMockPgPool(rows: Record<string, unknown>[] = []): { query: jest.Mock } {
+function makeMockPgPool(rows: Record<string, unknown>[] = []): { query: Mock } {
   return {
-    query: jest.fn().mockResolvedValue({ rows }),
+    query: vi.fn().mockResolvedValue({ rows }),
   };
 }
 
@@ -315,7 +316,9 @@ describe('ReportQueryBuilder', () => {
       expect(result.rows).toHaveLength(1);
       expect(result.rows[0]).toHaveLength(1);
       // Must be parseable as 42, not undefined/NaN/0
-      expect(parseInt(String(result.rows[0][0]), 10)).toBe(42);
+      const cell = result.rows[0][0];
+      expect(typeof cell === 'string' || typeof cell === 'number').toBe(true);
+      expect(parseInt(String(cell as string | number), 10)).toBe(42);
     });
 
     it('baseFilter predicates appear in the generated WHERE clause', async () => {

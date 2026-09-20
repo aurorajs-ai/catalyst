@@ -6,8 +6,8 @@ import type {
   ReportCube,
   ReportSelection,
   TooLargeResult,
-} from '../report-cube.types';
-import type { ReportQueryBuilder } from '../report-query.builder';
+} from '../report-cube.types.js';
+import type { ReportQueryBuilder } from '../report-query.builder.js';
 
 /** Options for a single ClientMode execution. */
 export interface ClientModeExecuteOptions {

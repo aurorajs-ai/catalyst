@@ -3,11 +3,11 @@ import type {
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerUploadProps,
-} from '@app/storage-account/file-manager';
-import { StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
+import { StorageAccountFileManagerService } from '@app/storage-account/file-manager/index.js';
 import { Injectable } from '@nestjs/common';
 
-import type { IStorageAccountFileManager } from '@bridges/storage-account/file-manager/ports';
+import type { IStorageAccountFileManager } from '@bridges/storage-account/file-manager/ports/index.js';
 
 /**
  * StorageAccountFileManagerAdapter

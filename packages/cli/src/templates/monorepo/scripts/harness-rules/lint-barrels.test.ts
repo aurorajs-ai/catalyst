@@ -227,6 +227,56 @@ describe('resolveSpecifier()', () => {
     );
     assert.equal(resolved, `${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`);
   });
+
+  // GROUP 10 (10.1/10.2) — explicit ESM specifiers must resolve like their extensionless form.
+  it('resuelve un specifier de FICHERO explícito (.js) a su .ts', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const resolved = resolveSpecifier(
+      '@app/o-auth/access-token/application/create/o-auth-create-access-token.service.js',
+      importer,
+      backendPaths,
+      existsIn(
+        `${BACKEND}/@app/o-auth/access-token/application/create/o-auth-create-access-token.service.ts`,
+      ),
+    );
+    assert.equal(
+      resolved,
+      `${BACKEND}/@app/o-auth/access-token/application/create/o-auth-create-access-token.service.ts`,
+    );
+  });
+
+  it('resuelve un specifier de BARREL explícito (/index.js) a su index.ts', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const resolved = resolveSpecifier(
+      '@app/iam/tag/index.js',
+      importer,
+      backendPaths,
+      existsIn(`${BACKEND}/@app/iam/tag/index.ts`),
+    );
+    assert.equal(resolved, `${BACKEND}/@app/iam/tag/index.ts`);
+  });
+
+  it('resuelve un specifier relativo explícito (.js) a su .ts', () => {
+    const importer = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
+    const resolved = resolveSpecifier(
+      '../../application/data-access/application.list-config.js',
+      importer,
+      {},
+      existsIn(`${FRONTEND}/o-auth/application/data-access/application.list-config.ts`),
+    );
+    assert.equal(resolved, `${FRONTEND}/o-auth/application/data-access/application.list-config.ts`);
+  });
+
+  it('un specifier explícito (.js) que no existe en disco sigue sin resolver (fail-open intacto)', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const resolved = resolveSpecifier(
+      '@app/o-auth/nonexistent.js',
+      importer,
+      backendPaths,
+      () => false,
+    );
+    assert.equal(resolved, undefined);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -313,6 +363,26 @@ describe('extractSpecifiers()', () => {
     assert.equal(results.length, 1);
     assert.equal(results[0].specifier, '@app/o-auth/flows/application/session/o-auth-hub-session.service');
     assert.equal(results[0].line, 1);
+  });
+
+  // GROUP 10 (10.5) — vi.mock() must be extracted identically to jest.mock().
+  it('extrae vi.mock() con literal', () => {
+    const source = `vi.mock('@app/o-auth/flows/application/session/o-auth-hub-session.service.js');\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(
+      results[0].specifier,
+      '@app/o-auth/flows/application/session/o-auth-hub-session.service.js',
+    );
+    assert.equal(results[0].line, 1);
+    assert.equal(results[0].kind, 'static');
+  });
+
+  it('extrae vi.mock() de un barrel de módulo', () => {
+    const source = `vi.mock('@app/hub/app/domain/index.js', () => ({ HubAppFieldSchema: [] }));\n`;
+    const results = extractSpecifiers(source);
+    assert.equal(results.length, 1);
+    assert.equal(results[0].specifier, '@app/hub/app/domain/index.js');
   });
 
   it('ignora import() dinámico con variable (no literal)', () => {
@@ -571,6 +641,71 @@ describe('classifyImport() — HR-BARRELS-001', () => {
 });
 
 // ---------------------------------------------------------------------------
+// GROUP 10 (10.1) — classifyImport() gives the explicit ESM form the SAME verdict
+// as its extensionless form (barrels-lint-guard spec.md scenarios).
+// ---------------------------------------------------------------------------
+
+describe('classifyImport() — explicit ESM specifiers (GROUP 10)', () => {
+  const backendPaths: Record<string, string[]> = {
+    '@api/*': [`${BACKEND}/@api/*`],
+    '@app/*': [`${BACKEND}/@app/*`],
+    '@aurora/*': [`${BACKEND}/@aurora/*`],
+    '@bridges/*': [`${BACKEND}/@bridges/*`],
+    '@config/*': [`${BACKEND}/@config/*`],
+  };
+
+  it('cross-unit deep-path escrito con .js explícito → violation (HR-BARRELS-004)', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@app/o-auth/access-token/application/create/o-auth-create-access-token.service.js',
+      backendPaths,
+      existsIn(
+        `${BACKEND}/@app/o-auth/access-token/application/create/o-auth-create-access-token.service.ts`,
+      ),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+
+  it('barrel de módulo escrito como /index.js → OK', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/application/create.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@app/iam/tag/index.js',
+      backendPaths,
+      existsIn(`${BACKEND}/@app/iam/tag/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  it('sub-barrel escrito como /index.js → OK', () => {
+    const importer = `${BACKEND}/@app/o-auth/flows/get-jwks.handler.ts`;
+    const result = classifyImport(
+      importer,
+      '@aurora/modules/authentication/domain/ports/index.js',
+      backendPaths,
+      existsIn(`${BACKEND}/@aurora/modules/authentication/domain/ports/index.ts`),
+      REPO,
+    );
+    assert.equal(result, 'ok');
+  });
+
+  it('relativo cross-unit escrito con .js explícito → violation', () => {
+    const importer = `${FRONTEND}/o-auth/client/ui/client-list.component.ts`;
+    const result = classifyImport(
+      importer,
+      '../../application/data-access/application.list-config.js',
+      {},
+      existsIn(`${FRONTEND}/o-auth/application/data-access/application.list-config.ts`),
+      REPO,
+    );
+    assert.equal(result, 'violation');
+  });
+});
+
+// ---------------------------------------------------------------------------
 // 5.5 — classifyImport() — HR-BARRELS-004 (frontend @aurora sub-barrel aliases)
 // ---------------------------------------------------------------------------
 
@@ -780,6 +915,48 @@ describe('checkBarrels002()', () => {
   it('002-C: fichero fuera de @bridges → sin violation', () => {
     const filePath = `${BACKEND}/@app/iam/index.ts`;
     const violations = checkBarrels002.checkBcBarrelInBridges(filePath, REPO, () => true);
+    assert.equal(violations.length, 0);
+  });
+
+  // GROUP 10 (10.3) — the same 002-A/002-B anchors, written in explicit ESM form.
+  it('002-A explícito: "export * from ./adapters/index.js" → violation', () => {
+    const barrelPath = `${BACKEND}/@bridges/iam/permission/index.ts`;
+    const content = `export * from './ports/index.js';\nexport * from './adapters/index.js';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-A explícito: re-export de un fichero *.adapter.js → violation', () => {
+    const barrelPath = `${BACKEND}/@bridges/o-auth/application/index.ts`;
+    const content = `export * from './ports/index.js';\nexport { OAuthApplicationAdapter } from './adapters/o-auth-application.adapter.js';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-A explícito: helper puro (sin sufijo .adapter) sigue exento en forma explícita', () => {
+    const barrelPath = `${BACKEND}/@bridges/o-auth/application/index.ts`;
+    const content = `export * from './adapters/validate-redirect-uri.js';\n`;
+    const violations = checkBarrels002.checkAdapterLeakInBarrel(barrelPath, content, REPO);
+    assert.equal(violations.length, 0);
+  });
+
+  it('002-B explícito: import de @bridges/<bc>/<module>/adapters/index.js desde handler → violation', () => {
+    const importer = `${BACKEND}/@app/iam/user/application/create-user.handler.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters/index.js',
+      REPO,
+    );
+    assert.equal(violations.length, 1);
+  });
+
+  it('002-B explícito: import de @bridges/.../adapters/index.js desde un composition root → OK', () => {
+    const importer = `${BACKEND}/@bridges/bridges.module.ts`;
+    const violations = checkBarrels002.checkAdaptersImportOutsideCompositionRoots(
+      importer,
+      '@bridges/iam/permission/adapters/index.js',
+      REPO,
+    );
     assert.equal(violations.length, 0);
   });
 });

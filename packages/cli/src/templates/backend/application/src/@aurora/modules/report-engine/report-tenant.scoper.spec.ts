@@ -1,7 +1,7 @@
 import { UnauthorizedException } from '@nestjs/common';
 
-import type { ReportAccount, ReportCube } from './report-cube.types';
-import { ReportTenantScoper } from './report-tenant.scoper';
+import type { ReportAccount, ReportCube } from './report-cube.types.js';
+import { ReportTenantScoper } from './report-tenant.scoper.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cubes

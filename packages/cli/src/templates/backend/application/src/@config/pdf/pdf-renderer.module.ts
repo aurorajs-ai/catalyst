@@ -1,5 +1,5 @@
-import { PdfRendererService } from '@aurora/modules/pdf';
-import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake';
+import { PdfRendererService } from '@aurora/modules/pdf/index.js';
+import { PdfmakeRendererService } from '@aurora/modules/pdf/pdfmake/index.js';
 import { Module, Provider } from '@nestjs/common';
 
 // Composition point (D2): the ONLY file that wires the abstract PdfRendererService port to a

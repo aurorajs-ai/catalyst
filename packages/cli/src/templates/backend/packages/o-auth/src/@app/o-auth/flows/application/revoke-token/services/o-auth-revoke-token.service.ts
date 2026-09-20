@@ -1,16 +1,17 @@
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token';
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token';
-import { oAuthAuthenticateApplication } from '@app/o-auth/shared';
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
+import { oAuthAuthenticateApplication } from '@app/o-auth/shared/index.js';
 import { unsafeAllowMaskedPropertyQuery, type QueryStatement } from '@aurorajs.dev/core-back';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   ACCOUNT_CACHE_INVALIDATOR,
   type IAccountCacheInvalidator,
-} from '@aurora/modules/authentication/domain/ports';
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import type { OAuthRevokeTokenInput, OAuthRevokeTokenResponse } from '../../../domain/flows.types';
+import type { OAuthRevokeTokenInput, OAuthRevokeTokenResponse } from '../../../domain/flows.types.js';
 
 @Injectable()
 export class OAuthRevokeTokenService {

@@ -8,7 +8,7 @@ import {
   CoreGetSearchKeyLangService,
   CoreI18nEmbeddedService,
 } from '@aurorajs.dev/core-back';
-import { langProviderBindings } from '@config/lang';
+import { langProviderBindings } from '@config/lang/index.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';

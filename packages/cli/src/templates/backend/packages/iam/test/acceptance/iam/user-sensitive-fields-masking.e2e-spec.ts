@@ -25,7 +25,7 @@
  * on the `secret` type); both rows are deleted in `afterAll`. No seeded/production row is read or
  * relied upon.
  *
- * Deferred `require()` after `app.init()` for the handler/repository VALUE imports: the
+ * Deferred `import()` after `app.init()` for the handler/repository VALUE imports: the
  * `@app/iam/user` and `@app/iam/account` barrels import their own handler/repository files,
  * which import services back FROM the same barrel (codegen convention) — a static top-level
  * VALUE import here would make this spec the module-graph entry point and risk freezing
@@ -37,34 +37,18 @@
  * it costs nothing extra once the module is bootstrapped for the other cases.
  *
  * @see cliter/iam/business-rules/user.md — BR-IAM-USER-001
- * @see project memory "Jest + @Auth ESM limitation"
  */
 
-// Mock ESM-importing module BEFORE imports (jwks-rsa ESM blocker — project memory).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // TYPE-ONLY static imports (erased at runtime) — see file-header comment for why the VALUE
-// import is deferred to a post-`app.init()` `require()`.
-import type { IamCreateAccountPayload } from '@app/iam/account';
-import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository';
-import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler';
-import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository';
+// import is deferred to a post-`app.init()` `import()`.
+import type { IamCreateAccountPayload } from '@app/iam/account/index.js';
+import type { IamDrizzleAccountRepository } from '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js';
+import type { IamCreateUserHandler } from '@app/iam/user/application/create/iam-create-user.handler.js';
+import type { IamDrizzleUserRepository } from '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js';
 
-import { IamAccountTypeEnum } from '@api/graphql';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -75,7 +59,7 @@ import { join } from 'node:path';
 import { ExtractJwt } from 'passport-jwt';
 import request from 'supertest';
 import { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const TEST_JWT_SECRET = 'iam-user-sensitive-fields-masking-e2e-secret';
 
@@ -139,7 +123,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
       imports: [AppModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({
@@ -155,17 +139,20 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    // Deferred `require()` AFTER AppModule finished loading — see file-header comment.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const createUserHandlerModule = require('@app/iam/user/application/create/iam-create-user.handler');
+    // Deferred `import()` AFTER AppModule finished loading — see file-header comment.
+    const createUserHandlerModule = await import(
+      '@app/iam/user/application/create/iam-create-user.handler.js'
+    );
     const CreateUserHandlerClass: typeof IamCreateUserHandler =
       createUserHandlerModule.IamCreateUserHandler;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const userRepositoryModule = require('@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository');
+    const userRepositoryModule = await import(
+      '@app/iam/user/infrastructure/drizzle/iam-drizzle-user.repository.js'
+    );
     const UserRepositoryClass: typeof IamDrizzleUserRepository =
       userRepositoryModule.IamDrizzleUserRepository;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const accountRepositoryModule = require('@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository');
+    const accountRepositoryModule = await import(
+      '@app/iam/account/infrastructure/drizzle/iam-drizzle-account.repository.js'
+    );
     const AccountRepositoryClass: typeof IamDrizzleAccountRepository =
       accountRepositoryModule.IamDrizzleAccountRepository;
 
@@ -256,11 +243,7 @@ describe('iam/user — sensitive fields masking (e2e, BR-IAM-USER-001)', () => {
     const res = await request(app.getHttpServer())
       .post('/iam/users/paginate')
       .set('Authorization', authHeader(tokenWithUserGet))
-      // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
-      // superagent's implicit `.type('json')` shorthand resolve to `null`, which breaks its JSON
-      // body serialization (`.send({...})` throws a byteLength TypeError). Same documented
-      // constraint as test/acceptance/tools/custom-field-permissions.e2e-spec.ts — setting the
-      // full mime type explicitly skips the shorthand lookup entirely.
+      // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
       .set('Content-Type', 'application/json')
       .send({ query: { where: { id: { eq: sentinelUserId } } } })
       .expect(200);

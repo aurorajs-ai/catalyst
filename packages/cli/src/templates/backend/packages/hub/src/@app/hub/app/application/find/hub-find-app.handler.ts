@@ -7,10 +7,10 @@
  * hubSanitizeEagerLoads() (shared at @app/hub/app/shared) so a client cannot
  * eager-load OAuthApplication through this path either (F3 security review, ITEM 2).
  */
-import { HubApp } from '@api/graphql';
-import { HubFindAppService } from '@app/hub/app/application/find/hub-find-app.service';
-import { HubAppFieldSchema } from '@app/hub/app/domain';
-import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared';
+import { HubApp } from '@api/graphql.js';
+import { HubFindAppService } from '@app/hub/app/application/find/hub-find-app.service.js';
+import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
+import { hubAssertNoAccountsReference, hubSanitizeEagerLoads } from '@app/hub/app/shared/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

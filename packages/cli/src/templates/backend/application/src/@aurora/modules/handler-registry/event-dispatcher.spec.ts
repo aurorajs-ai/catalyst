@@ -1,9 +1,9 @@
 import { Injectable, Provider } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Dispatchable, EventDispatcher } from './event-dispatcher';
-import { Handler } from './handler.decorator';
-import { KeyedHandlerRegistry } from './keyed-handler-registry';
+import { Dispatchable, EventDispatcher } from './event-dispatcher.js';
+import { Handler } from './handler.decorator.js';
+import { KeyedHandlerRegistry } from './keyed-handler-registry.js';
 
 // ---------------------------------------------------------------------------
 // Fake Dispatchable handlers — used across scenarios

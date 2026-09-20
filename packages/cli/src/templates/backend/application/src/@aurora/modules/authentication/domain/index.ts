@@ -1,1 +1,1 @@
-export * from './resolve-authentication-mode';
+export * from './resolve-authentication-mode.js';

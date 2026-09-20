@@ -1,4 +1,4 @@
-import { PdfDocumentDefinition } from './pdf-document.types';
+import { PdfDocumentDefinition } from './pdf-document.types.js';
 
 /**
  * The platform's single PDF rendering port (HR-PORTS-001). An abstract class doubles as the DI

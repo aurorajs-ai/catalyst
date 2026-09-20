@@ -1,10 +1,12 @@
-import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import type { Mock } from 'vitest';
+import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel re-exports
+// `authentication/index.js`, which evaluates AuthenticationModule — a leaf module per
+// HR-MODGRAPH-001 this file has no reason to pull in.
+import { GqlThrottlerGuard } from '@aurora/modules/graphql/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
-import { OAuthRevokeTokenResolver } from './o-auth-revoke-token.resolver';
+import { OAuthRevokeTokenResolver } from './o-auth-revoke-token.resolver.js';
 
 /**
  * Encodes a `clientId:clientSecret` pair as HTTP Basic auth header value (RFC 6749 §2.3.1).
@@ -14,18 +16,16 @@ const basic = (clientId: string, clientSecret: string): string =>
 
 const buildContext = (overrides: { authorization?: string } = {}): { req: Request } => ({
   req: {
-    headers: {
-      ...(overrides.authorization !== undefined ? { authorization: overrides.authorization } : {}),
-    },
+    headers: overrides.authorization !== undefined ? { authorization: overrides.authorization } : {},
   } as unknown as Request,
 });
 
 describe('OAuthRevokeTokenResolver (transport — pure mapping)', () => {
   let resolver: OAuthRevokeTokenResolver;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   const buildModule = async (): Promise<void> => {
-    handler = { main: jest.fn().mockResolvedValue({ revoked: true }) };
+    handler = { main: vi.fn().mockResolvedValue({ revoked: true }) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

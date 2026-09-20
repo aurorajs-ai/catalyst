@@ -1,1 +1,1 @@
-export * from './iam-tag.field-schema';
+export * from './iam-tag.field-schema.js';

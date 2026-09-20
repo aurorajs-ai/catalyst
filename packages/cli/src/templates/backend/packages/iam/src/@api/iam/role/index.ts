@@ -3,10 +3,10 @@
  * @source cliter/iam/role.aurora.yaml
  */
 // 1 - export DTOs
-export { IamCreateRoleDto } from './dto/iam-create-role.dto';
-export { IamRoleDto } from './dto/iam-role.dto';
-export { IamUpdateRoleByIdDto } from './dto/iam-update-role-by-id.dto';
-export { IamUpdateRolesDto } from './dto/iam-update-roles.dto';
+export { IamCreateRoleDto } from './dto/iam-create-role.dto.js';
+export { IamRoleDto } from './dto/iam-role.dto.js';
+export { IamUpdateRoleByIdDto } from './dto/iam-update-role-by-id.dto.js';
+export { IamUpdateRolesDto } from './dto/iam-update-roles.dto.js';
 
 // 2 - export controllers
 export {
@@ -39,30 +39,30 @@ export {
 };
 
 // 4 - import controllers
-import { IamCreateRoleController } from './controllers/iam-create-role.controller';
-import { IamCreateRolesController } from './controllers/iam-create-roles.controller';
-import { IamDeleteRoleByIdController } from './controllers/iam-delete-role-by-id.controller';
-import { IamDeleteRolesController } from './controllers/iam-delete-roles.controller';
-import { IamFindRoleByIdController } from './controllers/iam-find-role-by-id.controller';
-import { IamFindRoleController } from './controllers/iam-find-role.controller';
-import { IamGetRolesController } from './controllers/iam-get-roles.controller';
-import { IamInheritPermissionsRoleRoleController } from './controllers/iam-inherit-permissions-role-role.controller';
-import { IamPaginateRolesController } from './controllers/iam-paginate-roles.controller';
-import { IamUpdateRoleByIdController } from './controllers/iam-update-role-by-id.controller';
-import { IamUpdateRolesController } from './controllers/iam-update-roles.controller';
+import { IamCreateRoleController } from './controllers/iam-create-role.controller.js';
+import { IamCreateRolesController } from './controllers/iam-create-roles.controller.js';
+import { IamDeleteRoleByIdController } from './controllers/iam-delete-role-by-id.controller.js';
+import { IamDeleteRolesController } from './controllers/iam-delete-roles.controller.js';
+import { IamFindRoleByIdController } from './controllers/iam-find-role-by-id.controller.js';
+import { IamFindRoleController } from './controllers/iam-find-role.controller.js';
+import { IamGetRolesController } from './controllers/iam-get-roles.controller.js';
+import { IamInheritPermissionsRoleRoleController } from './controllers/iam-inherit-permissions-role-role.controller.js';
+import { IamPaginateRolesController } from './controllers/iam-paginate-roles.controller.js';
+import { IamUpdateRoleByIdController } from './controllers/iam-update-role-by-id.controller.js';
+import { IamUpdateRolesController } from './controllers/iam-update-roles.controller.js';
 
 // 5 - import resolvers
-import { IamCreateRoleResolver } from './resolvers/iam-create-role.resolver';
-import { IamCreateRolesResolver } from './resolvers/iam-create-roles.resolver';
-import { IamDeleteRoleByIdResolver } from './resolvers/iam-delete-role-by-id.resolver';
-import { IamDeleteRolesResolver } from './resolvers/iam-delete-roles.resolver';
-import { IamFindRoleByIdResolver } from './resolvers/iam-find-role-by-id.resolver';
-import { IamFindRoleResolver } from './resolvers/iam-find-role.resolver';
-import { IamGetRolesResolver } from './resolvers/iam-get-roles.resolver';
-import { IamInheritPermissionsRoleRoleResolver } from './resolvers/iam-inherit-permissions-role-role.resolver';
-import { IamPaginateRolesResolver } from './resolvers/iam-paginate-roles.resolver';
-import { IamUpdateRoleByIdResolver } from './resolvers/iam-update-role-by-id.resolver';
-import { IamUpdateRolesResolver } from './resolvers/iam-update-roles.resolver';
+import { IamCreateRoleResolver } from './resolvers/iam-create-role.resolver.js';
+import { IamCreateRolesResolver } from './resolvers/iam-create-roles.resolver.js';
+import { IamDeleteRoleByIdResolver } from './resolvers/iam-delete-role-by-id.resolver.js';
+import { IamDeleteRolesResolver } from './resolvers/iam-delete-roles.resolver.js';
+import { IamFindRoleByIdResolver } from './resolvers/iam-find-role-by-id.resolver.js';
+import { IamFindRoleResolver } from './resolvers/iam-find-role.resolver.js';
+import { IamGetRolesResolver } from './resolvers/iam-get-roles.resolver.js';
+import { IamInheritPermissionsRoleRoleResolver } from './resolvers/iam-inherit-permissions-role-role.resolver.js';
+import { IamPaginateRolesResolver } from './resolvers/iam-paginate-roles.resolver.js';
+import { IamUpdateRoleByIdResolver } from './resolvers/iam-update-role-by-id.resolver.js';
+import { IamUpdateRolesResolver } from './resolvers/iam-update-roles.resolver.js';
 
 export const IamRoleApiControllers = [
   IamCreateRoleController,

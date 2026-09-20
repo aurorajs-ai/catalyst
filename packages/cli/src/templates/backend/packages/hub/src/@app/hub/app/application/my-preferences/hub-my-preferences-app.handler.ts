@@ -5,8 +5,8 @@
  * MANUALLY MAINTAINED — handler body implementing the my-preferences business logic.
  * Re-apply after regen: currentAccount injection, account-scoped query.
  */
-import { HubAppPreference, IamAccount } from '@api/graphql';
-import { HubGetAppsAccountsService } from '@app/hub/app-account';
+import { HubAppPreference, IamAccount } from '@api/graphql.js';
+import { HubGetAppsAccountsService } from '@app/hub/app-account/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

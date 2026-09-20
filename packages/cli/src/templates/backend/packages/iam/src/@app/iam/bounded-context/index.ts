@@ -3,35 +3,35 @@
  * @source cliter/iam/bounded-context.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { IamDrizzleBoundedContextRepository } from './infrastructure/drizzle/iam-drizzle-bounded-context.repository';
-export { iamBoundedContextTable } from './infrastructure/drizzle/iam-drizzle-bounded-context.schema';
+export { IamDrizzleBoundedContextRepository } from './infrastructure/drizzle/iam-drizzle-bounded-context.repository.js';
+export { iamBoundedContextTable } from './infrastructure/drizzle/iam-drizzle-bounded-context.schema.js';
 
 // 3 - import services
-import { IamCreateBoundedContextService } from './application/create/iam-create-bounded-context.service';
-import { IamCreateBoundedContextsService } from './application/create/iam-create-bounded-contexts.service';
-import { IamDeleteBoundedContextByIdService } from './application/delete/iam-delete-bounded-context-by-id.service';
-import { IamDeleteBoundedContextsService } from './application/delete/iam-delete-bounded-contexts.service';
-import { IamFindBoundedContextByIdService } from './application/find/iam-find-bounded-context-by-id.service';
-import { IamFindBoundedContextService } from './application/find/iam-find-bounded-context.service';
-import { IamGetBoundedContextsService } from './application/get/iam-get-bounded-contexts.service';
-import { IamPaginateBoundedContextsService } from './application/paginate/iam-paginate-bounded-contexts.service';
-import { IamUpdateBoundedContextByIdService } from './application/update/iam-update-bounded-context-by-id.service';
-import { IamUpdateBoundedContextsService } from './application/update/iam-update-bounded-contexts.service';
+import { IamCreateBoundedContextService } from './application/create/iam-create-bounded-context.service.js';
+import { IamCreateBoundedContextsService } from './application/create/iam-create-bounded-contexts.service.js';
+import { IamDeleteBoundedContextByIdService } from './application/delete/iam-delete-bounded-context-by-id.service.js';
+import { IamDeleteBoundedContextsService } from './application/delete/iam-delete-bounded-contexts.service.js';
+import { IamFindBoundedContextByIdService } from './application/find/iam-find-bounded-context-by-id.service.js';
+import { IamFindBoundedContextService } from './application/find/iam-find-bounded-context.service.js';
+import { IamGetBoundedContextsService } from './application/get/iam-get-bounded-contexts.service.js';
+import { IamPaginateBoundedContextsService } from './application/paginate/iam-paginate-bounded-contexts.service.js';
+import { IamUpdateBoundedContextByIdService } from './application/update/iam-update-bounded-context-by-id.service.js';
+import { IamUpdateBoundedContextsService } from './application/update/iam-update-bounded-contexts.service.js';
 
 // 4 - import handlers
-import { IamCreateBoundedContextHandler } from './application/create/iam-create-bounded-context.handler';
-import { IamCreateBoundedContextsHandler } from './application/create/iam-create-bounded-contexts.handler';
-import { IamDeleteBoundedContextByIdHandler } from './application/delete/iam-delete-bounded-context-by-id.handler';
-import { IamDeleteBoundedContextsHandler } from './application/delete/iam-delete-bounded-contexts.handler';
-import { IamFindBoundedContextByIdHandler } from './application/find/iam-find-bounded-context-by-id.handler';
-import { IamFindBoundedContextHandler } from './application/find/iam-find-bounded-context.handler';
-import { IamGetBoundedContextsHandler } from './application/get/iam-get-bounded-contexts.handler';
-import { IamPaginateBoundedContextsHandler } from './application/paginate/iam-paginate-bounded-contexts.handler';
-import { IamUpdateBoundedContextByIdHandler } from './application/update/iam-update-bounded-context-by-id.handler';
-import { IamUpdateBoundedContextsHandler } from './application/update/iam-update-bounded-contexts.handler';
+import { IamCreateBoundedContextHandler } from './application/create/iam-create-bounded-context.handler.js';
+import { IamCreateBoundedContextsHandler } from './application/create/iam-create-bounded-contexts.handler.js';
+import { IamDeleteBoundedContextByIdHandler } from './application/delete/iam-delete-bounded-context-by-id.handler.js';
+import { IamDeleteBoundedContextsHandler } from './application/delete/iam-delete-bounded-contexts.handler.js';
+import { IamFindBoundedContextByIdHandler } from './application/find/iam-find-bounded-context-by-id.handler.js';
+import { IamFindBoundedContextHandler } from './application/find/iam-find-bounded-context.handler.js';
+import { IamGetBoundedContextsHandler } from './application/get/iam-get-bounded-contexts.handler.js';
+import { IamPaginateBoundedContextsHandler } from './application/paginate/iam-paginate-bounded-contexts.handler.js';
+import { IamUpdateBoundedContextByIdHandler } from './application/update/iam-update-bounded-context-by-id.handler.js';
+import { IamUpdateBoundedContextsHandler } from './application/update/iam-update-bounded-contexts.handler.js';
 
 // 5 - export services
 export {

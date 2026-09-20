@@ -4,15 +4,15 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import dayjs from 'dayjs';
-import advancedFormat from 'dayjs/plugin/advancedFormat';
-import dayOfYear from 'dayjs/plugin/dayOfYear';
-import isoWeek from 'dayjs/plugin/isoWeek';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
-import weekOfYear from 'dayjs/plugin/weekOfYear';
+import advancedFormat from 'dayjs/plugin/advancedFormat.js';
+import dayOfYear from 'dayjs/plugin/dayOfYear.js';
+import isoWeek from 'dayjs/plugin/isoWeek.js';
+import timezone from 'dayjs/plugin/timezone.js';
+import utc from 'dayjs/plugin/utc.js';
+import weekOfYear from 'dayjs/plugin/weekOfYear.js';
 import { json, urlencoded } from 'express';
-import { logger } from './@aurora/services';
-import { AppModule } from './app.module';
+import { logger } from './@aurora/services/index.js';
+import { AppModule } from './app.module.js';
 
 // dayjs configuration
 dayjs.extend(utc);
@@ -46,10 +46,11 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  // set graphql upload files, workaround for import graphql-upload
-  const { default: graphqlUploadExpress } = await (eval(
-    "import('graphql-upload/graphqlUploadExpress.mjs')",
-  ) as Promise<typeof import('graphql-upload/graphqlUploadExpress.mjs')>);
+  // set graphql upload files — graphql-upload ships no CJS entry, so it is reached
+  // through a dynamic import even though the rest of this file resolves statically.
+  const { default: graphqlUploadExpress } = await import(
+    'graphql-upload/graphqlUploadExpress.mjs'
+  );
   app.use(
     '/graphql',
     graphqlUploadExpress({
@@ -117,4 +118,4 @@ async function bootstrap(): Promise<void> {
   await app.listen(configService.get<number>('APP_PORT') ?? 3000);
 }
 
-bootstrap();
+void bootstrap();

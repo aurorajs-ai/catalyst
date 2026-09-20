@@ -1,11 +1,13 @@
-import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import type { Mock } from 'vitest';
+import { OAuthCredentialGrantTypeEnum, type OAuthTokens } from '@api/graphql.js';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel re-exports
+// `authentication/index.js`, which evaluates AuthenticationModule — a leaf module per
+// HR-MODGRAPH-001 this file has no reason to pull in.
+import { GqlThrottlerGuard } from '@aurora/modules/graphql/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
-import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver';
+import { OAuthCreateTokenResolver } from './o-auth-create-token.resolver.js';
 
 /**
  * Encodes a `clientId:clientSecret` pair as HTTP Basic auth header value (RFC 6749 §2.3.1).
@@ -39,10 +41,10 @@ const buildHandlerResponse = (overrides: Partial<Record<string, unknown>> = {}) 
 
 describe('OAuthCreateTokenResolver (transport — pure mapping)', () => {
   let resolver: OAuthCreateTokenResolver;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   const buildModule = async (): Promise<void> => {
-    handler = { main: jest.fn().mockResolvedValue(buildHandlerResponse()) };
+    handler = { main: vi.fn().mockResolvedValue(buildHandlerResponse()) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

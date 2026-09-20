@@ -27,27 +27,27 @@
  * imported from @aurora/ (BC-neutral).
  */
 
-import { IamAccountTypeEnum } from '@api/graphql';
+import { IamAccountTypeEnum } from '@api/graphql.js';
 import {
   IamCountAccountService,
   IamCreateAccountService,
   IamFindAccountService,
   IamUpdateAccountByIdService,
-} from '@app/iam/account';
-import { IamGetPermissionsService } from '@app/iam/permission';
+} from '@app/iam/account/index.js';
+import { IamGetPermissionsService } from '@app/iam/permission/index.js';
 import {
   IamCreatePermissionsRolesService,
   IamGetPermissionsRolesService,
-} from '@app/iam/permission-role';
-import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role';
-import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account';
+} from '@app/iam/permission-role/index.js';
+import { IamCreateRoleService, IamFindRoleService, IamGetRolesService } from '@app/iam/role/index.js';
+import { IamCreateRoleAccountService, IamFindRoleAccountByIdService } from '@app/iam/role-account/index.js';
 import {
   BOOTSTRAP_ADMIN_ACCOUNT_ID,
   BOOTSTRAP_ADMIN_ROLE_ID,
   iamCreatePermissionsFromRoles,
-} from '@app/iam/shared';
-import { IamCreateUserHandler } from '@app/iam/user';
-import { bootstrapSeederIsEnabled } from '@aurora/services';
+} from '@app/iam/shared/index.js';
+import { IamCreateUserHandler } from '@app/iam/user/index.js';
+import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 

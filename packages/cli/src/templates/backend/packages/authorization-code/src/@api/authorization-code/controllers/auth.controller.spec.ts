@@ -1,15 +1,4 @@
-// Break the ESM import chain that @Auth → @aurora/decorators → @aurora/modules/authentication
-// → authentication.module → aurora-hub-consumer.adapter → jwks-rsa (ESM) would trigger.
-// jwks-rsa is an ESM-only package that ts-jest cannot transform under CommonJS mode.
-// See project memory: [Jest + @Auth ESM limitation].
-// We mock the barrel so the decorator becomes a no-op in this test environment.
-jest.mock('@aurora/decorators', () => ({
-  Auth:
-    (..._args: unknown[]) =>
-    (_target: unknown, _key: unknown, descriptor: PropertyDescriptor) =>
-      descriptor,
-}));
-
+import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -18,8 +7,8 @@ import type { AxiosError } from 'axios';
 import type { Response } from 'express';
 import { of, throwError } from 'rxjs';
 
-import { PkceVerifierStoreService } from '../pkce';
-import { AuthController } from './auth.controller';
+import { PkceVerifierStoreService } from '../pkce/index.js';
+import { AuthController } from './auth.controller.js';
 
 /**
  * Builds a minimal AxiosError-like object that resembles what Axios throws when the hub
@@ -48,10 +37,9 @@ function makeAxiosError(status: number, errorBody: Record<string, string>): Axio
  * Unit tests for AuthController.
  *
  * The BFF calls the hub via HttpService — all hub calls are mocked.
- * The controller is PUBLIC (no @Auth on the login/token/refresh paths), so it is
- * unit-testable without the ESM-import limitation noted in project memory
- * [Jest + @Auth ESM limitation]. The @Auth-decorated endpoints (verify, me) are
- * covered by code-review + smoke as per that convention.
+ * The controller is instantiated directly via `TestingModule.get()` and its methods
+ * called as plain functions, so the `@Auth`-decorated endpoints' guards (never invoked
+ * outside a real HTTP pipeline) do not need to be provided here.
  *
  * Tasks covered:
  *   3.2 — login: PKCE redirect assertions
@@ -64,7 +52,7 @@ describe('AuthController', () => {
   let verifierStore: PkceVerifierStoreService;
 
   const mockConfigService = {
-    get: jest.fn((key: string, defaultValue?: string) => {
+    get: vi.fn((key: string, defaultValue?: string) => {
       const config: Record<string, string> = {
         OAUTH_HUB_SERVER_URL: 'http://hub:8080',
         // OAUTH_APPLICATION_CODE holds the application CODE (e.g. 'aurora'), not a UUID.
@@ -79,11 +67,11 @@ describe('AuthController', () => {
   };
 
   const mockHttpService = {
-    post: jest.fn(),
+    post: vi.fn(),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -105,11 +93,11 @@ describe('AuthController', () => {
   // Task 3.2 — GET /auth/login
   // ---------------------------------------------------------------------------
   describe('login', () => {
-    let redirectSpy: jest.Mock;
+    let redirectSpy: Mock;
     let fakeRes: Response;
 
     beforeEach(() => {
-      redirectSpy = jest.fn();
+      redirectSpy = vi.fn();
       fakeRes = { redirect: redirectSpy } as unknown as Response;
     });
 
@@ -173,7 +161,7 @@ describe('AuthController', () => {
     });
 
     it('stashes the verifier in the store under the emitted state', () => {
-      const putSpy = jest.spyOn(verifierStore, 'put');
+      const putSpy = vi.spyOn(verifierStore, 'put');
 
       controller.login(fakeRes);
 
@@ -184,8 +172,8 @@ describe('AuthController', () => {
     });
 
     it('each call produces a fresh state and code_challenge (randomness)', () => {
-      const redirect1 = jest.fn();
-      const redirect2 = jest.fn();
+      const redirect1 = vi.fn();
+      const redirect2 = vi.fn();
       const res1 = { redirect: redirect1 } as unknown as Response;
       const res2 = { redirect: redirect2 } as unknown as Response;
 
@@ -292,7 +280,7 @@ describe('AuthController', () => {
     it('rejects with BadRequestException when state has already been consumed', async () => {
       verifierStore.put('once-only', 'verifier');
       await controller.exchangeToken({ code: 'first', state: 'once-only' });
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       mockHttpService.post.mockReturnValue(of(hubTokenResponse));
 
       // Second exchange with the same state must fail without calling the hub.
@@ -546,11 +534,11 @@ describe('AuthController', () => {
   // Task 5.1 — GET /auth/logout (BFF navigable redirect to hub, D8)
   // ---------------------------------------------------------------------------
   describe('logoutRedirect (GET /auth/logout)', () => {
-    let redirectSpy: jest.Mock;
+    let redirectSpy: Mock;
     let fakeRes: Response;
 
     beforeEach(() => {
-      redirectSpy = jest.fn();
+      redirectSpy = vi.fn();
       fakeRes = { redirect: redirectSpy } as unknown as Response;
     });
 
@@ -595,8 +583,8 @@ describe('AuthController', () => {
     });
 
     it('each call produces a fresh state (random, not static)', () => {
-      const redirect1 = jest.fn();
-      const redirect2 = jest.fn();
+      const redirect1 = vi.fn();
+      const redirect2 = vi.fn();
       const res1 = { redirect: redirect1 } as unknown as Response;
       const res2 = { redirect: redirect2 } as unknown as Response;
 

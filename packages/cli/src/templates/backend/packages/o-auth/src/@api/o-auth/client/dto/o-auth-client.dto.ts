@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
-import { OAuthAccessTokenDto } from '@api/o-auth/access-token';
-import { OAuthApplicationDto } from '@api/o-auth/application';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { OAuthApplicationDto } from '@api/o-auth/application/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthClientDto {
@@ -34,7 +35,7 @@ export class OAuthClientDto {
     description:
       'Many-to-many relationship with OAuth applications. A client can belong to multiple applications, allowing shared client configurations across different services.',
   })
-  applications?: OAuthApplicationDto[];
+  applications?: WrapperType<OAuthApplicationDto>[];
 
   @ApiProperty({
     type: Array,
@@ -98,7 +99,7 @@ export class OAuthClientDto {
     description:
       'One-to-many relationship with access tokens. A client can have multiple active access tokens, each representing a different user session or API consumer.',
   })
-  accessTokens?: OAuthAccessTokenDto[];
+  accessTokens?: WrapperType<OAuthAccessTokenDto>[];
 
   @ApiProperty({
     type: String,

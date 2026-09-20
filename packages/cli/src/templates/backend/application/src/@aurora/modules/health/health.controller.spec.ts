@@ -1,5 +1,5 @@
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { HealthController } from './health.controller';
+import { HealthController } from './health.controller.js';
 
 // @nestjs/throttler v6 stores metadata under string constants (not exported from the package
 // index). We read from the constants file directly to avoid coupling to implementation details.

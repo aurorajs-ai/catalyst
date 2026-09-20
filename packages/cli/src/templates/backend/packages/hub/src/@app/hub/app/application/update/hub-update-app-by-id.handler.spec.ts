@@ -4,8 +4,8 @@ import { ForbiddenException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
-import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app';
-import { HubUpdateAppByIdHandler } from './hub-update-app-by-id.handler';
+import { HubFindAppByIdService, HubUpdateAppByIdService } from '@app/hub/app/index.js';
+import { HubUpdateAppByIdHandler } from './hub-update-app-by-id.handler.js';
 
 // Valid UUIDs required because @Sanitize (id type-handler) validates UUID format before main() runs.
 const APP_ID = 'a1b2c3d4-0000-4000-a000-000000000001';
@@ -15,12 +15,12 @@ const ATTACKER_APP_ID = 'deadbeef-0000-4000-a000-000000000099';
 describe('HubUpdateAppByIdHandler — immutability strip', () => {
   let handler: HubUpdateAppByIdHandler;
 
-  const updateByIdService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
+  const updateByIdService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent reads this.eventEmitter
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const moduleRef = await Test.createTestingModule({
       providers: [

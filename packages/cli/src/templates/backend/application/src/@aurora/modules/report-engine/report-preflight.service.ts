@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import type { Pool } from 'pg';
 
-import { REPORT_DB_POOL } from './report-db-pool.token';
+import { REPORT_DB_POOL } from './report-db-pool.token.js';
 
 /**
  * Boot-time preflight for the read-only report database pool.

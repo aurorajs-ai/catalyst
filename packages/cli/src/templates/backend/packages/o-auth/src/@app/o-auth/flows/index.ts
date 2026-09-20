@@ -3,25 +3,25 @@
  */
 
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export types
-export type { JwksDocument } from './application/get-jwks/o-auth-get-jwks.handler';
+export type { JwksDocument } from './application/get-jwks/o-auth-get-jwks.handler.js';
 
 // 3 - import services
-import { OAuthCreateTokenAuthorizationCodeService } from './application/create-token/services/o-auth-create-token-authorization-code.service';
-import { OAuthCreateTokenPasswordService } from './application/create-token/services/o-auth-create-token-password.service';
-import { OAuthCreateTokenRefreshService } from './application/create-token/services/o-auth-create-token-refresh.service';
-import { OAuthCreateImpersonateTokenService } from './application/impersonate-token/services/o-auth-create-impersonate-token.service';
-import { OAuthRevokeTokenService } from './application/revoke-token/services/o-auth-revoke-token.service';
-import { OAuthHubSessionService } from './application/session/o-auth-hub-session.service';
+import { OAuthCreateTokenAuthorizationCodeService } from './application/create-token/services/o-auth-create-token-authorization-code.service.js';
+import { OAuthCreateTokenPasswordService } from './application/create-token/services/o-auth-create-token-password.service.js';
+import { OAuthCreateTokenRefreshService } from './application/create-token/services/o-auth-create-token-refresh.service.js';
+import { OAuthCreateImpersonateTokenService } from './application/impersonate-token/services/o-auth-create-impersonate-token.service.js';
+import { OAuthRevokeTokenService } from './application/revoke-token/services/o-auth-revoke-token.service.js';
+import { OAuthHubSessionService } from './application/session/o-auth-hub-session.service.js';
 
 // 4 - import handlers
-import { OAuthAuthorizeHandler } from './application/authorize/o-auth-authorize.handler';
-import { OAuthCreateTokenHandler } from './application/create-token/o-auth-create-token.handler';
-import { OAuthGetJwksHandler } from './application/get-jwks/o-auth-get-jwks.handler';
-import { OAuthCreateImpersonateTokenHandler } from './application/impersonate-token/o-auth-create-impersonate-token.handler';
-import { OAuthRevokeTokenHandler } from './application/revoke-token/o-auth-revoke-token.handler';
+import { OAuthAuthorizeHandler } from './application/authorize/o-auth-authorize.handler.js';
+import { OAuthCreateTokenHandler } from './application/create-token/o-auth-create-token.handler.js';
+import { OAuthGetJwksHandler } from './application/get-jwks/o-auth-get-jwks.handler.js';
+import { OAuthCreateImpersonateTokenHandler } from './application/impersonate-token/o-auth-create-impersonate-token.handler.js';
+import { OAuthRevokeTokenHandler } from './application/revoke-token/o-auth-revoke-token.handler.js';
 
 export const OAuthFlowsHandlers = [
   OAuthAuthorizeHandler,

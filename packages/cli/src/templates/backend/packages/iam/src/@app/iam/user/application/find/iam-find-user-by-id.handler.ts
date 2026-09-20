@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/user.aurora.yaml
  */
-import { IamUser } from '@api/graphql';
-import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service';
-import { IamUserFieldSchema } from '@app/iam/user/domain';
+import { IamUser } from '@api/graphql.js';
+import { IamFindUserByIdService } from '@app/iam/user/application/find/iam-find-user-by-id.service.js';
+import { IamUserFieldSchema } from '@app/iam/user/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

@@ -1,9 +1,9 @@
-import { CoreLang } from '@api/graphql';
+import { CoreLang } from '@api/graphql.js';
 import { CoreGetLangsService } from '@aurorajs.dev/core-back';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
-import { coreLangs } from './core-langs';
+import { coreLangs } from './core-langs.js';
 
 @Injectable()
 export class CoreGetLangsFromJsonService implements CoreGetLangsService {

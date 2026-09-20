@@ -1,6 +1,7 @@
-import type { PaginationInput, ReportCube, ReportSelection } from '../report-cube.types';
-import type { BuilderResult } from '../report-query.builder';
-import { ClientMode } from './client-mode';
+import type { Mock } from 'vitest';
+import type { PaginationInput, ReportCube, ReportSelection } from '../report-cube.types.js';
+import type { BuilderResult } from '../report-query.builder.js';
+import { ClientMode } from './client-mode.js';
 
 // ---------------------------------------------------------------------------
 // Fixture
@@ -36,9 +37,9 @@ function makeRows(n: number): unknown[][] {
 }
 
 /** Simulates a builder that returns `rowCount` rows (capped by the limit option). */
-function makeBuilder(rowCount: number): { buildAndExecute: jest.Mock } {
+function makeBuilder(rowCount: number): { buildAndExecute: Mock } {
   return {
-    buildAndExecute: jest.fn().mockImplementation((_cube, _sel, _predicates, options) => {
+    buildAndExecute: vi.fn().mockImplementation((_cube, _sel, _predicates, options) => {
       const limit = options?.limit ?? rowCount;
       const rows = makeRows(Math.min(rowCount, limit));
       const result: BuilderResult = {

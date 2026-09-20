@@ -159,21 +159,26 @@ longer wanted, that is a deliberate removal decision made by the team, not an au
 The BC's own `infrastructure/index.ts` / `shared/index.ts` barrels — AND the `@config` composition
 point — must **NEVER** import anything from a non-wired provider submodule. A barrel executes in FULL
 at import time — one re-export line, or one stray import in `@config`, silently reintroduces the SDK
-into every consumer. Guard this with a Jest test that makes the SDK module throw the instant it's
-required, then asserts importing the core barrels AND the composition point does not throw:
+into every consumer. Guard this with a Vitest test that makes the SDK module throw the instant it's
+imported, then asserts importing the core barrels AND the composition point does not throw:
 
 ```ts
 // storage-account-azure-sdk-isolation.spec.ts
-jest.mock('@azure/storage-blob', () => {
+vi.mock('@azure/storage-blob', () => {
   throw new Error('@azure/storage-blob must not be reachable through the storage-account BC core barrels');
 });
 
-it('does not pull @azure/storage-blob when importing the file-manager barrel', () => {
-  expect(() => require('@app/storage-account/file-manager')).not.toThrow();
-});
+describe('storage-account core barrels stay Azure-SDK-free', () => {
+  // Dynamic import, not require(): Vitest's require shim only resolves Node's own CJS
+  // extensions and does not know the `@app`/`@config` path aliases — both are
+  // vite-tsconfig-paths/esbuild concerns that only a real `import()` goes through.
+  it('does not pull @azure/storage-blob when importing the file-manager barrel', async () => {
+    await expect(import('@app/storage-account/file-manager/index.js')).resolves.toBeDefined();
+  });
 
-it('does not pull @azure/storage-blob when importing the @config composition point', () => {
-  expect(() => require('@config/storage-account')).not.toThrow();
+  it('does not pull @azure/storage-blob when importing the @config composition point', async () => {
+    await expect(import('@config/storage-account/index.js')).resolves.toBeDefined();
+  });
 });
 ```
 
@@ -190,7 +195,7 @@ observed to fail is not proof of anything.
 ## Testing the composition point
 
 Because the binding is hand-wired (fixed `useClass`, no env read), the spec is a plain import — no
-`jest.isolateModules` dance is needed (that machinery was for re-testing an env-frozen module value
+module-isolation dance is needed (that machinery was for re-testing an env-frozen module value
 per case; there is only one case now). Assert two things: (1) each token binds via `useClass` to the
 expected concrete class, and (2) constructing the bound classes never throws with no other-provider
 env/config present — proving the wired provider has no hidden dependency on the unwired one's
@@ -220,17 +225,15 @@ branch that could produce a mix).
 
 A full `app.listen()` boot needing Postgres/env is often unavailable in CI-less or sandboxed
 contexts. NestJS evaluates a `@Module()`'s `providers:` array (here, the spread of the binding array)
-at MODULE-DECORATION time — i.e. the instant the module FILE is `require`d, before any DI container
-starts. In principle that makes `require`-ing the composition root (with the SDK mocked to throw) an
-equivalent proof that boot never reaches an unwired provider's SDK. In practice, if the BC module
+at MODULE-DECORATION time — i.e. the instant the module FILE is imported, before any DI container
+starts. That makes dynamically `import()`-ing the composition root (with the SDK mocked to throw) an
+equivalent proof that boot never reaches an unwired provider's SDK, including when the BC module
 transitively imports `@aurora/shared.module` → `@aurora/modules/authentication` (any `@Auth`-guarded
-surface), this `require` fails in ts-jest for an UNRELATED reason: `jwks-rsa` ships ESM ts-jest cannot
-transform (see `catalyst-backend-testing` skill, "decorator-fires-in-TestingModule" family of
-gotchas, and memory `reference_jest_auth_esm_limitation`). When that happens, don't fight it — fall
-back to testing the composition point in isolation (previous section) plus the barrel-isolation test;
-together they cover the same property (the wired provider needs no other-provider config; the
-unwired provider's SDK is unreachable through the BC core or `@config`) without needing the full
-module graph to load under Jest.
+surface): Vitest resolves the real `jose`/`jwks-rsa` ESM chain natively, so that import needs no
+fallback. Prefer testing the composition point in isolation (previous section) plus the
+barrel-isolation test when the full module graph is not the property under test — together they
+cover the same property (the wired provider needs no other-provider config; the unwired provider's
+SDK is unreachable through the BC core or `@config`) with a narrower, faster suite.
 
 ## Checklist for adopting or adding a provider (e.g. switching to Azure, or adding AWS S3)
 

@@ -1,1 +1,1 @@
-export * from './o-auth-authorization-code.field-schema';
+export * from './o-auth-authorization-code.field-schema.js';

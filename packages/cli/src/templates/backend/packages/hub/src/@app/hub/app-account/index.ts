@@ -3,33 +3,33 @@
  * @source cliter/hub/app-account.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { HubDrizzleAppAccountRepository } from './infrastructure/drizzle/hub-drizzle-app-account.repository';
-export { hubAppAccountTable } from './infrastructure/drizzle/hub-drizzle-app-account.schema';
+export { HubDrizzleAppAccountRepository } from './infrastructure/drizzle/hub-drizzle-app-account.repository.js';
+export { hubAppAccountTable } from './infrastructure/drizzle/hub-drizzle-app-account.schema.js';
 
 // 3 - import services
-import { HubCreateAppAccountService } from './application/create/hub-create-app-account.service';
-import { HubCreateAppsAccountsService } from './application/create/hub-create-apps-accounts.service';
-import { HubDeleteAppAccountByIdService } from './application/delete/hub-delete-app-account-by-id.service';
-import { HubDeleteAppsAccountsService } from './application/delete/hub-delete-apps-accounts.service';
-import { HubFindAppAccountByIdService } from './application/find/hub-find-app-account-by-id.service';
-import { HubFindAppAccountService } from './application/find/hub-find-app-account.service';
-import { HubGetAppsAccountsService } from './application/get/hub-get-apps-accounts.service';
-import { HubPaginateAppsAccountsService } from './application/paginate/hub-paginate-apps-accounts.service';
-import { HubUpdateAppAccountByIdService } from './application/update/hub-update-app-account-by-id.service';
+import { HubCreateAppAccountService } from './application/create/hub-create-app-account.service.js';
+import { HubCreateAppsAccountsService } from './application/create/hub-create-apps-accounts.service.js';
+import { HubDeleteAppAccountByIdService } from './application/delete/hub-delete-app-account-by-id.service.js';
+import { HubDeleteAppsAccountsService } from './application/delete/hub-delete-apps-accounts.service.js';
+import { HubFindAppAccountByIdService } from './application/find/hub-find-app-account-by-id.service.js';
+import { HubFindAppAccountService } from './application/find/hub-find-app-account.service.js';
+import { HubGetAppsAccountsService } from './application/get/hub-get-apps-accounts.service.js';
+import { HubPaginateAppsAccountsService } from './application/paginate/hub-paginate-apps-accounts.service.js';
+import { HubUpdateAppAccountByIdService } from './application/update/hub-update-app-account-by-id.service.js';
 
 // 4 - import handlers
-import { HubCreateAppAccountHandler } from './application/create/hub-create-app-account.handler';
-import { HubCreateAppsAccountsHandler } from './application/create/hub-create-apps-accounts.handler';
-import { HubDeleteAppAccountByIdHandler } from './application/delete/hub-delete-app-account-by-id.handler';
-import { HubDeleteAppsAccountsHandler } from './application/delete/hub-delete-apps-accounts.handler';
-import { HubFindAppAccountByIdHandler } from './application/find/hub-find-app-account-by-id.handler';
-import { HubFindAppAccountHandler } from './application/find/hub-find-app-account.handler';
-import { HubGetAppsAccountsHandler } from './application/get/hub-get-apps-accounts.handler';
-import { HubPaginateAppsAccountsHandler } from './application/paginate/hub-paginate-apps-accounts.handler';
-import { HubUpdateAppAccountByIdHandler } from './application/update/hub-update-app-account-by-id.handler';
+import { HubCreateAppAccountHandler } from './application/create/hub-create-app-account.handler.js';
+import { HubCreateAppsAccountsHandler } from './application/create/hub-create-apps-accounts.handler.js';
+import { HubDeleteAppAccountByIdHandler } from './application/delete/hub-delete-app-account-by-id.handler.js';
+import { HubDeleteAppsAccountsHandler } from './application/delete/hub-delete-apps-accounts.handler.js';
+import { HubFindAppAccountByIdHandler } from './application/find/hub-find-app-account-by-id.handler.js';
+import { HubFindAppAccountHandler } from './application/find/hub-find-app-account.handler.js';
+import { HubGetAppsAccountsHandler } from './application/get/hub-get-apps-accounts.handler.js';
+import { HubPaginateAppsAccountsHandler } from './application/paginate/hub-paginate-apps-accounts.handler.js';
+import { HubUpdateAppAccountByIdHandler } from './application/update/hub-update-app-account-by-id.handler.js';
 
 // 5 - export services
 export {

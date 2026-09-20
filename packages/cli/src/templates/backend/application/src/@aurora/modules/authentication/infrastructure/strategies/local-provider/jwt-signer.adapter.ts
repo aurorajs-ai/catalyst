@@ -3,9 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createPublicKey, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { TokenIssuanceDisabledError } from '../../../domain/errors';
-import type { IHubSessionManager, IJwtSigner, SignedToken } from '../../../domain/ports';
-import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode';
+import { TokenIssuanceDisabledError } from '../../../domain/errors/index.js';
+import type { IHubSessionManager, IJwtSigner, SignedToken } from '../../../domain/ports/index.js';
+import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
 
 const DEFAULT_SESSION_TTL_SECONDS = 28800; // 8 hours
 

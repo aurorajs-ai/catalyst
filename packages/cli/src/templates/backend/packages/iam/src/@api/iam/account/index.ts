@@ -3,10 +3,10 @@
  * @source cliter/iam/account.aurora.yaml
  */
 // 1 - export DTOs
-export { IamAccountDto } from './dto/iam-account.dto';
-export { IamCreateAccountDto } from './dto/iam-create-account.dto';
-export { IamUpdateAccountByIdDto } from './dto/iam-update-account-by-id.dto';
-export { IamUpdateAccountsDto } from './dto/iam-update-accounts.dto';
+export { IamAccountDto } from './dto/iam-account.dto.js';
+export { IamCreateAccountDto } from './dto/iam-create-account.dto.js';
+export { IamUpdateAccountByIdDto } from './dto/iam-update-account-by-id.dto.js';
+export { IamUpdateAccountsDto } from './dto/iam-update-accounts.dto.js';
 
 // 2 - export controllers
 export {
@@ -49,40 +49,40 @@ export {
 };
 
 // 4 - import controllers
-import { IamCheckPasswordMeAccountController } from './controllers/iam-check-password-me-account.controller';
-import { IamCheckUniqueEmailAccountController } from './controllers/iam-check-unique-email-account.controller';
-import { IamCheckUniqueUsernameAccountController } from './controllers/iam-check-unique-username-account.controller';
-import { IamCountAccountController } from './controllers/iam-count-account.controller';
-import { IamCreateAccountController } from './controllers/iam-create-account.controller';
-import { IamDeleteAccountByIdController } from './controllers/iam-delete-account-by-id.controller';
-import { IamDeleteAccountsController } from './controllers/iam-delete-accounts.controller';
-import { IamFindAccountByIdController } from './controllers/iam-find-account-by-id.controller';
-import { IamFindAccountController } from './controllers/iam-find-account.controller';
-import { IamGetAccountsController } from './controllers/iam-get-accounts.controller';
-import { IamMeAccountController } from './controllers/iam-me-account.controller';
-import { IamPaginateAccountsController } from './controllers/iam-paginate-accounts.controller';
-import { IamPaginateWithTenantConstraintAccountsController } from './controllers/iam-paginate-with-tenant-constraint-accounts.controller';
-import { IamUpdateAccountByIdController } from './controllers/iam-update-account-by-id.controller';
-import { IamUpdateAccountsController } from './controllers/iam-update-accounts.controller';
-import { IamUpdateMeAccountController } from './controllers/iam-update-me-account.controller';
+import { IamCheckPasswordMeAccountController } from './controllers/iam-check-password-me-account.controller.js';
+import { IamCheckUniqueEmailAccountController } from './controllers/iam-check-unique-email-account.controller.js';
+import { IamCheckUniqueUsernameAccountController } from './controllers/iam-check-unique-username-account.controller.js';
+import { IamCountAccountController } from './controllers/iam-count-account.controller.js';
+import { IamCreateAccountController } from './controllers/iam-create-account.controller.js';
+import { IamDeleteAccountByIdController } from './controllers/iam-delete-account-by-id.controller.js';
+import { IamDeleteAccountsController } from './controllers/iam-delete-accounts.controller.js';
+import { IamFindAccountByIdController } from './controllers/iam-find-account-by-id.controller.js';
+import { IamFindAccountController } from './controllers/iam-find-account.controller.js';
+import { IamGetAccountsController } from './controllers/iam-get-accounts.controller.js';
+import { IamMeAccountController } from './controllers/iam-me-account.controller.js';
+import { IamPaginateAccountsController } from './controllers/iam-paginate-accounts.controller.js';
+import { IamPaginateWithTenantConstraintAccountsController } from './controllers/iam-paginate-with-tenant-constraint-accounts.controller.js';
+import { IamUpdateAccountByIdController } from './controllers/iam-update-account-by-id.controller.js';
+import { IamUpdateAccountsController } from './controllers/iam-update-accounts.controller.js';
+import { IamUpdateMeAccountController } from './controllers/iam-update-me-account.controller.js';
 
 // 5 - import resolvers
-import { IamCheckPasswordMeAccountResolver } from './resolvers/iam-check-password-me-account.resolver';
-import { IamCheckUniqueEmailAccountResolver } from './resolvers/iam-check-unique-email-account.resolver';
-import { IamCheckUniqueUsernameAccountResolver } from './resolvers/iam-check-unique-username-account.resolver';
-import { IamCountAccountResolver } from './resolvers/iam-count-account.resolver';
-import { IamCreateAccountResolver } from './resolvers/iam-create-account.resolver';
-import { IamDeleteAccountByIdResolver } from './resolvers/iam-delete-account-by-id.resolver';
-import { IamDeleteAccountsResolver } from './resolvers/iam-delete-accounts.resolver';
-import { IamFindAccountByIdResolver } from './resolvers/iam-find-account-by-id.resolver';
-import { IamFindAccountResolver } from './resolvers/iam-find-account.resolver';
-import { IamGetAccountsResolver } from './resolvers/iam-get-accounts.resolver';
-import { IamMeAccountResolver } from './resolvers/iam-me-account.resolver';
-import { IamPaginateAccountsResolver } from './resolvers/iam-paginate-accounts.resolver';
-import { IamPaginateWithTenantConstraintAccountsResolver } from './resolvers/iam-paginate-with-tenant-constraint-accounts.resolver';
-import { IamUpdateAccountByIdResolver } from './resolvers/iam-update-account-by-id.resolver';
-import { IamUpdateAccountsResolver } from './resolvers/iam-update-accounts.resolver';
-import { IamUpdateMeAccountResolver } from './resolvers/iam-update-me-account.resolver';
+import { IamCheckPasswordMeAccountResolver } from './resolvers/iam-check-password-me-account.resolver.js';
+import { IamCheckUniqueEmailAccountResolver } from './resolvers/iam-check-unique-email-account.resolver.js';
+import { IamCheckUniqueUsernameAccountResolver } from './resolvers/iam-check-unique-username-account.resolver.js';
+import { IamCountAccountResolver } from './resolvers/iam-count-account.resolver.js';
+import { IamCreateAccountResolver } from './resolvers/iam-create-account.resolver.js';
+import { IamDeleteAccountByIdResolver } from './resolvers/iam-delete-account-by-id.resolver.js';
+import { IamDeleteAccountsResolver } from './resolvers/iam-delete-accounts.resolver.js';
+import { IamFindAccountByIdResolver } from './resolvers/iam-find-account-by-id.resolver.js';
+import { IamFindAccountResolver } from './resolvers/iam-find-account.resolver.js';
+import { IamGetAccountsResolver } from './resolvers/iam-get-accounts.resolver.js';
+import { IamMeAccountResolver } from './resolvers/iam-me-account.resolver.js';
+import { IamPaginateAccountsResolver } from './resolvers/iam-paginate-accounts.resolver.js';
+import { IamPaginateWithTenantConstraintAccountsResolver } from './resolvers/iam-paginate-with-tenant-constraint-accounts.resolver.js';
+import { IamUpdateAccountByIdResolver } from './resolvers/iam-update-account-by-id.resolver.js';
+import { IamUpdateAccountsResolver } from './resolvers/iam-update-accounts.resolver.js';
+import { IamUpdateMeAccountResolver } from './resolvers/iam-update-me-account.resolver.js';
 
 export const IamAccountApiControllers = [
   IamCreateAccountController,

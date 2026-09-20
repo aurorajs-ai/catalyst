@@ -1,4 +1,4 @@
-import type { AuthenticatedAccount } from './ports/account-loader.port';
+import type { AuthenticatedAccount } from './ports/account-loader.port.js';
 
 /**
  * Factory that returns a fresh anonymous `AuthenticatedAccount` per request.

@@ -1,8 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 
-import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types';
-import { REPORT_DB_POOL } from './report-db-pool.token';
+import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types.js';
+import { REPORT_DB_POOL } from './report-db-pool.token.js';
 
 /** Options passed to `buildAndExecute` for extra binds (e.g. tenant values). */
 export interface BuildExecuteOptions {
@@ -159,7 +159,7 @@ export class ReportQueryBuilder {
     tenantPredicates: string[],
     options: BuildExecuteOptions = {},
   ): { sql: string; bind: Record<string, unknown> } {
-    const bind: Record<string, unknown> = { ...(options.binds ?? {}) };
+    const bind: Record<string, unknown> = { ...options.binds };
 
     const selectParts = this.buildSelectParts(cube, selection);
     const fromClause = cube.primaryTableSql;
