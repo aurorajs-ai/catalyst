@@ -121,6 +121,16 @@ jobs:
       - name: Build project
         run: pnpm --filter aurora-back build
 
+      # The test runner transforms modules and does not reproduce Node's ESM
+      # evaluation: an import cycle read while a module loads, or a top-level
+      # await that breaks a require()-based loader, passes every suite and
+      # fails only here.
+      - name: Load the compiled application graph
+        working-directory: backend
+        run: |
+          node -e "await import('./dist/src/app.module.js')"
+          node -e "require('./dist/src/app.module.js')"
+
       - name: Copy graphQL files
         working-directory: backend
         run: |
