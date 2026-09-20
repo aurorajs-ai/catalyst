@@ -20,7 +20,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 
 const backendPackageJson = JSON.parse(
-  fs.readFileSync(path.resolve(__dirname, '../../../package.json'), 'utf-8'),
+  fs.readFileSync(path.resolve(import.meta.dirname, '../../../package.json'), 'utf-8'),
 ) as { version: string };
 const expectedVersion = backendPackageJson.version;
 
