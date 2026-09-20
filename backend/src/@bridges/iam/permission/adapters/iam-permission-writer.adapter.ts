@@ -11,15 +11,15 @@
  * See: openspec/changes/add-hub-per-app-access-permission/design.md — D2a
  */
 import {
-  IamCreatePermissionsService,
-  IamDeletePermissionByIdService,
-  IamFindPermissionService,
-} from '@app/iam/permission/index.js';
-import {
   IamCreatePermissionsRolesService,
   IamDeletePermissionsRolesService,
   IamGetPermissionsRolesService,
 } from '@app/iam/permission-role/index.js';
+import {
+  IamCreatePermissionsService,
+  IamDeletePermissionByIdService,
+  IamFindPermissionService,
+} from '@app/iam/permission/index.js';
 import { IamFindRoleByIdService } from '@app/iam/role/index.js';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';

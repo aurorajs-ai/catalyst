@@ -102,9 +102,8 @@ describe('HUB — atomic OAuth provisioning (e2e)', () => {
     // entry point into the cyclic aggregate barrel. The class SHAPE comes from
     // the type-only static import above (type-only imports are erased — they
     // add no runtime edge to the module graph).
-    const hubCreateAppHandlerModule = await import(
-      '@app/hub/app/application/create/hub-create-app.handler.js'
-    );
+    const hubCreateAppHandlerModule =
+      await import('@app/hub/app/application/create/hub-create-app.handler.js');
     const HubCreateAppHandlerClass: typeof HubCreateAppHandler =
       hubCreateAppHandlerModule.HubCreateAppHandler;
     // strict: false searches all DI sub-modules (models are registered per-module)

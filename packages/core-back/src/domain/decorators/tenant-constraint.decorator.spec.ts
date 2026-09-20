@@ -1,4 +1,8 @@
-import { LOGICAL_OPERATOR, QueryStatement, WHERE_OPERATOR } from '../persistence/query-dsl/index.js';
+import {
+  LOGICAL_OPERATOR,
+  QueryStatement,
+  WHERE_OPERATOR,
+} from '../persistence/query-dsl/index.js';
 import { TenantConstraint } from './tenant-constraint.decorator.js';
 
 /**

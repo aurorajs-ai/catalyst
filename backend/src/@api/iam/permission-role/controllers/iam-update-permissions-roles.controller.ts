@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPermissionRoleDto, IamUpdatePermissionsRolesDto } from '@api/iam/permission-role/index.js';
+import {
+  IamPermissionRoleDto,
+  IamUpdatePermissionsRolesDto,
+} from '@api/iam/permission-role/index.js';
 import { IamUpdatePermissionsRolesHandler } from '@app/iam/permission-role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';

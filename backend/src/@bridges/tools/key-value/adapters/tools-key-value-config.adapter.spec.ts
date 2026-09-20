@@ -1,7 +1,7 @@
-import type { Mock } from 'vitest';
 import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { ToolsKeyValueConfigAdapter } from './tools-key-value-config.adapter.js';
 
 // ─── Suite ───────────────────────────────────────────────────────────────────

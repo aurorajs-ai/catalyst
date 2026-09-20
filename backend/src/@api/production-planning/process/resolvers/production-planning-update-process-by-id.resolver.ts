@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/process.aurora.yaml
  */
-import { ProductionPlanningProcess, ProductionPlanningUpdateProcessByIdInput } from '@api/graphql.js';
+import {
+  ProductionPlanningProcess,
+  ProductionPlanningUpdateProcessByIdInput,
+} from '@api/graphql.js';
 import { ProductionPlanningUpdateProcessByIdHandler } from '@app/production-planning/process/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';

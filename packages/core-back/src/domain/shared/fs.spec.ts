@@ -1,7 +1,7 @@
-import type { Mock } from 'vitest';
 import { EventEmitter } from 'node:events';
 import { createWriteStream, unlink } from 'node:fs';
 import { join } from 'node:path';
+import type { Mock } from 'vitest';
 import { Fs } from './fs.js';
 
 vi.mock('node:fs', () => ({

@@ -110,11 +110,20 @@ import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-pa
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
-import { ACCOUNT_LOADER, type IAccountLoader } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  ACCOUNT_LOADER,
+  type IAccountLoader,
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { TenantScopeViolationError, type RepositoryOptions } from '@aurorajs.dev/core-back';
-import { IAM_ACCOUNT_PROVISIONER, type IIamAccountProvisioner } from '@bridges/iam/account/index.js';
+import {
+  IAM_ACCOUNT_PROVISIONER,
+  type IIamAccountProvisioner,
+} from '@bridges/iam/account/index.js';
 import { IAM_TENANT_WRITER, type IIamTenantWriter } from '@bridges/iam/tenant/index.js';
-import { TOOLS_KEY_VALUE_CONFIG, type IToolsKeyValueConfig } from '@bridges/tools/key-value/index.js';
+import {
+  TOOLS_KEY_VALUE_CONFIG,
+  type IToolsKeyValueConfig,
+} from '@bridges/tools/key-value/index.js';
 import {
   BadRequestException,
   ConflictException,

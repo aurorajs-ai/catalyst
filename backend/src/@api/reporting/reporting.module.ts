@@ -13,13 +13,11 @@
  *     `reporting.seeder.ts` to seed categories and converge cube-declared system
  *     reports. Replace the deleted `ReportingSystemReportsSeeder`.
  */
-import { ReportingHandlers, ReportingRepositories, ReportingServices } from '@app/reporting/index.js';
 import {
-  ReportingFindReportService,
-  ReportingGetReportsService,
-  ReportingUpdateReportByIdService,
-  ReportingUpdateReportExecutionCacheHandler,
-} from '@app/reporting/report/index.js';
+  ReportingHandlers,
+  ReportingRepositories,
+  ReportingServices,
+} from '@app/reporting/index.js';
 import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service.js';
 import {
   ReportingCreateReportFavoriteService,
@@ -27,12 +25,17 @@ import {
   ReportingFindReportFavoriteService,
   ReportingGetReportsFavoritesService,
 } from '@app/reporting/report-favorite/index.js';
+import {
+  ReportingFindReportService,
+  ReportingGetReportsService,
+  ReportingUpdateReportByIdService,
+  ReportingUpdateReportExecutionCacheHandler,
+} from '@app/reporting/report/index.js';
 import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.js';
 import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
 import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
-import { ReportingReportApiControllers, ReportingReportApiResolvers } from './report/index.js';
 import {
   ReportingReportCategoryApiControllers,
   ReportingReportCategoryApiResolvers,
@@ -41,6 +44,7 @@ import {
   ReportingReportFavoriteApiControllers,
   ReportingReportFavoriteApiResolvers,
 } from './report-favorite/index.js';
+import { ReportingReportApiControllers, ReportingReportApiResolvers } from './report/index.js';
 import { ReportingSeeder } from './reporting.seeder.js';
 
 @Module({

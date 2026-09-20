@@ -21,14 +21,14 @@
 
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import {
+  OAuthCreateApplicationClientService,
+  OAuthFindApplicationClientByIdService,
+} from '@app/o-auth/application-client/index.js';
+import {
   OAuthCreateApplicationHandler,
   OAuthFindApplicationService,
   OAuthUpdateApplicationByIdHandler,
 } from '@app/o-auth/application/index.js';
-import {
-  OAuthCreateApplicationClientService,
-  OAuthFindApplicationClientByIdService,
-} from '@app/o-auth/application-client/index.js';
 import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';

@@ -33,15 +33,15 @@ vi.mock('@app/iam/role/index.js', () => ({
 vi.mock('@bridges/iam/permission/ports/index.js', () => ({}));
 
 import {
-  IamCreatePermissionsService,
-  IamDeletePermissionByIdService,
-  IamFindPermissionService,
-} from '@app/iam/permission/index.js';
-import {
   IamCreatePermissionsRolesService,
   IamDeletePermissionsRolesService,
   IamGetPermissionsRolesService,
 } from '@app/iam/permission-role/index.js';
+import {
+  IamCreatePermissionsService,
+  IamDeletePermissionByIdService,
+  IamFindPermissionService,
+} from '@app/iam/permission/index.js';
 import { IamFindRoleByIdService } from '@app/iam/role/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { IamPermissionWriterAdapter } from './iam-permission-writer.adapter.js';

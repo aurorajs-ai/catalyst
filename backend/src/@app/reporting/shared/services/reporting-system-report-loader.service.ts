@@ -37,14 +37,14 @@
  */
 import { randomUUID } from 'crypto';
 
+import { ReportingGetReportCategoriesService } from '@app/reporting/report-category/index.js';
+import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 import {
   ReportingCreateReportService,
   ReportingDeleteReportsService,
   ReportingFindReportService,
   ReportingGetReportsService,
 } from '@app/reporting/report/index.js';
-import { ReportingGetReportCategoriesService } from '@app/reporting/report-category/index.js';
-import { ReportingDeleteReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 import { AURORA_REPORT, ReportCube, ReportSelection } from '@aurora/modules/report-engine/index.js';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 

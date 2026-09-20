@@ -14,9 +14,9 @@
  * dependencies, so this unit test does not need to wire the guard chain's own
  * dependencies (ConfigService, CACHE_MANAGER, …).
  */
-import type { Mocked } from 'vitest';
 import type { OAuthAuthorizeHandler, OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import type { Request, Response } from 'express';
+import type { Mocked } from 'vitest';
 import { OAuthAuthorizeController, parseHubSessionCookie } from './o-auth-authorize.controller.js';
 
 // ---------------------------------------------------------------------------

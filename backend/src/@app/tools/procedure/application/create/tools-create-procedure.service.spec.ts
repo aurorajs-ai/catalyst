@@ -2,10 +2,10 @@
 // therefore ABSENT from ToolsCreateProcedureInput at the GraphQL schema level.
 // This spec verifies that the service forwards the payload to the repository unchanged —
 // no application-layer stripping is needed because the schema enforces the restriction.
-import type { MockedFunction } from 'vitest';
 import { ToolsProcedureTypeEnum } from '@api/graphql.js';
 import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/index.js';
 import { Test } from '@nestjs/testing';
+import type { MockedFunction } from 'vitest';
 import { ToolsCreateProcedureService } from './tools-create-procedure.service.js';
 
 describe('ToolsCreateProcedureService — schema-enforced write-path security (SR-1.1)', () => {

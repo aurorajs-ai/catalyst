@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import {
   BadRequestException,
   ConflictException,
@@ -9,6 +8,7 @@ import { defineRelations } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { pgTable, primaryKey, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 import { Pool } from 'pg';
+import type { Mock } from 'vitest';
 import { QueryStatement } from '../../../../domain/persistence/query-dsl/index.js';
 import { unsafeAllowMaskedPropertyQuery } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
 import { MaskedPropertyQueryError } from '../../../../modules/type-handlers/masked-properties/masked-property-query.error.js';
@@ -951,9 +951,9 @@ describe('masked-property query guard — wired through every hook (guard-masked
     const { repo, db } = createRepo();
     // Mirror image: the count hook is neutralized, so only `composeStatementPaginateHook` can
     // reject the merged statement.
-    vi
-      .spyOn(repo, 'countStatementPaginateHook')
-      .mockImplementation((queryStatement, handlerMeta) => ({ queryStatement, handlerMeta }));
+    vi.spyOn(repo, 'countStatementPaginateHook').mockImplementation(
+      (queryStatement, handlerMeta) => ({ queryStatement, handlerMeta }),
+    );
 
     await expect(
       repo.paginate({ queryStatement: { where: { secretField: { eq: 'x' } } } }),

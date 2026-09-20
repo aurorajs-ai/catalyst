@@ -1,5 +1,5 @@
-import type { Mock } from 'vitest';
 import { BadRequestException } from '@nestjs/common';
+import type { Mock } from 'vitest';
 import { CoreGetLangsService } from './core-get-langs.service.js';
 import { CoreI18nEmbeddedService } from './core-i18n-embedded.service.js';
 

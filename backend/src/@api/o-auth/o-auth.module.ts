@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth
  */
-import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth/index.js';
 import { OAuthFlowsHandlers, OAuthFlowsServices } from '@app/o-auth/flows/index.js';
+import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth/index.js';
 import { TokenRetentionService } from '@app/o-auth/shared/index.js';
 import { AuthenticationModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
@@ -12,12 +12,18 @@ import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { OAuthAccessTokenApiControllers, OAuthAccessTokenApiResolvers } from './access-token/index.js';
-import { OAuthApplicationApiControllers, OAuthApplicationApiResolvers } from './application/index.js';
+import {
+  OAuthAccessTokenApiControllers,
+  OAuthAccessTokenApiResolvers,
+} from './access-token/index.js';
 import {
   OAuthApplicationClientApiControllers,
   OAuthApplicationClientApiResolvers,
 } from './application-client/index.js';
+import {
+  OAuthApplicationApiControllers,
+  OAuthApplicationApiResolvers,
+} from './application/index.js';
 import {
   OAuthAuthorizationCodeApiControllers,
   OAuthAuthorizationCodeApiResolvers,
@@ -27,7 +33,10 @@ import { OAuthCredentialApiControllers, OAuthCredentialApiResolvers } from './cr
 import { OAuthFlowsApiControllers, OAuthFlowsApiResolvers } from './flows/index.js';
 import { OAuthBootstrapSeeder } from './o-auth-bootstrap.seeder.js';
 import { OAuthSeeder } from './o-auth.seeder.js';
-import { OAuthRefreshTokenApiControllers, OAuthRefreshTokenApiResolvers } from './refresh-token/index.js';
+import {
+  OAuthRefreshTokenApiControllers,
+  OAuthRefreshTokenApiResolvers,
+} from './refresh-token/index.js';
 import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.js';
 
 @Module({

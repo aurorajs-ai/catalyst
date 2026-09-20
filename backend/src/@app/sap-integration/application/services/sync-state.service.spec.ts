@@ -6,7 +6,6 @@
 // operator key — `{ entityType: { eq: value } }` — NOT a computed-key bracket
 // (`{ entityType: { [Operator.eq]: value } }`). QueryDslValidator's
 // default-deny whitelist rejects the bracketed/legacy shape at runtime.
-import type { Mock } from 'vitest';
 import {
   SapIntegrationCreateSapSyncStateService,
   SapIntegrationFindSapSyncStateService,
@@ -14,6 +13,7 @@ import {
 } from '@app/sap-integration/sap-sync-state/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { SyncStateService } from './sync-state.service.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────

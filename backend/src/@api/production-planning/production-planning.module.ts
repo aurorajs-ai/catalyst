@@ -15,10 +15,6 @@ import {
   ProductionPlanningAccountProductionOrderPositionApiResolvers,
 } from './account-production-order-position/index.js';
 import {
-  ProductionPlanningEquipmentApiControllers,
-  ProductionPlanningEquipmentApiResolvers,
-} from './equipment/index.js';
-import {
   ProductionPlanningEquipmentFormatApiControllers,
   ProductionPlanningEquipmentFormatApiResolvers,
 } from './equipment-format/index.js';
@@ -26,6 +22,10 @@ import {
   ProductionPlanningEquipmentProcessApiControllers,
   ProductionPlanningEquipmentProcessApiResolvers,
 } from './equipment-process/index.js';
+import {
+  ProductionPlanningEquipmentApiControllers,
+  ProductionPlanningEquipmentApiResolvers,
+} from './equipment/index.js';
 import {
   ProductionPlanningIssueTypeApiControllers,
   ProductionPlanningIssueTypeApiResolvers,
@@ -51,15 +51,18 @@ import {
   ProductionPlanningProductionOrderHeaderApiResolvers,
 } from './production-order-header/index.js';
 import {
-  ProductionPlanningProductionOrderPositionApiControllers,
-  ProductionPlanningProductionOrderPositionApiResolvers,
-} from './production-order-position/index.js';
-import {
   ProductionPlanningProductionOrderPositionEventApiControllers,
   ProductionPlanningProductionOrderPositionEventApiResolvers,
 } from './production-order-position-event/index.js';
+import {
+  ProductionPlanningProductionOrderPositionApiControllers,
+  ProductionPlanningProductionOrderPositionApiResolvers,
+} from './production-order-position/index.js';
 import { ProductionPlanningSeeder } from './production-planning.seeder.js';
-import { ProductionPlanningRoomApiControllers, ProductionPlanningRoomApiResolvers } from './room/index.js';
+import {
+  ProductionPlanningRoomApiControllers,
+  ProductionPlanningRoomApiResolvers,
+} from './room/index.js';
 
 @Module({
   // AuthenticationModule: direct import (same pattern as OAuthModule) so the
