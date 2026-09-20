@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { PassportModule } from '@nestjs/passport';
-import { HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
+import { HUB_SESSION_MANAGER, JWT_SIGNER, ACCOUNT_LOADER } from './domain/ports/index.js';
 import { authenticationStrategyProvider } from './infrastructure/factory/authentication-strategy.factory.js';
 import { hubSessionManagerProvider } from './infrastructure/providers/hub-session-manager.provider.js';
 import { jwtSignerProvider } from './infrastructure/providers/jwt-signer.provider.js';
@@ -10,8 +10,7 @@ import { JwtPassportStrategy } from './infrastructure/strategies/jwt-passport.st
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { AuthenticationBootWarning } from './infrastructure/warnings/authentication-boot-warning.js';
-import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter';
-import { ACCOUNT_LOADER } from './domain/ports';
+import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
 
 /**
  * Leaf module: depends ONLY on `@nestjs/passport` + the cross-BC port tokens exposed by

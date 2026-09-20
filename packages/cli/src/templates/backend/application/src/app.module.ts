@@ -1,18 +1,8 @@
-import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module.js';
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
 import { CommonModule } from '@api/common/common.module.js';
-import { DashboardModule } from '@api/dashboard/dashboard.module.js';
-import { HubModule } from '@api/hub/hub.module.js';
-import { IamModule } from '@api/iam/iam.module.js';
-import { LacremModule } from '@api/lacrem/lacrem.module.js';
-import { OAuthModule } from '@api/o-auth/o-auth.module.js';
-import { PartnerModule } from '@api/partner/partner.module.js';
 import { ProductionPlanningModule } from '@api/production-planning/production-planning.module.js';
-import { QueueManagerModule } from '@api/queue-manager/queue-manager.module.js';
 import { ReportingModule } from '@api/reporting/reporting.module.js';
-import { SapIntegrationModule } from '@api/sap-integration/sap-integration.module.js';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
-import { ToolsModule } from '@api/tools/tools.module.js';
 import { CoreModule } from '@aurora/core.module.js';
 import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules/index.js';
 import { BridgesModule } from '@bridges/bridges.module.js';
