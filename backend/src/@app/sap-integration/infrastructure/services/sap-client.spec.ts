@@ -1,9 +1,9 @@
-import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { AxiosError } from 'axios';
 import { of, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 import { SAP_CONNECTION_PORT } from '../ports/sap-connection.port.js';
 import { SapClient, SapThrottleError, mergeSpecs } from './sap-client.js';
 

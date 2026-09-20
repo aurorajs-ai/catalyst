@@ -1,5 +1,5 @@
-import type { Mock } from 'vitest';
 import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
+import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel re-exports
 // `authentication/index.js`, which evaluates AuthenticationModule — a leaf module per
 // HR-MODGRAPH-001 this file has no reason to pull in.
@@ -16,7 +16,8 @@ const basic = (clientId: string, clientSecret: string): string =>
 
 const buildContext = (overrides: { authorization?: string } = {}): { req: Request } => ({
   req: {
-    headers: overrides.authorization !== undefined ? { authorization: overrides.authorization } : {},
+    headers:
+      overrides.authorization !== undefined ? { authorization: overrides.authorization } : {},
   } as unknown as Request,
 });
 

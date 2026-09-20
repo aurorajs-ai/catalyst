@@ -1,9 +1,4 @@
 import {
-  ReportingDrizzleReportRepository,
-  ReportingReportHandlers,
-  ReportingReportServices,
-} from './report/index.js';
-import {
   ReportingDrizzleReportCategoryRepository,
   ReportingReportCategoryHandlers,
   ReportingReportCategoryServices,
@@ -13,6 +8,11 @@ import {
   ReportingReportFavoriteHandlers,
   ReportingReportFavoriteServices,
 } from './report-favorite/index.js';
+import {
+  ReportingDrizzleReportRepository,
+  ReportingReportHandlers,
+  ReportingReportServices,
+} from './report/index.js';
 
 /**
  * @aurora-catalyst-generated

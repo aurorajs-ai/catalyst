@@ -24,8 +24,8 @@
 // reverse-layer import (@app → @api) closes a module-load cycle — NestJS surfaces
 // it as "A circular dependency has been detected inside HubModule" (an undefined
 // entry in HubModule's providers array).
-import { HubGetAppsService } from '@app/hub/app/index.js';
 import { hubAppAccessPermissionName } from '@app/hub/app/domain/index.js';
+import { HubGetAppsService } from '@app/hub/app/index.js';
 import { BOOTSTRAP_ADMIN_ROLE_ID } from '@app/iam/shared/index.js';
 import { bootstrapSeederIsEnabled } from '@aurora/services/index.js';
 import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context/index.js';

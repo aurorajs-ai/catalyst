@@ -34,12 +34,12 @@ vi.mock('@app/o-auth/shared/index.js', () => ({
   oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
-import type { Mock, Mocked } from 'vitest';
 import type { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import type { Response } from 'express';
+import type { Mock, Mocked } from 'vitest';
 import { OAuthLogoutController } from './o-auth-logout.controller.js';
 
 const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as Mock;

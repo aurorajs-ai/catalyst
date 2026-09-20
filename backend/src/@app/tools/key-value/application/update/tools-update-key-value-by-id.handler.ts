@@ -2,7 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsKeyValue, ToolsKeyValueTypeEnum, ToolsUpdateKeyValueByIdInput } from '@api/graphql.js';
+import {
+  ToolsKeyValue,
+  ToolsKeyValueTypeEnum,
+  ToolsUpdateKeyValueByIdInput,
+} from '@api/graphql.js';
 import { ToolsFindKeyValueByIdService } from '@app/tools/key-value/application/find/tools-find-key-value-by-id.service.js';
 import { ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/application/update/tools-update-key-value-by-id.service.js';
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';

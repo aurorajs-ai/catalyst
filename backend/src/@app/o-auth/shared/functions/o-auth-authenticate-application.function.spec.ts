@@ -9,8 +9,8 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn(),
 }));
 
-import type { Mock } from 'vitest';
 import * as bcrypt from 'bcrypt';
+import type { Mock } from 'vitest';
 import { InvalidClientError } from '../../flows/domain/errors/index.js';
 import {
   oAuthAuthenticateApplication,

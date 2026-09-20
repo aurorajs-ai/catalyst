@@ -54,10 +54,7 @@ function makeRows(n: number): unknown[][] {
  * - On countOnly calls: returns a single row with the group count.
  * - On data calls: returns the provided pageRows.
  */
-function makeBuilder(
-  totalGroups: number,
-  pageRows: unknown[][] = [],
-): { buildAndExecute: Mock } {
+function makeBuilder(totalGroups: number, pageRows: unknown[][] = []): { buildAndExecute: Mock } {
   return {
     buildAndExecute: vi.fn().mockImplementation((_cube, _sel, _predicates, options) => {
       if (options?.countOnly) {

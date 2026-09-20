@@ -9,11 +9,11 @@
  * When pull() is called without a connectionId, it reads SAP_CONNECTION_ID from
  * ConfigService (a non-secret logical label) or falls back to null.
  */
-import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { of, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 import { SapEventMeshConsumer } from './sap-event-mesh.consumer.js';
 import { SapIngestHandler } from './sap-ingest-handler.js';
 

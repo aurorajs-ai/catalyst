@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import { ProductionPlanningUpdateEquipmentByIdInput } from '@api/graphql.js';
 import {
   ProductionPlanningFindEquipmentByIdService,
@@ -7,6 +6,7 @@ import {
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { ProductionPlanningUpdateEquipmentByIdHandler } from './production-planning-update-equipment-by-id.handler.js';
 
 const EQUIPMENT_ID = 'e1111111-e111-4111-8111-111111111111';

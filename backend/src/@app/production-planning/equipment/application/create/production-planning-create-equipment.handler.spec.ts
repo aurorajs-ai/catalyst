@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import {
   ProductionPlanningCreateEquipmentInput,
   ProductionPlanningEquipmentTypeEnum,
@@ -9,6 +8,7 @@ import {
 } from '@app/production-planning/equipment/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { ProductionPlanningCreateEquipmentHandler } from './production-planning-create-equipment.handler.js';
 
 const EQUIPMENT_ID = 'e1111111-e111-4111-8111-111111111111';

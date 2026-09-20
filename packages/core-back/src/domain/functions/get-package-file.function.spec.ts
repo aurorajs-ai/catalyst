@@ -1,5 +1,5 @@
-import type { Mock } from 'vitest';
 import * as fs from 'node:fs';
+import type { Mock } from 'vitest';
 import { getPackageFile } from './get-package-file.function.js';
 
 vi.mock('node:fs');

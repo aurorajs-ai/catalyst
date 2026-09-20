@@ -6,13 +6,13 @@ import { defineRelations } from 'drizzle-orm';
 
 import { iamAccountTable } from '@app/iam/account/index.js';
 import { iamBoundedContextTable } from '@app/iam/bounded-context/index.js';
-import { iamPermissionTable } from '@app/iam/permission/index.js';
 import { iamPermissionRoleTable } from '@app/iam/permission-role/index.js';
-import { iamRoleTable } from '@app/iam/role/index.js';
+import { iamPermissionTable } from '@app/iam/permission/index.js';
 import { iamRoleAccountTable } from '@app/iam/role-account/index.js';
+import { iamRoleTable } from '@app/iam/role/index.js';
 import { iamTagTable } from '@app/iam/tag/index.js';
-import { iamTenantTable } from '@app/iam/tenant/index.js';
 import { iamTenantAccountTable } from '@app/iam/tenant-account/index.js';
+import { iamTenantTable } from '@app/iam/tenant/index.js';
 import { iamUserTable } from '@app/iam/user/index.js';
 
 export const iamSchema = {

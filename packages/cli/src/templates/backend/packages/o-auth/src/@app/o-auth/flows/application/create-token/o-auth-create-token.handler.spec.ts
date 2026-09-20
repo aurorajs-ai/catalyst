@@ -1,5 +1,5 @@
-import type { Mock } from 'vitest';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import {
   InvalidClientError,
   InvalidRequestError,

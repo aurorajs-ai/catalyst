@@ -4,7 +4,11 @@ import { ProductionPlanningModule } from '@api/production-planning/production-pl
 import { ReportingModule } from '@api/reporting/reporting.module.js';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
 import { CoreModule } from '@aurora/core.module.js';
-import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules/index.js';
+import {
+  AuthenticationModule,
+  HandlerRegistryModule,
+  HealthModule,
+} from '@aurora/modules/index.js';
 import { BridgesModule } from '@bridges/bridges.module.js';
 import {
   auroraDrizzleRelations,

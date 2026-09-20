@@ -1,8 +1,8 @@
-import type { Mock } from 'vitest';
 import { IamAccount, IamUpdateTenantsAccountsInput } from '@api/graphql.js';
 import { IamPermissions } from '@app/iam/shared/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { IamGetTenantsAccountsService } from '../get/iam-get-tenants-accounts.service.js';
 import { IamUpdateTenantsAccountsHandler } from './iam-update-tenants-accounts.handler.js';
 import { IamUpdateTenantsAccountsService } from './iam-update-tenants-accounts.service.js';

@@ -14,12 +14,12 @@
  *   (d) Does NOT retry a second 401 — propagates the error.
  */
 
-import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 import { LacremSapAuthService } from './lacrem-sap-auth.service.js';
 
 const TOKEN_URL = 'https://sap-uaa.example.com/oauth/token';

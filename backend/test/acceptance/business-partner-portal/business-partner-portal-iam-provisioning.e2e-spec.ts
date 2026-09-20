@@ -233,30 +233,22 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     // Deferred import() — see file-header comment. Deep paths, NOT barrels:
     // by this point Nest's own module resolution already fully evaluated
     // every module, so this just reads the warm module graph.
-    const createBpModule = await import(
-      '@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.js'
-    );
-    const deleteBpModule = await import(
-      '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.js'
-    );
-    const createContactModule = await import(
-      '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.js'
-    );
-    const updateContactModule = await import(
-      '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.js'
-    );
-    const deleteContactModule = await import(
-      '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler.js'
-    );
-    const updateContactsModule = await import(
-      '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.js'
-    );
-    const oauthCreateClientModule = await import(
-      '@app/o-auth/client/application/create/o-auth-create-client.handler.js'
-    );
-    const toolsKeyValueConfigModule = await import(
-      '@app/tools/key-value/shared/services/tools-key-value-config.service.js'
-    );
+    const createBpModule =
+      await import('@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.js');
+    const deleteBpModule =
+      await import('@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.js');
+    const createContactModule =
+      await import('@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.js');
+    const updateContactModule =
+      await import('@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.js');
+    const deleteContactModule =
+      await import('@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler.js');
+    const updateContactsModule =
+      await import('@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.js');
+    const oauthCreateClientModule =
+      await import('@app/o-auth/client/application/create/o-auth-create-client.handler.js');
+    const toolsKeyValueConfigModule =
+      await import('@app/tools/key-value/shared/services/tools-key-value-config.service.js');
 
     const CreateBpHandlerClass: typeof BusinessPartnerPortalCreateBusinessPartnerHandler =
       createBpModule.BusinessPartnerPortalCreateBusinessPartnerHandler;

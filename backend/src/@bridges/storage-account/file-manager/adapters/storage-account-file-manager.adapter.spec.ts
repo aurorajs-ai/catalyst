@@ -1,4 +1,3 @@
-import type { Mock } from 'vitest';
 import type {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerFileInput,
@@ -6,6 +5,7 @@ import type {
 } from '@app/storage-account/file-manager/index.js';
 import { StorageAccountFileManagerService } from '@app/storage-account/file-manager/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 
 import { StorageAccountFileManagerAdapter } from './storage-account-file-manager.adapter.js';
 

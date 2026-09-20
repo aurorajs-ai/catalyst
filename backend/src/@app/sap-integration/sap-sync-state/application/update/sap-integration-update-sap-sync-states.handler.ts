@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-state.aurora.yaml
  */
-import { SapIntegrationSapSyncState, SapIntegrationUpdateSapSyncStatesInput } from '@api/graphql.js';
+import {
+  SapIntegrationSapSyncState,
+  SapIntegrationUpdateSapSyncStatesInput,
+} from '@api/graphql.js';
 import { SapIntegrationGetSapSyncStatesService } from '@app/sap-integration/sap-sync-state/application/get/sap-integration-get-sap-sync-states.service.js';
 import { SapIntegrationUpdateSapSyncStatesService } from '@app/sap-integration/sap-sync-state/application/update/sap-integration-update-sap-sync-states.service.js';
 import { SapIntegrationSapSyncStateFieldSchema } from '@app/sap-integration/sap-sync-state/domain/index.js';

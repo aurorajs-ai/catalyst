@@ -1,10 +1,10 @@
-import type { Mock } from 'vitest';
 import { ProductionPlanningCloseProductionOrderPositionController } from '@api/production-planning/production-order-position/controllers/production-planning-close-production-order-position.controller.js';
 import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/application/close/production-planning-close-production-order-position.handler.js';
 import { AuthenticationJwtGuard, AuthorizationPermissionsGuard } from '@aurora/modules/index.js';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
+import type { Mock } from 'vitest';
 
 const POSITION_ID = '5d6e2b3a-1f4c-4b8a-9c3e-2a7d8f6b1e0a';
 

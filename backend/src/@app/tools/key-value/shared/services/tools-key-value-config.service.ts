@@ -201,7 +201,8 @@ export class ToolsKeyValueConfigService {
    * similar — are rejected.
    */
   private assertPrimitiveValue(value: unknown, type: ToolsKeyValueTypeEnum): string {
-    const isRejectedObject = typeof value === 'object' && value !== null && !(value instanceof Date);
+    const isRejectedObject =
+      typeof value === 'object' && value !== null && !(value instanceof Date);
     const isRejectedType = typeof value === 'function' || typeof value === 'symbol';
 
     if (isRejectedObject || isRejectedType) {

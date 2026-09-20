@@ -42,22 +42,25 @@ vi.mock('@app/o-auth/shared/index.js', () => ({
 }));
 
 // — imports (load after vi.mock hoisting resolves to stubs) ——————————————
-import type { Mock } from 'vitest';
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+import {
+  OAuthCreateApplicationClientService,
+  OAuthDrizzleApplicationClientRepository,
+} from '@app/o-auth/application-client/index.js';
 import {
   OAuthCreateApplicationHandler,
   OAuthDrizzleApplicationRepository,
 } from '@app/o-auth/application/index.js';
 import {
-  OAuthCreateApplicationClientService,
-  OAuthDrizzleApplicationClientRepository,
-} from '@app/o-auth/application-client/index.js';
-import { OAuthCreateClientHandler, OAuthDrizzleClientRepository } from '@app/o-auth/client/index.js';
+  OAuthCreateClientHandler,
+  OAuthDrizzleClientRepository,
+} from '@app/o-auth/client/index.js';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
 import { generateApplicationSecret } from '@app/o-auth/shared/index.js';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { OAuthApplicationProvisionerAdapter } from './o-auth-application-provisioner.adapter.js';
 
 describe('OAuthApplicationProvisionerAdapter', () => {

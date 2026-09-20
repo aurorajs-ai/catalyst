@@ -9,9 +9,16 @@ import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
 } from '@api/graphql.js';
-import { SapSyncErrorService, SyncStateService } from '@app/sap-integration/application/services/index.js';
+import {
+  SapSyncErrorService,
+  SyncStateService,
+} from '@app/sap-integration/application/services/index.js';
 import { SapClient } from '@app/sap-integration/infrastructure/services/index.js';
-import { SAP_EVENT_PROJECTOR_TOKEN, SapEvent, SapEventProjector } from '@bridges/sap-integration/index.js';
+import {
+  SAP_EVENT_PROJECTOR_TOKEN,
+  SapEvent,
+  SapEventProjector,
+} from '@bridges/sap-integration/index.js';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SchedulerRegistry, Timeout } from '@nestjs/schedule';

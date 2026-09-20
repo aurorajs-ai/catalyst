@@ -1,9 +1,12 @@
-import type { Mock } from 'vitest';
 import { ToolsKeyValue, ToolsKeyValueTypeEnum } from '@api/graphql.js';
-import { ToolsFindKeyValueByIdService, ToolsUpdateKeyValueByIdService } from '@app/tools/key-value/index.js';
+import {
+  ToolsFindKeyValueByIdService,
+  ToolsUpdateKeyValueByIdService,
+} from '@app/tools/key-value/index.js';
 import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { ToolsUpdateKeyValueByIdHandler } from './tools-update-key-value-by-id.handler.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────

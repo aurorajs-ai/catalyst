@@ -9,10 +9,10 @@
 // The five values below are the ones `.backlog/docs/doc-7` section 5 measured
 // as ACCEPTED by the undecorated additional-API path today. This spec proves
 // the decorated shape rejects every one of them with a 400.
-import type { Mock } from 'vitest';
 import { IamAccount } from '@api/graphql.js';
 import { ApplySchema } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
+import type { Mock } from 'vitest';
 
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from './business-partner-portal-supplier-document.field-schema.js';
 

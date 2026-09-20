@@ -19,11 +19,6 @@
  *   - BusinessPartnerPollingSync (TEMPORARY — remove with the polling sync)
  */
 import {
-  SapIntegrationHandlers,
-  SapIntegrationRepositories,
-  SapIntegrationServices,
-} from '@app/sap-integration/index.js';
-import {
   BusinessPartnerPollingSync,
   SapEventMeshConsumer,
   SapEventMeshScheduler,
@@ -36,7 +31,15 @@ import {
   SyncStateService,
 } from '@app/sap-integration/application/services/index.js';
 import { SapSyncWorker } from '@app/sap-integration/application/workers/index.js';
-import { SapOnPremiseAdapter, SapPublicCloudAdapter } from '@app/sap-integration/infrastructure/index.js';
+import {
+  SapIntegrationHandlers,
+  SapIntegrationRepositories,
+  SapIntegrationServices,
+} from '@app/sap-integration/index.js';
+import {
+  SapOnPremiseAdapter,
+  SapPublicCloudAdapter,
+} from '@app/sap-integration/infrastructure/index.js';
 import { SapClient } from '@app/sap-integration/infrastructure/services/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { SapQueueModule } from '@config/bullmq/index.js';

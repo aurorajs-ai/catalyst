@@ -5,7 +5,10 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import type { Cache } from 'cache-manager';
-import { ACCOUNT_CACHE_INVALIDATOR, type AuthenticatedAccount } from '../../../domain/ports/index.js';
+import {
+  ACCOUNT_CACHE_INVALIDATOR,
+  type AuthenticatedAccount,
+} from '../../../domain/ports/index.js';
 import { AuthenticationCacheInvalidatorAdapter } from '../authentication-cache-invalidator.adapter.js';
 import { buildJwtAccountCacheKey } from '../cache-key.js';
 

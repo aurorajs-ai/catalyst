@@ -12,11 +12,11 @@
  * HttpService is always mocked — zero network.
  */
 
-import type { Mock } from 'vitest';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { of } from 'rxjs';
+import type { Mock } from 'vitest';
 import { LacremPushService } from './lacrem-push.service.js';
 import type { LacremStockRecord } from './lacrem-stock.mapper.js';
 

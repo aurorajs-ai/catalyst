@@ -2,7 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { IamBoundedContextDto, IamCreateBoundedContextDto } from '@api/iam/bounded-context/index.js';
+import {
+  IamBoundedContextDto,
+  IamCreateBoundedContextDto,
+} from '@api/iam/bounded-context/index.js';
 import { IamCreateBoundedContextHandler } from '@app/iam/bounded-context/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';

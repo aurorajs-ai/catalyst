@@ -3,9 +3,9 @@
 // (see DrizzleRawSqlConnection in tools-execute-procedure.service.ts, reused
 // here), no more Sequelize `Transaction` or a live model *instance* — flag
 // updates are parameterized UPDATE by name (migrations key by natural name).
-import type { MockedFunction } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
+import type { MockedFunction } from 'vitest';
 import { ToolsExecuteMigrationService } from './tools-execute-migration.service.js';
 
 describe('ToolsExecuteMigrationService', () => {

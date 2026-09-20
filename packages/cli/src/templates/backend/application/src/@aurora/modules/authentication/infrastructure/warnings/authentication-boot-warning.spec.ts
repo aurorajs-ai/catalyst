@@ -2,10 +2,10 @@
  * Unit test for the authentication boot warning.
  * Verifies that a prominent warning is logged when OAUTH_STRATEGY=none.
  */
-import type { Mock } from 'vitest';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { AuthenticationBootWarning } from './authentication-boot-warning.js';
 
 describe('AuthenticationBootWarning', () => {

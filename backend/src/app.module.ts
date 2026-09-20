@@ -14,7 +14,11 @@ import { SapIntegrationModule } from '@api/sap-integration/sap-integration.modul
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
 import { ToolsModule } from '@api/tools/tools.module.js';
 import { CoreModule } from '@aurora/core.module.js';
-import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules/index.js';
+import {
+  AuthenticationModule,
+  HandlerRegistryModule,
+  HealthModule,
+} from '@aurora/modules/index.js';
 import { BridgesModule } from '@bridges/bridges.module.js';
 import {
   auroraDrizzleRelations,

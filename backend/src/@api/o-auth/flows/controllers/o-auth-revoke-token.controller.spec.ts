@@ -1,8 +1,8 @@
-import type { Mock } from 'vitest';
 import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import type { Mock } from 'vitest';
 import { OAuthRevokeTokenController } from './o-auth-revoke-token.controller.js';
 
 const FORM_URLENCODED = 'application/x-www-form-urlencoded';

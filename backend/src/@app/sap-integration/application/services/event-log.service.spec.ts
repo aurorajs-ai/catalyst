@@ -5,7 +5,6 @@
 // operator key — `{ eventId: { eq: eventId } }` — NOT a computed-key bracket
 // (`{ eventId: { [Operator.eq]: eventId } }`). QueryDslValidator's
 // default-deny whitelist rejects the bracketed/legacy shape at runtime.
-import type { Mock } from 'vitest';
 import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql.js';
 import {
   SapIntegrationFindSapEventLogService,
@@ -13,6 +12,7 @@ import {
 } from '@app/sap-integration/sap-event-log/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { Mock } from 'vitest';
 import { EventLogService } from './event-log.service.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────

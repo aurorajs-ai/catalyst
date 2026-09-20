@@ -1,6 +1,6 @@
-import type { MockedFunction } from 'vitest';
 import { ToolsDrizzleProcedureRepository } from '@app/tools/procedure/infrastructure/drizzle/tools-drizzle-procedure.repository.js';
 import { Test } from '@nestjs/testing';
+import type { MockedFunction } from 'vitest';
 import { ToolsLoadProceduresService } from './tools-load-procedures.service.js';
 
 // `vi.mock('node:fs', ...)`, not `vi.spyOn`: the production service imports

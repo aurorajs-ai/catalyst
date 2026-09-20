@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam
  */
-import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import {
   IamAccountLoaderAdapter,
@@ -22,16 +22,25 @@ import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters/index.js';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account/index.js';
-import { IamBoundedContextApiControllers, IamBoundedContextApiResolvers } from './bounded-context/index.js';
+import {
+  IamBoundedContextApiControllers,
+  IamBoundedContextApiResolvers,
+} from './bounded-context/index.js';
 import { IamBootstrapSeeder } from './iam-bootstrap.seeder.js';
 import { IamSeeder } from './iam.seeder.js';
+import {
+  IamPermissionRoleApiControllers,
+  IamPermissionRoleApiResolvers,
+} from './permission-role/index.js';
 import { IamPermissionApiControllers, IamPermissionApiResolvers } from './permission/index.js';
-import { IamPermissionRoleApiControllers, IamPermissionRoleApiResolvers } from './permission-role/index.js';
-import { IamRoleApiControllers, IamRoleApiResolvers } from './role/index.js';
 import { IamRoleAccountApiControllers, IamRoleAccountApiResolvers } from './role-account/index.js';
+import { IamRoleApiControllers, IamRoleApiResolvers } from './role/index.js';
 import { IamTagApiControllers, IamTagApiResolvers } from './tag/index.js';
+import {
+  IamTenantAccountApiControllers,
+  IamTenantAccountApiResolvers,
+} from './tenant-account/index.js';
 import { IamTenantApiControllers, IamTenantApiResolvers } from './tenant/index.js';
-import { IamTenantAccountApiControllers, IamTenantAccountApiResolvers } from './tenant-account/index.js';
 import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
 
 @Module({
