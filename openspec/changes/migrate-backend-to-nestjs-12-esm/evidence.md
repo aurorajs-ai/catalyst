@@ -41,6 +41,18 @@ or an earlier run.
 | 20b | Commits ahead of `origin/main` | `git log --oneline origin/main..HEAD \| wc -l` | 0 | 87 commits. |
 | 20c | Diff size vs `origin/main` | `git diff --shortstat origin/main..HEAD` | 0 | 4750 files changed, 27192 insertions(+), 23436 deletions(-). |
 
+## Verification gates
+
+Each gate ran in fresh context. A severe finding was checked against the code before any fix, and
+the table above was measured after the last fix.
+
+| Gate | Result |
+| --- | --- |
+| Spec conformity (read-only verifier) | Every requirement and scenario of the three delta specs implemented; the nine acceptance criteria of T-174 met. Spec text that had fallen behind a recorded decision was corrected. |
+| Security review | No finding. Every changed line pair of both specifier sweeps was compared after normalising the suffix: no import was retargeted, including the 12,463 lines under `o-auth`, `iam`, authentication and `@bridges`. |
+| Judgment day (two blind judges, three scoped re-judgments) | Approved. Seven verified defects fixed; one CRITICAL refuted by running the command it named. |
+| Code review, level high, whole branch diff | Ten findings, all verified. Nine fixed, one recorded as latent (the codemod does not extract side-effect imports; the tree holds none). A scoped judge confirmed the fixes. |
+
 ## Known state, not a failure of this change
 
 - `pnpm back:lint` exits non-zero because 18 generated `additionalApis` scaffolds are unimplemented
