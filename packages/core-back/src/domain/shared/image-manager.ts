@@ -33,7 +33,6 @@ export class ImageManager {
       case 'image/png':
       case 'image/svg+xml':
         return true;
-        break;
       default:
         return false;
     }

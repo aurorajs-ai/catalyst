@@ -386,7 +386,7 @@ describe('DrizzleCatalystRepository', () => {
   describe('find() core-fallback path (ITEM 1)', () => {
     it('returns the first row via the core builder instead of throwing on an order-by-relation query', async () => {
       const firstRow = { id: UUID_A, name: 'Ana' };
-      const { repo, builderCalls } = createRepo({ builderResult: [firstRow] });
+      const { repo } = createRepo({ builderResult: [firstRow] });
       Object.assign(repo, {
         relationJoins: {
           role: { table: roles, sourceColumn: stamped.roleId, targetColumn: roles.id },
