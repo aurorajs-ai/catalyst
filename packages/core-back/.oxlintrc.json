@@ -1,0 +1,48 @@
+{
+  // ─────────────────────────────────────────────────────────────────────
+  // Framework/solution boundary.
+  //
+  // This package is the FRAMEWORK; `backend/` is the SOLUTION that consumes
+  // it. The dependency runs one way only. While the two lived in separate
+  // repositories that was guaranteed physically; sharing a repository
+  // removes the guarantee, so it is enforced here instead.
+  //
+  // The rule lives in THIS config, not the backend's: the backend lints
+  // `src/` and `test/` relative to its own directory and never visits this
+  // package, so a rule declared there would evaluate nothing.
+  //
+  // oxlint has no native `no-restricted-imports` (measured: absent from
+  // `oxlint --rules`), so the check is a minimal local jsPlugin instead of
+  // the former ESLint rule — see tools/oxlint-plugins/no-solution-imports.js
+  // for why `eslint-plugin-boundaries` does not fit this specific check.
+  // ─────────────────────────────────────────────────────────────────────
+  "jsPlugins": ["./tools/oxlint-plugins/no-solution-imports.js"],
+  "rules": {
+    "no-solution-imports/no-solution-imports": "error",
+    // `expect(x.fn).toHaveBeenCalled()` is a legitimate unbound reference in a test.
+    "typescript/unbound-method": "off",
+    // Method decorators in this codebase (e.g. @Format) wrap sync methods into async at
+    // runtime; awaiting the sync-typed return is correct in practice but TS can't see through
+    // the decorator.
+    "typescript/await-thenable": "off",
+    // Test stubs often declare `async` to match the handler signature even when the body has
+    // nothing to await.
+    "typescript/require-await": "off",
+    // `no-useless-default-assignment` needs `strictNullChecks`, which is off in this package's
+    // tsconfig; turning it on is out of scope for this change (measurements.md, 1.6).
+    "typescript/no-useless-default-assignment": "off",
+    // Matches the destructure-to-omit idiom used throughout this codebase
+    // (`const { unwanted, ...rest } = x; return rest;`).
+    "eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_",
+        "destructuredArrayIgnorePattern": "^_",
+        "caughtErrors": "all",
+        "caughtErrorsIgnorePattern": "^_",
+        "ignoreRestSiblings": true
+      }
+    ]
+  }
+}

@@ -24,7 +24,7 @@ import { DrizzleRepositoryBase } from './drizzle-base.repository.js';
  * explicit `.returning()`; the Drizzle `tx` handle threads through
  * `repositoryOptions.transaction`.
  */
-export abstract class DrizzleRepository<ModelClass extends object, Aggregate extends AggregateBase>
+export abstract class DrizzleRepository<_ModelClass extends object, Aggregate extends AggregateBase>
   extends DrizzleRepositoryBase
   implements IRepository<Aggregate>
 {
