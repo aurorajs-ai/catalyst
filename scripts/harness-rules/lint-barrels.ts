@@ -257,10 +257,11 @@ function resolveWithExtensions(
 ): string | undefined {
   const candidates: string[] = [];
 
-  if (base.endsWith('/index.js')) {
-    candidates.push(base.slice(0, -'.js'.length) + '.ts'); // x/index.js → x/index.ts
-  } else if (base.endsWith('.js')) {
-    candidates.push(base.slice(0, -'.js'.length) + '.ts'); // x.js → x.ts
+  // `/index.js` (carpeta con barrel) y `.js` (fichero) son el MISMO caso aquí: ambos
+  // terminan en `.js`, y mapear ese sufijo a `.ts` da la ruta correcta en los dos —
+  // `x/index.js` → `x/index.ts`, `x.js` → `x.ts`.
+  if (base.endsWith('.js')) {
+    candidates.push(base.slice(0, -'.js'.length) + '.ts');
   }
 
   // Candidatos de la forma extensionless histórica, en el mismo orden de preferencia.
