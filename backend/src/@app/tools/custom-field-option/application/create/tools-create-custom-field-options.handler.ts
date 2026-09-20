@@ -38,7 +38,7 @@ export class ToolsCreateCustomFieldOptionsHandler {
         const i18nRecompute = {
           labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n),
           translatedLocales: [
-            ...new Set([...this.i18nService.computeTranslatedLocales(item.labelI18n)]),
+            ...new Set(this.i18nService.computeTranslatedLocales(item.labelI18n)),
           ],
         };
 
