@@ -178,12 +178,33 @@ export class ToolsKeyValueConfigService {
 
       case ToolsKeyValueTypeEnum.SECRET: {
         // Centralised encrypt — no Crypt call outside this service.
-        const plaintext = typeof value === 'string' ? value : String(value);
+        const plaintext = this.assertPrimitiveValue(value, type);
         return Crypt.encryptWithAuroraPublicKey(plaintext);
       }
 
       default:
-        return String(value);
+        return this.assertPrimitiveValue(value, type);
     }
+  }
+
+  /**
+   * Every non-OBJECT/ARRAY type stores a string built directly from `value` — OBJECT/ARRAY
+   * already go through `JSON.stringify` above. `value` is `unknown` (the config API accepts
+   * anything), so a caller passing an object/array for e.g. SECRET or STRING would otherwise
+   * silently persist "[object Object]" instead of failing at the call that got the type wrong.
+   */
+  private assertPrimitiveValue(value: unknown, type: ToolsKeyValueTypeEnum): string {
+    if (
+      typeof value === 'string' ||
+      typeof value === 'number' ||
+      typeof value === 'boolean' ||
+      value instanceof Date
+    ) {
+      return String(value);
+    }
+
+    throw new Error(
+      `Cannot serialize a ${typeof value} value as ToolsKeyValue type "${type as string}": expected a string, number, boolean or Date.`,
+    );
   }
 }
