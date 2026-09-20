@@ -108,7 +108,9 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
     expect(rendered).to.match(
       /import\s*\{[^}]*oAuthClientTable[^}]*\}\s*from\s*'@app\/o-auth\/client\/infrastructure\/drizzle\/o-auth-drizzle-client\.schema\.js'/,
     );
-    expect(rendered).to.not.match(/from\s*'@app\/o-auth\/client'/);
+    // Tolerates an /index.js suffix too — the guard is against the BARREL
+    // (bare module path OR its explicit ESM barrel form), not just one spelling.
+    expect(rendered).to.not.match(/from\s*'@app\/o-auth\/client(?:\/index\.js)?'/);
   });
 
   it('does NOT emit a column for the one-to-many relation-only property (no physical FK on this side)', () => {
@@ -125,7 +127,10 @@ describe('backend codegen — pgTable schema template (drizzle-showcase fixture)
     it('imports the AnyPgColumn type from drizzle-orm/pg-core (no self-import of its own table)', () => {
       expect(rendered).to.match(/import\s*\{[^}]*\bAnyPgColumn\b[^}]*\}\s*from\s*'drizzle-orm\/pg-core'/);
       // The table isn't imported from anywhere — it's declared in this very file.
-      expect(rendered).to.not.match(/import\s*\{[^}]*iamDrizzleShowcaseTable[^}]*\}\s*from\s*'@app\/iam\/drizzle-showcase'/);
+      // Tolerates an /index.js suffix too — same reasoning as the o-auth/client guard above.
+      expect(rendered).to.not.match(
+        /import\s*\{[^}]*iamDrizzleShowcaseTable[^}]*\}\s*from\s*'@app\/iam\/drizzle-showcase(?:\/index\.js)?'/,
+      );
     });
   });
 
