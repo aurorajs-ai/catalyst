@@ -1,9 +1,8 @@
 /**
  * Unit tests for SapEventMeshScheduler.drainQueue().
  *
- * Strategy: direct instantiation with mock deps — do NOT use TestingModule.
- * The @Interval decorator on drainQueue() triggers the ts-jest ESM limit
- * (same pattern as sap-sync-worker.spec.ts).
+ * Strategy: direct instantiation with mock deps — do NOT use TestingModule, so this
+ * unit test needs no real BullMQ/Redis connection (same pattern as sap-sync-worker.spec.ts).
  *
  * connectionId sourcing (D3): the scheduler reads SAP_CONNECTION_ID from
  * ConfigService once per drainQueue() tick and threads it into every pull()

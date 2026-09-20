@@ -156,7 +156,7 @@ describe('LacremShipmentSyncService', () => {
     createHandler.main.mockResolvedValue({});
 
     // Attach .catch() immediately so the rejection is handled before any
-    // await below — prevents Jest from treating it as unhandled.
+    // await below — prevents Node from treating it as an unhandled rejection.
     const syncPromise = service.syncStock().catch((e: unknown) => e);
 
     // Drive the two 15-min delays between attempts.

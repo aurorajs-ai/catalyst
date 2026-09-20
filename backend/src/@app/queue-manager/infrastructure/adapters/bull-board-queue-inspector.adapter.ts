@@ -140,7 +140,7 @@ export class BullBoardQueueInspectorAdapter implements IQueueInspectorPort, OnAp
   /**
    * These Queues are built by hand for bull-board inspection only, never through
    * `BullModule.registerQueueAsync`, so NestJS wires no teardown for them: without this hook their
-   * ioredis sockets survive `app.close()` and hold the Jest event loop open, hanging the whole
+   * ioredis sockets survive `app.close()` and hold the Node event loop open, hanging the whole
    * acceptance suite. Mirrors `ReportEngineModule`'s fix for the identical leak class.
    *
    * `onApplicationShutdown`, not `onModuleDestroy`: the destroy hooks run BEFORE `dispose()` closes

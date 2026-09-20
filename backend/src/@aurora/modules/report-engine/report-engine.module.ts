@@ -53,9 +53,8 @@ export class ReportEngineModule implements OnApplicationShutdown {
 
   /**
    * Ends the report pool on shutdown — without it, the pool's open sockets
-   * keep the Node event loop alive after `app.close()`, hanging every Jest
-   * e2e run ("Jest did not exit one second after the test run has
-   * completed"). Mirrors `DrizzleConfigModule`'s teardown (core-back).
+   * keep the Node event loop alive after `app.close()`, hanging every e2e run.
+   * Mirrors `DrizzleConfigModule`'s teardown (core-back).
    */
   async onApplicationShutdown(): Promise<void> {
     if (this.reportDbPool && !this.reportDbPool.ended) {

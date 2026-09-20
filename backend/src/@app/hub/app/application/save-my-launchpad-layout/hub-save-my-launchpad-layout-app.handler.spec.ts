@@ -21,10 +21,9 @@
  *     - Returns true on success.
  *
  * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller).
- * ESM cascade workaround: same vi.mock pattern as other hub handler specs.
+ * Dependency-isolation mocking: same vi.mock pattern as other hub handler specs.
  */
 
-// Block ESM cascade before any imports
 vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@app/hub/app/index.js', () => ({}));
 vi.mock('@app/hub/app/domain/index.js', () => ({}));

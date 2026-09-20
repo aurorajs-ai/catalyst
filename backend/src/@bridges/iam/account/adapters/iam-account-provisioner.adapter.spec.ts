@@ -6,7 +6,8 @@
 // - deprovision() calls IamDeleteUserByIdHandler BEFORE IamDeleteAccountByIdHandler
 //   (leaf-first order — IamUser.accountId has no cascade onto IamAccount).
 //
-// ESM workarounds: mock @api/graphql and @aurorajs.dev packages, mirroring
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface, mirroring
 // iam-bounded-context-writer.adapter.spec.ts / iam-permission-writer.adapter.spec.ts.
 
 vi.mock('@api/graphql.js', () => ({}));

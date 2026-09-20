@@ -7,8 +7,8 @@
 // Per the cross-BC ports skill: mock the iam services directly (not the port)
 // since we ARE testing the adapter (the supplier-side implementation).
 //
-// ESM workarounds: mock @api/graphql and all @aurorajs.dev packages to avoid
-// pulling in ESM chains.
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface.
 
 vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@aurorajs.dev/core-back', () => ({

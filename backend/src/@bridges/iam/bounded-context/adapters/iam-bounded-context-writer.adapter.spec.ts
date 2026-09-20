@@ -3,7 +3,8 @@
 // Tests that each method calls the correct iam bounded-context services with
 // the threaded RepositoryOptions (including transaction).
 //
-// ESM workarounds: mock @api/graphql and @aurorajs.dev packages.
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface.
 
 vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@aurorajs.dev/core-back', () => ({

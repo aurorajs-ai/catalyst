@@ -8,7 +8,7 @@
  *   3. Returns null when no layout exists for that account (not an error).
  *   4. Two different accounts each get only their own layout.
  *
- * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
+ * Dependency-isolation mocking: mock heavy modules this unit test does not need.
  */
 
 vi.mock('@api/graphql.js', () => ({}));

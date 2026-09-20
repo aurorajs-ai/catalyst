@@ -1,7 +1,6 @@
 // TDD — RED→GREEN for HubDeleteAppByIdHandler (add-hub-app-deprovisioning, design D6)
 //
 // Strategy: test the HANDLER directly, NOT the @Auth-decorated resolver/controller.
-// (Jest+@Auth ESM limitation — project memory reference_jest_auth_esm_limitation)
 //
 // The handler opens a Drizzle transaction (callback-scoped), resolves the app first (NotFound before TX),
 // then inside the TX: deprovision → deleteById. Any throw rolls back.
@@ -11,7 +10,7 @@
 //   be provided. @Format(HubAppFieldSchema) also wraps main(); the return value is
 //   serialized through the schema (fields not masked → no issue for HubApp identity fields).
 
-// — vi.mock hoisting (dependency-isolation workarounds) —————————————————————
+// — vi.mock hoisting (dependency-isolation mocking) —————————————————————————
 vi.mock('@api/graphql.js', () => ({}));
 // The handler deep-imports its services (cycle-proofing — see the handler's
 // import comment), so the DEEP paths carry the canonical stub classes; the

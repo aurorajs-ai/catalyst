@@ -59,7 +59,7 @@ export interface LacremRawSqlConnection {
  *
  * The @Cron decorator and the advisory-lock boilerplate intentionally live here and
  * NOT in LacremShipmentSyncService so that service remains unit-testable without a
- * real database connection (ts-jest / ESM decorator gotcha — see catalyst-backend-testing skill).
+ * real database connection or a booted NestJS application.
  *
  * Schedule: configurable via `LACREM_SCHEDULER_CRON` (default 07:00 UTC every day).
  */

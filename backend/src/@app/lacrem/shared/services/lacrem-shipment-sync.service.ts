@@ -16,8 +16,8 @@
  *   connection. The advisory lock lives in the scheduler wrapper.
  *
  * @Cron wiring:
- *   Registered by lacrem-stock.scheduler.ts (grupo 6). Not placed here to avoid
- *   the ts-jest/ESM decorator gotcha — see catalyst-backend-testing skill.
+ *   Registered by lacrem-stock.scheduler.ts (grupo 6), not here, so this service
+ *   stays unit-testable without booting a NestJS application.
  */
 
 import { randomUUID } from 'crypto';

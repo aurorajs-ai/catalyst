@@ -49,11 +49,12 @@ describe('OAuthCreateCredentialService — typed write contract (grantType compi
   it('rejects an out-of-enum grantType at compile time', async () => {
     await service.main({
       id: 'uuid-2',
-      // @ts-expect-error — 'IMPERSONATON' is not a member of OAuthCredentialGrantTypeEnum. With
-      // payload: any this line raises no TS error, so the directive is unused and ts-jest fails
-      // the file (TS2578) — that is the RED this test pins. Once main() is typed to
-      // OAuthCreateCredentialInput, the error appears, the directive is consumed, and this file
-      // compiles GREEN.
+      // @ts-expect-error — 'IMPERSONATON' is not a member of OAuthCredentialGrantTypeEnum.
+      // Pins main()'s parameter type as OAuthCreateCredentialInput: if it ever widens back to
+      // `any`, this directive becomes unused. Compile-time only — Vitest's esbuild transform does
+      // not type-check spec files, so this is enforced by `pnpm --filter aurora-back build`
+      // (which excludes *.spec.ts) only indirectly, through the production type it pins; an
+      // unused-directive regression here is caught by editor/CI type-checking, not by this test run.
       grantType: 'IMPERSONATON',
       accountId: 'account-uuid-2',
     });
