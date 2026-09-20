@@ -6,6 +6,21 @@
  let importsArray = [
   { items: ['ApiProperty'], path: '@nestjs/swagger' },
  ];
+ const dtoPropertiesForWrapperCheck = it.filters.getDtoProperties(it.schema.aggregateProperties).filter(
+  (prop) => it.filters.isAllowProperty(it.schema.moduleName, prop, { allowOneToManyRelationShip: true, i18nStrategy: it.i18nStrategy }),
+ );
+ const hasWrappedRelationProperty = dtoPropertiesForWrapperCheck.some((prop) =>
+  !prop.isI18n && (
+   prop.relationship?.type === it.relationshipType.MANY_TO_ONE ||
+   prop.relationship?.type === it.relationshipType.MANY_TO_MANY ||
+   prop.relationship?.type === it.relationshipType.ONE_TO_MANY ||
+   prop.relationship?.type === it.relationshipType.ONE_TO_ONE ||
+   it.filters.isPivotProperty(prop)
+  ),
+ );
+ if (hasWrappedRelationProperty) {
+  importsArray.push({ items: ['WrapperType'], path: it.config.AURORA_CORE_BACK });
+ }
 _%>
 <%_ /* ONE TO ONE Relationship with field */ _%>
 <% for (const prop of it.filters.getWithImportRelationshipOneToOneProperties(it.schema.aggregateProperties)) { -%>
@@ -92,7 +107,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   type: () => <%= prop.relationship.aggregateName %>Dto,
   description: '<%= prop.relationship.aggregateName %> [input here api field description]',
  })
- <%= it.fmt.toCamelCase(prop.relationship.field) %>?: <%= prop.relationship.aggregateName %>Dto;
+ <%= it.fmt.toCamelCase(prop.relationship.field) %>?: WrapperType<<%= prop.relationship.aggregateName %>Dto>;
 
 <% } else if (prop.relationship?.type === it.relationshipType.MANY_TO_MANY) { -%>
  @ApiProperty({
@@ -102,7 +117,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   example: '<%= prop.example %>',
 <% } -%>
  })
- <%= it.fmt.toCamelCase(prop.name) %><%= prop.nullable ? '?' : '' %>: <%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>Dto[];
+ <%= it.fmt.toCamelCase(prop.name) %><%= prop.nullable ? '?' : '' %>: WrapperType<<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>Dto>[];
 
 <% if (prop.relationship.isDenormalized) { -%>
  @ApiProperty({
@@ -123,7 +138,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   example: '<%= prop.example %>',
 <% } -%>
  })
- <%= it.fmt.toCamelCase(prop.name) %><%= prop.nullable ? '?' : '' %>: <%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>Dto[];
+ <%= it.fmt.toCamelCase(prop.name) %><%= prop.nullable ? '?' : '' %>: WrapperType<<%= it.filters.getAggregateNameFromPropertyRelationship(prop.relationship.modulePath) %>Dto>[];
 
 <% } else if (prop.relationship?.type === it.relationshipType.ONE_TO_ONE) { -%>
 <% if (prop.type === it.propertyType.ID) { -%>
@@ -141,7 +156,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   example: <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
 <% } -%>
  })
- <%= it.fmt.toCamelCase(prop.relationship.field) %>?: <%= prop.relationship.aggregateName %>Dto;
+ <%= it.fmt.toCamelCase(prop.relationship.field) %>?: WrapperType<<%= prop.relationship.aggregateName %>Dto>;
 
 <% } else { -%>
  @ApiProperty({
@@ -151,7 +166,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   example: <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
 <% } -%>
  })
- <%= it.fmt.toCamelCase(prop.name) %><%= prop.nullable ? '?' : '' %>: <%= prop.relationship.aggregateName %>Dto;
+ <%= it.fmt.toCamelCase(prop.name) %><%= prop.nullable ? '?' : '' %>: WrapperType<<%= prop.relationship.aggregateName %>Dto>;
 
 <% } -%>
 <% } else if (prop.type === it.propertyType.ENUM) { -%>
@@ -183,7 +198,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   example    : <%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %><%= prop.example %><%= it.filters.hasQuotationProperty(prop, it.config) ? "'" : '' %>,
 <% } -%>
  })
- <%= it.fmt.toCamelCase(it.filters.getModuleNameFromPropertyRelationship(prop.modulePath)) %>?: <%= it.filters.getAggregateNameFromPropertyRelationship(prop.modulePath) %>Dto;
+ <%= it.fmt.toCamelCase(it.filters.getModuleNameFromPropertyRelationship(prop.modulePath)) %>?: WrapperType<<%= it.filters.getAggregateNameFromPropertyRelationship(prop.modulePath) %>Dto>;
 
 <% } -%>
 <% } -%>
