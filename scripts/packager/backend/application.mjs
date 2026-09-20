@@ -81,6 +81,16 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 4.0.0 — migrate-backend-to-nestjs-12-esm. @aurorajs.dev/core-back becomes
+  // ESM-only (no dual CJS/ESM build), a BREAKING change to how the package is
+  // consumed regardless of any type-level compatibility, hence the MAJOR bump. A
+  // scaffold pinned below 4.0.0 would resolve a CommonJS core-back that cannot be
+  // `require()`d from an ESM-flipped `backend/` (`"type": "module"`, `nodenext`) —
+  // the scaffold's own `backend/package.json` template carries the same flip, so
+  // the two must move together. `version` stays `3.0.0` at merge time (released
+  // afterward via `pnpm release:core-back`, picking `major`); this pin is bumped
+  // ahead of that release because a scaffolded app cannot install until it exists.
+  //
   // 3.0.0 — mandatory-schema-decorator-operation. @ApplySchema/@Sanitize drop the
   // FieldSchema[] array-form parameter entirely and make `operation` a REQUIRED
   // option; every generated write handler now emits the object form unconditionally
@@ -104,7 +114,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^3.0.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.0.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
