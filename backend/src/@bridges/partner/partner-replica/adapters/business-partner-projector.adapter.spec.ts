@@ -138,6 +138,14 @@ describe('BusinessPartnerProjectorAdapter', () => {
         /BusinessPartner/,
       );
     });
+
+    it('coerces a numeric BusinessPartner key to a string, matching origin/main\'s String(value)', () => {
+      const numericEvent = { ...CREATED_EVENT, data: { BusinessPartner: 1000667 } };
+
+      const spec = adapter.fetchSpec(numericEvent as unknown as typeof CREATED_EVENT);
+
+      expect(spec.key).toEqual({ BusinessPartner: '1000667' });
+    });
   });
 
   // ─── project() — INSERT path (row does not exist) ────────────────────────

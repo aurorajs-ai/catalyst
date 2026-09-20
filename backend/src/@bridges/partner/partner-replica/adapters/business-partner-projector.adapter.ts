@@ -116,16 +116,16 @@ export class BusinessPartnerProjectorAdapter implements SapEventProjector {
 
   fetchSpec(event: SapEvent): SapFetchSpec {
     const businessPartnerKey = event.data['BusinessPartner'];
-    if (typeof businessPartnerKey !== 'string') {
+    if (typeof businessPartnerKey !== 'string' && typeof businessPartnerKey !== 'number') {
       throw new UnprocessableEntityException(
-        'SAP event is missing a string "BusinessPartner" key in its data payload.',
+        'SAP event is missing a string or number "BusinessPartner" key in its data payload.',
       );
     }
 
     return {
       service: 'API_BUSINESS_PARTNER',
       entitySet: 'A_BusinessPartner',
-      key: { BusinessPartner: businessPartnerKey },
+      key: { BusinessPartner: String(businessPartnerKey) },
       expand: ['to_BusinessPartnerAddress', 'to_BusinessPartnerRole'],
       odataVersion: 'v2',
     };
