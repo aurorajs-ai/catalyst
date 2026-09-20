@@ -211,7 +211,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
   let createPartnerContactHandler: BusinessPartnerPortalCreatePartnerContactHandler;
   let updatePartnerContactByIdHandler: BusinessPartnerPortalUpdatePartnerContactByIdHandler;
   let updatePartnerContactsHandler: BusinessPartnerPortalUpdatePartnerContactsHandler;
-  let deletePartnerContactByIdHandler: BusinessPartnerPortalDeletePartnerContactByIdHandler;
+  let _deletePartnerContactByIdHandler: BusinessPartnerPortalDeletePartnerContactByIdHandler;
 
   let oauthClientId: string;
 
@@ -279,7 +279,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     deleteBusinessPartnerByIdHandler = moduleRef.get(DeleteBpHandlerClass, { strict: false });
     createPartnerContactHandler = moduleRef.get(CreateContactHandlerClass, { strict: false });
     updatePartnerContactByIdHandler = moduleRef.get(UpdateContactHandlerClass, { strict: false });
-    deletePartnerContactByIdHandler = moduleRef.get(DeleteContactHandlerClass, { strict: false });
+    _deletePartnerContactByIdHandler = moduleRef.get(DeleteContactHandlerClass, { strict: false });
     updatePartnerContactsHandler = moduleRef.get(UpdateContactsHandlerClass, { strict: false });
     const oauthCreateClientHandler: OAuthCreateClientHandler = moduleRef.get(
       OAuthCreateClientHandlerClass,

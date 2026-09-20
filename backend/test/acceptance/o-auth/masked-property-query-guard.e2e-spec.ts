@@ -69,10 +69,12 @@ const expectMaskedPropertyRejection = (
   expectedAggregate: string,
 ): void => {
   const originalError = body.errors?.[0]?.extensions?.originalError;
-  expect(originalError).toBeDefined();
-  expect(originalError?.statusCode).toBe(403);
-  expect(originalError?.translation).toBe('Errors.MaskedPropertyNotQueryable');
-  expect((originalError?.params as { aggregate?: string }).aggregate).toBe(expectedAggregate);
+  if (!originalError) {
+    throw new Error('Expected body.errors[0].extensions.originalError to be defined');
+  }
+  expect(originalError.statusCode).toBe(403);
+  expect(originalError.translation).toBe('Errors.MaskedPropertyNotQueryable');
+  expect((originalError.params as { aggregate?: string }).aggregate).toBe(expectedAggregate);
 };
 
 describe('masked-property query guard — the six measured attack shapes (e2e)', () => {
