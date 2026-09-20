@@ -61,8 +61,8 @@ describe('ToolsLoadProceduresService', () => {
   function mockFsForProcedures(procedures: Record<string, string[]>, fileContent = validSql): void {
     mockExists.mockReturnValue(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (mockReaddir as MockedFunction<any>).mockImplementation((dirPath: unknown) => {
-      const p = String(dirPath);
+    (mockReaddir as MockedFunction<any>).mockImplementation((dirPath: string) => {
+      const p = dirPath;
       const procedureNames = Object.keys(procedures);
       const trailingPart = procedureNames.find((name) => p.endsWith(name));
       if (trailingPart) {

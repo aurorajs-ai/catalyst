@@ -5,6 +5,15 @@ import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 
+/** Renders a non-Error throw for a server log line without the default "[object Object]". */
+const stringifyThrown = (value: unknown): string => {
+  try {
+    return JSON.stringify(value) ?? 'undefined';
+  } catch {
+    return 'non-serializable (circular) value';
+  }
+};
+
 /** camelCase field → snake_case `tools_procedure` column (F1 Drizzle schema naming). */
 const FLAG_COLUMN_MAP: Record<string, string> = {
   isActive: 'is_active',
@@ -103,7 +112,9 @@ export class ToolsExecuteProcedureService {
     const work = externalTx ? runOnTx(externalTx) : this.db.transaction(runOnTx);
 
     await work.catch((error: unknown) => {
-      const rawMessage = error instanceof Error ? error.message : String(error);
+      // A non-Error throw stringifies to "[object Object]" via String(); JSON.stringify gives an
+      // actually readable server log line for whatever got thrown.
+      const rawMessage = error instanceof Error ? error.message : stringifyThrown(error);
       // Log raw DB error server-side only — never leak Postgres internals to the client.
       console.error(
         `[ToolsExecuteProcedureService] DDL failed for "${procedureName}": ${rawMessage}`,
