@@ -38,7 +38,8 @@
  *   pnpm db:query "SELECT * FROM iam.account LIMIT 5" --json
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
 
 const BACKEND_ROOT = join(import.meta.dirname, '..', '..');
@@ -397,7 +398,9 @@ async function main(): Promise<void> {
 // Guarded so this module can be `import`ed from a test (to unit-test
 // `runReadOnlyQuery` against a mocked `pg.Pool`) without immediately
 // connecting to a real database as a side effect of the import.
-if (import.meta.main) {
+const scriptPath = fileURLToPath(import.meta.url);
+const callerPath = process.argv[1] ? resolve(process.argv[1]) : '';
+if (callerPath === resolve(scriptPath)) {
   main().catch((error: unknown) => {
     console.error('[db:query] Failed:', error);
     process.exitCode = 1;
