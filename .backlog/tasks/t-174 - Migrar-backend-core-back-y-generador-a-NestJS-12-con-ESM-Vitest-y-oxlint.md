@@ -4,7 +4,7 @@ title: 'Migrar backend, core-back y generador a NestJS 12 con ESM, Vitest y oxli
 status: Done
 assignee: []
 created_date: '2026-09-19 17:22'
-updated_date: '2026-09-20 19:38'
+updated_date: '2026-09-20 20:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -53,7 +53,7 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
@@ -85,6 +85,8 @@ Definition of Done, punto 2 (Prettier sobre el diff): no se cumplía al mergear.
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #270
+
+Definition of Done, punto 2, cerrado el 2026-09-20: el PR 272 está mergeado. Tras él, prettier con --list-different deja 66 ficheros en backend y 12 en core-back, y todos ya fallaban antes del PR 270; ningún fichero que este cambio tocó queda fuera de formato. El lint de barrels sale con código 2 y 51 hallazgos informativos, igual que antes del cambio.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
