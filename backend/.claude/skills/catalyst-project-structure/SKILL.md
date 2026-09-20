@@ -447,8 +447,10 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 This binds hand-written AND generated code identically: `catalyst generate` declares the full
 specifier at every template call site (golden rule 1 — the generator states what it wants, it
 never infers a barrel vs. a file from the bare path string), so a freshly generated module compiles
-under `nodenext` with no hand edit. The compiler is what enforces the convention everywhere: `tsc`
-rejects a specifier missing its suffix with `TS2307`/`TS2835`.
+under `nodenext` with no hand edit. `tsc` rejects a specifier missing its suffix in an
+`import`/`export` statement with `TS2307`/`TS2835`. A specifier written as a string argument
+(`vi.mock('…')`, `vi.importMock('…')`, `vi.importActual('…')`) is not checked by the compiler and
+takes the same explicit form by hand.
 
 ## Reference
 
