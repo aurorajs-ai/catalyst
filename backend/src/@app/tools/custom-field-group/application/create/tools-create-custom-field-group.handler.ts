@@ -33,9 +33,7 @@ export class ToolsCreateCustomFieldGroupHandler {
     await this.i18nService.assertActiveLocales(payload.labelI18n, 'labelI18n');
     const i18nRecompute = {
       labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
-      translatedLocales: [
-        ...new Set(this.i18nService.computeTranslatedLocales(payload.labelI18n)),
-      ],
+      translatedLocales: [...new Set(this.i18nService.computeTranslatedLocales(payload.labelI18n))],
     };
 
     await this.createService.main({ ...payload, ...i18nRecompute }, handlerMeta);

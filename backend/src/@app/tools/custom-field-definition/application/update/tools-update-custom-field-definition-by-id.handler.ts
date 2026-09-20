@@ -84,9 +84,7 @@ export class ToolsUpdateCustomFieldDefinitionByIdHandler {
     }
     const i18nRecompute = {
       ...(payload.labelI18n !== undefined
-        ? {
-            labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n),
-          }
+        ? { labelI18nSearchText: this.i18nService.computeSearchText(payload.labelI18n) }
         : {}),
       ...(payload.labelI18n !== undefined
         ? {
