@@ -56,7 +56,6 @@ describe('impersonate-token — guarded transports (e2e)', () => {
   let jwtSigner: IJwtSigner;
   let tmpKeysDir: string;
 
-  const RUN_ID = randomUUID().slice(0, 8);
   const REQUESTER_ID = randomUUID();
   const NO_PERMISSION_ID = randomUUID();
   const TARGET_ID_REST = randomUUID();
