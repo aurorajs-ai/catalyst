@@ -67,7 +67,7 @@ export class LacremDatasphereService {
       const status = (error as { response?: { status?: number } })?.response?.status;
       if (status === 401) {
         this.logger.debug('Datasphere returned 401, invalidating token and retrying');
-        this.sapAuthService.invalidateToken();
+        await this.sapAuthService.invalidateToken();
         const freshToken = await this.sapAuthService.getAccessToken();
 
         const { data } = await firstValueFrom(

@@ -166,7 +166,7 @@ describe('LacremSapAuthService', () => {
       expect(firstToken).toBe(firstResponse.data.access_token);
 
       // External caller invalidates the token (e.g. after receiving a 401 from a downstream service).
-      service.invalidateToken();
+      await service.invalidateToken();
       expect(cacheManager.del).toHaveBeenCalledWith(LacremSapAuthService.CACHE_KEY);
 
       // Next call — cache was evicted, so a new token is fetched from SAP UAA.
@@ -202,9 +202,28 @@ describe('LacremSapAuthService', () => {
     it('deletes the cache key so the next getAccessToken() call fetches a fresh token', async () => {
       cacheManager.del.mockResolvedValue(undefined);
 
-      service.invalidateToken();
+      await service.invalidateToken();
 
       expect(cacheManager.del).toHaveBeenCalledWith(LacremSapAuthService.CACHE_KEY);
+    });
+
+    it('awaits the cache deletion before resolving, so a caller retrying right after it is guaranteed a cleared cache', async () => {
+      cacheManager.del.mockImplementation(
+        () => new Promise((resolve) => setTimeout(() => resolve(undefined), 10)),
+      );
+
+      let resolved = false;
+      void service.invalidateToken().then(() => {
+        resolved = true;
+      });
+
+      // The deletion has a 10ms delay; nothing should have resolved yet.
+      await vi.advanceTimersByTimeAsync(0);
+      expect(resolved).toBe(false);
+
+      // Once the deletion actually completes, invalidateToken() must resolve too.
+      await vi.advanceTimersByTimeAsync(10);
+      expect(resolved).toBe(true);
     });
   });
 });

@@ -53,9 +53,13 @@ export class LacremSapAuthService {
   /**
    * Evicts the cached token so that the next call to getAccessToken() fetches
    * a fresh one from SAP UAA. Call this when a downstream request returns 401.
+   *
+   * Awaited by design: LacremDatasphereService calls getAccessToken() again
+   * immediately after this, and an unresolved deletion would let that retry
+   * read the still-cached, already-401'd token.
    */
-  invalidateToken(): void {
-    this.cacheManager.del(LacremSapAuthService.CACHE_KEY);
+  async invalidateToken(): Promise<void> {
+    await this.cacheManager.del(LacremSapAuthService.CACHE_KEY);
   }
 
   /**
