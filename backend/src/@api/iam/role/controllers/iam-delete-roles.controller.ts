@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamRoleDto } from '@api/iam/role';
-import { IamDeleteRolesHandler } from '@app/iam/role';
-import { Auth } from '@aurora/decorators';
+import { IamRoleDto } from '@api/iam/role/index.js';
+import { IamDeleteRolesHandler } from '@app/iam/role/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

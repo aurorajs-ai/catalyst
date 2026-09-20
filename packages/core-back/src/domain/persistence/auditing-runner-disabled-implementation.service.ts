@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { AuditingMeta } from '../types';
-import { AuditingRunner } from './auditing-runner';
+import { AuditingMeta } from '../types/index.js';
+import { AuditingRunner } from './auditing-runner.js';
 
 @Injectable()
 export class AuditingRunnerDisabledImplementationService extends AuditingRunner {

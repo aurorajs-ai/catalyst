@@ -1,5 +1,5 @@
-import { ValidationRules } from '../types';
-import { BlobValueObject } from './blob.value-object';
+import { ValidationRules } from '../types/index.js';
+import { BlobValueObject } from './blob.value-object.js';
 
 class MockBlobValueObject extends BlobValueObject {
   public readonly type: string = 'MockBlobValueObject';

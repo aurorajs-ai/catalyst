@@ -5,26 +5,26 @@ import { Test } from '@nestjs/testing';
 import {
   ProductionPlanningCreateProductionOrderPositionEventService,
   ProductionPlanningFindProductionOrderPositionEventByIdService,
-} from '@app/production-planning/production-order-position-event';
+} from '@app/production-planning/production-order-position-event/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
+} from '@app/production-planning/production-order-position/index.js';
 import {
   ProductionPlanningFindProductionOrderHeaderByIdService,
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import { ProductionPlanningCreateProductionOrderPositionEventHandler } from './production-planning-create-production-order-position-event.handler';
+} from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningCreateProductionOrderPositionEventHandler } from './production-planning-create-production-order-position-event.handler.js';
 
 describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
   let handler: ProductionPlanningCreateProductionOrderPositionEventHandler;
-  const createService = { main: jest.fn() };
-  const findEventByIdService = { main: jest.fn() };
-  const findPositionByIdService = { main: jest.fn() };
-  const updatePositionByIdService = { main: jest.fn() };
-  const findHeaderByIdService = { main: jest.fn() };
-  const updateHeaderByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent + manual emit read this.eventEmitter
+  const createService = { main: vi.fn() };
+  const findEventByIdService = { main: vi.fn() };
+  const findPositionByIdService = { main: vi.fn() };
+  const updatePositionByIdService = { main: vi.fn() };
+  const findHeaderByIdService = { main: vi.fn() };
+  const updateHeaderByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent + manual emit read this.eventEmitter
 
   // @ApplySchema fires inside TestingModule (catalyst-backend-testing gotcha):
   // the payload must satisfy the FieldSchema (real UUIDs, valid enum values).
@@ -44,8 +44,8 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
   } as never;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    jest.useFakeTimers().setSystemTime(new Date('2026-07-13T08:00:00.000Z'));
+    vi.clearAllMocks();
+    vi.useFakeTimers().setSystemTime(new Date('2026-07-13T08:00:00.000Z'));
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -76,7 +76,7 @@ describe('ProductionPlanningCreateProductionOrderPositionEventHandler', () => {
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('BR-PROD-HEADER-001 / BR-PROD-POSITION-003: first event stamps startDate on position and header (both were null) and transitions both to IN_PROGRESS', async () => {

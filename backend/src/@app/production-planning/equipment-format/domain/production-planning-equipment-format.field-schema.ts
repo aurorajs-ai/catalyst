@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
+import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -1,1 +1,1 @@
-export * from './business-partner-portal-partner-contact.field-schema';
+export * from './business-partner-portal-partner-contact.field-schema.js';

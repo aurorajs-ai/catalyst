@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/client.aurora.yaml
  */
-import { OAuthClientDto, OAuthUpdateClientByIdDto } from '@api/o-auth/client';
-import { OAuthUpdateClientByIdHandler } from '@app/o-auth/client';
-import { Auth } from '@aurora/decorators';
+import { OAuthClientDto, OAuthUpdateClientByIdDto } from '@api/o-auth/client/index.js';
+import { OAuthUpdateClientByIdHandler } from '@app/o-auth/client/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

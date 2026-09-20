@@ -1,15 +1,16 @@
-import { AuditingMeta, AuditingSideEffectEvent } from '../../../domain';
-import { DrizzleAuditingAgent } from './drizzle-auditing-agent';
+import type { Mock } from 'vitest';
+import { AuditingMeta, AuditingSideEffectEvent } from '../../../domain/index.js';
+import { DrizzleAuditingAgent } from './drizzle-auditing-agent.js';
 
 const createAuditingMeta = (): AuditingMeta =>
   ({
     account: { id: 'account-1' },
-    auditingRunner: { create: jest.fn() },
+    auditingRunner: { create: vi.fn() },
   }) as unknown as AuditingMeta;
 
 describe('DrizzleAuditingAgent', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('emits no event when there is no auditing meta (unaudited model)', () => {
@@ -38,7 +39,7 @@ describe('DrizzleAuditingAgent', () => {
 
     expect(auditing.auditingRunner!.create).toHaveBeenCalledTimes(1);
     const [meta, now, event, modelPath, modelName, auditableId, oldValue, newValue] = (
-      auditing.auditingRunner!.create as jest.Mock
+      auditing.auditingRunner!.create as Mock
     ).mock.calls[0];
     expect(meta).toBe(auditing);
     expect(typeof now).toBe('string');
@@ -64,7 +65,7 @@ describe('DrizzleAuditingAgent', () => {
       ],
     });
 
-    const [, , , , , , , newValue] = (auditing.auditingRunner!.create as jest.Mock).mock.calls[0];
+    const [, , , , , , , newValue] = (auditing.auditingRunner!.create as Mock).mock.calls[0];
     expect(newValue).toEqual([
       { id: '1', name: 'a' },
       { id: '2', name: 'b' },
@@ -84,7 +85,7 @@ describe('DrizzleAuditingAgent', () => {
     });
 
     const [, , event, , , auditableId, oldValue, newValue] = (
-      auditing.auditingRunner!.create as jest.Mock
+      auditing.auditingRunner!.create as Mock
     ).mock.calls[0];
     expect(event).toBe(AuditingSideEffectEvent.UPDATED);
     expect(auditableId).toBe('1');
@@ -105,7 +106,7 @@ describe('DrizzleAuditingAgent', () => {
     });
 
     const [, , event, , , auditableId, oldValue, newValue] = (
-      auditing.auditingRunner!.create as jest.Mock
+      auditing.auditingRunner!.create as Mock
     ).mock.calls[0];
     expect(event).toBe(AuditingSideEffectEvent.DELETED);
     expect(auditableId).toBe('1');
@@ -125,7 +126,7 @@ describe('DrizzleAuditingAgent', () => {
     });
 
     expect(auditing.auditingRunner!.create).toHaveBeenCalledTimes(1);
-    const [, , event] = (auditing.auditingRunner!.create as jest.Mock).mock.calls[0];
+    const [, , event] = (auditing.auditingRunner!.create as Mock).mock.calls[0];
     expect(event).toBe(AuditingSideEffectEvent.UPSERTED);
   });
 });

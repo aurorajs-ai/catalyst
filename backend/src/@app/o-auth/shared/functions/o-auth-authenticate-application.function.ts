@@ -1,7 +1,7 @@
-import { type OAuthApplication } from '@api/graphql';
+import { type OAuthApplication } from '@api/graphql.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 import * as bcrypt from 'bcrypt';
-import { InvalidClientError } from '../../flows/domain/errors';
+import { InvalidClientError } from '../../flows/domain/errors/index.js';
 
 /**
  * Minimal port over the Cliter-generated `OAuthFindApplicationService`. The service's

@@ -23,7 +23,7 @@ import type {
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerUploadProps,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
 // Supplier-side type re-export (@bridges → @app, same side of the boundary, so
 // NOT governed by HR-BRIDGES-001). Cross-BC consumers relaying storage data
@@ -35,7 +35,7 @@ import type {
 export type {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerFileUploadedInput,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
 export interface IStorageAccountFileManager {
   uploadFiles(

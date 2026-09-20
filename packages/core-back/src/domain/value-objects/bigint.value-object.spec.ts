@@ -1,5 +1,5 @@
-import { ValidationRules } from '../types';
-import { BigintValueObject } from './bigint.value-object';
+import { ValidationRules } from '../types/index.js';
+import { BigintValueObject } from './bigint.value-object.js';
 
 class MockBigintValueObject extends BigintValueObject {
   public readonly type: string = 'MockBigintValueObject';

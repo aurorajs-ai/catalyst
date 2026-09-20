@@ -8,9 +8,9 @@
  *   - @CurrentAccount() param decorator for IDOR-safe account injection.
  *   - No constraint arg — the save is always scoped to the current account.
  */
-import { HubSaveMyLaunchpadLayoutInput, IamAccount } from '@api/graphql';
-import { HubSaveMyLaunchpadLayoutAppHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { HubSaveMyLaunchpadLayoutInput, IamAccount } from '@api/graphql.js';
+import { HubSaveMyLaunchpadLayoutAppHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

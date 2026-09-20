@@ -1,13 +1,14 @@
+import type { Mock } from 'vitest';
 import {
   PartnerCreatePartnerReplicaService,
   PartnerFindPartnerReplicaService,
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
-} from '@app/partner/partner-replica';
+} from '@app/partner/partner-replica/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
-import { SapEvent } from '@bridges/sap-integration';
+import { SapEvent } from '@bridges/sap-integration/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter';
+import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -72,16 +73,16 @@ const EXISTING_REPLICA = {
 
 describe('BusinessPartnerProjectorAdapter', () => {
   let adapter: BusinessPartnerProjectorAdapter;
-  let findService: { main: jest.Mock };
-  let createService: { main: jest.Mock };
-  let updateByIdService: { main: jest.Mock };
-  let updateService: { main: jest.Mock };
+  let findService: { main: Mock };
+  let createService: { main: Mock };
+  let updateByIdService: { main: Mock };
+  let updateService: { main: Mock };
 
   beforeEach(async () => {
-    findService = { main: jest.fn().mockResolvedValue(null) }; // default: row does not exist
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    updateService = { main: jest.fn().mockResolvedValue(undefined) };
+    findService = { main: vi.fn().mockResolvedValue(null) }; // default: row does not exist
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    updateService = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -96,7 +97,7 @@ describe('BusinessPartnerProjectorAdapter', () => {
     adapter = module.get(BusinessPartnerProjectorAdapter);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // ─── handles declaration ──────────────────────────────────────────────────
 
@@ -129,6 +130,21 @@ describe('BusinessPartnerProjectorAdapter', () => {
       expect(findService.main).not.toHaveBeenCalled();
       expect(createService.main).not.toHaveBeenCalled();
       expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('throws instead of building a key from a non-string BusinessPartner field', () => {
+      const malformedEvent = { ...CREATED_EVENT, data: { BusinessPartner: { nested: true } } };
+      expect(() => adapter.fetchSpec(malformedEvent as typeof CREATED_EVENT)).toThrow(
+        /BusinessPartner/,
+      );
+    });
+
+    it('coerces a numeric BusinessPartner key to a string, matching origin/main\'s String(value)', () => {
+      const numericEvent = { ...CREATED_EVENT, data: { BusinessPartner: 1000667 } };
+
+      const spec = adapter.fetchSpec(numericEvent as unknown as typeof CREATED_EVENT);
+
+      expect(spec.key).toEqual({ BusinessPartner: '1000667' });
     });
   });
 
@@ -280,7 +296,7 @@ describe('BusinessPartnerProjectorAdapter', () => {
       expect(createService.main).toHaveBeenCalledTimes(1);
       expect(updateByIdService.main).toHaveBeenCalledTimes(0);
 
-      jest.clearAllMocks();
+      vi.clearAllMocks();
 
       // Second call: row now exists (simulates a retry after successful first insert)
       findService.main.mockResolvedValueOnce(EXISTING_REPLICA);

@@ -2,7 +2,7 @@ import {
   SapIntegrationCreateSapSyncStateService,
   SapIntegrationFindSapSyncStateService,
   SapIntegrationUpdateSapSyncStateByIdService,
-} from '@app/sap-integration/sap-sync-state';
+} from '@app/sap-integration/sap-sync-state/index.js';
 import { uuid } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 

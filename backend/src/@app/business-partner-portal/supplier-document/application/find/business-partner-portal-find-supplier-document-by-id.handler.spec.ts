@@ -10,13 +10,13 @@
 // every `handler.main()` call. `BusinessPartnerPortalSupplierDocumentFieldSchema`
 // declares `file` as a plain `jsonb` field with no masking rule, so `@Format`
 // passes it through — the assertions below check the signed url AFTER format.
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql';
-import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document';
-import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url';
+import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
+import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/index.js';
+import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { BusinessPartnerPortalFindSupplierDocumentByIdHandler } from './business-partner-portal-find-supplier-document-by-id.handler';
+import { BusinessPartnerPortalFindSupplierDocumentByIdHandler } from './business-partner-portal-find-supplier-document-by-id.handler.js';
 
 const DOCUMENT_ID = 'doc-uuid-3333';
 
@@ -34,11 +34,11 @@ const privateFile = {
 
 describe('BusinessPartnerPortalFindSupplierDocumentByIdHandler', () => {
   let handler: BusinessPartnerPortalFindSupplierDocumentByIdHandler;
-  const findByIdService = { main: jest.fn() };
-  const signedUrl = { signReadUrl: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const signedUrl = { signReadUrl: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalFindSupplierDocumentByIdHandler,

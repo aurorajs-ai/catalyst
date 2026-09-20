@@ -10,9 +10,9 @@ import {
   type AuthenticatedAccount,
   type IAccountLoader,
   type IAuthenticationStrategy,
-} from '../../../domain/ports';
-import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode';
-import { buildJwtAccountCacheKey } from '../cache-key';
+} from '../../../domain/ports/index.js';
+import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
+import { buildJwtAccountCacheKey } from '../cache-key.js';
 
 const ISSUER = 'Aurora Catalyst';
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';

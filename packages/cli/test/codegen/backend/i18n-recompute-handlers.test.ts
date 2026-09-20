@@ -28,6 +28,7 @@ import { expect } from 'chai';
 
 import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
 import {
+  buildEmbeddedOneFieldSchema,
   buildEmbeddedTwoFieldSchema,
   buildPlainTwoFieldSchema,
   buildTableTwoFieldSchema,
@@ -75,6 +76,18 @@ describe('backend codegen — i18n embedded recompute in create/update-by-id han
       expect(rendered).to.contain('translatedLocales: [...new Set([');
       expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.labelI18n)');
       expect(rendered).to.contain('this.i18nService.computeTranslatedLocales(payload.descriptionI18n)');
+    });
+
+    it('with a single i18n field, builds the Set directly from the iterable (no useless inner array spread)', () => {
+      // A single field has nothing to union, so the inner `[...computeTranslatedLocales(x)]`
+      // array-wrap is unnecessary — `new Set(iterable)` already accepts it directly
+      // (unicorn/no-useless-spread). The outer `[...new Set(...)]` stays: it converts the
+      // deduplicated Set back into the array translatedLocales must be.
+      const oneFieldRendered = render(H_CREATE, buildTemplateData(buildEmbeddedOneFieldSchema()));
+      expect(oneFieldRendered).to.contain(
+        'translatedLocales: [...new Set(this.i18nService.computeTranslatedLocales(payload.labelI18n))]',
+      );
+      expect(oneFieldRendered).to.not.contain('new Set([');
     });
 
     it('recomputes BEFORE calling createService.main(...)', () => {

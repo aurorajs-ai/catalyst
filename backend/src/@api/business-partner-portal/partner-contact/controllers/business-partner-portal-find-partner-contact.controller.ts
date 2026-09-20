@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact';
-import { IamAccount } from '@api/graphql';
-import { BusinessPartnerPortalFindPartnerContactHandler } from '@app/business-partner-portal/partner-contact';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
+import { IamAccount } from '@api/graphql.js';
+import { BusinessPartnerPortalFindPartnerContactHandler } from '@app/business-partner-portal/partner-contact/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   CurrentAccount,
   QueryStatement,

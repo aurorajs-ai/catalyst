@@ -1,12 +1,13 @@
 import { Logger } from '@nestjs/common';
-import { omit } from 'lodash';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
 import {
   AuditingMeta,
   AuditingSideEffectEvent,
   DateTime,
   LiteralObject,
   Obj,
-} from '../../../domain';
+} from '../../../domain/index.js';
 
 /** Columns excluded from audit payloads, matching the Sequelize agent. */
 const EXCLUDED_COLUMNS = ['createdAt', 'updatedAt', 'deletedAt'];
@@ -64,14 +65,14 @@ export class DrizzleAuditingAgent {
       event === AuditingSideEffectEvent.RESTORED ||
       event === AuditingSideEffectEvent.UPSERTED
     ) {
-      dataValues = omit(data as LiteralObject, EXCLUDED_COLUMNS);
-      previousDataValues = omit((previousData as LiteralObject) ?? {}, EXCLUDED_COLUMNS);
+      dataValues = lodash.omit(data as LiteralObject, EXCLUDED_COLUMNS);
+      previousDataValues = lodash.omit((previousData as LiteralObject) ?? {}, EXCLUDED_COLUMNS);
     }
 
     if (event === AuditingSideEffectEvent.BULK_CREATED) {
-      dataValues = (data as LiteralObject[]).map((item) => omit(item, EXCLUDED_COLUMNS));
+      dataValues = (data as LiteralObject[]).map((item) => lodash.omit(item, EXCLUDED_COLUMNS));
       previousDataValues = ((previousData as LiteralObject[]) ?? []).map((item) =>
-        omit(item, EXCLUDED_COLUMNS),
+        lodash.omit(item, EXCLUDED_COLUMNS),
       );
     }
 

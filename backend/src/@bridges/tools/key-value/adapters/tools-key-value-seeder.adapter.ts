@@ -1,8 +1,8 @@
-import type { ToolsCreateKeyValueInput } from '@api/graphql';
-import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value';
+import type { ToolsCreateKeyValueInput } from '@api/graphql.js';
+import { ToolsCreateKeyValuesHandler } from '@app/tools/key-value/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import type { IToolsKeyValueSeeder } from '../ports';
+import type { IToolsKeyValueSeeder } from '../ports/index.js';
 
 /**
  * ToolsKeyValueSeederAdapter

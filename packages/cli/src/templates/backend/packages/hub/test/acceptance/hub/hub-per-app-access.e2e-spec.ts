@@ -2,12 +2,10 @@
  * E2E suite — HUB per-app IAM access permission (Task Group 7, add-hub-per-app-access-permission).
  *
  * Strategy: bootstrap the full AppModule (real DB, real Drizzle), pull handlers and seeders
- * directly from the NestJS DI container, and call them without HTTP transport.
- * This avoids the Jest+@Auth ESM limitation while exercising real transactions, real
- * repositories, and the real PostgreSQL DB.
+ * directly from the NestJS DI container, and call them without HTTP transport, while
+ * exercising real transactions, real repositories, and the real PostgreSQL DB.
  *
  * Auth approach: handlers invoked directly — no JWT, no HTTP.
- * @see project memory "Jest + @Auth ESM limitation"
  *
  * DB assertions: raw SQL via `db.execute(sql\`...\`)` (drizzle-orm tagged-template helper —
  * `${value}` interpolates as a safe parameterized value, no manual escaping needed).
@@ -34,34 +32,19 @@
  *   o_auth_application_client → o_auth_client → o_auth_application → hub_app
  */
 
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-import { HubPerAppPermissionSeeder } from '@api/hub/hub-per-app-permission.seeder';
-import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder';
-import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler';
-import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler';
-import { HubGetAppsHandler } from '@app/hub/app/application/get/hub-get-apps.handler';
+import { HubPerAppPermissionSeeder } from '@api/hub/hub-per-app-permission.seeder.js';
+import { BOOTSTRAP_ADMIN_ROLE_ID } from '@api/iam/iam-bootstrap.seeder.js';
+import { HubCreateAppHandler } from '@app/hub/app/application/create/hub-create-app.handler.js';
+import { HubDeleteAppByIdHandler } from '@app/hub/app/application/delete/hub-delete-app-by-id.handler.js';
+import { HubGetAppsHandler } from '@app/hub/app/application/get/hub-get-apps.handler.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters';
+import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters/index.js';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ─── Typed DB query helper ───────────────────────────────────────────────────
 

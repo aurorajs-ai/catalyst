@@ -20,7 +20,11 @@ export interface ImportManagerOptions {
     sortImports?: boolean;
 }
 
-/** Group imports by path, deduplicate items, sort, return formatted import/export string. */
+/**
+ * Group imports by path, deduplicate items, sort, return formatted import/export string.
+ * The path is never touched (no suffix added, removed or inferred) — the call site MUST
+ * already declare the full ESM specifier (golden rule 1: the template declares, this never guesses).
+ */
 export function importManager({
     commandType = 'import',
     imports = [],

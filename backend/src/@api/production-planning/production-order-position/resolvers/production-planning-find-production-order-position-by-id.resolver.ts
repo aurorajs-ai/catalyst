@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { ProductionPlanningProductionOrderPosition } from '@api/graphql';
-import { ProductionPlanningFindProductionOrderPositionByIdHandler } from '@app/production-planning/production-order-position';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningProductionOrderPosition } from '@api/graphql.js';
+import { ProductionPlanningFindProductionOrderPositionByIdHandler } from '@app/production-planning/production-order-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

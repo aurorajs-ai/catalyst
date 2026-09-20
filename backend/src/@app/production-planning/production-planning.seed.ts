@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning
  */
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ProductionPlanningKeysEnum } from '@app/production-planning/shared';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ProductionPlanningKeysEnum } from '@app/production-planning/shared/index.js';
 
 export const boundedContexts = [
   {

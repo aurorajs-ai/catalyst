@@ -1,4 +1,4 @@
-import { resolveAuthenticationMode } from './resolve-authentication-mode';
+import { resolveAuthenticationMode } from './resolve-authentication-mode.js';
 
 describe('resolveAuthenticationMode', () => {
   it('defaults to "none" when the value is undefined', () => {

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/room.aurora.yaml
  */
-import { ProductionPlanningRoomDto } from '@api/production-planning/room';
-import { ProductionPlanningDeleteRoomByIdHandler } from '@app/production-planning/room';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningRoomDto } from '@api/production-planning/room/index.js';
+import { ProductionPlanningDeleteRoomByIdHandler } from '@app/production-planning/room/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

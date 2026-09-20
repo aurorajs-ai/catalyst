@@ -1,4 +1,4 @@
-import { type JwksDocument, OAuthGetJwksHandler } from '@app/o-auth/flows';
+import { type JwksDocument, OAuthGetJwksHandler } from '@app/o-auth/flows/index.js';
 import { Controller, Get } from '@nestjs/common';
 
 /**

@@ -7,8 +7,8 @@ import {
   IamRoleAccount,
   IamUpdateRoleAccountByIdInput,
   IamUpdateRolesAccountsInput,
-} from '@api/graphql';
-import { iamRoleAccountTable } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema';
+} from '@api/graphql.js';
+import { iamRoleAccountTable } from '@app/iam/role-account/infrastructure/drizzle/iam-drizzle-role-account.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

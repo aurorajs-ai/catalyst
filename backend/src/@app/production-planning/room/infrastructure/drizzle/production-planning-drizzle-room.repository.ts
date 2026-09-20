@@ -7,8 +7,8 @@ import {
   ProductionPlanningRoom,
   ProductionPlanningUpdateRoomByIdInput,
   ProductionPlanningUpdateRoomsInput,
-} from '@api/graphql';
-import { productionPlanningRoomTable } from '@app/production-planning/room/infrastructure/drizzle/production-planning-drizzle-room.schema';
+} from '@api/graphql.js';
+import { productionPlanningRoomTable } from '@app/production-planning/room/infrastructure/drizzle/production-planning-drizzle-room.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

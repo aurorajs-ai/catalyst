@@ -8,34 +8,17 @@
  * - (scaffold scenario) Verify that AuthenticationModule bootstraps with the anonymous
  *   ACCOUNT_LOADER wiring that the packager injects — no IAM module, no override needed.
  *
- * The AuroraHubConsumerAdapter imports jwks-rsa (ESM-only); we mock it before imports run
- * to avoid the known ts-jest/ESM limitation (catalyst-backend-testing SKILL.md).
  */
-
-// Mock the ESM-importing adapter BEFORE any module imports run.
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-    getPassportOptions() {
-      return {
-        jwtFromRequest: () => null,
-        secretOrKey: 'mock',
-      };
-    }
-    validate(): Promise<Record<string, never>> {
-      return Promise.resolve({});
-    }
-  },
-}));
 
 import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
-import { AuthenticationModule } from './authentication.module';
-import { ACCOUNT_LOADER, HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports';
-import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter';
-import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter';
-import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter';
+import { AuthenticationModule } from './authentication.module.js';
+import { ACCOUNT_LOADER, HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
+import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
+import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
+import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
 
 // ── Source-repo tests (with explicit ACCOUNT_LOADER override) ─────────────────
 // These represent the full-install (with IAM bridge) scenario.
@@ -53,12 +36,12 @@ describe('AuthenticationModule — none mode integration', () => {
         ],
       })
         .overrideProvider(ACCOUNT_LOADER)
-        .useValue({ loadById: jest.fn() })
+        .useValue({ loadById: vi.fn() })
         // Override LocalProviderAdapter so it doesn't need CACHE_MANAGER from a non-global module
         .overrideProvider(LocalProviderAdapter)
         .useValue({
           getPassportOptions: () => ({ jwtFromRequest: () => null, secretOrKey: 'mock' }),
-          validate: jest.fn(),
+          validate: vi.fn(),
         })
     );
   }

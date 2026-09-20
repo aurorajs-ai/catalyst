@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { PartnerPartnerReplica } from '@api/graphql';
-import { PartnerDeletePartnerReplicasService } from '@app/partner/partner-replica/application/delete/partner-delete-partner-replicas.service';
-import { PartnerGetPartnerReplicasService } from '@app/partner/partner-replica/application/get/partner-get-partner-replicas.service';
-import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
+import { PartnerPartnerReplica } from '@api/graphql.js';
+import { PartnerDeletePartnerReplicasService } from '@app/partner/partner-replica/application/delete/partner-delete-partner-replicas.service.js';
+import { PartnerGetPartnerReplicasService } from '@app/partner/partner-replica/application/get/partner-get-partner-replicas.service.js';
+import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

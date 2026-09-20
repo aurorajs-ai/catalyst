@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

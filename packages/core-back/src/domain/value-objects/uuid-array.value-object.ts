@@ -1,4 +1,4 @@
-import { JsonValueObject } from './json.value-object';
+import { JsonValueObject } from './json.value-object.js';
 
 export abstract class UuidArrayValueObject extends JsonValueObject<string | string[]> {
   get length(): number {

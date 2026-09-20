@@ -1,7 +1,7 @@
-import { ValidationRules } from '../types';
+import { ValidationRules } from '../types/index.js';
 
 // custom items
-import { DecimalValueObject } from './decimal.value-object';
+import { DecimalValueObject } from './decimal.value-object.js';
 
 class MockDecimalValueObject extends DecimalValueObject {
   public readonly type: string = 'MockDecimalValueObject';

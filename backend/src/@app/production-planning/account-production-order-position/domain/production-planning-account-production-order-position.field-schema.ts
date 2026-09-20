@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/account-production-order-position.aurora.yaml
  */
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { ProductionPlanningProductionOrderPositionFieldSchema } from '@app/production-planning/production-order-position/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

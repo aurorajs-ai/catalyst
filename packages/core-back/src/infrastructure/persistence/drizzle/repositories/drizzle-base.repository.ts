@@ -2,19 +2,20 @@ import { ConflictException, InternalServerErrorException } from '@nestjs/common'
 import { getColumns, sql } from 'drizzle-orm';
 import { DrizzleQueryError } from 'drizzle-orm/errors';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { omit } from 'lodash';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
 import {
   AggregationBlock,
   AuditingRunner,
   QueryStatement,
   WhereClause,
-} from '../../../../domain/persistence';
-import { CQMetadata, LiteralObject } from '../../../../domain/types';
+} from '../../../../domain/persistence/index.js';
+import { CQMetadata, LiteralObject } from '../../../../domain/types/index.js';
 // Deep import to the leaf file, NEVER through the `modules/type-handlers` barrel (design D3): a
 // barrel import here risks closing an import cycle whose only symptom is a boot-time DI crash
 // (`paramtype undefined`) that a green `nest build` does not catch.
-import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
-import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard';
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
+import { assertNoMaskedPropertyReferences } from '../../../../modules/type-handlers/masked-properties/masked-property-query.guard.js';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
@@ -24,7 +25,7 @@ import {
   DrizzleRelationsContext,
   DrizzleRqbWith,
   DrizzleTableLike,
-} from '../drizzle.criteria';
+} from '../drizzle.criteria.js';
 
 /**
  * Minimal execution surface of a Drizzle database handle (or a transaction
@@ -544,7 +545,7 @@ export abstract class DrizzleRepositoryBase {
     // aggregate row, and a carried `order` on a non-grouped aggregate is a SQL
     // error. Sequelize's max/min/sum ignore them too (parity).
     const statement: QueryStatement = {
-      ...omit(queryStatement, ['order', 'limit', 'offset']),
+      ...lodash.omit(queryStatement, ['order', 'limit', 'offset']),
       aggregation: { fields: [{ fn, field: column, as: 'value' }] },
     };
 

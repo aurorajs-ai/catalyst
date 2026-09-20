@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/migration.aurora.yaml
  */
-import { ToolsUpdateMigrationByIdInput } from '@api/graphql';
-import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration';
-import { ToolsGetMigrationsService } from '@app/tools/migration/application/get/tools-get-migrations.service';
-import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
-import { DrizzleRawSqlConnection } from '@app/tools/shared';
+import { ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
+import { ToolsUpdateMigrationByIdDto } from '@api/tools/migration/index.js';
+import { ToolsGetMigrationsService } from '@app/tools/migration/application/get/tools-get-migrations.service.js';
+import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services/index.js';
+import { DrizzleRawSqlConnection } from '@app/tools/shared/index.js';
 import { DRIZZLE_CONNECTION, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 

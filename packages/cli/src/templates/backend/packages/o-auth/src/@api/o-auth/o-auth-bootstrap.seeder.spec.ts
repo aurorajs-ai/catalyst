@@ -13,11 +13,12 @@
  *   (c) Drifted/legacy secret: bcrypt.compare returns false → EXACTLY ONE update through the HANDLER.
  */
 
-jest.mock('bcrypt', () => ({
-  compare: jest.fn(),
-  compareSync: jest.fn(),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn(),
+  compareSync: vi.fn(),
 }));
 
+import type { Mock } from 'vitest';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
@@ -26,12 +27,12 @@ import {
   OAuthCreateApplicationHandler,
   OAuthFindApplicationService,
   OAuthUpdateApplicationByIdHandler,
-} from '@app/o-auth/application';
+} from '@app/o-auth/application/index.js';
 import {
   OAuthCreateApplicationClientService,
   OAuthFindApplicationClientByIdService,
-} from '@app/o-auth/application-client';
-import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client';
+} from '@app/o-auth/application-client/index.js';
+import { OAuthCreateClientHandler, OAuthFindClientService } from '@app/o-auth/client/index.js';
 
 import {
   BOOTSTRAP_OAUTH_APP_CODE,
@@ -39,21 +40,21 @@ import {
   BOOTSTRAP_OAUTH_APP_SECRET,
   BOOTSTRAP_OAUTH_CLIENT_ID,
   OAuthBootstrapSeeder,
-} from './o-auth-bootstrap.seeder';
+} from './o-auth-bootstrap.seeder.js';
 
-const bcryptCompareMock = bcrypt.compare as jest.Mock;
+const bcryptCompareMock = bcrypt.compare as Mock;
 
 describe('OAuthBootstrapSeeder', () => {
   let seeder: OAuthBootstrapSeeder;
 
-  const findApp = { main: jest.fn() };
-  const createApp = { main: jest.fn() };
-  const updateAppHandler = { main: jest.fn() };
-  const findClient = { main: jest.fn() };
-  const createClient = { main: jest.fn() };
-  const findAppClient = { main: jest.fn() };
-  const createAppClient = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findApp = { main: vi.fn() };
+  const createApp = { main: vi.fn() };
+  const updateAppHandler = { main: vi.fn() };
+  const findClient = { main: vi.fn() };
+  const createClient = { main: vi.fn() };
+  const findAppClient = { main: vi.fn() };
+  const createAppClient = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeAll(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -75,7 +76,7 @@ describe('OAuthBootstrapSeeder', () => {
   });
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     process.env.NODE_ENV = 'test';
     delete process.env.BOOTSTRAP_SEED;
   });

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ToolsPaginateKeyValuesService } from '@app/tools/key-value/application/paginate/tools-paginate-key-values.service';
-import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
+import { Pagination } from '@api/graphql.js';
+import { ToolsPaginateKeyValuesService } from '@app/tools/key-value/application/paginate/tools-paginate-key-values.service.js';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

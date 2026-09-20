@@ -1,2 +1,2 @@
-export * from './functions';
-export * from './services';
+export * from './functions/index.js';
+export * from './services/index.js';

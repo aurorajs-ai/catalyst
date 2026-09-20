@@ -29,7 +29,7 @@
  * HR-PORTS-001 COMPLY: no imports from any other @app BC.
  * HR-BRIDGES-001 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
  */
-import type { ReportCube } from '@aurora/modules';
+import type { ReportCube } from '@aurora/modules/index.js';
 
 export const accountsByRoleCube: ReportCube = {
   key: 'reporting.iam.accounts-by-role',

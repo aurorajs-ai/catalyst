@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ProductionPlanningPaginateEquipmentFormatsService } from '@app/production-planning/equipment-format/application/paginate/production-planning-paginate-equipment-formats.service';
-import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
+import { Pagination } from '@api/graphql.js';
+import { ProductionPlanningPaginateEquipmentFormatsService } from '@app/production-planning/equipment-format/application/paginate/production-planning-paginate-equipment-formats.service.js';
+import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

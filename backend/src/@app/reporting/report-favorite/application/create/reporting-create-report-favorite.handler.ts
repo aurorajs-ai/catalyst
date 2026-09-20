@@ -6,10 +6,10 @@
  * Any accountId present in the payload is silently ignored (mirrors the DTO doc
  * comment on ReportingCreateReportFavoriteDto and the toggle-favorite handler).
  */
-import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql';
-import { ReportingCreateReportFavoriteService } from '@app/reporting/report-favorite/application/create/reporting-create-report-favorite.service';
-import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service';
-import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingCreateReportFavoriteInput, ReportingReportFavorite } from '@api/graphql.js';
+import { ReportingCreateReportFavoriteService } from '@app/reporting/report-favorite/application/create/reporting-create-report-favorite.service.js';
+import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite-by-id.service.js';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

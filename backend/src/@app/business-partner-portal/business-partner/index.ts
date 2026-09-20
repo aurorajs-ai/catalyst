@@ -3,29 +3,29 @@
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
 // 1 - export domain
-export * from './domain';
+export * from './domain/index.js';
 
 // 2 - export infrastructure
-export { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository';
-export { businessPartnerPortalBusinessPartnerTable } from './infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema';
+export { BusinessPartnerPortalDrizzleBusinessPartnerRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-business-partner.repository.js';
+export { businessPartnerPortalBusinessPartnerTable } from './infrastructure/drizzle/business-partner-portal-drizzle-business-partner.schema.js';
 
 // 3 - import services
-import { BusinessPartnerPortalCreateBusinessPartnerService } from './application/create/business-partner-portal-create-business-partner.service';
-import { BusinessPartnerPortalDeleteBusinessPartnerByIdService } from './application/delete/business-partner-portal-delete-business-partner-by-id.service';
-import { BusinessPartnerPortalFindBusinessPartnerByIdService } from './application/find/business-partner-portal-find-business-partner-by-id.service';
-import { BusinessPartnerPortalFindBusinessPartnerService } from './application/find/business-partner-portal-find-business-partner.service';
-import { BusinessPartnerPortalGetBusinessPartnersService } from './application/get/business-partner-portal-get-business-partners.service';
-import { BusinessPartnerPortalPaginateBusinessPartnersService } from './application/paginate/business-partner-portal-paginate-business-partners.service';
-import { BusinessPartnerPortalUpdateBusinessPartnerByIdService } from './application/update/business-partner-portal-update-business-partner-by-id.service';
+import { BusinessPartnerPortalCreateBusinessPartnerService } from './application/create/business-partner-portal-create-business-partner.service.js';
+import { BusinessPartnerPortalDeleteBusinessPartnerByIdService } from './application/delete/business-partner-portal-delete-business-partner-by-id.service.js';
+import { BusinessPartnerPortalFindBusinessPartnerByIdService } from './application/find/business-partner-portal-find-business-partner-by-id.service.js';
+import { BusinessPartnerPortalFindBusinessPartnerService } from './application/find/business-partner-portal-find-business-partner.service.js';
+import { BusinessPartnerPortalGetBusinessPartnersService } from './application/get/business-partner-portal-get-business-partners.service.js';
+import { BusinessPartnerPortalPaginateBusinessPartnersService } from './application/paginate/business-partner-portal-paginate-business-partners.service.js';
+import { BusinessPartnerPortalUpdateBusinessPartnerByIdService } from './application/update/business-partner-portal-update-business-partner-by-id.service.js';
 
 // 4 - import handlers
-import { BusinessPartnerPortalCreateBusinessPartnerHandler } from './application/create/business-partner-portal-create-business-partner.handler';
-import { BusinessPartnerPortalDeleteBusinessPartnerByIdHandler } from './application/delete/business-partner-portal-delete-business-partner-by-id.handler';
-import { BusinessPartnerPortalFindBusinessPartnerByIdHandler } from './application/find/business-partner-portal-find-business-partner-by-id.handler';
-import { BusinessPartnerPortalFindBusinessPartnerHandler } from './application/find/business-partner-portal-find-business-partner.handler';
-import { BusinessPartnerPortalGetBusinessPartnersHandler } from './application/get/business-partner-portal-get-business-partners.handler';
-import { BusinessPartnerPortalPaginateBusinessPartnersHandler } from './application/paginate/business-partner-portal-paginate-business-partners.handler';
-import { BusinessPartnerPortalUpdateBusinessPartnerByIdHandler } from './application/update/business-partner-portal-update-business-partner-by-id.handler';
+import { BusinessPartnerPortalCreateBusinessPartnerHandler } from './application/create/business-partner-portal-create-business-partner.handler.js';
+import { BusinessPartnerPortalDeleteBusinessPartnerByIdHandler } from './application/delete/business-partner-portal-delete-business-partner-by-id.handler.js';
+import { BusinessPartnerPortalFindBusinessPartnerByIdHandler } from './application/find/business-partner-portal-find-business-partner-by-id.handler.js';
+import { BusinessPartnerPortalFindBusinessPartnerHandler } from './application/find/business-partner-portal-find-business-partner.handler.js';
+import { BusinessPartnerPortalGetBusinessPartnersHandler } from './application/get/business-partner-portal-get-business-partners.handler.js';
+import { BusinessPartnerPortalPaginateBusinessPartnersHandler } from './application/paginate/business-partner-portal-paginate-business-partners.handler.js';
+import { BusinessPartnerPortalUpdateBusinessPartnerByIdHandler } from './application/update/business-partner-portal-update-business-partner-by-id.handler.js';
 
 // 5 - export services
 export {

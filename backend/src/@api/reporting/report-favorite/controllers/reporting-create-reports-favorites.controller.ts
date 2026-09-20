@@ -9,13 +9,13 @@
  *    handlerMeta.currentAccount is undefined and the handler's fail-closed
  *    guard rejects every request.
  */
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import {
   ReportingCreateReportFavoriteDto,
   ReportingReportFavoriteDto,
-} from '@api/reporting/report-favorite';
-import { ReportingCreateReportsFavoritesHandler } from '@app/reporting/report-favorite';
-import { Auth } from '@aurora/decorators';
+} from '@api/reporting/report-favorite/index.js';
+import { ReportingCreateReportsFavoritesHandler } from '@app/reporting/report-favorite/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamTenant } from '@api/graphql';
-import { IamDrizzleTenantRepository } from '@app/iam/tenant/infrastructure/drizzle/iam-drizzle-tenant.repository';
+import { IamTenant } from '@api/graphql.js';
+import { IamDrizzleTenantRepository } from '@app/iam/tenant/infrastructure/drizzle/iam-drizzle-tenant.repository.js';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

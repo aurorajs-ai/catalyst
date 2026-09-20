@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql';
-import { ToolsDrizzleCustomFieldGroupRepository } from '@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.repository';
+import { ToolsUpdateCustomFieldGroupByIdInput } from '@api/graphql.js';
+import { ToolsDrizzleCustomFieldGroupRepository } from '@app/tools/custom-field-group/infrastructure/drizzle/tools-drizzle-custom-field-group.repository.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

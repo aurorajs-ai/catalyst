@@ -8,7 +8,7 @@
  * regressed). This test pins the field type so a future edit that drops or changes
  * it fails loudly instead of silently reopening the plaintext-secret hole.
  */
-import { OAuthApplicationFieldSchema } from './o-auth-application.field-schema';
+import { OAuthApplicationFieldSchema } from './o-auth-application.field-schema.js';
 
 describe('OAuthApplicationFieldSchema', () => {
   it('declares `secret` as type: "password" (BR-OAUTH-APPLICATION-001)', () => {

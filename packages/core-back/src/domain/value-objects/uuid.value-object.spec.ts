@@ -1,12 +1,12 @@
-jest.mock('../shared', () => ({
+vi.mock('../shared/index.js', () => ({
   Uuid: {
     validate: (uuid: string): boolean =>
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid),
   },
 }));
 
-import { ValidationRules } from '../types';
-import { UuidValueObject } from './uuid.value-object';
+import { ValidationRules } from '../types/index.js';
+import { UuidValueObject } from './uuid.value-object.js';
 
 class MockUuidValueObject extends UuidValueObject {
   public readonly type: string = 'MockUuidValueObject';

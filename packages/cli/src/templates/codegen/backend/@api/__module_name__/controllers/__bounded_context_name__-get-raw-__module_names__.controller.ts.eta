@@ -11,18 +11,18 @@
       items: [
         `${it.schema.aggregateName}Dto`,
       ],
-      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.API_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/index.js`,
     },
     {
       items: [
         `${it.fmt.toPascalCase(it.schema.boundedContextName)}GetRaw${it.fmt.toPascalCase(it.schema.moduleNames)}Handler`,
       ],
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/index.js`,
     },
   ];
 _%>
 <% if (it.schema.hasOAuth) { -%>
-<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators/index.js' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @ApiTags('[<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>] <%= it.fmt.toKebabCase(it.schema.moduleName) %>')

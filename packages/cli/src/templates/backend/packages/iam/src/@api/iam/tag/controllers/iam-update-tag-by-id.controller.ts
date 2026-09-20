@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { IamTagDto, IamUpdateTagByIdDto } from '@api/iam/tag';
-import { IamUpdateTagByIdHandler } from '@app/iam/tag';
-import { Auth } from '@aurora/decorators';
+import { IamTagDto, IamUpdateTagByIdDto } from '@api/iam/tag/index.js';
+import { IamUpdateTagByIdHandler } from '@app/iam/tag/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

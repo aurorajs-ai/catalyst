@@ -16,12 +16,12 @@
  * declaration keeps them structurally coupled.
  */
 import { Provider } from '@nestjs/common';
-import type { QueueRetentionPolicy } from './domain/ports';
+import type { QueueRetentionPolicy } from './domain/ports/index.js';
 import {
   QUEUE_NAMES_TOKEN,
   QUEUE_REGISTRY_AGGREGATOR_TOKEN,
   QUEUE_RETENTION_TOKEN,
-} from './domain/ports';
+} from './domain/ports/index.js';
 
 export const QUEUE_REGISTRY_PROVIDERS: Provider[] = [
   { provide: QUEUE_NAMES_TOKEN, useValue: [] as string[] },

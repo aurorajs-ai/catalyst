@@ -18,11 +18,11 @@ import {
   PartnerFindPartnerReplicaService,
   PartnerUpdatePartnerReplicaByIdService,
   PartnerUpdatePartnerReplicasService,
-} from '@app/partner/partner-replica';
-import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry';
+} from '@app/partner/partner-replica/index.js';
+import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test, TestingModule } from '@nestjs/testing';
-import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter';
+import { BusinessPartnerProjectorAdapter } from './business-partner-projector.adapter.js';
 
 // ─── SAP BusinessPartner event type keys (must match @Handler declaration) ────
 
@@ -38,10 +38,10 @@ describe('BusinessPartnerProjectorAdapter — DI registry discovery', () => {
   let adapter: BusinessPartnerProjectorAdapter;
 
   beforeEach(async () => {
-    const findMock = { main: jest.fn().mockResolvedValue(null) };
-    const createMock = { main: jest.fn().mockResolvedValue(undefined) };
-    const updateByIdMock = { main: jest.fn().mockResolvedValue(undefined) };
-    const updateMock = { main: jest.fn().mockResolvedValue(undefined) };
+    const findMock = { main: vi.fn().mockResolvedValue(null) };
+    const createMock = { main: vi.fn().mockResolvedValue(undefined) };
+    const updateByIdMock = { main: vi.fn().mockResolvedValue(undefined) };
+    const updateMock = { main: vi.fn().mockResolvedValue(undefined) };
 
     moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],

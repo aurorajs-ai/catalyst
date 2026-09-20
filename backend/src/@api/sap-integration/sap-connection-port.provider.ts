@@ -4,13 +4,13 @@ import {
   SapOnPremiseAdapter,
   SapPublicCloudAdapter,
   resolveSapConnectionType,
-} from '@app/sap-integration/infrastructure';
+} from '@app/sap-integration/infrastructure/index.js';
 import { ConfigService } from '@nestjs/config';
 
 /**
  * Factory provider for SAP_CONNECTION_PORT — lives in its own file so tests can import
- * it without pulling in the full sap-integration.module.ts barrel (which drags in
- * @aurora/decorators → jwks-rsa, an ESM package Jest cannot transform).
+ * it without pulling in the full sap-integration.module.ts barrel and the rest of the
+ * BC's controllers/providers it wires.
  *
  * Selects the active adapter at bootstrap via SAP_CONNECTION_TYPE:
  *   on-premise → SapOnPremiseAdapter

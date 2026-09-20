@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsPaginateProceduresHandler } from '@app/tools/procedure';
-import { Auth } from '@aurora/decorators';
+import { ToolsPaginateProceduresHandler } from '@app/tools/procedure/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

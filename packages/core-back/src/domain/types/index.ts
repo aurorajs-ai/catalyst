@@ -1,1 +1,1 @@
-export * from './aurora.types';
+export * from './aurora.types.js';

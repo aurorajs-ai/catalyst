@@ -1,1 +1,1 @@
-export * from './mailer-transport.module';
+export * from './mailer-transport.module.js';

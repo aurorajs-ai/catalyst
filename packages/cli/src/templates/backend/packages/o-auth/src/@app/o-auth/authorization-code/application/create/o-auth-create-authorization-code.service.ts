@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { OAuthCreateAuthorizationCodeInput } from '@api/graphql';
-import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.repository';
+import { OAuthCreateAuthorizationCodeInput } from '@api/graphql.js';
+import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.repository.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

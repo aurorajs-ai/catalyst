@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { PartnerPartnerReplica } from '@api/graphql';
-import { PartnerDeletePartnerReplicaByIdHandler } from '@app/partner/partner-replica';
-import { Auth } from '@aurora/decorators';
+import { PartnerPartnerReplica } from '@api/graphql.js';
+import { PartnerDeletePartnerReplicaByIdHandler } from '@app/partner/partner-replica/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

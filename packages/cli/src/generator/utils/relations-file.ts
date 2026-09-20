@@ -39,7 +39,7 @@
  * per-BC file (tasks.md 3.5).
  */
 
-import type { CallExpression, ObjectLiteralExpression, PropertyAssignment, SourceFile } from 'ts-morph';
+import type { ArrowFunction, CallExpression, ObjectLiteralExpression, PropertyAssignment, SourceFile } from 'ts-morph';
 
 import { SyntaxKind } from 'ts-morph';
 
@@ -154,6 +154,72 @@ function getBcRelationsObjectLiteralOrThrow(
 }
 
 /**
+ * True when the `(r) => ({ ... })` callback's BODY actually reads the identifier `r` —
+ * decided by reading the fact (golden rule 1: the YAML/generator declares, it never
+ * infers), not by guessing from the SHAPE of the object literal it returns. A generated
+ * entry is always a `key: {}` or `key: { label: r.many.foo(...) }` object literal, but a
+ * hand-written customization next to it can read `r` through a form that shape alone
+ * cannot see: a spread (`...customRelations(r)`), a non-literal initializer
+ * (`legacyManual: buildLegacyManualRelations(r)`), or any other expression — the file is
+ * editable by convention (`@aurora-catalyst-generated` files ARE editable), so the next
+ * `catalyst generate` must not delete a parameter a hand-written line still needs.
+ *
+ * Walks every descendant `Identifier` of the arrow function's body whose text is `r`,
+ * excluding the parameter declaration itself (its own name is an Identifier too) and an
+ * identifier sitting in PROPERTY-NAME position (`r: something` would otherwise false-
+ * positive on an object key that merely happens to be named `r`, not a reference to the
+ * parameter).
+ */
+const RELATIONS_CALLBACK_PARAMETER_NAME = 'r';
+
+function relationsCallbackBodyReadsParameter(arrowFn: ArrowFunction): boolean {
+  const parameter = arrowFn.getParameters()[0];
+  const parameterNameNode = parameter?.getName() === RELATIONS_CALLBACK_PARAMETER_NAME ? parameter.getNameNode() : undefined;
+  const body = arrowFn.getBody();
+
+  return body.getDescendantsOfKind(SyntaxKind.Identifier).some((identifier) => {
+    if (identifier.getText() !== RELATIONS_CALLBACK_PARAMETER_NAME) return false;
+    if (identifier === parameterNameNode) return false;
+
+    const parent = identifier.getParent();
+    // A shorthand property (`{ r }`) both NAMES and REFERENCES `r` — a real read, kept.
+    // A non-shorthand key (`r: value`) merely happens to be named `r` — not a read.
+    const isNonShorthandPropertyName =
+      parent?.asKind(SyntaxKind.PropertyAssignment)?.getNameNode() === identifier;
+
+    return !isNonShorthandPropertyName;
+  });
+}
+
+/**
+ * Keeps the `defineRelations(<bc>Schema, (r) => ({ ... }))` callback's
+ * parameter list in sync with whether its BODY actually reads `r` —
+ * declared-but-unused triggers oxlint's `no-unused-vars` the moment a
+ * bounded context's every module has empty relations (measured: `northwind`,
+ * `partner`, `sap-integration`). Re-evaluated on every upsert, so clearing
+ * the last relation-carrying module drops the parameter again and adding
+ * one back — generated OR hand-written — restores it.
+ */
+function syncRelationsCallbackParameter(sourceFile: SourceFile): void {
+  const defineRelationsCall = CallExpressionDriver.findCallExpression(sourceFile, 'defineRelations');
+  const arrowFn = defineRelationsCall?.getArguments()[1]?.asKind(SyntaxKind.ArrowFunction);
+  if (!arrowFn) return;
+
+  const needsParameter = relationsCallbackBodyReadsParameter(arrowFn);
+  const hasParameter = arrowFn.getParameters().length > 0;
+
+  if (needsParameter && !hasParameter) {
+    arrowFn.addParameter({ name: 'r' });
+  } else if (!needsParameter && hasParameter) {
+    // Removing in place shifts remaining indices, so walk back-to-front.
+    const parameters = arrowFn.getParameters();
+    for (let i = parameters.length - 1; i >= 0; i--) {
+      parameters[i].remove();
+    }
+  }
+}
+
+/**
  * Upserts one module's entry across the per-BC relations assembly file's
  * three AST anchors (import, schema-map property, relations-map property).
  * Mutates `sourceFile` in place — the caller is responsible for saving it.
@@ -170,6 +236,8 @@ export function upsertBcRelationsFile(
 
   const relationsObj = getBcRelationsObjectLiteralOrThrow(sourceFile, boundedContextCamelCase);
   ObjectDriver.upsertProperty(relationsObj, entry.key, buildRelationsObjectLiteralText(entry.relations));
+
+  syncRelationsCallbackParameter(sourceFile);
 }
 
 // ─── Cross-BC assembly point (tasks.md group 3) ─────────────────────────

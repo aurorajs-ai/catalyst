@@ -11,9 +11,9 @@
  * narrow the result but can never widen it past the caller's own account.
  * Mirrors the already-hardened get-list handler.
  */
-import { ReportingReportFavorite } from '@api/graphql';
-import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite.service';
-import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain';
+import { ReportingReportFavorite } from '@api/graphql.js';
+import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite/application/find/reporting-find-report-favorite.service.js';
+import { ReportingReportFavoriteFieldSchema } from '@app/reporting/report-favorite/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 

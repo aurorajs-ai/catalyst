@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/procedure.aurora.yaml
  */
-import { ToolsProcedure } from '@api/graphql';
-import { ToolsGetProceduresService } from '@app/tools/procedure/application/get/tools-get-procedures.service';
-import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain';
+import { ToolsProcedure } from '@api/graphql.js';
+import { ToolsGetProceduresService } from '@app/tools/procedure/application/get/tools-get-procedures.service.js';
+import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

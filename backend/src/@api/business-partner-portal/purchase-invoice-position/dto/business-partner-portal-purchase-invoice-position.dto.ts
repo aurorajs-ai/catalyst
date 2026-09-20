@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
-import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header';
+import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class BusinessPartnerPortalPurchaseInvoicePositionDto {
@@ -32,7 +33,7 @@ export class BusinessPartnerPortalPurchaseInvoicePositionDto {
     type: () => BusinessPartnerPortalPurchaseInvoiceHeaderDto,
     description: 'BusinessPartnerPortalPurchaseInvoiceHeader [input here api field description]',
   })
-  purchaseInvoiceHeader?: BusinessPartnerPortalPurchaseInvoiceHeaderDto;
+  purchaseInvoiceHeader?: WrapperType<BusinessPartnerPortalPurchaseInvoiceHeaderDto>;
 
   @ApiProperty({
     type: Number,

@@ -1,5 +1,5 @@
-import { checkCardinality } from './report-cardinality.guard';
-import type { ReportCube, ReportSelection } from './report-cube.types';
+import { checkCardinality } from './report-cardinality.guard.js';
+import type { ReportCube, ReportSelection } from './report-cube.types.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cubes

@@ -7,8 +7,8 @@ import {
   HubCreateAppAccountInput,
   HubUpdateAppAccountByIdInput,
   HubUpdateAppsAccountsInput,
-} from '@api/graphql';
-import { hubAppAccountTable } from '@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.schema';
+} from '@api/graphql.js';
+import { hubAppAccountTable } from '@app/hub/app-account/infrastructure/drizzle/hub-drizzle-app-account.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

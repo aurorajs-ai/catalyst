@@ -7,8 +7,8 @@ import {
   OAuthCreateApplicationClientInput,
   OAuthUpdateApplicationClientByIdInput,
   OAuthUpdateApplicationsClientsInput,
-} from '@api/graphql';
-import { oAuthApplicationClientTable } from '@app/o-auth/application-client/infrastructure/drizzle/o-auth-drizzle-application-client.schema';
+} from '@api/graphql.js';
+import { oAuthApplicationClientTable } from '@app/o-auth/application-client/infrastructure/drizzle/o-auth-drizzle-application-client.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

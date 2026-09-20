@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { ProductionPlanningEquipmentFormat } from '@api/graphql';
-import { ProductionPlanningFindEquipmentFormatHandler } from '@app/production-planning/equipment-format';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningEquipmentFormat } from '@api/graphql.js';
+import { ProductionPlanningFindEquipmentFormatHandler } from '@app/production-planning/equipment-format/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

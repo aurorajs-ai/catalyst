@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamCreatePermissionInput, IamPermission } from '@api/graphql';
-import { IamCreatePermissionHandler } from '@app/iam/permission';
-import { Auth } from '@aurora/decorators';
+import { IamCreatePermissionInput, IamPermission } from '@api/graphql.js';
+import { IamCreatePermissionHandler } from '@app/iam/permission/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

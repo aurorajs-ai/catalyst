@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment.aurora.yaml
  */
-import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql';
+import { ProductionPlanningEquipmentTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningUpdateEquipmentByIdDto {

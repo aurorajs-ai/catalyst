@@ -1,4 +1,4 @@
-import { hubSanitizeEagerLoads } from './hub-sanitize-eager-loads.function';
+import { hubSanitizeEagerLoads } from './hub-sanitize-eager-loads.function.js';
 
 describe('hubSanitizeEagerLoads', () => {
   it('strips `include` (legacy Sequelize shape)', () => {

@@ -1,3 +1,3 @@
-export * from './scalars/any.scalar';
-export * from './scalars/json.scalar';
-export * from './scalars/upload.scalar';
+export * from './scalars/any.scalar.js';
+export * from './scalars/json.scalar.js';
+export * from './scalars/upload.scalar.js';

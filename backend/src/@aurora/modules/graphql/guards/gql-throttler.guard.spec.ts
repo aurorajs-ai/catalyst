@@ -1,16 +1,17 @@
+import type { Mock } from 'vitest';
 import { ExecutionContext } from '@nestjs/common';
 
-jest.mock('@aurorajs.dev/core-back', () => ({
-  Api: { getRequestFromExecutionContext: jest.fn() },
+vi.mock('@aurorajs.dev/core-back', () => ({
+  Api: { getRequestFromExecutionContext: vi.fn() },
 }));
 
 import { Api } from '@aurorajs.dev/core-back';
-import { GqlThrottlerGuard } from './gql-throttler.guard';
+import { GqlThrottlerGuard } from './gql-throttler.guard.js';
 
 type RequestResponse = { req: Record<string, unknown>; res: Record<string, unknown> };
 
 describe('GqlThrottlerGuard', () => {
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   // getRequestResponse is protected; instantiate without the ThrottlerGuard constructor deps
   // (the override does not touch them) and access the method through a narrowed cast.
@@ -22,9 +23,9 @@ describe('GqlThrottlerGuard', () => {
   };
 
   it('resolves { req, res } from the dual-context request via Api.getRequestFromExecutionContext', () => {
-    const res = { setHeader: jest.fn() };
+    const res = { setHeader: vi.fn() };
     const req = { ip: '203.0.113.7', res };
-    (Api.getRequestFromExecutionContext as jest.Mock).mockReturnValue(req);
+    (Api.getRequestFromExecutionContext as Mock).mockReturnValue(req);
 
     const result = callGetRequestResponse({} as ExecutionContext);
 

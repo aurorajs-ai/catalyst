@@ -1,1 +1,1 @@
-export * from './production-planning-production-center.field-schema';
+export * from './production-planning-production-center.field-schema.js';

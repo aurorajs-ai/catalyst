@@ -22,9 +22,9 @@ import { Test } from '@nestjs/testing';
 import {
   ReportingDeleteReportsFavoritesService,
   ReportingGetReportsFavoritesService,
-} from '@app/reporting/report-favorite';
+} from '@app/reporting/report-favorite/index.js';
 
-import { ReportingDeleteReportsFavoritesHandler } from './reporting-delete-reports-favorites.handler';
+import { ReportingDeleteReportsFavoritesHandler } from './reporting-delete-reports-favorites.handler.js';
 
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ATTACKER_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -38,12 +38,12 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingDeleteReportsFavoritesHandler', () => {
   let handler: ReportingDeleteReportsFavoritesHandler;
 
-  const mockEventEmitter = { emit: jest.fn() };
-  const mockDeleteService = { main: jest.fn() };
-  const mockGetService = { main: jest.fn() };
+  const mockEventEmitter = { emit: vi.fn() };
+  const mockDeleteService = { main: vi.fn() };
+  const mockGetService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingDeleteReportsFavoritesHandler,

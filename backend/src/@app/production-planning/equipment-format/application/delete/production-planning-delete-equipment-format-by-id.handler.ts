@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { ProductionPlanningEquipmentFormat } from '@api/graphql';
-import { ProductionPlanningDeleteEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/delete/production-planning-delete-equipment-format-by-id.service';
-import { ProductionPlanningFindEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.service';
-import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain';
+import { ProductionPlanningEquipmentFormat } from '@api/graphql.js';
+import { ProductionPlanningDeleteEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/delete/production-planning-delete-equipment-format-by-id.service.js';
+import { ProductionPlanningFindEquipmentFormatByIdService } from '@app/production-planning/equipment-format/application/find/production-planning-find-equipment-format-by-id.service.js';
+import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

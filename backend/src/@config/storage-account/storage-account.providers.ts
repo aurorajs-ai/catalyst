@@ -1,11 +1,11 @@
 import {
   StorageAccountFileManagerService,
   StorageAccountLocalFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 import {
   StorageAccountLocalSharedAccessSignatureService,
   StorageAccountSharedAccessSignatureService,
-} from '@app/storage-account/shared-access-signature';
+} from '@app/storage-account/shared-access-signature/index.js';
 import { Provider } from '@nestjs/common';
 
 // Composition point (D2): the ONLY file that wires each abstract contract

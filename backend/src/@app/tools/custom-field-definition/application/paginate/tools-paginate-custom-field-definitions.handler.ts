@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { ToolsPaginateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/paginate/tools-paginate-custom-field-definitions.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+import { Pagination } from '@api/graphql.js';
+import { ToolsPaginateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/paginate/tools-paginate-custom-field-definitions.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

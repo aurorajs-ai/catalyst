@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { generatePkceChallenge, generatePkceVerifier } from './pkce-helpers';
+import { generatePkceChallenge, generatePkceVerifier } from './pkce-helpers.js';
 
 /**
  * Task 3.1 — FAILING tests for the PKCE helper.

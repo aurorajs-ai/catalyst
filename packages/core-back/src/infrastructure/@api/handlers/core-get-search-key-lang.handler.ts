@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CoreGetSearchKeyLangService } from '../../../domain';
+import { CoreGetSearchKeyLangService } from '../../../domain/index.js';
 
 @Injectable()
 export class CoreGetSearchKeyLangHandler {

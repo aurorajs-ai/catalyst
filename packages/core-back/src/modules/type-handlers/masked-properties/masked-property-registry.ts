@@ -1,4 +1,4 @@
-import { FieldSchema } from '../shared/type-handler.types';
+import { FieldSchema } from '../shared/type-handler.types.js';
 
 /**
  * The two `FieldSchema` types whose value the `secret` and `password` type handlers strip on

@@ -5,32 +5,32 @@ import {
   ProductionPlanningDeleteProductionOrderPositionEventByIdService,
   ProductionPlanningFindProductionOrderPositionEventByIdService,
   ProductionPlanningGetProductionOrderPositionEventsService,
-} from '@app/production-planning/production-order-position-event';
+} from '@app/production-planning/production-order-position-event/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
-} from '@app/production-planning/production-order-position';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header';
-import { ProductionPlanningDeleteProductionOrderPositionEventByIdHandler } from './production-planning-delete-production-order-position-event-by-id.handler';
+} from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningDeleteProductionOrderPositionEventByIdHandler } from './production-planning-delete-production-order-position-event-by-id.handler.js';
 
 describe('ProductionPlanningDeleteProductionOrderPositionEventByIdHandler', () => {
   let handler: ProductionPlanningDeleteProductionOrderPositionEventByIdHandler;
-  const deleteByIdService = { main: jest.fn() };
-  const findEventByIdService = { main: jest.fn() };
-  const getEventsService = { main: jest.fn() };
-  const findPositionByIdService = { main: jest.fn() };
-  const getPositionsService = { main: jest.fn() };
-  const updatePositionByIdService = { main: jest.fn() };
-  const updateHeaderByIdService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() }; // MANDATORY — @EmitEvent + manual emit read this.eventEmitter
+  const deleteByIdService = { main: vi.fn() };
+  const findEventByIdService = { main: vi.fn() };
+  const getEventsService = { main: vi.fn() };
+  const findPositionByIdService = { main: vi.fn() };
+  const getPositionsService = { main: vi.fn() };
+  const updatePositionByIdService = { main: vi.fn() };
+  const updateHeaderByIdService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() }; // MANDATORY — @EmitEvent + manual emit read this.eventEmitter
 
   const EVENT_ID = 'b1e2c3d4-0000-4000-8000-000000000001';
   const POSITION_ID = 'b1e2c3d4-0000-4000-8000-000000000002';
   const HEADER_ID = 'b1e2c3d4-0000-4000-8000-000000000003';
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningDeleteProductionOrderPositionEventByIdHandler,

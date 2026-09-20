@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { createAnonymousAccount } from '../../../domain/anonymous-account';
-import type { AuthenticatedAccount, IAccountLoader } from '../../../domain/ports';
+import { createAnonymousAccount } from '../../../domain/anonymous-account.js';
+import type { AuthenticatedAccount, IAccountLoader } from '../../../domain/ports/index.js';
 
 /**
  * Framework-default implementation of `IAccountLoader` for scaffolds that have no IAM

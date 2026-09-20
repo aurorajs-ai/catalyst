@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamTenantDto } from '@api/iam/tenant';
-import { IamDeleteTenantsHandler } from '@app/iam/tenant';
-import { Auth } from '@aurora/decorators';
+import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { IamDeleteTenantsHandler } from '@app/iam/tenant/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

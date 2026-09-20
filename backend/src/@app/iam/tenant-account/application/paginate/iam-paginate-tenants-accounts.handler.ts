@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { IamPaginateTenantsAccountsService } from '@app/iam/tenant-account/application/paginate/iam-paginate-tenants-accounts.service';
-import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
+import { Pagination } from '@api/graphql.js';
+import { IamPaginateTenantsAccountsService } from '@app/iam/tenant-account/application/paginate/iam-paginate-tenants-accounts.service.js';
+import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

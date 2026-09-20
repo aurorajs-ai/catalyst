@@ -1,5 +1,5 @@
-import { IAM_TENANT_WRITER } from '@bridges/iam/tenant';
-import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters';
+import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
+import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters/index.js';
 import { Provider } from '@nestjs/common';
 
 export const iamTenantWriterBridge: Provider = {

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthAccessToken } from '@api/graphql';
-import { OAuthFindAccessTokenByIdService } from '@app/o-auth/access-token/application/find/o-auth-find-access-token-by-id.service';
-import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain';
+import { OAuthAccessToken } from '@api/graphql.js';
+import { OAuthFindAccessTokenByIdService } from '@app/o-auth/access-token/application/find/o-auth-find-access-token-by-id.service.js';
+import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 

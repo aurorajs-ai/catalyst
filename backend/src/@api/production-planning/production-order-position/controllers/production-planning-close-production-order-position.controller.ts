@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningCloseProductionOrderPositionHandler } from '@app/production-planning/production-order-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 

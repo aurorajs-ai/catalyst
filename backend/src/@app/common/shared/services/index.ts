@@ -1,1 +1,1 @@
-export * from './common-lang.seeder';
+export * from './common-lang.seeder.js';

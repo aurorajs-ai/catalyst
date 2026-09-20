@@ -1,8 +1,8 @@
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { ProductionPlanningProductionDashboardGateway } from '../gateways/production-planning-production-dashboard.gateway';
+import { ProductionPlanningProductionDashboardGateway } from '../gateways/production-planning-production-dashboard.gateway.js';
 
 interface ProductionOrderPositionDomainEvent {
   // Three shapes reach this subscriber on the SAME topic: `@EmitEvent`'s default shape carries

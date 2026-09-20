@@ -8,7 +8,7 @@ import {
 export default async function install(ctx: PackageInstallerContext): Promise<void> {
   await ctx.install(['@nestjs/bullmq', 'bullmq', 'ioredis']);
 
-  declareBackPackageModule(ctx, 'QueueManagerModule', '@api/queue-manager/queue-manager.module');
+  declareBackPackageModule(ctx, 'QueueManagerModule', '@api/queue-manager/queue-manager.module.js');
 
   await runGraphqlTypes(ctx);
 }

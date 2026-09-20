@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { IamTenant } from '@api/graphql';
-import { IamDeleteTenantsService } from '@app/iam/tenant/application/delete/iam-delete-tenants.service';
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
-import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
+import { IamTenant } from '@api/graphql.js';
+import { IamDeleteTenantsService } from '@app/iam/tenant/application/delete/iam-delete-tenants.service.js';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
+import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

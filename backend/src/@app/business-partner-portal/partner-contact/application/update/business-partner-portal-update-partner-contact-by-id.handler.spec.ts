@@ -21,44 +21,48 @@
 
 // Avoids dragging the real Drizzle repository (and its DrizzleCatalystRepository base
 // class) into the module graph — this suite only needs the service TOKENS for DI.
-jest.mock(
-  '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service',
+vi.mock(
+  '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service.js',
   () => ({
     BusinessPartnerPortalFindPartnerContactByIdService: class BusinessPartnerPortalFindPartnerContactByIdService {},
   }),
 );
-jest.mock(
-  '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service',
+vi.mock(
+  '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service.js',
   () => ({
     BusinessPartnerPortalUpdatePartnerContactByIdService: class BusinessPartnerPortalUpdatePartnerContactByIdService {},
   }),
 );
 // Same reasoning for the provisioning service — mocked wholesale as a class token so its
 // own cross-BC port imports (@bridges/iam/*, ACCOUNT_LOADER) never load.
-jest.mock(
-  '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service',
+vi.mock(
+  '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js',
   () => ({
     BusinessPartnerPortalIamProvisioningService: class BusinessPartnerPortalIamProvisioningService {},
   }),
 );
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
+  // Used only as a TYPE annotation in the handler, but esbuild's single-file transform
+  // cannot tell type-only usage from value usage on a plain (non `import type`) specifier,
+  // so it keeps the import as a real binding that must resolve at runtime.
+  QueryStatement: class QueryStatement {},
   DRIZZLE_CONNECTION: 'AURORA_DRIZZLE_CONNECTION',
   Obj: {
     diffAtomic: (payload: Record<string, unknown>) => ({ ...payload }),
   },
 }));
 
-import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service';
-import { BusinessPartnerPortalUpdatePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service';
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service';
+import { BusinessPartnerPortalFindPartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/find/business-partner-portal-find-partner-contact-by-id.service.js';
+import { BusinessPartnerPortalUpdatePartnerContactByIdService } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.service.js';
+import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from './business-partner-portal-update-partner-contact-by-id.handler';
+import { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from './business-partner-portal-update-partner-contact-by-id.handler.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 
@@ -84,27 +88,27 @@ const buildStoredContact = (overrides: Record<string, unknown> = {}) => ({
 describe('BusinessPartnerPortalUpdatePartnerContactByIdHandler — D7 guard on a partner move', () => {
   let handler: BusinessPartnerPortalUpdatePartnerContactByIdHandler;
 
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
   const provisioning = {
-    assertPrincipalUniqueness: jest.fn(),
-    syncAccountForPartnerContactUpdate: jest.fn(),
-    stripPasswordFromPartnerContactPayload: jest.fn((payload: Record<string, unknown>) => {
+    assertPrincipalUniqueness: vi.fn(),
+    syncAccountForPartnerContactUpdate: vi.fn(),
+    stripPasswordFromPartnerContactPayload: vi.fn((payload: Record<string, unknown>) => {
       const { password, ...rest } = payload;
       return rest;
     }),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   const fakeTransaction = Symbol('t') as any;
   const db = {
-    transaction: jest.fn().mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
+    transaction: vi.fn().mockImplementation(async (cb: (t: unknown) => Promise<unknown>) => {
       return cb(fakeTransaction);
     }),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     db.transaction.mockImplementation(async (cb: (t: unknown) => Promise<unknown>) =>
       cb(fakeTransaction),
     );

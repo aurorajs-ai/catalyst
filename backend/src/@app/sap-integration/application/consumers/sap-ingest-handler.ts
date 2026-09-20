@@ -1,7 +1,7 @@
-import { SapIntegrationCreateSapEventLogService } from '@app/sap-integration/sap-event-log';
+import { SapIntegrationCreateSapEventLogService } from '@app/sap-integration/sap-event-log/index.js';
 import { uuid } from '@aurorajs.dev/core-back';
-import type { SapEvent } from '@bridges/sap-integration';
-import { SAP_SYNC_QUEUE } from '@config/bullmq';
+import type { SapEvent } from '@bridges/sap-integration/index.js';
+import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { InjectQueue } from '@nestjs/bullmq';
 import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import { Queue } from 'bullmq';

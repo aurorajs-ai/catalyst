@@ -1,4 +1,4 @@
-import { PaginationResponse } from './pagination.response';
+import { PaginationResponse } from './pagination.response.js';
 
 describe('PaginationResponse', () => {
   test('creates instance with all properties', () => {

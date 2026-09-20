@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamPermissionDto, IamUpdatePermissionsDto } from '@api/iam/permission';
-import { IamUpdatePermissionsHandler } from '@app/iam/permission';
-import { Auth } from '@aurora/decorators';
+import { IamPermissionDto, IamUpdatePermissionsDto } from '@api/iam/permission/index.js';
+import { IamUpdatePermissionsHandler } from '@app/iam/permission/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

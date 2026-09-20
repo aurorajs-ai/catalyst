@@ -1,9 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
 import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
-import { DateTime } from '../shared';
-import { StringValueObject } from './string.value-object';
+// dayjs ships no `exports` map, so `nodenext` needs each plugin's real file extension.
+import timezone from 'dayjs/plugin/timezone.js';
+import utc from 'dayjs/plugin/utc.js';
+import { DateTime } from '../shared/index.js';
+import { StringValueObject } from './string.value-object.js';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);

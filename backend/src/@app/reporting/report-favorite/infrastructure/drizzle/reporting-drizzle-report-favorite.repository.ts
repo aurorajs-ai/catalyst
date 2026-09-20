@@ -7,8 +7,8 @@ import {
   ReportingReportFavorite,
   ReportingUpdateReportFavoriteByIdInput,
   ReportingUpdateReportsFavoritesInput,
-} from '@api/graphql';
-import { reportingReportFavoriteTable } from '@app/reporting/report-favorite/infrastructure/drizzle/reporting-drizzle-report-favorite.schema';
+} from '@api/graphql.js';
+import { reportingReportFavoriteTable } from '@app/reporting/report-favorite/infrastructure/drizzle/reporting-drizzle-report-favorite.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

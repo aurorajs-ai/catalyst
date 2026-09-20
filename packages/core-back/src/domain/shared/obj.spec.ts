@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 
-import { Obj, obj } from './obj';
+import { Obj, obj } from './obj.js';
 
 describe('Obj', () => {
   describe('factory function', () => {

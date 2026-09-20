@@ -12,7 +12,7 @@
  * result) via the existing read and filtering in memory avoids adding a new repository/port
  * method to satisfy a single diagnostic — see catalyst-project-structure's YAGNI guidance.
  */
-import { IamGetPermissionsService } from '@app/iam/permission/application/get/iam-get-permissions.service';
+import { IamGetPermissionsService } from '@app/iam/permission/application/get/iam-get-permissions.service.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

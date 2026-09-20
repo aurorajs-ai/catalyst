@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCreateCountryInput } from '@api/graphql';
-import { CommonCreateCountriesHandler } from '@app/common/country';
-import { Auth } from '@aurora/decorators';
+import { CommonCreateCountryInput } from '@api/graphql.js';
+import { CommonCreateCountriesHandler } from '@app/common/country/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

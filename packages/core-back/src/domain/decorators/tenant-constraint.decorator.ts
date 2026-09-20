@@ -1,11 +1,12 @@
-import { isEmpty } from 'lodash';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
 import {
   LOGICAL_OPERATOR,
   QueryStatement,
   WHERE_OPERATOR,
   WhereClause,
-} from '../persistence/query-dsl';
-import { resolveTenantScopedAccount } from './tenant-scope-account';
+} from '../persistence/query-dsl/index.js';
+import { resolveTenantScopedAccount } from './tenant-scope-account.js';
 
 export interface TenantConstraintOptions {
   /** Positional index of the {@link TenantScopedAccount} argument. Default matches
@@ -85,7 +86,7 @@ export function TenantConstraint(options?: TenantConstraintOptions): MethodDecor
 
       const nextConstraint: QueryStatement = {
         ...callerConstraint,
-        where: isEmpty(callerConstraint.where)
+        where: lodash.isEmpty(callerConstraint.where)
           ? tenantWhere
           : { [LOGICAL_OPERATOR.AND]: [callerConstraint.where, tenantWhere] },
       };

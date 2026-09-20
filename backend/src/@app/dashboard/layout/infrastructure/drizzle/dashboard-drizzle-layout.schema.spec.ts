@@ -3,7 +3,7 @@
 // Drizzle engine uses internally to read a pgTable's index metadata.
 import { getTableConfig } from 'drizzle-orm/pg-core';
 
-import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema';
+import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.js';
 
 describe('dashboardLayoutTable — indexes', () => {
   it('declares dashboard_layout_row_id as a simple unique index', () => {

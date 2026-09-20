@@ -15,9 +15,9 @@
 import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite';
+import { ReportingFindReportFavoriteByIdService } from '@app/reporting/report-favorite/index.js';
 
-import { ReportingFindReportFavoriteByIdHandler } from './reporting-find-report-favorite-by-id.handler';
+import { ReportingFindReportFavoriteByIdHandler } from './reporting-find-report-favorite-by-id.handler.js';
 
 const REPORT_ID = 'aaaaaaaa-0000-4000-8000-000000000011';
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
@@ -31,10 +31,10 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingFindReportFavoriteByIdHandler', () => {
   let handler: ReportingFindReportFavoriteByIdHandler;
 
-  const mockFindByIdService = { main: jest.fn() };
+  const mockFindByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingFindReportFavoriteByIdHandler,

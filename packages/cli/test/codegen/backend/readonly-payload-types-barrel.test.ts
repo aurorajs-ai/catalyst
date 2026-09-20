@@ -64,7 +64,7 @@ describe('backend codegen — @app barrel re-exports the readonly payload types 
     const rendered = render(INDEX_TPL, { schema: READONLY_SCHEMA });
 
     expect(rendered).to.match(
-      /export type \{[^}]*ProductionPlanningCreateProductionOrderHeaderPayload[^}]*\} from '\.\/application\/production-planning-production-order-header\.payload-types'/,
+      /export type \{[^}]*ProductionPlanningCreateProductionOrderHeaderPayload[^}]*\} from '\.\/application\/production-planning-production-order-header\.payload-types\.js'/,
     );
     expect(rendered).to.include('ProductionPlanningUpdateProductionOrderHeaderByIdPayload');
     expect(rendered).to.include('ProductionPlanningUpdateProductionOrderHeadersPayload');

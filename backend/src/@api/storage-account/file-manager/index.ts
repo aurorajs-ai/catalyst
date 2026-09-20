@@ -1,2 +1,2 @@
-export * from './controllers';
-export * from './resolvers';
+export * from './controllers/index.js';
+export * from './resolvers/index.js';

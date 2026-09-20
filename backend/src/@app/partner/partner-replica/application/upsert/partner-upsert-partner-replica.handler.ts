@@ -6,10 +6,10 @@ import {
   PartnerCreatePartnerReplicaInput,
   PartnerPartnerReplica,
   PartnerUpdatePartnerReplicaByIdInput,
-} from '@api/graphql';
-import { PartnerFindPartnerReplicaByIdService } from '@app/partner/partner-replica/application/find/partner-find-partner-replica-by-id.service';
-import { PartnerUpsertPartnerReplicaService } from '@app/partner/partner-replica/application/upsert/partner-upsert-partner-replica.service';
-import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
+} from '@api/graphql.js';
+import { PartnerFindPartnerReplicaByIdService } from '@app/partner/partner-replica/application/find/partner-find-partner-replica-by-id.service.js';
+import { PartnerUpsertPartnerReplicaService } from '@app/partner/partner-replica/application/upsert/partner-upsert-partner-replica.service.js';
+import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain';
+import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

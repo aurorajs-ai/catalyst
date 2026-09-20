@@ -2,11 +2,11 @@
 // The generated `production-planning.module.ts` imports this barrel and spreads
 // `ProductionPlanningProductionDashboardGateways` + `ProductionPlanningProductionDashboardSubscribers`
 // into its own `providers:` array. No dedicated `<flow>.module.ts`, no entry in `app.module.ts`.
-export { ProductionPlanningProductionDashboardGateway } from './gateways/production-planning-production-dashboard.gateway';
-export { ProductionPlanningPositionLivePushSubscriber } from './subscribers/production-planning-position-live-push.subscriber';
+export { ProductionPlanningProductionDashboardGateway } from './gateways/production-planning-production-dashboard.gateway.js';
+export { ProductionPlanningPositionLivePushSubscriber } from './subscribers/production-planning-position-live-push.subscriber.js';
 
-import { ProductionPlanningProductionDashboardGateway } from './gateways/production-planning-production-dashboard.gateway';
-import { ProductionPlanningPositionLivePushSubscriber } from './subscribers/production-planning-position-live-push.subscriber';
+import { ProductionPlanningProductionDashboardGateway } from './gateways/production-planning-production-dashboard.gateway.js';
+import { ProductionPlanningPositionLivePushSubscriber } from './subscribers/production-planning-position-live-push.subscriber.js';
 
 export const ProductionPlanningProductionDashboardGateways = [
   ProductionPlanningProductionDashboardGateway,

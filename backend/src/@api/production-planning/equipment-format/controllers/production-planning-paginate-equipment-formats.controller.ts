@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-format.aurora.yaml
  */
-import { ProductionPlanningPaginateEquipmentFormatsHandler } from '@app/production-planning/equipment-format';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningPaginateEquipmentFormatsHandler } from '@app/production-planning/equipment-format/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

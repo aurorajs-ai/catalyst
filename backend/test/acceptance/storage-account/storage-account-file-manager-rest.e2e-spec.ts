@@ -10,40 +10,26 @@
  * `storage-account-private-file-signature.e2e-spec.ts`, but exercises the NEW
  * REST transport (JSON bodies for copy/base64, real multipart for upload).
  *
- * ESM blocker (project memory "Jest + @Auth ESM limitation"): the
- * `aurora-hub-consumer.adapter` pulls in `jwks-rsa` (ESM, untransformed by
- * ts-jest). Mocked below BEFORE any import.
- *
- * Env-at-module-scope gotcha (NEW, specific to this suite): the upload
+ * Env-at-module-scope gotcha (specific to this suite): the upload
  * controllers read `APP_MAX_FILE_SIZE_UPLOADED` / `APP_MAX_FILES_UPLOADED`
  * at MODULE-SCOPE (outside any class, mirroring `storage-account.module.ts`'s
  * own `isAzureProvider` convention) so `FileInterceptor`/`FilesInterceptor`
- * can receive static `limits` at decoration time. ts-jest compiles TS
- * `import` to same-order `require()` (confirmed by the `jest.mock(...)
- * before import` pattern used throughout this codebase), so setting these
- * env vars BEFORE the controllers barrel import below is both necessary and
- * sufficient — the assignments below run before the controllers module is
- * required.
+ * can receive static `limits` at decoration time. The env vars MUST be set
+ * via `vi.hoisted`, not a plain statement placed before the import:
+ * ECMAScript modules hoist every static `import` above any other top-level
+ * code regardless of source order, so a plain assignment written "before"
+ * the controllers barrel import still runs AFTER it — the controllers would
+ * read `undefined` limits (measured: every upload/copy/base64 test failed
+ * with an empty written file or a spurious 400, because `FileInterceptor`'s
+ * static `limits` silently defaulted). `vi.hoisted` (like `vi.mock`) is
+ * hoisted to the very top of the file, before the import graph resolves.
  */
 
-// Mock the ESM-importing module BEFORE any import.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // See file-header note — MUST run before the controllers barrel import below.
-process.env.APP_MAX_FILE_SIZE_UPLOADED = '50000000';
-process.env.APP_MAX_FILES_UPLOADED = '10';
+vi.hoisted(() => {
+  process.env.APP_MAX_FILE_SIZE_UPLOADED = '50000000';
+  process.env.APP_MAX_FILES_UPLOADED = '10';
+});
 
 import {
   StorageAccountCopyFileManagerController,
@@ -51,15 +37,15 @@ import {
   StorageAccountGetBase64FilesFileManagerController,
   StorageAccountUploadFileFileManagerController,
   StorageAccountUploadFilesFileManagerController,
-} from '@api/storage-account/file-manager/controllers';
+} from '@api/storage-account/file-manager/controllers/index.js';
 import {
   StorageAccountFileManagerService,
   StorageAccountLocalFileManagerService,
-} from '@app/storage-account/file-manager';
-import { permissions as storageAccountPermissions } from '@app/storage-account/storage-account.seed';
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+} from '@app/storage-account/file-manager/index.js';
+import { permissions as storageAccountPermissions } from '@app/storage-account/storage-account.seed.js';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { INestApplication, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -118,7 +104,7 @@ describe('storage-account file-manager REST endpoints (e2e)', () => {
   function buildApp(account: { id: string; dPermissions: { all: string[] } }) {
     return Test.createTestingModule({ imports: [StorageAccountRestTestModule] })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({

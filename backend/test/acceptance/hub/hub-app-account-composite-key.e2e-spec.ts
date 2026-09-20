@@ -13,8 +13,8 @@
  *           (x/y grid model). Coverage for the x/y layout lives with HubSaveMyLaunchpadLayoutHandler.
  *   FIX-1c: two accounts' rows are isolated (one account's update does NOT touch the other).
  *
- * Pattern: bootstrap full AppModule, DI-resolve the handlers, call handler.main() directly
- * (avoids the Jest+@Auth ESM limitation — @Auth lives on resolver/controller, not handler).
+ * Pattern: bootstrap full AppModule, DI-resolve the handlers, call handler.main() directly,
+ * bypassing HTTP/JWT — `@Auth` lives on resolver/controller, not handler.
  * Real DB at localhost:5432. Cleanup in afterAll.
  *
  * Account strategy: account 1 is the existing bootstrap-seeded iam_account; account 2 is
@@ -25,21 +25,6 @@
  * exactly one).
  */
 
-// Block ESM cascade before any imports
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
 // NOTE: handlers are imported from the module BARREL (@app/hub/app), NOT deep paths.
 // The handlers themselves import their services from the barrel, so a deep-path-first
 // entry makes the barrel build its provider arrays while the handler module is still
@@ -49,14 +34,14 @@ import {
   HubCreateAppHandler,
   HubDeleteAppByIdHandler,
   HubToggleFavoriteAppHandler,
-} from '@app/hub/app';
+} from '@app/hub/app/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 // ---------------------------------------------------------------------------
 // IDs — unique per run to avoid collisions with seed data

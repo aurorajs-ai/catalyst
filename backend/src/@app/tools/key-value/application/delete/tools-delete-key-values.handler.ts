@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/key-value.aurora.yaml
  */
-import { ToolsKeyValue } from '@api/graphql';
-import { ToolsDeleteKeyValuesService } from '@app/tools/key-value/application/delete/tools-delete-key-values.service';
-import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service';
-import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain';
+import { ToolsKeyValue } from '@api/graphql.js';
+import { ToolsDeleteKeyValuesService } from '@app/tools/key-value/application/delete/tools-delete-key-values.service.js';
+import { ToolsGetKeyValuesService } from '@app/tools/key-value/application/get/tools-get-key-values.service.js';
+import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

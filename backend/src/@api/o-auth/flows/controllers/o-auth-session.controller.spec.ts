@@ -10,13 +10,14 @@
  * explicitly — because @Res() without passthrough: true causes NestJS to skip route-level
  * @Header() metadata. The controller must call res.setHeader() for each header.
  *
- * @Auth/ESM limitation: decorating the controller class with NestJS + passport guards
- * breaks ts-jest (ESM-unresolved dependencies). The controller is therefore instantiated
- * directly (not via TestingModule) with mocked dependencies.
+ * The controller is instantiated directly (not via TestingModule) with mocked
+ * dependencies, so this unit test does not need to wire the guard chain's own
+ * dependencies (ConfigService, CACHE_MANAGER, …).
  */
-import type { OAuthHubSessionService } from '@app/o-auth/flows';
+import type { Mocked } from 'vitest';
+import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import type { Response } from 'express';
-import { OAuthSessionController, resolveAccessToken } from './o-auth-session.controller';
+import { OAuthSessionController, resolveAccessToken } from './o-auth-session.controller.js';
 
 // ---------------------------------------------------------------------------
 // Controller-level tests: Cache-Control + Pragma headers and 204 response
@@ -24,15 +25,15 @@ import { OAuthSessionController, resolveAccessToken } from './o-auth-session.con
 
 describe('OAuthSessionController', () => {
   let controller: OAuthSessionController;
-  let mockSessionService: jest.Mocked<
+  let mockSessionService: Mocked<
     Pick<OAuthHubSessionService, 'verifyAccessTokenAndGetAccountId' | 'createSessionCookie'>
   >;
 
-  const makeRes = (): jest.Mocked<Pick<Response, 'setHeader' | 'status' | 'send'>> => {
+  const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'status' | 'send'>> => {
     const res = {
-      setHeader: jest.fn(),
-      status: jest.fn(),
-      send: jest.fn(),
+      setHeader: vi.fn(),
+      status: vi.fn(),
+      send: vi.fn(),
     };
     // res.status(204) must return an object with .send() — chain mock
     res.status.mockReturnValue(res);
@@ -41,8 +42,8 @@ describe('OAuthSessionController', () => {
 
   beforeEach(() => {
     mockSessionService = {
-      verifyAccessTokenAndGetAccountId: jest.fn(),
-      createSessionCookie: jest.fn(),
+      verifyAccessTokenAndGetAccountId: vi.fn(),
+      createSessionCookie: vi.fn(),
     };
 
     controller = new OAuthSessionController(

@@ -1,6 +1,6 @@
-import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '@app/o-auth/flows';
-import { OAuthCreateTokenHandler } from '@app/o-auth/flows';
-import { oAuthParseBasicAuth } from '@app/o-auth/shared';
+import type { OAuthCreateTokenInput, OAuthCreateTokenResponse } from '@app/o-auth/flows/index.js';
+import { OAuthCreateTokenHandler } from '@app/o-auth/flows/index.js';
+import { oAuthParseBasicAuth } from '@app/o-auth/shared/index.js';
 import {
   Body,
   Controller,

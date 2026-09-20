@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission-role.aurora.yaml
  */
-import { IamPaginatePermissionsRolesHandler } from '@app/iam/permission-role';
-import { Auth } from '@aurora/decorators';
+import { IamPaginatePermissionsRolesHandler } from '@app/iam/permission-role/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

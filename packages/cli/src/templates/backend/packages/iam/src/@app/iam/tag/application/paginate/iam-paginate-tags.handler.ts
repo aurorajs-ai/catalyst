@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tag.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { IamPaginateTagsService } from '@app/iam/tag/application/paginate/iam-paginate-tags.service';
-import { IamTagFieldSchema } from '@app/iam/tag/domain';
+import { Pagination } from '@api/graphql.js';
+import { IamPaginateTagsService } from '@app/iam/tag/application/paginate/iam-paginate-tags.service.js';
+import { IamTagFieldSchema } from '@app/iam/tag/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

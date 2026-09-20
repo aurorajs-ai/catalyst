@@ -1,12 +1,13 @@
-import { OAuthFindApplicationService } from '@app/o-auth/application';
-import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared';
+import type { Mock } from 'vitest';
+import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
+import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
+import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { InvalidRequestError } from '../../domain/errors';
-import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types';
-import { OAuthAuthorizeHandler } from './o-auth-authorize.handler';
+import { InvalidRequestError } from '../../domain/errors/index.js';
+import type { OAuthAuthorizeCodeResult, OAuthAuthorizeInput } from '../../domain/flows.types.js';
+import { OAuthAuthorizeHandler } from './o-auth-authorize.handler.js';
 
 // NOTE: the real oAuthResolveApplicationClientWithoutSecret throws InvalidRequestError (400) —
 // NOT InvalidClientError (401) — for an unknown client_id at /authorize. The regression
@@ -15,11 +16,11 @@ import { OAuthAuthorizeHandler } from './o-auth-authorize.handler';
 // the resolver throws; it uses InvalidRequestError here to stay consistent with the real behavior.
 
 // Mock the shared module — only the function used by OAuthAuthorizeHandler.
-jest.mock('@app/o-auth/shared', () => ({
-  oAuthResolveApplicationClientWithoutSecret: jest.fn(),
+vi.mock('@app/o-auth/shared/index.js', () => ({
+  oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
-const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as jest.Mock;
+const mockResolveClientWithoutSecret = oAuthResolveApplicationClientWithoutSecret as Mock;
 
 const STUB_CLIENT = {
   id: 'client-uuid-1',
@@ -40,12 +41,12 @@ const BASE_INPUT: OAuthAuthorizeInput = {
 
 describe('OAuthAuthorizeHandler', () => {
   let handler: OAuthAuthorizeHandler;
-  let createAuthCodeService: { main: jest.Mock };
-  let findApplicationService: { main: jest.Mock };
+  let createAuthCodeService: { main: Mock };
+  let findApplicationService: { main: Mock };
 
   const buildModule = async (): Promise<void> => {
-    createAuthCodeService = { main: jest.fn().mockResolvedValue(undefined) };
-    findApplicationService = { main: jest.fn() };
+    createAuthCodeService = { main: vi.fn().mockResolvedValue(undefined) };
+    findApplicationService = { main: vi.fn() };
 
     // Default: client resolves and redirect matches.
     mockResolveClientWithoutSecret.mockResolvedValue(STUB_CLIENT);
@@ -58,7 +59,7 @@ describe('OAuthAuthorizeHandler', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string, defaultValue?: unknown) => {
+            get: vi.fn((key: string, defaultValue?: unknown) => {
               const map: Record<string, unknown> = {
                 OAUTH_SIGN_IN_FRONTEND_URL: 'http://localhost:4200',
                 OAUTH_AUTHORIZATION_CODE_TTL: '60',
@@ -74,7 +75,7 @@ describe('OAuthAuthorizeHandler', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     await buildModule();
   });
 
@@ -255,7 +256,7 @@ describe('OAuthAuthorizeHandler', () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((key: string, defaultValue?: unknown) => {
+              get: vi.fn((key: string, defaultValue?: unknown) => {
                 const map: Record<string, unknown> = {
                   OAUTH_SIGN_IN_FRONTEND_URL: 'http://localhost:4200',
                   OAUTH_AUTHORIZATION_CODE_TTL: 'not-a-number',

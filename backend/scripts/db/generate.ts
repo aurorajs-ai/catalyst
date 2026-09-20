@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
 
-const BACKEND_ROOT = path.join(__dirname, '..', '..');
+const BACKEND_ROOT = path.join(import.meta.dirname, '..', '..');
 
 function extractName(args: string[]): string | undefined {
   const equalsForm = args.find((arg) => arg.startsWith('--name='));

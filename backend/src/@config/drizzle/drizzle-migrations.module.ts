@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import * as path from 'node:path';
-import { resolveDrizzleMigrationsJournalConfig } from './drizzle-migrations-journal.config';
+import { resolveDrizzleMigrationsJournalConfig } from './drizzle-migrations-journal.config.js';
 
 /**
  * Boot-time runner for the drizzle-kit schema migrations
@@ -32,11 +32,18 @@ import { resolveDrizzleMigrationsJournalConfig } from './drizzle-migrations-jour
  * `src/database/migrations/drizzle/README.md`.
  *
  * Path resolution (misma técnica que ToolsLoadMigrationsService):
- *   - Dev  (`nest start`): __dirname = src/@config/drizzle → 2 × `..` → src/
- *   - Prod (`nest build`): __dirname = dist/src/@config/drizzle → dist/src/
+ *   - Dev  (`nest start`): import.meta.dirname = src/@config/drizzle → 2 × `..` → src/
+ *   - Prod (`nest build`): import.meta.dirname = dist/src/@config/drizzle → dist/src/
  *     (nest-cli.json copia `database/**` a dist como asset)
  */
-const MIGRATIONS_FOLDER = path.join(__dirname, '..', '..', 'database', 'migrations', 'drizzle');
+const MIGRATIONS_FOLDER = path.join(
+  import.meta.dirname,
+  '..',
+  '..',
+  'database',
+  'migrations',
+  'drizzle',
+);
 
 @Injectable()
 export class DrizzleMigrationsRunner implements OnModuleInit {

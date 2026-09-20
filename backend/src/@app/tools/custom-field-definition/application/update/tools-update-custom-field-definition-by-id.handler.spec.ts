@@ -1,10 +1,10 @@
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/index.js';
 import { CoreI18nEmbeddedService } from '@aurorajs.dev/core-back';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
-import { ToolsUpdateCustomFieldDefinitionByIdHandler } from './tools-update-custom-field-definition-by-id.handler';
-import { ToolsUpdateCustomFieldDefinitionByIdService } from './tools-update-custom-field-definition-by-id.service';
+import { ToolsUpdateCustomFieldDefinitionByIdHandler } from './tools-update-custom-field-definition-by-id.handler.js';
+import { ToolsUpdateCustomFieldDefinitionByIdService } from './tools-update-custom-field-definition-by-id.service.js';
 
 /**
  * @rule BR-TOOLS-CUSTOM-FIELD-001 — key immutability after creation.
@@ -15,14 +15,14 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
   const MISSING_ID = '44444444-4444-4444-8444-444444444444';
 
   let handler: ToolsUpdateCustomFieldDefinitionByIdHandler;
-  const updateByIdService = { main: jest.fn() };
-  const findByIdService = { main: jest.fn() };
+  const updateByIdService = { main: vi.fn() };
+  const findByIdService = { main: vi.fn() };
   const i18nService = {
-    assertActiveLocales: jest.fn(),
-    computeTranslatedLocales: jest.fn(),
-    computeSearchText: jest.fn(),
+    assertActiveLocales: vi.fn(),
+    computeTranslatedLocales: vi.fn(),
+    computeSearchText: vi.fn(),
   };
-  const eventEmitter = { emit: jest.fn() };
+  const eventEmitter = { emit: vi.fn() };
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
   const existingDefinition = {
     id: DEFINITION_ID,
@@ -37,7 +37,7 @@ describe('ToolsUpdateCustomFieldDefinitionByIdHandler', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     i18nService.assertActiveLocales.mockResolvedValue(undefined);
     i18nService.computeTranslatedLocales.mockReturnValue([]);
     i18nService.computeSearchText.mockReturnValue('');

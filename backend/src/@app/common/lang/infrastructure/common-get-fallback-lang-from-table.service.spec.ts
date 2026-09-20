@@ -1,9 +1,9 @@
-import { CommonLang, CommonLangDirEnum, CoreLangDir } from '@api/graphql';
-import { CommonDrizzleLangRepository } from '@app/common/lang';
+import { CommonLang, CommonLangDirEnum, CoreLangDir } from '@api/graphql.js';
+import { CommonDrizzleLangRepository } from '@app/common/lang/index.js';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { CommonGetFallbackLangFromTableService } from './common-get-fallback-lang-from-table.service';
+import { CommonGetFallbackLangFromTableService } from './common-get-fallback-lang-from-table.service.js';
 
 // SYNTHESIZED — anchored on the JSON adapter (core-get-fallback-lang-from-json.service.ts)
 // and catalyst-backend-testing conventions. Plain port implementation, no
@@ -11,13 +11,13 @@ import { CommonGetFallbackLangFromTableService } from './common-get-fallback-lan
 // gotcha does not apply.
 describe('CommonGetFallbackLangFromTableService', () => {
   let service: CommonGetFallbackLangFromTableService;
-  const repository = { get: jest.fn() };
-  const configService = { get: jest.fn() };
+  const repository = { get: vi.fn() };
+  const configService = { get: vi.fn() };
 
   const store = new Map<string, unknown>();
   const cacheManager = {
-    get: jest.fn(async (key: string) => store.get(key)),
-    set: jest.fn(async (key: string, value: unknown) => {
+    get: vi.fn(async (key: string) => store.get(key)),
+    set: vi.fn(async (key: string, value: unknown) => {
       store.set(key, value);
     }),
   };
@@ -40,7 +40,7 @@ describe('CommonGetFallbackLangFromTableService', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     store.clear();
 
     const moduleRef = await Test.createTestingModule({

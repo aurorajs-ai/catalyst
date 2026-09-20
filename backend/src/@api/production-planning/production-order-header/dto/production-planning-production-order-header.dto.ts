@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningProductionOrderHeaderStatusEnum } from '@api/graphql';
-import { ProductionPlanningProductDto } from '@api/production-planning/product';
-import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center';
-import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position';
+import { ProductionPlanningProductionOrderHeaderStatusEnum } from '@api/graphql.js';
+import { ProductionPlanningProductDto } from '@api/production-planning/product/index.js';
+import { ProductionPlanningProductionCenterDto } from '@api/production-planning/production-center/index.js';
+import { ProductionPlanningProductionOrderPositionDto } from '@api/production-planning/production-order-position/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ProductionPlanningProductionOrderHeaderDto {
@@ -35,7 +36,7 @@ export class ProductionPlanningProductionOrderHeaderDto {
     type: () => ProductionPlanningProductionCenterDto,
     description: 'ProductionPlanningProductionCenter [input here api field description]',
   })
-  productionCenter?: ProductionPlanningProductionCenterDto;
+  productionCenter?: WrapperType<ProductionPlanningProductionCenterDto>;
 
   @ApiProperty({
     type: String,
@@ -63,7 +64,7 @@ export class ProductionPlanningProductionOrderHeaderDto {
     type: () => ProductionPlanningProductDto,
     description: 'ProductionPlanningProduct [input here api field description]',
   })
-  product?: ProductionPlanningProductDto;
+  product?: WrapperType<ProductionPlanningProductDto>;
 
   @ApiProperty({
     type: String,
@@ -125,7 +126,7 @@ export class ProductionPlanningProductionOrderHeaderDto {
     type: () => [ProductionPlanningProductionOrderPositionDto],
     description: 'List of positions associated with order header',
   })
-  positions?: ProductionPlanningProductionOrderPositionDto[];
+  positions?: WrapperType<ProductionPlanningProductionOrderPositionDto>[];
 
   @ApiProperty({
     type: String,

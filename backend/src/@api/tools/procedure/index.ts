@@ -3,10 +3,10 @@
  * @source cliter/tools/procedure.aurora.yaml
  */
 // 1 - export DTOs
-export { ToolsCreateProcedureDto } from './dto/tools-create-procedure.dto';
-export { ToolsProcedureDto } from './dto/tools-procedure.dto';
-export { ToolsUpdateProcedureByIdDto } from './dto/tools-update-procedure-by-id.dto';
-export { ToolsUpdateProceduresDto } from './dto/tools-update-procedures.dto';
+export { ToolsCreateProcedureDto } from './dto/tools-create-procedure.dto.js';
+export { ToolsProcedureDto } from './dto/tools-procedure.dto.js';
+export { ToolsUpdateProcedureByIdDto } from './dto/tools-update-procedure-by-id.dto.js';
+export { ToolsUpdateProceduresDto } from './dto/tools-update-procedures.dto.js';
 
 // 2 - export controllers
 export {
@@ -41,32 +41,32 @@ export {
 };
 
 // 4 - import controllers
-import { ToolsCheckScriptProcedureController } from './controllers/tools-check-script-procedure.controller';
-import { ToolsDeleteProcedureByIdController } from './controllers/tools-delete-procedure-by-id.controller';
-import { ToolsDeleteProceduresController } from './controllers/tools-delete-procedures.controller';
-import { ToolsDownScriptProcedureController } from './controllers/tools-down-script-procedure.controller';
-import { ToolsFindProcedureByIdController } from './controllers/tools-find-procedure-by-id.controller';
-import { ToolsFindProcedureController } from './controllers/tools-find-procedure.controller';
-import { ToolsGetProceduresController } from './controllers/tools-get-procedures.controller';
-import { ToolsPaginateProceduresController } from './controllers/tools-paginate-procedures.controller';
-import { ToolsRunScriptsProcedureController } from './controllers/tools-run-scripts-procedure.controller';
-import { ToolsUpScriptProcedureController } from './controllers/tools-up-script-procedure.controller';
-import { ToolsUpdateProcedureByIdController } from './controllers/tools-update-procedure-by-id.controller';
-import { ToolsUpdateProceduresController } from './controllers/tools-update-procedures.controller';
+import { ToolsCheckScriptProcedureController } from './controllers/tools-check-script-procedure.controller.js';
+import { ToolsDeleteProcedureByIdController } from './controllers/tools-delete-procedure-by-id.controller.js';
+import { ToolsDeleteProceduresController } from './controllers/tools-delete-procedures.controller.js';
+import { ToolsDownScriptProcedureController } from './controllers/tools-down-script-procedure.controller.js';
+import { ToolsFindProcedureByIdController } from './controllers/tools-find-procedure-by-id.controller.js';
+import { ToolsFindProcedureController } from './controllers/tools-find-procedure.controller.js';
+import { ToolsGetProceduresController } from './controllers/tools-get-procedures.controller.js';
+import { ToolsPaginateProceduresController } from './controllers/tools-paginate-procedures.controller.js';
+import { ToolsRunScriptsProcedureController } from './controllers/tools-run-scripts-procedure.controller.js';
+import { ToolsUpScriptProcedureController } from './controllers/tools-up-script-procedure.controller.js';
+import { ToolsUpdateProcedureByIdController } from './controllers/tools-update-procedure-by-id.controller.js';
+import { ToolsUpdateProceduresController } from './controllers/tools-update-procedures.controller.js';
 
 // 5 - import resolvers
-import { ToolsCheckScriptProcedureResolver } from './resolvers/tools-check-script-procedure.resolver';
-import { ToolsDeleteProcedureByIdResolver } from './resolvers/tools-delete-procedure-by-id.resolver';
-import { ToolsDeleteProceduresResolver } from './resolvers/tools-delete-procedures.resolver';
-import { ToolsDownScriptProcedureResolver } from './resolvers/tools-down-script-procedure.resolver';
-import { ToolsFindProcedureByIdResolver } from './resolvers/tools-find-procedure-by-id.resolver';
-import { ToolsFindProcedureResolver } from './resolvers/tools-find-procedure.resolver';
-import { ToolsGetProceduresResolver } from './resolvers/tools-get-procedures.resolver';
-import { ToolsPaginateProceduresResolver } from './resolvers/tools-paginate-procedures.resolver';
-import { ToolsRunScriptsProcedureResolver } from './resolvers/tools-run-scripts-procedure.resolver';
-import { ToolsUpScriptProcedureResolver } from './resolvers/tools-up-script-procedure.resolver';
-import { ToolsUpdateProcedureByIdResolver } from './resolvers/tools-update-procedure-by-id.resolver';
-import { ToolsUpdateProceduresResolver } from './resolvers/tools-update-procedures.resolver';
+import { ToolsCheckScriptProcedureResolver } from './resolvers/tools-check-script-procedure.resolver.js';
+import { ToolsDeleteProcedureByIdResolver } from './resolvers/tools-delete-procedure-by-id.resolver.js';
+import { ToolsDeleteProceduresResolver } from './resolvers/tools-delete-procedures.resolver.js';
+import { ToolsDownScriptProcedureResolver } from './resolvers/tools-down-script-procedure.resolver.js';
+import { ToolsFindProcedureByIdResolver } from './resolvers/tools-find-procedure-by-id.resolver.js';
+import { ToolsFindProcedureResolver } from './resolvers/tools-find-procedure.resolver.js';
+import { ToolsGetProceduresResolver } from './resolvers/tools-get-procedures.resolver.js';
+import { ToolsPaginateProceduresResolver } from './resolvers/tools-paginate-procedures.resolver.js';
+import { ToolsRunScriptsProcedureResolver } from './resolvers/tools-run-scripts-procedure.resolver.js';
+import { ToolsUpScriptProcedureResolver } from './resolvers/tools-up-script-procedure.resolver.js';
+import { ToolsUpdateProcedureByIdResolver } from './resolvers/tools-update-procedure-by-id.resolver.js';
+import { ToolsUpdateProceduresResolver } from './resolvers/tools-update-procedures.resolver.js';
 
 export const ToolsProcedureApiControllers = [
   ToolsPaginateProceduresController,

@@ -3,10 +3,10 @@
  * @source cliter/partner/partner-replica.aurora.yaml
  */
 // 1 - export DTOs
-export { PartnerCreatePartnerReplicaDto } from './dto/partner-create-partner-replica.dto';
-export { PartnerPartnerReplicaDto } from './dto/partner-partner-replica.dto';
-export { PartnerUpdatePartnerReplicaByIdDto } from './dto/partner-update-partner-replica-by-id.dto';
-export { PartnerUpdatePartnerReplicasDto } from './dto/partner-update-partner-replicas.dto';
+export { PartnerCreatePartnerReplicaDto } from './dto/partner-create-partner-replica.dto.js';
+export { PartnerPartnerReplicaDto } from './dto/partner-partner-replica.dto.js';
+export { PartnerUpdatePartnerReplicaByIdDto } from './dto/partner-update-partner-replica-by-id.dto.js';
+export { PartnerUpdatePartnerReplicasDto } from './dto/partner-update-partner-replicas.dto.js';
 
 // 2 - export controllers
 export {
@@ -37,28 +37,28 @@ export {
 };
 
 // 4 - import controllers
-import { PartnerCreatePartnerReplicaController } from './controllers/partner-create-partner-replica.controller';
-import { PartnerDeletePartnerReplicaByIdController } from './controllers/partner-delete-partner-replica-by-id.controller';
-import { PartnerDeletePartnerReplicasController } from './controllers/partner-delete-partner-replicas.controller';
-import { PartnerFindPartnerReplicaByIdController } from './controllers/partner-find-partner-replica-by-id.controller';
-import { PartnerFindPartnerReplicaController } from './controllers/partner-find-partner-replica.controller';
-import { PartnerGetPartnerReplicasController } from './controllers/partner-get-partner-replicas.controller';
-import { PartnerPaginatePartnerReplicasController } from './controllers/partner-paginate-partner-replicas.controller';
-import { PartnerUpdatePartnerReplicaByIdController } from './controllers/partner-update-partner-replica-by-id.controller';
-import { PartnerUpdatePartnerReplicasController } from './controllers/partner-update-partner-replicas.controller';
-import { PartnerUpsertPartnerReplicaController } from './controllers/partner-upsert-partner-replica.controller';
+import { PartnerCreatePartnerReplicaController } from './controllers/partner-create-partner-replica.controller.js';
+import { PartnerDeletePartnerReplicaByIdController } from './controllers/partner-delete-partner-replica-by-id.controller.js';
+import { PartnerDeletePartnerReplicasController } from './controllers/partner-delete-partner-replicas.controller.js';
+import { PartnerFindPartnerReplicaByIdController } from './controllers/partner-find-partner-replica-by-id.controller.js';
+import { PartnerFindPartnerReplicaController } from './controllers/partner-find-partner-replica.controller.js';
+import { PartnerGetPartnerReplicasController } from './controllers/partner-get-partner-replicas.controller.js';
+import { PartnerPaginatePartnerReplicasController } from './controllers/partner-paginate-partner-replicas.controller.js';
+import { PartnerUpdatePartnerReplicaByIdController } from './controllers/partner-update-partner-replica-by-id.controller.js';
+import { PartnerUpdatePartnerReplicasController } from './controllers/partner-update-partner-replicas.controller.js';
+import { PartnerUpsertPartnerReplicaController } from './controllers/partner-upsert-partner-replica.controller.js';
 
 // 5 - import resolvers
-import { PartnerCreatePartnerReplicaResolver } from './resolvers/partner-create-partner-replica.resolver';
-import { PartnerDeletePartnerReplicaByIdResolver } from './resolvers/partner-delete-partner-replica-by-id.resolver';
-import { PartnerDeletePartnerReplicasResolver } from './resolvers/partner-delete-partner-replicas.resolver';
-import { PartnerFindPartnerReplicaByIdResolver } from './resolvers/partner-find-partner-replica-by-id.resolver';
-import { PartnerFindPartnerReplicaResolver } from './resolvers/partner-find-partner-replica.resolver';
-import { PartnerGetPartnerReplicasResolver } from './resolvers/partner-get-partner-replicas.resolver';
-import { PartnerPaginatePartnerReplicasResolver } from './resolvers/partner-paginate-partner-replicas.resolver';
-import { PartnerUpdatePartnerReplicaByIdResolver } from './resolvers/partner-update-partner-replica-by-id.resolver';
-import { PartnerUpdatePartnerReplicasResolver } from './resolvers/partner-update-partner-replicas.resolver';
-import { PartnerUpsertPartnerReplicaResolver } from './resolvers/partner-upsert-partner-replica.resolver';
+import { PartnerCreatePartnerReplicaResolver } from './resolvers/partner-create-partner-replica.resolver.js';
+import { PartnerDeletePartnerReplicaByIdResolver } from './resolvers/partner-delete-partner-replica-by-id.resolver.js';
+import { PartnerDeletePartnerReplicasResolver } from './resolvers/partner-delete-partner-replicas.resolver.js';
+import { PartnerFindPartnerReplicaByIdResolver } from './resolvers/partner-find-partner-replica-by-id.resolver.js';
+import { PartnerFindPartnerReplicaResolver } from './resolvers/partner-find-partner-replica.resolver.js';
+import { PartnerGetPartnerReplicasResolver } from './resolvers/partner-get-partner-replicas.resolver.js';
+import { PartnerPaginatePartnerReplicasResolver } from './resolvers/partner-paginate-partner-replicas.resolver.js';
+import { PartnerUpdatePartnerReplicaByIdResolver } from './resolvers/partner-update-partner-replica-by-id.resolver.js';
+import { PartnerUpdatePartnerReplicasResolver } from './resolvers/partner-update-partner-replicas.resolver.js';
+import { PartnerUpsertPartnerReplicaResolver } from './resolvers/partner-upsert-partner-replica.resolver.js';
 
 export const PartnerPartnerReplicaApiControllers = [
   PartnerCreatePartnerReplicaController,

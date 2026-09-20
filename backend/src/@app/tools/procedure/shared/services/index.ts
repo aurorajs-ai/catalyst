@@ -1,2 +1,2 @@
-export { ToolsExecuteProcedureService } from './tools-execute-procedure.service';
-export { ToolsLoadProceduresService } from './tools-load-procedures.service';
+export { ToolsExecuteProcedureService } from './tools-execute-procedure.service.js';
+export { ToolsLoadProceduresService } from './tools-load-procedures.service.js';

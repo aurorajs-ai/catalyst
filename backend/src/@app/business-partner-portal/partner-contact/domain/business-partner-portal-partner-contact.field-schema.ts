@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/partner-contact.aurora.yaml
  */
-import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain';
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
-import { IamTenantFieldSchema } from '@app/iam/tenant/domain';
+import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

@@ -7,7 +7,7 @@ import {
   ProductionPlanningProductionOrderHeaderStatusEnum,
   ProductionPlanningUpdateProductionOrderHeaderByIdInput,
   ProductionPlanningUpdateProductionOrderHeadersInput,
-} from '@api/graphql';
+} from '@api/graphql.js';
 
 /**
  * Internal service payload types for ProductionPlanningProductionOrderHeader — the public

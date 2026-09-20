@@ -15,19 +15,19 @@
 //   resolves for any entityType — no `IS NULL OR` branch is added (that would flip the
 //   semantics to "visible to all", the opposite of what this field means).
 
-import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql';
+import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import {
   ToolsFindCustomFieldDefinitionByIdService,
   ToolsGetCustomFieldDefinitionsService,
-} from '@app/tools/custom-field-definition';
+} from '@app/tools/custom-field-definition/index.js';
 import {
   ToolsFindCustomFieldGroupService,
   ToolsGetCustomFieldGroupsService,
-} from '@app/tools/custom-field-group';
-import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option';
+} from '@app/tools/custom-field-group/index.js';
+import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option/index.js';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ToolsCustomFieldDefinitionReaderAdapter } from './tools-custom-field-definition-reader.adapter';
+import { ToolsCustomFieldDefinitionReaderAdapter } from './tools-custom-field-definition-reader.adapter.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -62,14 +62,14 @@ const associatedGroup = {
 describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   let adapter: ToolsCustomFieldDefinitionReaderAdapter;
 
-  const findByIdService = { main: jest.fn() };
-  const findGroupService = { main: jest.fn() };
-  const getGroupsService = { main: jest.fn() };
-  const getDefinitionsService = { main: jest.fn() };
-  const getOptionsService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const findGroupService = { main: vi.fn() };
+  const getGroupsService = { main: vi.fn() };
+  const getDefinitionsService = { main: vi.fn() };
+  const getOptionsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

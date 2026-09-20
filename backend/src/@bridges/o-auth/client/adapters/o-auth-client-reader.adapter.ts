@@ -1,6 +1,6 @@
-import { OAuthFindClientByIdService } from '@app/o-auth/client';
+import { OAuthFindClientByIdService } from '@app/o-auth/client/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
-import { IamClientWithApplications, IIamClientReader } from '@bridges/iam/client';
+import { IamClientWithApplications, IIamClientReader } from '@bridges/iam/client/index.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

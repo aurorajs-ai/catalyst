@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamAccount, IamTenantAccount, IamUpdateTenantAccountByIdInput } from '@api/graphql';
-import { IamUpdateTenantAccountByIdHandler } from '@app/iam/tenant-account';
-import { Auth } from '@aurora/decorators';
+import { IamAccount, IamTenantAccount, IamUpdateTenantAccountByIdInput } from '@api/graphql.js';
+import { IamUpdateTenantAccountByIdHandler } from '@app/iam/tenant-account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

@@ -1,5 +1,6 @@
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
-import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports';
+import type { Mock } from 'vitest';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
+import { TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   ImpersonationChainError,
@@ -8,9 +9,9 @@ import {
   ImpersonationTargetNoClientError,
   ImpersonationTargetNotFoundError,
   ImpersonationTargetPrivilegedError,
-} from '../../domain/errors';
-import { OAuthCreateImpersonateTokenHandler } from './o-auth-create-impersonate-token.handler';
-import { OAuthCreateImpersonateTokenService } from './services/o-auth-create-impersonate-token.service';
+} from '../../domain/errors/index.js';
+import { OAuthCreateImpersonateTokenHandler } from './o-auth-create-impersonate-token.handler.js';
+import { OAuthCreateImpersonateTokenService } from './services/o-auth-create-impersonate-token.service.js';
 
 const TARGET_ID = 'target-0000-0000-0000-000000000001';
 const REQUESTER_ID = 'requester-000-0000-0000-00000000002';
@@ -53,17 +54,17 @@ const buildResponse = () => ({
 
 describe('OAuthCreateImpersonateTokenHandler (composite)', () => {
   let handler: OAuthCreateImpersonateTokenHandler;
-  let accountLoader: { loadById: jest.Mock };
-  let service: { main: jest.Mock };
-  let toolsConfig: { getKeyValue: jest.Mock; setKeyValue: jest.Mock };
+  let accountLoader: { loadById: Mock };
+  let service: { main: Mock };
+  let toolsConfig: { getKeyValue: Mock; setKeyValue: Mock };
 
   beforeEach(async () => {
-    accountLoader = { loadById: jest.fn() };
-    service = { main: jest.fn().mockResolvedValue(buildResponse()) };
+    accountLoader = { loadById: vi.fn() };
+    service = { main: vi.fn().mockResolvedValue(buildResponse()) };
     // Default: key absent → resolveImpersonationPrivilegeDenylist falls back to the hard-coded
     // default deny-list (verified by its own dedicated spec). Individual tests below override
     // this to prove the config-override and malformed-fallback behaviors at the handler level.
-    toolsConfig = { getKeyValue: jest.fn().mockResolvedValue(null), setKeyValue: jest.fn() };
+    toolsConfig = { getKeyValue: vi.fn().mockResolvedValue(null), setKeyValue: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

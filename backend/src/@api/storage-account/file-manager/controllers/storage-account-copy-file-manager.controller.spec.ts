@@ -1,37 +1,18 @@
-// The `@Auth` decorator on this controller transitively pulls
-// `@aurora/modules/authentication.module.ts`, which references
-// `AuroraHubConsumerAdapter` (imports `jwks-rsa`, ESM-only — not transformed
-// by ts-jest). Mocked BEFORE any import, per the documented "Jest + @Auth ESM
-// limitation" (catalyst-backend-testing SKILL.md) — same workaround used by
-// `authentication.module.spec.ts` and the storage-account GraphQL e2e spec.
-// Mocked via the `aurora-hub/` sub-barrel (HR-BARRELS-004), matching what production code
-// (`authentication.module.ts`, `authentication-strategy.factory.ts`) now imports: mocking a
-// specifier different from production's leaves the real adapter loadable (jest.mock keys on the resolved module path).
-jest.mock('@aurora/modules/authentication/infrastructure/strategies/aurora-hub', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-    getPassportOptions() {
-      return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-    }
-    validate(): Promise<Record<string, never>> {
-      return Promise.resolve({});
-    }
-  },
-}));
-
-import { StorageAccountFileManagerFileInput } from '@api/graphql';
+import type { Mock } from 'vitest';
+import { StorageAccountFileManagerFileInput } from '@api/graphql.js';
 import {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
-import { StorageAccountCopyFileManagerController } from './storage-account-copy-file-manager.controller';
+import { StorageAccountCopyFileManagerController } from './storage-account-copy-file-manager.controller.js';
 
 describe('StorageAccountCopyFileManagerController', () => {
-  const fileManagerService = { copy: jest.fn() } as unknown as StorageAccountFileManagerService;
+  const fileManagerService = { copy: vi.fn() } as unknown as StorageAccountFileManagerService;
   let controller: StorageAccountCopyFileManagerController;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     controller = new StorageAccountCopyFileManagerController(fileManagerService);
   });
 
@@ -53,7 +34,7 @@ describe('StorageAccountCopyFileManagerController', () => {
       relativePathSegments: ['b'],
       isUploaded: true,
     };
-    (fileManagerService.copy as jest.Mock).mockResolvedValue(copied);
+    (fileManagerService.copy as Mock).mockResolvedValue(copied);
 
     const result = await controller.copy(src, dest);
 

@@ -1,9 +1,10 @@
-import { OAuthRevokeTokenInput } from '@api/graphql';
-import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
-import { oAuthParseBasicAuth } from '@app/o-auth/shared';
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { GqlThrottlerGuard } from '@aurora/modules/graphql';
+import { OAuthRevokeTokenInput } from '@api/graphql.js';
+import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
+import { oAuthParseBasicAuth } from '@app/o-auth/shared/index.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel re-exports
+// `authentication/index.js`, which evaluates AuthenticationModule — a leaf module per
+// HR-MODGRAPH-001 this file has no reason to pull in.
+import { GqlThrottlerGuard } from '@aurora/modules/graphql/index.js';
 import { Injectable, UseGuards } from '@nestjs/common';
 import { Args, Context, Mutation, Resolver } from '@nestjs/graphql';
 import { Throttle } from '@nestjs/throttler';

@@ -17,9 +17,9 @@
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import type { ReportCube } from './report-cube.types';
-import { ReportEngineModule } from './report-engine.module';
-import { ReportRegistry } from './report-registry';
+import type { ReportCube } from './report-cube.types.js';
+import { ReportEngineModule } from './report-engine.module.js';
+import { ReportRegistry } from './report-registry.js';
 
 // ---------------------------------------------------------------------------
 // Minimal valid cube (primaryTableAlias must appear in tenantColumns)
@@ -96,12 +96,11 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
     );
   });
 
-  it('ends the report pg.Pool on application shutdown (jest exits cleanly, no leaked sockets)', async () => {
+  it('ends the report pg.Pool on application shutdown (exits cleanly, no leaked sockets)', async () => {
     // The report pool is the engine's OWN connection (separate read-only
     // credentials); without teardown its sockets keep the Node event loop
-    // alive after app.close() — the "Jest did not exit one second after the
-    // test run has completed" hang. Mirrors DrizzleConfigModule's teardown.
-    const fakePool = { end: jest.fn().mockResolvedValue(undefined), ended: false };
+    // alive after app.close(), hanging the test run. Mirrors DrizzleConfigModule's teardown.
+    const fakePool = { end: vi.fn().mockResolvedValue(undefined), ended: false };
     const moduleInstance = new ReportEngineModule(fakePool as never);
 
     await moduleInstance.onApplicationShutdown();
@@ -110,7 +109,7 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
   });
 
   it('shutdown is a no-op when the pool is already ended (no double-end crash)', async () => {
-    const fakePool = { end: jest.fn().mockResolvedValue(undefined), ended: true };
+    const fakePool = { end: vi.fn().mockResolvedValue(undefined), ended: true };
     const moduleInstance = new ReportEngineModule(fakePool as never);
 
     await moduleInstance.onApplicationShutdown();

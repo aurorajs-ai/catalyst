@@ -11,9 +11,9 @@
  *    Without this the handler permission gate, tenant filter, and visibility filter
  *    all receive undefined → returns empty catalog for all callers.
  */
-import { IamAccount } from '@api/graphql';
-import { ReportingGetReportingCatalogReportHandler } from '@app/reporting/report';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { ReportingGetReportingCatalogReportHandler } from '@app/reporting/report/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

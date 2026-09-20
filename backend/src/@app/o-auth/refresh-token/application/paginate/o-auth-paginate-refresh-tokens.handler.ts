@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/refresh-token.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { OAuthPaginateRefreshTokensService } from '@app/o-auth/refresh-token/application/paginate/o-auth-paginate-refresh-tokens.service';
-import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain';
+import { Pagination } from '@api/graphql.js';
+import { OAuthPaginateRefreshTokensService } from '@app/o-auth/refresh-token/application/paginate/o-auth-paginate-refresh-tokens.service.js';
+import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

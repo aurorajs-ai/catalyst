@@ -6,14 +6,15 @@
 // operator key — `{ entityType: { eq: value } }` — NOT a computed-key bracket
 // (`{ entityType: { [Operator.eq]: value } }`). QueryDslValidator's
 // default-deny whitelist rejects the bracketed/legacy shape at runtime.
+import type { Mock } from 'vitest';
 import {
   SapIntegrationCreateSapSyncStateService,
   SapIntegrationFindSapSyncStateService,
   SapIntegrationUpdateSapSyncStateByIdService,
-} from '@app/sap-integration/sap-sync-state';
+} from '@app/sap-integration/sap-sync-state/index.js';
 import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { Test, TestingModule } from '@nestjs/testing';
-import { SyncStateService } from './sync-state.service';
+import { SyncStateService } from './sync-state.service.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -28,14 +29,14 @@ const EXISTING_ROW = {
 
 describe('SyncStateService', () => {
   let service: SyncStateService;
-  let findService: { main: jest.Mock };
-  let createService: { main: jest.Mock };
-  let updateByIdService: { main: jest.Mock };
+  let findService: { main: Mock };
+  let createService: { main: Mock };
+  let updateByIdService: { main: Mock };
 
   beforeEach(async () => {
-    findService = { main: jest.fn() };
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
+    findService = { main: vi.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -49,7 +50,7 @@ describe('SyncStateService', () => {
     service = module.get(SyncStateService);
   });
 
-  afterEach(() => jest.clearAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   describe('updateSyncState() — query shape', () => {
     it('calls findService.main with the canonical Aurora Query DSL leaf shape when connectionId is provided', async () => {

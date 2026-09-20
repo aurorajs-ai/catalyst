@@ -33,7 +33,7 @@
  *
  * See: openspec/changes/add-bpp-iam-provisioning/design.md — D5, D6.
  */
-import type { IamAccount, IamCreateAccountInput } from '@api/graphql';
+import type { IamAccount, IamCreateAccountInput } from '@api/graphql.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 
 /** The subset of account+user attributes BPP ever needs to sync post-provisioning. */

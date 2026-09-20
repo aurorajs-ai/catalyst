@@ -17,16 +17,16 @@
   if (isQuery) {
     importsArray.push({
       items: [bcPascal + modPascal],
-      path: '@api/graphql',
+      path: '@api/graphql.js',
     });
   } else {
     importsArray.push({
       items: [bcPascal + 'Update' + modPascal + 'ByIdInput'],
-      path: '@api/graphql',
+      path: '@api/graphql.js',
     });
     importsArray.push({
       items: [bcPascal + 'Update' + modPascal + 'ByIdDto'],
-      path: it.config.API_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName),
+      path: it.config.API_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName) + '/index.js',
     });
     importsArray.push({
       items: ['ApplySchema'],
@@ -34,12 +34,12 @@
     });
     importsArray.push({
       items: [it.schema.aggregateName + 'FieldSchema'],
-      path: it.config.APP_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName) + '/domain',
+      path: it.config.APP_CONTAINER + '/' + it.fmt.toKebabCase(it.schema.boundedContextName) + '/' + it.fmt.toKebabCase(it.schema.moduleName) + '/domain/index.js',
     });
   }
 
   if (it.schema.hasTenant) {
-    importsArray.push({ items: 'IamAccount', path: '@api/graphql' });
+    importsArray.push({ items: 'IamAccount', path: '@api/graphql.js' });
   }
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>

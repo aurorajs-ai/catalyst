@@ -1,19 +1,20 @@
+import type { Mock } from 'vitest';
 import type {
   StorageAccountFileManagerFile,
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
-} from '@app/storage-account/file-manager';
-import { StorageAccountFileManagerService } from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
+import { StorageAccountFileManagerService } from '@app/storage-account/file-manager/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { StorageAccountFileManagerAdapter } from './storage-account-file-manager.adapter';
+import { StorageAccountFileManagerAdapter } from './storage-account-file-manager.adapter.js';
 
 describe('StorageAccountFileManagerAdapter', () => {
   let adapter: StorageAccountFileManagerAdapter;
-  let fileManagerService: { uploadFiles: jest.Mock; deleteFile: jest.Mock };
+  let fileManagerService: { uploadFiles: Mock; deleteFile: Mock };
 
   beforeEach(async () => {
-    fileManagerService = { uploadFiles: jest.fn(), deleteFile: jest.fn() };
+    fileManagerService = { uploadFiles: vi.fn(), deleteFile: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

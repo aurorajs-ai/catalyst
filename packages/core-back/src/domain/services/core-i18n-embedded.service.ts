@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { CoreGetLangsService } from './core-get-langs.service';
+import { CoreGetLangsService } from './core-get-langs.service.js';
 
 /**
  * Minimal structural type read off a `CoreGetLangsService.get<T>()` row: only the two fields

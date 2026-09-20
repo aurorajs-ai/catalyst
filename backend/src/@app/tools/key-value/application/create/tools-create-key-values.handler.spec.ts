@@ -1,9 +1,10 @@
-import { ToolsKeyValueTypeEnum } from '@api/graphql';
-import { ToolsCreateKeyValuesService } from '@app/tools/key-value';
-import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services';
+import type { Mock } from 'vitest';
+import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
+import { ToolsCreateKeyValuesService } from '@app/tools/key-value/index.js';
+import { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ToolsCreateKeyValuesHandler } from './tools-create-key-values.handler';
+import { ToolsCreateKeyValuesHandler } from './tools-create-key-values.handler.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -15,14 +16,14 @@ const KV_ID_3 = '00000000-0000-4000-a000-000000000003';
 
 describe('ToolsCreateKeyValuesHandler — SECRET encryption on batch create', () => {
   let handler: ToolsCreateKeyValuesHandler;
-  let createService: { main: jest.Mock };
-  let configService: { serializeValueByType: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let configService: { serializeValueByType: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    configService = { serializeValueByType: jest.fn() };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    configService = { serializeValueByType: vi.fn() };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

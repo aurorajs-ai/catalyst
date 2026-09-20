@@ -9,8 +9,8 @@ import type {
   ReportCube,
   ReportSelection,
   SortingState,
-} from '../report-cube.types';
-import type { ReportQueryBuilder } from '../report-query.builder';
+} from '../report-cube.types.js';
+import type { ReportQueryBuilder } from '../report-query.builder.js';
 
 /** Options for a single ServerMode execution. */
 export interface ServerModeExecuteOptions {
@@ -73,7 +73,7 @@ export class ServerMode {
     );
     const orderBy = this.buildOrderBy(cube, selection, options.sort ?? []);
 
-    const mergedBinds = { ...(options.binds ?? {}), ...filterBinds };
+    const mergedBinds = { ...options.binds, ...filterBinds };
 
     // Query 1: COUNT of groups (not source rows).
     const countResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
@@ -239,7 +239,12 @@ export class ServerMode {
     if (!firstRow) return 0;
 
     const rawValue = firstRow[0];
-    const parsed = parseInt(String(rawValue), 10);
+    // `rawValue` is `unknown` — only a string or number stringifies to something parseInt can
+    // read; anything else (an object, for instance) goes straight to NaN below instead of
+    // silently stringifying to "[object Object]" and possibly parsing to a wrong count.
+    const rawValueAsString =
+      typeof rawValue === 'string' || typeof rawValue === 'number' ? String(rawValue) : undefined;
+    const parsed = rawValueAsString === undefined ? NaN : parseInt(rawValueAsString, 10);
 
     if (isNaN(parsed)) {
       throw new InternalServerErrorException(

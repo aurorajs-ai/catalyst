@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationSapSyncError } from '@api/graphql';
-import { SapIntegrationDeleteSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-error-by-id.service';
-import { SapIntegrationFindSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error-by-id.service';
-import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain';
+import { SapIntegrationSapSyncError } from '@api/graphql.js';
+import { SapIntegrationDeleteSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/delete/sap-integration-delete-sap-sync-error-by-id.service.js';
+import { SapIntegrationFindSapSyncErrorByIdService } from '@app/sap-integration/sap-sync-error/application/find/sap-integration-find-sap-sync-error-by-id.service.js';
+import { SapIntegrationSapSyncErrorFieldSchema } from '@app/sap-integration/sap-sync-error/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -1,1 +1,1 @@
-export * from './reporting-report-favorite.field-schema';
+export * from './reporting-report-favorite.field-schema.js';

@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldDefinition } from '@api/graphql';
-import { ToolsDeleteCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/delete/tools-delete-custom-field-definition-by-id.service';
-import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+import { ToolsCustomFieldDefinition } from '@api/graphql.js';
+import { ToolsDeleteCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/delete/tools-delete-custom-field-definition-by-id.service.js';
+import { ToolsFindCustomFieldDefinitionByIdService } from '@app/tools/custom-field-definition/application/find/tools-find-custom-field-definition-by-id.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment.aurora.yaml
  */
-import { ProductionPlanningCreateEquipmentInput, ProductionPlanningEquipment } from '@api/graphql';
-import { ProductionPlanningCreateEquipmentService } from '@app/production-planning/equipment/application/create/production-planning-create-equipment.service';
-import { ProductionPlanningFindEquipmentByIdService } from '@app/production-planning/equipment/application/find/production-planning-find-equipment-by-id.service';
-import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain';
+import { ProductionPlanningCreateEquipmentInput, ProductionPlanningEquipment } from '@api/graphql.js';
+import { ProductionPlanningCreateEquipmentService } from '@app/production-planning/equipment/application/create/production-planning-create-equipment.service.js';
+import { ProductionPlanningFindEquipmentByIdService } from '@app/production-planning/equipment/application/find/production-planning-find-equipment-by-id.service.js';
+import { ProductionPlanningEquipmentFieldSchema } from '@app/production-planning/equipment/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

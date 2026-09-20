@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
-import { IamAccountDto } from '@api/iam/account';
-import { IamMeAccountHandler } from '@app/iam/account';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { IamMeAccountHandler } from '@app/iam/account/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Controller, Get, HttpCode } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

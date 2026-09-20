@@ -1,1 +1,1 @@
-export * from './business-partner-portal-sign-supplier-document-file-url.function';
+export * from './business-partner-portal-sign-supplier-document-file-url.function.js';

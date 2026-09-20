@@ -4,7 +4,7 @@ import {
   TenantScopeMisconfiguredError,
   TenantScopeMissingPropertyError,
   TenantScopeViolationError,
-} from './tenant-scope.errors';
+} from './tenant-scope.errors.js';
 
 describe('TenantScopeMisconfiguredError', () => {
   // FIX 8 (judgment-day round 1): `decorator`/`accountIndex` are internal wiring facts about the
@@ -43,7 +43,7 @@ describe('TenantScopeMisconfiguredError', () => {
   });
 
   it('(FIX round 2) logs the full diagnostic via Logger.error at construction time', () => {
-    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
     try {
       new TenantScopeMisconfiguredError({ accountIndex: 3, decorator: 'TenantPolicy' });

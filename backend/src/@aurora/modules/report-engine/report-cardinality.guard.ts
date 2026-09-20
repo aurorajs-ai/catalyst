@@ -1,4 +1,4 @@
-import type { CubeMeasure, ReportCube, ReportSelection } from './report-cube.types';
+import type { CubeMeasure, ReportCube, ReportSelection } from './report-cube.types.js';
 
 /**
  * Aggregate functions that are unsafe when a measure's source table is on the

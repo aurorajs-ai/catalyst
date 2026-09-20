@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-sync-error.aurora.yaml
  */
-import { SapIntegrationSapSyncError } from '@api/graphql';
-import { SapIntegrationFindSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationSapSyncError } from '@api/graphql.js';
+import { SapIntegrationFindSapSyncErrorHandler } from '@app/sap-integration/sap-sync-error/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

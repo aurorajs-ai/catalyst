@@ -6,9 +6,9 @@ import { Pool } from 'pg';
 import {
   getRegisteredAggregateNames,
   registerMaskedPropertySchemas,
-} from '../../../modules/type-handlers/masked-properties/masked-property-registry';
-import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types';
-import { DRIZZLE_CONNECTION, DrizzleConfigModule } from './drizzle-config.module';
+} from '../../../modules/type-handlers/masked-properties/masked-property-registry.js';
+import { FieldSchema } from '../../../modules/type-handlers/shared/type-handler.types.js';
+import { DRIZZLE_CONNECTION, DrizzleConfigModule } from './drizzle-config.module.js';
 
 const testTable = pgTable('test_table', {
   id: uuid('id').primaryKey(),
@@ -100,7 +100,7 @@ describe('DrizzleConfigModule', () => {
       .compile();
 
     const db = moduleRef.get<{ $client: Pool }>(DRIZZLE_CONNECTION);
-    const endSpy = jest.spyOn(db.$client, 'end');
+    const endSpy = vi.spyOn(db.$client, 'end');
 
     await moduleRef.close();
 

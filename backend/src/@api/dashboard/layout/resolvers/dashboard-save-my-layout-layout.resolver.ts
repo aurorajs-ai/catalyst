@@ -8,9 +8,9 @@
  *  - @CurrentAccount() param decorator — accountId resolved from JWT principal.
  *  - No constraint arg — the save path is always scoped to the principal.
  */
-import { DashboardSaveMyLayoutInput, IamAccount } from '@api/graphql';
-import { DashboardSaveMyLayoutLayoutHandler } from '@app/dashboard/layout';
-import { Auth } from '@aurora/decorators';
+import { DashboardSaveMyLayoutInput, IamAccount } from '@api/graphql.js';
+import { DashboardSaveMyLayoutLayoutHandler } from '@app/dashboard/layout/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

@@ -3,22 +3,23 @@
 // (see DrizzleRawSqlConnection in tools-execute-procedure.service.ts, reused
 // here), no more Sequelize `Transaction` or a live model *instance* — flag
 // updates are parameterized UPDATE by name (migrations key by natural name).
+import type { MockedFunction } from 'vitest';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { Test } from '@nestjs/testing';
-import { ToolsExecuteMigrationService } from './tools-execute-migration.service';
+import { ToolsExecuteMigrationService } from './tools-execute-migration.service.js';
 
 describe('ToolsExecuteMigrationService', () => {
   let service: ToolsExecuteMigrationService;
 
   let dbStub: {
-    transaction: jest.MockedFunction<any>;
-    execute: jest.MockedFunction<any>;
+    transaction: MockedFunction<any>;
+    execute: MockedFunction<any>;
   };
 
   beforeEach(async () => {
     dbStub = {
-      transaction: jest.fn(),
-      execute: jest.fn(),
+      transaction: vi.fn(),
+      execute: vi.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -26,7 +27,7 @@ describe('ToolsExecuteMigrationService', () => {
     }).compile();
 
     service = moduleRef.get(ToolsExecuteMigrationService);
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   function setupTransactionCallback(overrides: { throwOnDdl?: Error } = {}) {
@@ -91,7 +92,7 @@ describe('ToolsExecuteMigrationService', () => {
     });
 
     it('reuses an external transaction handle when provided — does NOT open a new one', async () => {
-      const externalTx = { execute: jest.fn().mockResolvedValue({ rows: [] }) };
+      const externalTx = { execute: vi.fn().mockResolvedValue({ rows: [] }) };
 
       await service.executeDdl({
         ddl: 'ALTER TABLE "User" ADD COLUMN "phone" varchar(32);',

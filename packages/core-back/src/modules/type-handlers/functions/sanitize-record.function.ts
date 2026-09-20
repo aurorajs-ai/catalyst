@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function';
-import { typeHandlers } from '../shared/type-handler.mapper';
+import { assertSchemaCoverage } from '../shared/assert-schema-coverage.function.js';
+import { typeHandlers } from '../shared/type-handler.mapper.js';
 import {
   buildCreateOnlyFieldRejectedMessage,
   buildReadonlyFieldRejectedMessage,
@@ -9,7 +9,7 @@ import {
   isStructuredHandlerError,
   StructuredHandlerError,
   TypeHandlerOptions,
-} from '../shared/type-handler.types';
+} from '../shared/type-handler.types.js';
 
 /**
  * The write operation `sanitizeRecord` is enforcing against. Absent ⇒

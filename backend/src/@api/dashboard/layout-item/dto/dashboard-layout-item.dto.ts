@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/dashboard/layout-item.aurora.yaml
  */
-import { DashboardLayoutDto } from '@api/dashboard/layout';
+import { DashboardLayoutDto } from '@api/dashboard/layout/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class DashboardLayoutItemDto {
@@ -32,7 +33,7 @@ export class DashboardLayoutItemDto {
     type: () => DashboardLayoutDto,
     description: 'DashboardLayout [input here api field description]',
   })
-  layout?: DashboardLayoutDto;
+  layout?: WrapperType<DashboardLayoutDto>;
 
   @ApiProperty({
     type: String,

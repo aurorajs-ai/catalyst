@@ -1,4 +1,4 @@
-import { generateApplicationSecret } from './o-auth-generate-application-secret.function';
+import { generateApplicationSecret } from './o-auth-generate-application-secret.function.js';
 
 describe('generateApplicationSecret', () => {
   it('should return a non-empty string', () => {

@@ -261,7 +261,7 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       );
       expect(written).to.contain('iamUser: iamUserTable');
       expect(written).to.match(
-        /import \{ iamUserTable \} from '@app\/iam\/user'/,
+        /import \{ iamUserTable \} from '@app\/iam\/user\/index\.js'/,
       );
       // group 13: the marker mechanism is gone — the file must carry ZERO
       // `AURORA:*` comments (user rationale: "the code is semantic enough").
@@ -383,7 +383,7 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
         'iamCustomFieldsSampleCustomFieldValue: iamCustomFieldsSampleCustomFieldValueTable',
       );
       expect(written).to.match(
-        /import \{ iamCustomFieldsSampleTable, iamCustomFieldsSampleCustomFieldValueTable \} from '@app\/iam\/custom-fields-sample'/,
+        /import \{ iamCustomFieldsSampleTable, iamCustomFieldsSampleCustomFieldValueTable \} from '@app\/iam\/custom-fields-sample\/index\.js'/,
       );
       // Inverse one-relation on the value table's own entry.
       expect(written).to.match(

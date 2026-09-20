@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { PartnerPartnerReplicaDto } from '@api/partner/partner-replica';
-import { PartnerDeletePartnerReplicasHandler } from '@app/partner/partner-replica';
-import { Auth } from '@aurora/decorators';
+import { PartnerPartnerReplicaDto } from '@api/partner/partner-replica/index.js';
+import { PartnerDeletePartnerReplicasHandler } from '@app/partner/partner-replica/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

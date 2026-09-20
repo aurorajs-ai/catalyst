@@ -1,11 +1,12 @@
+import type { Mock } from 'vitest';
 import { EventEmitter } from 'node:events';
 import { createWriteStream, unlink } from 'node:fs';
 import { join } from 'node:path';
-import { Fs } from './fs';
+import { Fs } from './fs.js';
 
-jest.mock('node:fs', () => ({
-  createWriteStream: jest.fn(),
-  unlink: jest.fn(),
+vi.mock('node:fs', () => ({
+  createWriteStream: vi.fn(),
+  unlink: vi.fn(),
 }));
 
 describe('Fs', () => {
@@ -131,10 +132,10 @@ describe('Fs', () => {
   describe('storageStream', () => {
     test('resolves when the write stream finishes', async () => {
       const writeStream = new EventEmitter();
-      (createWriteStream as jest.Mock).mockReturnValue(writeStream);
+      (createWriteStream as Mock).mockReturnValue(writeStream);
 
-      const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
-      readable.pipe = jest.fn();
+      const readable = new EventEmitter() as EventEmitter & { pipe: Mock };
+      readable.pipe = vi.fn();
 
       const promise = Fs.storageStream('/tmp/test.txt', readable);
 
@@ -147,11 +148,11 @@ describe('Fs', () => {
 
     test('rejects and removes file on write stream error', async () => {
       const writeStream = new EventEmitter();
-      (createWriteStream as jest.Mock).mockReturnValue(writeStream);
-      (unlink as unknown as jest.Mock).mockImplementation((_path, cb) => cb());
+      (createWriteStream as Mock).mockReturnValue(writeStream);
+      (unlink as unknown as Mock).mockImplementation((_path, cb) => cb());
 
-      const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
-      readable.pipe = jest.fn();
+      const readable = new EventEmitter() as EventEmitter & { pipe: Mock };
+      readable.pipe = vi.fn();
 
       const promise = Fs.storageStream('/tmp/test.txt', readable);
 
@@ -164,13 +165,13 @@ describe('Fs', () => {
 
     test('destroys write stream on readable stream error', () => {
       const writeStream = new EventEmitter() as EventEmitter & {
-        destroy: jest.Mock;
+        destroy: Mock;
       };
-      writeStream.destroy = jest.fn();
-      (createWriteStream as jest.Mock).mockReturnValue(writeStream);
+      writeStream.destroy = vi.fn();
+      (createWriteStream as Mock).mockReturnValue(writeStream);
 
-      const readable = new EventEmitter() as EventEmitter & { pipe: jest.Mock };
-      readable.pipe = jest.fn();
+      const readable = new EventEmitter() as EventEmitter & { pipe: Mock };
+      readable.pipe = vi.fn();
 
       void Fs.storageStream('/tmp/test.txt', readable);
 

@@ -1,7 +1,6 @@
 // TDD — RED→GREEN for HubDeleteAppByIdHandler (add-hub-app-deprovisioning, design D6)
 //
 // Strategy: test the HANDLER directly, NOT the @Auth-decorated resolver/controller.
-// (Jest+@Auth ESM limitation — project memory reference_jest_auth_esm_limitation)
 //
 // The handler opens a Drizzle transaction (callback-scoped), resolves the app first (NotFound before TX),
 // then inside the TX: deprovision → deleteById. Any throw rolls back.
@@ -11,52 +10,56 @@
 //   be provided. @Format(HubAppFieldSchema) also wraps main(); the return value is
 //   serialized through the schema (fields not masked → no issue for HubApp identity fields).
 
-// — jest.mock hoisting (ESM workarounds) ————————————————————————————————————
-jest.mock('@api/graphql', () => ({}));
+// — vi.mock hoisting (dependency-isolation mocking) —————————————————————————
+vi.mock('@api/graphql.js', () => ({}));
 // The handler deep-imports its services (cycle-proofing — see the handler's
 // import comment), so the DEEP paths carry the canonical stub classes; the
 // barrel mock ALIASES them (same class identity) because the spec's DI
 // providers reference the classes via the barrel — two distinct classes would
 // break Nest's paramtype-token matching ("can't resolve dependencies").
-jest.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/delete/hub-delete-app-by-id.service.js', () => ({
   HubDeleteAppByIdService: class HubDeleteAppByIdService {},
 }));
-jest.mock('@app/hub/app/application/find/hub-find-app-by-id.service', () => ({
+vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service.js', () => ({
   HubFindAppByIdService: class HubFindAppByIdService {},
 }));
-jest.mock('@app/hub/app', () => ({
-  HubDeleteAppByIdService: jest.requireMock(
-    '@app/hub/app/application/delete/hub-delete-app-by-id.service',
-  ).HubDeleteAppByIdService,
-  HubFindAppByIdService: jest.requireMock(
-    '@app/hub/app/application/find/hub-find-app-by-id.service',
-  ).HubFindAppByIdService,
-}));
-jest.mock('@app/hub/app/domain', () => ({
+vi.mock('@app/hub/app/index.js', async () => {
+  const deleteMod = await vi.importMock<
+    typeof import('@app/hub/app/application/delete/hub-delete-app-by-id.service.js')
+  >('@app/hub/app/application/delete/hub-delete-app-by-id.service.js');
+  const findMod = await vi.importMock<
+    typeof import('@app/hub/app/application/find/hub-find-app-by-id.service.js')
+  >('@app/hub/app/application/find/hub-find-app-by-id.service.js');
+  return {
+    HubDeleteAppByIdService: deleteMod.HubDeleteAppByIdService,
+    HubFindAppByIdService: findMod.HubFindAppByIdService,
+  };
+});
+vi.mock('@app/hub/app/domain/index.js', () => ({
   HubAppFieldSchema: [],
   hubAppAccessPermissionName: (code: string) => `hub.app.${code}.access`,
 }));
-jest.mock('@bridges/o-auth/application', () => ({
+vi.mock('@bridges/o-auth/application/index.js', () => ({
   IOAuthApplicationProvisioner: class IOAuthApplicationProvisioner {},
   OAUTH_APPLICATION_PROVISIONER: 'OAUTH_APPLICATION_PROVISIONER',
 }));
-jest.mock('@bridges/iam/permission', () => ({
+vi.mock('@bridges/iam/permission/index.js', () => ({
   IAM_PERMISSION_WRITER: 'IAM_PERMISSION_WRITER',
 }));
-jest.mock('@bridges/iam/bounded-context', () => ({
+vi.mock('@bridges/iam/bounded-context/index.js', () => ({
   IAM_BOUNDED_CONTEXT_WRITER: 'IAM_BOUNDED_CONTEXT_WRITER',
 }));
 
 // — imports ——————————————————————————————————————————————————————————————————
-import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app';
+import { HubDeleteAppByIdService, HubFindAppByIdService } from '@app/hub/app/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler';
+import { HubDeleteAppByIdHandler } from './hub-delete-app-by-id.handler.js';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -89,32 +92,32 @@ describe('HubDeleteAppByIdHandler', () => {
   let handler: HubDeleteAppByIdHandler;
 
   // mocks
-  const mockEventEmitter = { emit: jest.fn() };
-  const mockFindByIdService = { main: jest.fn() };
-  const mockDeleteByIdService = { main: jest.fn() };
-  const mockProvisioner = { deprovision: jest.fn() };
+  const mockEventEmitter = { emit: vi.fn() };
+  const mockFindByIdService = { main: vi.fn() };
+  const mockDeleteByIdService = { main: vi.fn() };
+  const mockProvisioner = { deprovision: vi.fn() };
   const mockPermissionWriter = {
-    createForBoundedContext: jest.fn(),
-    findIdByName: jest.fn(),
-    deleteByName: jest.fn(),
-    attachToRole: jest.fn(),
+    createForBoundedContext: vi.fn(),
+    findIdByName: vi.fn(),
+    deleteByName: vi.fn(),
+    attachToRole: vi.fn(),
   };
   const mockBoundedContextWriter = {
-    createForApp: jest.fn(),
-    findIdByName: jest.fn(),
-    deleteByName: jest.fn(),
+    createForApp: vi.fn(),
+    findIdByName: vi.fn(),
+    deleteByName: vi.fn(),
   };
 
   // db.transaction mock (Drizzle callback-scoped tx): runs the callback synchronously
   const mockTransaction = Symbol('tx');
   const mockDb = {
-    transaction: jest.fn().mockImplementation(async (cb: (t: any) => Promise<any>) => {
+    transaction: vi.fn().mockImplementation(async (cb: (t: any) => Promise<any>) => {
       return cb(mockTransaction);
     }),
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockFindByIdService.main.mockResolvedValue(buildApp());
     mockDeleteByIdService.main.mockResolvedValue(undefined);

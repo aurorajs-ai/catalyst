@@ -1,1 +1,1 @@
-export * from './aurora-hub-consumer.adapter';
+export * from './aurora-hub-consumer.adapter.js';

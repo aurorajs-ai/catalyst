@@ -7,8 +7,8 @@ import {
   OAuthCreateAuthorizationCodeInput,
   OAuthUpdateAuthorizationCodeByIdInput,
   OAuthUpdateAuthorizationCodesInput,
-} from '@api/graphql';
-import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.schema';
+} from '@api/graphql.js';
+import { oAuthAuthorizationCodeTable } from '@app/o-auth/authorization-code/infrastructure/drizzle/o-auth-drizzle-authorization-code.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

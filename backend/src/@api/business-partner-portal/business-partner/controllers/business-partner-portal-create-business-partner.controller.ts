@@ -5,9 +5,9 @@
 import {
   BusinessPartnerPortalBusinessPartnerDto,
   BusinessPartnerPortalCreateBusinessPartnerDto,
-} from '@api/business-partner-portal/business-partner';
-import { BusinessPartnerPortalCreateBusinessPartnerHandler } from '@app/business-partner-portal/business-partner';
-import { Auth } from '@aurora/decorators';
+} from '@api/business-partner-portal/business-partner/index.js';
+import { BusinessPartnerPortalCreateBusinessPartnerHandler } from '@app/business-partner-portal/business-partner/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

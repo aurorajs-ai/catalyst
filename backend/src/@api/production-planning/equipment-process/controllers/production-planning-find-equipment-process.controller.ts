@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/equipment-process.aurora.yaml
  */
-import { ProductionPlanningEquipmentProcessDto } from '@api/production-planning/equipment-process';
-import { ProductionPlanningFindEquipmentProcessHandler } from '@app/production-planning/equipment-process';
-import { Auth } from '@aurora/decorators';
+import { ProductionPlanningEquipmentProcessDto } from '@api/production-planning/equipment-process/index.js';
+import { ProductionPlanningFindEquipmentProcessHandler } from '@app/production-planning/equipment-process/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

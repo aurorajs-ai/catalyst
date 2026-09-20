@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccountTypeEnum } from '@api/graphql';
-import { IamCreateUserDto } from '@api/iam/user';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { IamCreateUserDto } from '@api/iam/user/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamCreateAccountDto {
@@ -103,9 +104,9 @@ export class IamCreateAccountDto {
   tenantIds?: string[];
 
   @ApiProperty({
-    type: IamCreateUserDto,
+    type: () => IamCreateUserDto,
     description:
       "One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data.",
   })
-  user?: IamCreateUserDto;
+  user?: WrapperType<IamCreateUserDto>;
 }

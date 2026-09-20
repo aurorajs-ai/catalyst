@@ -1,1 +1,1 @@
-export * from './tools-custom-field-definition-reader.adapter';
+export * from './tools-custom-field-definition-reader.adapter.js';

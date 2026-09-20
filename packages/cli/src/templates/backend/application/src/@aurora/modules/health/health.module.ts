@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ThrottlerModule } from '@nestjs/throttler';
-import { appVersionProvider } from './app-version.provider';
-import { HealthController } from './health.controller';
+import { appVersionProvider } from './app-version.provider.js';
+import { HealthController } from './health.controller.js';
 
 /**
  * Self-contained health module. Exposes `GET /api/health` (global `api` prefix applied by main.ts).

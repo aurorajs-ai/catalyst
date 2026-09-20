@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role-account.aurora.yaml
  */
-import { IamRoleAccount } from '@api/graphql';
-import { IamDeleteRolesAccountsService } from '@app/iam/role-account/application/delete/iam-delete-roles-accounts.service';
-import { IamGetRolesAccountsService } from '@app/iam/role-account/application/get/iam-get-roles-accounts.service';
-import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain';
+import { IamRoleAccount } from '@api/graphql.js';
+import { IamDeleteRolesAccountsService } from '@app/iam/role-account/application/delete/iam-delete-roles-accounts.service.js';
+import { IamGetRolesAccountsService } from '@app/iam/role-account/application/get/iam-get-roles-accounts.service.js';
+import { IamRoleAccountFieldSchema } from '@app/iam/role-account/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

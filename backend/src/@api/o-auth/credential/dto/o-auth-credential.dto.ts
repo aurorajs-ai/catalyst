@@ -2,10 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/credential.aurora.yaml
  */
-import { OAuthCredentialGrantTypeEnum } from '@api/graphql';
-import { IamAccountDto } from '@api/iam/account';
-import { OAuthAccessTokenDto } from '@api/o-auth/access-token';
-import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token';
+import { OAuthCredentialGrantTypeEnum } from '@api/graphql.js';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { OAuthAccessTokenDto } from '@api/o-auth/access-token/index.js';
+import { OAuthRefreshTokenDto } from '@api/o-auth/refresh-token/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthCredentialDto {
@@ -42,7 +43,7 @@ export class OAuthCredentialDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: String,
@@ -56,7 +57,7 @@ export class OAuthCredentialDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  impersonatorAccount?: IamAccountDto;
+  impersonatorAccount?: WrapperType<IamAccountDto>;
 
   @ApiProperty({
     type: String,
@@ -71,7 +72,7 @@ export class OAuthCredentialDto {
     description:
       'Foreign key to the OAuthAccessToken row created by this issuance. One-to-one because each issuance creates exactly one access token. Nullable for safety (in degraded paths where access token persistence might fail after credential is logged), though current flow always persists both.',
   })
-  accessToken?: OAuthAccessTokenDto;
+  accessToken?: WrapperType<OAuthAccessTokenDto>;
 
   @ApiProperty({
     type: String,
@@ -86,7 +87,7 @@ export class OAuthCredentialDto {
     description:
       'Foreign key to the OAuthRefreshToken row created by this issuance. One-to-one. Nullable because future grant types may issue access tokens without refresh tokens (e.g., Client Credentials Grant), and to allow degraded paths.',
   })
-  refreshToken?: OAuthRefreshTokenDto;
+  refreshToken?: WrapperType<OAuthRefreshTokenDto>;
 
   @ApiProperty({
     type: String,

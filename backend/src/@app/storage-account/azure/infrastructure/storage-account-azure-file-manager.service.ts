@@ -7,7 +7,7 @@ import {
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountFileManagerService,
   StorageAccountFileManagerUploadProps,
-} from '@app/storage-account/file-manager/domain';
+} from '@app/storage-account/file-manager/domain/index.js';
 import { Fs } from '@aurorajs.dev/core-back';
 import { BlobServiceClient } from '@azure/storage-blob';
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -18,7 +18,7 @@ import {
   storageAccountResolveAzureConnectionString,
   storageAccountResolveAzureContainerName,
   storageAccountResolveAzurePrivateContainerName,
-} from '../shared';
+} from '../shared/index.js';
 
 const DEFAULT_CONTAINER_NAME = 'default';
 const DEFAULT_COPY_MIMETYPE = 'application/octet-stream';

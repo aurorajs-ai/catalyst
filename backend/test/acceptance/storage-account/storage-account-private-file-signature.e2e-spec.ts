@@ -27,17 +27,11 @@
  *     to decode, rather than being collapsed before the request is sent.
  */
 
-// Deep import — NOT the `@api/storage-account/file-manager` barrel. That barrel
-// re-exports the resolvers too, which pull in `@aurora/decorators` →
-// `authentication.module` → the `aurora-hub-consumer.adapter` → `jwks-rsa`
-// (ESM ts-jest cannot transform). This controller has no `@Auth` and no
-// dependency on the auth module at all, so importing it directly sidesteps
-// the ESM blocker entirely (see project memory "Jest + @Auth ESM limitation").
-import { StorageAccountGetPrivateFileController } from '@api/storage-account/file-manager/controllers/storage-account-get-private-file.controller';
+import { StorageAccountGetPrivateFileController } from '@api/storage-account/file-manager/index.js';
 import {
   storageAccountSignPrivateUrl,
   storageAccountVerifyPrivateUrlSignature,
-} from '@app/storage-account/shared-access-signature';
+} from '@app/storage-account/shared-access-signature/index.js';
 import { INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';

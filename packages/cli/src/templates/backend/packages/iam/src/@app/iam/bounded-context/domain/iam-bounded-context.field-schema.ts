@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/bounded-context.aurora.yaml
  */
-import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
+import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

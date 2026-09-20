@@ -1,1 +1,1 @@
-export * from './storage-account-file-manager.adapter';
+export * from './storage-account-file-manager.adapter.js';

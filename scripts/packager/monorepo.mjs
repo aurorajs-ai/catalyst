@@ -144,8 +144,10 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:release-helpers'];
 
   // Scripts pointing at `scripts/` subtrees `copyMonorepo()` does not copy — the release
-  // orchestration, the worktree helper, the theme tooling and the packager's own suite, all of them
-  // this repository's machinery rather than a scaffolded app's. The `hr:*` scripts, `test:catalog`
+  // orchestration, the worktree helper, the theme tooling, the one-shot `esm-specifiers` codemod
+  // (`scripts/esm-specifiers/README.md`: built for this migration, explicitly not a general
+  // codemod facility, not wired into any hook) and the packager's own suite, all of them this
+  // repository's machinery rather than a scaffolded app's. The `hr:*` scripts, `test:catalog`
   // and `test:catalyst-regen` are deliberately NOT here: their subtrees (`scripts/harness-rules/**`,
   // `scripts/_catalog-runtime/**`, `scripts/catalyst/**`) now ship, so a scaffolded app can run them.
   // `test:contracts` (`scripts/contracts/**`) IS here on purpose: it pins this reference app's own
@@ -156,9 +158,11 @@ export async function editPackageJson(publishDir = PUBLISH) {
   // path against the template tree instead of relying on this list staying in sync by hand — keep
   // that test as the source of truth; this list only needs to satisfy it.
   delete pkg.scripts['dev:wt'];
+  delete pkg.scripts['esm:specifiers'];
   delete pkg.scripts['release'];
   delete pkg.scripts['test:bump-version'];
   delete pkg.scripts['test:contracts'];
+  delete pkg.scripts['test:esm-specifiers'];
   delete pkg.scripts['test:packager'];
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];

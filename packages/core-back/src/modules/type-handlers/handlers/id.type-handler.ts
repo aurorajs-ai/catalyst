@@ -1,4 +1,4 @@
-import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types';
+import { TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 
 // Accepts any RFC 4122 UUID v1–v5. v4 (random) remains the dominant case in user
 // input; v5 (name-based, deterministic) is required for idempotent seed data.

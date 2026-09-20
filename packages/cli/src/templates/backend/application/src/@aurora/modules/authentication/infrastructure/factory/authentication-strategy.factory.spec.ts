@@ -9,9 +9,10 @@ import { generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ACCOUNT_LOADER } from '../../domain/ports';
-import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter';
-import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter';
+import { ACCOUNT_LOADER } from '../../domain/ports/index.js';
+import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
+import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
+import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 
 // ---------------------------------------------------------------------------
 // JwtSignerAdapter — none mode
@@ -22,7 +23,7 @@ describe('JwtSignerAdapter — none mode', () => {
 
   beforeEach(async () => {
     const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
+      get: vi.fn((key: string, fallback?: unknown) => {
         if (key === 'OAUTH_STRATEGY') return 'none';
         return fallback;
       }),
@@ -78,7 +79,7 @@ describe('JwtSignerAdapter — local-provider mode', () => {
 
   it('constructs and signs tokens when mode is local-provider and key file exists', async () => {
     const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
+      get: vi.fn((key: string, fallback?: unknown) => {
         if (key === 'OAUTH_STRATEGY') return 'local-provider';
         if (key === 'OAUTH_PRIVATE_KEY_PATH') return privateKeyPath;
         if (key === 'JWT_ACCESS_TTL_SECONDS') return 3600;
@@ -105,7 +106,7 @@ describe('JwtSignerAdapter — local-provider mode', () => {
 describe('LocalProviderAdapter — none mode skips readFileSync', () => {
   it('constructs without reading any public key file (no readFileSync error)', async () => {
     const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
+      get: vi.fn((key: string, fallback?: unknown) => {
         if (key === 'OAUTH_STRATEGY') return 'none';
         return fallback;
       }),
@@ -136,7 +137,7 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
     // aurora-hub mode: the local public key is irrelevant. Construction MUST NOT call
     // readFileSync regardless of whether OAUTH_PUBLIC_KEY_PATH is set.
     const configService = {
-      get: jest.fn((key: string, fallback?: unknown) => {
+      get: vi.fn((key: string, fallback?: unknown) => {
         if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
         // Point the key path at a guaranteed-missing file so the test stays discriminating
         // even in a dev env where ./.keys/ exists: reverting the dormant guard would make the
@@ -162,26 +163,12 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
 
 // ---------------------------------------------------------------------------
 // Authentication strategy factory — none mode returns a dormant strategy
-//
-// Note: the factory module imports AuroraHubConsumerAdapter which imports
-// `jwks-rsa` (ESM-only — not transformable by ts-jest). To work around this
-// known limitation (catalyst-backend-testing SKILL.md), we mock the entire
-// adapter module so the import chain doesn't reach jwks-rsa, then call the
-// factory's useFactory directly.
 // ---------------------------------------------------------------------------
 
-// Mock the ESM-importing module before any imports run.
-jest.mock('../strategies/aurora-hub', () => ({
-  AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {},
-}));
-
 describe('authenticationStrategyProvider — none mode (direct factory call)', () => {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { authenticationStrategyProvider } = require('./authentication-strategy.factory');
-
   it('returns a dormant strategy with valid getPassportOptions() when mode is none', () => {
     const configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === 'OAUTH_STRATEGY') return 'none';
         return undefined;
       }),
@@ -206,7 +193,7 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
 
   it('validate() throws a clear error if invoked in none mode (should never happen)', () => {
     const configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === 'OAUTH_STRATEGY') return 'none';
         return undefined;
       }),
@@ -221,13 +208,13 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
 
   it('returns the aurora-hub adapter stub when mode is aurora-hub', () => {
     const configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === 'OAUTH_STRATEGY') return 'aurora-hub';
         return undefined;
       }),
     };
 
-    const stubAuroraHub = { getPassportOptions: jest.fn() } as never;
+    const stubAuroraHub = { getPassportOptions: vi.fn() } as never;
     const stubLocalProvider = {} as never;
 
     const strategy = authenticationStrategyProvider.useFactory(
@@ -241,14 +228,14 @@ describe('authenticationStrategyProvider — none mode (direct factory call)', (
 
   it('returns the local-provider adapter stub when mode is local-provider', () => {
     const configService = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         if (key === 'OAUTH_STRATEGY') return 'local-provider';
         return undefined;
       }),
     };
 
     const stubAuroraHub = {} as never;
-    const stubLocalProvider = { getPassportOptions: jest.fn() } as never;
+    const stubLocalProvider = { getPassportOptions: vi.fn() } as never;
 
     const strategy = authenticationStrategyProvider.useFactory(
       configService,

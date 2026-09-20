@@ -1,3 +1,25 @@
+## Runtime
+
+- Native ESM: `"type": "module"` in `package.json`; `module`/`moduleResolution: nodenext`,
+  `resolvePackageJsonExports: true`, `target: ES2023` in `tsconfig.json` / `tsconfig.build.json`.
+  NestJS 12, GraphQL 14 / Apollo 14, TypeScript 6.
+- Build: `nest build` (tsc under the hood — Vite is not a build tool here, only Vitest's engine).
+  Entry point after a build is `dist/src/main.js` (`start:prod`); `nest-cli.json`'s asset entries
+  (`i18n/**/*`, `assets/**/*`, `database/**/*`) declare `outDir: "dist"` so they land in
+  `dist/src/i18n`, `dist/src/assets`, `dist/src/database`.
+- Test runner: Vitest (`pnpm --filter aurora-back test`, config in `vitest.config.ts` /
+  `vitest.config.e2e.ts`). See `.claude/skills/catalyst-backend-testing/SKILL.md`.
+- Linter: oxlint (`pnpm back:lint`, config in `.oxlintrc.json`), carrying the cross-BC boundary
+  rules (HR-BRIDGES-002) via `eslint-plugin-boundaries` loaded as an oxlint `jsPlugin`. Prettier
+  formats separately (`pnpm --filter aurora-back format`) and does not run through the linter.
+- Import convention: every relative or aliased specifier is explicit — a file target ends in
+  `.js`, a barrel directory target (one carrying an `index.ts`) ends in `/index.js`. A bare
+  package specifier (`@nestjs/common`, `dayjs`) is untouched. `tsc` under `nodenext` rejects a
+  missing suffix in an `import`/`export` statement with `TS2307`/`TS2835`. A specifier written
+  as a string argument (`vi.mock('…')`, `vi.importMock('…')`, `vi.importActual('…')`) is not
+  checked by the compiler and takes the same explicit form by hand. See
+  `.claude/skills/catalyst-project-structure/SKILL.md` for the barrel-vs-file rule.
+
 ## Skills (Auto-invoke based on context)
 
 | Context                                                                                                                                                                            | Read this file                                       |

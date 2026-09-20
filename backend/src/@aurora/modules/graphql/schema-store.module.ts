@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { SchemaStoreService } from './schema-store.service';
+import { SchemaStoreService } from './schema-store.service.js';
 
 @Global()
 @Module({

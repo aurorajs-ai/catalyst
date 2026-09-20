@@ -2,8 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role-account.aurora.yaml
  */
-import { IamAccountDto } from '@api/iam/account';
-import { IamRoleDto } from '@api/iam/role';
+import { IamAccountDto } from '@api/iam/account/index.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamRoleAccountDto {
@@ -18,7 +19,7 @@ export class IamRoleAccountDto {
     type: () => IamRoleDto,
     description: 'IamRole [input here api field description]',
   })
-  role?: IamRoleDto;
+  role?: WrapperType<IamRoleDto>;
 
   @ApiProperty({
     type: String,
@@ -31,5 +32,5 @@ export class IamRoleAccountDto {
     type: () => IamAccountDto,
     description: 'IamAccount [input here api field description]',
   })
-  account?: IamAccountDto;
+  account?: WrapperType<IamAccountDto>;
 }

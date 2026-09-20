@@ -1,4 +1,4 @@
-import { LiteralObject } from '../types';
+import { LiteralObject } from '../types/index.js';
 
 /**
  * Factory function that creates a new {@link Obj} instance.

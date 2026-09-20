@@ -7,8 +7,8 @@ import {
   OAuthCreateAccessTokenInput,
   OAuthUpdateAccessTokenByIdInput,
   OAuthUpdateAccessTokensInput,
-} from '@api/graphql';
-import { oAuthAccessTokenTable } from '@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.schema';
+} from '@api/graphql.js';
+import { oAuthAccessTokenTable } from '@app/o-auth/access-token/infrastructure/drizzle/o-auth-drizzle-access-token.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

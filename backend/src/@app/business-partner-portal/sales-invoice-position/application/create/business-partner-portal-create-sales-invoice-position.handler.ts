@@ -5,10 +5,10 @@
 import {
   BusinessPartnerPortalCreateSalesInvoicePositionInput,
   BusinessPartnerPortalSalesInvoicePosition,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreateSalesInvoicePositionService } from '@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.service';
-import { BusinessPartnerPortalFindSalesInvoicePositionByIdService } from '@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.service';
-import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreateSalesInvoicePositionService } from '@app/business-partner-portal/sales-invoice-position/application/create/business-partner-portal-create-sales-invoice-position.service.js';
+import { BusinessPartnerPortalFindSalesInvoicePositionByIdService } from '@app/business-partner-portal/sales-invoice-position/application/find/business-partner-portal-find-sales-invoice-position-by-id.service.js';
+import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

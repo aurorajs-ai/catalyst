@@ -1,4 +1,4 @@
-import { Arr } from './arr';
+import { Arr } from './arr.js';
 
 describe('Arr', () => {
   describe('intersects', () => {

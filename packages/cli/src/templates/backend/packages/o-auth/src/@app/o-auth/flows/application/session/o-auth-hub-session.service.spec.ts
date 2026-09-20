@@ -1,10 +1,12 @@
-// Deep import (NOT the '@aurora/modules' barrel): the barrel transitively loads the
-// authentication module's jwks-rsa/jose ESM chain, which ts-jest cannot parse.
-import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import type { Mock } from 'vitest';
+import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
-import { OAuthHubSessionService } from './o-auth-hub-session.service';
+import { OAuthHubSessionService } from './o-auth-hub-session.service.js';
 
 const STUB_ACCOUNT_ID = 'account-uuid-1234';
 const STUB_TOKEN = 'eyJhbGciOiJSUzI1NiJ9.stub';
@@ -12,16 +14,16 @@ const STUB_TOKEN = 'eyJhbGciOiJSUzI1NiJ9.stub';
 describe('OAuthHubSessionService', () => {
   let service: OAuthHubSessionService;
   let hubSessionManager: {
-    signHubSession: jest.Mock;
-    verifyHubSession: jest.Mock;
-    verifyAccessToken: jest.Mock;
+    signHubSession: Mock;
+    verifyHubSession: Mock;
+    verifyAccessToken: Mock;
   };
 
   const buildModule = async (): Promise<void> => {
     hubSessionManager = {
-      signHubSession: jest.fn().mockReturnValue(STUB_TOKEN),
-      verifyHubSession: jest.fn().mockReturnValue(STUB_ACCOUNT_ID),
-      verifyAccessToken: jest.fn().mockReturnValue(STUB_ACCOUNT_ID),
+      signHubSession: vi.fn().mockReturnValue(STUB_TOKEN),
+      verifyHubSession: vi.fn().mockReturnValue(STUB_ACCOUNT_ID),
+      verifyAccessToken: vi.fn().mockReturnValue(STUB_ACCOUNT_ID),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -31,7 +33,7 @@ describe('OAuthHubSessionService', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string, defaultValue?: unknown) => {
+            get: vi.fn((key: string, defaultValue?: unknown) => {
               const map: Record<string, unknown> = {
                 OAUTH_SESSION_COOKIE_TTL: '28800',
                 OAUTH_SESSION_COOKIE_SECURE: 'false',
@@ -49,7 +51,7 @@ describe('OAuthHubSessionService', () => {
   };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     await buildModule();
   });
 
@@ -81,7 +83,7 @@ describe('OAuthHubSessionService', () => {
 
   describe('createSessionCookie', () => {
     it('sets a hub_session cookie with httpOnly, secure, sameSite=lax, and correct maxAge', () => {
-      const mockCookieFn = jest.fn();
+      const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
       service.createSessionCookie(mockRes, STUB_ACCOUNT_ID);
@@ -112,7 +114,7 @@ describe('OAuthHubSessionService', () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((key: string, defaultValue?: unknown) => {
+              get: vi.fn((key: string, defaultValue?: unknown) => {
                 const map: Record<string, unknown> = {
                   OAUTH_SESSION_COOKIE_TTL: '28800',
                   OAUTH_SESSION_COOKIE_SECURE: 'false', // explicitly false
@@ -127,7 +129,7 @@ describe('OAuthHubSessionService', () => {
       }).compile();
 
       const noneService = module.get(OAuthHubSessionService);
-      const mockCookieFn = jest.fn();
+      const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
       noneService.createSessionCookie(mockRes, STUB_ACCOUNT_ID);
@@ -155,7 +157,7 @@ describe('OAuthHubSessionService', () => {
           {
             provide: ConfigService,
             useValue: {
-              get: jest.fn((key: string, defaultValue?: unknown) => {
+              get: vi.fn((key: string, defaultValue?: unknown) => {
                 const map: Record<string, unknown> = {
                   OAUTH_SESSION_COOKIE_TTL: 'not-a-number',
                   OAUTH_SESSION_COOKIE_SECURE: 'false',
@@ -170,7 +172,7 @@ describe('OAuthHubSessionService', () => {
       }).compile();
 
       const nanGuardService = module.get(OAuthHubSessionService);
-      const mockCookieFn = jest.fn();
+      const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
       nanGuardService.createSessionCookie(mockRes, STUB_ACCOUNT_ID);
@@ -189,14 +191,14 @@ describe('OAuthHubSessionService', () => {
     it('returns null when the access token is invalid', async () => {
       hubSessionManager.verifyAccessToken.mockReturnValueOnce(null);
 
-      const result = await service.verifyAccessTokenAndGetAccountId('bad-token');
+      const result = service.verifyAccessTokenAndGetAccountId('bad-token');
       expect(result).toBeNull();
     });
 
     it('returns the accountId (aci claim) when the access token is valid', async () => {
       hubSessionManager.verifyAccessToken.mockReturnValueOnce(STUB_ACCOUNT_ID);
 
-      const result = await service.verifyAccessTokenAndGetAccountId(STUB_TOKEN);
+      const result = service.verifyAccessTokenAndGetAccountId(STUB_TOKEN);
       expect(result).toBe(STUB_ACCOUNT_ID);
     });
   });

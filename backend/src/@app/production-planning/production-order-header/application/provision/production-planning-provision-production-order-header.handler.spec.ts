@@ -4,18 +4,18 @@ import { Test } from '@nestjs/testing';
 import {
   ProductionPlanningFindProductionOrderHeaderByIdService,
   ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header';
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position';
-import { ProductionPlanningProvisionProductionOrderHeaderHandler } from './production-planning-provision-production-order-header.handler';
+} from '@app/production-planning/production-order-header/index.js';
+import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
+import { ProductionPlanningProvisionProductionOrderHeaderHandler } from './production-planning-provision-production-order-header.handler.js';
 
 describe('ProductionPlanningProvisionProductionOrderHeaderHandler', () => {
   let handler: ProductionPlanningProvisionProductionOrderHeaderHandler;
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
-  const getPositionsService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
+  const getPositionsService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningProvisionProductionOrderHeaderHandler,

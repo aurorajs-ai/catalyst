@@ -8,7 +8,7 @@ import {
   StorageAccountFileManagerFileInput,
   StorageAccountFileManagerFileUploadedInput,
   StorageAccountLocalFileManagerService,
-} from '@app/storage-account/file-manager';
+} from '@app/storage-account/file-manager/index.js';
 
 // Reads the whole readable stream into a single Buffer, so tests can assert
 // on the exact bytes the stream yields.
@@ -124,7 +124,7 @@ describe('StorageAccountLocalFileManagerService', () => {
     it("writes under the private root (not the public root) when visibility is 'private'", async () => {
       const input = buildUploadedInput('priv-1', 'top secret', 'invoice.pdf', 'application/pdf');
 
-      const descriptor = await service.uploadFile(input, { visibility: 'private' });
+      await service.uploadFile(input, { visibility: 'private' });
 
       expect(existsSync(join(privateRootAbsolute, 'documents', 'priv-1.pdf'))).toBe(true);
       expect(existsSync(join(publicRootAbsolute, 'documents', 'priv-1.pdf'))).toBe(false);

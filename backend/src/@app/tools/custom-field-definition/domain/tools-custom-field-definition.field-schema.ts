@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain';
+import { ToolsCustomFieldGroupFieldSchema } from '@app/tools/custom-field-group/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**

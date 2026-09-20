@@ -1,7 +1,7 @@
-import { Pagination } from '../shared';
-import { CQMetadata, LiteralObject } from '../types';
-import { UuidValueObject } from '../value-objects';
-import { QueryStatement } from './query-dsl';
+import { Pagination } from '../shared/index.js';
+import { CQMetadata, LiteralObject } from '../types/index.js';
+import { UuidValueObject } from '../value-objects/index.js';
+import { QueryStatement } from './query-dsl/index.js';
 
 export interface IRepository<Aggregate = LiteralObject> {
   repository: any;

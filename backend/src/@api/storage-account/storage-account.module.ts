@@ -1,14 +1,14 @@
-import { SharedModule } from '@aurora/shared.module';
-import { StorageAccountFileManagerAdapter } from '@bridges/storage-account/file-manager/adapters';
-import { StorageAccountSignedUrlAdapter } from '@bridges/storage-account/signed-url/adapters';
-import { storageAccountProviderBindings } from '@config/storage-account';
+import { SharedModule } from '@aurora/shared.module.js';
+import { StorageAccountFileManagerAdapter } from '@bridges/storage-account/file-manager/adapters/index.js';
+import { StorageAccountSignedUrlAdapter } from '@bridges/storage-account/signed-url/adapters/index.js';
+import { storageAccountProviderBindings } from '@config/storage-account/index.js';
 import { Module } from '@nestjs/common';
 
 import {
   StorageAccountFileManagerApiControllers,
   StorageAccountFileManagerApiResolvers,
-} from './file-manager';
-import { StorageAccountSeeder } from './storage-account.seeder';
+} from './file-manager/index.js';
+import { StorageAccountSeeder } from './storage-account.seeder.js';
 
 @Module({
   imports: [SharedModule],

@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/authorization-code.aurora.yaml
  */
-import { OAuthClientDto } from '@api/o-auth/client';
+import { OAuthClientDto } from '@api/o-auth/client/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthAuthorizationCodeDto {
@@ -39,7 +40,7 @@ export class OAuthAuthorizationCodeDto {
     type: () => OAuthClientDto,
     description: 'OAuthClient [input here api field description]',
   })
-  client?: OAuthClientDto;
+  client?: WrapperType<OAuthClientDto>;
 
   @ApiProperty({
     type: String,

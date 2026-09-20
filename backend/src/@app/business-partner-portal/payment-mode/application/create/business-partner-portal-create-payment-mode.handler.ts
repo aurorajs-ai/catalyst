@@ -5,10 +5,10 @@
 import {
   BusinessPartnerPortalCreatePaymentModeInput,
   BusinessPartnerPortalPaymentMode,
-} from '@api/graphql';
-import { BusinessPartnerPortalCreatePaymentModeService } from '@app/business-partner-portal/payment-mode/application/create/business-partner-portal-create-payment-mode.service';
-import { BusinessPartnerPortalFindPaymentModeByIdService } from '@app/business-partner-portal/payment-mode/application/find/business-partner-portal-find-payment-mode-by-id.service';
-import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalCreatePaymentModeService } from '@app/business-partner-portal/payment-mode/application/create/business-partner-portal-create-payment-mode.service.js';
+import { BusinessPartnerPortalFindPaymentModeByIdService } from '@app/business-partner-portal/payment-mode/application/find/business-partner-portal-find-payment-mode-by-id.service.js';
+import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

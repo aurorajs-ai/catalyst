@@ -191,9 +191,9 @@ describe('field-schema .eta render', () => {
     });
 
     expect(output).to.include(
-      "import { OAuthClientFieldSchema } from '@app/o-auth/client/domain';",
+      "import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';",
     );
-    expect(output).to.not.include("from '@app/o-auth/client';");
+    expect(output).to.not.include("from '@app/o-auth/client/index.js';");
     expect(output).to.include("name: 'clientId'");
     expect(output).to.include("name: 'client'");
     expect(output).to.include("type: 'relation'");
@@ -225,7 +225,7 @@ describe('field-schema .eta render', () => {
     });
 
     expect(output).to.include(
-      "import { IamAccountFieldSchema } from '@app/iam/account/domain';",
+      "import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';",
     );
     expect(output).to.include("name: 'accountId'");
     expect(output).to.include("name: 'account'");
@@ -277,10 +277,10 @@ describe('field-schema .eta render', () => {
     });
 
     expect(output).to.include(
-      "import { IamRoleFieldSchema } from '@app/iam/role/domain';",
+      "import { IamRoleFieldSchema } from '@app/iam/role/domain/index.js';",
     );
     expect(output).to.include(
-      "import { IamTenantFieldSchema } from '@app/iam/tenant/domain';",
+      "import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';",
     );
     expect(output).to.not.include('IamRoleAccountFieldSchema');
     expect(output).to.include("name: 'roles'");

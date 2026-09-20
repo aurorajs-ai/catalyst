@@ -2,11 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccountTypeEnum } from '@api/graphql';
-import { IamRoleDto } from '@api/iam/role';
-import { IamTenantDto } from '@api/iam/tenant';
-import { IamUserDto } from '@api/iam/user';
-import { OAuthClientDto } from '@api/o-auth/client';
+import { IamAccountTypeEnum } from '@api/graphql.js';
+import { IamRoleDto } from '@api/iam/role/index.js';
+import { IamTenantDto } from '@api/iam/tenant/index.js';
+import { IamUserDto } from '@api/iam/user/index.js';
+import { OAuthClientDto } from '@api/o-auth/client/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class IamAccountDto {
@@ -73,7 +74,7 @@ export class IamAccountDto {
     type: () => OAuthClientDto,
     description: 'OAuthClient [input here api field description]',
   })
-  client?: OAuthClientDto;
+  client?: WrapperType<OAuthClientDto>;
 
   @ApiProperty({
     type: Array,
@@ -130,21 +131,21 @@ export class IamAccountDto {
     description:
       'Many-to-many relationship defining the roles assigned to this account. An account can have zero or more roles. Roles determine the permissions and access levels for the account. NULL or empty indicates no roles assigned (account has no permissions). When roles change, denormalizedPermissions and denormalizedApplicationCodes are automatically updated.',
   })
-  roles?: IamRoleDto[];
+  roles?: WrapperType<IamRoleDto>[];
 
   @ApiProperty({
     type: () => [IamTenantDto],
     description:
       'Many-to-many relationship defining which tenants (organizations) this account belongs to. Enables multi-tenancy where one account can access multiple organizations. NULL or empty indicates no tenant associations. When tenants change, denormalizedTenantIds is automatically updated. Used for data isolation and access control in multi-tenant environments.',
   })
-  tenants?: IamTenantDto[];
+  tenants?: WrapperType<IamTenantDto>[];
 
   @ApiProperty({
     type: () => IamUserDto,
     description:
       "One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data.",
   })
-  user?: IamUserDto;
+  user?: WrapperType<IamUserDto>;
 
   @ApiProperty({
     type: String,

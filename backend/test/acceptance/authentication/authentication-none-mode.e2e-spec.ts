@@ -7,31 +7,16 @@
  * - An endpoint protected with @Auth('x') returns 403 (anonymous account has dPermissions.all=[]).
  *
  * Uses a minimal NestJS application (no database, no Sequelize, no full AppModule) so the test
- * is isolated and fast. The AuroraHubConsumerAdapter is mocked to avoid the jwks-rsa ESM issue.
+ * is isolated and fast.
  */
 
-// Mock ESM-importing module BEFORE imports
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module';
-import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports';
+import { AuthenticationModule } from '@aurora/modules/authentication/authentication.module.js';
+import { ACCOUNT_LOADER } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   AuthenticationJwtGuard,
   AuthorizationPermissionsGuard,
-} from '@aurora/modules/authentication/infrastructure/guards';
-import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter';
+} from '@aurora/modules/authentication/infrastructure/guards/index.js';
+import { LocalProviderAdapter } from '@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.js';
 import { CacheModule } from '@nestjs/cache-manager';
 import { Controller, Get, INestApplication, Module, SetMetadata, UseGuards } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
@@ -82,7 +67,7 @@ class TestProtectedController {
     AuthenticationModule,
   ],
   controllers: [TestPublicController, TestProtectedController],
-  providers: [Reflector, { provide: ACCOUNT_LOADER, useValue: { loadById: jest.fn() } }],
+  providers: [Reflector, { provide: ACCOUNT_LOADER, useValue: { loadById: vi.fn() } }],
 })
 class TestAppModule {}
 
@@ -101,12 +86,12 @@ describe('Authentication none-mode (e2e)', () => {
       imports: [TestAppModule],
     })
       .overrideProvider(ACCOUNT_LOADER)
-      .useValue({ loadById: jest.fn() })
+      .useValue({ loadById: vi.fn() })
       // Override LocalProviderAdapter to avoid CACHE_MANAGER DI in test context
       .overrideProvider(LocalProviderAdapter)
       .useValue({
         getPassportOptions: () => ({ jwtFromRequest: () => null, secretOrKey: 'mock' }),
-        validate: jest.fn(),
+        validate: vi.fn(),
       })
       .compile();
 

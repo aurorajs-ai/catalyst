@@ -133,7 +133,7 @@ export function buildApiGraphqlAmbient(
     .join('\n  ');
 
   return `
-declare module '@api/graphql' {
+declare module '@api/graphql.js' {
   export interface ${schema.aggregateName} {
   ${readFields}
   }
@@ -195,14 +195,14 @@ export function buildAppModuleAmbient(
     : `${bcPascal}Update${modPascal}ByIdInput`;
 
   return `
-declare module '@app/${bcKebab}/${modKebab}' {
+declare module '@app/${bcKebab}/${modKebab}/index.js' {
   import { DrizzleCatalystRepository } from '@aurorajs.dev/core-back';
   import {
     ${schema.aggregateName},
     ${bcPascal}Create${modPascal}Input,
     ${bcPascal}Update${modPascal}ByIdInput,
     ${bcPascal}Update${modNamesPascal}Input,
-  } from '@api/graphql';
+  } from '@api/graphql.js';
 
   export declare class ${bcPascal}Drizzle${modPascal}Repository extends DrizzleCatalystRepository<
     Record<string, unknown>,
@@ -248,7 +248,7 @@ declare module '@app/${bcKebab}/${modKebab}' {
   }
 }
 
-declare module '@app/${bcKebab}/${modKebab}/domain' {
+declare module '@app/${bcKebab}/${modKebab}/domain/index.js' {
   export declare const ${schema.aggregateName}FieldSchema: unknown;
 }
 
@@ -259,33 +259,33 @@ declare module '@app/${bcKebab}/${modKebab}/domain' {
  * re-exports from the ambient barrel above so the class shapes stay declared
  * in exactly one place.
  */
-declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.repository' {
-  export { ${bcPascal}Drizzle${modPascal}Repository } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}.repository.js' {
+  export { ${bcPascal}Drizzle${modPascal}Repository } from '@app/${bcKebab}/${modKebab}/index.js';
 }
 ${
   isI18nTable
-    ? `declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.repository' {
-  export { ${bcPascal}Drizzle${modPascal}I18nRepository } from '@app/${bcKebab}/${modKebab}';
+    ? `declare module '@app/${bcKebab}/${modKebab}/infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-i18n.repository.js' {
+  export { ${bcPascal}Drizzle${modPascal}I18nRepository } from '@app/${bcKebab}/${modKebab}/index.js';
 }`
     : ''
 }
-declare module '@app/${bcKebab}/${modKebab}/application/create/${bcKebab}-create-${modKebab}.service' {
-  export { ${bcPascal}Create${modPascal}Service } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/application/create/${bcKebab}-create-${modKebab}.service.js' {
+  export { ${bcPascal}Create${modPascal}Service } from '@app/${bcKebab}/${modKebab}/index.js';
 }
-declare module '@app/${bcKebab}/${modKebab}/application/create/${bcKebab}-create-${modNamesKebab}.service' {
-  export { ${bcPascal}Create${modNamesPascal}Service } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/application/create/${bcKebab}-create-${modNamesKebab}.service.js' {
+  export { ${bcPascal}Create${modNamesPascal}Service } from '@app/${bcKebab}/${modKebab}/index.js';
 }
-declare module '@app/${bcKebab}/${modKebab}/application/update/${bcKebab}-update-${modKebab}-by-id.service' {
-  export { ${bcPascal}Update${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/application/update/${bcKebab}-update-${modKebab}-by-id.service.js' {
+  export { ${bcPascal}Update${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}/index.js';
 }
-declare module '@app/${bcKebab}/${modKebab}/application/delete/${bcKebab}-delete-${modKebab}-by-id.service' {
-  export { ${bcPascal}Delete${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/application/delete/${bcKebab}-delete-${modKebab}-by-id.service.js' {
+  export { ${bcPascal}Delete${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}/index.js';
 }
-declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}.service' {
-  export { ${bcPascal}Find${modPascal}Service } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}.service.js' {
+  export { ${bcPascal}Find${modPascal}Service } from '@app/${bcKebab}/${modKebab}/index.js';
 }
-declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}-by-id.service' {
-  export { ${bcPascal}Find${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}';
+declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}-by-id.service.js' {
+  export { ${bcPascal}Find${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}/index.js';
 }
 `;
 }

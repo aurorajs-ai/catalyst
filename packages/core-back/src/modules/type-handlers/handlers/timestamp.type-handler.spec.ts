@@ -1,4 +1,4 @@
-import { TimestampTypeHandler } from './timestamp.type-handler';
+import { TimestampTypeHandler } from './timestamp.type-handler.js';
 
 /**
  * The column behind this type is `bigint(col, { mode: 'number' })`. Drizzle

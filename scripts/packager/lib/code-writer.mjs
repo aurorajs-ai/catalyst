@@ -69,14 +69,26 @@ export function createSourceFile(project, filePath) {
 // ============================================================================
 
 /**
- * Remove the entire import declaration for a given module specifier, if present.
+ * Remove the entire import declaration for a given module specifier.
+ *
+ * Fails loudly instead of silently doing nothing: a caller passing a specifier the source
+ * file does not carry (a stale pre-sweep form, e.g., or a target the source stopped importing)
+ * is a defect in the CALLER, not an optional condition. Left as a silent no-op, a scaffold
+ * ships with the import still in place and nobody sees the miss until the build fails downstream
+ * for an unrelated-looking reason.
  *
  * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
- * @param {string} importPath - Module specifier to remove, e.g. `'@app/iam'`.
+ * @param {string} importPath - Exact module specifier to remove, e.g. `'@app/iam/index.js'`.
+ * @throws {Error} When no import declaration carries that exact specifier.
  */
 export function removeImport(sourceFile, importPath) {
   const someModuleImport = sourceFile.getImportDeclaration(importPath);
-  if (someModuleImport) someModuleImport.remove();
+  if (!someModuleImport) {
+    throw new Error(
+      `removeImport: no import declaration for '${importPath}' in ${sourceFile.getFilePath()}`,
+    );
+  }
+  someModuleImport.remove();
 }
 
 /** Matches an `apps/` path SEGMENT (bounded by `/` or start/end-of-string) in a module

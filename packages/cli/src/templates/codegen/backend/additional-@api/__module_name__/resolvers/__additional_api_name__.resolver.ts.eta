@@ -20,25 +20,25 @@
     { items: ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [apiClass + 'Handler'],
-      path: it.config.APP_CONTAINER + '/' + bcKebab + '/' + modKebab,
+      path: it.config.APP_CONTAINER + '/' + bcKebab + '/' + modKebab + '/index.js',
     },
   ];
 
   if (isQuery) {
     importsArray.push({
       items: [bcPascal + modPascal],
-      path: '@api/graphql',
+      path: '@api/graphql.js',
     });
   } else {
     importsArray.push({
       items: [bcPascal + 'Update' + modPascal + 'ByIdInput'],
-      path: '@api/graphql',
+      path: '@api/graphql.js',
     });
   }
 
 
   if (it.schema.hasOAuth) {
-    importsArray.push({ items: 'Auth', path: '@aurora/decorators' });
+    importsArray.push({ items: 'Auth', path: '@aurora/decorators/index.js' });
   }
 
   if (it.schema.hasAuditing && !isQuery) {
@@ -52,7 +52,7 @@
         : ['CurrentAccount', 'TenantConstraint', 'TenantPolicy'],
       path: it.config.AURORA_CORE_BACK,
     });
-    importsArray.push({ items: 'IamAccount', path: '@api/graphql' });
+    importsArray.push({ items: 'IamAccount', path: '@api/graphql.js' });
   }
 
   const tenantProperty = it.schema.hasTenant ? it.filters.getTenantProperty(it.schema.aggregateProperties ?? []) : undefined;

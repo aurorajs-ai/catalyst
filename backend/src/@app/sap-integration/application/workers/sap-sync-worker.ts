@@ -1,17 +1,17 @@
 import {
   SapIntegrationSapSyncErrorSourceEnum,
   SapIntegrationSapSyncErrorStageEnum,
-} from '@api/graphql';
-import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services';
-import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry';
-import type { SapEvent, SapEventProjector } from '@bridges/sap-integration';
-import { SAP_SYNC_QUEUE } from '@config/bullmq';
+} from '@api/graphql.js';
+import { SapClient, mergeSpecs } from '@app/sap-integration/infrastructure/services/index.js';
+import { KeyedHandlerRegistry } from '@aurora/modules/handler-registry/index.js';
+import type { SapEvent, SapEventProjector } from '@bridges/sap-integration/index.js';
+import { SAP_SYNC_QUEUE } from '@config/bullmq/index.js';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { Job } from 'bullmq';
-import { EventLogService } from '../services/event-log.service';
-import { SapSyncErrorService } from '../services/sap-sync-error.service';
-import { SyncStateService } from '../services/sync-state.service';
+import { EventLogService } from '../services/event-log.service.js';
+import { SapSyncErrorService } from '../services/sap-sync-error.service.js';
+import { SyncStateService } from '../services/sync-state.service.js';
 
 /** Job payload shape — extends the CloudEvents SapEvent envelope with infrastructure fields. */
 export interface SapSyncJobPayload {
@@ -66,8 +66,8 @@ function keyOf(event: SapEvent): string | null {
  * CloudEvents type.
  *
  * Test strategy: dispatch() and onWorkerFailed() are public methods tested
- * directly without TestingModule to avoid the BullMQ + ts-jest ESM limit
- * (gotcha 3 in the backend map).
+ * directly without TestingModule, so their unit tests need no real BullMQ/Redis
+ * connection.
  */
 @Injectable()
 @Processor(SAP_SYNC_QUEUE)
@@ -99,7 +99,7 @@ export class SapSyncWorker extends WorkerHost {
 
   /**
    * Core dispatch logic — extracted so tests can call it directly without
-   * wiring the @Processor decorator (ESM incompatibility with ts-jest).
+   * wiring a real @Processor/BullMQ worker.
    *
    * @param attemptsMade - The 1-indexed attempt count to record on success.
    *   Defaults to 1 (direct-call test seam — no BullMQ Job object available).

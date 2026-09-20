@@ -7,7 +7,7 @@ import {
   ImpersonationTargetNotFoundError,
   ImpersonationTargetPrivilegedError,
   ImpersonationUnavailableError,
-} from './index';
+} from './index.js';
 
 /**
  * Regression for the "toast shows undefined" bug: all seven impersonation refusal classes threw

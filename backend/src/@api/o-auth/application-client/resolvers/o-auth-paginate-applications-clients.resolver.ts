@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application-client.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { OAuthPaginateApplicationsClientsHandler } from '@app/o-auth/application-client';
-import { Auth } from '@aurora/decorators';
+import { Pagination } from '@api/graphql.js';
+import { OAuthPaginateApplicationsClientsHandler } from '@app/o-auth/application-client/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 

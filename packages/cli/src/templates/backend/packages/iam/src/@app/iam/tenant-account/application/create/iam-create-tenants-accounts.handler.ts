@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant-account.aurora.yaml
  */
-import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
-import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import { IamCreateTenantsAccountsService } from '@app/iam/tenant-account/application/create/iam-create-tenants-accounts.service';
-import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain';
+import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql.js';
+import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import { IamCreateTenantsAccountsService } from '@app/iam/tenant-account/application/create/iam-create-tenants-accounts.service.js';
+import { IamTenantAccountFieldSchema } from '@app/iam/tenant-account/domain/index.js';
 import { ApplySchema, Arr, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { ProductionPlanningProductionOrderHeader } from '@api/graphql';
-import { ProductionPlanningDeleteProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.service';
-import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service';
-import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain';
+import { ProductionPlanningProductionOrderHeader } from '@api/graphql.js';
+import { ProductionPlanningDeleteProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/delete/production-planning-delete-production-order-header-by-id.service.js';
+import { ProductionPlanningFindProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/application/find/production-planning-find-production-order-header-by-id.service.js';
+import { ProductionPlanningProductionOrderHeaderFieldSchema } from '@app/production-planning/production-order-header/domain/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

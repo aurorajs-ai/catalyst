@@ -2,11 +2,11 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/account.aurora.yaml
  */
-import { IamAccount, IamUpdateAccountsInput } from '@api/graphql';
-import { IamCountAccountService } from '@app/iam/account/application/count/iam-count-account.service';
-import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service';
-import { IamUpdateAccountsService } from '@app/iam/account/application/update/iam-update-accounts.service';
-import { IamAccountFieldSchema } from '@app/iam/account/domain';
+import { IamAccount, IamUpdateAccountsInput } from '@api/graphql.js';
+import { IamCountAccountService } from '@app/iam/account/application/count/iam-count-account.service.js';
+import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service.js';
+import { IamUpdateAccountsService } from '@app/iam/account/application/update/iam-update-accounts.service.js';
+import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';

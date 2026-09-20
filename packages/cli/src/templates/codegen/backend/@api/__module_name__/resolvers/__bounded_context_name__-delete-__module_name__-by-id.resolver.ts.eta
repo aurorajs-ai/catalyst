@@ -9,13 +9,13 @@
     { items: isI18nTable ? ['ContentLanguage', 'QueryStatement', 'Timezone'] : ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Delete${it.fmt.toPascalCase(it.schema.moduleName)}ByIdHandler`,
-      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}`,
+      path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/index.js`,
     },
-    { items: it.schema.aggregateName, path: '@api/graphql' },
+    { items: it.schema.aggregateName, path: '@api/graphql.js' },
   ];
 _%>
 <% if (it.schema.hasOAuth) { -%>
-<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators' }); _%>
+<%_ importsArray.push({ items: 'Auth', path: '@aurora/decorators/index.js' }); _%>
 <% } -%>
 <% if (it.schema.hasAuditing) { -%>
 <%_ importsArray.push({ items: ['Auditing', 'AuditingMeta'], path: it.config.AURORA_CORE_BACK }); _%>
@@ -25,7 +25,7 @@ _%>
 _%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: ['CurrentAccount', 'TenantConstraint'], path: it.config.AURORA_CORE_BACK }); _%>
-<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql' }); _%>
+<%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql.js' }); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Resolver()

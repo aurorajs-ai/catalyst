@@ -1,19 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- pdfmake ships no ESM default
-// export ts-jest resolves cleanly; `import pdfMake from 'pdfmake'` and `require` load the SAME
-// CJS singleton (`js/index.js` exports `new pdfmake()`), so this is not a lazy-load trick — it is
-// the isolation boundary itself: this is the ONLY file below `@aurora/modules/pdf` allowed to
-// reach the library (design D2, HR-BARRELS-004).
-const pdfMake = require('pdfmake');
+// pdfmake's CJS build (`js/index.js`) exports `module.exports = new pdfmake()` — a default
+// export under Node's CJS/ESM interop, not a named one. This is the ONLY file below
+// `@aurora/modules/pdf` allowed to reach the library (design D2, HR-BARRELS-004).
+import pdfMake from 'pdfmake';
 
 import {
   PdfContentNode,
   PdfDocumentDefinition,
   PdfHeaderFooterBuilder,
-} from '../pdf-document.types';
-import { PdfRendererService } from '../pdf-renderer.service';
+} from '../pdf-document.types.js';
+import { PdfRendererService } from '../pdf-renderer.service.js';
 
 // pdfmake's Node build renders through PDFKit, whose 14 "standard" font names (Helvetica among
 // them) need no font FILE at all — no TTF to ship, no licensing question. Design D11: this stands
@@ -40,12 +38,12 @@ const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
   '.png': 'image/png',
 };
 
-// Mirrors `MailerCLientModule`'s `join(__dirname, '..', '..', '..')` + `assets/...` (design D2):
-// resolves identically from `src/` under ts-node/ts-jest and from `dist/src/` after a build,
-// because `nest-cli.json`'s `assets/**/*` copy mirrors the `src/` tree one-to-one into `dist/src/`.
-// This adapter sits one folder deeper than the mailer module (`pdf/pdfmake/`, not `mailer/`), hence
-// the extra `..`.
-const ASSETS_ROOT = join(__dirname, '..', '..', '..', '..', 'assets');
+// Mirrors `MailerCLientModule`'s `join(import.meta.dirname, '..', '..', '..')` + `assets/...`
+// (design D2): resolves identically from `src/` under `nest start`/Vitest and from `dist/src/`
+// after a build, because `nest-cli.json`'s `assets/**/*` copy mirrors the `src/` tree one-to-one
+// into `dist/src/`. This adapter sits one folder deeper than the mailer module (`pdf/pdfmake/`,
+// not `mailer/`), hence the extra `..`.
+const ASSETS_ROOT = join(import.meta.dirname, '..', '..', '..', '..', 'assets');
 
 /**
  * The `pdfmake`-backed implementation of `PdfRendererService` (design D1). It lives BESIDE the
@@ -62,6 +60,14 @@ const ASSETS_ROOT = join(__dirname, '..', '..', '..', '..', 'assets');
  * the port's barrel still imports clean; DO NOT "fix" the split back to the mailer's shape — it
  * would silently reintroduce the dependency this test exists to catch.
  */
+// `pdfMake` is now a properly typed import (previously an untyped `require`), so
+// `createPdf`'s first argument is pdfmake's own concrete `Content`-union AST — a type this
+// port deliberately does NOT mirror (`PdfContentNode` stays a loose bag, see
+// `pdf-document.types.ts`). Deriving the parameter type from `createPdf` itself, rather than
+// naming an unexported `@types/pdfmake` interface, keeps the cast anchored to the one function
+// signature this adapter actually calls.
+type PdfMakeDocumentDefinition = Parameters<typeof pdfMake.createPdf>[0];
+
 @Injectable()
 export class PdfmakeRendererService extends PdfRendererService {
   async render(document: PdfDocumentDefinition): Promise<Buffer> {
@@ -72,12 +78,12 @@ export class PdfmakeRendererService extends PdfRendererService {
     const pdfDocGenerator = pdfMake.createPdf({
       content: document.content,
       images: this.resolveImages(document.images),
-      defaultStyle: { font: FONT_FAMILY, ...(document.defaultStyle ?? {}) },
+      defaultStyle: { font: FONT_FAMILY, ...document.defaultStyle },
       styles: document.styles,
       header: document.header ? this.toDynamicContent(document.header) : undefined,
       footer: document.footer ? this.toDynamicContent(document.footer) : undefined,
       pageMargins: document.pageMargins,
-    });
+    } as unknown as PdfMakeDocumentDefinition);
 
     return pdfDocGenerator.getBuffer();
   }

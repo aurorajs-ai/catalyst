@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
-import { HubAppDto } from '@api/hub/app';
-import { HubDeleteAppByIdHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { HubAppDto } from '@api/hub/app/index.js';
+import { HubDeleteAppByIdHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Delete, Param } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

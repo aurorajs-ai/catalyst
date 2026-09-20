@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCreateCustomFieldDefinitionInput } from '@api/graphql';
-import { ToolsCreateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/create/tools-create-custom-field-definitions.service';
-import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain';
+import { ToolsCreateCustomFieldDefinitionInput } from '@api/graphql.js';
+import { ToolsCreateCustomFieldDefinitionsService } from '@app/tools/custom-field-definition/application/create/tools-create-custom-field-definitions.service.js';
+import { ToolsCustomFieldDefinitionFieldSchema } from '@app/tools/custom-field-definition/domain/index.js';
 import {
   ApplySchema,
   CoreI18nEmbeddedService,
@@ -38,7 +38,7 @@ export class ToolsCreateCustomFieldDefinitionsHandler {
         const i18nRecompute = {
           labelI18nSearchText: this.i18nService.computeSearchText(item.labelI18n),
           translatedLocales: [
-            ...new Set([...this.i18nService.computeTranslatedLocales(item.labelI18n)]),
+            ...new Set(this.i18nService.computeTranslatedLocales(item.labelI18n)),
           ],
         };
 

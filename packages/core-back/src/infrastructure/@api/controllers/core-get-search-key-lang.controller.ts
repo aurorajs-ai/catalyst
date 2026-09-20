@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CoreGetSearchKeyLangHandler } from '../handlers';
+import { CoreGetSearchKeyLangHandler } from '../handlers/index.js';
 
 @ApiTags('[core] search key lang')
 @Controller('core/search-key-lang')

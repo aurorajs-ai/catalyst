@@ -15,7 +15,7 @@
  */
 import { Test } from '@nestjs/testing';
 
-import { ReportingGetReportingCatalogReportHandler } from './reporting-get-reporting-catalog-report.handler';
+import { ReportingGetReportingCatalogReportHandler } from './reporting-get-reporting-catalog-report.handler.js';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Minimal stubs
@@ -75,14 +75,14 @@ const makeAccount = (
 describe('ReportingGetReportingCatalogReportHandler', () => {
   let handler: ReportingGetReportingCatalogReportHandler;
 
-  const mockGetReportsService = { main: jest.fn() };
-  const mockGetFavoritesService = { main: jest.fn() };
+  const mockGetReportsService = { main: vi.fn() };
+  const mockGetFavoritesService = { main: vi.fn() };
 
   // Default registry stub: no cubes registered — no cube-level permission restrictions.
-  const mockReportRegistry = { findByKey: jest.fn().mockReturnValue(undefined) };
+  const mockReportRegistry = { findByKey: vi.fn().mockReturnValue(undefined) };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Default: favorites service returns empty — overridden per scenario as needed.
     mockGetFavoritesService.main.mockResolvedValue([]);
     // Default: registry returns undefined for all keys — no restrictions.
@@ -313,11 +313,11 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     let handlerWithRegistry: ReportingGetReportingCatalogReportHandler;
 
     const mockRegistryWithPermissions = {
-      findByKey: jest.fn(),
+      findByKey: vi.fn(),
     };
 
-    const mockGetReportsServiceForRegistry = { main: jest.fn() };
-    const mockGetFavoritesServiceForRegistry = { main: jest.fn() };
+    const mockGetReportsServiceForRegistry = { main: vi.fn() };
+    const mockGetFavoritesServiceForRegistry = { main: vi.fn() };
 
     // A → cube requires 'x.read'
     const reportA = makeReport({
@@ -339,7 +339,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     });
 
     beforeEach(async () => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
       mockGetFavoritesServiceForRegistry.main.mockResolvedValue([]);
       mockGetReportsServiceForRegistry.main.mockResolvedValue([reportA, reportB, reportC]);
 

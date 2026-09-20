@@ -1,8 +1,9 @@
-import { OAuthRevokeTokenHandler } from '@app/o-auth/flows';
+import type { Mock } from 'vitest';
+import { OAuthRevokeTokenHandler } from '@app/o-auth/flows/index.js';
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { OAuthRevokeTokenController } from './o-auth-revoke-token.controller';
+import { OAuthRevokeTokenController } from './o-auth-revoke-token.controller.js';
 
 const FORM_URLENCODED = 'application/x-www-form-urlencoded';
 
@@ -14,10 +15,10 @@ const basic = (clientId: string, clientSecret: string): string =>
 
 describe('OAuthRevokeTokenController (transport — pure mapping)', () => {
   let controller: OAuthRevokeTokenController;
-  let handler: { main: jest.Mock };
+  let handler: { main: Mock };
 
   const buildModule = async (): Promise<void> => {
-    handler = { main: jest.fn().mockResolvedValue({ revoked: true }) };
+    handler = { main: vi.fn().mockResolvedValue({ revoked: true }) };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [OAuthRevokeTokenController],

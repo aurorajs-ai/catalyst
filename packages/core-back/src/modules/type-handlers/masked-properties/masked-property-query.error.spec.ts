@@ -1,5 +1,5 @@
 import { HttpException } from '@nestjs/common';
-import { MaskedPropertyQueryError } from './masked-property-query.error';
+import { MaskedPropertyQueryError } from './masked-property-query.error.js';
 
 describe('MaskedPropertyQueryError', () => {
   it('is an HttpException with status 403', () => {

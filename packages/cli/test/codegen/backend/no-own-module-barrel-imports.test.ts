@@ -45,8 +45,8 @@ const BASE_SCHEMA = {
   moduleNames: 'production-order-headers',
 };
 
-// The own barrel, exactly: closing quote right after the module segment.
-const OWN_BARREL = "from '@app/production-planning/production-order-header';";
+// The own barrel, exactly: closing quote right after the explicit /index.js suffix.
+const OWN_BARREL = "from '@app/production-planning/production-order-header/index.js';";
 const OWN = '@app/production-planning/production-order-header';
 
 function collectTemplates(dir: string, suffixes: string[]): string[] {
@@ -86,7 +86,7 @@ describe('backend codegen — no intra-module import of the own module barrel', 
     );
     expect(out).to.not.include(OWN_BARREL);
     expect(out).to.include(
-      `${OWN}/infrastructure/drizzle/production-planning-drizzle-production-order-header.schema'`,
+      `${OWN}/infrastructure/drizzle/production-planning-drizzle-production-order-header.schema.js'`,
     );
   });
 
@@ -107,8 +107,8 @@ describe('backend codegen — no intra-module import of the own module barrel', 
       path.join(DRIZZLE_DIR, '__bounded_context_name__-drizzle-__module_name__-i18n.repository.ts.eta'),
       { i18nStrategy: 'table', schema: i18nSchema },
     );
-    expect(out).to.not.include("from '@app/common/country';");
-    expect(out).to.include("/infrastructure/drizzle/common-drizzle-country-i18n.schema'");
+    expect(out).to.not.include("from '@app/common/country/index.js';");
+    expect(out).to.include("/infrastructure/drizzle/common-drizzle-country-i18n.schema.js'");
   });
 
   // Positive controls: a wrong-but-different path must not slip through as "not the barrel".
@@ -118,7 +118,7 @@ describe('backend codegen — no intra-module import of the own module barrel', 
       { schema: BASE_SCHEMA },
     );
     expect(out).to.include(
-      `${OWN}/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository'`,
+      `${OWN}/infrastructure/drizzle/production-planning-drizzle-production-order-header.repository.js'`,
     );
   });
 
@@ -128,10 +128,10 @@ describe('backend codegen — no intra-module import of the own module barrel', 
       { schema: BASE_SCHEMA },
     );
     expect(out).to.include(
-      `${OWN}/application/update/production-planning-update-production-order-header-by-id.service'`,
+      `${OWN}/application/update/production-planning-update-production-order-header-by-id.service.js'`,
     );
     expect(out).to.include(
-      `${OWN}/application/find/production-planning-find-production-order-header-by-id.service'`,
+      `${OWN}/application/find/production-planning-find-production-order-header-by-id.service.js'`,
     );
   });
 });

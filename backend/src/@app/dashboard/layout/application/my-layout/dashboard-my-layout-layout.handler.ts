@@ -8,8 +8,8 @@
  * Design: accountId is resolved exclusively from the JWT principal (@CurrentAccount())
  * passed in as a plain string. No cross-BC read into iam (HR-BRIDGES-001 not triggered).
  */
-import { DashboardLayout } from '@api/graphql';
-import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service';
+import { DashboardLayout } from '@api/graphql.js';
+import { DashboardFindLayoutService } from '@app/dashboard/layout/application/find/dashboard-find-layout.service.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

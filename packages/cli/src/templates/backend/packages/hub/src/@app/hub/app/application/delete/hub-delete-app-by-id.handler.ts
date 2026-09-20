@@ -30,15 +30,15 @@
  *
  * @see openspec/changes/add-hub-app-deprovisioning/design.md — decisions D2, D4, D6
  */
-import { HubApp } from '@api/graphql';
+import { HubApp } from '@api/graphql.js';
 // Deep service imports (NOT the '@app/hub/app' barrel) — see
 // hub-create-app.handler.ts: self-barrel imports break under the hub e2e
 // specs' deep-import-first module order (undefined entry in HubAppHandlers).
-import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service';
-import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
-import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { hubAssertNoAccountsReference } from '@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function';
-import { hubSanitizeEagerLoads } from '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function';
+import { HubDeleteAppByIdService } from '@app/hub/app/application/delete/hub-delete-app-by-id.service.js';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service.js';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain/index.js';
+import { hubAssertNoAccountsReference } from '@app/hub/app/shared/functions/hub-assert-no-accounts-reference.function.js';
+import { hubSanitizeEagerLoads } from '@app/hub/app/shared/functions/hub-sanitize-eager-loads.function.js';
 import {
   DRIZZLE_CONNECTION,
   EmitEvent,
@@ -46,12 +46,12 @@ import {
   HandlerMeta,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import type { IIamPermissionWriter } from '@bridges/iam/permission';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context/index.js';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import type { IIamPermissionWriter } from '@bridges/iam/permission/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 

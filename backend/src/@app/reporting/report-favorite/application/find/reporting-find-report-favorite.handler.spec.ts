@@ -22,9 +22,9 @@ import { QueryDslValidator } from '@aurorajs.dev/core-back';
 import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite';
+import { ReportingFindReportFavoriteService } from '@app/reporting/report-favorite/index.js';
 
-import { ReportingFindReportFavoriteHandler } from './reporting-find-report-favorite.handler';
+import { ReportingFindReportFavoriteHandler } from './reporting-find-report-favorite.handler.js';
 
 const JWT_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000001';
 const ATTACKER_ACCOUNT_ID = 'aaaaaaaa-0000-4000-8000-000000000002';
@@ -39,10 +39,10 @@ const makeAccount = (id = JWT_ACCOUNT_ID) => ({
 describe('ReportingFindReportFavoriteHandler', () => {
   let handler: ReportingFindReportFavoriteHandler;
 
-  const mockFindService = { main: jest.fn() };
+  const mockFindService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingFindReportFavoriteHandler,

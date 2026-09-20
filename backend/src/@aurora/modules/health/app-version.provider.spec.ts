@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { readAppVersion } from './app-version.provider';
+import { readAppVersion } from './app-version.provider.js';
 
 describe('readAppVersion', () => {
   const fakePackageJsonPath = path.join('/private/tmp', 'fake-package.json');

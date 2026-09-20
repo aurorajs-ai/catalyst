@@ -27,16 +27,16 @@ import type {
   IamCreateAccountInput,
   IamUpdateAccountByIdInput,
   IamUpdateUserByIdInput,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import {
   IamCreateAccountHandler,
   IamDeleteAccountByIdHandler,
   IamUpdateAccountByIdHandler,
-} from '@app/iam/account';
-import { IamDeleteUserByIdHandler } from '@app/iam/user';
+} from '@app/iam/account/index.js';
+import { IamDeleteUserByIdHandler } from '@app/iam/user/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import type { IamAccountSyncAttrs, IIamAccountProvisioner } from '../ports';
+import type { IamAccountSyncAttrs, IIamAccountProvisioner } from '../ports/index.js';
 
 @Injectable()
 export class IamAccountProvisionerAdapter implements IIamAccountProvisioner {

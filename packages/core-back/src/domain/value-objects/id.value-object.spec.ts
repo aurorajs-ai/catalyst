@@ -1,5 +1,5 @@
-import { ValidationRules } from '../types';
-import { IdValueObject } from './id.value-object';
+import { ValidationRules } from '../types/index.js';
+import { IdValueObject } from './id.value-object.js';
 
 class MockIdValueObject extends IdValueObject {
   public readonly type: string = 'MockIdValueObject';

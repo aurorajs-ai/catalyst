@@ -1,7 +1,7 @@
 import { Injectable, InternalServerErrorException, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { SapConnectionPort } from '../ports/sap-connection.port';
-import { SAP_CONNECTION_TYPES, resolveSapConnectionType } from '../sap-connection-type';
+import type { SapConnectionPort } from '../ports/sap-connection.port.js';
+import { SAP_CONNECTION_TYPES, resolveSapConnectionType } from '../sap-connection-type.js';
 
 @Injectable()
 export class SapOnPremiseAdapter implements SapConnectionPort, OnModuleInit {

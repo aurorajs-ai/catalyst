@@ -10,15 +10,15 @@
  *
  * See: openspec/changes/add-bpp-iam-provisioning/design.md — D3.
  */
-import type { IamCreateTenantInput } from '@api/graphql';
+import type { IamCreateTenantInput } from '@api/graphql.js';
 import {
   IamCreateTenantHandler,
   IamDeleteTenantByIdHandler,
   IamUpdateTenantByIdHandler,
-} from '@app/iam/tenant';
+} from '@app/iam/tenant/index.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
-import type { IamTenantWriterUpdateAttrs, IIamTenantWriter } from '../ports';
+import type { IamTenantWriterUpdateAttrs, IIamTenantWriter } from '../ports/index.js';
 
 @Injectable()
 export class IamTenantWriterAdapter implements IIamTenantWriter {

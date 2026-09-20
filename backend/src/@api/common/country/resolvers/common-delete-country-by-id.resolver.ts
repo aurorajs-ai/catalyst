@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountry } from '@api/graphql';
-import { CommonDeleteCountryByIdHandler } from '@app/common/country';
-import { Auth } from '@aurora/decorators';
+import { CommonCountry } from '@api/graphql.js';
+import { CommonDeleteCountryByIdHandler } from '@app/common/country/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

@@ -2,14 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/reporting
  */
-import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service';
-import { boundedContexts, permissions, reportCategories } from '@app/reporting/reporting.seed';
-import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service';
+import { ReportingSeedReportCategoriesService } from '@app/reporting/report-category/application/create/reporting-seed-report-categories.service.js';
+import { boundedContexts, permissions, reportCategories } from '@app/reporting/reporting.seed.js';
+import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
   type IIamBoundedContextSeeder,
-} from '@bridges/iam/bounded-context/ports';
-import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports';
+} from '@bridges/iam/bounded-context/ports/index.js';
+import { IAM_PERMISSION_SEEDER, type IIamPermissionSeeder } from '@bridges/iam/permission/ports/index.js';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()

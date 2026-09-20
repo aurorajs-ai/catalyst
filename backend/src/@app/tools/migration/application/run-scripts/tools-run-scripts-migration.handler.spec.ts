@@ -1,23 +1,23 @@
 // SYNTHESIZED — TDD spec for ToolsRunScriptsMigrationHandler (Drizzle port, F3).
-import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql';
-import { ToolsGetMigrationsService } from '@app/tools/migration';
-import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services';
+import { ToolsMigration, ToolsUpdateMigrationByIdInput } from '@api/graphql.js';
+import { ToolsGetMigrationsService } from '@app/tools/migration/index.js';
+import { ToolsExecuteMigrationService } from '@app/tools/migration/shared/services/index.js';
 import { QueryDslValidator, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { HttpException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsRunScriptsMigrationHandler } from './tools-run-scripts-migration.handler';
+import { ToolsRunScriptsMigrationHandler } from './tools-run-scripts-migration.handler.js';
 
 describe('ToolsRunScriptsMigrationHandler', () => {
   let handler: ToolsRunScriptsMigrationHandler;
 
-  const getMigrationsService = { main: jest.fn() };
-  const executeMigrationService = { executeDdl: jest.fn() };
-  const dbStub = { transaction: jest.fn() };
+  const getMigrationsService = { main: vi.fn() };
+  const executeMigrationService = { executeDdl: vi.fn() };
+  const dbStub = { transaction: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsRunScriptsMigrationHandler,

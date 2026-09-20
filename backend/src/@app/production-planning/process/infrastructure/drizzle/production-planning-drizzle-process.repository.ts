@@ -7,8 +7,8 @@ import {
   ProductionPlanningProcess,
   ProductionPlanningUpdateProcessByIdInput,
   ProductionPlanningUpdateProcessesInput,
-} from '@api/graphql';
-import { productionPlanningProcessTable } from '@app/production-planning/process/infrastructure/drizzle/production-planning-drizzle-process.schema';
+} from '@api/graphql.js';
+import { productionPlanningProcessTable } from '@app/production-planning/process/infrastructure/drizzle/production-planning-drizzle-process.schema.js';
 import {
   AuditingRunner,
   DRIZZLE_CONNECTION,

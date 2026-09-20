@@ -13,7 +13,7 @@
  */
 import { Test } from '@nestjs/testing';
 
-import { ReportingUpdateReportExecutionCacheHandler } from './reporting-update-report-execution-cache.handler';
+import { ReportingUpdateReportExecutionCacheHandler } from './reporting-update-report-execution-cache.handler.js';
 
 const makeAccount = (id = 'account-uuid-1', dTenants: string[] = ['tenant-A']) => ({
   id,
@@ -24,11 +24,11 @@ const makeAccount = (id = 'account-uuid-1', dTenants: string[] = ['tenant-A']) =
 describe('ReportingUpdateReportExecutionCacheHandler', () => {
   let handler: ReportingUpdateReportExecutionCacheHandler;
 
-  const mockFindReportService = { main: jest.fn() };
-  const mockUpdateService = { main: jest.fn() };
+  const mockFindReportService = { main: vi.fn() };
+  const mockUpdateService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingUpdateReportExecutionCacheHandler,

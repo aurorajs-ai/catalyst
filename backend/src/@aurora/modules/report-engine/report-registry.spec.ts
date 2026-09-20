@@ -1,9 +1,11 @@
 import { Test } from '@nestjs/testing';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-import { AURORA_REPORT } from './aurora-report.token';
-import { ExecuteReportService } from './execute-report.service';
-import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types';
-import { ReportRegistry } from './report-registry';
+import { AURORA_REPORT } from './aurora-report.token.js';
+import { ExecuteReportService } from './execute-report.service.js';
+import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
+import { ReportRegistry } from './report-registry.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cubes
@@ -47,7 +49,7 @@ const account: ReportAccount = {
 };
 
 const mockBuilder = {
-  buildAndExecute: jest.fn().mockResolvedValue({
+  buildAndExecute: vi.fn().mockResolvedValue({
     columns: [{ key: 'region', type: 'dimension' }],
     rows: [['north', '100']],
     meta: { mode: 'client', total: null },
@@ -62,7 +64,7 @@ describe('ReportRegistry', () => {
   let registry: ReportRegistry;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     // Provide AURORA_REPORT directly — both cubes in a single useValue array.
     // This mirrors what ReportEngineModule.forFeature() does internally.
@@ -99,13 +101,13 @@ describe('ExecuteReportService', () => {
         {
           findByKey: (key: string) => (key === 'sales-by-region' ? clientCube : undefined),
         } as any,
-        { validateReportSelection: jest.fn() },
-        { checkCardinality: jest.fn() },
+        { validateReportSelection: vi.fn() },
+        { checkCardinality: vi.fn() },
         {
-          buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }),
+          buildPredicates: vi.fn().mockReturnValue({ predicates: [], binds: {} }),
         } as any,
         {
-          execute: jest.fn().mockResolvedValue({
+          execute: vi.fn().mockResolvedValue({
             columns: [{ key: 'region', type: 'dimension' }],
             rows: [['north', '100']],
             meta: { mode: 'client', total: null },
@@ -128,10 +130,10 @@ describe('ExecuteReportService', () => {
     it('throws NotFoundException when the cube key is not registered', async () => {
       const service = new ExecuteReportService(
         { findByKey: () => undefined } as any,
-        { validateReportSelection: jest.fn() },
-        { checkCardinality: jest.fn() },
-        { buildPredicates: jest.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
-        { execute: jest.fn() } as any,
+        { validateReportSelection: vi.fn() },
+        { checkCardinality: vi.fn() },
+        { buildPredicates: vi.fn().mockReturnValue({ predicates: [], binds: {} }) } as any,
+        { execute: vi.fn() } as any,
         null,
         mockBuilder as any,
       );
@@ -144,12 +146,7 @@ describe('ExecuteReportService', () => {
 
   describe('Scenario: Engine does not import @app cube modules directly', () => {
     it('has no @app imports in engine source files (static assertion)', () => {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const fs = require('fs');
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const path = require('path');
-
-      const engineDir = path.join(__dirname);
+      const engineDir = path.join(import.meta.dirname);
       const resultModesDir = path.join(engineDir, 'result-modes');
 
       const rootFiles = fs

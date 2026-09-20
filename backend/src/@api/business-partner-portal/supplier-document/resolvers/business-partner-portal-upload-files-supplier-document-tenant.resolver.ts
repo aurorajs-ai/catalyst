@@ -6,14 +6,14 @@ import {
   BusinessPartnerPortalSupplierDocument,
   BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput,
   IamAccount,
-} from '@api/graphql';
-import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document';
-import { Auth } from '@aurora/decorators';
+} from '@api/graphql.js';
+import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from '@app/business-partner-portal/supplier-document/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
-import { businessPartnerPortalMapResolverFilesWithStream } from '../shared';
+import { businessPartnerPortalMapResolverFilesWithStream } from '../shared/index.js';
 
 /**
  * MANUALLY MAINTAINED — re-apply after regen:

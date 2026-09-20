@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { LiteralObject } from '../../../../domain/types';
-import { DrizzleTableLike } from '../drizzle.criteria';
+import { LiteralObject } from '../../../../domain/types/index.js';
+import { DrizzleTableLike } from '../drizzle.criteria.js';
 
 /**
  * Drizzle successor of `setSequelizeIncrementFunction`: every numeric value in

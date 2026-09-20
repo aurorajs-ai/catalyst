@@ -2,22 +2,23 @@
 // The real bcrypt.compare(plaintext, hash) would always fail with plaintext stored.
 // Stubbing it to return true only when presented value equals stored value preserves
 // the test semantics (match / mismatch) without requiring real hashes in fixtures.
-jest.mock('bcrypt', () => ({
-  compare: jest.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
+vi.mock('bcrypt', () => ({
+  compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthClientGrantTypeEnum } from '@api/graphql';
+import type { Mock } from 'vitest';
+import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import {
   InvalidClientError,
   InvalidRequestError,
   UnauthorizedClientError,
-} from '../../flows/domain/errors';
-import { type OAuthFindApplicationPort } from './o-auth-authenticate-application.function';
+} from '../../flows/domain/errors/index.js';
+import { type OAuthFindApplicationPort } from './o-auth-authenticate-application.function.js';
 import {
   oAuthResolveApplicationClient,
   oAuthResolveApplicationClientWithoutSecret,
-} from './o-auth-resolve-application-client.function';
+} from './o-auth-resolve-application-client.function.js';
 
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';
@@ -31,7 +32,7 @@ const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-const buildFind = (impl: jest.Mock): OAuthFindApplicationPort => ({ main: impl });
+const buildFind = (impl: Mock): OAuthFindApplicationPort => ({ main: impl });
 
 const args = (overrides: Partial<Parameters<typeof oAuthResolveApplicationClient>[1]> = {}) => ({
   clientId: APPLICATION_CODE,
@@ -42,7 +43,7 @@ const args = (overrides: Partial<Parameters<typeof oAuthResolveApplicationClient
 
 describe('oAuthResolveApplicationClient', () => {
   it('resolves the single client matching the grant type', async () => {
-    const findApplication = buildFind(jest.fn().mockResolvedValue(buildApplication()));
+    const findApplication = buildFind(vi.fn().mockResolvedValue(buildApplication()));
 
     const client = await oAuthResolveApplicationClient(findApplication, args());
 
@@ -50,7 +51,7 @@ describe('oAuthResolveApplicationClient', () => {
   });
 
   it('queries the application by code with clients eager-loaded', async () => {
-    const main = jest.fn().mockResolvedValue(buildApplication());
+    const main = vi.fn().mockResolvedValue(buildApplication());
     await oAuthResolveApplicationClient(buildFind(main), args());
 
     expect(main).toHaveBeenCalledWith({
@@ -60,7 +61,7 @@ describe('oAuthResolveApplicationClient', () => {
   });
 
   it('throws InvalidClientError when the application is not found (repository throws)', async () => {
-    const findApplication = buildFind(jest.fn().mockRejectedValue(new Error('NotFound')));
+    const findApplication = buildFind(vi.fn().mockRejectedValue(new Error('NotFound')));
 
     await expect(oAuthResolveApplicationClient(findApplication, args())).rejects.toBeInstanceOf(
       InvalidClientError,
@@ -69,7 +70,7 @@ describe('oAuthResolveApplicationClient', () => {
 
   it('throws InvalidClientError when the application secret mismatches', async () => {
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(buildApplication({ secret: 'different' })),
+      vi.fn().mockResolvedValue(buildApplication({ secret: 'different' })),
     );
 
     await expect(oAuthResolveApplicationClient(findApplication, args())).rejects.toBeInstanceOf(
@@ -79,7 +80,7 @@ describe('oAuthResolveApplicationClient', () => {
 
   it('throws UnauthorizedClientError when no client matches the grant type', async () => {
     const findApplication = buildFind(
-      jest
+      vi
         .fn()
         .mockResolvedValue(
           buildApplication({ clients: [{ id: 'x', grantType: 'REFRESH_TOKEN' }] }),
@@ -93,7 +94,7 @@ describe('oAuthResolveApplicationClient', () => {
 
   it('throws UnauthorizedClientError when the application has no clients at all', async () => {
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(buildApplication({ clients: [] })),
+      vi.fn().mockResolvedValue(buildApplication({ clients: [] })),
     );
 
     await expect(oAuthResolveApplicationClient(findApplication, args())).rejects.toBeInstanceOf(
@@ -102,9 +103,9 @@ describe('oAuthResolveApplicationClient', () => {
   });
 
   it('throws InternalServerErrorException and logs when more than one client matches the grant', async () => {
-    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(
+      vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
             { id: 'cli-a', grantType: 'PASSWORD' },
@@ -124,7 +125,7 @@ describe('oAuthResolveApplicationClient', () => {
 
   it('selects the REFRESH_TOKEN client when that grant is requested', async () => {
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(
+      vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
             { id: 'cli-pwd', grantType: 'PASSWORD' },
@@ -172,7 +173,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   it('resolves the AUTHORIZATION_CODE client even when the application has a NON-EMPTY secret (RFC 6749 §4.1.1)', async () => {
     const APPLICATION_WITH_REAL_SECRET = 'app-secret-123';
     const findApplication = buildFind(
-      jest
+      vi
         .fn()
         .mockResolvedValue(buildAppWithAuthCodeClient({ secret: APPLICATION_WITH_REAL_SECRET })),
     );
@@ -187,7 +188,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   });
 
   it('resolves the client matching AUTHORIZATION_CODE grant', async () => {
-    const findApplication = buildFind(jest.fn().mockResolvedValue(buildAppWithAuthCodeClient()));
+    const findApplication = buildFind(vi.fn().mockResolvedValue(buildAppWithAuthCodeClient()));
 
     const client = await oAuthResolveApplicationClientWithoutSecret(
       findApplication,
@@ -198,7 +199,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   });
 
   it('queries the application by code with clients eager-loaded (no secret sent)', async () => {
-    const main = jest.fn().mockResolvedValue(buildAppWithAuthCodeClient());
+    const main = vi.fn().mockResolvedValue(buildAppWithAuthCodeClient());
     await oAuthResolveApplicationClientWithoutSecret(buildFind(main), argsWithoutSecret());
 
     expect(main).toHaveBeenCalledWith({
@@ -211,7 +212,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
     // Per Fix 3: only "not found" (null return) becomes InvalidClientError.
     // Transient DB faults (throws) propagate → 500, not invalid_client.
     const dbError = new Error('DB connection refused');
-    const findApplication = buildFind(jest.fn().mockRejectedValue(dbError));
+    const findApplication = buildFind(vi.fn().mockRejectedValue(dbError));
 
     await expect(
       oAuthResolveApplicationClientWithoutSecret(findApplication, argsWithoutSecret()),
@@ -225,7 +226,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   // here — the /authorize endpoint does not authenticate the client, it only
   // identifies it. An unknown client_id is a bad-request, not an auth failure.
   it('throws a 400-class error (NOT 401) when the application query returns null — spec §4.1 regression guard', async () => {
-    const findApplication = buildFind(jest.fn().mockResolvedValue(null));
+    const findApplication = buildFind(vi.fn().mockResolvedValue(null));
 
     const rejection = oAuthResolveApplicationClientWithoutSecret(
       findApplication,
@@ -240,7 +241,7 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
 
   it('throws UnauthorizedClientError when no client has AUTHORIZATION_CODE grant', async () => {
     const findApplication = buildFind(
-      jest
+      vi
         .fn()
         .mockResolvedValue(buildApplication({ clients: [{ id: 'cli-x', grantType: 'PASSWORD' }] })),
     );
@@ -251,9 +252,9 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
   });
 
   it('throws InternalServerErrorException when multiple AUTHORIZATION_CODE clients exist', async () => {
-    const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     const findApplication = buildFind(
-      jest.fn().mockResolvedValue(
+      vi.fn().mockResolvedValue(
         buildApplication({
           clients: [
             { id: 'cli-a', grantType: 'AUTHORIZATION_CODE' },

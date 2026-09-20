@@ -1,18 +1,19 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
-import { isEmpty } from 'lodash';
-import { IRepository, QueryStatement } from '../../../../domain/persistence';
-import { Obj, Pagination } from '../../../../domain/shared';
+// lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
+import lodash from 'lodash';
+import { IRepository, QueryStatement } from '../../../../domain/persistence/index.js';
+import { Obj, Pagination } from '../../../../domain/shared/index.js';
 import {
   AuditingSideEffectEvent,
   HandlerMeta,
   HookResponse,
   LiteralObject,
-} from '../../../../domain/types';
+} from '../../../../domain/types/index.js';
 // Deep import — see the note on the same import in drizzle-base.repository.ts (design D3).
-import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption';
-import { DrizzleAuditingAgent } from '../drizzle-auditing-agent';
-import { setDrizzleIncrementFunction } from '../functions/set-drizzle-increment.function';
-import { DrizzleRepositoryBase } from './drizzle-base.repository';
+import { MaskedPropertyQueryExemption } from '../../../../modules/type-handlers/masked-properties/masked-property-exemption.js';
+import { DrizzleAuditingAgent } from '../drizzle-auditing-agent.js';
+import { setDrizzleIncrementFunction } from '../functions/set-drizzle-increment.function.js';
+import { DrizzleRepositoryBase } from './drizzle-base.repository.js';
 
 /**
  * Drizzle successor of `SequelizeCatalystRepository`: the plain-row flavored
@@ -575,7 +576,7 @@ export abstract class DrizzleCatalystRepository<
     // BOTH a missing where AND an explicit `where: {}` (truthy in JS, but
     // compiles to no SQL condition — `.where(undefined)` would otherwise
     // run an unconditional full-table UPDATE)
-    if ((!queryStatement || isEmpty(queryStatement.where)) && !updateOptions?.allRows)
+    if ((!queryStatement || lodash.isEmpty(queryStatement.where)) && !updateOptions?.allRows)
       throw new BadRequestException(
         'To update multiple records, you must define a where statement else use allRows: true, property in updateOptions',
       );
@@ -641,7 +642,10 @@ export abstract class DrizzleCatalystRepository<
   ): Promise<void> {
     // check allRows variable to allow update all rows — see `update()` above
     // for why `isEmpty` (not just `!where`) is required
-    if ((!queryStatement || isEmpty(queryStatement.where)) && !updateAndIncrementOptions?.allRows)
+    if (
+      (!queryStatement || lodash.isEmpty(queryStatement.where)) &&
+      !updateAndIncrementOptions?.allRows
+    )
       throw new BadRequestException(
         'To update and increment multiple records, you must define a where statement else use allRows: true, property in updateAndIncrementOptions',
       );
@@ -776,7 +780,7 @@ export abstract class DrizzleCatalystRepository<
   } = {}): Promise<void> {
     // check allRows variable to allow delete all rows — see `update()` above
     // for why `isEmpty` (not just `!where`) is required
-    if ((!queryStatement || isEmpty(queryStatement.where)) && !deleteOptions?.allRows)
+    if ((!queryStatement || lodash.isEmpty(queryStatement.where)) && !deleteOptions?.allRows)
       throw new BadRequestException(
         'To delete multiple records, you must define a where statement',
       );

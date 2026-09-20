@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
-import { DataValueObject, ValidationRules } from '../types';
-import { IValueObject } from './value-object.interface';
+import { DataValueObject, ValidationRules } from '../types/index.js';
+import { IValueObject } from './value-object.interface.js';
 
 export abstract class ValueObject<T> implements IValueObject<T> {
   public readonly type!: string;

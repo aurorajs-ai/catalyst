@@ -7,8 +7,8 @@
  */
 
 import { Test } from '@nestjs/testing';
-import { createAnonymousAccount } from '../../../domain/anonymous-account';
-import { AnonymousAccountLoaderAdapter } from './anonymous-account-loader.adapter';
+import { createAnonymousAccount } from '../../../domain/anonymous-account.js';
+import { AnonymousAccountLoaderAdapter } from './anonymous-account-loader.adapter.js';
 
 describe('AnonymousAccountLoaderAdapter', () => {
   let adapter: AnonymousAccountLoaderAdapter;

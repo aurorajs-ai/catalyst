@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { IamPaginatePermissionsService } from '@app/iam/permission/application/paginate/iam-paginate-permissions.service';
-import { IamPermissionFieldSchema } from '@app/iam/permission/domain';
+import { Pagination } from '@api/graphql.js';
+import { IamPaginatePermissionsService } from '@app/iam/permission/application/paginate/iam-paginate-permissions.service.js';
+import { IamPermissionFieldSchema } from '@app/iam/permission/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

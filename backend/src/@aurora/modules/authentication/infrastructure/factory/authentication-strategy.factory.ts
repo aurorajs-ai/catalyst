@@ -5,10 +5,10 @@ import {
   AUTHENTICATION_STRATEGY,
   type AuthenticatedAccount,
   type IAuthenticationStrategy,
-} from '../../domain/ports';
-import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode';
-import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub';
-import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter';
+} from '../../domain/ports/index.js';
+import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
+import { AuroraHubConsumerAdapter } from '../strategies/aurora-hub/index.js';
+import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 
 /**
  * Authentication strategy registry. To add a new strategy (e.g. an OIDC external consumer

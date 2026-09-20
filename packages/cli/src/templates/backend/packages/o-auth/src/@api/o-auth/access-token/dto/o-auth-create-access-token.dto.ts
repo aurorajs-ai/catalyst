@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/access-token.aurora.yaml
  */
-import { OAuthCreateRefreshTokenDto } from '@api/o-auth/refresh-token';
+import { OAuthCreateRefreshTokenDto } from '@api/o-auth/refresh-token/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class OAuthCreateAccessTokenDto {
@@ -57,9 +58,9 @@ export class OAuthCreateAccessTokenDto {
   expiresAt?: string;
 
   @ApiProperty({
-    type: OAuthCreateRefreshTokenDto,
+    type: () => OAuthCreateRefreshTokenDto,
     description:
       'One-to-one relationship with a refresh token. When present, the refresh token can be used to obtain a new access token after this one expires.',
   })
-  refreshToken?: OAuthCreateRefreshTokenDto;
+  refreshToken?: WrapperType<OAuthCreateRefreshTokenDto>;
 }

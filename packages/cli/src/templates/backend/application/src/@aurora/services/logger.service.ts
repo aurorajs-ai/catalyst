@@ -3,6 +3,20 @@ import chalk from 'chalk';
 import { WinstonModule } from 'nest-winston';
 import winston from 'winston';
 
+/**
+ * `TransformableInfo`'s fields beyond `level`/`message` (logform's own `message: unknown`
+ * included) are typed `unknown` — winston allows arbitrary metadata there. In practice this
+ * application only ever sets them to strings (`winston.format.label`/`timestamp`, and Nest's
+ * `LoggerService` message argument), so this keeps that output byte-identical while giving a
+ * readable result instead of "[object Object]" for the type the field declares but this app
+ * never actually produces.
+ */
+const toLogString = (value: unknown): string => {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return JSON.stringify(value);
+};
+
 export const logger = (): LoggerService => {
   return WinstonModule.createLogger({
     level: 'info',
@@ -19,8 +33,8 @@ export const logger = (): LoggerService => {
           }),
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
-          winston.format.printf(({ level, message, label, timestamp, context }) => {
-            return `${timestamp}   ${label} [${context}] ${message}`;
+          winston.format.printf(({ level: _level, message, label, timestamp, context }) => {
+            return `${toLogString(timestamp)}   ${toLogString(label)} [${toLogString(context)}] ${toLogString(message)}`;
           }),
         ),
       }),
@@ -34,8 +48,8 @@ export const logger = (): LoggerService => {
           }),
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
-          winston.format.printf(({ level, message, label, timestamp, context }) => {
-            return `${timestamp}   ${label} [${context}] ${message}`;
+          winston.format.printf(({ level: _level, message, label, timestamp, context }) => {
+            return `${toLogString(timestamp)}   ${toLogString(label)} [${toLogString(context)}] ${toLogString(message)}`;
           }),
         ),
       }),
@@ -50,8 +64,8 @@ export const logger = (): LoggerService => {
           }),
           winston.format.label({ label: 'LOG' }),
           winston.format.simple(),
-          winston.format.printf(({ level, message, label, timestamp, context }) => {
-            return chalk`${timestamp}   {keyword('green') ${label}} {keyword('yellow') [${context}]} ${message}`;
+          winston.format.printf(({ level: _level, message, label, timestamp, context }) => {
+            return chalk`${toLogString(timestamp)}   {keyword('green') ${toLogString(label)}} {keyword('yellow') [${toLogString(context)}]} ${toLogString(message)}`;
           }),
         ),
       }),

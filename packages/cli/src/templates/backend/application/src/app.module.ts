@@ -1,20 +1,20 @@
-import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module';
-import { CommonModule } from '@api/common/common.module';
-import { ProductionPlanningModule } from '@api/production-planning/production-planning.module';
-import { ReportingModule } from '@api/reporting/reporting.module';
-import { StorageAccountModule } from '@api/storage-account/storage-account.module';
-import { CoreModule } from '@aurora/core.module';
-import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules';
-import { BridgesModule } from '@bridges/bridges.module';
+import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
+import { CommonModule } from '@api/common/common.module.js';
+import { ProductionPlanningModule } from '@api/production-planning/production-planning.module.js';
+import { ReportingModule } from '@api/reporting/reporting.module.js';
+import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
+import { CoreModule } from '@aurora/core.module.js';
+import { AuthenticationModule, HandlerRegistryModule, HealthModule } from '@aurora/modules/index.js';
+import { BridgesModule } from '@bridges/bridges.module.js';
 import {
   auroraDrizzleRelations,
   auroraDrizzleSchema,
   auroraFieldSchemas,
   DrizzleMigrationsModule,
-} from '@config/drizzle';
+} from '@config/drizzle/index.js';
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
 
 @Module({
   imports: [

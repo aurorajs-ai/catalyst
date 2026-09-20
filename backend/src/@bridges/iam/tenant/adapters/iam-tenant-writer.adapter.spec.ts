@@ -5,24 +5,24 @@
 // tools-key-value-seeder.adapter.spec.ts (forward + threading assertions) and
 // the ESM-mock scaffolding from iam-bounded-context-writer.adapter.spec.ts.
 
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@aurorajs.dev/core-back', () => ({
   Operator: { eq: 'eq', in: 'in' },
 }));
-jest.mock('@app/iam/tenant', () => ({
+vi.mock('@app/iam/tenant/index.js', () => ({
   IamCreateTenantHandler: class IamCreateTenantHandler {},
   IamUpdateTenantByIdHandler: class IamUpdateTenantByIdHandler {},
   IamDeleteTenantByIdHandler: class IamDeleteTenantByIdHandler {},
 }));
-jest.mock('@bridges/iam/tenant/ports', () => ({}));
+vi.mock('@bridges/iam/tenant/ports/index.js', () => ({}));
 
 import {
   IamCreateTenantHandler,
   IamDeleteTenantByIdHandler,
   IamUpdateTenantByIdHandler,
-} from '@app/iam/tenant';
+} from '@app/iam/tenant/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamTenantWriterAdapter } from './iam-tenant-writer.adapter';
+import { IamTenantWriterAdapter } from './iam-tenant-writer.adapter.js';
 
 // ─── Test data ───────────────────────────────────────────────────────────────
 
@@ -40,12 +40,12 @@ const txOptions = {
 describe('IamTenantWriterAdapter', () => {
   let adapter: IamTenantWriterAdapter;
 
-  const createHandler = { main: jest.fn() };
-  const updateByIdHandler = { main: jest.fn() };
-  const deleteByIdHandler = { main: jest.fn() };
+  const createHandler = { main: vi.fn() };
+  const updateByIdHandler = { main: vi.fn() };
+  const deleteByIdHandler = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

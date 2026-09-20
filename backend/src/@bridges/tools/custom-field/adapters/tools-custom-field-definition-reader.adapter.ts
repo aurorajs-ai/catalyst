@@ -29,17 +29,17 @@
 import {
   ToolsFindCustomFieldDefinitionByIdService,
   ToolsGetCustomFieldDefinitionsService,
-} from '@app/tools/custom-field-definition';
+} from '@app/tools/custom-field-definition/index.js';
 import {
   ToolsFindCustomFieldGroupService,
   ToolsGetCustomFieldGroupsService,
-} from '@app/tools/custom-field-group';
-import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option';
+} from '@app/tools/custom-field-group/index.js';
+import { ToolsGetCustomFieldOptionsService } from '@app/tools/custom-field-option/index.js';
 import { QueryStatement } from '@aurorajs.dev/core-back';
 import {
   IToolsCustomFieldDefinitionReader,
   ToolsCustomFieldDefinitionSnapshot,
-} from '@bridges/tools/custom-field';
+} from '@bridges/tools/custom-field/index.js';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 @Injectable()

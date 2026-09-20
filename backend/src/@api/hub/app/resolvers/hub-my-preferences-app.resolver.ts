@@ -8,9 +8,9 @@
  *   - @CurrentAccount() param decorator for account injection.
  *   - Return type: HubAppPreference[].
  */
-import { HubAppPreference, IamAccount } from '@api/graphql';
-import { HubMyPreferencesAppHandler } from '@app/hub/app';
-import { Auth } from '@aurora/decorators';
+import { HubAppPreference, IamAccount } from '@api/graphql.js';
+import { HubMyPreferencesAppHandler } from '@app/hub/app/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { CurrentAccount } from '@aurorajs.dev/core-back';
 import { Query, Resolver } from '@nestjs/graphql';
 

@@ -2,13 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position-event.aurora.yaml
  */
-import { IamAccount } from '@api/graphql';
+import { IamAccount } from '@api/graphql.js';
 import {
   ProductionPlanningCreateProductionOrderPositionEventDto,
   ProductionPlanningProductionOrderPositionEventDto,
-} from '@api/production-planning/production-order-position-event';
-import { ProductionPlanningCreateProductionOrderPositionEventHandler } from '@app/production-planning/production-order-position-event';
-import { Auth } from '@aurora/decorators';
+} from '@api/production-planning/production-order-position-event/index.js';
+import { ProductionPlanningCreateProductionOrderPositionEventHandler } from '@app/production-planning/production-order-position-event/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

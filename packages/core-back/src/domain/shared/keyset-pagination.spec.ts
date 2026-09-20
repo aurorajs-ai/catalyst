@@ -1,4 +1,4 @@
-import { KeysetPagination } from './keyset-pagination';
+import { KeysetPagination } from './keyset-pagination.js';
 
 describe('KeysetPagination', () => {
   test('can be instantiated with all properties', () => {

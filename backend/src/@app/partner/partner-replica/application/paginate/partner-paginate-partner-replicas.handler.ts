@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/partner/partner-replica.aurora.yaml
  */
-import { Pagination } from '@api/graphql';
-import { PartnerPaginatePartnerReplicasService } from '@app/partner/partner-replica/application/paginate/partner-paginate-partner-replicas.service';
-import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain';
+import { Pagination } from '@api/graphql.js';
+import { PartnerPaginatePartnerReplicasService } from '@app/partner/partner-replica/application/paginate/partner-paginate-partner-replicas.service.js';
+import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

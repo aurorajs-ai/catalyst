@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/application.aurora.yaml
  */
-import { OAuthApplication } from '@api/graphql';
-import { OAuthGetApplicationsService } from '@app/o-auth/application/application/get/o-auth-get-applications.service';
-import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain';
+import { OAuthApplication } from '@api/graphql.js';
+import { OAuthGetApplicationsService } from '@app/o-auth/application/application/get/o-auth-get-applications.service.js';
+import { OAuthApplicationFieldSchema } from '@app/o-auth/application/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

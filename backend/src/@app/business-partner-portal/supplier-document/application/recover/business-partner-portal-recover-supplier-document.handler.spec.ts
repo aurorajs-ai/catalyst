@@ -5,15 +5,15 @@
 // `status = UPLOADED` and clears `rejectionNotes` to null. Any other origin
 // status throws BadRequestException without persisting. The target status is
 // decided server-side — the client payload only carries `id`.
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
 import {
   BusinessPartnerPortalFindSupplierDocumentByIdService,
   BusinessPartnerPortalUpdateSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+} from '@app/business-partner-portal/supplier-document/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { BusinessPartnerPortalRecoverSupplierDocumentHandler } from './business-partner-portal-recover-supplier-document.handler';
+import { BusinessPartnerPortalRecoverSupplierDocumentHandler } from './business-partner-portal-recover-supplier-document.handler.js';
 
 const DOCUMENT_ID = 'doc-uuid-3333';
 
@@ -28,11 +28,11 @@ const buildDocument = (
 
 describe('BusinessPartnerPortalRecoverSupplierDocumentHandler', () => {
   let handler: BusinessPartnerPortalRecoverSupplierDocumentHandler;
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalRecoverSupplierDocumentHandler,

@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { StringValueObject } from './string.value-object';
+import { StringValueObject } from './string.value-object.js';
 
 export abstract class IdValueObject extends StringValueObject {
   set value(value: string) {

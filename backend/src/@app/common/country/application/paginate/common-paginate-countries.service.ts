@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/common/country.aurora.yaml
  */
-import { CommonCountry } from '@api/graphql';
-import { CommonDrizzleCountryRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.repository';
+import { CommonCountry } from '@api/graphql.js';
+import { CommonDrizzleCountryRepository } from '@app/common/country/infrastructure/drizzle/common-drizzle-country.repository.js';
 import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
@@ -23,7 +23,8 @@ export class CommonPaginateCountriesService {
     });
 
     return {
-      ...pagination,
+      total: pagination.total,
+      count: pagination.count,
       rows: pagination.rows.map((row) => this.flattenI18n(row)),
     };
   }

@@ -2,8 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/sap-integration/sap-event-log.aurora.yaml
  */
-import { SapIntegrationPaginateSapEventLogsHandler } from '@app/sap-integration/sap-event-log';
-import { Auth } from '@aurora/decorators';
+import { SapIntegrationPaginateSapEventLogsHandler } from '@app/sap-integration/sap-event-log/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Pagination, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';

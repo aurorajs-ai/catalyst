@@ -24,20 +24,8 @@
  * it express the override attempts most directly, via named `query`/`constraint` GraphQL
  * arguments.
  *
- * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import, and
  * `OAUTH_STRATEGY=local-provider` + an ephemeral RSA keypair + `JWT_SIGNER` are used to mint a
  * real, guard-passing access token — same harness as `masked-property-query-guard.e2e-spec.ts`.
- *
- * RUN THIS FILE WITH `--forceExit`. The full `AppModule` boot wires the queue module's Redis
- * connections, whose handles stay open after every test has finished — jest itself completes and
- * prints nothing wrong, but the WORKER never exits, so the run looks hung at 0% CPU with no
- * summary line ever printed. Measured: the process sat `STAT S` holding seven established TCP
- * connections to Redis (6379) and zero to Postgres (5432), eleven minutes after the last
- * assertion had already run. Without `--forceExit` you lose the whole timeout window twice —
- * once waiting for a summary that never prints, once wondering whether the suite hung — for a
- * problem that is not in this suite's own async cleanup:
- *
- *   npx jest --config ./test/jest-e2e.json --testPathPatterns 'partner-contact-tenant-scoping' --forceExit
  *
 
  * Fixtures are seeded directly by raw SQL, NOT through `businessPartnerPortalCreatePartnerContact`
@@ -59,24 +47,10 @@
  * `randomUUID()`s — the dev database is shared with other concurrently-running sessions.
  */
 
-// The aurora-hub-consumer adapter imports jwks-rsa (ESM). Mock it before any import — mirrors
-// every other acceptance suite that boots the full AppModule.
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-// Deep import (NOT the '@aurora/modules' barrel) — see the ESM note above.
-import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -88,7 +62,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const GET_PERMISSION = 'businessPartnerPortal.partnerContact.get';
 const CREATE_PERMISSION = 'businessPartnerPortal.partnerContact.create';

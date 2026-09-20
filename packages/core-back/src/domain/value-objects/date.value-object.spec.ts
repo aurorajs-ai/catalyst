@@ -1,9 +1,9 @@
-jest.mock('../shared', () => ({
-  DateTime: { nowDate: jest.fn(() => '2026-02-16') },
+vi.mock('../shared/index.js', () => ({
+  DateTime: { nowDate: vi.fn(() => '2026-02-16') },
 }));
 
-import { DataValueObject, ValidationRules } from '../types';
-import { DateValueObject } from './date.value-object';
+import { DataValueObject, ValidationRules } from '../types/index.js';
+import { DateValueObject } from './date.value-object.js';
 
 class MockDateValueObject extends DateValueObject {
   public readonly type: string = 'MockDateValueObject';

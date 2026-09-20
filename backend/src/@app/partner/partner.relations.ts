@@ -4,12 +4,12 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
-import { partnerPartnerReplicaTable } from '@app/partner/partner-replica';
+import { partnerPartnerReplicaTable } from '@app/partner/partner-replica/index.js';
 
 export const partnerSchema = {
   partnerPartnerReplica: partnerPartnerReplicaTable,
 };
 
-export const partnerRelations = defineRelations(partnerSchema, (r) => ({
+export const partnerRelations = defineRelations(partnerSchema, () => ({
   partnerPartnerReplica: {},
 }));

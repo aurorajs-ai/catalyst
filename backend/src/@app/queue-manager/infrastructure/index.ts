@@ -1,1 +1,1 @@
-export { BullBoardQueueInspectorAdapter } from './adapters';
+export { BullBoardQueueInspectorAdapter } from './adapters/index.js';

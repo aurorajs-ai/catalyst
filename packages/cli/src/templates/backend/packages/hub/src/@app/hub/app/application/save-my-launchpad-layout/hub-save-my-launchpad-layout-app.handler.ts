@@ -20,12 +20,12 @@ import {
   HubSaveMyLaunchpadLayoutInput,
   HubSaveMyLaunchpadLayoutItemInput,
   IamAccount,
-} from '@api/graphql';
+} from '@api/graphql.js';
 import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
-} from '@app/hub/app-account';
+} from '@app/hub/app-account/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable } from '@nestjs/common';
 

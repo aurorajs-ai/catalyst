@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/o-auth/scope.aurora.yaml
  */
-import { OAuthScope } from '@api/graphql';
-import { OAuthGetScopesService } from '@app/o-auth/scope/application/get/o-auth-get-scopes.service';
-import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain';
+import { OAuthScope } from '@api/graphql.js';
+import { OAuthGetScopesService } from '@app/o-auth/scope/application/get/o-auth-get-scopes.service.js';
+import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain/index.js';
 import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 

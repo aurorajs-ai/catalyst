@@ -1,11 +1,12 @@
-import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql';
-import { IamPermissions } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service';
+import type { Mock } from 'vitest';
+import { IamAccount, IamCreateTenantAccountInput } from '@api/graphql.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service';
-import { IamCreateTenantAccountHandler } from './iam-create-tenant-account.handler';
-import { IamCreateTenantAccountService } from './iam-create-tenant-account.service';
+import { IamFindTenantAccountByIdService } from '../find/iam-find-tenant-account-by-id.service.js';
+import { IamCreateTenantAccountHandler } from './iam-create-tenant-account.handler.js';
+import { IamCreateTenantAccountService } from './iam-create-tenant-account.service.js';
 
 const TENANT_ID = 'a1111111-a111-4111-8111-111111111111'; // T
 const CHILD_ID = 'a1111111-a111-4111-8111-111111111112'; // F, child of T
@@ -31,16 +32,16 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamCreateTenantAccountHandler — tenant-scope escalation guard', () => {
   let handler: IamCreateTenantAccountHandler;
-  let createService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    createService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue(buildPayload()) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
-    eventEmitter = { emit: jest.fn() };
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(buildPayload()) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

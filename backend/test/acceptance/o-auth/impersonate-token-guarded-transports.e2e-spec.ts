@@ -1,11 +1,10 @@
 /**
  * E2E — impersonate-token flow, guarded transports (Task Group 6, add-account-impersonation).
  *
- * Covers what unit tests (phase 4) cannot reach: ts-jest cannot load `@Auth`-decorated
- * transport classes in isolation (the `@aurora/modules` barrel pulls the jwks-rsa/jose ESM
- * chain), so the guard/permission behavior of `OAuthCreateImpersonateTokenController` and
- * `OAuthCreateImpersonateTokenResolver` is proven here instead, via a REAL, fully-booted
- * `AppModule` (real DB, real Drizzle, real RS256 signing) driven with `supertest`.
+ * Covers what a unit test with a faked `ExecutionContext` cannot: the guard/permission
+ * behavior of `OAuthCreateImpersonateTokenController` and `OAuthCreateImpersonateTokenResolver`
+ * as NestJS's own request pipeline actually wires it, via a REAL, fully-booted `AppModule`
+ * (real DB, real Drizzle, real RS256 signing) driven with `supertest`.
  *
  * The three anti-escalation vetoes (V1/V2/V3) and the not-found/inactive/no-client refusal are
  * ALREADY unit-tested against the composite handler directly (phase 4) — this suite does not
@@ -26,30 +25,13 @@
  *    `o_auth_credential`/`o_auth_access_token` FKs to `iam_account` are `avoidConstraint: true`
  *    in the YAML (no DB-level FK), so this suite's rows never risk orphaning a shared table.
  *  - Self-sufficient: random ids per run; full cleanup in afterAll.
- *
- * Jest + @Auth ESM limitation: `AuroraHubConsumerAdapter` is mocked BEFORE any import to avoid
- * the jwks-rsa ESM chain ts-jest cannot transform (same mock every full-AppModule e2e in this
- * repo uses).
  */
 
-// Mock AuroraHubConsumerAdapter BEFORE any imports (ESM / jwks-rsa blocker).
-jest.mock(
-  '@aurora/modules/authentication/infrastructure/strategies/aurora-hub/aurora-hub-consumer.adapter',
-  () => ({
-    AuroraHubConsumerAdapter: class AuroraHubConsumerAdapterMock {
-      getPassportOptions() {
-        return { jwtFromRequest: () => null, secretOrKey: 'mock' };
-      }
-      validate(): Promise<Record<string, never>> {
-        return Promise.resolve({});
-      }
-    },
-  }),
-);
-
-import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder';
-// Deep import (NOT the '@aurora/modules' barrel) — see the ESM note above.
-import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports';
+import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
+// Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
+// AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
+// contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -61,7 +43,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../../src/app.module';
+import { AppModule } from '../../../src/app.module.js';
 
 const IMPERSONALIZE_PERMISSION = 'oAuth.credential.impersonalize';
 const CREDENTIAL_GET_PERMISSION = 'oAuth.credential.get';
@@ -74,7 +56,6 @@ describe('impersonate-token — guarded transports (e2e)', () => {
   let jwtSigner: IJwtSigner;
   let tmpKeysDir: string;
 
-  const RUN_ID = randomUUID().slice(0, 8);
   const REQUESTER_ID = randomUUID();
   const NO_PERMISSION_ID = randomUUID();
   const TARGET_ID_REST = randomUUID();
@@ -168,9 +149,7 @@ describe('impersonate-token — guarded transports (e2e)', () => {
     it('rejects an unauthenticated request with 401', async () => {
       await request(app.getHttpServer())
         .post('/o-auth/impersonate')
-        // Explicit Content-Type: the e2e harness's `mime` mock (jest-e2e moduleNameMapper) makes
-        // superagent's shorthand content-type lookup throw a byteLength TypeError on `.send({...})`
-        // — same documented constraint as user-sensitive-fields-masking.e2e-spec.ts.
+        // Explicit Content-Type, bypassing superagent's implicit `.type('json')` shorthand lookup.
         .set('Content-Type', 'application/json')
         .send({ targetAccountId: TARGET_ID_REST })
         .expect(401);

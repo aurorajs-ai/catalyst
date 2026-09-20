@@ -1,8 +1,8 @@
-import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql';
+import { SapIntegrationSapEventLogStatusEnum } from '@api/graphql.js';
 import {
   SapIntegrationFindSapEventLogService,
   SapIntegrationUpdateSapEventLogByIdService,
-} from '@app/sap-integration/sap-event-log';
+} from '@app/sap-integration/sap-event-log/index.js';
 import { Injectable, Logger } from '@nestjs/common';
 
 /**

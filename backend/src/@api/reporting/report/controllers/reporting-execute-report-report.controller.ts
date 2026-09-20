@@ -9,9 +9,9 @@
  *  - @CurrentAccount() param decorator — forwarded to handlerMeta.currentAccount.
  *    Without this the handler throws UnauthorizedException for every caller.
  */
-import { IamAccount } from '@api/graphql';
-import { ExecuteReportInput, ReportingExecuteReportReportHandler } from '@app/reporting/report';
-import { Auth } from '@aurora/decorators';
+import { IamAccount } from '@api/graphql.js';
+import { ExecuteReportInput, ReportingExecuteReportReportHandler } from '@app/reporting/report/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import {
   Auditing,
   AuditingMeta,

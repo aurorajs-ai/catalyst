@@ -74,7 +74,7 @@ describe('backend codegen — getRaw handler @Format decorator (Defect C)', () =
       const schema = loadSchema('iam', 'tag');
       const out = render(TEMPLATE_GET_RAW_HANDLER, buildTemplateData(schema));
 
-      expect(out).to.include("import { IamTagFieldSchema } from '@app/iam/tag/domain';");
+      expect(out).to.include("import { IamTagFieldSchema } from '@app/iam/tag/domain/index.js';");
     });
   });
 });

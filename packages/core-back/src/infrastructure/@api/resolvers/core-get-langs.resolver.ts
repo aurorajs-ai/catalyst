@@ -1,5 +1,5 @@
 import { Query, Resolver } from '@nestjs/graphql';
-import { CoreGetLangsHandler } from '../handlers';
+import { CoreGetLangsHandler } from '../handlers/index.js';
 
 @Resolver()
 export class CoreGetLangsResolver {

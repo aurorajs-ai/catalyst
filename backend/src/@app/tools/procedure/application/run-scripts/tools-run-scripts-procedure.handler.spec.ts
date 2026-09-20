@@ -3,25 +3,25 @@ import {
   ToolsProcedure,
   ToolsProcedureTypeEnum,
   ToolsUpdateProcedureByIdInput,
-} from '@api/graphql';
-import { ToolsGetProceduresService } from '@app/tools/procedure';
-import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services';
+} from '@api/graphql.js';
+import { ToolsGetProceduresService } from '@app/tools/procedure/index.js';
+import { ToolsExecuteProcedureService } from '@app/tools/procedure/shared/services/index.js';
 import { QueryDslValidator, DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { HttpException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ToolsRunScriptsProcedureHandler } from './tools-run-scripts-procedure.handler';
+import { ToolsRunScriptsProcedureHandler } from './tools-run-scripts-procedure.handler.js';
 
 describe('ToolsRunScriptsProcedureHandler', () => {
   let handler: ToolsRunScriptsProcedureHandler;
 
-  const getProceduresService = { main: jest.fn() };
-  const executeProcedureService = { executeDdl: jest.fn() };
-  const dbStub = { transaction: jest.fn() };
+  const getProceduresService = { main: vi.fn() };
+  const executeProcedureService = { executeDdl: vi.fn() };
+  const dbStub = { transaction: vi.fn() };
 
   const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       providers: [
         ToolsRunScriptsProcedureHandler,

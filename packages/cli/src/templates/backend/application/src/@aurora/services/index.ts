@@ -1,2 +1,2 @@
-export * from './bootstrap-gate';
-export * from './logger.service';
+export * from './bootstrap-gate.js';
+export * from './logger.service.js';

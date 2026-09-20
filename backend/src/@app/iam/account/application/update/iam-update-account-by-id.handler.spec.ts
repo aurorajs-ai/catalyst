@@ -1,18 +1,19 @@
-import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql';
+import type { Mock } from 'vitest';
+import { IamAccount, IamAccountTypeEnum, IamUpdateAccountByIdInput } from '@api/graphql.js';
 import {
   IamFindAccountByIdService,
   IamGetAccountsService,
   IamUpdateAccountByIdService,
-} from '@app/iam/account';
-import { IamGetRolesService } from '@app/iam/role';
-import { IamPermissions } from '@app/iam/shared';
-import { IamGetTenantsService } from '@app/iam/tenant';
-import { IamUpdateUserByIdService } from '@app/iam/user';
-import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter';
-import { IAM_CLIENT_READER } from '@bridges/iam/client';
+} from '@app/iam/account/index.js';
+import { IamGetRolesService } from '@app/iam/role/index.js';
+import { IamPermissions } from '@app/iam/shared/index.js';
+import { IamGetTenantsService } from '@app/iam/tenant/index.js';
+import { IamUpdateUserByIdService } from '@app/iam/user/index.js';
+import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
+import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
-import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler';
+import { IamUpdateAccountByIdHandler } from './iam-update-account-by-id.handler.js';
 
 const ACCOUNT_ID = 'a1111111-a111-4111-8111-111111111111';
 const CLIENT_OLD = 'c0000000-c000-4000-8000-000000000001';
@@ -80,28 +81,28 @@ const buildCaller = (overrides: Partial<IamAccount> = {}): IamAccount =>
 
 describe('IamUpdateAccountByIdHandler', () => {
   let handler: IamUpdateAccountByIdHandler;
-  let updateByIdService: { main: jest.Mock };
-  let findByIdService: { main: jest.Mock };
-  let getAccountsService: { main: jest.Mock };
-  let getRolesService: { main: jest.Mock };
-  let getTenantsService: { main: jest.Mock };
-  let clientReader: { findByIdWithApplications: jest.Mock };
-  let userUpdateByIdService: { main: jest.Mock };
-  let eventEmitter: { emit: jest.Mock };
+  let updateByIdService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getAccountsService: { main: Mock };
+  let getRolesService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let clientReader: { findByIdWithApplications: Mock };
+  let userUpdateByIdService: { main: Mock };
+  let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
-    updateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    findByIdService = { main: jest.fn().mockResolvedValue(buildExisting()) };
-    getAccountsService = { main: jest.fn().mockResolvedValue([]) };
-    getRolesService = { main: jest.fn().mockResolvedValue([]) };
-    getTenantsService = { main: jest.fn().mockResolvedValue([]) };
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(buildExisting()) };
+    getAccountsService = { main: vi.fn().mockResolvedValue([]) };
+    getRolesService = { main: vi.fn().mockResolvedValue([]) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
     clientReader = {
-      findByIdWithApplications: jest
+      findByIdWithApplications: vi
         .fn()
         .mockResolvedValue({ id: CLIENT_OLD, applicationCodes: [] }),
     };
-    userUpdateByIdService = { main: jest.fn().mockResolvedValue(undefined) };
-    eventEmitter = { emit: jest.fn() };
+    userUpdateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

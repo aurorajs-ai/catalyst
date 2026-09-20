@@ -22,14 +22,10 @@
 # `backend/package.json` is in the path filter — its `pg` range is exactly what forked `pg` and
 # `drizzle-orm` into two physical copies once already.
 #
-# Deliberately NOT running a full lint here. The package's `lint` script carries `--fix`, so what
-# it reports is what SURVIVES a rewrite of the sources, not what the tree contains. Measured
-# non-destructively — `eslint --no-fix "src/**/*.ts"` from inside the package — it is 132 errors,
-# 128 of them auto-fixable; `pnpm back:lint` reports 264. None are related to the consolidation and
-# none were ever gated by a workflow. Adding lint to CI is worth doing, but as its own change that
-# also fixes the backlog — a job that is red from the first run teaches everyone to ignore it.
-# `test:boundary` is not that: it spawns ESLint over a single generated fixture to assert one rule
-# fires, so the pre-existing backlog cannot make it red.
+# Deliberately NOT running a full lint here — adding a lint gate to CI is its own change (a job
+# that starts red teaches everyone to ignore it), independent of which findings the tree currently
+# holds. `test:boundary` is not that: it spawns oxlint over a single generated fixture to assert
+# one rule fires, so the state of the rest of the tree cannot make it red.
 name: core-back tests
 
 on:

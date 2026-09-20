@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-option.aurora.yaml
  */
-import { ToolsCustomFieldOptionDto } from '@api/tools/custom-field-option';
-import { ToolsFindCustomFieldOptionByIdHandler } from '@app/tools/custom-field-option';
-import { Auth } from '@aurora/decorators';
+import { ToolsCustomFieldOptionDto } from '@api/tools/custom-field-option/index.js';
+import { ToolsFindCustomFieldOptionByIdHandler } from '@app/tools/custom-field-option/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

@@ -2,9 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/sales-invoice-position.aurora.yaml
  */
-import { BusinessPartnerPortalSalesInvoicePosition } from '@api/graphql';
-import { BusinessPartnerPortalDeleteSalesInvoicePositionByIdHandler } from '@app/business-partner-portal/sales-invoice-position';
-import { Auth } from '@aurora/decorators';
+import { BusinessPartnerPortalSalesInvoicePosition } from '@api/graphql.js';
+import { BusinessPartnerPortalDeleteSalesInvoicePositionByIdHandler } from '@app/business-partner-portal/sales-invoice-position/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 

@@ -10,7 +10,7 @@
  * future edit that regresses either back to `varchar` fails loudly instead of silently
  * re-opening the leak (proposal.md, design.md D1/D9).
  */
-import { IamUserFieldSchema } from './iam-user.field-schema';
+import { IamUserFieldSchema } from './iam-user.field-schema.js';
 
 describe('IamUserFieldSchema', () => {
   it('declares `twoFactorAuthenticationSecret` as type: "secret" (BR-IAM-USER-001)', () => {

@@ -19,10 +19,10 @@ import { DynamicModule } from '@nestjs/common';
 // We set this variable inside the mock so the test can call the factory directly.
 let capturedFactory: ((...args: unknown[]) => unknown) | undefined;
 
-jest.mock('@nestjs-modules/mailer', () => {
+vi.mock('@nestjs-modules/mailer', () => {
   return {
     MailerModule: {
-      forRootAsync: jest.fn((opts: { useFactory?: (...args: unknown[]) => unknown }) => {
+      forRootAsync: vi.fn((opts: { useFactory?: (...args: unknown[]) => unknown }) => {
         if (opts?.useFactory) {
           capturedFactory = opts.useFactory;
         }
@@ -32,22 +32,25 @@ jest.mock('@nestjs-modules/mailer', () => {
   };
 });
 
-jest.mock('nestjs-i18n', () => {
+vi.mock('nestjs-i18n', () => {
   const AcceptLanguageResolver = class {};
   const QueryResolver = class {};
   const I18nModule = {
-    forRoot: jest.fn(() => ({ module: class MockI18nModule {} })),
+    forRoot: vi.fn(() => ({ module: class MockI18nModule {} })),
   };
   return { AcceptLanguageResolver, QueryResolver, I18nModule, I18nService: class {} };
 });
 
-jest.mock('@config/mailer', () => ({
+vi.mock('@config/mailer/index.js', () => ({
   MailerTransportModule: class MockMailerTransportModule {},
 }));
 
-// Import the module under test AFTER the mocks are registered by jest.mock() (which is hoisted).
-
-const { MailerCLientModule } = require('./mailer-client.module') as {
+// Import the module under test AFTER the mocks are registered by vi.mock() (which is hoisted).
+// A dynamic import, not a static one: `require('./x')` (no extension) does not resolve a
+// TypeScript file under Vitest — its require shim only tries the Node CJS extensions
+// (.js/.json/.node), not .ts, unlike ts-jest's moduleFileExtensions. Top-level await is
+// legal here because Vitest evaluates spec files as ES modules.
+const { MailerCLientModule } = (await import('./mailer-client.module.js')) as {
   MailerCLientModule: { forRootAsync: () => DynamicModule };
 };
 
@@ -56,7 +59,7 @@ describe('MailerCLientModule.forRootAsync()', () => {
 
   beforeEach(() => {
     capturedFactory = undefined;
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   afterAll(() => {
@@ -113,10 +116,10 @@ describe('MailerCLientModule.forRootAsync()', () => {
 
       expect(capturedFactory).toBeDefined();
 
-      const mockConfigService = { get: jest.fn().mockReturnValue('noreply@example.com') };
-      const mockI18nService = { t: jest.fn((key: string) => key) };
+      const mockConfigService = { get: vi.fn().mockReturnValue('noreply@example.com') };
+      const mockI18nService = { t: vi.fn((key: string) => key) };
       const mockMailerTransportService = {
-        getTransport: jest.fn().mockReturnValue({ host: 'smtp.example.com' }),
+        getTransport: vi.fn().mockReturnValue({ host: 'smtp.example.com' }),
       };
 
       const config = capturedFactory(
@@ -131,16 +134,16 @@ describe('MailerCLientModule.forRootAsync()', () => {
       expect(adapter).toBeInstanceOf(MjmlAdapter);
     });
 
-    it('invokes the wired t helper (backed by I18nService) when a template renders {{t}}', (done) => {
+    it('invokes the wired t helper (backed by I18nService) when a template renders {{t}}', async () => {
       MailerCLientModule.forRootAsync();
 
       expect(capturedFactory).toBeDefined();
 
-      const i18nSpy = jest.fn((_key: string, _opts?: unknown) => 'TRANSLATED');
+      const i18nSpy = vi.fn((_key: string, _opts?: unknown) => 'TRANSLATED');
       const config = capturedFactory(
-        { get: jest.fn().mockReturnValue('noreply@example.com') },
+        { get: vi.fn().mockReturnValue('noreply@example.com') },
         { t: i18nSpy },
-        { getTransport: jest.fn().mockReturnValue({ host: 'smtp.example.com' }) },
+        { getTransport: vi.fn().mockReturnValue({ host: 'smtp.example.com' }) },
       ) as { template: { adapter: InstanceType<typeof MjmlAdapter>; dir: string } };
 
       const mail: { data: { template: string; context: Record<string, unknown>; html?: string } } =
@@ -156,23 +159,28 @@ describe('MailerCLientModule.forRootAsync()', () => {
           },
         };
 
-      config.template.adapter.compile(
-        mail,
-        (err?: unknown) => {
-          try {
-            expect(err).toBeFalsy();
-            // The wired i18nSpy (the REAL I18nService mock) must have been invoked by the template.
-            expect(i18nSpy).toHaveBeenCalledWith(
-              'iam.PasswordRecovery',
-              expect.objectContaining({ lang: 'en' }),
-            );
-            done();
-          } catch (e) {
-            done(e as Error);
-          }
-        },
-        { template: { dir: config.template.dir } },
-      );
+      // MjmlAdapter.compile() takes a Node-style (err, ...) callback, not a Promise — wrapped
+      // here rather than using the test's own `done` parameter: Vitest 4 removed that legacy
+      // Mocha-style API ("done() callback is deprecated, use promise instead").
+      await new Promise<void>((resolve, reject) => {
+        config.template.adapter.compile(
+          mail,
+          (err?: unknown) => {
+            try {
+              expect(err).toBeFalsy();
+              // The wired i18nSpy (the REAL I18nService mock) must have been invoked by the template.
+              expect(i18nSpy).toHaveBeenCalledWith(
+                'iam.PasswordRecovery',
+                expect.objectContaining({ lang: 'en' }),
+              );
+              resolve();
+            } catch (e) {
+              reject(e as Error);
+            }
+          },
+          { template: { dir: config.template.dir } },
+        );
+      });
     });
   });
 });

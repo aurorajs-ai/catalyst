@@ -8,13 +8,11 @@
  * empty so dashboard.module.ts can keep spreading them. Re-apply after regen.
  */
 // 1 - export DTOs
-export { DashboardLayoutItemDto } from './dto/dashboard-layout-item.dto';
+export { DashboardLayoutItemDto } from './dto/dashboard-layout-item.dto.js';
 
 // 2 - export controllers
-export {};
 
 // 3 - export resolvers
-export {};
 
 // 4 - import controllers
 

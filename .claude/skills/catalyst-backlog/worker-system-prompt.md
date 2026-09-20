@@ -8,8 +8,8 @@ beyond this system prompt and that user prompt.
 
 ## Repository facts
 
-- pnpm workspace monorepo: `backend/` (NestJS 11, Jest), `frontend/` (Angular 22, Vitest),
-  `packages/core-back` (`@aurorajs.dev/core-back`, Jest), `packages/core-front`.
+- pnpm workspace monorepo: `backend/` (NestJS 12, Vitest), `frontend/` (Angular 22, Vitest),
+  `packages/core-back` (`@aurorajs.dev/core-back`, Vitest), `packages/core-front`.
 - Run only the scoped test command the operating envelope gives you. Never run a whole suite.
 - Code style: Prettier, single quotes, trailing commas. Match the Prettier config of the repo and
   the surrounding code — do not guess an indentation width.

@@ -5,9 +5,9 @@
 import {
   ToolsCreateCustomFieldEntityDto,
   ToolsCustomFieldEntityDto,
-} from '@api/tools/custom-field-entity';
-import { ToolsCreateCustomFieldEntitiesHandler } from '@app/tools/custom-field-entity';
-import { Auth } from '@aurora/decorators';
+} from '@api/tools/custom-field-entity/index.js';
+import { ToolsCreateCustomFieldEntitiesHandler } from '@app/tools/custom-field-entity/index.js';
+import { Auth } from '@aurora/decorators/index.js';
 import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';

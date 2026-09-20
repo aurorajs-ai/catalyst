@@ -6,60 +6,60 @@ import {
   ProductionPlanningHandlers,
   ProductionPlanningRepositories,
   ProductionPlanningServices,
-} from '@app/production-planning';
-import { AuthenticationModule } from '@aurora/modules';
-import { SharedModule } from '@aurora/shared.module';
+} from '@app/production-planning/index.js';
+import { AuthenticationModule } from '@aurora/modules/index.js';
+import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
 import {
   ProductionPlanningAccountProductionOrderPositionApiControllers,
   ProductionPlanningAccountProductionOrderPositionApiResolvers,
-} from './account-production-order-position';
+} from './account-production-order-position/index.js';
 import {
   ProductionPlanningEquipmentApiControllers,
   ProductionPlanningEquipmentApiResolvers,
-} from './equipment';
+} from './equipment/index.js';
 import {
   ProductionPlanningEquipmentFormatApiControllers,
   ProductionPlanningEquipmentFormatApiResolvers,
-} from './equipment-format';
+} from './equipment-format/index.js';
 import {
   ProductionPlanningEquipmentProcessApiControllers,
   ProductionPlanningEquipmentProcessApiResolvers,
-} from './equipment-process';
+} from './equipment-process/index.js';
 import {
   ProductionPlanningIssueTypeApiControllers,
   ProductionPlanningIssueTypeApiResolvers,
-} from './issue-type';
+} from './issue-type/index.js';
 import {
   ProductionPlanningProcessApiControllers,
   ProductionPlanningProcessApiResolvers,
-} from './process';
+} from './process/index.js';
 import {
   ProductionPlanningProductApiControllers,
   ProductionPlanningProductApiResolvers,
-} from './product';
+} from './product/index.js';
 import {
   ProductionPlanningProductionCenterApiControllers,
   ProductionPlanningProductionCenterApiResolvers,
-} from './production-center';
+} from './production-center/index.js';
 import {
   ProductionPlanningProductionDashboardGateways,
   ProductionPlanningProductionDashboardSubscribers,
-} from './production-dashboard';
+} from './production-dashboard/index.js';
 import {
   ProductionPlanningProductionOrderHeaderApiControllers,
   ProductionPlanningProductionOrderHeaderApiResolvers,
-} from './production-order-header';
+} from './production-order-header/index.js';
 import {
   ProductionPlanningProductionOrderPositionApiControllers,
   ProductionPlanningProductionOrderPositionApiResolvers,
-} from './production-order-position';
+} from './production-order-position/index.js';
 import {
   ProductionPlanningProductionOrderPositionEventApiControllers,
   ProductionPlanningProductionOrderPositionEventApiResolvers,
-} from './production-order-position-event';
-import { ProductionPlanningSeeder } from './production-planning.seeder';
-import { ProductionPlanningRoomApiControllers, ProductionPlanningRoomApiResolvers } from './room';
+} from './production-order-position-event/index.js';
+import { ProductionPlanningSeeder } from './production-planning.seeder.js';
+import { ProductionPlanningRoomApiControllers, ProductionPlanningRoomApiResolvers } from './room/index.js';
 
 @Module({
   // AuthenticationModule: direct import (same pattern as OAuthModule) so the

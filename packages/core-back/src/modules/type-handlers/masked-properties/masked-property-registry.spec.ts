@@ -1,11 +1,11 @@
-import { FieldSchema } from '../shared/type-handler.types';
+import { FieldSchema } from '../shared/type-handler.types.js';
 import {
   getRegisteredAggregateNames,
   getRegisteredSchema,
   isMaskedPropertyType,
   MASKED_PROPERTY_TYPES,
   registerMaskedPropertySchemas,
-} from './masked-property-registry';
+} from './masked-property-registry.js';
 
 const IamUserSchema: FieldSchema[] = [
   { name: 'id', type: 'id', nullable: false },

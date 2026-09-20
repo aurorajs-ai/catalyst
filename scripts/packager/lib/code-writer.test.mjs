@@ -19,6 +19,7 @@ import {
   removeAppsImports,
   removeAppsReferencingElements,
   removeBcEntriesFromNavObject,
+  removeImport,
   removeObjectItemsByPropertyValue,
   removeProviderFromArray,
   removeSpreadAssignmentsFromObjectLiteral,
@@ -624,5 +625,42 @@ describe('removeAppsReferencingElements (real helper)', () => {
     removeAppsReferencingElements(arr);
 
     assert.equal(arr.getElements().length, 1, 'a non-import call referencing apps/ must survive');
+  });
+});
+
+describe('removeImport (real helper)', () => {
+  it('removes the import declaration whose specifier matches exactly', () => {
+    const sf = createInMemorySourceFile("import { Foo } from '@app/iam/index.js';\n");
+
+    removeImport(sf, '@app/iam/index.js');
+
+    assert.equal(sf.getImportDeclarations().length, 0);
+  });
+
+  it('throws, naming the file and the specifier, when nothing matches', () => {
+    // The defect this guards: a caller passing the pre-sweep extensionless form
+    // ('@app/iam') against a source file whose specifier is now explicit
+    // ('@app/iam/index.js') must not silently do nothing — the packager would ship a
+    // scaffold with a dangling import and nobody would see the miss.
+    const sf = createInMemorySourceFile("import { Foo } from '@app/iam/index.js';\n");
+
+    assert.throws(
+      () => removeImport(sf, '@app/iam'),
+      (error) => {
+        assert.match(error.message, /@app\/iam/);
+        assert.match(error.message, /in-memory\.ts/);
+        return true;
+      },
+    );
+  });
+
+  it('does not silently no-op when the specifier extension differs from the source', () => {
+    // Same defect, phrased as the exact regression this task fixes: the sweep rewrote
+    // '@app/iam/iam.module' to '@app/iam/iam.module.js'; a call site still passing the
+    // extensionless form must fail loudly instead of leaving the import in place.
+    const sf = createInMemorySourceFile("import { IamModule } from '@app/iam/iam.module.js';\n");
+
+    assert.throws(() => removeImport(sf, '@app/iam/iam.module'));
+    assert.equal(sf.getImportDeclarations().length, 1, 'the import must still be there — untouched');
   });
 });

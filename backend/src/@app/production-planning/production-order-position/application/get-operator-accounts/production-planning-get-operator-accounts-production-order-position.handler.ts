@@ -6,9 +6,9 @@ import {
   IProductionPlanningOperatorAccountReader,
   PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,
   ProductionPlanningOperatorAccount,
-} from '@bridges/production-planning/operator-account/ports';
-import { IToolsKeyValueConfig, TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports';
-import { ProductionPlanningKeysEnum } from '@app/production-planning/shared';
+} from '@bridges/production-planning/operator-account/ports/index.js';
+import { IToolsKeyValueConfig, TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
+import { ProductionPlanningKeysEnum } from '@app/production-planning/shared/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 
 /**

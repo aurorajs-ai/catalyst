@@ -1,2 +1,2 @@
-export * from './iam-account-provisioner.port';
-export * from './iam-account-provisioner.token';
+export * from './iam-account-provisioner.port.js';
+export * from './iam-account-provisioner.token.js';

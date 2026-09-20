@@ -2,16 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/hub/app.aurora.yaml
  */
-import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql';
+import { HubApp, HubAppCredentials, HubCreateAppInput } from '@api/graphql.js';
 // Deep service imports (NOT the '@app/hub/app' barrel): this handler is
 // deep-imported FIRST by the hub e2e specs; a self-barrel import makes the
 // barrel evaluate mid-handler-initialization and freeze `undefined` into
 // HubAppHandlers — NestJS then throws the misleading "circular dependency
 // detected inside HubModule" at TestingModule.compile().
-import { HubCreateAppService } from '@app/hub/app/application/create/hub-create-app.service';
-import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service';
-import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain';
-import { hubValidateRedirectUri } from '@app/hub/app/shared';
+import { HubCreateAppService } from '@app/hub/app/application/create/hub-create-app.service.js';
+import { HubFindAppByIdService } from '@app/hub/app/application/find/hub-find-app-by-id.service.js';
+import { HubAppFieldSchema, hubAppAccessPermissionName } from '@app/hub/app/domain/index.js';
+import { hubValidateRedirectUri } from '@app/hub/app/shared/index.js';
 import {
   ApplySchema,
   DRIZZLE_CONNECTION,
@@ -19,12 +19,12 @@ import {
   HandlerMeta,
   QueryStatement,
 } from '@aurorajs.dev/core-back';
-import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context';
-import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context';
-import type { IIamPermissionWriter } from '@bridges/iam/permission';
-import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission';
-import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application';
-import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application';
+import type { IIamBoundedContextWriter } from '@bridges/iam/bounded-context/index.js';
+import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
+import type { IIamPermissionWriter } from '@bridges/iam/permission/index.js';
+import { IAM_PERMISSION_WRITER } from '@bridges/iam/permission/index.js';
+import type { IOAuthApplicationProvisioner } from '@bridges/o-auth/application/index.js';
+import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import {
   BadRequestException,
   ConflictException,

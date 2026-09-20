@@ -21,19 +21,18 @@
  *     - Returns true on success.
  *
  * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller).
- * ESM cascade workaround: same jest.mock pattern as other hub handler specs.
+ * Dependency-isolation mocking: same vi.mock pattern as other hub handler specs.
  */
 
-// Block ESM cascade before any imports
-jest.mock('@api/graphql', () => ({}));
-jest.mock('@app/hub/app', () => ({}));
-jest.mock('@app/hub/app/domain', () => ({}));
-jest.mock('@app/hub/app-account', () => ({
+vi.mock('@api/graphql.js', () => ({}));
+vi.mock('@app/hub/app/index.js', () => ({}));
+vi.mock('@app/hub/app/domain/index.js', () => ({}));
+vi.mock('@app/hub/app-account/index.js', () => ({
   HubFindAppAccountByIdService: class HubFindAppAccountByIdService {},
   HubCreateAppAccountService: class HubCreateAppAccountService {},
   HubUpdateAppAccountByIdService: class HubUpdateAppAccountByIdService {},
 }));
-jest.mock('@aurorajs.dev/core-back', () => ({
+vi.mock('@aurorajs.dev/core-back', () => ({
   ApplySchema: () => (_t: unknown, _k: unknown, d: unknown) => d,
   EmitEvent: () => (_t: unknown, _k: unknown, d: unknown) => d,
   HandlerMeta: class {},
@@ -44,11 +43,11 @@ import {
   HubCreateAppAccountService,
   HubFindAppAccountByIdService,
   HubUpdateAppAccountByIdService,
-} from '@app/hub/app-account';
+} from '@app/hub/app-account/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
-import { HubSaveMyLaunchpadLayoutAppHandler } from './hub-save-my-launchpad-layout-app.handler';
+import { HubSaveMyLaunchpadLayoutAppHandler } from './hub-save-my-launchpad-layout-app.handler.js';
 
 // ── Test fixtures ────────────────────────────────────────────────────────────
 
@@ -61,7 +60,7 @@ const APP_ID_2 = 'a0000002-0000-4000-8000-000000000002';
 const SMALLINT_MIN = -32768;
 const SMALLINT_MAX = 32767;
 
-/** Structural mirror of HubSaveMyLaunchpadLayoutItemInput — safe to use without importing @api/graphql (jest.mock'd) */
+/** Structural mirror of HubSaveMyLaunchpadLayoutItemInput — safe to use without importing @api/graphql (vi.mock'd) */
 type LayoutItemInput = {
   appId: string;
   isFavorite: boolean;
@@ -95,13 +94,13 @@ function makePivotRow(overrides: Record<string, unknown> = {}): Record<string, u
 describe('HubSaveMyLaunchpadLayoutAppHandler', () => {
   let handler: HubSaveMyLaunchpadLayoutAppHandler;
 
-  const findByIdService = { main: jest.fn() };
-  const createService = { main: jest.fn() };
-  const updateService = { main: jest.fn() };
-  const eventEmitter = { emit: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const createService = { main: vi.fn() };
+  const updateService = { main: vi.fn() };
+  const eventEmitter = { emit: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         HubSaveMyLaunchpadLayoutAppHandler,

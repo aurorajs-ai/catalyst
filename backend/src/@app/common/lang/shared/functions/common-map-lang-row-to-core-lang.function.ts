@@ -1,4 +1,4 @@
-import { CommonLang, CommonLangDirEnum, CoreLang, CoreLangDir } from '@api/graphql';
+import { CommonLang, CommonLangDirEnum, CoreLang, CoreLangDir } from '@api/graphql.js';
 
 // CommonLangDirEnum and CoreLangDir carry the same string values (LTR/RTL) but
 // are distinct generated enum types — this map is the explicit narrowing

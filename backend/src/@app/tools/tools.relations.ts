@@ -4,13 +4,13 @@
  */
 import { defineRelations } from 'drizzle-orm';
 
-import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definition';
-import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity';
-import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group';
-import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option';
-import { toolsKeyValueTable } from '@app/tools/key-value';
-import { toolsMigrationTable } from '@app/tools/migration';
-import { toolsProcedureTable } from '@app/tools/procedure';
+import { toolsCustomFieldDefinitionTable } from '@app/tools/custom-field-definition/index.js';
+import { toolsCustomFieldEntityTable } from '@app/tools/custom-field-entity/index.js';
+import { toolsCustomFieldGroupTable } from '@app/tools/custom-field-group/index.js';
+import { toolsCustomFieldOptionTable } from '@app/tools/custom-field-option/index.js';
+import { toolsKeyValueTable } from '@app/tools/key-value/index.js';
+import { toolsMigrationTable } from '@app/tools/migration/index.js';
+import { toolsProcedureTable } from '@app/tools/procedure/index.js';
 
 export const toolsSchema = {
   toolsKeyValue: toolsKeyValueTable,

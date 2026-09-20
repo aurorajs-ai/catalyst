@@ -77,7 +77,7 @@
     // module graph, possibly cyclic, into the drizzle-kit schema parser.
     importsArray.push({
       items: [`${targetBc}${targetMod}Table`],
-      path: `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}/infrastructure/drizzle/${it.fmt.toKebabCase(targetBcSegment)}-drizzle-${it.fmt.toKebabCase(targetModSegment)}.schema`,
+      path: `${it.config.APP_CONTAINER}/${prop.relationship.modulePath}/infrastructure/drizzle/${it.fmt.toKebabCase(targetBcSegment)}-drizzle-${it.fmt.toKebabCase(targetModSegment)}.schema.js`,
     });
   }
   const selfTableConst = `${it.fmt.toCamelCase(it.schema.boundedContextName)}${it.fmt.toPascalCase(it.schema.moduleName)}Table`;

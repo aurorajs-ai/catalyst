@@ -10,15 +10,15 @@
 // Same DI shape as the validate handler: find-by-id + update-by-id services
 // injected via the module's own barrel (established sibling pattern in this
 // module, see business-partner-portal-update-supplier-document-by-id.handler.ts).
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql';
+import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
 import {
   BusinessPartnerPortalFindSupplierDocumentByIdService,
   BusinessPartnerPortalUpdateSupplierDocumentByIdService,
-} from '@app/business-partner-portal/supplier-document';
+} from '@app/business-partner-portal/supplier-document/index.js';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { BusinessPartnerPortalRejectSupplierDocumentHandler } from './business-partner-portal-reject-supplier-document.handler';
+import { BusinessPartnerPortalRejectSupplierDocumentHandler } from './business-partner-portal-reject-supplier-document.handler.js';
 
 const DOCUMENT_ID = 'doc-uuid-2222';
 
@@ -29,11 +29,11 @@ const buildDocument = (status: BusinessPartnerPortalSupplierDocumentStatusEnum) 
 
 describe('BusinessPartnerPortalRejectSupplierDocumentHandler', () => {
   let handler: BusinessPartnerPortalRejectSupplierDocumentHandler;
-  const findByIdService = { main: jest.fn() };
-  const updateByIdService = { main: jest.fn() };
+  const findByIdService = { main: vi.fn() };
+  const updateByIdService = { main: vi.fn() };
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalRejectSupplierDocumentHandler,

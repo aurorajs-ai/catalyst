@@ -1,5 +1,5 @@
-import { ValidationRules } from '../types';
-import { CoordinateValueObject } from './coordinate.value-object';
+import { ValidationRules } from '../types/index.js';
+import { CoordinateValueObject } from './coordinate.value-object.js';
 
 class MockCoordinateValueObject extends CoordinateValueObject {
   public readonly type: string = 'MockCoordinateValueObject';
