@@ -2,8 +2,8 @@
  * TDD — W6 Phase 8.1 + W2 Phase 3.1 + fix-sap-event-log-attempt-semantics
  *
  * Tests the dispatch logic of SapSyncWorker directly (NOT via the full NestJS
- * TestingModule with the real @Processor decorator) to avoid the BullMQ +
- * ts-jest ESM incompatibility documented in gotcha 3 of the backend map.
+ * TestingModule with the real @Processor decorator), so this unit test needs no
+ * real BullMQ/Redis connection.
  *
  * Strategy: instantiate SapSyncWorker with manually constructed mock deps and
  * call dispatch() / onWorkerFailed() directly.
@@ -85,7 +85,7 @@ function makeRegistry(projectors: SapEventProjector[]): MockRegistry {
 }
 
 // ---------------------------------------------------------------------------
-// Factory: build a worker with mock deps (bypasses @Processor ESM limit)
+// Factory: build a worker with mock deps (no real BullMQ/Redis connection)
 // ---------------------------------------------------------------------------
 
 function buildWorker(
@@ -95,7 +95,7 @@ function buildWorker(
   syncState: Partial<SyncStateService>,
   sapSyncError: Partial<SapSyncErrorService> = { record: vi.fn().mockResolvedValue(undefined) },
 ): SapSyncWorker {
-  // Direct instantiation avoids @Processor ESM wiring in ts-jest
+  // Direct instantiation avoids wiring a real @Processor/BullMQ worker
   return new SapSyncWorker(
     registry as never,
     sap as never,

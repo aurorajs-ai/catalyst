@@ -66,8 +66,8 @@ function keyOf(event: SapEvent): string | null {
  * CloudEvents type.
  *
  * Test strategy: dispatch() and onWorkerFailed() are public methods tested
- * directly without TestingModule to avoid the BullMQ + ts-jest ESM limit
- * (gotcha 3 in the backend map).
+ * directly without TestingModule, so their unit tests need no real BullMQ/Redis
+ * connection.
  */
 @Injectable()
 @Processor(SAP_SYNC_QUEUE)
@@ -99,7 +99,7 @@ export class SapSyncWorker extends WorkerHost {
 
   /**
    * Core dispatch logic — extracted so tests can call it directly without
-   * wiring the @Processor decorator (ESM incompatibility with ts-jest).
+   * wiring a real @Processor/BullMQ worker.
    *
    * @param attemptsMade - The 1-indexed attempt count to record on success.
    *   Defaults to 1 (direct-call test seam — no BullMQ Job object available).

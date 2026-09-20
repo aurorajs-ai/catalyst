@@ -7,7 +7,7 @@
  *   3. Returns an empty array (not an error) when the account has no preferences.
  *   4. Two different accounts each get only their own rows.
  *
- * ESM cascade workaround: same vi.mock pattern as hub-create-app.handler.spec.ts.
+ * Dependency-isolation mocking: same vi.mock pattern as hub-create-app.handler.spec.ts.
  */
 
 vi.mock('@api/graphql.js', () => ({}));

@@ -5,13 +5,13 @@
 //
 // Design constraints respected:
 //   - Testing the HANDLER directly (not the @Auth-decorated resolver/controller).
-//     The Auth module drags ESM into ts-jest; see Jest+@Auth ESM limitation.
 //   - @EmitEvent and @ApplySchema fire inside TestingModule; provide EventEmitter2 mock.
 //   - Sequelize.transaction is mocked to run the callback synchronously.
 //   - Both writer ports injected via Symbol tokens (IAM_PERMISSION_WRITER / IAM_BOUNDED_CONTEXT_WRITER).
 //
-// ESM cascade: @app/hub/app → @app/hub/app/domain → hub-app.field-schema.ts →
-//   @app/o-auth/application (field-schema) → @aurorajs.dev/core-back → core-back ESM.
+// Dependency-isolation mocking below: @app/hub/app → @app/hub/app/domain →
+//   hub-app.field-schema.ts → @app/o-auth/application (field-schema) →
+//   @aurorajs.dev/core-back pulls a heavy dependency graph this unit test does not need.
 
 // HubApp/HubAppCredentials/HubCreateAppInput are used only as TYPE annotations in the
 // handler, but esbuild's single-file transform cannot tell type-only usage from value

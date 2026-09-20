@@ -8,14 +8,13 @@
  * Security invariant:
  *   The handler NEVER uses a caller-supplied accountId; it always uses currentAccount.id.
  *
- * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller —
- *   Jest+@Auth ESM limitation, project memory).
+ * Pattern: test the HANDLER directly (never the @Auth-decorated resolver/controller).
  *
- * ESM cascade workaround: the hub/app module chain imports o-auth → core-back.
- * We mock the modules that trigger the cascade, following the pattern in hub-create-app.handler.spec.ts.
+ * Dependency-isolation mocking: the hub/app module chain imports o-auth → core-back,
+ * a heavy dependency graph this unit test does not need. We mock the modules that
+ * pull it in, following the pattern in hub-create-app.handler.spec.ts.
  */
 
-// Block the ESM cascade before any imports
 vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@app/hub/app/index.js', () => ({}));
 vi.mock('@app/hub/app/domain/index.js', () => ({}));

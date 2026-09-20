@@ -8,7 +8,7 @@
  *   HubFindAppHandler is another hub/app read path and must apply the SAME strip
  *   uniformly, or a client could eager-load through this path instead.
  *
- * ESM cascade workaround — same vi.mock pattern as hub-get-apps.handler.spec.ts.
+ * Dependency-isolation mocking — same vi.mock pattern as hub-get-apps.handler.spec.ts.
  */
 
 vi.mock('@api/graphql.js', () => ({}));

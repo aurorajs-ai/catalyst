@@ -21,7 +21,7 @@
  *     Items are persisted through DashboardCreateLayoutItemHandler.main (so @ApplySchema
  *     runs); smallint geometry is range-validated and the item count is capped (DoS).
  *
- * ESM cascade workaround: mock heavy modules that drag ESM at class-load time.
+ * Dependency-isolation mocking: mock heavy modules this unit test does not need.
  */
 
 vi.mock('@api/graphql.js', () => ({}));

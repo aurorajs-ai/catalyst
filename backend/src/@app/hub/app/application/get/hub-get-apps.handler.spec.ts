@@ -14,16 +14,13 @@
  * before calling the service.  `where` / `order` / `limit` / `offset` are
  * legitimate filters and MUST be preserved.
  *
- * ESM cascade workaround — same vi.mock pattern as hub-create-app.handler.spec.ts:
+ * Dependency-isolation mocking — same vi.mock pattern as hub-create-app.handler.spec.ts:
  *   @api/graphql, @app/hub/app, @app/hub/app/domain, @aurorajs.dev/core-back
  *   all pull in a heavy dependency graph; we replace them with no-op shims.
  *   @Format is shimmed to a no-op so the handler's return value is not transformed;
  *   the tests assert on service call arguments, not on formatted output.
  */
 
-// Block the ESM cascade before any imports.
-// The handler imports QueryStatement from @aurorajs.dev/core-back, which transitively
-// pulls in the module's full dependency graph. We mock the whole chain for isolation.
 vi.mock('@api/graphql.js', () => ({}));
 // The handler deep-imports its service (cycle-proofing — see the handler's
 // import comment), so the DEEP path carries the canonical stub class; the

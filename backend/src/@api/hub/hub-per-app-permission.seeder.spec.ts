@@ -10,7 +10,8 @@
 // Gate: only runs when bootstrapSeederIsEnabled() returns true.
 // Registration: OnApplicationBootstrap provider in HubModule.
 //
-// ESM workarounds: mock the packages that pull ESM into the test environment.
+// Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
+// pay the cost of loading its full generated surface.
 
 vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@app/iam/shared/index.js', () => ({
