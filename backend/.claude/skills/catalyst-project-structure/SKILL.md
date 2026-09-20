@@ -89,6 +89,19 @@ freely.
 
 ---
 
+## `WrapperType<T>` on a decorated property typed with a class
+
+Use `WrapperType<T>` (imported from `@aurorajs.dev/core-back`) whenever a decorated property or
+constructor parameter is typed as another class that can sit on the other side of an import
+cycle — every relation-typed DTO property (`account?: WrapperType<IamAccountDto>`) is the
+recurring case, generated that way by the CLI templates. Reason: `emitDecoratorMetadata` reads a
+direct class reference eagerly into `design:type`, and native ESM's per-binding TDZ throws if the
+cycle has not finished evaluating; `WrapperType<T>` is an identity alias (`T` at compile time, `T`
+at runtime) that makes TypeScript emit `Object` instead. It changes nothing else — Swagger's own
+`@ApiProperty({ type: () => X })` factory is unaffected.
+
+---
+
 ## Where the `.module.ts` lives (composition root convention)
 
 NestJS `@Module()` declarations are **composition roots**, not domain code. They wire controllers
