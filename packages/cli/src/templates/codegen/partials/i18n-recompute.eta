@@ -39,18 +39,27 @@
     .map((prop) => `${i18nSource}.${it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name).i18nName} !== undefined`)
     .join(' && ');
 _%>
+<%_
+  // Set() already accepts an iterable directly (unicorn/no-useless-spread): the inner
+  // array-literal-with-spreads is only needed to UNION two or more iterables into one before
+  // handing it to Set. With exactly one i18n field there is nothing to union, so that single
+  // property's own iterable is passed straight through.
+  const buildTranslatedLocalesSetArg = () => {
+    const calls = i18nRecomputeProperties.map((prop) => {
+      const cols = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name);
+      return 'this.i18nService.computeTranslatedLocales(' + i18nSource + '.' + cols.i18nName + ')';
+    });
+    if (calls.length === 1) return calls[0];
+    return '[' + calls.map((c) => '...' + c).join(', ') + ']';
+  };
+_%>
 <% if (it.i18nRecomputeGuarded) { -%>
     const i18nRecompute = {
 <% for (const prop of i18nRecomputeProperties) { -%>
 <%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
       ...(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %> !== undefined ? { <%= i18nRecomputeColumns.searchTextName %>: this.i18nService.computeSearchText(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>) } : {}),
 <% } -%>
-      ...(<%~ i18nRecomputePresenceGuard %> ? { <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
-<% for (const prop of i18nRecomputeProperties) { -%>
-<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
-        ...this.i18nService.computeTranslatedLocales(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>),
-<% } -%>
-      ])] } : {}),
+      ...(<%~ i18nRecomputePresenceGuard %> ? { <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set(<%~ buildTranslatedLocalesSetArg() %>)] } : {}),
     };
 <% } else { -%>
     const i18nRecompute = {
@@ -58,11 +67,6 @@ _%>
 <%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
       <%= i18nRecomputeColumns.searchTextName %>: this.i18nService.computeSearchText(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>),
 <% } -%>
-      <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set([
-<% for (const prop of i18nRecomputeProperties) { -%>
-<%_ const i18nRecomputeColumns = it.i18nEmbedded.buildI18nEmbeddedColumns(prop.name); _%>
-        ...this.i18nService.computeTranslatedLocales(<%~ i18nSource %>.<%= i18nRecomputeColumns.i18nName %>),
-<% } -%>
-      ])],
+      <%= it.fmt.toCamelCase(it.i18nEmbedded.TRANSLATED_LOCALES_COLUMN) %>: [...new Set(<%~ buildTranslatedLocalesSetArg() %>)],
     };
 <% } -%>

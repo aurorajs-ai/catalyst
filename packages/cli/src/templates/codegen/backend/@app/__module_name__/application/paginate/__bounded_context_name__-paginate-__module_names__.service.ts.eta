@@ -40,7 +40,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Paginate<%=
 
 <% if (isI18nTable) { -%>
     return {
-      ...pagination,
+      total: pagination.total,
+      count: pagination.count,
       rows: pagination.rows.map((row) => this.flattenI18n(row)),
     };
 <% } else { -%>
