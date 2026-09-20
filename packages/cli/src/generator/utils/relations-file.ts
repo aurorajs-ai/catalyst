@@ -154,6 +154,50 @@ function getBcRelationsObjectLiteralOrThrow(
 }
 
 /**
+ * True once at least one registered module's relations block is non-empty.
+ * Every relation `expression` this generator builds reads the callback's
+ * `r` parameter (`r.many.<key>(...)`, `r.one.<key>(...)`, `r.<key>.id.through(...)`
+ * — relations-builder.ts); an all-`{}` object literal is therefore the exact,
+ * readable fact that `r` goes unread, not a guess about it.
+ */
+function relationsObjectUsesRParameter(relationsObj: ObjectLiteralExpression): boolean {
+  return relationsObj.getProperties().some((property) => {
+    const nested = property
+      .asKind(SyntaxKind.PropertyAssignment)
+      ?.getInitializerIfKind(SyntaxKind.ObjectLiteralExpression);
+    return nested !== undefined && nested.getProperties().length > 0;
+  });
+}
+
+/**
+ * Keeps the `defineRelations(<bc>Schema, (r) => ({ ... }))` callback's
+ * parameter list in sync with whether the object literal it returns actually
+ * reads `r` — declared-but-unused triggers oxlint's `no-unused-vars` the
+ * moment a bounded context's every module has empty relations (measured:
+ * `lacrem`, `partner`, `sap-integration`). Re-evaluated on every upsert, so
+ * clearing the last relation-carrying module drops the parameter again and
+ * adding one back restores it.
+ */
+function syncRelationsCallbackParameter(sourceFile: SourceFile, relationsObj: ObjectLiteralExpression): void {
+  const defineRelationsCall = CallExpressionDriver.findCallExpression(sourceFile, 'defineRelations');
+  const arrowFn = defineRelationsCall?.getArguments()[1]?.asKind(SyntaxKind.ArrowFunction);
+  if (!arrowFn) return;
+
+  const needsParameter = relationsObjectUsesRParameter(relationsObj);
+  const hasParameter = arrowFn.getParameters().length > 0;
+
+  if (needsParameter && !hasParameter) {
+    arrowFn.addParameter({ name: 'r' });
+  } else if (!needsParameter && hasParameter) {
+    // Removing in place shifts remaining indices, so walk back-to-front.
+    const parameters = arrowFn.getParameters();
+    for (let i = parameters.length - 1; i >= 0; i--) {
+      parameters[i].remove();
+    }
+  }
+}
+
+/**
  * Upserts one module's entry across the per-BC relations assembly file's
  * three AST anchors (import, schema-map property, relations-map property).
  * Mutates `sourceFile` in place — the caller is responsible for saving it.
@@ -170,6 +214,8 @@ export function upsertBcRelationsFile(
 
   const relationsObj = getBcRelationsObjectLiteralOrThrow(sourceFile, boundedContextCamelCase);
   ObjectDriver.upsertProperty(relationsObj, entry.key, buildRelationsObjectLiteralText(entry.relations));
+
+  syncRelationsCallbackParameter(sourceFile, relationsObj);
 }
 
 // ─── Cross-BC assembly point (tasks.md group 3) ─────────────────────────

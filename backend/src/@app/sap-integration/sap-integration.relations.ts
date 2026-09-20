@@ -14,7 +14,7 @@ export const sapIntegrationSchema = {
   sapIntegrationSapSyncState: sapIntegrationSapSyncStateTable,
 };
 
-export const sapIntegrationRelations = defineRelations(sapIntegrationSchema, (r) => ({
+export const sapIntegrationRelations = defineRelations(sapIntegrationSchema, () => ({
   sapIntegrationSapEventLog: {},
   sapIntegrationSapSyncError: {},
   sapIntegrationSapSyncState: {},

@@ -10,6 +10,6 @@ export const lacremSchema = {
   lacremShipment: lacremShipmentTable,
 };
 
-export const lacremRelations = defineRelations(lacremSchema, (r) => ({
+export const lacremRelations = defineRelations(lacremSchema, () => ({
   lacremShipment: {},
 }));
