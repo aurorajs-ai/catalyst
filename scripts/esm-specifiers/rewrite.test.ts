@@ -8,6 +8,7 @@
  * that point it at the real trees (design.md, "Order of work inside the single branch").
  */
 import assert from 'node:assert/strict';
+import childProcess from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -485,5 +486,44 @@ describe('planRewrite and applyRewrite — real fixture trees on disk', () => {
     assert.deepEqual(plan.unresolved, [
       { file: path.join(root, 'src/a.ts'), specifier: './does-not-exist', line: 1 },
     ]);
+  });
+});
+
+// ── Entry-point guard — invoked as a CLI through a symlink ──────────────────────
+
+describe('CLI entry-point guard', () => {
+  it('still runs --check when invoked through a symlinked directory', () => {
+    const root = makeFixture({
+      'tsconfig.json': JSON.stringify({ compilerOptions: { paths: {} } }),
+      'src/a.ts': `import { b } from './b';\n`,
+      'src/b.ts': 'export const b = 1;\n',
+    });
+
+    // Copy of the real script under a real directory, reached only through a symlink to
+    // that directory — reproduces `process.argv[1]` (typed path) vs. `import.meta.url`
+    // (Node realpaths the ESM entry module) diverging on a symlinked project directory.
+    const realDir = path.join(root, 'real-dir');
+    fs.mkdirSync(realDir);
+    const scriptSource = fs.readFileSync(path.join(import.meta.dirname, 'rewrite.ts'), 'utf8');
+    fs.writeFileSync(path.join(realDir, 'rewrite.ts'), scriptSource);
+    const linkDir = path.join(root, 'link-dir');
+    fs.symlinkSync(realDir, linkDir, 'dir');
+
+    const repoRoot = path.resolve(import.meta.dirname, '..', '..');
+    const result = childProcess.spawnSync(
+      process.execPath,
+      [
+        '--import',
+        'tsx',
+        path.join(linkDir, 'rewrite.ts'),
+        path.join(root, 'tsconfig.json'),
+        path.join(root, 'src'),
+        '--check',
+      ],
+      { cwd: repoRoot, encoding: 'utf8' },
+    );
+
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, new RegExp(path.join(root, 'src/a.ts').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   });
 });
