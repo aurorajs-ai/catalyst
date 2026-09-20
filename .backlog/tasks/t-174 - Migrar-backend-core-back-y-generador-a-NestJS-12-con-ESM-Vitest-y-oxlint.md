@@ -4,7 +4,7 @@ title: 'Migrar backend, core-back y generador a NestJS 12 con ESM, Vitest y oxli
 status: Done
 assignee: []
 created_date: '2026-09-19 17:22'
-updated_date: '2026-09-20 17:27'
+updated_date: '2026-09-20 19:38'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -52,16 +52,16 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
+- [x] #1 Scoped tests pass with the command declared in the task
 - [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Evidencia de los criterios de aceptación, medida el 2026-09-20 sobre el commit e35721d25 de la rama task/T-174. El bloque completo de 20 comprobaciones está en openspec/changes/migrate-backend-to-nestjs-12-esm/evidence.md.
+Evidencia de los criterios de aceptación, medida el 2026-09-20 sobre el commit e35721d25 de la rama task/T-174. El bloque completo de 20 comprobaciones está en openspec/changes/archive/2026-09-20-migrate-backend-to-nestjs-12-esm/evidence.md.
 
 1. type module y compilación: backend y core-back declaran type module; pnpm core:build y pnpm --filter aurora-back build terminan con 0 errores sobre NestJS 12.0.3 y TypeScript 6.
 2. Arranque y e2e: node dist/src/main.js llega a Nest application successfully started sin ningún indicador experimental, las migraciones quedan al día y GET /api/health responde 200. e2e: 20 de 21 ficheros y 229 de 232 pruebas, 0 fallos. La línea base en NestJS 11 era 17 de 21 y 211 de 232.
@@ -70,15 +70,17 @@ Evidencia de los criterios de aceptación, medida el 2026-09-20 sobre el commit 
 5. Apaños retirados: main.ts ya no tiene eval; ni backend/src ni backend/test ni core-back/src contienen require, __dirname ni moduleNameMapper. Los dobles de uuid y mime se borraron porque ninguna suite los necesitaba.
 6. oxlint y HR-BRIDGES-002: los dos scripts lint invocan oxlint y no existe ningún eslint.config.mjs. Un import cruzado entre contextos sembrado por alias queda marcado por boundaries(dependencies). pnpm back:lint sale con código 1 por 59 errores no-unused-vars, el 100 % dentro de los 18 andamios de additionalApis sin implementar, que ya fallaban en main con ESLint; los recoge T-175.
 7. Generador: pnpm cli:test da 2991 pruebas y 0 fallos. Las sondas de regeneración sobre iam/tag, common/country, iam/role, o-auth/access-token y tres módulos de tools dieron ficheros idénticos byte a byte y compilación limpia sin ediciones a mano.
-8. core-back solo ESM: exports sin condición require, version 3.0.0 en la rama y fijación ^4.0.0 en el andamiaje. La 4.0.0 la produce pnpm release:core-back con major tras el merge, y el CLI se publica después.
+8. core-back solo ESM: exports sin condición require y fijación ^4.0.0 en el andamiaje. La rama dejó version 3.0.0 a propósito; la 4.0.0 se publicó en npm el 2026-09-20 con pnpm release:core-back eligiendo major, y es latest.
 9. Skills y Test command: ninguna skill ni CLAUDE.md cita Jest; worker-system-prompt.md nombra Vitest; el Test command por defecto sigue siendo pnpm --filter aurora-back test.
+
+Definition of Done, punto 2 (Prettier sobre el diff): no se cumplía al mergear. El barrido de imports dejó 213 ficheros que estaban limpios fuera del ancho máximo de Prettier (201 en backend y 12 en core-back), medido contra el commit 8b1fe6870. Lo corrige el PR 272. El lint de barrels sale con código 2 y 51 hallazgos informativos, igual que antes del cambio.
 
 ## Registro de ejecución
 
 - **Modo:** supervisada — toca `packages/core-back/`, los `package.json` y `.claude/`, que ningún carril del despachador puede escribir
 - **Resultado del intento 1:** Done
 - **Rondas de corrección:** 5 — revisor: judgment-day
-- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Arreglos posteriores al merge:** PR #272
 - **Intervenciones humanas:** 15 — tipo: otra
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
@@ -93,3 +95,17 @@ created: 2026-09-20 17:27
 PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Migra backend, packages/core-back y el generador de backend de packages/cli a la plantilla ESM oficial de NestJS 12, sin apaños: type module con nodenext, NestJS 12 y GraphQL 14, TypeScript 6, Vitest 4 en lugar de Jest, y oxlint en lugar de ESLint. Todo import relativo o por alias es explícito (fichero con .js, barrel con /index.js), tanto en el código escrito a mano como en el que emiten las 89 plantillas del generador, que declaran cada especificador sin inferir nada.
+
+Mergeado en el PR 270; el cambio OpenSpec migrate-backend-to-nestjs-12-esm se archivó y sincronizó en el PR 271; @aurorajs.dev/core-back 4.0.0, solo ESM, está publicado en npm.
+
+Lo que cambió respecto al plan: WrapperType en core-back para las propiedades de relación de los DTO, porque con emitDecoratorMetadata una anotación directa lee la clase al cargar y en un ciclo de imports ESM eso lanza un error que Vitest no reproduce; el outDir de los recursos en nest-cli.json, por la regla de rutas del CLI 12; express declarado como dependencia; el linter de barrels reparado para resolver especificadores .js; y el empaquetador, cuyo removeImport ignoraba en silencio los imports que ya no encontraba y dejaba el andamiaje importando módulos que no distribuye.
+
+Verificación: conformidad con las tres especificaciones, revisión de seguridad sin hallazgos, dos jueces a ciegas con tres re-juicios, y revisión de código sobre el diff entero, que fue la que encontró el defecto del empaquetador. El bloque de evidencia está en el cambio archivado.
+
+Queda fuera y tiene su propio sitio: las 18 APIs adicionales sin implementar que hacen fallar pnpm back:lint (T-175), y el andamiaje vacío que no compila entero ni aquí ni en main (cambio OpenSpec verify-scaffolded-app-builds). Un arreglo posterior al merge: el PR 272 formatea los 213 ficheros que el barrido dejó fuera del ancho de Prettier.
+<!-- SECTION:FINAL_SUMMARY:END -->
