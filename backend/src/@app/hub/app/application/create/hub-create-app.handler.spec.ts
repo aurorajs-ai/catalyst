@@ -36,10 +36,10 @@ vi.mock('@app/hub/app/application/find/hub-find-app-by-id.service.js', () => ({
 vi.mock('@app/hub/app/index.js', async () => {
   const createMod = await vi.importMock<
     typeof import('@app/hub/app/application/create/hub-create-app.service.js')
-  >('@app/hub/app/application/create/hub-create-app.service');
+  >('@app/hub/app/application/create/hub-create-app.service.js');
   const findMod = await vi.importMock<
     typeof import('@app/hub/app/application/find/hub-find-app-by-id.service.js')
-  >('@app/hub/app/application/find/hub-find-app-by-id.service');
+  >('@app/hub/app/application/find/hub-find-app-by-id.service.js');
   return {
     HubCreateAppService: createMod.HubCreateAppService,
     HubFindAppByIdService: findMod.HubFindAppByIdService,

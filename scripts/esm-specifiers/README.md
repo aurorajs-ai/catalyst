@@ -9,9 +9,11 @@ explicit ESM suffix — `.js` for a file target, `/index.js` for a directory car
 ## What it rewrites
 
 `import ... from '...'`, `export ... from '...'` (including `export * from`), a dynamic
-`import('...')` with a string literal, `jest.mock('...')` / `vi.mock('...')`, and
-`jest.requireActual('...')` / `vi.importActual('...')`. `import type` is covered by the same
-`from` clause as a value import.
+`import('...')` with a string literal, `jest.mock('...')` / `vi.mock('...')`,
+`jest.requireActual('...')` / `vi.importActual('...')`, and `jest.requireMock('...')` /
+`vi.importMock('...')` — including the generic form `vi.importMock<typeof import('...')>('...')`,
+whether the generic sits on the same line as the call or spans several. `import type` is covered
+by the same `from` clause as a value import.
 
 It does **not** touch a bare package specifier (`@nestjs/common`, `rxjs`, `dayjs`), an
 already-explicit one (already ends in `.js`), or a plain `require(...)` call — those are

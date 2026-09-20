@@ -146,6 +146,10 @@ const REWRITABLE_SPECIFIER_PATTERNS: RegExp[] = [
   /\b(?:jest|vi)\.mock\(\s*(['"])(.*?)\1/g,
   // jest.requireActual(...) / vi.importActual(...)
   /\b(?:jest\.requireActual|vi\.importActual)\(\s*(['"])(.*?)\1/g,
+  // jest.requireMock(...) / vi.importMock(...), tolerating a generic type argument
+  // (`vi.importMock<typeof import('...')>(...)`), single- or multi-line, between the call
+  // name and its opening parenthesis.
+  /\b(?:jest\.requireMock|vi\.importMock)\s*(?:<[\s\S]*?>)?\(\s*(['"])(.*?)\1/g,
 ];
 
 /** Extracts every rewritable specifier from source text, with the exact offsets of its text. */
