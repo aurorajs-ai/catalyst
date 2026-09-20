@@ -3,10 +3,10 @@ id: T-175
 title: >-
   Revisar las 18 APIs adicionales sin implementar: implementar o retirar del
   YAML
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-20 14:54'
-updated_date: '2026-09-20 21:12'
+updated_date: '2026-09-20 21:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,3 +56,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Sesión interactiva 2026-09-20. Decisión del dueño: conservar las 18 APIs en el YAML; ninguna se retira. Cada una se implementa cuando se migre su flujo desde el legacy. Motivo: cubren funcionalidad que el legacy sí usaba y que aquí aún no está migrada; borrarlas sería perder el contrato declarado.
+
+Medido en aurora-back (legacy): forgot-password tiene un handler de 116 líneas sin TODO, reset-password 69, inherit-permissions-role 70, check-password-me 20; 29 ficheros del frontend legacy llaman a estas operaciones. Sin medir: los handlers with-tenant-constraint y los del portal en el legacy (la búsqueda por nombre de fichero no los localizó).
+
+Medido en este repositorio (rama task/T-175, sin cambios de código): las 18 existen con el reparto descrito; pnpm back:lint da 59 errores no-unused-vars, todos en esos 18 ficheros. Corrección a la descripción: forgot-password y reset-password viven en iam/user, no en iam/account. Único consumidor presente: el adaptador de autenticación del frontend (authentication-aurora-adapter.service.ts:100 y :105), hoy con return of(true). Los resolvers de forgot-password y reset-password declaran Auth iam.user.update, que exige sesión; ese contrato no sirve para quien olvidó la contraseña. check-password-me no declara argumento de contraseña. Los tres with-tenant-constraint (account x1, tenant x2) no llevan TenantConstraint ni CurrentAccount en el resolver; la primitiva ya existe en core-back desde T-65 y la brecha de lectura entre tenants que midió T-26 sigue abierta en cuentas. Los 5 resolvers tenant de partner-contact ya llevan TenantConstraint y CurrentAccount; sus handlers tuvieron cuerpo en bbfff3796 y se revirtieron en beffb8686. Los 4 resolvers tenant de supplier-document no llevan ninguno de los dos; create y delete-by-id tipan el payload con el DTO de update-by-id.
+
+Consecuencia: el criterio pnpm back:lint con código 0 no se puede cumplir retirando APIs; solo se cumple cuando las 18 tengan cuerpo. La tarea vuelve a To Do sin cambios de código.
+<!-- SECTION:NOTES:END -->
