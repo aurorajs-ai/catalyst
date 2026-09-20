@@ -191,14 +191,14 @@ describe('OAuthHubSessionService', () => {
     it('returns null when the access token is invalid', async () => {
       hubSessionManager.verifyAccessToken.mockReturnValueOnce(null);
 
-      const result = await service.verifyAccessTokenAndGetAccountId('bad-token');
+      const result = service.verifyAccessTokenAndGetAccountId('bad-token');
       expect(result).toBeNull();
     });
 
     it('returns the accountId (aci claim) when the access token is valid', async () => {
       hubSessionManager.verifyAccessToken.mockReturnValueOnce(STUB_ACCOUNT_ID);
 
-      const result = await service.verifyAccessTokenAndGetAccountId(STUB_TOKEN);
+      const result = service.verifyAccessTokenAndGetAccountId(STUB_TOKEN);
       expect(result).toBe(STUB_ACCOUNT_ID);
     });
   });
