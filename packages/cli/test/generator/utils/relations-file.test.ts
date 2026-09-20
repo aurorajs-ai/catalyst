@@ -204,6 +204,80 @@ describe('upsertBcRelationsFile', () => {
     expect(written).to.match(/defineRelations\(iamSchema,\s*\(r\)\s*=>\s*\(\{/);
   });
 
+  it('keeps the `r` parameter when a hand-written spread element reads `r` (golden rule 1: read the fact, never infer from shape)', () => {
+    const sourceFile = makeSourceFile(
+      `/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+import { defineRelations } from 'drizzle-orm';
+
+export const iamSchema = {
+};
+
+export const iamRelations = defineRelations(iamSchema, (r) => ({
+  ...customRelations(r),
+}));
+`,
+    );
+
+    // Upsert an UNRELATED module with empty relations — the shape-based heuristic this
+    // fix replaces would see only empty `{}` object literals among the GENERATED
+    // properties and drop `r`, breaking the hand-written spread that still reads it.
+    upsertBcRelationsFile(sourceFile, 'iam', { ...ROLE_ENTRY, relations: [] });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(r\)\s*=>\s*\(\{/);
+    expect(written).to.contain('...customRelations(r)');
+  });
+
+  it('keeps the `r` parameter when a hand-written property initializer is a call expression reading `r`', () => {
+    const sourceFile = makeSourceFile(
+      `/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+import { defineRelations } from 'drizzle-orm';
+
+export const iamSchema = {
+};
+
+export const iamRelations = defineRelations(iamSchema, (r) => ({
+  legacyManual: buildLegacyManualRelations(r),
+}));
+`,
+    );
+
+    upsertBcRelationsFile(sourceFile, 'iam', { ...ROLE_ENTRY, relations: [] });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(r\)\s*=>\s*\(\{/);
+    expect(written).to.contain('legacyManual: buildLegacyManualRelations(r)');
+  });
+
+  it('removes the `r` parameter when every property is an empty object literal, spreads and calls included', () => {
+    const sourceFile = makeSourceFile(
+      `/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+import { defineRelations } from 'drizzle-orm';
+
+export const iamSchema = {
+};
+
+export const iamRelations = defineRelations(iamSchema, (r) => ({
+  iamRole: {},
+}));
+`,
+    );
+
+    upsertBcRelationsFile(sourceFile, 'iam', { ...ROLE_ENTRY, relations: [] });
+
+    const written = sourceFile.getFullText();
+    expect(written).to.match(/defineRelations\(iamSchema,\s*\(\)\s*=>\s*\(\{/);
+  });
+
   it('emptyBcRelationsSkeleton names the schema/relations exports after the BC (camelCase), marker-free', () => {
     expect(SKELETON).to.contain('export const iamSchema');
     expect(SKELETON).to.contain('export const iamRelations');
