@@ -141,9 +141,13 @@ None.
 
 The 86 rules in `cliter/business-rules-index.json` are domain invariants bound to aggregate paths under
 `backend/src/@app/<bc>/**`, `backend/src/@api/<bc>/**`, `backend/src/@bridges/<bc>/**` and the corresponding
-frontend apps. This change edits those files only to rewrite import specifiers and to delete CJS workarounds;
-no handler's `main()`, no validation, no persistence delta and no transport contract changes. Nothing in the
-catalog is contradicted, extended or derogated, and no new rule is declared.
+frontend apps. This change edits those files to rewrite import specifiers and to delete CJS workarounds, and
+it carries three behaviour fixes the new linter exposed, each with its test: `lacrem-sap-auth` awaits the
+cache eviction before the retry after a 401; the SAP `BusinessPartner` projector rejects a key that is
+neither a string nor a number; `tools-key-value` rejects an object or an array where it stored the literal
+`[object Object]`. No catalogued rule covers any of the three (`cliter/lacrem`, `cliter/sap-integration` and
+`cliter/tools` hold rules for `shipment`, `sap-event-log` and `custom-field` only). Nothing in the catalog is
+contradicted, extended or derogated, and no new rule is declared.
 
 ## Harness rules applicable
 
