@@ -4,7 +4,7 @@ title: 'Migrar backend, core-back y generador a NestJS 12 con ESM, Vitest y oxli
 status: In Progress
 assignee: []
 created_date: '2026-09-19 17:22'
-updated_date: '2026-09-20 16:33'
+updated_date: '2026-09-20 16:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,4 +72,15 @@ Evidencia de los criterios de aceptación, medida el 2026-09-20 sobre el commit 
 7. Generador: pnpm cli:test da 2991 pruebas y 0 fallos. Las sondas de regeneración sobre iam/tag, common/country, iam/role, o-auth/access-token y tres módulos de tools dieron ficheros idénticos byte a byte y compilación limpia sin ediciones a mano.
 8. core-back solo ESM: exports sin condición require, version 3.0.0 en la rama y fijación ^4.0.0 en el andamiaje. La 4.0.0 la produce pnpm release:core-back con major tras el merge, y el CLI se publica después.
 9. Skills y Test command: ninguna skill ni CLAUDE.md cita Jest; worker-system-prompt.md nombra Vitest; el Test command por defecto sigue siendo pnpm --filter aurora-back test.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `packages/core-back/`, los `package.json` y `.claude/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 5 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 15 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #270
 <!-- SECTION:NOTES:END -->
