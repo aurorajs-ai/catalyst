@@ -128,6 +128,12 @@ export const auroraDrizzleSchema = {
  * and is expected to grow as new cross-BC relations are declared and generated.
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
+  businessPartnerPortalLegalEntity: {
+    country: r.one.commonCountry({
+      from: r.businessPartnerPortalLegalEntity.countryId,
+      to: r.commonCountry.id,
+    }),
+  },
   hubApp: {
     accounts: r.many.iamAccount({
       from: r.hubApp.id.through(r.hubAppAccount.appId),
@@ -239,6 +245,13 @@ export const auroraDrizzleRelations = {
   ...partnerRelations,
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
+  businessPartnerPortalLegalEntity: {
+    ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity.relations,
+      ...crossBcRelations.businessPartnerPortalLegalEntity.relations,
+    },
+  },
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {

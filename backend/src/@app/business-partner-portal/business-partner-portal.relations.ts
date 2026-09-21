@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal
  */
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
+import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
 import { businessPartnerPortalOperationTypeTable } from '@app/business-partner-portal/operation-type/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
 import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode/index.js';
@@ -24,6 +25,7 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalPurchaseInvoicePosition: businessPartnerPortalPurchaseInvoicePositionTable,
   businessPartnerPortalSalesInvoiceHeader: businessPartnerPortalSalesInvoiceHeaderTable,
   businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
+  businessPartnerPortalLegalEntity: businessPartnerPortalLegalEntityTable,
   businessPartnerPortalOperationType: businessPartnerPortalOperationTypeTable,
 };
 
@@ -98,5 +100,6 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       to: r.businessPartnerPortalSalesInvoiceHeader.id,
     }),
   },
+  businessPartnerPortalLegalEntity: {},
   businessPartnerPortalOperationType: {},
 }));

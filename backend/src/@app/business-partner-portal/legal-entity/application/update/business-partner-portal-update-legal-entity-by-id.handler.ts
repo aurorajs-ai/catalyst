@@ -1,0 +1,56 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalLegalEntity,
+  BusinessPartnerPortalUpdateLegalEntityByIdInput,
+} from '@api/graphql.js';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: BusinessPartnerPortalUpdateLegalEntityByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindLegalEntityByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.legalEntity.updated')
+  @ApplySchema({ schema: BusinessPartnerPortalLegalEntityFieldSchema, operation: 'update' })
+  async main(
+    payload: BusinessPartnerPortalUpdateLegalEntityByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalLegalEntity> {
+    const legalEntity = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!legalEntity) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalLegalEntity with id: ${payload.id}, not found`,
+      );
+    }
+
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
+    const dataToUpdate = Obj.diffAtomic(payload, legalEntity);
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}
