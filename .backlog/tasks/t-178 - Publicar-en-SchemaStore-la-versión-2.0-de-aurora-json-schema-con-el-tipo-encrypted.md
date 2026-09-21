@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-21 13:30'
+updated_date: '2026-09-21 13:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -45,3 +46,9 @@ Se trabaja en /Users/carlos/Projects/aurora/aurora-json-schema, no en este repos
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+PR de la línea pragma en los 17 fixtures negativos: https://github.com/avvale/aurora-json-schema/pull/6. Validada con ajv: los 17 negativos siguen fallando por su motivo y los 8 positivos pasan. Su merge cumple el criterio 1.
+<!-- SECTION:NOTES:END -->
