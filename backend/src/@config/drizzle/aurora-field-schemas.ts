@@ -42,6 +42,8 @@ import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain/index.js';
 import { DashboardLayoutFieldSchema } from '@app/dashboard/layout/domain/index.js';
+import { FixtureCustomFieldChildFieldSchema } from '@app/fixture/custom-field-child/domain/index.js';
+import { FixtureCustomFieldParentFieldSchema } from '@app/fixture/custom-field-parent/domain/index.js';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain/index.js';
 import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
@@ -155,4 +157,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsKeyValue: ToolsKeyValueFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,
   ToolsProcedure: ToolsProcedureFieldSchema,
+  FixtureCustomFieldParent: FixtureCustomFieldParentFieldSchema,
+  FixtureCustomFieldChild: FixtureCustomFieldChildFieldSchema,
 };

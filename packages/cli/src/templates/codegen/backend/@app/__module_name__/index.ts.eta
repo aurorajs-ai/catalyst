@@ -112,6 +112,18 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.
 <% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'find', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler } from './application/find/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-find-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.handler.js';
 <% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'count', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'count', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler } from './application/count/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-count-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.handler.js';
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'max', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'max', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler } from './application/max/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-max-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.handler.js';
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'min', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'min', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-min-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler } from './application/min/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-min-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.handler.js';
+<% } -%>
+<% if (it.filters.isAllowPath(it.schema, 'sum', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'sum', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-sum-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler } from './application/sum/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-sum-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.handler.js';
+<% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'update', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.handler.ts`)) { -%>
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler } from './application/update/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-update-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-by-id.handler.js';
 <% } -%>
@@ -216,6 +228,18 @@ export {
   <% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'find', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
   <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'count', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'count', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'max', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'max', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'min', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'min', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-min-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'sum', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'sum', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-sum-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'update', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.handler.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler,
   <% } -%>
@@ -261,6 +285,18 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'find', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'find', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-find-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'count', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'count', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-count-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Count<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'max', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'max', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-max-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Max<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'min', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'min', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-min-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Min<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
+  <% } -%>
+  <% if (it.filters.isAllowPath(it.schema, 'sum', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'sum', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-sum-${it.fmt.toKebabCase(it.schema.moduleName)}.handler.ts`)) { -%>
+  <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Sum<%= it.fmt.toPascalCase(it.schema.moduleName) %>Handler,
   <% } -%>
   <% if (it.filters.isAllowPath(it.schema, 'updateById', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'update', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-update-${it.fmt.toKebabCase(it.schema.moduleName)}-by-id.handler.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler,

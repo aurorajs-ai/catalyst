@@ -390,7 +390,7 @@ _%>
       <au-custom-field-capture-form
         #customFields
         [groups]="customFieldGroups()"
-        [values]="initial()?.customFieldValues ?? []"
+        [values]="customFieldValuesInitial()"
       />
 <% } -%>
     </ng-container>
@@ -491,9 +491,18 @@ export class <%= modPascal %>FormEmbedComponent {
   protected readonly customFieldGroups = computed(() =>
     [...this.customFieldCatalog().groups].sort((a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity)),
   );
+  // The GraphQL-codegen'd read type for the nullable-list relation
+  // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
+  // may be null, not only the list itself — but `<au-custom-field-capture-
+  // form>`'s `values` input requires non-null elements.
+  protected readonly customFieldValuesInitial = computed(() =>
+    (this.initial()?.customFieldValues ?? []).filter((value): value is NonNullable<typeof value> => value != null),
+  );
   private readonly customFields = viewChild(CustomFieldCaptureForm);
-  protected readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
-  protected readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
+  // Public: the generated list shell's embedded-dialog gate (dialog-frame.eta)
+  // reads these through an external `#form` viewChild.
+  readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
+  readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
 <% } -%>
 
   // form

@@ -54,7 +54,11 @@ _%>
 export interface <%= submissionTypeName %>
 {
   definitionId: string;
-  value: unknown;
+  // Optional to mirror the GraphQL-codegen'd Input type (`@api/graphql.js`):
+  // a nullable SDL field renders `value?: Nullable<JSON>`, and an Input
+  // object may omit the key entirely. `isEmpty` below already treats
+  // `undefined` the same as `null`.
+  value?: unknown;
 }
 
 interface <%= columnsTypeName %>

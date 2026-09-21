@@ -1,0 +1,25 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/custom-field-child.aurora.yaml
+ */
+import { FixtureDrizzleCustomFieldChildRepository } from '@app/fixture/custom-field-child/infrastructure/drizzle/fixture-drizzle-custom-field-child.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class FixtureSumCustomFieldChildService {
+  constructor(private readonly repository: FixtureDrizzleCustomFieldChildRepository) {}
+
+  async main(
+    column: string,
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number> {
+    return await this.repository.sum(column, {
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+  }
+}

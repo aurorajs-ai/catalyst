@@ -75,6 +75,10 @@ export default [
         path: 'common',
         loadChildren: () => import('./apps/common/common.routes').then((m) => m.commonRoutes),
       },
+      {
+        path: 'fixture',
+        loadChildren: () => import('./apps/fixture/fixture.routes').then((m) => m.fixtureRoutes),
+      },
     ],
   },
 ] satisfies Routes;

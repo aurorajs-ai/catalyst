@@ -131,5 +131,7 @@
   "Tools": "Herramientas",
   "Triage": "Bandeja de triaje",
   "Users": "Usuarios",
-  "WatchlistItems": "Lista de vigilancia"
+  "WatchlistItems": "Lista de vigilancia",
+  "CustomFieldParents": "Padres de campos personalizados",
+  "CustomFieldChildren": "Hijos de campos personalizados"
 }

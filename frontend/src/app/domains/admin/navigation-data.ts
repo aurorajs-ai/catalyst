@@ -1,5 +1,6 @@
 import { businessPartnerPortalNavigation } from './apps/business-partner-portal';
 import { commonNavigation } from './apps/common';
+import { fixtureNavigation } from './apps/fixture';
 import { hubNavigation } from './apps/hub';
 import { iamNavigation } from './apps/iam';
 import { lacremNavigation } from './apps/lacrem';
@@ -35,6 +36,7 @@ export const navigationData = () => ({
     ...oAuthNavigation,
     ...toolsNavigation,
     ...commonNavigation,
+    ...fixtureNavigation,
   ] satisfies NavItem[],
   navSecondary: [
     {

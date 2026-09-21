@@ -114,5 +114,42 @@ describe('backend codegen — createBatch/upsert reject custom-field values (has
       expect(rendered).to.not.contain('customFieldValues');
       expect(rendered).to.not.contain('customFieldValueBulkNotAllowed');
     });
+
+    // Found implementing the fixture bounded context (T-163, group 4):
+    // `nest build` failed because `basePayload` (the update-by-id input
+    // shape, minus `customFieldValues` — every field but `id` optional) was
+    // passed straight to `upsertService.main`, typed with the CREATE input
+    // (required fields). This is NOT specific to hasCustomFields: the
+    // currently-committed `partner-replica`/`sap-integration` generated
+    // handlers (no hasCustomFields) already bridge this exact structural gap
+    // with `payload as <Bc>Create<Module>Input` — but the template on disk
+    // has since lost that cast for the plain `payload` branch too. No real
+    // `cliter/` module keeps `upsert` enabled AND has been regenerated since,
+    // so nothing caught the drift until now.
+    it('casts basePayload to the CREATE input type before calling the upsert service', () => {
+      const rendered = render(UPSERT_HANDLER, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(/basePayload as IamCreateCustomFieldsSampleInput/);
+    });
+  });
+
+  describe('upsert handler casts payload to the CREATE input type (any module, not just hasCustomFields)', () => {
+    const PLAIN_UPSERT_SCHEMA: ModuleDefinitionSchema = {
+      aggregateName: 'PartnerPartnerReplica',
+      aggregateProperties: [
+        { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+        { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
+      ],
+      boundedContextName: 'partner',
+      hasAuditing: false,
+      hasOAuth: false,
+      hasTenant: false,
+      moduleName: 'partner-replica',
+      moduleNames: 'partner-replicas',
+    };
+
+    it('casts payload to the CREATE input type, matching the committed partner-replica/sap-integration pattern', () => {
+      const rendered = render(UPSERT_HANDLER, buildTemplateData(PLAIN_UPSERT_SCHEMA));
+      expect(rendered).to.match(/payload as PartnerCreatePartnerReplicaInput/);
+    });
   });
 });

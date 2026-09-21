@@ -5,6 +5,11 @@
     "downScriptMissing": "No hay down-script definido para el procedimiento \"{name}\" versión {version}",
     "migrationExecutionFailed": "Error al ejecutar la migración \"{name}\"",
     "migrationUpScriptMissing": "No hay up-script definido para la migración \"{name}\"",
-    "migrationDownScriptMissing": "No hay down-script definido para la migración \"{name}\""
+    "migrationDownScriptMissing": "No hay down-script definido para la migración \"{name}\"",
+    "customFieldValueDuplicateDefinition": "El definitionId de campo personalizado \"{definitionId}\" está duplicado en los valores enviados",
+    "customFieldValueRequired": "Faltan valores de campos personalizados obligatorios: {keys}",
+    "customFieldValueInvalidType": "El campo personalizado \"{key}\" tiene un tipo de valor inválido",
+    "customFieldValueInvalidOption": "El campo personalizado \"{key}\" recibió id(s) de opción que no están en su catálogo de opciones activas: {optionIds}",
+    "customFieldValueBulkNotAllowed": "La creación masiva no admite valores de campos personalizados — usa la creación individual generada"
   }
 }

@@ -131,7 +131,7 @@ declare module '@src/src/app/aurora.types' {
   export interface ${schema.aggregateName} {
   ${fields}
   ${hasI18n ? 'translatedLocales?: string[] | null;' : ''}
-  ${schema.hasCustomFields ? 'customFieldValues?: Array<{ id: string; definitionId: string; valueText?: string | null; valueNumber?: number | null; valueDate?: string | null; valueBoolean?: boolean | null; valueOptionId?: string | null; valueOptionIds?: string[] | null }> | null;' : ''}
+  ${schema.hasCustomFields ? 'customFieldValues?: Array<{ id: string; definitionId: string; valueText?: string | null; valueNumber?: number | null; valueDate?: string | null; valueBoolean?: boolean | null; valueOptionId?: string | null; valueOptionIds?: string[] | null } | null> | null;' : ''}
   }
 }
 `;

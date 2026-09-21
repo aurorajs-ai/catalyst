@@ -1,0 +1,26 @@
+{
+  "custom-field-parent": {
+    "RowId": "Row ID",
+    "Code": "Code",
+    "Name": "Name",
+    "Children": "Children",
+    "Title": "Custom Field Parents",
+    "CustomFieldParent": "Custom Field Parent",
+    "CustomFieldParentDetails": "Custom Field Parent details",
+    "CustomFieldParentDetailsDescription": "Fill in the custom field parent information.",
+    "NoCustomFieldParentsFound": "No custom field parents found.",
+    "Identification": "Identification"
+  },
+  "custom-field-child": {
+    "RowId": "Row ID",
+    "ParentId": "Parent",
+    "Code": "Code",
+    "Name": "Name",
+    "Title": "Custom Field Children",
+    "CustomFieldChild": "Custom Field Child",
+    "CustomFieldChildDetails": "Custom Field Child details",
+    "CustomFieldChildDetailsDescription": "Fill in the custom field child information.",
+    "NoCustomFieldChildrenFound": "No custom field children found.",
+    "Identification": "Identification"
+  }
+}

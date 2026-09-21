@@ -1,0 +1,13 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/custom-field-child.aurora.yaml
+ */
+import { deleteByIdMutation, getQuery, paginationQuery } from './custom-field-child.graphql';
+
+export const CUSTOM_FIELD_CHILD_LIST_CONFIG = {
+  queryPagination: paginationQuery,
+  paginationKey: 'pagination',
+  queryGet: getQuery,
+  getKey: 'objects',
+  mutationDeleteObjectById: deleteByIdMutation,
+} as const;
