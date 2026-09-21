@@ -52,6 +52,13 @@
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
+
+  // complete-custom-fields-capability, group 2, task 2.2/2.3 (design.md D7):
+  // same Save-gating rationale as view-frame.eta — applies uniformly to every
+  // Save button in this partial (standalone form AND, when supportsEmbed,
+  // the embed-mode form-embed variant), since both generated form components
+  // expose the same customFieldsValid/customFieldsDirty contract.
+  const dcHasCustomFields = Boolean(it.schema.hasCustomFields);
 _%>
       <hlm-dialog-content
         *hlmDialogPortal="let ctx"
@@ -84,7 +91,11 @@ _%>
             </button>
             <button
               type="submit"
+<% if (dcHasCustomFields) { -%>
+              [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
               [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
               form="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: true }) %>"
               hlmBtn
             >
@@ -126,7 +137,11 @@ _%>
             </button>
             <button
               type="submit"
+<% if (dcHasCustomFields) { -%>
+              [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
               [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
               form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
               hlmBtn
             >
@@ -169,7 +184,11 @@ _%>
           </button>
           <button
             type="submit"
+<% if (dcHasCustomFields) { -%>
+            [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
             [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
             form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
             hlmBtn
           >

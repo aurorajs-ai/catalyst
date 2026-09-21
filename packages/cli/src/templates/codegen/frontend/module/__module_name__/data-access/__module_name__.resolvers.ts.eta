@@ -223,6 +223,22 @@ _%>
   // read (list paginate AND detail findById) when at least one m2m relation
   // has a declared widget. Empty when no m2m widgets exist.
   const m2mRelationsLiteral = '{ ' + m2mRelationEntries.join(', ') + ' }';
+
+  // complete-custom-fields-capability, group 2, task 2.1 (design.md D7): the
+  // detail resolver's constraint.relations ALSO carries customFieldValues
+  // when the module opted in — independent of m2m/i18n, so a module with
+  // NEITHER still gets the relation requested (it previously called
+  // queryFindById with no constraint at all). Scoped to the DETAIL resolver
+  // only (the list resolver's own pre-load is out of this task's scope — the
+  // list COMPONENT's usePaginatedDataTable config, task 2.4, handles it on
+  // every refetch).
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  const detailRelationEntries = hasCustomFields
+    ? [...m2mRelationEntries, 'customFieldValues: true']
+    : m2mRelationEntries;
+  const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
+  const needsDetailRelations = hasM2mInclude || hasCustomFields;
+  const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
 _%>
 <% if (hasRelational) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
@@ -289,13 +305,13 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
   const langId = route.paramMap.get('langId');
 <% } -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
-<% if (it.isI18n || hasM2mInclude) { -%>
+<% if (needsDetailConstraintBlock) { -%>
   const item$ = queryFindById(queryObject, objectKey, id, {
 <% if (it.isI18n) { -%>
     headers: langId ? { 'Content-Language': langId } : undefined,
 <% } -%>
-<% if (hasM2mInclude) { -%>
-    constraint: { relations: <%= m2mRelationsLiteral %> },
+<% if (needsDetailRelations) { -%>
+    constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
 <% } else { -%>
@@ -352,6 +368,14 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
   return queryFindById(queryObject, objectKey, id, {
     headers: langId ? { 'Content-Language': langId } : undefined,
+<% if (needsDetailRelations) { -%>
+    constraint: { relations: <%= detailRelationsLiteral %> },
+<% } -%>
+  }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } else if (needsDetailRelations) { -%>
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: <%= detailRelationsLiteral %> },
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
 <% } else { -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
