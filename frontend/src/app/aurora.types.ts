@@ -89,6 +89,14 @@ export type BusinessPartnerPortalCreateBusinessPartnerInput = {
   website?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type BusinessPartnerPortalCreateOperationTypeInput = {
+  code: Scalars['GraphQLString']['input'];
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
 export type BusinessPartnerPortalCreatePartnerContactInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerId: Scalars['ID']['input'];
@@ -254,6 +262,28 @@ export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   tenantId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalOperationType = {
+  __typename?: 'BusinessPartnerPortalOperationType';
+  /** Unique operation type code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "NATIONAL", "INTRA_COMMUNITY", "EXTRA_COMMUNITY"). Required and unique across all operation types because tax eligibility rules and integrations reference the type by this stable key instead of by its display name. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the operation type was created. Set automatically on record creation. Part of the audit trail of the catalog, used to know when each classification became available. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Deletion timestamp required by the module contract of the framework. NULL indicates the operation type has not been deleted. Kept for schema consistency with the rest of the bounded context. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Free-text explanation of the operation type, such as when it applies and which tax treatment it usually implies. NULL indicates no explanation was provided. Meant as guidance for users choosing an operation type; it is never used for business logic. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the operation type. UUID v4 format, generated automatically on creation. Used as primary key for referencing this operation type from any document or configuration that needs to classify a transaction. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the operation type is currently available for use. When false, the operation type should not be offered for new documents, while records that already reference it stay valid. Prefer deactivating over deleting so historical invoices keep their classification. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the operation type displayed in user interfaces and reports (e.g., "National", "Intra-community", "Extra-community"). Required so users can tell operation types apart in selection lists and on invoices, where the code alone is not descriptive enough. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the operation type. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this operation type. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type BusinessPartnerPortalPartnerContact = {
@@ -730,6 +760,22 @@ export type BusinessPartnerPortalUpdateBusinessPartnersInput = {
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
   type?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   website?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateOperationTypeByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateOperationTypesInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type BusinessPartnerPortalUpdatePartnerContactByIdInput = {
@@ -2224,6 +2270,7 @@ export type NorthwindUpdateShipmentsInput = {
 export type Mutation = {
   __typename?: 'Mutation';
   businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalCreateOperationType?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalCreatePaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -2237,6 +2284,8 @@ export type Mutation = {
   businessPartnerPortalDeleteBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalDeleteByIdPartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalDeleteOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
+  businessPartnerPortalDeleteOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalDeletePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
   businessPartnerPortalDeletePaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
@@ -2249,6 +2298,8 @@ export type Mutation = {
   businessPartnerPortalRejectSupplierDocument: Scalars['Boolean']['output'];
   businessPartnerPortalUpdateBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalUpdateByIdPartnerContactTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalUpdateOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
+  businessPartnerPortalUpdateOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalUpdatePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalUpdatePartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalUpdatePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -2533,6 +2584,11 @@ export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
 };
 
 
+export type MutationBusinessPartnerPortalCreateOperationTypeArgs = {
+  payload: BusinessPartnerPortalCreateOperationTypeInput;
+};
+
+
 export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 };
@@ -2600,6 +2656,18 @@ export type MutationBusinessPartnerPortalDeleteByIdPartnerContactTenantArgs = {
 export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalDeleteOperationTypeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeleteOperationTypesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -2672,6 +2740,19 @@ export type MutationBusinessPartnerPortalUpdateBusinessPartnerByIdArgs = {
 export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateOperationTypeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateOperationTypeByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateOperationTypesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateOperationTypesInput;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -5350,6 +5431,8 @@ export type Query = {
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindByIdPartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalFindByIdSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalFindOperationType?: Maybe<BusinessPartnerPortalOperationType>;
+  businessPartnerPortalFindOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -5367,6 +5450,7 @@ export type Query = {
   businessPartnerPortalFindSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
+  businessPartnerPortalGetOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
   businessPartnerPortalGetPaymentModes: Array<Maybe<BusinessPartnerPortalPaymentMode>>;
@@ -5376,6 +5460,7 @@ export type Query = {
   businessPartnerPortalGetSalesInvoicePositions: Array<Maybe<BusinessPartnerPortalSalesInvoicePosition>>;
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateBusinessPartners: Pagination;
+  businessPartnerPortalPaginateOperationTypes: Pagination;
   businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
   businessPartnerPortalPaginatePaymentCollectionModes: Pagination;
@@ -5639,6 +5724,18 @@ export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
 };
 
 
+export type QueryBusinessPartnerPortalFindOperationTypeArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindOperationTypeByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryBusinessPartnerPortalFindPartnerContactArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -5741,6 +5838,12 @@ export type QueryBusinessPartnerPortalGetBusinessPartnersArgs = {
 };
 
 
+export type QueryBusinessPartnerPortalGetOperationTypesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryBusinessPartnerPortalGetPartnerContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -5790,6 +5893,12 @@ export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
 
 
 export type QueryBusinessPartnerPortalPaginateBusinessPartnersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateOperationTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -8589,6 +8698,80 @@ export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables = Ex
 
 
 export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalOperationTypeFieldsFragment = { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type BusinessPartnerPortalPaginateOperationTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateOperationTypesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetOperationTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetOperationTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalOperationType', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type BusinessPartnerPortalFindOperationTypeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindOperationTypeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalOperationType', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalFindOperationTypeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindOperationTypeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalOperationType', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalCreateOperationTypeMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateOperationTypeInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateOperationTypeMutation = { __typename?: 'Mutation', businessPartnerPortalCreateOperationType?: { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalUpdateOperationTypeByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateOperationTypeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateOperationTypeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateOperationTypeById?: { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalUpdateOperationTypesMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateOperationTypesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateOperationTypesMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateOperationTypes: Array<{ __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type BusinessPartnerPortalDeleteOperationTypeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteOperationTypeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteOperationTypeById?: { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type BusinessPartnerPortalDeleteOperationTypesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteOperationTypesMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteOperationTypes: Array<{ __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
 export type BusinessPartnerPortalPartnerContactFieldsFragment = { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
 
