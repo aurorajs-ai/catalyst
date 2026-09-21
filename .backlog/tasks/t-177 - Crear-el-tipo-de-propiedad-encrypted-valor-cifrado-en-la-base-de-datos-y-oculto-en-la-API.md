@@ -62,3 +62,18 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Evidencia de los criterios (rama task/T-177, cambio OpenSpec add-encrypted-property-type)
+
+- #1: packages/core-back/src/modules/type-handlers/handlers/encrypted.type-handler.ts, registrado en shared/type-handler.mapper.ts. Test: handlers/encrypted.type-handler.spec.ts. Suite de core-back: 1042 tests en verde; pnpm core:build compila.
+- #2: packages/core-back/src/infrastructure/persistence/drizzle/repositories/drizzle-catalyst.repository.encrypted-round-trip.spec.ts, test de creación: el valor insertado no es el texto original y Crypt.decryptWithAuroraPrivateKey lo recupera. Falla con sanitize anulado (mutación comprobada).
+- #3: masked-properties/masked-property-registry.ts (MASKED_PROPERTY_TYPES incluye encrypted). Test: masked-property-query.guard.spec.ts, cinco casos (where, order, aggregation, groupBy y el mismo 403 que secret).
+- #4: packages/cli/src/generator/domain/property-predicates.ts (isMaskedReadProperty), partials/fields/encrypted-field.eta. Tests: encrypted-property-omission.test.ts y encrypted-field-form.test.ts. El formulario generado compila con el tsconfig real del frontend (TS4111: 4 errores antes del arreglo, 0 después).
+- #5: el mismo spec de ida y vuelta: un update sin el campo no lo lleva en el SET, y un update con un valor nuevo lo cifra exactamente una vez. Ambos fallan con su mutación.
+- #6: pendiente. PR de aurora-json-schema abierta; la publicación en SchemaStore sigue al merge.
+- #7: .claude/skills/catalyst-schema/types-reference.md y SKILL.md, backend/.claude/skills/catalyst-field-schema/ (referencia y recuento de handlers), REGISTRY.md regenerado, espejo del andamiaje regenerado (pnpm test:packager 257/257).
+- #8: /security-review en contexto fresco: sin hallazgos. judgment-day con dos jueces: APROBADO tras una ronda (BLOCKER de compilación TS4111, aviso del asterisco en edición y el payload duplicado, arreglados). /code-review high: sin hallazgos.
+<!-- SECTION:NOTES:END -->
