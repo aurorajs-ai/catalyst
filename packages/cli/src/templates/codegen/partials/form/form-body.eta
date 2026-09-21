@@ -145,6 +145,8 @@ _%>
       return include('/partials/fields/enum-field', fieldCtx(property, colSpan));
     if (property.type === 'password')
       return include('/partials/fields/password-field', fieldCtx(property, colSpan));
+    if (property.type === 'encrypted')
+      return include('/partials/fields/encrypted-field', fieldCtx(property, colSpan));
     if (property.type === 'date')
       return include('/partials/fields/date-field', fieldCtx(property, colSpan));
     if (property.type === 'dateTime')

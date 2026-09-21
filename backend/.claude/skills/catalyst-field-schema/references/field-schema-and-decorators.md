@@ -101,7 +101,8 @@ interface TypeHandler {
 - **`sanitize`** transforms the value going in (e.g., trim strings, bcrypt-hash passwords).
 - **`format`** transforms the value coming out (e.g., mask sensitive data).
 
-The 16 handlers in catalyst today:
+A sample of the handlers in catalyst today (see `TYPE-HANDLERS.md` in `packages/core-back` for the
+full, authoritative table):
 
 | Type        | Behavior highlights                                                                                                                                  |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,6 +111,7 @@ The 16 handlers in catalyst today:
 | `text`      | Unbounded string; validates `rules.minLength`.                                                                                                       |
 | `char`      | Fixed-length string; validates exact length from `maxLength`.                                                                                        |
 | `password`  | See spotlight below.                                                                                                                                 |
+| `encrypted` | See spotlight below.                                                                                                                                 |
 | `enum`      | Validates membership in `enumOptions`. Never null unless `nullable: true`.                                                                           |
 | `boolean`   | Validates it is `true` / `false`.                                                                                                                    |
 | `timestamp` | Numeric Unix epoch in a `bigint` column; rejects anything but a safe integer. No `sanitize`, no `format`.                                            |
@@ -175,6 +177,30 @@ Note — this protection extends to relations loaded via the DSL's `relations` b
 `@aurorajs.dev/core-back@1.1.0`: the pipeline recurses through `relation` entries in the generated
 schema and applies `PasswordTypeHandler.format()` to every nested password field. See the "Relation
 formatting" section in [`query-statement.md`](query-statement.md) for the contract and requirements.
+
+### Encrypted spotlight (reversible, unlike `password` and `secret`)
+
+`encrypted` masks like `password` and `secret` (`format()` always returns `undefined`), but it is
+the only one of the three with a server-side recovery path:
+
+- **On write**: `validate` applies `maxLength` / `rules.minLength` to the PLAINTEXT, same as
+  `secret`. `sanitize` replaces the value with `Crypt.encryptWithAuroraPublicKey(value)`
+  (`packages/core-back/src/domain/shared/crypt.ts`), a hybrid RSA-OAEP-SHA256 + AES-256-GCM scheme.
+  The stored shape is `wrappedKey:iv:authTag:cipherText`, always in a `text` column.
+- **On read** (`@Format`): the key becomes `undefined`, exactly like `password`. There is no
+  decrypting read path anywhere in this pipeline.
+- **Server-side recovery**: a handler that needs the plaintext reads the column through the
+  repository directly — bypassing `@Format` — and calls
+  `Crypt.decryptWithAuroraPrivateKey(ciphertext)`. That call returns `null` only for a non-string
+  input; it THROWS on a tampered or foreign-key ciphertext (GCM auth-tag verification), so a
+  consumer must let that error surface rather than swallow it into a silent `null`.
+- **Key-rotation limit**: encryption reuses the OAuth RSA pair (`OAUTH_PUBLIC_KEY_PATH` /
+  `OAUTH_PRIVATE_KEY_PATH`). Rotating it, or deploying a different pair, makes every previously
+  stored `encrypted` value permanently unrecoverable.
+
+Use `encrypted` for a credential the backend presents TO a third party (needs the plaintext back
+later); use `password` for a credential presented TO us (compared, never recovered); use `secret`
+for a value looked up by exact stored value, such as an OAuth token.
 
 ## The three decorators
 

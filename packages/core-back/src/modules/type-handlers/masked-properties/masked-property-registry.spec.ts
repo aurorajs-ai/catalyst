@@ -35,6 +35,10 @@ describe('masked-property-registry', () => {
         expect(isMaskedPropertyType(unmaskedType)).toBe(false);
       },
     );
+
+    it('recognizes "encrypted" as a masked type', () => {
+      expect(isMaskedPropertyType('encrypted')).toBe(true);
+    });
   });
 
   describe('registerMaskedPropertySchemas — replaces, never merges', () => {

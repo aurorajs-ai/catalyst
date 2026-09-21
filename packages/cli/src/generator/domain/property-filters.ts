@@ -533,6 +533,7 @@ const FORM_SCALAR_DISPATCH_TYPES = new Set([
   'date',
   'dateTime',
   'decimal',
+  'encrypted',
   'enum',
   'float',
   'int',
