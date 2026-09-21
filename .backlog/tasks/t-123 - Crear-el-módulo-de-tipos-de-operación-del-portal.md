@@ -1,9 +1,10 @@
 ---
 id: T-123
 title: Crear el módulo de tipos de operación del portal
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-18 16:18'
+updated_date: '2026-09-21 17:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +17,7 @@ documentation:
   - PRD del portal
 priority: high
 type: feature
-ordinal: 1001
+ordinal: 1000
 ---
 
 ## Description
