@@ -132,5 +132,8 @@
   "Tools": "Herramientas",
   "Triage": "Bandeja de triaje",
   "Users": "Usuarios",
-  "WatchlistItems": "Lista de vigilancia"
+  "WatchlistItems": "Lista de vigilancia",
+  "AdministrativeAreasLevel1": "AdministrativeAreasLevel1",
+  "AdministrativeAreasLevel2": "AdministrativeAreasLevel2",
+  "AdministrativeAreasLevel3": "AdministrativeAreasLevel3"
 }
