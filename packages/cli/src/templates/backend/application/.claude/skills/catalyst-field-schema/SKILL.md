@@ -2,7 +2,7 @@
 name: catalyst-field-schema
 description: >
   Teach the declarative data-access layer of the Aurora Catalyst backend: the `FieldSchema`
-  interface and 16 type handlers, the three decorators `@ApplySchema` / `@Format` / `@Sanitize`
+  interface and 21 type handlers, the three decorators `@ApplySchema` / `@Format` / `@Sanitize`
   (with decision tree and `payloadIndex` option), the `Obj.diffAtomic` / `Obj.diff` pair, and the
   BACKEND APPLICATION
   of the Aurora Query DSL — `queryStatement` vs `constraint` in handlers, Drizzle translation

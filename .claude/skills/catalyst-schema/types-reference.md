@@ -8,7 +8,9 @@
 | Short text          | `varchar`       | `maxLength: N`                 | Names, titles, codes                          |
 | Long text           | `text`          | -                              | Descriptions, content                         |
 | Fixed-length text   | `char`          | `length: N`                    | Country codes, currency                       |
-| Passwords           | `password`      | -                              | Auto-hashed by Aurora                         |
+| Passwords           | `password`      | -                              | Auto-hashed by Aurora, masked on read         |
+| Secret, stored verbatim | `secret`    | `maxLength: N`                  | Masked on read, stored in clear — for values the server must look up by exact value (e.g. OAuth tokens) |
+| Secret, recoverable | `encrypted`     | `maxLength: N`                  | Masked on read, stored as ciphertext (`text` column regardless of `maxLength`), server-side decrypt only — see "Masked types" below |
 | Integer counters    | `int`           | -                              | Standard integers                             |
 | Large numbers       | `bigint`        | -                              | > 2 billion                                   |
 | Small numbers       | `smallint`      | -                              | 0-255 range                                   |
@@ -21,6 +23,26 @@
 | Fixed options       | `enum`          | `enumOptions: [...]`           | Document each option                          |
 | Structured data     | `json`, `jsonb` | -                              | Use jsonb for PostgreSQL                      |
 | Navigation property | `relationship`  | `relationship: {...}`          | One-to-many, many-to-many inverse side        |
+
+## Masked types: `secret` vs `password` vs `encrypted`
+
+All three mask the value on every read (`format` returns `undefined`); they differ in what is
+stored and why:
+
+| Type | Stored as | Recoverable? | Use case |
+| ---- | --------- | ------------- | -------- |
+| `password` | one-way bcrypt hash | No | A credential someone presents TO us — compared, never recovered (a user's login password) |
+| `secret` | verbatim | Yes, trivially (it is clear text) | A value the server looks up BY EXACT VALUE (an OAuth token, matched with `where: { token: { eq } }`) |
+| `encrypted` | ciphertext (RSA-wrapped AES-256-GCM key, `wrappedKey:iv:authTag:cipherText`) | Yes, via `Crypt.decryptWithAuroraPrivateKey` server-side | A credential WE present to a third party (e.g. a mailbox password) — needs the plaintext back, but never for filtering |
+
+`encrypted` always emits a `text` column, whatever `maxLength` is declared: the ciphertext runs
+several times longer than the plaintext (a 2048-bit RSA-wrapped key alone is 344 base64
+characters), so a `varchar` would truncate it. The length rule still applies to the PLAINTEXT the
+client sends.
+
+**Key-rotation limit**: `encrypted` reuses the framework's OAuth RSA key pair
+(`OAUTH_PUBLIC_KEY_PATH` / `OAUTH_PRIVATE_KEY_PATH`). Rotating that pair makes every previously
+stored `encrypted` value permanently unrecoverable — there is no re-encryption or migration path.
 
 ## How a date value travels — the runtime chain
 
