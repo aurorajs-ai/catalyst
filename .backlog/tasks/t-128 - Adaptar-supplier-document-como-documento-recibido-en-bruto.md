@@ -4,7 +4,7 @@ title: Adaptar supplier-document como documento recibido en bruto
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-21 17:26'
+updated_date: '2026-09-21 18:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,12 +48,11 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 tenantId y businessPartnerId admiten null y un documento sin ellos se crea por el endpoint estándar
-- [ ] #2 Los endpoints -tenant siguen sin devolver documentos de otro tenant ni documentos sin tenant, con test e2e
-- [ ] #3 El documento tiene canal de entrada (correo, manual, portal) y relación many-to-one con legal-entity
-- [ ] #4 Una segunda escritura de ocrData sobre un documento que ya lo tiene se rechaza, con test que falla si se quita la guarda
-- [ ] #5 Los dos handlers upload-files llevan ApplySchema con BusinessPartnerPortalSupplierDocumentFieldSchema
-- [ ] #6 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
-- [ ] #7 CONTEXT.md y las reglas BR-BPP-SUPPLIER-DOCUMENT describen el documento como documento recibido en bruto
+- [ ] #2 El documento tiene canal de entrada (correo, manual, portal) y relación many-to-one con legal-entity
+- [ ] #3 Una segunda escritura de ocrData sobre un documento que ya lo tiene se rechaza, con test que falla si se quita la guarda
+- [ ] #4 Los dos handlers upload-files llevan ApplySchema con BusinessPartnerPortalSupplierDocumentFieldSchema
+- [ ] #5 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [ ] #6 CONTEXT.md y las reglas BR-BPP-SUPPLIER-DOCUMENT describen el documento como documento recibido en bruto
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,3 +62,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+El criterio sobre los endpoints -tenant pasó a T-175 como criterio 5 el 2026-09-21, por decisión del propietario: las lecturas -tenant son andamios que devuelven siempre una lista vacía, y un e2e sobre ellas no prueba nada. Los criterios restantes se renumeran.
+<!-- SECTION:NOTES:END -->
