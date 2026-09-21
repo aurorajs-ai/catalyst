@@ -1,10 +1,10 @@
 ---
 id: T-129
 title: Ampliar legal-entity como sociedad receptora de facturas
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-21 18:58'
+updated_date: '2026-09-21 21:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,6 +14,7 @@ labels:
 milestone: m-14
 dependencies:
   - T-177
+  - T-180
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: high
@@ -60,3 +61,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Parada el 2026-09-21 en espera de T-180 por decisión del propietario. Rama task/T-129 con 5 commits, sin subir, worktree limpio. Hecho: módulo generado en backend y frontend, cálculo de isConfigurationComplete con TDD, mailboxCredentials cifrada, migración, reglas BR-BPP-LEGAL-ENTITY-001 y 002. Puertas pasadas: security-review sin hallazgos altos ni medios, judgment-day con dos jueces APPROVED tras una ronda de arreglo. Pendiente al retomar: 1) rebasar sobre main con T-180 fusionada y devolver al YAML las relaciones y el widget select de administrativeAreaLevel1Id, 2Id y 3Id, que se quitaron porque su destino no estaba generado, y regenerar. 2) Hallazgo de code-review medium verificado en el esquema: la columna country.name del listado apunta a una columna que no existe en common_country, porque el nombre vive en la tabla de traducciones common_country_i18n; la celda sale vacía y ordenar o buscar por ella puede romper la consulta. Falta medirlo en ejecución y decidir el arreglo. 3) Marcar criterios, abrir la PR y escribir el Registro de ejecución.
+<!-- SECTION:NOTES:END -->
