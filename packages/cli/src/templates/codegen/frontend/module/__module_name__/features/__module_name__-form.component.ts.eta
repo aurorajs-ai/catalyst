@@ -560,50 +560,6 @@ export class <%= modPascal %>FormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
-<% if (hasEncryptedFields) { -%>
-<% if (hasEmbeddedI18nFields) { -%>
-      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
-<% for (const f of embeddedI18nFields) { -%>
-      const <%= f.i18nName %> = { ...((this.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
-<% if (f.valueType === 'string') { -%>
-      if (<%= f.name %>.trim()) {
-        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
-      } else {
-        delete <%= f.i18nName %>[this.editLang()];
-      }
-<% } else { -%>
-      if (<%= f.name %> !== null && <%= f.name %> !== undefined) {
-        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
-      } else {
-        delete <%= f.i18nName %>[this.editLang()];
-      }
-<% } -%>
-<% } -%>
-
-<% if (hasCreateOnlyFields) { -%>
-      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
-      const payload: Record<string, unknown> = {
-        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
-        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
-      };
-<% } else { -%>
-      const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> };
-<% } -%>
-<% } else { -%>
-<% if (hasCreateOnlyFields) { -%>
-      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
-      const payload: Record<string, unknown> = { ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) };
-<% } else { -%>
-      const payload: Record<string, unknown> = { ...this.model() };
-<% } -%>
-<% } -%>
-<% for (const f of encryptedFields) { -%>
-      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload.<%= f.name %>) {
-        delete payload.<%= f.name %>;
-      }
-<% } -%>
-      this.save.emit(payload as unknown as <%= aggregate %>);
-<% } else { -%>
 <% if (hasEmbeddedI18nFields) { -%>
       const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
 <% for (const f of embeddedI18nFields) { -%>
@@ -633,17 +589,59 @@ export class <%= modPascal %>FormComponent {
 _%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+<% if (hasEncryptedFields) { -%>
+      const payload: Record<string, unknown> = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+      };
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else { -%>
       this.save.emit({
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
       } as unknown as <%= aggregate %>);
+<% } -%>
+<% } else { -%>
+<% if (hasEncryptedFields) { -%>
+      const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> };
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit({ ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>);
+<% } -%>
 <% } -%>
 <% } else { -%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+<% if (hasEncryptedFields) { -%>
+      const payload: Record<string, unknown> = { ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) };
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else { -%>
       this.save.emit(((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) as unknown as <%= aggregate %>);
+<% } -%>
+<% } else { -%>
+<% if (hasEncryptedFields) { -%>
+      const payload: Record<string, unknown> = { ...this.model() };
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit(this.model() as unknown as <%= aggregate %>);
 <% } -%>
