@@ -176,7 +176,7 @@ export default class LegalEntityDetailComponent {
   async onSave(value: BusinessPartnerPortalLegalEntity): Promise<void> {
     try {
       await this.shell.save(value, this.mode());
-      const verb = this.mode() === 'new' ? 'Created.M' : 'Saved.M';
+      const verb = this.mode() === 'new' ? 'Created.F' : 'Saved.F';
       toast.success(
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,
       );

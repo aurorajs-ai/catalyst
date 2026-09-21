@@ -94,7 +94,7 @@ import { LegalEntityListActionsCell } from './legal-entity-list-actions-cell.com
               class="sm:mr-1"
             />
             <span class="hidden sm:inline">
-              {{ t('New.M') }} {{ t('business-partner-portal.legal-entity.LegalEntity') }}
+              {{ t('New.F') }} {{ t('business-partner-portal.legal-entity.LegalEntity') }}
             </span>
           </a>
           <au-table-filters
@@ -247,7 +247,7 @@ export default class LegalEntityListComponent {
     try {
       await lastValueFrom(this.list.deleteById!(legalEntity.id));
       toast.success(
-        `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
+        `${this.transloco.translate('Deleted.F')} ${this.transloco.translate('Successfully')}`,
       );
       await this.paginated.refetch();
     } catch {

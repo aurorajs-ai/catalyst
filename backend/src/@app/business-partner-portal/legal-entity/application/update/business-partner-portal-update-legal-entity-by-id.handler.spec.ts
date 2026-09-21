@@ -12,6 +12,7 @@ import { join } from 'node:path';
 
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
+import { Crypt } from '@aurorajs.dev/core-back';
 import { BadRequestException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
@@ -153,7 +154,7 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
     expect(dataToUpdate).not.toHaveProperty('isConfigurationComplete');
   });
 
-  it('does not re-encrypt mailboxCredentials when the payload omits it — no needless write', async () => {
+  it('encrypts mailboxCredentials before it reaches the update service — not the plaintext', async () => {
     findByIdService.main.mockResolvedValue(
       buildPersisted({
         externalId: '1000',
@@ -162,15 +163,21 @@ describe('BusinessPartnerPortalUpdateLegalEntityByIdHandler', () => {
         isConfigurationComplete: true,
       }),
     );
+    const plaintext = 'new-mailbox-secret-plaintext';
 
     await handler.main(
-      { id: LEGAL_ENTITY_ID, name: 'Acme Iberia SLU' },
+      { id: LEGAL_ENTITY_ID, mailboxCredentials: plaintext },
       undefined,
       handlerMeta as any,
     );
 
     const dataToUpdate = updateByIdService.main.mock.calls[0][0];
-    expect(dataToUpdate).not.toHaveProperty('mailboxCredentials');
+    expect(dataToUpdate.mailboxCredentials).not.toBe(plaintext);
+    // documented ciphertext shape: wrappedKey:iv:authTag:cipherText, each base64.
+    expect(dataToUpdate.mailboxCredentials).toMatch(
+      /^[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+:[A-Za-z0-9+/=]+$/,
+    );
+    expect(Crypt.decryptWithAuroraPrivateKey(dataToUpdate.mailboxCredentials)).toBe(plaintext);
   });
 
   it('rejects a client payload that carries isConfigurationComplete — readOnly guard, never reaches the service', async () => {

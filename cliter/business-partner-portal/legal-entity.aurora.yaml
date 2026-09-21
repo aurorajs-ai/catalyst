@@ -7,6 +7,7 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
+  gender: feminine
   outlineIcon: lucideLandmark
   solidIcon: lucideLandmark
   displayField: name
@@ -112,6 +113,8 @@ aggregateProperties:
     description: |
       Postal code of the registered legal address. Format varies by country. Used for document
       printing and fiscal reporting.
+    widget:
+      span: 6
   - name: countryId
     type: id
     nullable: false
@@ -128,6 +131,7 @@ aggregateProperties:
       Foreign key reference to the country of the legal entity's registered legal address, from the common bounded context. Required field used for fiscal reporting and invoice printing. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.
     widget:
       type: select
+      span: 6
   - name: administrativeAreaLevel1Id
     type: id
     nullable: true
