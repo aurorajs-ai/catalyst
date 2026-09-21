@@ -3,10 +3,10 @@ id: T-177
 title: >-
   Crear el tipo de propiedad encrypted: valor cifrado en la base de datos y
   oculto en la API
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-21 07:29'
-updated_date: '2026-09-21 13:32'
+updated_date: '2026-09-21 14:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -90,3 +90,12 @@ Criterio 6: queda sin marcar por decisión del propietario (2026-09-21). La gram
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #273
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-21 14:06
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
