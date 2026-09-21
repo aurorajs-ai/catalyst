@@ -244,6 +244,30 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
     meta?: Nullable<JSON>;
 }
 
+export interface BusinessPartnerPortalCreateOperationTypeInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+}
+
+export interface BusinessPartnerPortalUpdateOperationTypeByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BusinessPartnerPortalUpdateOperationTypesInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface BusinessPartnerPortalCreatePartnerContactInput {
     password?: Nullable<GraphQLString>;
     id: string;
@@ -2313,6 +2337,10 @@ export interface IQuery {
     businessPartnerPortalFindBusinessPartnerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalGetBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner>[] | Promise<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     businessPartnerPortalPaginateBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindOperationType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalFindOperationTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalGetOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
+    businessPartnerPortalPaginateOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindPartnerContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalFindPartnerContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalGetPartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -2581,6 +2609,11 @@ export interface IMutation {
     businessPartnerPortalCreateBusinessPartner(payload: BusinessPartnerPortalCreateBusinessPartnerInput): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalUpdateBusinessPartnerById(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalDeleteBusinessPartnerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
+    businessPartnerPortalCreateOperationType(payload: BusinessPartnerPortalCreateOperationTypeInput): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalUpdateOperationTypeById(payload: BusinessPartnerPortalUpdateOperationTypeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalUpdateOperationTypes(payload: BusinessPartnerPortalUpdateOperationTypesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
+    businessPartnerPortalDeleteOperationTypeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalDeleteOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
     businessPartnerPortalCreatePartnerContact(payload: BusinessPartnerPortalCreatePartnerContactInput): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContactById(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContacts(payload: BusinessPartnerPortalUpdatePartnerContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -2860,6 +2893,18 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+}
+
+export interface BusinessPartnerPortalOperationType {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface BusinessPartnerPortalPartnerContact {

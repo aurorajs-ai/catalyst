@@ -28,6 +28,10 @@ import {
   BusinessPartnerPortalBusinessPartnerApiResolvers,
 } from './business-partner/index.js';
 import {
+  BusinessPartnerPortalOperationTypeApiControllers,
+  BusinessPartnerPortalOperationTypeApiResolvers,
+} from './operation-type/index.js';
+import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,
 } from './partner-contact/index.js';
@@ -72,6 +76,7 @@ import {
     ...BusinessPartnerPortalPurchaseInvoicePositionApiControllers,
     ...BusinessPartnerPortalSalesInvoiceHeaderApiControllers,
     ...BusinessPartnerPortalSalesInvoicePositionApiControllers,
+    ...BusinessPartnerPortalOperationTypeApiControllers,
   ],
   providers: [
     BusinessPartnerPortalSeeder,
@@ -91,6 +96,7 @@ import {
     ...BusinessPartnerPortalPurchaseInvoicePositionApiResolvers,
     ...BusinessPartnerPortalSalesInvoiceHeaderApiResolvers,
     ...BusinessPartnerPortalSalesInvoicePositionApiResolvers,
+    ...BusinessPartnerPortalOperationTypeApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

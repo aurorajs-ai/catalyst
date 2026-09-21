@@ -30,11 +30,11 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 60 field-schema files, one per aggregate.
+    // 61 field-schema files, one per aggregate.
     // `CommonCountryI18n` is the only repository with no field schema of its own (the CLI folds
     // i18n columns into the parent's schema), so it cannot be registered — the contract test
     // pins it as the single reviewed exception.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(60);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(61);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
