@@ -67,6 +67,7 @@ export const JAVASCRIPT_TYPES: Record<string, string> = {
   date: 'string',
   dateTime: 'string',
   decimal: 'number',
+  encrypted: 'string',
   enum: 'string',
   float: 'number',
   id: 'string',
@@ -95,6 +96,7 @@ export const JAVASCRIPT_MODEL_TYPES: Record<string, string> = {
   date: 'string',
   dateTime: 'string',
   decimal: 'number',
+  encrypted: 'string',
   enum: 'string',
   float: 'number',
   id: 'string',
@@ -123,6 +125,7 @@ export const SWAGGER_TYPES: Record<string, string> = {
   date: 'String',
   dateTime: 'String',
   decimal: 'Number',
+  encrypted: 'String',
   enum: 'String',
   float: 'Number',
   id: 'String',
@@ -150,6 +153,7 @@ export const GRAPHQL_TYPES: Record<string, string> = {
   date: 'GraphQLISODateTime',
   dateTime: 'GraphQLISODateTime',
   decimal: 'GraphQLFloat',
+  encrypted: 'GraphQLString',
   enum: 'GraphQLString',
   float: 'GraphQLFloat',
   id: 'ID',
@@ -178,6 +182,7 @@ export const DASHBOARD_COLUMN_TYPES: Record<string, string> = {
   date: 'DATE',
   dateTime: 'DATE',
   decimal: 'NUMBER',
+  encrypted: 'STRING',
   enum: 'ENUM',
   float: 'NUMBER',
   id: 'STRING',
@@ -206,6 +211,10 @@ export const UNACCENT_MAP: Record<string, boolean> = {
   date: false,
   dateTime: false,
   decimal: false,
+  // encrypted is omitted from the read/search surface entirely, same as
+  // secret (design.md D3) — the stored ciphertext is non-deterministic, so
+  // unaccent search would be dead code for a field the frontend never queries.
+  encrypted: false,
   enum: false,
   float: false,
   id: false,
@@ -235,6 +244,7 @@ export const QUOTATION_TYPES: Record<string, boolean> = {
   date: true,
   dateTime: true,
   decimal: false,
+  encrypted: true,
   enum: false,
   float: false,
   id: true,
@@ -249,7 +259,11 @@ export const QUOTATION_TYPES: Record<string, boolean> = {
   varchar: true,
 };
 
-/** Default lengths per PropertyType */
+/**
+ * Default lengths per PropertyType. `encrypted` has NO entry (design.md D4):
+ * its Drizzle column is always `text`, unbounded — a default length would be
+ * meaningless for a column that never uses it.
+ */
 export const DEFAULT_TYPE_LENGTH: Partial<Record<PropertyType, number>> = {
   bigint: 20,
   char: 127,
@@ -325,6 +339,13 @@ export const DRIZZLE_COLUMNS: Record<string, DrizzleColumnBuilder> = {
     const [precision, scale] = property.decimals;
     return `numeric('${field}', { precision: ${precision}, scale: ${scale} })`;
   },
+  // encrypted is ALWAYS a text column, regardless of any declared maxLength/
+  // length (design.md D4): the ciphertext (wrapped RSA key + IV + auth tag +
+  // cipherText, all base64) runs well beyond the plaintext length — a
+  // 200-character plaintext yields roughly 655 characters with the 2048-bit
+  // key the framework generates, so a varchar of the declared length would
+  // truncate or reject every write.
+  encrypted: (property) => `text('${toSnakeCase(property.name)}')`,
   enum: (property) => `varchar('${toSnakeCase(property.name)}')`,
   float: (property) => `real('${toSnakeCase(property.name)}')`,
   id: (property) => `uuid('${toSnakeCase(property.name)}')`,
@@ -390,6 +411,7 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
   date: () => 'string',
   dateTime: () => 'string',
   decimal: () => 'number',
+  encrypted: () => 'string',
   enum: () => 'string',
   float: () => 'number',
   id: () => 'string',
@@ -452,6 +474,7 @@ export const PROPERTY_TYPE = {
   DATE: 'date' as const,
   DATE_TIME: 'dateTime' as const,
   DECIMAL: 'decimal' as const,
+  ENCRYPTED: 'encrypted' as const,
   ENUM: 'enum' as const,
   FLOAT: 'float' as const,
   ID: 'id' as const,

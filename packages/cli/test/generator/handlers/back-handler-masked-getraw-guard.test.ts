@@ -137,6 +137,18 @@ describe('masked-property getRaw guard (section 7, Defect C)', () => {
       expect(() => validateMaskedPropertyGetRawExclusion(schema)).to.throw(/password/);
     });
 
+    it('throws when an encrypted property is declared and getRaw is NOT excluded (add-encrypted-property-type)', () => {
+      const schema = makeSchema({
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          { maxLength: 255, name: 'apiToken', nullable: false, type: 'encrypted' },
+        ],
+        excludedOperations: [],
+      });
+
+      expect(() => validateMaskedPropertyGetRawExclusion(schema)).to.throw(/apiToken/);
+    });
+
     it('(complementary a) does NOT throw when getRaw IS excluded', () => {
       const schema = makeSchema({ excludedOperations: ['getRaw'] });
 

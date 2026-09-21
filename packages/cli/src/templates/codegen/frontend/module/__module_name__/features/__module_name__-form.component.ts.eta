@@ -190,6 +190,13 @@
   const hasDateField = renderedFields.some(p => p.type === 'date');
   const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
   const hasPasswordField = renderedFields.some(p => p.type === 'password');
+  /* add-encrypted-property-type design.md D6: encrypted renders through the
+     SAME aurora-password-input component as password (write-only masked
+     input, generate button disabled), so it shares the AuroraPasswordInput
+     import gate below -- but NOT the HlmPasswordStrength/passwordRules gate,
+     which stays scoped to password only (no strength meter for a
+     third-party credential). */
+  const hasEncryptedField = renderedFields.some(p => p.type === 'encrypted');
   const hasColorPickerField = renderedFields.some(p => p.widget?.type === it.widgetType.COLOR_PICKER);
   const hasInputField = renderedFields.some(p => ['varchar', 'char', 'int', 'smallint', 'bigint', 'decimal', 'float', 'timestamp'].includes(p.type));
 
@@ -276,7 +283,7 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
-  if (hasPasswordField) auroraImports.push('AuroraPasswordInput');
+  if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   // Date fields render via <au-date-picker> (@aurora) — a FormValueControl
@@ -363,7 +370,7 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) componentImports.push('GridSelectElement');
-  if (hasPasswordField) componentImports.push('AuroraPasswordInput');
+  if (hasPasswordField || hasEncryptedField) componentImports.push('AuroraPasswordInput');
   if (hasPasswordField) componentImports.push('HlmPasswordStrength');
   if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
@@ -463,6 +470,16 @@ export class <%= modPascal %>FormComponent {
   const createOnlyFields = emittedFields.filter((f) => f.property.createOnly === true);
   const hasCreateOnlyFields = createOnlyFields.length > 0;
 
+  /* add-encrypted-property-type design.md D6: an empty encrypted control in
+     edit mode means keep the stored value -- its key is omitted from the
+     save payload entirely (never sent empty or null). Disjoint from
+     embeddedI18nFields by construction: the backend generation guard
+     (validateMaskedPropertyNotEmbeddedI18n) refuses isI18n on a masked
+     property under the embedded strategy, so an encrypted field is never
+     also an embedded-i18n field. */
+  const encryptedFields = emittedFields.filter((f) => f.property.type === 'encrypted');
+  const hasEncryptedFields = encryptedFields.length > 0;
+
   // Embedded i18n fields (design.md — this fix): the model keeps the SCALAR
   // control name (e.g. `label`) as the editable field, but its initial value
   // and its submit payload are sliced from / merged into the full per-locale
@@ -545,6 +562,50 @@ export class <%= modPascal %>FormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
+<% if (hasEncryptedFields) { -%>
+<% if (hasEmbeddedI18nFields) { -%>
+      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
+<% for (const f of embeddedI18nFields) { -%>
+      const <%= f.i18nName %> = { ...((this.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
+<% if (f.valueType === 'string') { -%>
+      if (<%= f.name %>.trim()) {
+        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
+      } else {
+        delete <%= f.i18nName %>[this.editLang()];
+      }
+<% } else { -%>
+      if (<%= f.name %> !== null && <%= f.name %> !== undefined) {
+        <%= f.i18nName %>[this.editLang()] = <%= f.name %>;
+      } else {
+        delete <%= f.i18nName %>[this.editLang()];
+      }
+<% } -%>
+<% } -%>
+
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+      const payload: Record<string, unknown> = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+      };
+<% } else { -%>
+      const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> };
+<% } -%>
+<% } else { -%>
+<% if (hasCreateOnlyFields) { -%>
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+      const payload: Record<string, unknown> = { ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) };
+<% } else { -%>
+      const payload: Record<string, unknown> = { ...this.model() };
+<% } -%>
+<% } -%>
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload.<%= f.name %>) {
+        delete payload.<%= f.name %>;
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else { -%>
 <% if (hasEmbeddedI18nFields) { -%>
       const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
 <% for (const f of embeddedI18nFields) { -%>
@@ -587,6 +648,7 @@ _%>
       this.save.emit(((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit(this.model() as unknown as <%= aggregate %>);
+<% } -%>
 <% } -%>
 <% } -%>
     });

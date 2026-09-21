@@ -53,6 +53,7 @@ export function getDefaultSpan(property: Property): number {
     }
 
     case 'char':
+    case 'encrypted':
     case 'secret':
     case 'varchar': {
       const maxLen = property.maxLength ?? property.length;
