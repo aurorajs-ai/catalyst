@@ -206,19 +206,66 @@ describe('formatRecord', () => {
     });
   });
 
+  describe('encrypted type — masked on read, identical to secret and password (add-encrypted-property-type)', () => {
+    it('masks a flat encrypted field', () => {
+      const schema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        { name: 'mailboxPassword', type: 'encrypted' },
+      ];
+
+      const result = formatRecord(
+        { id: 'u1', mailboxPassword: 'wrappedKey:iv:authTag:cipherText' },
+        schema,
+      );
+
+      expect(result.id).toBe('u1');
+      expect(result.mailboxPassword).toBeUndefined();
+    });
+
+    it('masks a nested encrypted field via relation recursion', () => {
+      const credentialSchema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        { name: 'mailboxPassword', type: 'encrypted' },
+      ];
+      const accountSchema: FieldSchema[] = [
+        { name: 'id', type: 'id' },
+        {
+          name: 'credential',
+          type: 'relation',
+          cardinality: 'one',
+          target: () => credentialSchema,
+        },
+      ];
+
+      const result = formatRecord(
+        { id: 'a1', credential: { id: 'c1', mailboxPassword: 'wrappedKey:iv:authTag:cipherText' } },
+        accountSchema,
+      );
+
+      const credential = result.credential as Record<string, unknown>;
+      expect(credential.id).toBe('c1');
+      expect(credential.mailboxPassword).toBeUndefined();
+    });
+  });
+
   describe('unregistered type — fail-fast as a server config error (retire-encrypted-type-and-fail-fast-unknown-types)', () => {
+    // `encrypted` used to be the canonical example of an unregistered type (it was retired at the
+    // time). `add-encrypted-property-type` re-registers it, so a placeholder that must stay
+    // UNREGISTERED for this describe block to mean anything can no longer use that literal.
     it('throws InternalServerErrorException when a scalar field declares a type with no registered handler', () => {
-      const schema: FieldSchema[] = [{ name: 'secretValue', type: 'encrypted' }];
+      const schema: FieldSchema[] = [{ name: 'secretValue', type: 'unregistered-example-type' }];
 
       expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(
         InternalServerErrorException,
       );
       expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(/secretValue/);
-      expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(/encrypted/);
+      expect(() => formatRecord({ secretValue: 'plain-text' }, schema)).toThrow(
+        /unregistered-example-type/,
+      );
     });
 
     it('lists the registered type keys in the error message', () => {
-      const schema: FieldSchema[] = [{ name: 'x', type: 'encrypted' }];
+      const schema: FieldSchema[] = [{ name: 'x', type: 'unregistered-example-type' }];
 
       expect(() => formatRecord({ x: 'v' }, schema)).toThrow(/varchar/);
     });
@@ -226,7 +273,7 @@ describe('formatRecord', () => {
     it('throws even when the drifted field is ABSENT from the record — the guard is not gated by presence', () => {
       const schema: FieldSchema[] = [
         { name: 'id', type: 'id' },
-        { name: 'secretValue', type: 'encrypted' },
+        { name: 'secretValue', type: 'unregistered-example-type' },
       ];
 
       expect(() => formatRecord({ id: 'u1' }, schema)).toThrow(InternalServerErrorException);

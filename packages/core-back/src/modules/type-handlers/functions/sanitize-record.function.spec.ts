@@ -1,5 +1,10 @@
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
+import { generateKeyPairSync } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { MockInstance } from 'vitest';
+import { Crypt } from '../../../domain/shared/crypt.js';
 import { typeHandlers } from '../shared/type-handler.mapper.js';
 import { FieldSchema, TypeHandler, TypeHandlerOptions } from '../shared/type-handler.types.js';
 import { sanitizeRecord } from './sanitize-record.function.js';
@@ -278,8 +283,11 @@ describe('sanitizeRecord', () => {
   });
 
   describe('unregistered type — fail-fast as a server config error, not a client 400 (retire-encrypted-type-and-fail-fast-unknown-types)', () => {
+    // `encrypted` used to be the canonical example of an unregistered type (it was retired at the
+    // time). `add-encrypted-property-type` re-registers it, so a placeholder that must stay
+    // UNREGISTERED for this describe block to mean anything can no longer use that literal.
     it('throws InternalServerErrorException (not BadRequestException) when a scalar field declares a type with no registered handler', () => {
-      const schema: FieldSchema[] = [{ name: 'secretValue', type: 'encrypted' }];
+      const schema: FieldSchema[] = [{ name: 'secretValue', type: 'unregistered-example-type' }];
 
       expect.assertions(4);
       try {
@@ -288,12 +296,14 @@ describe('sanitizeRecord', () => {
         expect(error).toBeInstanceOf(InternalServerErrorException);
         expect(error).not.toBeInstanceOf(BadRequestException);
         expect((error as InternalServerErrorException).message).toContain('secretValue');
-        expect((error as InternalServerErrorException).message).toContain('encrypted');
+        expect((error as InternalServerErrorException).message).toContain(
+          'unregistered-example-type',
+        );
       }
     });
 
     it('lists the registered type keys in the error message', () => {
-      const schema: FieldSchema[] = [{ name: 'x', type: 'encrypted' }];
+      const schema: FieldSchema[] = [{ name: 'x', type: 'unregistered-example-type' }];
 
       expect.assertions(1);
       try {
@@ -325,7 +335,7 @@ describe('sanitizeRecord', () => {
       // the payload, at the entry of sanitizeRecord.
       const schema: FieldSchema[] = [
         { name: 'name', type: 'varchar' },
-        { name: 'secretValue', type: 'encrypted' },
+        { name: 'secretValue', type: 'unregistered-example-type' },
       ];
 
       expect(() => sanitizeRecord({ name: 'Alice' }, schema)).toThrow(InternalServerErrorException);
@@ -481,6 +491,93 @@ describe('sanitizeRecord', () => {
 
       expect(() => sanitizeRecord({ secret: 'too-long-value' }, schema)).toThrow(
         BadRequestException,
+      );
+    });
+  });
+
+  describe('encrypted type — ciphertext on write, contrast with secret (add-encrypted-property-type)', () => {
+    let tmpKeysDir: string;
+    let previousPublicKeyPath: string | undefined;
+    let previousPrivateKeyPath: string | undefined;
+
+    beforeAll(() => {
+      previousPublicKeyPath = process.env.OAUTH_PUBLIC_KEY_PATH;
+      previousPrivateKeyPath = process.env.OAUTH_PRIVATE_KEY_PATH;
+
+      tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-sanitize-record-encrypted-keys-'));
+      const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+        modulusLength: 2048,
+        publicKeyEncoding: { type: 'spki', format: 'pem' },
+        privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      });
+      const publicKeyPath = join(tmpKeysDir, 'oauth-public.key');
+      const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
+      writeFileSync(publicKeyPath, publicKey);
+      writeFileSync(privateKeyPath, privateKey);
+
+      process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
+      process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
+    });
+
+    afterAll(() => {
+      if (previousPublicKeyPath === undefined) delete process.env.OAUTH_PUBLIC_KEY_PATH;
+      else process.env.OAUTH_PUBLIC_KEY_PATH = previousPublicKeyPath;
+
+      if (previousPrivateKeyPath === undefined) delete process.env.OAUTH_PRIVATE_KEY_PATH;
+      else process.env.OAUTH_PRIVATE_KEY_PATH = previousPrivateKeyPath;
+
+      rmSync(tmpKeysDir, { recursive: true, force: true });
+    });
+
+    it('encrypts a present key once, recoverable with the framework private key — unlike secret, which persists verbatim', () => {
+      const schema: FieldSchema[] = [
+        { name: 'mailboxPassword', type: 'encrypted', nullable: true, maxLength: 200 },
+      ];
+
+      const result = sanitizeRecord({ mailboxPassword: 'plain-value' }, schema);
+
+      expect(result.mailboxPassword).not.toBe('plain-value');
+      expect(Crypt.decryptWithAuroraPrivateKey(result.mailboxPassword as string)).toBe(
+        'plain-value',
+      );
+    });
+
+    it('leaves an absent key absent — encryption never runs for a key the payload does not carry', () => {
+      const schema: FieldSchema[] = [
+        { name: 'name', type: 'varchar' },
+        { name: 'mailboxPassword', type: 'encrypted', nullable: true },
+      ];
+
+      const result = sanitizeRecord({ name: 'x' }, schema);
+
+      expect('mailboxPassword' in result).toBe(false);
+    });
+
+    it('normalizes a nullable "" to null and does not encrypt it', () => {
+      const schema: FieldSchema[] = [{ name: 'mailboxPassword', type: 'encrypted', nullable: true }];
+
+      const result = sanitizeRecord({ mailboxPassword: '' }, schema);
+
+      expect(result.mailboxPassword).toBeNull();
+    });
+
+    it('sanitizes an encrypted field verbatim in position, but not in value, inside a nested relation', () => {
+      const credentialSchema: FieldSchema[] = [
+        { name: 'mailboxPassword', type: 'encrypted', nullable: true },
+      ];
+      const accountSchema: FieldSchema[] = [
+        { name: 'credential', type: 'relation', cardinality: 'one', target: () => credentialSchema },
+      ];
+
+      const result = sanitizeRecord(
+        { credential: { mailboxPassword: 'nested-plain-value' } },
+        accountSchema,
+      );
+
+      const credential = result.credential as Record<string, unknown>;
+      expect(credential.mailboxPassword).not.toBe('nested-plain-value');
+      expect(Crypt.decryptWithAuroraPrivateKey(credential.mailboxPassword as string)).toBe(
+        'nested-plain-value',
       );
     });
   });
