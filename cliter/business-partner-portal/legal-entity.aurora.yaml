@@ -11,13 +11,7 @@ front:
   solidIcon: lucideLandmark
   displayField: name
 description: |
-  Master data module representing the legal entities (companies) of the organization that issue and
-  receive invoices, equivalent to a company code in SAP or a legal entity in Dynamics/Oracle. Each
-  legal entity acts as the receiving/issuing party of commercial documents in the portal, holding its
-  own fiscal identity (TIN, registration), base currency, and legal address. Related modules:
-  sales-invoice-header and purchase-invoice-header (future legalEntityId link), business-partner
-  (counterparty). Supports ERP synchronization via the externalId pattern shared across the bounded
-  context.
+  Configuration module representing the legal entities (companies of the holding) that receive supplier invoices in the portal. Each legal entity holds its own fiscal identity (TIN, registration), legal address, SAP company code (externalId), and the reception mailbox where the automatic invoice ingestion process reads incoming supplier invoices. It is a configuration table: no tenant, no ERP synchronization beyond the externalId cross-reference. Related modules: purchase-invoice-header (issuing/receiving company), business-partner (counterparty).
 aggregateProperties:
   - name: id
     type: id
@@ -43,10 +37,7 @@ aggregateProperties:
     index: unique
     indexName: bpp_legal_entity_code
     description: |
-      Unique business code of the legal entity, equivalent to the company code in SAP (e.g., "1000")
-      or the legal entity code in Dynamics (e.g., "USMF"). Immutable once assigned because external
-      documents and ERP synchronization reference it. Used as the human-facing key in listings and
-      document assignment.
+      Internal, human-facing business key of the legal entity within the portal (e.g., "ES-MAD-01"). Chosen by the portal, not by SAP — it does not represent the SAP company code (see externalId for that). Used as the readable identifier in listings and manual document assignment.
   - name: externalId
     type: varchar
     maxLength: 64
@@ -54,10 +45,7 @@ aggregateProperties:
     index: index
     indexName: bpp_legal_entity_external_id
     description: |
-      External system identifier of the legal entity in the source ERP (e.g., company code "1000" in
-      SAP, legal entity id in Dynamics). Enables bidirectional synchronization following the
-      externalId pattern of this bounded context. NULL indicates standalone operation without ERP
-      integration.
+      Company code of this legal entity in SAP (e.g., "1000"), the same externalId pattern used across this bounded context (see business-partner.externalId). Used to address the company when its invoices are sent to SAP. NULL indicates the legal entity is not yet mapped to a SAP company code.
   - name: name
     type: varchar
     maxLength: 128
@@ -128,7 +116,7 @@ aggregateProperties:
     type: id
     nullable: false
     index: index
-    indexName: bpp_partner_addr_country_id
+    indexName: bpp_legal_entity_country_id
     relationship:
       type: many-to-one
       aggregateName: CommonCountry
@@ -137,57 +125,49 @@ aggregateProperties:
       field: country
       avoidConstraint: true
     description: |
-      Foreign key reference to the country from the common bounded context. Required field specifying which country this address is located in. Used for international shipping, tax calculations, and geographic reporting. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.
+      Foreign key reference to the country of the legal entity's registered legal address, from the common bounded context. Required field used for fiscal reporting and invoice printing. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.
     widget:
       type: select
   - name: administrativeAreaLevel1Id
     type: id
     nullable: true
     index: index
-    indexName: bpp_partner_addr_admin_area_lvl1_id
-    relationship:
-      type: many-to-one
-      aggregateName: CommonAdministrativeAreaLevel1
-      modulePath: common/administrative-area-level-1
-      key: id
-      field: administrativeAreaLevel1
-      avoidConstraint: true
+    indexName: bpp_legal_entity_admin_area_lvl1_id
     description: |
-      Foreign key reference to the first-level administrative division (state, province, region) from the common bounded context. NULL indicates not specified or not applicable. Used for regional analysis, shipping zones, and tax calculations. Examples: California (US state), Ontario (Canadian province), Cataluña (Spanish autonomous community). Links to common/administrative-area-level-1 module.
-    widget:
-      type: select
+      Identifier of the first-level administrative division (state, province, region) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-1 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
   - name: administrativeAreaLevel2Id
     type: id
     nullable: true
     index: index
-    indexName: bpp_partner_addr_admin_area_lvl2_id
-    relationship:
-      type: many-to-one
-      aggregateName: CommonAdministrativeAreaLevel2
-      modulePath: common/administrative-area-level-2
-      key: id
-      field: administrativeAreaLevel2
-      avoidConstraint: true
+    indexName: bpp_legal_entity_admin_area_lvl2_id
     description: |
-      Foreign key reference to the second-level administrative division (county, district, comarca) from the common bounded context. NULL indicates not specified or not applicable. Used for detailed regional analysis and local regulations. Examples: Los Angeles County (US), Greater London (UK). Links to common/administrative-area-level-2 module.
-    widget:
-      type: select
+      Identifier of the second-level administrative division (county, district, comarca) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-2 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
   - name: administrativeAreaLevel3Id
     type: id
     nullable: true
     index: index
-    indexName: bpp_partner_addr_admin_area_lvl3_id
-    relationship:
-      type: many-to-one
-      aggregateName: CommonAdministrativeAreaLevel3
-      modulePath: common/administrative-area-level-3
-      key: id
-      field: administrativeAreaLevel3
-      avoidConstraint: true
+    indexName: bpp_legal_entity_admin_area_lvl3_id
     description: |
-      Foreign key reference to the third-level administrative division (municipality, township, city district) from the common bounded context. NULL indicates not specified or not applicable. Used for precise local identification and municipal-level regulations. Examples: Manhattan (NYC borough), Coyoacán (Mexico City borough). Links to common/administrative-area-level-3 module.
-    widget:
-      type: select
+      Identifier of the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-3 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+  - name: mailboxAddress
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it.
+  - name: mailboxCredentials
+    type: encrypted
+    maxLength: 1022
+    nullable: true
+    description: |
+      Secret the platform presents to the mail provider to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side.
+  - name: isConfigurationComplete
+    type: boolean
+    nullable: false
+    defaultValue: false
+    readOnly: true
+    description: |
+      True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.
   - name: isActive
     type: boolean
     nullable: false

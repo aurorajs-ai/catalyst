@@ -1,0 +1,184 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ */
+import { CommonCountryDto } from '@api/common/country/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class BusinessPartnerPortalLegalEntityDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the legal entity. UUID v4 format, generated automatically on creation.Used as primary key for referencing this legal entity across the system, notably from invoiceheaders as the issuing/receiving company.',
+  })
+  id: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Auto-incrementing sequential identifier for the legal entity. Used for internal ordering,human-readable reference numbers, and optimized queries. Not exposed in external APIs.',
+  })
+  rowId: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Internal, human-facing business key of the legal entity within the portal (e.g., "ES-MAD-01"). Chosen by the portal, not by SAP — it does not represent the SAP company code (see externalId for that). Used as the readable identifier in listings and manual document assignment.',
+  })
+  code: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Company code of this legal entity in SAP (e.g., "1000"), the same externalId pattern used across this bounded context (see business-partner.externalId). Used to address the company when its invoices are sent to SAP. NULL indicates the legal entity is not yet mapped to a SAP company code.',
+  })
+  externalId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Trade or short name of the legal entity used in listings, selectors, and document headers.May differ from the registered legal name (e.g., "Acme Iberia" vs "Acme Iberia S.L.U.").Indexed to support search by name.',
+  })
+  name: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Full registered name of the company as it appears in the commercial registry and on legaldocuments (e.g., "Acme Iberia Sociedad Limitada Unipersonal"). Used for invoice printing andlegal compliance. NULL indicates the trade name is also the legal name.',
+  })
+  legalName?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Tax identification number of the legal entity (e.g., NIF/CIF in Spain, VAT number in EU, EINin US). Required because the legal entity is the fiscal party on every invoice it issues orreceives. Format varies by country; must be validated against country-specific formats whereapplicable.',
+  })
+  tin: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Commercial registry identification of the company (e.g., registro mercantil entry in Spain,company number in UK). Used on legal documents and for due diligence. NULL indicates theregistration reference is not recorded.',
+  })
+  registrationNumber?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'First line of the registered legal address (street and number). Printed on invoices as thefiscal address of the entity. Kept as embedded fields instead of a relationship becausepartner-address and the common bounded context are deferred to phase 2.',
+  })
+  addressLine1?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Second line of the registered legal address (floor, suite, building). Complements addressLine1on printed documents. NULL when a single line is sufficient.',
+  })
+  addressLine2?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'City or locality of the registered legal address. Used for document printing and fiscalreporting.',
+  })
+  city?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Postal code of the registered legal address. Format varies by country. Used for documentprinting and fiscal reporting.',
+  })
+  postalCode?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Foreign key reference to the country of the legal entity's registered legal address, from the common bounded context. Required field used for fiscal reporting and invoice printing. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts.",
+    example: '93b33c5f-a6c7-5a32-9949-a3eb775f9f9f',
+  })
+  countryId: string;
+
+  @ApiProperty({
+    type: () => CommonCountryDto,
+    description: 'CommonCountry [input here api field description]',
+  })
+  country?: WrapperType<CommonCountryDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Identifier of the first-level administrative division (state, province, region) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-1 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.",
+  })
+  administrativeAreaLevel1Id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Identifier of the second-level administrative division (county, district, comarca) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-2 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.",
+  })
+  administrativeAreaLevel2Id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Identifier of the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-3 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.",
+  })
+  administrativeAreaLevel3Id?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it.',
+  })
+  mailboxAddress?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Secret the platform presents to the mail provider to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side.',
+  })
+  mailboxCredentials?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies.',
+  })
+  isConfigurationComplete: boolean;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'Indicates whether the legal entity is operational. Inactive entities are preserved forhistorical documents but cannot be assigned to new invoices or configurations. Used to retirecompanies after mergers or closures without losing document history.',
+  })
+  isActive: boolean;
+
+  @ApiProperty({
+    type: Object,
+    description:
+      'Free-form extension attributes for customer-specific or ERP-specific data that does notwarrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryablethrough indexed filters; promote a key to a real column when it becomes load-bearing.',
+  })
+  meta?: any;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Timestamp when the legal entity record was created. Automatically set on record creation.Part of the audit trail of master data.',
+  })
+  createdAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Timestamp of the last modification to this legal entity record. Automatically updated on anyfield change. Used for audit compliance and ERP synchronization deltas.',
+  })
+  updatedAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Soft delete timestamp. NULL indicates an active record. When set, the legal entity is hiddenfrom normal queries but preserved because historical invoices must keep referencing it.',
+  })
+  deletedAt?: string;
+}
