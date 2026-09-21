@@ -1,14 +1,20 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "455a5f7f-5a1e-4816-90dd-f4d39f753c53",
+  "id": "2c734b75-1e10-4c55-bfdb-0fc7b06950dc",
   "prevIds": [
-    "9ffd0136-b60a-4fcd-8414-f2ae9c12583d"
+    "4ba466c6-fc14-436c-a94d-f5138247bf32"
   ],
   "ddl": [
     {
       "isRlsEnabled": false,
       "name": "business_partner_portal_business_partner",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "business_partner_portal_operation_type",
       "entityType": "tables",
       "schema": "public"
     },
@@ -593,6 +599,132 @@
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_business_partner"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "byDefault",
+        "name": "business_partner_portal_operation_type_row_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "name": "row_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "varchar(64)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "code",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "varchar(128)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "description",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "name": "is_active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "deleted_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
     },
     {
       "type": "uuid",
@@ -10609,6 +10741,48 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
+      "name": "bpp_operation_type_row_id",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "bpp_operation_type_code",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "row_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
       "name": "bpp_partner_contact_row_id",
       "entityType": "indexes",
       "schema": "public",
@@ -14635,6 +14809,16 @@
       "name": "business_partner_portal_business_partner_pkey",
       "schema": "public",
       "table": "business_partner_portal_business_partner",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "business_partner_portal_operation_type_pkey",
+      "schema": "public",
+      "table": "business_partner_portal_operation_type",
       "entityType": "pks"
     },
     {
