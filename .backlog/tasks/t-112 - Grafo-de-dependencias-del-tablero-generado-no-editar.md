@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-21 17:46'
+updated_date: '2026-09-21 18:59'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -28,8 +28,7 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 
 LISTAS — sin dependencias abiertas
   T-123 [Blocked]
-  T-128 [In Progress]
-  T-129 [To Do]
+  T-129 [In Progress]
   T-133 [To Do]
   T-145 [To Do]
   T-150 [To Do]
@@ -44,10 +43,10 @@ LISTAS — sin dependencias abiertas
 EN ESPERA
   T-124 [To Do]  espera a: T-123
   T-125 [To Do]  espera a: T-123
+  T-128 [To Do]  espera a: T-129
   T-130 [To Do]  espera a: T-129
   T-131 [To Do]  espera a: T-129
   T-134 [To Do]  espera a: T-133
-  T-149 [To Do]  espera a: T-128, T-129
   T-162 [To Do]  espera a: T-161
   T-164 [To Do]  espera a: T-163
   T-179 [To Do]  espera a: T-163
@@ -57,6 +56,7 @@ EN ESPERA
   T-136 [To Do]  espera a: T-131, T-134
   T-138 [To Do]  espera a: T-128, T-134
   T-139 [To Do]  espera a: T-134
+  T-149 [To Do]  espera a: T-128, T-129
   T-171 [To Do]  espera a: T-131
   T-141 [To Do]  espera a: T-125, T-132, T-133
   T-151 [To Do]  espera a: T-128, T-129, T-132, T-150
