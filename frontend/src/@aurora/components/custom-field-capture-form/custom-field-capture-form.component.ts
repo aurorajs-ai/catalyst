@@ -47,11 +47,15 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
  * date→`<au-date-picker>`, boolean→`<hlm-switch>`, select→`<au-search-select>`,
  * multiselect→`<au-multiple-search-select>`.
  *
- * Does NOT orchestrate persistence — the host reads `valid()` to gate its own
- * "Save" action and `submissionValues()` to build its own mutation payload
- * (shape matches a `<Bc>CustomFieldValueSubmissionInput[]`: `{definitionId,
- * value}`). Client-side validation (required/option-membership) is a UX
- * convenience; the backend is the actual source of truth for these rules.
+ * Does NOT orchestrate persistence — the host gates its own "Save" action on
+ * BOTH its own form's validity AND this section's `valid()`
+ * (`hostForm.valid() && customFields.valid()`), matching the backend's
+ * required and type rules: a required custom field left empty, or an
+ * invalid option, blocks saving the host entity, exactly as a required
+ * static field would. The host builds its mutation payload from
+ * `submissionValues()` (shape matches a `<Bc>CustomFieldValueSubmissionInput[]`:
+ * `{definitionId, value}`). Client-side validation (required/option-membership)
+ * is a UX convenience; the backend is the actual source of truth for these rules.
  * `scale` is deliberately NOT one of them (fix for code-review finding #6):
  * the backend ROUNDS a `number` value to `scale` via `toFixed(scale)` before
  * persisting and never rejects it, so blocking the save here would be
@@ -79,7 +83,10 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
  *   [groups]="customFieldGroups()"
  *   [values]="tag()?.customFieldValues ?? []"
  * />
- * <button [disabled]="!customFields.valid()" (click)="save(customFields.submissionValues())">
+ * <button
+ *   [disabled]="!hostForm.valid() || !customFields.valid()"
+ *   (click)="save(customFields.submissionValues())"
+ * >
  *   {{ t('Save') }}
  * </button>
  */
@@ -231,9 +238,12 @@ export class CustomFieldCaptureForm {
 
   /** Whether the edited model differs from the pristine snapshot. A host combining this
    * section with its own entity form (e.g. gating a single "Save" button) typically wants
-   * `(hostFormDirty || customFields.dirty())`, not `dirty()` alone — and, per code-review
-   * finding #3, must NOT also gate on `customFields.valid()` (an invalid custom field must not
-   * block saving the host entity).
+   * `(hostFormDirty || customFields.dirty())` to decide whether there is anything to save, AND
+   * `(hostForm.valid() && customFields.valid())` to decide whether saving it is allowed — `dirty()`
+   * answers only the first question. Gating Save on this section's validity is deliberate
+   * (`complete-custom-fields-capability`, task 3.4): a required custom field left empty, or an
+   * invalid option, blocks saving the host entity, matching the backend's required and type
+   * rules.
    *
    * Compares per-key instead of two full `JSON.stringify` calls (fix for code-review finding
    * #10) — cheap for this component's realistic definition counts (tens, not thousands) and
