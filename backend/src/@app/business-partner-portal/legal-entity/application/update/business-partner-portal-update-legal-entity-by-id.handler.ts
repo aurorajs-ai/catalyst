@@ -9,6 +9,7 @@ import {
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -36,12 +37,34 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
       );
     }
 
+    // @rule BR-BPP-LEGAL-ENTITY-001 — recomputed here, AFTER @ApplySchema ran,
+    // from the MERGE of the persisted record and the payload: an omitted key
+    // keeps the persisted value, a key explicitly set to null clears it. The
+    // persisted `legalEntity` comes from the SERVICE (not the @Format-decorated
+    // handler), so mailboxCredentials arrives here as raw ciphertext, not the
+    // masked `undefined` a client read would see — presence is all this needs.
+    const isConfigurationComplete = businessPartnerPortalComputeLegalEntityConfigurationComplete({
+      externalId: 'externalId' in payload ? payload.externalId : legalEntity.externalId,
+      mailboxAddress:
+        'mailboxAddress' in payload ? payload.mailboxAddress : legalEntity.mailboxAddress,
+      mailboxCredentials:
+        'mailboxCredentials' in payload
+          ? payload.mailboxCredentials
+          : legalEntity.mailboxCredentials,
+    });
+
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md.
-    const dataToUpdate = Obj.diffAtomic(payload, legalEntity);
+    // cliter/harness-rules/persistence-integrity.md. Folding
+    // isConfigurationComplete into the payload BEFORE the diff (rather than
+    // appending it after) is what keeps it out of dataToUpdate when it did not
+    // change, and keeps a payload that omits mailboxCredentials from
+    // re-encrypting an unchanged value.
+    const dataToUpdate = Obj.diffAtomic<
+      BusinessPartnerPortalUpdateLegalEntityByIdInput & { isConfigurationComplete: boolean }
+    >({ ...payload, isConfigurationComplete }, legalEntity);
     await this.updateByIdService.main(
       {
         ...dataToUpdate,

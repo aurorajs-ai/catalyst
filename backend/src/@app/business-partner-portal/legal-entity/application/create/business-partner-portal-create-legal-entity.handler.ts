@@ -9,6 +9,7 @@ import {
 import { BusinessPartnerPortalCreateLegalEntityService } from '@app/business-partner-portal/legal-entity/application/create/business-partner-portal-create-legal-entity.service.js';
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -27,7 +28,13 @@ export class BusinessPartnerPortalCreateLegalEntityHandler {
     payload: BusinessPartnerPortalCreateLegalEntityInput,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalLegalEntity> {
-    await this.createService.main(payload, handlerMeta);
+    // @rule BR-BPP-LEGAL-ENTITY-001 — computed here, AFTER @ApplySchema ran,
+    // because isConfigurationComplete is readOnly: the decorator rejects it
+    // outright if a client ever supplied it.
+    const isConfigurationComplete =
+      businessPartnerPortalComputeLegalEntityConfigurationComplete(payload);
+
+    await this.createService.main({ ...payload, isConfigurationComplete }, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }
