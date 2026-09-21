@@ -4,7 +4,7 @@ title: Crear el módulo de tipos de operación del portal
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-21 20:21'
+updated_date: '2026-09-21 20:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,10 +52,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -68,6 +68,8 @@ Path directo, tier medio. 1) Escribir operation-type.aurora.yaml con id, rowId, 
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia. AC1: operation-type.aurora.yaml declara code unico, name, description e isActive, validado contra las reglas de catalyst-schema por dos jueces ciegos. AC2: catalyst generate back y front terminaron sin errores y catalyst origin list devolvio No origin files found; el glob de ficheros origin da cero. AC3: migracion 20260921172510_add-business-partner-portal-operation-type generada y pnpm db:check dice Sin drift. AC4: entrada de menu OperationTypes con permiso businessPartnerPortal.operationType.access y claves es y en en navigation y business-partner-portal. Test declarado: 244 ficheros y 2157 tests pasan; el separador de doble guion hace que el filtro no aplique y corre toda la suite, y el generador no emite specs para este modulo. Cambio fuera de la lista de ficheros: aurora-field-schemas.spec.ts sube el conteo de agregados de 60 a 61 y aurora-field-schemas.ts registra el agregado, ambos mecanicos. Dos jueces ciegos (frontera de autorizacion y de datos). Hallazgo verificado y corregido: el formulario generado sembraba isActive en false pese a defaultValue true en el YAML; editado a true en operation-type-form.component.ts. Hallazgo refutado como preexistente: tres entradas de navegacion sin ruta (partner-contact y las dos position) ya estaban en HEAD, el diff solo anade OperationTypes. BLOQUEO VERIFICADO SIN RESOLVER: frontend/src/app/aurora.types.ts esta versionado y no contiene ningun tipo OperationType, por lo que los siete ficheros frontend del modulo no compilan con tsc ni con ng test hasta regenerarlo con pnpm front:graphql:types; ese comando esta denegado en este carril y no lo he rodeado. Espejo del packager: el cierre del despachador ejecuta publish.mjs; aqui esta denegado. No he ejecutado security-review: el diff anade seis permisos generados en el seed y 18 endpoints con Auth segun el juez A, sin endpoint publico.
+
+Cierre supervisado 2026-09-21. Regenerado frontend/src/app/aurora.types.ts con pnpm front:graphql:types en el commit df5ca8b4c: tsc del frontend pasa de 25 errores a 0. aurora-field-schemas.spec.ts pasa 7 de 7. hr:lint-barrels sin violaciones. Prettier pasa en el diff salvo graphql.ts y aurora.types.ts, que son salida de codegen y ya fallan en main. security-review sin hallazgos: 18 endpoints con Auth y permisos de este modulo, 6 permisos con roleIds vacio, sin SQL crudo, hasTenant false. Las rutas de packages/cli/dist del aviso son salida ignorada por git y no estan en el commit. PR 274 a main.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
