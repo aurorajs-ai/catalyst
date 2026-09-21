@@ -127,16 +127,31 @@ describe('encrypted property — form widget', () => {
       expect(out).to.not.match(/\brequired\(path\.apiToken\);/);
     });
 
-    it('submit() omits the apiToken key in edit mode when empty, keeps it otherwise', () => {
+    it('submit() omits the apiToken key in edit mode when empty, keeps it otherwise (bracket access, no TS4111)', () => {
       expect(out).to.include('const payload: Record<string, unknown> = { ...this.model() };');
       expect(out).to.match(
-        /if \(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' && !payload\.apiToken\) \{\s*delete payload\.apiToken;\s*\}/,
+        /if \(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' && !payload\['apiToken'\]\) \{\s*delete payload\['apiToken'\];\s*\}/,
       );
+      expect(out).to.not.match(/!payload\.apiToken\b/);
+      expect(out).to.not.match(/delete payload\.apiToken\b/);
       expect(out).to.include('this.save.emit(payload as unknown as IamEncryptedFormWidget);');
     });
 
     it("initializes apiToken to '' from the model, in both create and edit mode (read documents never carry it)", () => {
       expect(out).to.include("apiToken: init?.apiToken ?? '',");
+    });
+
+    it("the apiToken label asterisk is mode-gated (create only), unlike a plain required field", () => {
+      expect(out).to.match(
+        /@if \(\(transportMode\(\) \?\? mode\(\)\) !== 'edit'\) \{<span aria-hidden="true" class="text-muted-foreground\/70 align-top text-xs">\*<\/span>\}/,
+      );
+    });
+
+    it("a non-nullable, non-encrypted field's (name) required asterisk stays unconditional", () => {
+      expect(out).to.match(
+        /\{\{ t\('iam\.encrypted-form-widget\.Name'\) \}\}<span aria-hidden="true" class="text-muted-foreground\/70 align-top text-xs">\*<\/span>/,
+      );
+      expect(out).to.not.match(/\{\{ t\('iam\.encrypted-form-widget\.Name'\) \}\}@if/);
     });
   });
 
@@ -166,18 +181,33 @@ describe('encrypted property — form widget', () => {
       );
     });
 
-    it('submit() omits the apiToken key in edit mode when empty (composes with the FK injection)', () => {
+    it('submit() omits the apiToken key in edit mode when empty (composes with the FK injection, bracket access, no TS4111)', () => {
       expect(out).to.include(
         'const payload: Record<string, unknown> = { ...this.model(), permissionId: this.parentValue() };',
       );
       expect(out).to.match(
-        /if \(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' && !payload\.apiToken\) \{\s*delete payload\.apiToken;\s*\}/,
+        /if \(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' && !payload\['apiToken'\]\) \{\s*delete payload\['apiToken'\];\s*\}/,
       );
+      expect(out).to.not.match(/!payload\.apiToken\b/);
+      expect(out).to.not.match(/delete payload\.apiToken\b/);
       expect(out).to.include('this.save.emit(payload as unknown as IamEncryptedFormEmbedWidget);');
     });
 
     it("initializes apiToken to '' from the model, in both create and edit mode (read documents never carry it)", () => {
       expect(out).to.include("apiToken: init?.apiToken ?? '',");
+    });
+
+    it("the apiToken label asterisk is mode-gated (create only), unlike a plain required field", () => {
+      expect(out).to.match(
+        /@if \(\(transportMode\(\) \?\? mode\(\)\) !== 'edit'\) \{<span aria-hidden="true" class="text-muted-foreground\/70 align-top text-xs">\*<\/span>\}/,
+      );
+    });
+
+    it("a non-nullable, non-encrypted field's (name) required asterisk stays unconditional", () => {
+      expect(out).to.match(
+        /\{\{ t\('iam\.encrypted-form-embed-widget\.Name'\) \}\}<span aria-hidden="true" class="text-muted-foreground\/70 align-top text-xs">\*<\/span>/,
+      );
+      expect(out).to.not.match(/\{\{ t\('iam\.encrypted-form-embed-widget\.Name'\) \}\}@if/);
     });
   });
 
