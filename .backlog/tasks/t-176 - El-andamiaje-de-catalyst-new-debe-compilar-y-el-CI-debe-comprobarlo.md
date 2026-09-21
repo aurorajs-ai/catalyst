@@ -1,0 +1,81 @@
+---
+id: T-176
+title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
+status: To Do
+assignee: []
+created_date: '2026-09-20 20:48'
+updated_date: '2026-09-20 22:29'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:cli'
+dependencies: []
+references:
+  - T-174
+  - T-170
+  - openspec/changes/verify-scaffolded-app-builds/proposal.md
+priority: high
+type: bug
+ordinal: 53001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: un backend creado con catalyst new no compila. La plantilla packages/cli/src/templates/backend/application llega con src/@app y src/@api vacíos, pero sus ficheros agregadores siguen importando módulos de negocio que el andamiaje no distribuye. Ninguna comprobación lo detecta: test:packager y cli-template-drift-check solo comparan el espejo con una regeneración de sí mismo. El CLI 2.0.0 publicado el 2026-09-20 lleva ese andamiaje, igual que la 1.1.3.
+Evidencia: nest build sobre una copia de la plantilla da 158 errores (medido en T-174, 2026-09-20). src/@config/drizzle/aurora-field-schemas.ts importa 60 módulos de @app que no existen en el andamiaje, y bridges.module.ts usa 9 identificadores sin import; en main ocurría lo mismo antes de T-174. Cinco funciones de scripts/packager/lib/code-writer.mjs fallan en silencio cuando no encuentran lo que deben quitar (removeDecoratorProperty, changeProviderUseClass, removeCallExpressionArgument, removeProviderFromArray, removeObjectProperty); removeImport ya lanza un error. La cabecera de scripts/release-cli.ts avisa NO PUBLICAR TODAVÍA por esta causa.
+Hecho cuando: un backend y un frontend ensamblados con catalyst new compilan sin ediciones a mano, y un job de CI lo comprueba en cada PR que toque el empaquetador o las plantillas.
+
+El cambio OpenSpec verify-scaffolded-app-builds ya existe, con 0 de 26 tareas: se aplica con /opsx:apply, no se vuelve a proponer. Su propuesta es del 2026-08-05 y cita cifras anteriores a T-174 (6 + 5 módulos): hay que revisarla contra el estado actual antes de aplicarla.
+
+Test command: pnpm test:packager
+
+Files to touch:
+- scripts/packager/
+- packages/cli/src/templates/
+- .github/workflows/
+- scripts/release-cli.ts
+- openspec/changes/verify-scaffolded-app-builds/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un backend ensamblado con catalyst new compila con nest build sin ninguna edición a mano, y su grafo carga con node -e "await import('./dist/src/app.module.js')"
+- [ ] #2 Un frontend ensamblado con catalyst new compila sin ninguna edición a mano
+- [ ] #3 Un job de CI ensambla un andamiaje completo y lo compila en cada PR que toque scripts/packager/ o packages/cli/src/templates/, y falla si no compila
+- [ ] #4 Los pasos de limpieza del backend deciden qué quitar a partir de los imports reales, no de una lista de nombres de contexto
+- [ ] #5 Ninguna función del empaquetador ignora en silencio un elemento que debía quitar y no encuentra: el empaquetador aborta nombrando el fichero y el elemento
+- [ ] #6 Se retira el aviso NO PUBLICAR TODAVÍA de la cabecera de scripts/release-cli.ts
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Medición del 2026-09-20 y decisión de aplazar
+
+Decisión del propietario (2026-09-21): T-176 se aplaza hasta que haga falta generar una instalación nueva con catalyst new. Vuelve a To Do sin cambios de código. La rama task/T-176 y su worktree se retiraron vacíos.
+
+El problema NO viene de T-174 (NestJS 12). Medido en el commit 8d582e4d4 (2026-09-05, NestJS 11): el espejo ya llevaba 73 imports de @app en aurora-field-schemas.ts y 5 de @api en app.module.ts, con src/@app y src/@api vacíos. Causa: catalyst generate añade entradas a los agregadores (registerBcInDrizzleAggregation y registerModuleInFieldSchemaRegistry en packages/cli/src/generator, code-writer.ts) y nada las quita; el empaquetador limpia dos ficheros con una lista de nombres a mano.
+
+Backend ensamblado con catalyst new, sin paquetes: nest build da 155 errores (no 158). Por fichero: aurora-drizzle-schema.ts 69 (12 imports rotos más 57 en cascada de tipos), aurora-field-schemas.ts 60, bridges.module.ts 14 (5 imports rotos más 9 identificadores sin import), app.module.ts 5, storage-account.providers.ts 2, @bridges/storage-account 5. Sin paso de limpieza hoy: los dos agregadores de @config/drizzle, @config/storage-account y @bridges/storage-account (el glob de exclusión de copyApplication no lo cubre). La forma vacía válida de los agregadores es un objeto literal vacío por cada constante exportada; el generador ancla por estructura, no por marcador.
+
+El diseño del cambio OpenSpec verify-scaffolded-app-builds solo cubre app.module.ts y bridges.module.ts (19 de los 155 errores) y no tiene tarea para el criterio 5. Su contexto está caducado: gap-finder ya no se importa, el conjunto de imports rotos de bridges.module.ts cambió, core-back va por ^4.0.0 y no ^2.0.0, y su afirmación de que el frontend no tiene el problema es falsa. Hay que reescribir design.md y tasks.md antes de aplicar.
+
+Frontend ensamblado con catalyst new, sin paquetes: no puede compilar. El prebuild (graphql-codegen) falla porque @aurora/modules/authentication usa OAuthCreateTokenInput, OAuthRevokeTokenInput y OAuthCreateImpersonateTokenInput, que viven en @api/o-auth/flows/graphql/flows.graphql y solo llegan con el paquete identity de catalyst add. Ninguna limpieza del empaquetador lo arregla. El criterio 2, leído literal, no se puede cumplir sin decidir antes qué unidad compila.
+
+Con new más add identity: el codegen del frontend pasa, pero ng build da 22 errores porque la plantilla pide core-front ^1.0.9, npm tiene hasta 1.1.0 sin el Query DSL, y la 2.0.0 local está sin publicar. El backend baja a 138 errores y aparecen defectos nuevos: o-auth depende de @bridges/tools/key-value y tools no tiene paquete en BACK_PACKAGES; wireBridgesModule escribe un import a @bridges/iam/index.js que el paquete iam no distribuye. catalyst add no tiene modo no interactivo (falla sin TTY), así que un CI no lo puede ejecutar. Los paquetes hub y dashboard existen en disco y ningún menú los alcanza.
+
+Funciones silenciosas de code-writer.mjs: en una pasada real de publish.mjs solo dos llamadas caen en el camino silencioso, ambas removeObjectProperty sobre environment.msEntraId desde scripts/packager/frontend/application.mjs línea 294. Esa propiedad ya no existe en el origen; la llamada es código muerto y hay que retirarla al hacer que la función lance.
+
+Decisión pendiente al retomar, antes de tocar código: qué unidad debe compilar el CI. Opción 1, new para el backend y new más add identity para los dos stacks; amplía el alcance a packages/cli/src/generator y a la dependencia de tools. Opción 2, mover identity a la base del andamiaje; cambia el contrato de generación. Opción 3, partir la tarea: backend, guarda, funciones silenciosas y CI de backend aquí, y el frontend en una tarea nueva. Requisito previo en cualquier caso: publicar core-front 2.0.0 y subir el suelo de la plantilla.
+<!-- SECTION:NOTES:END -->
