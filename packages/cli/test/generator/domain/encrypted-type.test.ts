@@ -1,11 +1,11 @@
 /**
- * TDD tests for the `encrypted` property type (add-encrypted-property-type).
+ * TDD tests for the `encrypted` property type.
  *
  * `encrypted` maps to string shapes exactly like `secret` in every type-keyed
  * table EXCEPT its Drizzle column, which is `text` regardless of `maxLength`
- * (design.md D4) — the ciphertext grows well beyond the plaintext. The
- * behavioral difference (encrypt on write, mask on read) lives in
- * core-back's `EncryptedTypeHandler`, out of scope for this repo.
+ * — the ciphertext grows well beyond the plaintext. The behavioral
+ * difference (encrypt on write, mask on read) lives in core-back's
+ * `EncryptedTypeHandler`, out of scope for this repo.
  *
  * Mirrors the precedent test shape of `secret-type.test.ts`.
  */
@@ -51,7 +51,7 @@ describe('encrypted property type', () => {
     });
   });
 
-  describe('type mappings mirror secret (design.md D4 — string shapes)', () => {
+  describe('type mappings mirror secret (string shapes)', () => {
     it('JAVASCRIPT_TYPES.encrypted === "string"', () => {
       expect(JAVASCRIPT_TYPES.encrypted).to.equal('string');
     });
@@ -85,7 +85,7 @@ describe('encrypted property type', () => {
     });
   });
 
-  describe('getDrizzleColumn — encrypted is ALWAYS a text column, never varchar (design.md D4)', () => {
+  describe('getDrizzleColumn — encrypted is ALWAYS a text column, never varchar', () => {
     it('encrypted without maxLength emits a bare text column', () => {
       expect(getDrizzleColumn(makeProperty('encrypted', { name: 'apiToken' }))).to.equal(
         "text('api_token')",
@@ -160,10 +160,10 @@ describe('encrypted property type', () => {
       expect(validators).to.include('maxLength(path, 64)');
     });
 
-    // design.md D6: unlike secret, a non-nullable encrypted emits a
-    // CONDITIONAL required — empty is valid in edit mode ("keep the stored
-    // value"). Covered in full in encrypted-field-form.test.ts; this pins
-    // the divergence from secret's bare `required(path)` at the unit level.
+    // Unlike secret, a non-nullable encrypted emits a CONDITIONAL required —
+    // empty is valid in edit mode ("keep the stored value"). Covered in
+    // full in encrypted-field-form.test.ts; this pins the divergence from
+    // secret's bare `required(path)` at the unit level.
     it('emits a conditional required (create-mode-only) when non-nullable, NOT the bare required(path) secret would emit', () => {
       const validators = getSignalFormValidators(makeProperty('encrypted', { nullable: false }));
       expect(validators).to.include(
@@ -179,7 +179,7 @@ describe('encrypted property type', () => {
     });
   });
 
-  describe('buildFieldSchemaEntries — field-schema emits type "encrypted" verbatim (design.md D5, STRING_TYPES_REQUIRING_MIN_LENGTH)', () => {
+  describe('buildFieldSchemaEntries — field-schema emits type "encrypted" verbatim (STRING_TYPES_REQUIRING_MIN_LENGTH)', () => {
     it('a scalar encrypted property produces a FieldSchema entry with type "encrypted", nullable and maxLength matching the YAML', () => {
       const entries = buildFieldSchemaEntries([
         { maxLength: 200, name: 'apiToken', nullable: true, type: 'encrypted' },

@@ -214,7 +214,7 @@ describe('assertNoMaskedPropertyReferences — aggregation', () => {
   });
 });
 
-describe('assertNoMaskedPropertyReferences — encrypted is rejected on the same terms as secret (add-encrypted-property-type)', () => {
+describe('assertNoMaskedPropertyReferences — encrypted is rejected on the same terms as secret', () => {
   it('rejects an encrypted property as a direct predicate key (where)', () => {
     const statement: QueryStatement = { where: { mailboxPassword: { eq: 'x' } } };
 

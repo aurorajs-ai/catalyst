@@ -407,7 +407,7 @@ describe('schema-loader', () => {
       }
     });
 
-    it('an "encrypted" property loads without error (add-encrypted-property-type: encrypted is a recognized type)', () => {
+    it('an "encrypted" property loads without error (encrypted is a recognized type)', () => {
       expect(() => writeAndLoad([{ name: 'apiToken', type: 'encrypted' }])).to.not.throw();
     });
 

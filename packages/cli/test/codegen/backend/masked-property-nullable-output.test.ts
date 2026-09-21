@@ -100,8 +100,8 @@ describe('backend codegen — masked-property SDL output nullability (Defect B)'
     expect(aggregateBlock![1]).to.include('name: GraphQLString!');
   });
 
-  // add-encrypted-property-type: `encrypted` joins the masked-read set — same
-  // forced-nullable SDL output rule as `secret`/`password` above.
+  // `encrypted` joins the masked-read set — same forced-nullable SDL output
+  // rule as `secret`/`password` above.
   it('emits the OUTPUT type field for the encrypted property WITHOUT the non-null marker', () => {
     const aggregateBlock = rendered.match(/type IamMaskedPropertySample\s*\{([\s\S]*?)\n\}/);
     expect(aggregateBlock, 'aggregate type block must be present').to.not.be.null;
@@ -115,5 +115,14 @@ describe('backend codegen — masked-property SDL output nullability (Defect B)'
     );
     expect(createBlock, 'Create input block must be present').to.not.be.null;
     expect(createBlock![1]).to.include('apiToken: GraphQLString!');
+  });
+
+  it('(complementary) Update*ByIdInput carries the encrypted field as a plain String', () => {
+    const updateBlock = rendered.match(
+      /input IamUpdateMaskedPropertySampleByIdInput\s*\{([\s\S]*?)\n\}/,
+    );
+    expect(updateBlock, 'Update-by-id input block must be present').to.not.be.null;
+    expect(updateBlock![1]).to.include('apiToken: GraphQLString');
+    expect(updateBlock![1]).to.not.include('apiToken: GraphQLString!');
   });
 });

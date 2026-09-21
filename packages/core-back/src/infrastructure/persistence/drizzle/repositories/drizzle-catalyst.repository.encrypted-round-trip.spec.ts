@@ -10,11 +10,12 @@ import { DrizzleCriteria } from '../drizzle.criteria.js';
 import { DrizzleCatalystRepository } from './drizzle-catalyst.repository.js';
 
 /**
- * Round trip through a REAL `DrizzleCatalystRepository` (design D7, tasks.md 1.6): a handler
- * decorated with `@ApplySchema` writes an `encrypted` field, the persisted column is read back
- * through the repository (bypassing `@Format`'s masking — this simulates the server-side raw
- * read `secret` already relies on), and the ciphertext decrypts to the original plaintext. A
- * second step proves an update that omits the key never touches it in the compiled SET.
+ * Round trip through a REAL `DrizzleCatalystRepository`: a handler decorated with
+ * `@ApplySchema` writes an `encrypted` field, the persisted column is read back through the
+ * repository (bypassing `@Format`'s masking — this simulates the server-side raw read `secret`
+ * already relies on), and the ciphertext decrypts to the original plaintext. A second step
+ * proves an update that omits the key never touches it in the compiled SET, and a third proves
+ * an update that SENDS a new plaintext persists exactly one encryption of it.
  *
  * Fixture shape mirrors `drizzle-catalyst.repository.spec.ts` (fake thenable builder + fake `db`),
  * duplicated locally rather than imported — those helpers are module-private consts there.
@@ -93,7 +94,7 @@ function createRepo({
 
 const RECORD_ID = '44444444-4444-4444-8444-444444444444';
 
-describe('DrizzleCatalystRepository — encrypted field round trip (add-encrypted-property-type, tasks.md 1.6)', () => {
+describe('DrizzleCatalystRepository — encrypted field round trip', () => {
   let tmpKeysDir: string;
   let previousPublicKeyPath: string | undefined;
   let previousPrivateKeyPath: string | undefined;
@@ -162,6 +163,9 @@ describe('DrizzleCatalystRepository — encrypted field round trip (add-encrypte
     });
     const readBack = await readRepoInstance.findById(RECORD_ID);
 
+    // this only proves the fake `db.query.findFirst` echoes the row it was stubbed with —
+    // it is fixture plumbing, not evidence that encryption happened; the decrypt assertion
+    // right below it is the real proof that the stored value is the plaintext's ciphertext.
     expect(readBack!.mailboxPassword).toBe(storedCiphertext);
     expect(Crypt.decryptWithAuroraPrivateKey(readBack!.mailboxPassword!)).toBe(plaintext);
 
@@ -188,6 +192,56 @@ describe('DrizzleCatalystRepository — encrypted field round trip (add-encrypte
     // the stored ciphertext is neither re-encrypted nor cleared.
     expect(updateSet).not.toHaveProperty('mailboxPassword');
     expect(updateSet).toHaveProperty('name', 'Ana Updated');
+  });
+
+  it('update with a new plaintext persists exactly one encryption of it, not a double encryption', async () => {
+    const originalPlaintext = 'mailbox-credential-original-456!';
+    const newPlaintext = 'mailbox-credential-rotated-789!';
+
+    class CreateHandler {
+      constructor(private readonly repo: TestRepository) {}
+
+      @ApplySchema({ schema: EncryptedFieldSchema, operation: 'create' })
+      async main(payload: Record<string, unknown>): Promise<void> {
+        await this.repo.create(payload as unknown as SecretModel);
+      }
+    }
+
+    const { repo: createRepoInstance, builderCalls: createCalls } = createRepo({
+      row: null,
+      builderResult: [{ id: RECORD_ID }],
+    });
+    await new CreateHandler(createRepoInstance).main({
+      id: RECORD_ID,
+      name: 'Ana',
+      mailboxPassword: originalPlaintext,
+    });
+    const [insertedRow] = createCalls.values[0] as [Record<string, unknown>];
+    const originalCiphertext = insertedRow.mailboxPassword as string;
+
+    class UpdateHandler {
+      constructor(private readonly repo: TestRepository) {}
+
+      @ApplySchema({ schema: EncryptedFieldSchema, operation: 'update' })
+      async main(payload: Record<string, unknown>): Promise<void> {
+        await this.repo.updateById(payload as unknown as SecretModel);
+      }
+    }
+
+    const { repo: updateRepoInstance, builderCalls: updateCalls } = createRepo({
+      row: { id: RECORD_ID, name: 'Ana', mailboxPassword: originalCiphertext },
+      builderResult: [{ id: RECORD_ID }],
+    });
+    await new UpdateHandler(updateRepoInstance).main({ id: RECORD_ID, mailboxPassword: newPlaintext });
+
+    const [updateSet] = updateCalls.set[0] as [Record<string, unknown>];
+    const persistedCiphertext = updateSet.mailboxPassword as string;
+
+    // exactly one encryption of the new plaintext: decrypting the SET value once must
+    // recover it verbatim. A double-encrypted or identity-passthrough sanitize breaks this.
+    expect(Crypt.decryptWithAuroraPrivateKey(persistedCiphertext)).toBe(newPlaintext);
+    expect(persistedCiphertext).not.toBe(newPlaintext);
+    expect(persistedCiphertext).not.toBe(originalCiphertext);
   });
 
   it('encrypts the SAME plaintext to a different stored value on a second, independent record', async () => {

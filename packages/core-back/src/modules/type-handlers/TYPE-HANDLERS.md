@@ -269,7 +269,7 @@ options. No handler reads it today: the server applies no timezone to any field.
 
 If a `FieldSchema` entry declares a `type` that has no entry in `typeHandlers` (a typo, a half-wired
 type, or a type retired from the generator's vocabulary — `encrypted` was one such example between
-its retirement and `add-encrypted-property-type`, which re-registered it), the pipeline
+its retirement and being re-registered as a reversible, recoverable type), the pipeline
 **fails loud** instead of silently doing nothing with the value. This is a **server configuration
 error** — the schema itself is wrong, not the caller's request — so both directions throw the SAME
 `InternalServerErrorException` (500), never a `BadRequestException` (400, which would wrongly imply

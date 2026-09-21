@@ -1,13 +1,12 @@
 /**
- * `add-encrypted-property-type` — design.md D3: `encrypted` joins the
- * existing masked-read set (`isMaskedReadProperty`: `secret`, `password` or
- * `encrypted`), so it is excluded from the SAME two frontend read surfaces
- * `secret`/`password` already are — the `<Aggregate>Fields` GraphQL fragment
- * (own property AND a related aggregate reached through a nested relation
- * sub-selection) and the list columns. Mirrors
- * `secret-property-omission.test.ts`'s fragment/columns coverage.
+ * `encrypted` joins the existing masked-read set (`isMaskedReadProperty`:
+ * `secret`, `password` or `encrypted`), so it is excluded from the SAME two
+ * frontend read surfaces `secret`/`password` already are — the
+ * `<Aggregate>Fields` GraphQL fragment (own property AND a related aggregate
+ * reached through a nested relation sub-selection) and the list columns.
+ * Mirrors `secret-property-omission.test.ts`'s fragment/columns coverage.
  *
- * Unlike `secret`, `encrypted` is NOT excluded from the form (D6, covered
+ * Unlike `secret`, `encrypted` is NOT excluded from the form (covered
  * separately in `test/codegen/frontend/encrypted-field-form.test.ts`) — the
  * form control test therefore lives there, not here.
  *
@@ -59,7 +58,7 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
   };
 }
 
-describe('encrypted property — frontend read-surface omission (design.md D3)', () => {
+describe('encrypted property — frontend read-surface omission', () => {
   const schema = withFixturesCwd(() => loadSchema('iam', 'encrypted-widget'));
 
   describe('GraphQL fragment (frontend-graphql-documents spec)', () => {
