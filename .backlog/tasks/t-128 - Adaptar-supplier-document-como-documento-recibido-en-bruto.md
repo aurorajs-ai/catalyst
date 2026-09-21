@@ -1,10 +1,10 @@
 ---
 id: T-128
 title: Adaptar supplier-document como documento recibido en bruto
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-21 18:03'
+updated_date: '2026-09-21 18:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -12,7 +12,8 @@ labels:
   - 'mode:supervised'
   - 'bc:business-partner-portal'
 milestone: m-13
-dependencies: []
+dependencies:
+  - T-129
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: high
@@ -67,4 +68,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 El criterio sobre los endpoints -tenant pasó a T-175 como criterio 5 el 2026-09-21, por decisión del propietario: las lecturas -tenant son andamios que devuelven siempre una lista vacía, y un e2e sobre ellas no prueba nada. Los criterios restantes se renumeran.
+
+Parada el 2026-09-21 en espera de T-129. El módulo legal-entity nunca se generó y la relación legalEntityId no compila sin él. Trabajo guardado en la rama task/T-128, commit temporal 657a4deb1: YAML editado, backend regenerado y 67 origin conciliados. Falta la guarda de ocrData, ApplySchema en upload-files, la migración, los tests, el frontend y la documentación. Al retomar, rebasar sobre main con T-129 fusionada y regenerar supplier-document.
 <!-- SECTION:NOTES:END -->
