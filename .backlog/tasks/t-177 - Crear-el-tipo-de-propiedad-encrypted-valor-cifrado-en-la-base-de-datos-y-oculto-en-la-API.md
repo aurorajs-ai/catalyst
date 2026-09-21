@@ -3,9 +3,10 @@ id: T-177
 title: >-
   Crear el tipo de propiedad encrypted: valor cifrado en la base de datos y
   oculto en la API
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-21 07:29'
+updated_date: '2026-09-21 07:43'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
