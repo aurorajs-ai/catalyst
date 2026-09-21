@@ -4,7 +4,7 @@ title: 'Generar los módulos de áreas administrativas de common (niveles 1, 2 y
 status: In Progress
 assignee: []
 created_date: '2026-09-21 21:01'
-updated_date: '2026-09-21 21:02'
+updated_date: '2026-09-21 22:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,11 +42,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los tres módulos están generados en backend y frontend, en orden nivel 1, nivel 2 y nivel 3, con su lock en cliter/common/.locks
-- [ ] #2 La migración crea solo las tres tablas nuevas y sus índices, y pnpm db:check pasa
-- [ ] #3 pnpm back:graphql:types pasa con los tipos CommonAdministrativeAreaLevel1, 2 y 3
-- [ ] #4 Los ficheros .origin están conciliados y los ficheros de nivel de contexto de common conservan lo escrito a mano, con el seed sin permisos duplicados
-- [ ] #5 El backend arranca con los tres módulos registrados
+- [x] #1 Los tres módulos están generados en backend y frontend, en orden nivel 1, nivel 2 y nivel 3, con su lock en cliter/common/.locks
+- [x] #2 La migración crea solo las tres tablas nuevas y sus índices, y pnpm db:check pasa
+- [x] #3 pnpm back:graphql:types pasa con los tipos CommonAdministrativeAreaLevel1, 2 y 3
+- [x] #4 Los ficheros .origin están conciliados y los ficheros de nivel de contexto de common conservan lo escrito a mano, con el seed sin permisos duplicados
+- [x] #5 El backend arranca con los tres módulos registrados
 <!-- AC:END -->
 
 ## Definition of Done
@@ -56,3 +56,20 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-180, 2026-09-22). 1: módulos generados en orden 1, 2 y 3, con cliter/common/.locks/back y front de los tres niveles. 2: migración 20260921214140_add-common-administrative-area-levels con 3 CREATE TABLE y 15 índices y nada más; prevIds encadena con el snapshot de operation-type de main; db:check sin drift. 3: pnpm back:graphql:types pasa; backend/src/@api/graphql.ts declara CommonAdministrativeAreaLevel1, 2 y 3. 4: ningún .origin; common.module.ts conserva CommonLangSeeder; seed con 31 permisos, sin nombres ni ids duplicados, los 18 nuevos con roleIds vacío. 5: test/app.e2e-spec.ts pasa con arranque completo; el e2e de la relación con país pasa, con control negativo comprobado. Puertas: security-review sin hallazgos altos ni medios; judgment-day con dos jueces APPROVED en tres rondas; code-review medium sin defectos de corrección. Hallazgo medido y aplicado: la columna País del listado lee country.iso3166Alpha2, porque name vive en common_country_i18n y una relación genérica no lo fusiona. Incidente: la base de datos de desarrollo tenía la migración con el nombre de carpeta anterior al rebase; el propietario borró las tres tablas vacías y su fila del registro.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — creada en sesión interactiva a petición del propietario para desbloquear T-129
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #276
+<!-- SECTION:NOTES:END -->
