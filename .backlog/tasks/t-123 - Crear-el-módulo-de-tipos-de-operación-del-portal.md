@@ -1,10 +1,10 @@
 ---
 id: T-123
 title: Crear el módulo de tipos de operación del portal
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-21 17:20'
+updated_date: '2026-09-21 17:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,3 +57,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Path directo, tier medio. 1) Escribir operation-type.aurora.yaml con id, rowId, code unico, name, description, isActive y auditoria, con CRUD completo sin excluir update ni delete. 2) Compilar el CLI con pnpm cli:build y ejecutar catalyst generate back y front para el modulo. 3) Reconciliar ficheros .origin uno a uno y revertir cambios ajenos en seed, navigation e icons. 4) Generar la migracion con drizzle y ejecutar pnpm db:check. 5) Revisar claves i18n es y en y la entrada de menu. 6) Ejecutar el test declarado y una revision con un juez ciego.
+<!-- SECTION:PLAN:END -->
