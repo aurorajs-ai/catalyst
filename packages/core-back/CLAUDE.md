@@ -54,8 +54,8 @@ pnpm run lint
 
 - `value-objects/` — 18 value object types (Id, UUID, String, Int, Decimal, Boolean, Date,
   Timestamp, Password, JSON, Enum, Blob, Coordinate, etc.). All extend `ValueObject<T>` base class
-  with validation rules in setters. `Encrypted` was retired in `e16c0d1`; the secret handling it
-  covered lives in the `secret` type handler.
+  with validation rules in setters. `Encrypted` was retired in `e16c0d1` and stays retired as a
+  value object; reversible encryption at rest is the `encrypted` type handler, not a value object.
 - `persistence/` — `IRepository<T>` interface (paginate, find, get, create, update, delete, etc.)
 - `cqrs/` — Abstract `ICommandBus` / `IQueryBus` interfaces
 - `types/` — Core types: `ValidationRules`, `DataValueObject`, `CQMetadata`, `AuditingMeta`,
