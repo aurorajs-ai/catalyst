@@ -39,6 +39,7 @@ export function getPickModelDefault(property: Property): string {
     }
 
     case 'char':
+    case 'encrypted':
     case 'password':
     case 'secret':
     case 'text':
@@ -90,6 +91,7 @@ export function getControlValueType(property: Property): string {
     }
 
     case 'char':
+    case 'encrypted':
     case 'password':
     case 'secret':
     case 'text':

@@ -407,10 +407,8 @@ describe('schema-loader', () => {
       }
     });
 
-    it('rejects the specifically-retired "encrypted" type with a remedy pointing to varchar/secret', () => {
-      expect(() =>
-        writeAndLoad([{ name: 'secretField', type: 'encrypted' }]),
-      ).to.throw(/encrypted.*retired.*varchar.*secret/is);
+    it('an "encrypted" property loads without error (add-encrypted-property-type: encrypted is a recognized type)', () => {
+      expect(() => writeAndLoad([{ name: 'apiToken', type: 'encrypted' }])).to.not.throw();
     });
 
     it('rejects an unknown type nested inside a many-to-many pivot aggregateProperties', () => {

@@ -159,6 +159,14 @@ function mockRandom(
         : randomDecimalDigits(5, 2);
     }
 
+    case 'encrypted':
+    case 'password':
+    case 'random.alphaNumeric':
+    case 'secret':
+    case 'varchar': {
+      return faker.string.alphanumeric(maxLength);
+    }
+
     case 'float': {
       return maxLength ? randomNumber(maxLength) : faker.number.float();
     }
@@ -185,13 +193,6 @@ function mockRandom(
       return scapeQuotes
         ? `["${SPANISH_LANG_ID}"]`.replaceAll('"', String.raw`\"`)
         : `["${SPANISH_LANG_ID}"]`;
-    }
-
-    case 'password':
-    case 'random.alphaNumeric':
-    case 'secret':
-    case 'varchar': {
-      return faker.string.alphanumeric(maxLength);
     }
 
     case 'relationship': {
@@ -299,6 +300,14 @@ function mockFixed(
         : Number.parseFloat('11111.11');
     }
 
+    case 'encrypted':
+    case 'password':
+    case 'random.alphaNumeric':
+    case 'secret':
+    case 'varchar': {
+      return '*'.repeat(maxLength ?? 1);
+    }
+
     case 'float':
     case 'random.float': {
       return maxLength ? randomNumber(maxLength) : faker.number.float();
@@ -326,13 +335,6 @@ function mockFixed(
       return scapeQuotes
         ? `["${SPANISH_LANG_ID}"]`.replaceAll('"', String.raw`\"`)
         : `["${SPANISH_LANG_ID}"]`;
-    }
-
-    case 'password':
-    case 'random.alphaNumeric':
-    case 'secret':
-    case 'varchar': {
-      return '*'.repeat(maxLength ?? 1);
     }
 
     case 'relationship': {

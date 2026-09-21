@@ -1,0 +1,33 @@
+boundedContextName: iam
+moduleName: encrypted-widget
+moduleNames: encrypted-widgets
+aggregateName: IamEncryptedWidget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: apiToken
+    type: encrypted
+    nullable: true
+    maxLength: 255
+  - name: encryptedTargetId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: IamEncryptedTarget
+      avoidConstraint: false
+      field: encryptedTarget
+      modulePath: iam/encrypted-target
+    widget:
+      type: search-select

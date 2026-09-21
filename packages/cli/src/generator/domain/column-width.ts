@@ -75,6 +75,7 @@ export function getColumnSizingForProperty(
     }
 
     case 'char':
+    case 'encrypted':
     case 'secret':
     case 'varchar': {
       const length = property.maxLength ?? property.length;
