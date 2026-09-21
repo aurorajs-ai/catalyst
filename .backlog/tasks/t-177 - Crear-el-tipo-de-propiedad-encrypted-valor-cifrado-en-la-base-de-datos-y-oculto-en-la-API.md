@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-21 07:29'
-updated_date: '2026-09-21 07:43'
+updated_date: '2026-09-21 13:16'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -45,14 +45,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El tipo encrypted existe en core-back y está registrado en el mapper de tipos: sanitize cifra con Crypt.encryptWithAuroraPublicKey y format devuelve undefined
-- [ ] #2 Un test escribe un valor, lee la columna por repositorio, comprueba que no es el texto original y lo recupera con Crypt.decryptWithAuroraPrivateKey
-- [ ] #3 El guard de propiedades enmascaradas rechaza encrypted en where, order y aggregation, igual que secret
-- [ ] #4 El generador omite encrypted de los fragments GraphQL y de las columnas, y el formulario emite un input de solo escritura, como password
-- [ ] #5 Un update que no envía el campo deja el valor cifrado byte-idéntico: ni lo borra ni lo cifra dos veces
+- [x] #1 El tipo encrypted existe en core-back y está registrado en el mapper de tipos: sanitize cifra con Crypt.encryptWithAuroraPublicKey y format devuelve undefined
+- [x] #2 Un test escribe un valor, lee la columna por repositorio, comprueba que no es el texto original y lo recupera con Crypt.decryptWithAuroraPrivateKey
+- [x] #3 El guard de propiedades enmascaradas rechaza encrypted en where, order y aggregation, igual que secret
+- [x] #4 El generador omite encrypted de los fragments GraphQL y de las columnas, y el formulario emite un input de solo escritura, como password
+- [x] #5 Un update que no envía el campo deja el valor cifrado byte-idéntico: ni lo borra ni lo cifra dos veces
 - [ ] #6 aurora-json-schema admite encrypted en la lista de tipos y la versión que lo lleva está publicada
-- [ ] #7 El tipo está documentado en la referencia de tipos de catalyst-schema y en catalyst-field-schema, y el registro de skills está regenerado
-- [ ] #8 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [x] #7 El tipo está documentado en la referencia de tipos de catalyst-schema y en catalyst-field-schema, y el registro de skills está regenerado
+- [x] #8 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
 <!-- AC:END -->
 
 ## Definition of Done
