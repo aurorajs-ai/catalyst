@@ -2,22 +2,22 @@
  * E2E — country relation on `common/administrative-area-level-1`.
  *
  * `commonCountry` has no `name` column: the translated name lives in the `commonCountryI18n`
- * companion table, and only country's own hand-written read services merge it in (see
- * `common-find-country-by-id.service.ts`'s `flattenI18n`, which joins on the resolved
- * Content-Language and flattens the companion row onto the response). A GENERIC eager-loaded
- * relation — like the `country` relation `administrativeAreaLevel1` declares — never runs that
- * merge, so it returns the bare `common_country` row: `name` is absent no matter how many
- * translations exist, while `iso3166Alpha2` (a real column on `common_country` itself) resolves
- * correctly. Any list column that needs a country label through a generic relation must read a
- * real column, never `name`.
+ * companion table. Only country's own read path merges it in: its handlers add the
+ * language-filtered `countryI18n` relation (`coreAddI18nConstraintService.add`), and its services'
+ * `flattenI18n` copies that single companion row onto the response. A GENERIC eager-loaded
+ * relation — like the `country` relation `administrativeAreaLevel1` declares — runs neither step,
+ * so it returns the bare `common_country` row: `name` is absent no matter how many translations
+ * exist, while `iso3166Alpha2` (a real column on `common_country` itself) resolves correctly. Any
+ * list column that needs a country label through a generic relation must read a real column,
+ * never `name`.
  *
  * This test proves the gap discriminately, through a REAL fully-booted `AppModule` and a REAL
  * GraphQL resolver (never a mock of the relation-loading pipeline): it seeds a `commonCountryI18n`
  * row so the fixture country DOES have a translated name, then shows (a) country's own
- * `commonFindCountryById` query returns that name (positive control — proves the name is not
- * merged because it does not exist), and (b) the SAME country reached through
- * `administrativeAreaLevel1`'s generic `country` relation still comes back with `name: null` and
- * `iso3166Alpha2` populated.
+ * `commonFindCountryById` query returns that name (positive control — the translation exists and
+ * is reachable, so a missing name cannot explain the null below), and (b) the SAME country reached
+ * through `administrativeAreaLevel1`'s generic `country` relation still comes back with
+ * `name: null` and `iso3166Alpha2` populated.
  */
 
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
@@ -40,7 +40,8 @@ const ADMINISTRATIVE_AREA_LEVEL_1_GET_PERMISSION = 'common.administrativeAreaLev
 const COUNTRY_GET_PERMISSION = 'common.country.get';
 
 // No Content-Language header is sent below, so `coreAddI18nConstraintService.add()` resolves the
-// APP_FALLBACK_LANG ('es', see `.env`) against the seeded `common_lang` catalog.
+// APP_FALLBACK_LANG ('es', see `.env`) against the `common/langs` cache, which the JSON lang
+// adapter fills from `coreLangs` at bootstrap — the same list read here, so the ids match.
 const FALLBACK_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'es')!.id;
 
 describe('common/administrative-area-level-1 — country relation (e2e)', () => {
@@ -101,8 +102,8 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
       VALUES (${COUNTRY_ID}, ${`Z${SUFFIX.slice(0, 1)}`}, ${`Z${SUFFIX.slice(0, 2)}`}, '999', NOW())
     `);
 
-    // The translated name: lives ONLY in this companion table, in the language the request
-    // resolves to (here, the APP_FALLBACK_LANG default — see FALLBACK_LANG_ID above).
+    // The translated name lives ONLY in this companion table, written in the language the request
+    // resolves to (see FALLBACK_LANG_ID above).
     await db.execute(sql`
       INSERT INTO common_country_i18n (id, country_id, lang_id, name, slug, created_at)
       VALUES (${COUNTRY_I18N_ID}, ${COUNTRY_ID}, ${FALLBACK_LANG_ID}, ${COUNTRY_NAME}, ${`e2e-test-country-${SUFFIX}`}, NOW())
