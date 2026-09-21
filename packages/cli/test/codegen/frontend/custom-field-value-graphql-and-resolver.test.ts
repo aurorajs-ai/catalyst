@@ -1,0 +1,96 @@
+/**
+ * Frontend codegen — GraphQL document + detail resolver wiring for
+ * `hasCustomFields: true` modules (complete-custom-fields-capability
+ * change, group 2, task 2.1; design.md D7, spec
+ * `custom-field-value-frontend`).
+ *
+ * The shared `<Aggregate>Fields` fragment selects
+ * `customFieldValues { id definitionId value* }`, and the generated detail
+ * resolver adds `customFieldValues: true` to `constraint.relations` so the
+ * relation actually hydrates on read.
+ */
+
+import { expect } from 'chai';
+
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+
+import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
+import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+
+const TEMPLATES_DIR = getTemplatesDir();
+const GRAPHQL_TEMPLATE = `${TEMPLATES_DIR}/frontend/module/__module_name__/data-access/__module_name__.graphql.ts.eta`;
+const RESOLVERS_TEMPLATE = `${TEMPLATES_DIR}/frontend/module/__module_name__/data-access/__module_name__.resolvers.ts.eta`;
+
+function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+  return {
+    gender: GENDER,
+    genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
+    isI18n: hasI18nProperties(schema.aggregateProperties),
+    propertyType: PROPERTY_TYPE,
+    relationshipType: RELATIONSHIP_TYPE,
+    schema,
+    widgetType: WidgetType,
+  };
+}
+
+const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamCustomFieldsSample',
+  aggregateProperties: [
+    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasCustomFields: true,
+  hasOAuth: false,
+  hasTenant: false,
+  i18nStrategy: 'embedded',
+  moduleName: 'custom-fields-sample',
+  moduleNames: 'custom-fields-samples',
+};
+
+const PLAIN_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamTag',
+  aggregateProperties: [
+    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasOAuth: false,
+  hasTenant: false,
+  i18nStrategy: 'embedded',
+  moduleName: 'tag',
+  moduleNames: 'tags',
+};
+
+describe('frontend codegen — GraphQL document + detail resolver (hasCustomFields: true)', () => {
+  describe('GraphQL fragment', () => {
+    it('selects customFieldValues { id definitionId value* } subfields', () => {
+      const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(
+        /fragment IamCustomFieldsSampleFields on IamCustomFieldsSample \{[\s\S]*customFieldValues \{[\s\S]*id[\s\S]*definitionId[\s\S]*valueText[\s\S]*valueNumber[\s\S]*valueDate[\s\S]*valueBoolean[\s\S]*valueOptionId[\s\S]*valueOptionIds[\s\S]*\}/,
+      );
+    });
+
+    it('does NOT select customFieldValues for a module without hasCustomFields', () => {
+      const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(rendered).to.not.contain('customFieldValues');
+    });
+  });
+
+  describe('detail resolver', () => {
+    it('adds customFieldValues: true to constraint.relations', () => {
+      const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(/constraint:\s*\{\s*relations:\s*\{[^}]*customFieldValues:\s*true[^}]*\}\s*\}/);
+    });
+
+    it('does NOT touch the resolver for a module without hasCustomFields', () => {
+      const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(rendered).to.not.contain('customFieldValues');
+    });
+  });
+});

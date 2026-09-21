@@ -1,0 +1,216 @@
+/**
+ * Frontend codegen — custom-field capture wiring in the generated form and
+ * form-embed components (complete-custom-fields-capability change, group 2,
+ * tasks 2.2/2.3; design.md D7, spec `custom-field-value-frontend`).
+ *
+ * For a `hasCustomFields: true` module, both the standalone form and the
+ * form-embed (used by `grid-elements-manager`) inject the framework
+ * `CustomFieldCatalogService` port (never a `tools`-domain import — HR-
+ * PORTS-001), render `<au-custom-field-capture-form #customFields>` as a
+ * sibling section after the static field grid, gate Save on both the
+ * static form AND the custom-field section being valid, and add
+ * `customFieldValues` to the emitted save payload.
+ */
+
+import { expect } from 'chai';
+
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+
+import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
+import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
+import { WidgetType } from '../../../src/generator/domain/widget-type.js';
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { formatDiagnostics, typecheckRenderedFrontend } from '../../helpers/typecheck-rendered-frontend.js';
+
+const TEMPLATES_DIR = getTemplatesDir();
+const FEATURES = `${TEMPLATES_DIR}/frontend/module/__module_name__/features`;
+const FORM_TEMPLATE = `${FEATURES}/__module_name__-form.component.ts.eta`;
+const FORM_EMBED_TEMPLATE = `${FEATURES}/__module_name__-form-embed.component.ts.eta`;
+const VIEW_FRAME_TEMPLATE = `${TEMPLATES_DIR}/partials/form/view-frame.eta`;
+const DIALOG_FRAME_TEMPLATE = `${TEMPLATES_DIR}/partials/form/dialog-frame.eta`;
+
+function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+  return {
+    gender: GENDER,
+    genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
+    isI18n: hasI18nProperties(schema.aggregateProperties),
+    propertyType: PROPERTY_TYPE,
+    relationshipType: RELATIONSHIP_TYPE,
+    schema,
+    widgetType: WidgetType,
+  };
+}
+
+const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamCustomFieldsSample',
+  aggregateProperties: [
+    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasCustomFields: true,
+  hasOAuth: false,
+  hasTenant: false,
+  i18nStrategy: 'embedded',
+  moduleName: 'custom-fields-sample',
+  moduleNames: 'custom-fields-samples',
+};
+
+// form-embed requires a many-to-one relationship (the parent FK) or the
+// template throws at render time (SPEC-15).
+const CUSTOM_FIELDS_EMBED_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    {
+      name: 'parentId',
+      nullable: false,
+      relationship: { aggregateName: 'IamCustomFieldsParent', avoidConstraint: false, field: 'parent', modulePath: 'iam/custom-fields-parent', type: 'many-to-one' },
+      type: 'id',
+    },
+  ],
+};
+
+const PLAIN_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamTag',
+  aggregateProperties: [
+    { maxLength: 36, name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasOAuth: false,
+  hasTenant: false,
+  i18nStrategy: 'embedded',
+  moduleName: 'tag',
+  moduleNames: 'tags',
+};
+
+describe('frontend codegen — custom-field capture wiring (hasCustomFields: true)', () => {
+  for (const [label, template, schema] of [
+    ['form', FORM_TEMPLATE, CUSTOM_FIELDS_SCHEMA],
+    ['form-embed', FORM_EMBED_TEMPLATE, CUSTOM_FIELDS_EMBED_SCHEMA],
+  ] as const) {
+    describe(label, () => {
+      const rendered = render(template, buildTemplateData(schema));
+
+      it('injects CustomFieldCatalogService and CustomFieldCaptureForm from @aurora (never the tools domain)', () => {
+        expect(rendered).to.contain('CustomFieldCatalogService');
+        expect(rendered).to.contain('CustomFieldCaptureForm');
+        expect(rendered).to.not.match(/from ['"].*tools.*['"]/);
+      });
+
+      it("fetches the catalog scoped to the module's aggregateName", () => {
+        expect(rendered).to.match(/customFieldCatalogService\.fetch\(\s*'IamCustomFieldsSample'\s*\)/);
+      });
+
+      it('renders <au-custom-field-capture-form #customFields> after the static grid', () => {
+        expect(rendered).to.match(/<au-custom-field-capture-form[\s\S]*#customFields/);
+        expect(rendered).to.contain('[groups]="customFieldGroups()"');
+        expect(rendered).to.contain('[values]="initial()?.customFieldValues ?? []"');
+        // sibling section, not nested inside the static <form>: the capture
+        // form tag must appear AFTER the static form's closing </form>.
+        const formCloseIndex = rendered.indexOf('</form>');
+        const captureIndex = rendered.indexOf('<au-custom-field-capture-form');
+        expect(formCloseIndex).to.be.greaterThan(-1);
+        expect(captureIndex).to.be.greaterThan(formCloseIndex);
+      });
+
+      it('exposes customFieldsValid/customFieldsDirty computed from the capture-form viewChild', () => {
+        expect(rendered).to.match(/viewChild\(CustomFieldCaptureForm\)/);
+        expect(rendered).to.match(/customFieldsValid\s*=\s*computed\(/);
+        expect(rendered).to.match(/customFieldsDirty\s*=\s*computed\(/);
+      });
+
+      it('includes customFieldValues in the emitted save payload', () => {
+        expect(rendered).to.match(/customFieldValues:\s*this\.customFields\(\)\?\.submissionValues\(\)\s*\?\?\s*\[\]/);
+        // every save.emit(...) call must carry it — not just one branch
+        const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
+        const customFieldEmits = rendered.match(/customFieldValues: this\.customFields\(\)\?\.submissionValues\(\) \?\? \[\]/g) ?? [];
+        expect(customFieldEmits.length).to.equal(emitCalls.length);
+      });
+    });
+  }
+
+  describe('a module without hasCustomFields', () => {
+    it('does not touch the form template', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(rendered).to.not.contain('CustomFieldCatalogService');
+      expect(rendered).to.not.contain('customFieldValues');
+      expect(rendered).to.not.contain('au-custom-field-capture-form');
+    });
+
+    it('does not touch the form-embed template', () => {
+      const embedPlain: ModuleDefinitionSchema = {
+        ...PLAIN_SCHEMA,
+        aggregateProperties: [
+          ...PLAIN_SCHEMA.aggregateProperties,
+          {
+            name: 'parentId',
+            nullable: false,
+            relationship: { aggregateName: 'IamTagParent', avoidConstraint: false, field: 'parent', modulePath: 'iam/tag-parent', type: 'many-to-one' },
+            type: 'id',
+          },
+        ],
+      };
+      const rendered = render(FORM_EMBED_TEMPLATE, buildTemplateData(embedPlain));
+      expect(rendered).to.not.contain('CustomFieldCatalogService');
+      expect(rendered).to.not.contain('customFieldValues');
+      expect(rendered).to.not.contain('au-custom-field-capture-form');
+    });
+  });
+
+  describe('typecheck (real ts.Program, not regex)', () => {
+    it('form: the rendered component typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form-embed: the rendered component typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_EMBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_EMBED_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form-embed.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_EMBED_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_EMBED_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_EMBED_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_EMBED_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+  });
+
+  describe('Save gating (view-frame.eta / dialog-frame.eta partials)', () => {
+    it('view-frame adds !form.customFieldsValid() to the Save [disabled] gate only when hasCustomFields', () => {
+      const withCustomFields = render(VIEW_FRAME_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const withoutCustomFields = render(VIEW_FRAME_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(withCustomFields).to.contain('form.customFieldsValid()');
+      expect(withoutCustomFields).to.not.contain('customFieldsValid');
+    });
+
+    it('dialog-frame adds !form.customFieldsValid() to the Save [disabled] gate only when hasCustomFields', () => {
+      const withCustomFields = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const withoutCustomFields = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(withCustomFields).to.contain('form.customFieldsValid()');
+      expect(withoutCustomFields).to.not.contain('customFieldsValid');
+    });
+  });
+});

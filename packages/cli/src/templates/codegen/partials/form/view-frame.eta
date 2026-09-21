@@ -84,6 +84,13 @@
   const ccHasDeleteTranslation =
     (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
     (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
+
+  // complete-custom-fields-capability, group 2, task 2.2 (design.md D7): Save
+  // is gated on the static form AND the custom-field section BOTH being
+  // valid (form().valid() && customFields.valid()), plus either section
+  // being dirty (a custom-field-only edit must still be savable — spec
+  // `custom-field-value-frontend`, "Clearing a value sends null").
+  const ccHasCustomFields = Boolean(it.schema.hasCustomFields);
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">
@@ -122,7 +129,11 @@ _%>
 <% } -%>
         <button
           type="submit"
+<% if (ccHasCustomFields) { -%>
+          [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
           hlmBtn
           size="sm"
           form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"

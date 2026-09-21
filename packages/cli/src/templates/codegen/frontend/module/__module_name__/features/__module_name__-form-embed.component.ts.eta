@@ -231,11 +231,20 @@
       };
     });
 
+  // complete-custom-fields-capability, group 2, task 2.3 (design.md D7): the
+  // capture-form section is entity-agnostic, so it needs no per-field
+  // metadata — only the flag. Same wiring as the standalone form template.
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (useFormTabs) angularCoreItems.push('computed', 'signal');
+  if (hasCustomFields) {
+    angularCoreItems.push('inject', 'viewChild');
+    if (!useFormTabs) angularCoreItems.push('computed');
+  }
 
   // Signal Forms validators used across this form's controls — added to the
   // @angular/forms/signals import. Mirrors the allow gate of the
@@ -284,6 +293,9 @@
      not reintroduce a wrapper for date or dateTime. */
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
+  // complete-custom-fields-capability, group 2, task 2.3 (design.md D7): the
+  // port is injected via @aurora (never the tools domain — HR-PORTS-001).
+  if (hasCustomFields) auroraImports.push('CustomFieldCaptureForm', 'CustomFieldCatalogService');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -299,6 +311,9 @@
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
+  if (hasCustomFields) {
+    importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
+  }
 
   /* D3 (embedded): editLang defaults to the base language so a plain edit
      (no translation context) still resolves to a real locale slice. */
@@ -357,6 +372,7 @@
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
   }
+  if (hasCustomFields) componentImports.push('CustomFieldCaptureForm');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -370,6 +386,13 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', { ...it, schema: embedSchema, formIdEmbed: true }) -%>
+<% if (hasCustomFields) { -%>
+      <au-custom-field-capture-form
+        #customFields
+        [groups]="customFieldGroups()"
+        [values]="initial()?.customFieldValues ?? []"
+      />
+<% } -%>
     </ng-container>
   `,
 })
@@ -458,6 +481,20 @@ export class <%= modPascal %>FormEmbedComponent {
   const hasEmbeddedI18nFields = embeddedI18nFields.length > 0;
   const embeddedI18nByName = new Map(embeddedI18nFields.map((f) => [f.name, f]));
 -%>
+<% if (hasCustomFields) { -%>
+
+  // custom fields (complete-custom-fields-capability, group 2, task 2.3)
+  private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
+    initialValue: { groups: [] },
+  });
+  protected readonly customFieldGroups = computed(() =>
+    [...this.customFieldCatalog().groups].sort((a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity)),
+  );
+  private readonly customFields = viewChild(CustomFieldCaptureForm);
+  protected readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
+  protected readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
+<% } -%>
 
   // form
   protected readonly model = linkedSignal<{
@@ -553,7 +590,27 @@ _%>
 <% } else { -%>
         <%= embedFkField %>: this.parentValue(),
 <% } -%>
+<% if (hasCustomFields) { -%>
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+<% } -%>
       } as unknown as <%= aggregate %>;
+      this.save.emit(payload);
+<% } else if (hasCustomFields) { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload = {
+        ...rest,
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+      } as unknown as <%= aggregate %>;
+<% } else { -%>
+      const payload = {
+        ...rest,
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+        <%= embedFkField %>: this.parentValue(),
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+      } as unknown as <%= aggregate %>;
+<% } -%>
       this.save.emit(payload);
 <% } else { -%>
 <% if (embedFkIsCreateOnly) { -%>
@@ -573,7 +630,25 @@ _%>
 <% } else { -%>
         <%= embedFkField %>: this.parentValue(),
 <% } -%>
+<% if (hasCustomFields) { -%>
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+<% } -%>
       } as unknown as <%= aggregate %>;
+      this.save.emit(payload);
+<% } else if (hasCustomFields) { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload = {
+        ...this.model(),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+      } as unknown as <%= aggregate %>;
+<% } else { -%>
+      const payload = {
+        ...this.model(),
+        <%= embedFkField %>: this.parentValue(),
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+      } as unknown as <%= aggregate %>;
+<% } -%>
       this.save.emit(payload);
 <% } else { -%>
 <% if (embedFkIsCreateOnly) { -%>
