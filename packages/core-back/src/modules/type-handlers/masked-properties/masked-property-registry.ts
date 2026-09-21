@@ -12,7 +12,7 @@ import { FieldSchema } from '../shared/type-handler.types.js';
  * duplicated copy of the list is how a third masked type ends up declared everywhere and enforced
  * nowhere.
  */
-export const MASKED_PROPERTY_TYPES = ['secret', 'password'] as const;
+export const MASKED_PROPERTY_TYPES = ['secret', 'password', 'encrypted'] as const;
 export type MaskedPropertyType = (typeof MASKED_PROPERTY_TYPES)[number];
 
 /** Whether a `FieldSchemaScalar.type` string is one of the masked types. */

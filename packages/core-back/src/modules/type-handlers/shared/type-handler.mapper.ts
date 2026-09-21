@@ -6,6 +6,7 @@ import { CharTypeHandler } from '../handlers/char.type-handler.js';
 import { DateTypeHandler } from '../handlers/date.type-handler.js';
 import { DateTimeTypeHandler } from '../handlers/datetime.type-handler.js';
 import { DecimalTypeHandler } from '../handlers/decimal.type-handler.js';
+import { EncryptedTypeHandler } from '../handlers/encrypted.type-handler.js';
 import { EnumTypeHandler } from '../handlers/enum.type-handler.js';
 import { FloatTypeHandler } from '../handlers/float.type-handler.js';
 import { IdTypeHandler } from '../handlers/id.type-handler.js';
@@ -39,6 +40,7 @@ export const typeHandlers: Record<string, TypeHandler> = {
   char: CharTypeHandler,
   password: PasswordTypeHandler,
   secret: SecretTypeHandler,
+  encrypted: EncryptedTypeHandler,
   int: IntTypeHandler,
   smallint: SmallintTypeHandler,
   bigint: BigintTypeHandler,
