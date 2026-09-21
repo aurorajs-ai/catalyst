@@ -57,11 +57,11 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
-    // cliter/harness-rules/persistence-integrity.md. Folding
-    // isConfigurationComplete into the payload BEFORE the diff (rather than
-    // appending it after) is what keeps it out of dataToUpdate when it did not
-    // change, and keeps a payload that omits mailboxCredentials from
-    // re-encrypting an unchanged value.
+    // cliter/harness-rules/persistence-integrity.md. diffAtomic only compares
+    // the payload's own keys against the persisted record, so folding
+    // isConfigurationComplete into the payload BEFORE the diff is what makes
+    // it a candidate at all — it then reaches dataToUpdate only when its
+    // computed value actually differs from the persisted one.
     const dataToUpdate = Obj.diffAtomic<
       BusinessPartnerPortalUpdateLegalEntityByIdInput & { isConfigurationComplete: boolean }
     >({ ...payload, isConfigurationComplete }, legalEntity);

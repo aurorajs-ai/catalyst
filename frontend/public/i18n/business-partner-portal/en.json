@@ -339,6 +339,7 @@
     "City": "City",
     "PostalCode": "Postal Code",
     "CountryId": "Country",
+    "Country": "Country",
     "AdministrativeAreaLevel1Id": "State / Province",
     "AdministrativeAreaLevel2Id": "County / District",
     "AdministrativeAreaLevel3Id": "Municipality",

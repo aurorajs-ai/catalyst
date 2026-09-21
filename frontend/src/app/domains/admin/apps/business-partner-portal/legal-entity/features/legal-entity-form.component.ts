@@ -207,7 +207,7 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.legal-entity.CountryId') }}
             <span
@@ -370,7 +370,7 @@ export class LegalEntityFormComponent {
       administrativeAreaLevel3Id: init?.administrativeAreaLevel3Id ?? null,
       mailboxAddress: init?.mailboxAddress ?? '',
       mailboxCredentials: init?.mailboxCredentials ?? '',
-      isActive: init?.isActive ?? false,
+      isActive: init?.isActive ?? true,
     };
   });
 
