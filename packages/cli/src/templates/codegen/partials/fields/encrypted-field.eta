@@ -1,0 +1,11 @@
+<hlm-field class="<%= it.colSpan %>">
+  <%~ include('/partials/form/field-label', it) %>
+  <aurora-password-input
+    [inputId]="'<%= it.propCamel %>'"
+    [formField]="signalForm.<%= it.propCamel %>"
+    [showGenerate]="false"
+    [showPasswordLabel]="t('ShowPassword')"
+    [hidePasswordLabel]="t('HidePassword')"
+  />
+  <%~ include('/partials/form/field-errors', it) %>
+</hlm-field>

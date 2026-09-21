@@ -140,6 +140,17 @@ describe('masked-property + embedded i18n guard (Defect J)', () => {
       expect(() => validateMaskedPropertyNotEmbeddedI18n(schema)).to.throw(/secretPhrase/);
     });
 
+    it('throws when an encrypted property also declares isI18n: true', () => {
+      const schema = makeSchema({
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          { isI18n: true, maxLength: 255, name: 'apiToken', nullable: false, type: 'encrypted' },
+        ],
+      });
+
+      expect(() => validateMaskedPropertyNotEmbeddedI18n(schema)).to.throw(/apiToken/);
+    });
+
     it('throws under an EXPLICIT i18nStrategy: "embedded" too (not just the unset default)', () => {
       const schema = makeSchema({
         aggregateProperties: [
