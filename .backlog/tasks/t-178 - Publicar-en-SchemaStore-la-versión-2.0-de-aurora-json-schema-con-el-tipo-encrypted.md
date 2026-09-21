@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-21 13:30'
-updated_date: '2026-09-21 13:32'
+updated_date: '2026-09-21 14:07'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -34,7 +34,7 @@ Se trabaja en /Users/carlos/Projects/aurora/aurora-json-schema, no en este repos
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La PR que añade la línea pragma a los fixtures negativos de aurora-2.0 está en main de aurora-json-schema
+- [x] #1 La PR que añade la línea pragma a los fixtures negativos de aurora-2.0 está en main de aurora-json-schema
 - [ ] #2 npm run publish:schemastore -- --version=2.0 pasa la comprobación de SchemaStore y la PR de SchemaStore está abierta con la aprobación del propietario
 - [ ] #3 curl de https://www.schemastore.org/aurora-2.0.json devuelve al menos una coincidencia de encrypted
 <!-- AC:END -->
