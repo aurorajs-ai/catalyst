@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-21 07:29'
-updated_date: '2026-09-21 13:16'
+updated_date: '2026-09-21 13:32'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -76,4 +76,17 @@ Files to touch:
 - #6: pendiente. PR de aurora-json-schema abierta; la publicación en SchemaStore sigue al merge.
 - #7: .claude/skills/catalyst-schema/types-reference.md y SKILL.md, backend/.claude/skills/catalyst-field-schema/ (referencia y recuento de handlers), REGISTRY.md regenerado, espejo del andamiaje regenerado (pnpm test:packager 257/257).
 - #8: /security-review en contexto fresco: sin hallazgos. judgment-day con dos jueces: APROBADO tras una ronda (BLOCKER de compilación TS4111, aviso del asterisco en edición y el payload duplicado, arreglados). /code-review high: sin hallazgos.
+
+Criterio 6: queda sin marcar por decisión del propietario (2026-09-21). La gramática ya admite encrypted (avvale/aurora-json-schema#5, en main); la publicación en SchemaStore pasa a T-178. PR a main: https://github.com/avvale/aurora-catalyst/pull/273
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca packages/core-back y packages/cli, que el despachador nunca ejecuta
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** red
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #273
 <!-- SECTION:NOTES:END -->
