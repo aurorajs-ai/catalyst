@@ -1,0 +1,31 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture
+ */
+import type { NavItem } from '../../layout/sidebar/types';
+
+export const fixtureNavigation: NavItem[] = [
+  {
+    title: 'Fixture',
+    translation: 'navigation.Fixture',
+    url: '/fixture',
+    icon: 'lucidePuzzle',
+    permission: 'fixture.access',
+    items: [
+      {
+        title: 'CustomFieldParents',
+        translation: 'navigation.CustomFieldParents',
+        url: '/fixture/custom-field-parent',
+        icon: 'lucidePuzzle',
+        permission: 'fixture.customFieldParent.access',
+      },
+      {
+        title: 'CustomFieldChildren',
+        translation: 'navigation.CustomFieldChildren',
+        url: '/fixture/custom-field-child',
+        icon: 'lucidePackage',
+        permission: 'fixture.customFieldChild.access',
+      },
+    ],
+  },
+];

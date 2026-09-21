@@ -5,6 +5,11 @@
     "downScriptMissing": "No down-script defined for procedure \"{name}\" version {version}",
     "migrationExecutionFailed": "Migration execution failed for \"{name}\"",
     "migrationUpScriptMissing": "No up-script defined for migration \"{name}\"",
-    "migrationDownScriptMissing": "No down-script defined for migration \"{name}\""
+    "migrationDownScriptMissing": "No down-script defined for migration \"{name}\"",
+    "customFieldValueDuplicateDefinition": "Duplicated custom field definitionId \"{definitionId}\" in the submitted values",
+    "customFieldValueRequired": "Missing required custom field value(s): {keys}",
+    "customFieldValueInvalidType": "Custom field \"{key}\" has an invalid value type",
+    "customFieldValueInvalidOption": "Custom field \"{key}\" received option id(s) not in its active option catalog: {optionIds}",
+    "customFieldValueBulkNotAllowed": "Bulk create does not accept custom field values — use the generated create instead"
   }
 }

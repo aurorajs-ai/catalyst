@@ -29,6 +29,7 @@ import {
 } from '@app/business-partner-portal/business-partner-portal.relations.js';
 import { commonSchema } from '@app/common/common.relations.js';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
+import { fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { northwindSchema } from '@app/northwind/northwind.relations.js';
@@ -72,8 +73,16 @@ const CROSS_BC_INVENTORY: {
     ownRelations: hubRelations.hubApp,
     tableKey: 'hubApp',
   },
-  { crossBc: [{ label: 'account', targetKey: 'iamAccount' }], ownRelations: hubRelations.hubAppAccount, tableKey: 'hubAppAccount' },
-  { crossBc: [{ label: 'client', targetKey: 'oAuthClient' }], ownRelations: iamRelations.iamAccount, tableKey: 'iamAccount' },
+  {
+    crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
+    ownRelations: hubRelations.hubAppAccount,
+    tableKey: 'hubAppAccount',
+  },
+  {
+    crossBc: [{ label: 'client', targetKey: 'oAuthClient' }],
+    ownRelations: iamRelations.iamAccount,
+    tableKey: 'iamAccount',
+  },
   {
     crossBc: [
       { label: 'account', targetKey: 'iamAccount' },
@@ -90,7 +99,11 @@ const CROSS_BC_INVENTORY: {
     ownRelations: oAuthRelations.oAuthCredential,
     tableKey: 'oAuthCredential',
   },
-  { crossBc: [{ label: 'favorites', targetKey: 'iamAccount' }], ownRelations: reportingRelations.reportingReport, tableKey: 'reportingReport' },
+  {
+    crossBc: [{ label: 'favorites', targetKey: 'iamAccount' }],
+    ownRelations: reportingRelations.reportingReport,
+    tableKey: 'reportingReport',
+  },
   {
     crossBc: [{ label: 'account', targetKey: 'iamAccount' }],
     ownRelations: reportingRelations.reportingReportFavorite,
@@ -145,6 +158,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     partnerSchema,
     businessPartnerPortalSchema,
     productionPlanningSchema,
+    fixtureSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {
@@ -189,19 +203,20 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // AND exposed by the generated GraphQL type, so any `relations: { <field>:
   // true }` read (e.g. the frontend detail views) crashes
   // `assertKnownRelations` with "Unknown relation" without its entry.
-  it.each(CROSS_BC_INVENTORY.flatMap(({ crossBc, tableKey }) => crossBc.map((entry) => [tableKey, entry.label, entry.targetKey] as const)))(
-    'declares the CROSS-BC %s.%s relation targeting %s',
-    (tableKey, label, targetKey) => {
-      const tableConfig = auroraDrizzleRelations[tableKey] as unknown as {
-        relations: Record<string, { sourceTable: unknown; targetTable: unknown }>;
-      };
-      const relation = tableConfig.relations[label];
+  it.each(
+    CROSS_BC_INVENTORY.flatMap(({ crossBc, tableKey }) =>
+      crossBc.map((entry) => [tableKey, entry.label, entry.targetKey] as const),
+    ),
+  )('declares the CROSS-BC %s.%s relation targeting %s', (tableKey, label, targetKey) => {
+    const tableConfig = auroraDrizzleRelations[tableKey] as unknown as {
+      relations: Record<string, { sourceTable: unknown; targetTable: unknown }>;
+    };
+    const relation = tableConfig.relations[label];
 
-      expect(relation).toBeDefined();
-      expect(relation.targetTable).toBe(auroraDrizzleSchema[targetKey]);
-      expect(relation.sourceTable).toBe(auroraDrizzleSchema[tableKey]);
-    },
-  );
+    expect(relation).toBeDefined();
+    expect(relation.targetTable).toBe(auroraDrizzleSchema[targetKey]);
+    expect(relation.sourceTable).toBe(auroraDrizzleSchema[tableKey]);
+  });
 
   // 16 was T-4.1's measured figure — the entries that resolved because a
   // human had remembered to hand-write them. The other one, `hubApp.accounts`,
@@ -222,17 +237,24 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // own relations survived" smoke check would miss a silently dropped own
   // relation or an accidental extra cross-BC entry; comparing the exact key
   // COUNT catches both.
-  it.each(CROSS_BC_INVENTORY.map(({ crossBc, ownRelations, tableKey }) => [tableKey, ownRelations, crossBc] as const))(
-    'keeps %s\'s own-BC relations intact (by reference) when its cross-BC entries are merged in',
+  it.each(
+    CROSS_BC_INVENTORY.map(
+      ({ crossBc, ownRelations, tableKey }) => [tableKey, ownRelations, crossBc] as const,
+    ),
+  )(
+    "keeps %s's own-BC relations intact (by reference) when its cross-BC entries are merged in",
     (tableKey, ownRelations, crossBc) => {
-      const merged = (auroraDrizzleRelations[tableKey] as unknown as { relations: Record<string, unknown> })
-        .relations;
+      const merged = (
+        auroraDrizzleRelations[tableKey] as unknown as { relations: Record<string, unknown> }
+      ).relations;
 
       for (const [ownLabel, ownRelation] of Object.entries(ownRelations.relations)) {
         expect(merged[ownLabel]).toBe(ownRelation);
       }
 
-      expect(Object.keys(merged)).toHaveLength(Object.keys(ownRelations.relations).length + crossBc.length);
+      expect(Object.keys(merged)).toHaveLength(
+        Object.keys(ownRelations.relations).length + crossBc.length,
+      );
     },
   );
 });

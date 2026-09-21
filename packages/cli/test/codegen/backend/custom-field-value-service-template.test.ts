@@ -146,6 +146,24 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
     expect(applyWritePlanBody).to.contain('transaction: tx');
   });
 
+  // Found implementing the fixture bounded context (T-163, group 4):
+  // `nest build` failed on the create/update-by-id handlers, which pass the
+  // GraphQL-codegen'd `<Bc><Module>CustomFieldValueInput[]` (from
+  // `@api/graphql.js`, where a nullable SDL field renders `value?: Nullable<JSON>`
+  // — optional) straight into `buildWritePlan`'s `<Aggregate>CustomFieldValueSubmission[]`
+  // parameter. The submission interface declared `value: unknown` (required),
+  // so TS rejected the assignment: an Input object omitting `value` entirely
+  // is not assignable to a type that requires the key. The submission type
+  // must mirror the Input's own optionality — `buildWritePlan`'s `isEmpty`
+  // check already treats `undefined` the same as `null`, so this is a type
+  // fix only, no behavior change.
+  it('declares the submission interface value field OPTIONAL, matching the GraphQL Input\'s own optionality', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.contain('interface IamCustomFieldsSampleCustomFieldValueSubmission');
+    expect(rendered).to.contain('value?: unknown;');
+    expect(rendered).to.not.match(/[^?]value: unknown;/);
+  });
+
   it('renders empty when hasCustomFields is absent', () => {
     const rendered = render(SERVICE_TEMPLATE, buildTemplateData(TAG_SCHEMA));
     expect(rendered.trim()).to.equal('');

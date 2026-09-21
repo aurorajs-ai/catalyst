@@ -40,11 +40,11 @@
 
 ## 4. Fixture bounded context — schema, generation, migration
 
-- [ ] 4.1 Write `cliter/fixture/custom-field-parent.aurora.yaml` and `cliter/fixture/custom-field-child.aurora.yaml` per design D8, following the `catalyst-schema` skill (descriptions, mandatory fields, `detailSort`/`span` rows that close at 12). Write `cliter/fixture/CONTEXT.md` per D8. Verify that both YAMLs load in the next task's generate without errors.
-- [ ] 4.2 Generate both modules, back and front, with the freshly built CLI (`node packages/cli/bin/run.js generate back|front module --name=fixture/<module>`). Revert any unrelated drift in BC-scope files (`seed.ts`, `navigation.ts`, `icons.providers.ts`) per the `catalyst-cli` skill. Verify that the generated files contain the write path, the registration provider and the frontend wiring, and that `catalyst origin list` shows nothing pending.
-- [ ] 4.3 Register the fixture schema in `backend/src/@config/drizzle/aurora-drizzle-schema.ts` and update its key-count spec. Wire the fixture module into the app module the way other bounded contexts are wired. Verify with `pnpm --filter aurora-back test -- src/@config/drizzle`.
-- [ ] 4.4 Generate the migration with `pnpm db:generate` (per the `catalyst-schema-migrations` skill). Check that it creates exactly the five fixture tables, with the UNIQUE `(parentId, definitionId)` and the parent FKs. Verify with `pnpm db:check`.
-- [ ] 4.5 Add the backend i18n messages for the `tools.error.customFieldValue*` keys (es/en), and the frontend i18n for the fixture labels. Verify that the backend boots (`pnpm --filter aurora-back build`) and the frontend builds (`pnpm --filter aurora-front build`).
+- [x] 4.1 Write `cliter/fixture/custom-field-parent.aurora.yaml` and `cliter/fixture/custom-field-child.aurora.yaml` per design D8, following the `catalyst-schema` skill (descriptions, mandatory fields, `detailSort`/`span` rows that close at 12). Write `cliter/fixture/CONTEXT.md` per D8. Verify that both YAMLs load in the next task's generate without errors.
+- [x] 4.2 Generate both modules, back and front, with the freshly built CLI (`node packages/cli/bin/run.js generate back|front module --name=fixture/<module>`). Revert any unrelated drift in BC-scope files (`seed.ts`, `navigation.ts`, `icons.providers.ts`) per the `catalyst-cli` skill. Verify that the generated files contain the write path, the registration provider and the frontend wiring, and that `catalyst origin list` shows nothing pending.
+- [x] 4.3 Register the fixture schema in `backend/src/@config/drizzle/aurora-drizzle-schema.ts` and update its key-count spec. Wire the fixture module into the app module the way other bounded contexts are wired. Verify with `pnpm --filter aurora-back test -- src/@config/drizzle`.
+- [x] 4.4 Generate the migration with `pnpm db:generate` (per the `catalyst-schema-migrations` skill). Check that it creates exactly the five fixture tables, with the UNIQUE `(parentId, definitionId)` and the parent FKs. Verify with `pnpm db:check`.
+- [x] 4.5 Add the backend i18n messages for the `tools.error.customFieldValue*` keys (es/en), and the frontend i18n for the fixture labels. Verify that the backend boots (`pnpm --filter aurora-back build`) and the frontend builds (`pnpm --filter aurora-front build`).
 
 ## 5. End-to-end proof (`backend/test/acceptance/fixture/`)
 

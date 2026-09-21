@@ -3,24 +3,27 @@ export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  Any: { input: any; output: any; }
-  GraphQLBoolean: { input: boolean; output: boolean; }
-  GraphQLFloat: { input: number; output: number; }
-  GraphQLISODateTime: { input: string; output: string; }
-  GraphQLInt: { input: number; output: number; }
-  GraphQLString: { input: string; output: string; }
-  GraphQLTimestamp: { input: number; output: number; }
-  JSON: { input: any; output: any; }
-  Upload: { input: File; output: File; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  Any: { input: any; output: any };
+  GraphQLBoolean: { input: boolean; output: boolean };
+  GraphQLFloat: { input: number; output: number };
+  GraphQLISODateTime: { input: string; output: string };
+  GraphQLInt: { input: number; output: number };
+  GraphQLString: { input: string; output: string };
+  GraphQLTimestamp: { input: number; output: number };
+  JSON: { input: any; output: any };
+  Upload: { input: File; output: File };
 };
 
 export type BusinessPartnerPortalBusinessPartner = {
@@ -71,7 +74,7 @@ export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
   OTHER = 'OTHER',
   PARTNER = 'PARTNER',
   SUPPLIER = 'SUPPLIER',
-  VENDOR = 'VENDOR'
+  VENDOR = 'VENDOR',
 }
 
 export type BusinessPartnerPortalCreateBusinessPartnerInput = {
@@ -398,7 +401,7 @@ export enum BusinessPartnerPortalPaymentModeTypeEnum {
   DIRECT_DEBIT = 'DIRECT_DEBIT',
   ELECTRONIC = 'ELECTRONIC',
   OTHER = 'OTHER',
-  WIRE = 'WIRE'
+  WIRE = 'WIRE',
 }
 
 export type BusinessPartnerPortalPurchaseInvoiceHeader = {
@@ -464,7 +467,7 @@ export enum BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum {
   PAID = 'PAID',
   PARTIALLY_PAID = 'PARTIALLY_PAID',
   RECEIVED = 'RECEIVED',
-  REFUNDED = 'REFUNDED'
+  REFUNDED = 'REFUNDED',
 }
 
 export type BusinessPartnerPortalPurchaseInvoicePosition = {
@@ -566,7 +569,7 @@ export enum BusinessPartnerPortalSalesInvoiceHeaderStatusEnum {
   PAID = 'PAID',
   PARTIALLY_PAID = 'PARTIALLY_PAID',
   REFUNDED = 'REFUNDED',
-  SENT = 'SENT'
+  SENT = 'SENT',
 }
 
 export type BusinessPartnerPortalSalesInvoicePosition = {
@@ -688,7 +691,7 @@ export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
   DEBIT_NOTE = 'DEBIT_NOTE',
   INVOICE = 'INVOICE',
   OTHER = 'OTHER',
-  PROFORMA = 'PROFORMA'
+  PROFORMA = 'PROFORMA',
 }
 
 export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
@@ -700,7 +703,7 @@ export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
   REJECTED = 'REJECTED',
   SENT_FOR_PROCESSING = 'SENT_FOR_PROCESSING',
   UPLOADED = 'UPLOADED',
-  VALIDATED = 'VALIDATED'
+  VALIDATED = 'VALIDATED',
 }
 
 export type BusinessPartnerPortalUpdateBusinessPartnerByIdInput = {
@@ -1144,7 +1147,7 @@ export enum CommonCountryMapTypeEnum {
   HYBRID = 'HYBRID',
   ROADMAP = 'ROADMAP',
   SATELLITE = 'SATELLITE',
-  TERRAIN = 'TERRAIN'
+  TERRAIN = 'TERRAIN',
 }
 
 export type CommonCreateCountryInput = {
@@ -1215,7 +1218,7 @@ export type CommonLang = {
 
 export enum CommonLangDirEnum {
   LTR = 'LTR',
-  RTL = 'RTL'
+  RTL = 'RTL',
 }
 
 export type CommonUpdateCountriesInput = {
@@ -1305,14 +1308,14 @@ export type CoreLang = {
 
 export enum CoreLangDir {
   LTR = 'LTR',
-  RTL = 'RTL'
+  RTL = 'RTL',
 }
 
 export enum CoreSearchKeyLang {
   id = 'id',
   ietf = 'ietf',
   iso6392 = 'iso6392',
-  iso6393 = 'iso6393'
+  iso6393 = 'iso6393',
 }
 
 export type DashboardCreateLayoutInput = {
@@ -1446,6 +1449,136 @@ export type DashboardUpdateLayoutsInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   roleId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureCreateCustomFieldChildInput = {
+  code: Scalars['GraphQLString']['input'];
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldChildCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  parentId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateCustomFieldParentInput = {
+  code: Scalars['GraphQLString']['input'];
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldParentCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type FixtureCustomFieldChild = {
+  __typename?: 'FixtureCustomFieldChild';
+  /** Stable business identifier for the fixture child record. The e2e suite asserts on thisfield so its scenarios do not depend on which locale answered the request. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of the audittrail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  customFieldValues?: Maybe<Array<Maybe<FixtureCustomFieldChildCustomFieldValue>>>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the fixture child record. UUID v4 format, generated automatically oncreation. */
+  id: Scalars['ID']['output'];
+  /** Plain, non-translatable display name. Proves `hasCustomFields` on an aggregate thatdeclares no i18n strategy at all, the counterpart to the parent's table-strategy `name`. */
+  name: Scalars['GraphQLString']['output'];
+  /** Fixture parent this child belongs to */
+  parent?: Maybe<FixtureCustomFieldParent>;
+  /** Reference to the parent fixture record. Links this child to its parent so thegrid-elements-manager embedded form (and the transactional-create e2e scenario) can provethe relation. */
+  parentId: Scalars['ID']['output'];
+  /** Auto-incrementing sequential identifier. Used for internal ordering and as a stable,human-readable reference in the e2e suite. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part ofthe audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureCustomFieldChildCustomFieldValue = {
+  __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  customFieldChildId: Scalars['ID']['output'];
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type FixtureCustomFieldChildCustomFieldValueInput = {
+  definitionId: Scalars['ID']['input'];
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type FixtureCustomFieldParent = {
+  __typename?: 'FixtureCustomFieldParent';
+  /** One-to-many navigation to FixtureCustomFieldChild, rendered with the grid-elements-managerwidget so a hasCustomFields child can be created and edited from inside the parent's owndetail screen. */
+  children?: Maybe<Array<Maybe<FixtureCustomFieldChild>>>;
+  /** Stable, non-translatable business identifier for the fixture record. The e2e suite assertson this field so its scenarios do not depend on which locale answered the request. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of the audittrail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  customFieldValues?: Maybe<Array<Maybe<FixtureCustomFieldParentCustomFieldValue>>>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the fixture parent record. UUID v4 format, generated automaticallyon creation. */
+  id: Scalars['ID']['output'];
+  /** Translatable display name. Proves the `i18nStrategy: table` companion-row path (the`common/country` module is the pilot this fixture mirrors) alongside `hasCustomFields` onthe same aggregate. */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier. Used for internal ordering and as a stable,human-readable reference in the e2e suite. */
+  rowId: Scalars['GraphQLInt']['output'];
+  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part ofthe audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureCustomFieldParentCustomFieldValue = {
+  __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  customFieldParentId: Scalars['ID']['output'];
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type FixtureCustomFieldParentCustomFieldValueInput = {
+  definitionId: Scalars['ID']['input'];
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type FixtureUpdateCustomFieldChildByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldChildCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  parentId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateCustomFieldChildrenInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  parentId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateCustomFieldParentByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldParentCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FixtureUpdateCustomFieldParentsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type HubApp = {
@@ -1712,7 +1845,7 @@ export type IamAccount = {
 
 export enum IamAccountTypeEnum {
   SERVICE = 'SERVICE',
-  USER = 'USER'
+  USER = 'USER',
 }
 
 export type IamBoundedContext = {
@@ -2200,7 +2333,7 @@ export type NorthwindShipment = {
 
 export enum NorthwindShipmentStatusEnum {
   FAIL = 'FAIL',
-  SUCCESS = 'SUCCESS'
+  SUCCESS = 'SUCCESS',
 }
 
 export type NorthwindUpdateShipmentByIdInput = {
@@ -2272,6 +2405,19 @@ export type Mutation = {
   commonUpdateCountryById?: Maybe<CommonCountry>;
   commonUpdateLangById?: Maybe<CommonLang>;
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
+  fixtureCreateCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
+  fixtureCreateCustomFieldChildren: Scalars['Boolean']['output'];
+  fixtureCreateCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
+  fixtureCreateCustomFieldParents: Scalars['Boolean']['output'];
+  fixtureDeleteCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
+  fixtureDeleteCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
+  fixtureDeleteCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureDeleteCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureUpdateCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
+  fixtureUpdateCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
+  fixtureUpdateCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureUpdateCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureUpsertCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   hubCreateApp?: Maybe<HubApp>;
   hubCreateAppAccount?: Maybe<HubAppAccount>;
   hubCreateAppsAccounts: Scalars['Boolean']['output'];
@@ -2408,7 +2554,9 @@ export type Mutation = {
   productionPlanningCreateProductionOrderPositions: Scalars['Boolean']['output'];
   productionPlanningCreateRoom?: Maybe<ProductionPlanningRoom>;
   productionPlanningDeleteAccountProductionOrderPositionById?: Maybe<ProductionPlanningAccountProductionOrderPosition>;
-  productionPlanningDeleteAccountsProductionOrderPositions: Array<Maybe<ProductionPlanningAccountProductionOrderPosition>>;
+  productionPlanningDeleteAccountsProductionOrderPositions: Array<
+    Maybe<ProductionPlanningAccountProductionOrderPosition>
+  >;
   productionPlanningDeleteEquipmentById?: Maybe<ProductionPlanningEquipment>;
   productionPlanningDeleteEquipmentFormatById?: Maybe<ProductionPlanningEquipmentFormat>;
   productionPlanningDeleteEquipmentProcessById?: Maybe<ProductionPlanningEquipmentProcess>;
@@ -2527,159 +2675,131 @@ export type Mutation = {
   toolsUpdateProcedures: Array<Maybe<ToolsProcedure>>;
 };
 
-
 export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
   payload: BusinessPartnerPortalCreateBusinessPartnerInput;
 };
 
-
 export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 };
-
 
 export type MutationBusinessPartnerPortalCreatePartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalCreatePaymentCollectionModeArgs = {
   payload: BusinessPartnerPortalCreatePaymentCollectionModeInput;
 };
-
 
 export type MutationBusinessPartnerPortalCreatePaymentModeArgs = {
   payload: BusinessPartnerPortalCreatePaymentModeInput;
 };
 
-
 export type MutationBusinessPartnerPortalCreatePurchaseInvoiceHeaderArgs = {
   payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput;
 };
-
 
 export type MutationBusinessPartnerPortalCreatePurchaseInvoicePositionArgs = {
   payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput;
 };
 
-
 export type MutationBusinessPartnerPortalCreateSalesInvoiceHeaderArgs = {
   payload: BusinessPartnerPortalCreateSalesInvoiceHeaderInput;
 };
-
 
 export type MutationBusinessPartnerPortalCreateSalesInvoicePositionArgs = {
   payload: BusinessPartnerPortalCreateSalesInvoicePositionInput;
 };
 
-
 export type MutationBusinessPartnerPortalCreateSupplierDocumentArgs = {
   payload: BusinessPartnerPortalCreateSupplierDocumentInput;
 };
-
 
 export type MutationBusinessPartnerPortalCreateSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalDeleteBusinessPartnerByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationBusinessPartnerPortalDeleteByIdPartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
-
 
 export type MutationBusinessPartnerPortalDeletePartnerContactByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationBusinessPartnerPortalDeletePaymentCollectionModeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationBusinessPartnerPortalDeletePaymentModeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationBusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationBusinessPartnerPortalDeletePurchaseInvoicePositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationBusinessPartnerPortalDeleteSalesInvoiceHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationBusinessPartnerPortalDeleteSalesInvoicePositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationBusinessPartnerPortalDeleteSupplierDocumentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationBusinessPartnerPortalRecoverSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalRejectSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
-
 
 export type MutationBusinessPartnerPortalUpdateBusinessPartnerByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalUpdatePartnerContactByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
 };
-
 
 export type MutationBusinessPartnerPortalUpdatePartnerContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -2687,102 +2807,84 @@ export type MutationBusinessPartnerPortalUpdatePartnerContactsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationBusinessPartnerPortalUpdatePaymentCollectionModeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput;
 };
-
 
 export type MutationBusinessPartnerPortalUpdatePaymentModeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePaymentModeByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput;
 };
-
 
 export type MutationBusinessPartnerPortalUpdatePurchaseInvoicePositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalUpdateSalesInvoiceHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput;
 };
-
 
 export type MutationBusinessPartnerPortalUpdateSalesInvoicePositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalUpdateSupplierDocumentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
-
 export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentArgs = {
   payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput;
 };
 
-
 export type MutationBusinessPartnerPortalUploadFilesSupplierDocumentTenantArgs = {
   payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput;
 };
-
 
 export type MutationBusinessPartnerPortalValidateSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
 };
 
-
 export type MutationCommonCreateCountriesArgs = {
   payload: Array<InputMaybe<CommonCreateCountryInput>>;
 };
-
 
 export type MutationCommonCreateCountryArgs = {
   payload: CommonCreateCountryInput;
 };
 
-
 export type MutationCommonCreateLangArgs = {
   payload: CommonCreateLangInput;
 };
 
-
 export type MutationCommonCreateLangsArgs = {
   payload: Array<InputMaybe<CommonCreateLangInput>>;
 };
-
 
 export type MutationCommonDeleteCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationCommonDeleteCountryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationCommonDeleteLangByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationCommonUpdateCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -2790,38 +2892,93 @@ export type MutationCommonUpdateCountriesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationCommonUpdateCountryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: CommonUpdateCountryByIdInput;
 };
-
 
 export type MutationCommonUpdateLangByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: CommonUpdateLangByIdInput;
 };
 
-
 export type MutationDashboardSaveMyLayoutLayoutArgs = {
   payload: DashboardSaveMyLayoutInput;
 };
 
+export type MutationFixtureCreateCustomFieldChildArgs = {
+  payload: FixtureCreateCustomFieldChildInput;
+};
+
+export type MutationFixtureCreateCustomFieldChildrenArgs = {
+  payload: Array<InputMaybe<FixtureCreateCustomFieldChildInput>>;
+};
+
+export type MutationFixtureCreateCustomFieldParentArgs = {
+  payload: FixtureCreateCustomFieldParentInput;
+};
+
+export type MutationFixtureCreateCustomFieldParentsArgs = {
+  payload: Array<InputMaybe<FixtureCreateCustomFieldParentInput>>;
+};
+
+export type MutationFixtureDeleteCustomFieldChildByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureDeleteCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureDeleteCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationFixtureDeleteCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpdateCustomFieldChildByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldChildByIdInput;
+};
+
+export type MutationFixtureUpdateCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldChildrenInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpdateCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldParentByIdInput;
+};
+
+export type MutationFixtureUpdateCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldParentsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type MutationFixtureUpsertCustomFieldChildArgs = {
+  payload: FixtureUpdateCustomFieldChildByIdInput;
+};
 
 export type MutationHubCreateAppArgs = {
   payload: HubCreateAppInput;
 };
 
-
 export type MutationHubCreateAppAccountArgs = {
   payload: HubCreateAppAccountInput;
 };
 
-
 export type MutationHubCreateAppsAccountsArgs = {
   payload: Array<InputMaybe<HubCreateAppAccountInput>>;
 };
-
 
 export type MutationHubDeleteAppAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
@@ -2829,150 +2986,122 @@ export type MutationHubDeleteAppAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationHubDeleteAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationHubDeleteAppsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationHubSaveMyLaunchpadLayoutAppArgs = {
   payload: HubSaveMyLaunchpadLayoutInput;
 };
 
-
 export type MutationHubToggleFavoriteAppArgs = {
   payload: HubToggleFavoriteAppInput;
 };
-
 
 export type MutationHubUpdateAppAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: HubUpdateAppAccountByIdInput;
 };
 
-
 export type MutationHubUpdateAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: HubUpdateAppByIdInput;
 };
 
-
 export type MutationIamCreateAccountArgs = {
   payload: IamCreateAccountInput;
 };
-
 
 export type MutationIamCreateBoundedContextArgs = {
   payload: IamCreateBoundedContextInput;
 };
 
-
 export type MutationIamCreateBoundedContextsArgs = {
   payload: Array<InputMaybe<IamCreateBoundedContextInput>>;
 };
-
 
 export type MutationIamCreatePermissionArgs = {
   payload: IamCreatePermissionInput;
 };
 
-
 export type MutationIamCreatePermissionRoleArgs = {
   payload: IamCreatePermissionRoleInput;
 };
-
 
 export type MutationIamCreatePermissionsArgs = {
   payload: Array<InputMaybe<IamCreatePermissionInput>>;
 };
 
-
 export type MutationIamCreatePermissionsRolesArgs = {
   payload: Array<InputMaybe<IamCreatePermissionRoleInput>>;
 };
-
 
 export type MutationIamCreateRoleArgs = {
   payload: IamCreateRoleInput;
 };
 
-
 export type MutationIamCreateRoleAccountArgs = {
   payload: IamCreateRoleAccountInput;
 };
-
 
 export type MutationIamCreateRolesArgs = {
   payload: Array<InputMaybe<IamCreateRoleInput>>;
 };
 
-
 export type MutationIamCreateRolesAccountsArgs = {
   payload: Array<InputMaybe<IamCreateRoleAccountInput>>;
 };
-
 
 export type MutationIamCreateTagArgs = {
   payload: IamCreateTagInput;
 };
 
-
 export type MutationIamCreateTenantArgs = {
   payload: IamCreateTenantInput;
 };
-
 
 export type MutationIamCreateTenantAccountArgs = {
   payload: IamCreateTenantAccountInput;
 };
 
-
 export type MutationIamCreateTenantsArgs = {
   payload: Array<InputMaybe<IamCreateTenantInput>>;
 };
 
-
 export type MutationIamCreateTenantsAccountsArgs = {
   payload: Array<InputMaybe<IamCreateTenantAccountInput>>;
 };
-
 
 export type MutationIamDeleteAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationIamDeleteAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationIamDeleteBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationIamDeleteBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamDeletePermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationIamDeletePermissionRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -2980,18 +3109,15 @@ export type MutationIamDeletePermissionRoleByIdArgs = {
   roleId: Scalars['ID']['input'];
 };
 
-
 export type MutationIamDeletePermissionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamDeletePermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationIamDeleteRoleAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
@@ -2999,30 +3125,25 @@ export type MutationIamDeleteRoleAccountByIdArgs = {
   roleId: Scalars['ID']['input'];
 };
 
-
 export type MutationIamDeleteRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationIamDeleteRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamDeleteRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamDeleteTagByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationIamDeleteTenantAccountByIdArgs = {
   accountId: Scalars['ID']['input'];
@@ -3030,60 +3151,50 @@ export type MutationIamDeleteTenantAccountByIdArgs = {
   tenantId: Scalars['ID']['input'];
 };
 
-
 export type MutationIamDeleteTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationIamDeleteTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamDeleteTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationIamDeleteUserByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationIamDeleteUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationIamForgotPasswordUserArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
 };
 
-
 export type MutationIamInheritPermissionsRoleRoleArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleByIdInput;
 };
-
 
 export type MutationIamResetPasswordUserArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
 };
 
-
 export type MutationIamUpdateAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateAccountByIdInput;
 };
-
 
 export type MutationIamUpdateAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3091,12 +3202,10 @@ export type MutationIamUpdateAccountsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateBoundedContextByIdInput;
 };
-
 
 export type MutationIamUpdateBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3104,24 +3213,20 @@ export type MutationIamUpdateBoundedContextsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateMeAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateAccountByIdInput;
 };
-
 
 export type MutationIamUpdatePermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionByIdInput;
 };
 
-
 export type MutationIamUpdatePermissionRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionRoleByIdInput;
 };
-
 
 export type MutationIamUpdatePermissionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3129,25 +3234,21 @@ export type MutationIamUpdatePermissionsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdatePermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdatePermissionsRolesInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateRoleAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleAccountByIdInput;
 };
 
-
 export type MutationIamUpdateRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRoleByIdInput;
 };
-
 
 export type MutationIamUpdateRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3155,31 +3256,26 @@ export type MutationIamUpdateRolesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateRolesAccountsInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateTagByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTagByIdInput;
 };
-
 
 export type MutationIamUpdateTenantAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantAccountByIdInput;
 };
 
-
 export type MutationIamUpdateTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantByIdInput;
 };
-
 
 export type MutationIamUpdateTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3187,19 +3283,16 @@ export type MutationIamUpdateTenantsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateTenantsAccountsInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationIamUpdateUserByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: IamUpdateUserByIdInput;
 };
-
 
 export type MutationIamUpdateUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3207,63 +3300,51 @@ export type MutationIamUpdateUsersArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationNorthwindCreateShipmentArgs = {
   payload: NorthwindCreateShipmentInput;
 };
-
 
 export type MutationOAuthCreateApplicationArgs = {
   payload: OAuthCreateApplicationInput;
 };
 
-
 export type MutationOAuthCreateApplicationClientArgs = {
   payload: OAuthCreateApplicationClientInput;
 };
-
 
 export type MutationOAuthCreateApplicationsClientsArgs = {
   payload: Array<InputMaybe<OAuthCreateApplicationClientInput>>;
 };
 
-
 export type MutationOAuthCreateAuthorizationCodeArgs = {
   payload: OAuthCreateAuthorizationCodeInput;
 };
-
 
 export type MutationOAuthCreateClientArgs = {
   payload: OAuthCreateClientInput;
 };
 
-
 export type MutationOAuthCreateImpersonateTokenArgs = {
   payload: OAuthCreateImpersonateTokenInput;
 };
-
 
 export type MutationOAuthCreateScopeArgs = {
   payload: OAuthCreateScopeInput;
 };
 
-
 export type MutationOAuthCreateTokenArgs = {
   payload: OAuthCreateTokenInput;
 };
-
 
 export type MutationOAuthDeleteAccessTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationOAuthDeleteApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationOAuthDeleteApplicationClientByIdArgs = {
   applicationId: Scalars['ID']['input'];
@@ -3271,100 +3352,83 @@ export type MutationOAuthDeleteApplicationClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationOAuthDeleteApplicationsClientsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationOAuthDeleteAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationOAuthDeleteAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationOAuthDeleteClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationOAuthDeleteRefreshTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationOAuthDeleteScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationOAuthRevokeTokenArgs = {
   payload: OAuthRevokeTokenInput;
 };
-
 
 export type MutationOAuthUpdateApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateApplicationByIdInput;
 };
 
-
 export type MutationOAuthUpdateApplicationClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateApplicationClientByIdInput;
 };
-
 
 export type MutationOAuthUpdateAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateAuthorizationCodeByIdInput;
 };
 
-
 export type MutationOAuthUpdateClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateClientByIdInput;
 };
-
 
 export type MutationOAuthUpdateScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: OAuthUpdateScopeByIdInput;
 };
 
-
 export type MutationPartnerCreatePartnerReplicaArgs = {
   payload: PartnerCreatePartnerReplicaInput;
 };
-
 
 export type MutationPartnerDeletePartnerReplicaByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationPartnerDeletePartnerReplicasArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationPartnerUpdatePartnerReplicaByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: PartnerUpdatePartnerReplicaByIdInput;
 };
-
 
 export type MutationPartnerUpdatePartnerReplicasArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3372,96 +3436,77 @@ export type MutationPartnerUpdatePartnerReplicasArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationPartnerUpsertPartnerReplicaArgs = {
   payload: PartnerUpdatePartnerReplicaByIdInput;
 };
-
 
 export type MutationProductionPlanningCloseProductionOrderPositionArgs = {
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningCreateAccountProductionOrderPositionArgs = {
   payload: ProductionPlanningCreateAccountProductionOrderPositionInput;
 };
-
 
 export type MutationProductionPlanningCreateAccountsProductionOrderPositionsArgs = {
   payload: Array<InputMaybe<ProductionPlanningCreateAccountProductionOrderPositionInput>>;
 };
 
-
 export type MutationProductionPlanningCreateEquipmentArgs = {
   payload: ProductionPlanningCreateEquipmentInput;
 };
-
 
 export type MutationProductionPlanningCreateEquipmentFormatArgs = {
   payload: ProductionPlanningCreateEquipmentFormatInput;
 };
 
-
 export type MutationProductionPlanningCreateEquipmentProcessArgs = {
   payload: ProductionPlanningCreateEquipmentProcessInput;
 };
-
 
 export type MutationProductionPlanningCreateEquipmentsProcessesArgs = {
   payload: Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>>;
 };
 
-
 export type MutationProductionPlanningCreateIssueTypeArgs = {
   payload: ProductionPlanningCreateIssueTypeInput;
 };
-
 
 export type MutationProductionPlanningCreateProcessArgs = {
   payload: ProductionPlanningCreateProcessInput;
 };
 
-
 export type MutationProductionPlanningCreateProcessesArgs = {
   payload: Array<InputMaybe<ProductionPlanningCreateProcessInput>>;
 };
-
 
 export type MutationProductionPlanningCreateProductArgs = {
   payload: ProductionPlanningCreateProductInput;
 };
 
-
 export type MutationProductionPlanningCreateProductionCenterArgs = {
   payload: ProductionPlanningCreateProductionCenterInput;
 };
-
 
 export type MutationProductionPlanningCreateProductionOrderHeaderArgs = {
   payload: ProductionPlanningCreateProductionOrderHeaderInput;
 };
 
-
 export type MutationProductionPlanningCreateProductionOrderPositionArgs = {
   payload: ProductionPlanningCreateProductionOrderPositionInput;
 };
-
 
 export type MutationProductionPlanningCreateProductionOrderPositionEventArgs = {
   payload: ProductionPlanningCreateProductionOrderPositionEventInput;
 };
 
-
 export type MutationProductionPlanningCreateProductionOrderPositionsArgs = {
   payload: Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>>;
 };
 
-
 export type MutationProductionPlanningCreateRoomArgs = {
   payload: ProductionPlanningCreateRoomInput;
 };
-
 
 export type MutationProductionPlanningDeleteAccountProductionOrderPositionByIdArgs = {
   accountId: Scalars['ID']['input'];
@@ -3469,24 +3514,20 @@ export type MutationProductionPlanningDeleteAccountProductionOrderPositionByIdAr
   productionOrderPositionId: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteAccountsProductionOrderPositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationProductionPlanningDeleteEquipmentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteEquipmentFormatByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationProductionPlanningDeleteEquipmentProcessByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3494,143 +3535,119 @@ export type MutationProductionPlanningDeleteEquipmentProcessByIdArgs = {
   processId: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteEquipmentsProcessesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationProductionPlanningDeleteIssueTypeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteProcessByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationProductionPlanningDeleteProductByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteProductionCenterByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationProductionPlanningDeleteProductionOrderHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteProductionOrderPositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationProductionPlanningDeleteProductionOrderPositionEventByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationProductionPlanningDeleteRoomByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationProductionPlanningFinishProductionProductionOrderPositionEventArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
 };
 
-
 export type MutationProductionPlanningProvisionProductionOrderHeaderArgs = {
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationProductionPlanningUpdateAccountProductionOrderPositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateAccountProductionOrderPositionByIdInput;
 };
 
-
 export type MutationProductionPlanningUpdateEquipmentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateEquipmentByIdInput;
 };
-
 
 export type MutationProductionPlanningUpdateEquipmentFormatByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
 };
 
-
 export type MutationProductionPlanningUpdateEquipmentProcessByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateEquipmentProcessByIdInput;
 };
-
 
 export type MutationProductionPlanningUpdateIssueTypeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateIssueTypeByIdInput;
 };
 
-
 export type MutationProductionPlanningUpdateProcessByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProcessByIdInput;
 };
-
 
 export type MutationProductionPlanningUpdateProductByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProductByIdInput;
 };
 
-
 export type MutationProductionPlanningUpdateProductionCenterByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProductionCenterByIdInput;
 };
-
 
 export type MutationProductionPlanningUpdateProductionOrderHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput;
 };
 
-
 export type MutationProductionPlanningUpdateProductionOrderPositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProductionOrderPositionByIdInput;
 };
-
 
 export type MutationProductionPlanningUpdateProductionOrderPositionEventByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
 };
 
-
 export type MutationProductionPlanningUpdateRoomByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ProductionPlanningUpdateRoomByIdInput;
 };
-
 
 export type MutationQueueManagerAddJobArgs = {
   data: Scalars['JSON']['input'];
@@ -3639,13 +3656,11 @@ export type MutationQueueManagerAddJobArgs = {
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationQueueManagerCleanQueueArgs = {
   graceMs: Scalars['Float']['input'];
   queueName: Scalars['String']['input'];
   status: Scalars['String']['input'];
 };
-
 
 export type MutationQueueManagerDuplicateJobArgs = {
   data: Scalars['JSON']['input'];
@@ -3655,48 +3670,39 @@ export type MutationQueueManagerDuplicateJobArgs = {
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationQueueManagerEmptyQueueArgs = {
   queueName: Scalars['String']['input'];
 };
-
 
 export type MutationQueueManagerObliterateQueueArgs = {
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationQueueManagerPauseQueueArgs = {
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationQueueManagerPromoteAllJobsArgs = {
   queueName: Scalars['String']['input'];
 };
-
 
 export type MutationQueueManagerPromoteJobArgs = {
   jobId: Scalars['String']['input'];
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationQueueManagerResumeQueueArgs = {
   queueName: Scalars['String']['input'];
 };
-
 
 export type MutationQueueManagerRetryAllJobsArgs = {
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationQueueManagerRetryJobArgs = {
   jobId: Scalars['String']['input'];
   queueName: Scalars['String']['input'];
 };
-
 
 export type MutationQueueManagerUpdateJobDataArgs = {
   data: Scalars['JSON']['input'];
@@ -3704,79 +3710,65 @@ export type MutationQueueManagerUpdateJobDataArgs = {
   queueName: Scalars['String']['input'];
 };
 
-
 export type MutationReportingCreateReportArgs = {
   payload: ReportingCreateReportInput;
 };
-
 
 export type MutationReportingCreateReportCategoryArgs = {
   payload: ReportingCreateReportCategoryInput;
 };
 
-
 export type MutationReportingCreateReportFavoriteArgs = {
   payload: ReportingCreateReportFavoriteInput;
 };
 
-
 export type MutationReportingCreateReportsFavoritesArgs = {
   payload: Array<InputMaybe<ReportingCreateReportFavoriteInput>>;
 };
-
 
 export type MutationReportingDeleteReportByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationReportingDeleteReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationReportingDeleteReportCategoryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationReportingDeleteReportFavoriteByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   reportId: Scalars['ID']['input'];
 };
-
 
 export type MutationReportingDeleteReportsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationReportingDeleteReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationReportingExecuteReportReportArgs = {
   payload: ReportingExecuteReportInput;
 };
-
 
 export type MutationReportingToggleReportFavoriteReportArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportByIdInput;
 };
 
-
 export type MutationReportingUpdateReportByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportByIdInput;
 };
-
 
 export type MutationReportingUpdateReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3784,18 +3776,15 @@ export type MutationReportingUpdateReportCategoriesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationReportingUpdateReportCategoryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportCategoryByIdInput;
 };
 
-
 export type MutationReportingUpdateReportFavoriteByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ReportingUpdateReportFavoriteByIdInput;
 };
-
 
 export type MutationReportingUpdateReportsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3803,63 +3792,52 @@ export type MutationReportingUpdateReportsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationSapIntegrationCreateSapEventLogArgs = {
   payload: SapIntegrationCreateSapEventLogInput;
 };
-
 
 export type MutationSapIntegrationCreateSapSyncErrorArgs = {
   payload: SapIntegrationCreateSapSyncErrorInput;
 };
 
-
 export type MutationSapIntegrationCreateSapSyncStateArgs = {
   payload: SapIntegrationCreateSapSyncStateInput;
 };
-
 
 export type MutationSapIntegrationDeleteSapEventLogByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationSapIntegrationDeleteSapEventLogsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationSapIntegrationDeleteSapSyncErrorByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationSapIntegrationDeleteSapSyncErrorsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationSapIntegrationDeleteSapSyncStateByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationSapIntegrationDeleteSapSyncStatesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationSapIntegrationUpdateSapEventLogByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapEventLogByIdInput;
 };
-
 
 export type MutationSapIntegrationUpdateSapEventLogsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3867,12 +3845,10 @@ export type MutationSapIntegrationUpdateSapEventLogsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationSapIntegrationUpdateSapSyncErrorByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncErrorByIdInput;
 };
-
 
 export type MutationSapIntegrationUpdateSapSyncErrorsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3880,12 +3856,10 @@ export type MutationSapIntegrationUpdateSapSyncErrorsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationSapIntegrationUpdateSapSyncStateByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: SapIntegrationUpdateSapSyncStateByIdInput;
 };
-
 
 export type MutationSapIntegrationUpdateSapSyncStatesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -3893,249 +3867,205 @@ export type MutationSapIntegrationUpdateSapSyncStatesArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationSapIntegrationUpsertSapEventLogArgs = {
   payload: SapIntegrationUpdateSapEventLogByIdInput;
 };
-
 
 export type MutationSapIntegrationUpsertSapSyncErrorArgs = {
   payload: SapIntegrationUpdateSapSyncErrorByIdInput;
 };
 
-
 export type MutationSapIntegrationUpsertSapSyncStateArgs = {
   payload: SapIntegrationUpdateSapSyncStateByIdInput;
 };
-
 
 export type MutationStorageAccountCopyFileManagerArgs = {
   dest: StorageAccountFileManagerFileInput;
   src: StorageAccountFileManagerFileInput;
 };
 
-
 export type MutationStorageAccountUploadFileFileManagerArgs = {
   file: StorageAccountFileManagerFileUploadedInput;
 };
 
-
 export type MutationStorageAccountUploadFilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileUploadedInput>;
 };
-
 
 export type MutationToolsCheckScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
 
-
 export type MutationToolsCreateCustomFieldDefinitionArgs = {
   payload: ToolsCreateCustomFieldDefinitionInput;
 };
-
 
 export type MutationToolsCreateCustomFieldDefinitionsArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldDefinitionInput>>;
 };
 
-
 export type MutationToolsCreateCustomFieldEntitiesArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldEntityInput>>;
 };
-
 
 export type MutationToolsCreateCustomFieldEntityArgs = {
   payload: ToolsCreateCustomFieldEntityInput;
 };
 
-
 export type MutationToolsCreateCustomFieldGroupArgs = {
   payload: ToolsCreateCustomFieldGroupInput;
 };
-
 
 export type MutationToolsCreateCustomFieldGroupsArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldGroupInput>>;
 };
 
-
 export type MutationToolsCreateCustomFieldOptionArgs = {
   payload: ToolsCreateCustomFieldOptionInput;
 };
-
 
 export type MutationToolsCreateCustomFieldOptionsArgs = {
   payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>>;
 };
 
-
 export type MutationToolsCreateKeyValueArgs = {
   payload: ToolsCreateKeyValueInput;
 };
 
-
 export type MutationToolsCreateKeyValuesArgs = {
   payload: Array<InputMaybe<ToolsCreateKeyValueInput>>;
 };
-
 
 export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationToolsDeleteCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationToolsDeleteCustomFieldEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationToolsDeleteCustomFieldEntityByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
-
 
 export type MutationToolsDeleteCustomFieldGroupByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationToolsDeleteCustomFieldGroupsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationToolsDeleteCustomFieldOptionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationToolsDeleteCustomFieldOptionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationToolsDeleteKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationToolsDeleteKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationToolsDeleteMigrationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationToolsDeleteMigrationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationToolsDeleteProcedureByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
-
 export type MutationToolsDeleteProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type MutationToolsDownScriptMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
-
 export type MutationToolsDownScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
-
 
 export type MutationToolsRunScriptsMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
-
 export type MutationToolsRunScriptsProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
-
 
 export type MutationToolsUpScriptMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
 
-
 export type MutationToolsUpScriptProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
-
 
 export type MutationToolsUpdateCustomFieldDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldDefinitionByIdInput;
 };
 
-
 export type MutationToolsUpdateCustomFieldEntityByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldEntityByIdInput;
 };
-
 
 export type MutationToolsUpdateCustomFieldGroupByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldGroupByIdInput;
 };
 
-
 export type MutationToolsUpdateCustomFieldOptionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateCustomFieldOptionByIdInput;
 };
-
 
 export type MutationToolsUpdateKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateKeyValueByIdInput;
 };
 
-
 export type MutationToolsUpdateMigrationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateMigrationByIdInput;
 };
-
 
 export type MutationToolsUpdateMigrationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -4143,12 +4073,10 @@ export type MutationToolsUpdateMigrationsArgs = {
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type MutationToolsUpdateProcedureByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProcedureByIdInput;
 };
-
 
 export type MutationToolsUpdateProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -4290,7 +4218,7 @@ export enum OAuthClientGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
   CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS',
   PASSWORD = 'PASSWORD',
-  REFRESH_TOKEN = 'REFRESH_TOKEN'
+  REFRESH_TOKEN = 'REFRESH_TOKEN',
 }
 
 export type OAuthCreateAccessTokenInput = {
@@ -4444,7 +4372,7 @@ export enum OAuthCredentialGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
   IMPERSONATION = 'IMPERSONATION',
   PASSWORD = 'PASSWORD',
-  REFRESH_TOKEN = 'REFRESH_TOKEN'
+  REFRESH_TOKEN = 'REFRESH_TOKEN',
 }
 
 /**
@@ -4885,7 +4813,7 @@ export type ProductionPlanningEquipmentProcess = {
 
 export enum ProductionPlanningEquipmentTypeEnum {
   MOBILE = 'MOBILE',
-  STATIONARY = 'STATIONARY'
+  STATIONARY = 'STATIONARY',
 }
 
 export type ProductionPlanningIssueType = {
@@ -5019,7 +4947,7 @@ export enum ProductionPlanningProductionOrderHeaderStatusEnum {
   IN_PROGRESS = 'IN_PROGRESS',
   ON_HOLD = 'ON_HOLD',
   PENDING = 'PENDING',
-  PROVISIONED = 'PROVISIONED'
+  PROVISIONED = 'PROVISIONED',
 }
 
 export type ProductionPlanningProductionOrderPosition = {
@@ -5120,21 +5048,21 @@ export type ProductionPlanningProductionOrderPositionEvent = {
 
 export enum ProductionPlanningProductionOrderPositionEventStatusEnum {
   DONE = 'DONE',
-  IN_PROGRESS = 'IN_PROGRESS'
+  IN_PROGRESS = 'IN_PROGRESS',
 }
 
 export enum ProductionPlanningProductionOrderPositionEventTypeStopEnum {
   ISSUE = 'ISSUE',
   OTHER = 'OTHER',
   PROCESS_COMPLETED = 'PROCESS_COMPLETED',
-  WORK_STOP = 'WORK_STOP'
+  WORK_STOP = 'WORK_STOP',
 }
 
 export enum ProductionPlanningProductionOrderPositionStatusEnum {
   DONE = 'DONE',
   IN_PROGRESS = 'IN_PROGRESS',
   ON_HOLD = 'ON_HOLD',
-  PENDING = 'PENDING'
+  PENDING = 'PENDING',
 }
 
 export type ProductionPlanningRoom = {
@@ -5348,8 +5276,12 @@ export type Query = {
   __typename?: 'Query';
   businessPartnerPortalFindBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
-  businessPartnerPortalFindByIdPartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
-  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalFindByIdPartnerContactTenant: Array<
+    Maybe<BusinessPartnerPortalPartnerContact>
+  >;
+  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<
+    Maybe<BusinessPartnerPortalSupplierDocument>
+  >;
   businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -5368,15 +5300,27 @@ export type Query = {
   businessPartnerPortalFindSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
   businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
-  businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
+  businessPartnerPortalGetPaymentCollectionModes: Array<
+    Maybe<BusinessPartnerPortalPaymentCollectionMode>
+  >;
   businessPartnerPortalGetPaymentModes: Array<Maybe<BusinessPartnerPortalPaymentMode>>;
-  businessPartnerPortalGetPurchaseInvoiceHeaders: Array<Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>>;
-  businessPartnerPortalGetPurchaseInvoicePositions: Array<Maybe<BusinessPartnerPortalPurchaseInvoicePosition>>;
-  businessPartnerPortalGetSalesInvoiceHeaders: Array<Maybe<BusinessPartnerPortalSalesInvoiceHeader>>;
-  businessPartnerPortalGetSalesInvoicePositions: Array<Maybe<BusinessPartnerPortalSalesInvoicePosition>>;
+  businessPartnerPortalGetPurchaseInvoiceHeaders: Array<
+    Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>
+  >;
+  businessPartnerPortalGetPurchaseInvoicePositions: Array<
+    Maybe<BusinessPartnerPortalPurchaseInvoicePosition>
+  >;
+  businessPartnerPortalGetSalesInvoiceHeaders: Array<
+    Maybe<BusinessPartnerPortalSalesInvoiceHeader>
+  >;
+  businessPartnerPortalGetSalesInvoicePositions: Array<
+    Maybe<BusinessPartnerPortalSalesInvoicePosition>
+  >;
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateBusinessPartners: Pagination;
-  businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
+  businessPartnerPortalPaginatePartnerContactTenant: Array<
+    Maybe<BusinessPartnerPortalPartnerContact>
+  >;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
   businessPartnerPortalPaginatePaymentCollectionModes: Pagination;
   businessPartnerPortalPaginatePaymentModes: Pagination;
@@ -5384,7 +5328,9 @@ export type Query = {
   businessPartnerPortalPaginatePurchaseInvoicePositions: Pagination;
   businessPartnerPortalPaginateSalesInvoiceHeaders: Pagination;
   businessPartnerPortalPaginateSalesInvoicePositions: Pagination;
-  businessPartnerPortalPaginateSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalPaginateSupplierDocumentTenant: Array<
+    Maybe<BusinessPartnerPortalSupplierDocument>
+  >;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
   commonAdministrativeAreasCountry: Array<Maybe<CommonCountry>>;
   commonFindCountry?: Maybe<CommonCountry>;
@@ -5400,6 +5346,22 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
+  fixtureCountCustomFieldChild?: Maybe<Scalars['Int']['output']>;
+  fixtureCountCustomFieldParent?: Maybe<Scalars['Int']['output']>;
+  fixtureFindCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
+  fixtureFindCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
+  fixtureFindCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
+  fixtureFindCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureGetCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
+  fixtureGetCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureMaxCustomFieldChild?: Maybe<Scalars['Float']['output']>;
+  fixtureMaxCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixtureMinCustomFieldChild?: Maybe<Scalars['Float']['output']>;
+  fixtureMinCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixturePaginateCustomFieldChildren: Pagination;
+  fixturePaginateCustomFieldParents: Pagination;
+  fixtureSumCustomFieldChild?: Maybe<Scalars['Float']['output']>;
+  fixtureSumCustomFieldParent?: Maybe<Scalars['Float']['output']>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;
@@ -5524,19 +5486,31 @@ export type Query = {
   productionPlanningFindProductionOrderPositionEventById?: Maybe<ProductionPlanningProductionOrderPositionEvent>;
   productionPlanningFindRoom?: Maybe<ProductionPlanningRoom>;
   productionPlanningFindRoomById?: Maybe<ProductionPlanningRoom>;
-  productionPlanningGetAccountsProductionOrderPositions: Array<Maybe<ProductionPlanningAccountProductionOrderPosition>>;
+  productionPlanningGetAccountsProductionOrderPositions: Array<
+    Maybe<ProductionPlanningAccountProductionOrderPosition>
+  >;
   productionPlanningGetEquipmentFormats: Array<Maybe<ProductionPlanningEquipmentFormat>>;
   productionPlanningGetEquipments: Array<Maybe<ProductionPlanningEquipment>>;
   productionPlanningGetEquipmentsProcesses: Array<Maybe<ProductionPlanningEquipmentProcess>>;
-  productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>;
+  productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<
+    Maybe<ProductionPlanningProductionOrderPositionEvent>
+  >;
   productionPlanningGetIssueTypes: Array<Maybe<ProductionPlanningIssueType>>;
-  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<Maybe<ProductionPlanningOperatorAccount>>;
+  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<
+    Maybe<ProductionPlanningOperatorAccount>
+  >;
   productionPlanningGetProcesses: Array<Maybe<ProductionPlanningProcess>>;
   productionPlanningGetProcessesProductionOrderPosition: Array<Maybe<ProductionPlanningProcess>>;
   productionPlanningGetProductionCenters: Array<Maybe<ProductionPlanningProductionCenter>>;
-  productionPlanningGetProductionOrderHeaders: Array<Maybe<ProductionPlanningProductionOrderHeader>>;
-  productionPlanningGetProductionOrderPositionEvents: Array<Maybe<ProductionPlanningProductionOrderPositionEvent>>;
-  productionPlanningGetProductionOrderPositions: Array<Maybe<ProductionPlanningProductionOrderPosition>>;
+  productionPlanningGetProductionOrderHeaders: Array<
+    Maybe<ProductionPlanningProductionOrderHeader>
+  >;
+  productionPlanningGetProductionOrderPositionEvents: Array<
+    Maybe<ProductionPlanningProductionOrderPositionEvent>
+  >;
+  productionPlanningGetProductionOrderPositions: Array<
+    Maybe<ProductionPlanningProductionOrderPosition>
+  >;
   productionPlanningGetProducts: Array<Maybe<ProductionPlanningProduct>>;
   productionPlanningGetRooms: Array<Maybe<ProductionPlanningRoom>>;
   productionPlanningPaginateAccountsProductionOrderPositions: Pagination;
@@ -5614,318 +5588,351 @@ export type Query = {
   toolsPaginateProcedures: Pagination;
 };
 
-
 export type QueryBusinessPartnerPortalFindBusinessPartnerArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindBusinessPartnerByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindByIdPartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalFindPartnerContactArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindPartnerContactByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindPaymentCollectionModeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindPaymentCollectionModeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindPaymentModeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindPaymentModeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindPurchaseInvoiceHeaderArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindPurchaseInvoiceHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindPurchaseInvoicePositionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindPurchaseInvoicePositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindSalesInvoiceHeaderArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindSalesInvoiceHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindSalesInvoicePositionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindSalesInvoicePositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalFindSupplierDocumentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalFindSupplierDocumentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryBusinessPartnerPortalGetBusinessPartnersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalGetPartnerContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalGetPaymentCollectionModesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalGetPaymentModesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalGetPurchaseInvoiceHeadersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalGetPurchaseInvoicePositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalGetSalesInvoiceHeadersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalGetSalesInvoicePositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalPaginateBusinessPartnersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalPaginatePartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalPaginatePartnerContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalPaginatePaymentCollectionModesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalPaginatePaymentModesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalPaginatePurchaseInvoiceHeadersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalPaginatePurchaseInvoicePositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalPaginateSalesInvoiceHeadersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalPaginateSalesInvoicePositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryCommonAdministrativeAreasCountryArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryCommonFindCountryArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryCommonFindCountryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryCommonFindLangArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryCommonFindLangByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryCommonGetCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryCommonGetLangsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryCommonPaginateCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryCommonPaginateLangsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
 };
 
+export type QueryFixtureCountCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureCountCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindCustomFieldChildByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryFixtureFindCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureFindCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type QueryFixtureGetCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureGetCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMaxCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMaxCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMinCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureMinCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixturePaginateCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixturePaginateCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureSumCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryFixtureSumCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
 
 export type QueryHubFindAppArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryHubFindAppAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryHubFindAppAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
@@ -5933,108 +5940,90 @@ export type QueryHubFindAppAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryHubFindAppByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryHubGetAppsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryHubGetAppsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryHubPaginateAppsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryHubPaginateAppsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamCheckPasswordMeAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamCheckUniqueEmailAccountArgs = {
   avoidEmails?: InputMaybe<Array<Scalars['String']['input']>>;
   email: Scalars['String']['input'];
 };
-
 
 export type QueryIamCheckUniqueUsernameAccountArgs = {
   avoidUsernames?: InputMaybe<Array<Scalars['String']['input']>>;
   username: Scalars['String']['input'];
 };
 
-
 export type QueryIamCountAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamCountUserArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamFindAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamFindAccountByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryIamFindBoundedContextArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamFindBoundedContextByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryIamFindPermissionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamFindPermissionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryIamFindPermissionRoleArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamFindPermissionRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -6042,18 +6031,15 @@ export type QueryIamFindPermissionRoleByIdArgs = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryIamFindRoleArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamFindRoleAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamFindRoleAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
@@ -6061,36 +6047,30 @@ export type QueryIamFindRoleAccountByIdArgs = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryIamFindRoleByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryIamFindTagArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamFindTagByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryIamFindTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamFindTenantAccountArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamFindTenantAccountByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
@@ -6098,222 +6078,185 @@ export type QueryIamFindTenantAccountByIdArgs = {
   tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryIamFindTenantByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryIamFindUserArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamFindUserByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryIamGetAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamGetBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamGetPermissionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamGetPermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamGetRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamGetRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamGetTagsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamGetTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamGetTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamGetUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamGetWithTenantConstraintTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamPaginateAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamPaginateBoundedContextsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamPaginatePermissionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamPaginatePermissionsRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamPaginateRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamPaginateRolesAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamPaginateTagsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamPaginateTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamPaginateTenantsAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamPaginateUsersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryIamPaginateWithTenantConstraintAccountsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryIamPaginateWithTenantConstraintTenantsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryNorthwindFindShipmentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryNorthwindFindShipmentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryNorthwindGetShipmentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryNorthwindPaginateShipmentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthCountAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindAccessTokenArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthFindAccessTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryOAuthFindApplicationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthFindApplicationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryOAuthFindApplicationClientArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindApplicationClientByIdArgs = {
   applicationId?: InputMaybe<Scalars['ID']['input']>;
@@ -6321,192 +6264,160 @@ export type QueryOAuthFindApplicationClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthFindAuthorizationCodeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindAuthorizationCodeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryOAuthFindClientArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindClientByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryOAuthFindCredentialArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindCredentialByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryOAuthFindRefreshTokenArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindRefreshTokenByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryOAuthFindScopeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthFindScopeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryOAuthGetAccessTokensArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthGetApplicationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthGetApplicationsClientsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthGetAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthGetClientsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthGetCredentialsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthGetRefreshTokensArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthGetScopesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthPaginateAccessTokensArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthPaginateApplicationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthPaginateApplicationsClientsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthPaginateAuthorizationCodesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthPaginateClientsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthPaginateCredentialsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryOAuthPaginateRefreshTokensArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryOAuthPaginateScopesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryPartnerFindPartnerReplicaArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryPartnerFindPartnerReplicaByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryPartnerGetPartnerReplicasArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryPartnerPaginatePartnerReplicasArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningFindAccountProductionOrderPositionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindAccountProductionOrderPositionByIdArgs = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
@@ -6514,36 +6425,30 @@ export type QueryProductionPlanningFindAccountProductionOrderPositionByIdArgs = 
   productionOrderPositionId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindEquipmentArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindEquipmentByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindEquipmentFormatArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindEquipmentFormatByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindEquipmentProcessArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindEquipmentProcessByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -6551,268 +6456,223 @@ export type QueryProductionPlanningFindEquipmentProcessByIdArgs = {
   processId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindIssueTypeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindIssueTypeByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindProcessArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindProcessByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindProductArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindProductByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindProductionCenterArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindProductionCenterByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindProductionOrderHeaderArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindProductionOrderHeaderByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindProductionOrderPositionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindProductionOrderPositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindProductionOrderPositionEventArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindProductionOrderPositionEventByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningFindRoomArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningFindRoomByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryProductionPlanningGetAccountsProductionOrderPositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningGetEquipmentFormatsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetEquipmentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningGetEquipmentsProcessesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetEventsByAccountProductionOrderPositionEventArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningGetIssueTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetProcessesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetProcessesProductionOrderPositionArgs = {
   productionOrderPositionId: Scalars['ID']['input'];
 };
-
 
 export type QueryProductionPlanningGetProductionCentersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetProductionOrderHeadersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningGetProductionOrderPositionEventsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetProductionOrderPositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningGetProductsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningGetRoomsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningPaginateAccountsProductionOrderPositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningPaginateEquipmentFormatsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningPaginateEquipmentsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningPaginateEquipmentsProcessesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningPaginateIssueTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningPaginateProcessesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningPaginateProductionCentersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningPaginateProductionOrderHeadersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningPaginateProductionOrderPositionEventsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningPaginateProductionOrderPositionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryProductionPlanningPaginateProductsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryProductionPlanningPaginateRoomsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryQueueManagerFindJobArgs = {
   jobId: Scalars['String']['input'];
   queueName: Scalars['String']['input'];
 };
 
-
 export type QueryQueueManagerFindQueueArgs = {
   name: Scalars['String']['input'];
 };
-
 
 export type QueryQueueManagerGetMetricsArgs = {
   end?: InputMaybe<Scalars['Float']['input']>;
@@ -6821,7 +6681,6 @@ export type QueryQueueManagerGetMetricsArgs = {
   type: Scalars['String']['input'];
 };
 
-
 export type QueryQueueManagerPaginateJobsArgs = {
   page: Scalars['Float']['input'];
   pageSize: Scalars['Float']['input'];
@@ -6829,328 +6688,273 @@ export type QueryQueueManagerPaginateJobsArgs = {
   status: Scalars['String']['input'];
 };
 
-
 export type QueryReportingFindReportArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryReportingFindReportByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryReportingFindReportCategoryArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryReportingFindReportCategoryByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryReportingFindReportFavoriteArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryReportingFindReportFavoriteByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   reportId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-
 export type QueryReportingGetReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryReportingGetReportingCatalogReportArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryReportingGetReportsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryReportingGetReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryReportingPaginateReportCategoriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryReportingPaginateReportsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryReportingPaginateReportsFavoritesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QuerySapIntegrationFindSapEventLogArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QuerySapIntegrationFindSapEventLogByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QuerySapIntegrationFindSapSyncErrorArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QuerySapIntegrationFindSapSyncErrorByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QuerySapIntegrationFindSapSyncStateArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QuerySapIntegrationFindSapSyncStateByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QuerySapIntegrationGetSapEventLogsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QuerySapIntegrationGetSapSyncErrorsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QuerySapIntegrationGetSapSyncStatesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QuerySapIntegrationPaginateSapEventLogsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QuerySapIntegrationPaginateSapSyncErrorsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QuerySapIntegrationPaginateSapSyncStatesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryStorageAccountGetBase64FileFileManagerArgs = {
   file: StorageAccountFileManagerFileInput;
 };
 
-
 export type QueryStorageAccountGetBase64FilesFileManagerArgs = {
   files: Array<StorageAccountFileManagerFileInput>;
 };
-
 
 export type QueryToolsFindCustomFieldDefinitionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindCustomFieldDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsFindCustomFieldEntityArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindCustomFieldEntityByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsFindCustomFieldGroupArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindCustomFieldGroupByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsFindCustomFieldOptionArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindCustomFieldOptionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsFindKeyValueArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindKeyValueByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsFindMigrationArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindMigrationByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsFindProcedureArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsFindProcedureByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
-
 
 export type QueryToolsGetCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsGetCustomFieldEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryToolsGetCustomFieldGroupsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsGetCustomFieldOptionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryToolsGetKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsGetMigrationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryToolsGetProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryToolsPaginateCustomFieldEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsPaginateCustomFieldGroupsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryToolsPaginateCustomFieldOptionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsPaginateKeyValuesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
-
 export type QueryToolsPaginateMigrationsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
-
 
 export type QueryToolsPaginateProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
@@ -7911,7 +7715,7 @@ export type SapIntegrationSapEventLog = {
 export enum SapIntegrationSapEventLogStatusEnum {
   DEAD_LETTERED = 'DEAD_LETTERED',
   PROCESSED = 'PROCESSED',
-  RECEIVED = 'RECEIVED'
+  RECEIVED = 'RECEIVED',
 }
 
 export type SapIntegrationSapSyncError = {
@@ -7948,12 +7752,12 @@ export type SapIntegrationSapSyncError = {
 
 export enum SapIntegrationSapSyncErrorSourceEnum {
   EVENT_MESH = 'EVENT_MESH',
-  POLLING = 'POLLING'
+  POLLING = 'POLLING',
 }
 
 export enum SapIntegrationSapSyncErrorStageEnum {
   FETCH = 'FETCH',
-  PROJECT = 'PROJECT'
+  PROJECT = 'PROJECT',
 }
 
 export type SapIntegrationSapSyncState = {
@@ -8191,7 +7995,7 @@ export enum ToolsCustomFieldDefinitionTypeEnum {
   MULTISELECT = 'MULTISELECT',
   NUMBER = 'NUMBER',
   SELECT = 'SELECT',
-  TEXT = 'TEXT'
+  TEXT = 'TEXT',
 }
 
 export type ToolsCustomFieldEntity = {
@@ -8296,7 +8100,7 @@ export enum ToolsKeyValueTypeEnum {
   SECRET = 'SECRET',
   STRING = 'STRING',
   TIME = 'TIME',
-  TIMESTAMP = 'TIMESTAMP'
+  TIMESTAMP = 'TIMESTAMP',
 }
 
 export type ToolsMigration = {
@@ -8368,7 +8172,7 @@ export type ToolsProcedure = {
 export enum ToolsProcedureTypeEnum {
   FUNCTION = 'FUNCTION',
   PROCEDURE = 'PROCEDURE',
-  TRIGGER = 'TRIGGER'
+  TRIGGER = 'TRIGGER',
 }
 
 export type ToolsUpdateCustomFieldDefinitionByIdInput = {
@@ -8511,133 +8315,740 @@ export type OAuthCreateTokenMutationVariables = Exact<{
   payload: OAuthCreateTokenInput;
 }>;
 
-
-export type OAuthCreateTokenMutation = { __typename?: 'Mutation', oAuthCreateToken: { __typename?: 'OAuthTokens', accessToken: string, refreshToken: string } };
+export type OAuthCreateTokenMutation = {
+  __typename?: 'Mutation';
+  oAuthCreateToken: { __typename?: 'OAuthTokens'; accessToken: string; refreshToken: string };
+};
 
 export type OAuthRevokeTokenMutationVariables = Exact<{
   payload: OAuthRevokeTokenInput;
 }>;
 
-
-export type OAuthRevokeTokenMutation = { __typename?: 'Mutation', oAuthRevokeToken: boolean };
+export type OAuthRevokeTokenMutation = { __typename?: 'Mutation'; oAuthRevokeToken: boolean };
 
 export type OAuthCreateImpersonateTokenMutationVariables = Exact<{
   payload: OAuthCreateImpersonateTokenInput;
 }>;
 
+export type OAuthCreateImpersonateTokenMutation = {
+  __typename?: 'Mutation';
+  oAuthCreateImpersonateToken: {
+    __typename?: 'OAuthImpersonateTokens';
+    accessToken: string;
+    tokenType: string;
+    expiresIn: number;
+  };
+};
 
-export type OAuthCreateImpersonateTokenMutation = { __typename?: 'Mutation', oAuthCreateImpersonateToken: { __typename?: 'OAuthImpersonateTokens', accessToken: string, tokenType: string, expiresIn: number } };
+export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never }>;
 
-export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never; }>;
+export type CoreGetLangsQuery = {
+  __typename?: 'Query';
+  coreGetLangs: Array<{
+    __typename?: 'CoreLang';
+    id: string;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CoreLangDir;
+    sort?: number | null;
+    isActive: boolean;
+  } | null>;
+};
 
-
-export type CoreGetLangsQuery = { __typename?: 'Query', coreGetLangs: Array<{ __typename?: 'CoreLang', id: string, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CoreLangDir, sort?: number | null, isActive: boolean } | null> };
-
-export type BusinessPartnerPortalBusinessPartnerFieldsFragment = { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null };
+export type BusinessPartnerPortalBusinessPartnerFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalBusinessPartner';
+  tenantId: string;
+  rowId: number;
+  externalId?: string | null;
+  type: Array<string>;
+  tin?: string | null;
+  email?: string | null;
+  website?: string | null;
+  phone?: string | null;
+  phoneCountryPrefix?: string | null;
+  phoneSanitized?: string | null;
+  meta?: any | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  tenant?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginateBusinessPartnersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginateBusinessPartnersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginateBusinessPartnersQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetBusinessPartnersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetBusinessPartnersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalGetBusinessPartnersQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    tenantId: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindBusinessPartnerByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindBusinessPartnerByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindBusinessPartnerByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    tenantId: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindBusinessPartnerQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindBusinessPartnerQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindBusinessPartnerQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    tenantId: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreateBusinessPartnerMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreateBusinessPartnerInput;
 }>;
 
-
-export type BusinessPartnerPortalCreateBusinessPartnerMutation = { __typename?: 'Mutation', businessPartnerPortalCreateBusinessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalCreateBusinessPartnerMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreateBusinessPartner?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    tenantId: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalUpdateBusinessPartnerByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateBusinessPartnerById?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    tenantId: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteBusinessPartnerById?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    tenantId: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
-
-export type BusinessPartnerPortalPartnerContactFieldsFragment = { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+export type BusinessPartnerPortalPartnerContactFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPartnerContact';
+  rowId: number;
+  tenantId: string;
+  businessPartnerId: string;
+  firstName: string;
+  lastName: string;
+  position?: string | null;
+  department?: string | null;
+  email: string;
+  phone?: string | null;
+  phoneCountryPrefix?: string | null;
+  phoneSanitized?: string | null;
+  mobile?: string | null;
+  mobileCountryPrefix?: string | null;
+  mobileSanitized?: string | null;
+  isPrincipal: boolean;
+  isActive: boolean;
+  isUser: boolean;
+  accountId?: string | null;
+  notes?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  tenant?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null;
+  businessPartner?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+  } | null;
+  account?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    meta?: any | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginatePartnerContactsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginatePartnerContactsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePartnerContactsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetPartnerContactsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetPartnerContactsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', id: string, rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalGetPartnerContactsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    id: string;
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindPartnerContactByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPartnerContactByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPartnerContact', id: string, rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindPartnerContactByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    id: string;
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindPartnerContactQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPartnerContactQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPartnerContact', id: string, rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindPartnerContactQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    id: string;
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreatePartnerContactMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 }>;
 
-
-export type BusinessPartnerPortalCreatePartnerContactMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePartnerContact?: { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalCreatePartnerContactMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreatePartnerContact?: {
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdatePartnerContactByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdatePartnerContactByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePartnerContactById?: { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalUpdatePartnerContactByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdatePartnerContactById?: {
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdatePartnerContactsMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePartnerContactsInput;
@@ -8645,581 +9056,3737 @@ export type BusinessPartnerPortalUpdatePartnerContactsMutationVariables = Exact<
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdatePartnerContactsMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePartnerContacts: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalUpdatePartnerContactsMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdatePartnerContacts: Array<{
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalDeletePartnerContactByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalDeletePartnerContactByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePartnerContactById?: { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalDeletePartnerContactByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeletePartnerContactById?: {
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginatePartnerContactTenantQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginatePartnerContactTenantQuery = { __typename?: 'Query', businessPartnerPortalPaginatePartnerContactTenant: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalPaginatePartnerContactTenantQuery = {
+  __typename?: 'Query';
+  businessPartnerPortalPaginatePartnerContactTenant: Array<{
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindByIdPartnerContactTenantQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindByIdPartnerContactTenantQuery = { __typename?: 'Query', businessPartnerPortalFindByIdPartnerContactTenant: Array<{ __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalFindByIdPartnerContactTenantQuery = {
+  __typename?: 'Query';
+  businessPartnerPortalFindByIdPartnerContactTenant: Array<{
+    __typename?: 'BusinessPartnerPortalPartnerContact';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    firstName: string;
+    lastName: string;
+    position?: string | null;
+    department?: string | null;
+    email: string;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    mobile?: string | null;
+    mobileCountryPrefix?: string | null;
+    mobileSanitized?: string | null;
+    isPrincipal: boolean;
+    isActive: boolean;
+    isUser: boolean;
+    accountId?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalCreatePartnerContactTenantMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalCreatePartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePartnerContactTenant: boolean };
+export type BusinessPartnerPortalCreatePartnerContactTenantMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreatePartnerContactTenant: boolean;
+};
 
 export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateByIdPartnerContactTenant: boolean };
+export type BusinessPartnerPortalUpdateByIdPartnerContactTenantMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateByIdPartnerContactTenant: boolean;
+};
 
 export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteByIdPartnerContactTenant: boolean;
+};
 
-export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteByIdPartnerContactTenant: boolean };
-
-export type BusinessPartnerPortalPaymentCollectionModeFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null };
+export type BusinessPartnerPortalPaymentCollectionModeFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+  rowId: number;
+  businessPartnerId: string;
+  paymentModeId: string;
+  label?: string | null;
+  accountNumber?: string | null;
+  accountHolderName?: string | null;
+  bankName?: string | null;
+  routingNumber?: string | null;
+  iban?: string | null;
+  swiftCode?: string | null;
+  currencyCode?: string | null;
+  expirationDate?: string | null;
+  isPrimary: boolean;
+  isActive: boolean;
+  notes?: string | null;
+  lastUsedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  businessPartner?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+  } | null;
+  paymentMode?: {
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginatePaymentCollectionModesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginatePaymentCollectionModesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePaymentCollectionModesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetPaymentCollectionModesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetPaymentCollectionModesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalGetPaymentCollectionModesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+    id: string;
+    rowId: number;
+    businessPartnerId: string;
+    paymentModeId: string;
+    label?: string | null;
+    accountNumber?: string | null;
+    accountHolderName?: string | null;
+    bankName?: string | null;
+    routingNumber?: string | null;
+    iban?: string | null;
+    swiftCode?: string | null;
+    currencyCode?: string | null;
+    expirationDate?: string | null;
+    isPrimary: boolean;
+    isActive: boolean;
+    notes?: string | null;
+    lastUsedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    paymentMode?: {
+      __typename?: 'BusinessPartnerPortalPaymentMode';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentModeTypeEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindPaymentCollectionModeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPaymentCollectionModeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindPaymentCollectionModeByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+    id: string;
+    rowId: number;
+    businessPartnerId: string;
+    paymentModeId: string;
+    label?: string | null;
+    accountNumber?: string | null;
+    accountHolderName?: string | null;
+    bankName?: string | null;
+    routingNumber?: string | null;
+    iban?: string | null;
+    swiftCode?: string | null;
+    currencyCode?: string | null;
+    expirationDate?: string | null;
+    isPrimary: boolean;
+    isActive: boolean;
+    notes?: string | null;
+    lastUsedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    paymentMode?: {
+      __typename?: 'BusinessPartnerPortalPaymentMode';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentModeTypeEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindPaymentCollectionModeQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPaymentCollectionModeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindPaymentCollectionModeQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+    id: string;
+    rowId: number;
+    businessPartnerId: string;
+    paymentModeId: string;
+    label?: string | null;
+    accountNumber?: string | null;
+    accountHolderName?: string | null;
+    bankName?: string | null;
+    routingNumber?: string | null;
+    iban?: string | null;
+    swiftCode?: string | null;
+    currencyCode?: string | null;
+    expirationDate?: string | null;
+    isPrimary: boolean;
+    isActive: boolean;
+    notes?: string | null;
+    lastUsedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    paymentMode?: {
+      __typename?: 'BusinessPartnerPortalPaymentMode';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentModeTypeEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreatePaymentCollectionModeMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreatePaymentCollectionModeInput;
 }>;
 
-
-export type BusinessPartnerPortalCreatePaymentCollectionModeMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentCollectionMode?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalCreatePaymentCollectionModeMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreatePaymentCollectionMode?: {
+    __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+    rowId: number;
+    businessPartnerId: string;
+    paymentModeId: string;
+    label?: string | null;
+    accountNumber?: string | null;
+    accountHolderName?: string | null;
+    bankName?: string | null;
+    routingNumber?: string | null;
+    iban?: string | null;
+    swiftCode?: string | null;
+    currencyCode?: string | null;
+    expirationDate?: string | null;
+    isPrimary: boolean;
+    isActive: boolean;
+    notes?: string | null;
+    lastUsedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    paymentMode?: {
+      __typename?: 'BusinessPartnerPortalPaymentMode';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentModeTypeEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentCollectionModeById?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdatePaymentCollectionModeById?: {
+    __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+    rowId: number;
+    businessPartnerId: string;
+    paymentModeId: string;
+    label?: string | null;
+    accountNumber?: string | null;
+    accountHolderName?: string | null;
+    bankName?: string | null;
+    routingNumber?: string | null;
+    iban?: string | null;
+    swiftCode?: string | null;
+    currencyCode?: string | null;
+    expirationDate?: string | null;
+    isPrimary: boolean;
+    isActive: boolean;
+    notes?: string | null;
+    lastUsedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    paymentMode?: {
+      __typename?: 'BusinessPartnerPortalPaymentMode';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentModeTypeEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeletePaymentCollectionModeById?: {
+    __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+    rowId: number;
+    businessPartnerId: string;
+    paymentModeId: string;
+    label?: string | null;
+    accountNumber?: string | null;
+    accountHolderName?: string | null;
+    bankName?: string | null;
+    routingNumber?: string | null;
+    iban?: string | null;
+    swiftCode?: string | null;
+    currencyCode?: string | null;
+    expirationDate?: string | null;
+    isPrimary: boolean;
+    isActive: boolean;
+    notes?: string | null;
+    lastUsedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    paymentMode?: {
+      __typename?: 'BusinessPartnerPortalPaymentMode';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      code?: string | null;
+      name: string;
+      description?: string | null;
+      type: BusinessPartnerPortalPaymentModeTypeEnum;
+      isAccountNumberRequired: boolean;
+      isRoutingInfoRequired: boolean;
+      isRecurringSupported: boolean;
+      sort?: number | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentCollectionModeById?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
-
-export type BusinessPartnerPortalPaymentModeFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null };
+export type BusinessPartnerPortalPaymentModeFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPaymentMode';
+  rowId: number;
+  externalId?: string | null;
+  code?: string | null;
+  name: string;
+  description?: string | null;
+  type: BusinessPartnerPortalPaymentModeTypeEnum;
+  isAccountNumberRequired: boolean;
+  isRoutingInfoRequired: boolean;
+  isRecurringSupported: boolean;
+  sort?: number | null;
+  isActive: boolean;
+  meta?: any | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type BusinessPartnerPortalPaginatePaymentModesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginatePaymentModesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePaymentModesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetPaymentModesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetPaymentModesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BusinessPartnerPortalGetPaymentModesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindPaymentModeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPaymentModeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalFindPaymentModeByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindPaymentModeQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPaymentModeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalFindPaymentModeQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreatePaymentModeMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreatePaymentModeInput;
 }>;
 
-
-export type BusinessPartnerPortalCreatePaymentModeMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalCreatePaymentModeMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreatePaymentMode?: {
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdatePaymentModeByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePaymentModeByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdatePaymentModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentModeById?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalUpdatePaymentModeByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdatePaymentModeById?: {
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeletePaymentModeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeletePaymentModeByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeletePaymentModeById?: {
+    __typename?: 'BusinessPartnerPortalPaymentMode';
+    rowId: number;
+    externalId?: string | null;
+    code?: string | null;
+    name: string;
+    description?: string | null;
+    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    isAccountNumberRequired: boolean;
+    isRoutingInfoRequired: boolean;
+    isRecurringSupported: boolean;
+    sort?: number | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeletePaymentModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentModeById?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null };
+export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+  rowId: number;
+  invoiceNumber: string;
+  supplierInvoiceNumber?: string | null;
+  externalId?: string | null;
+  externalSystemCode?: string | null;
+  businessPartnerId: string;
+  invoiceDate: string;
+  receivedDate?: string | null;
+  dueDate?: string | null;
+  status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+  subtotal: number;
+  taxAmount: number;
+  discountAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  currencyCode: string;
+  paymentTermDays?: number | null;
+  notes?: string | null;
+  approvalNotes?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  businessPartner?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+  } | null;
+  supplierDocument?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    id: string;
+    rowId: number;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePurchaseInvoiceHeadersQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null> };
+export type BusinessPartnerPortalGetPurchaseInvoiceHeadersQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+export type BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+export type BusinessPartnerPortalFindPurchaseInvoiceHeaderQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput;
 }>;
 
-
-export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePurchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreatePurchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePurchaseInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
+export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdatePurchaseInvoiceHeaderById?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeletePurchaseInvoiceHeaderById?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    supplierDocument?: {
+      __typename?: 'BusinessPartnerPortalSupplierDocument';
+      id: string;
+      rowId: number;
+      documentNumber?: string | null;
+      documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+      status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+      file?: any | null;
+      fileHash?: string | null;
+      supplierInvoiceNumber?: string | null;
+      supplierInvoiceDate?: string | null;
+      supplierInvoiceAmount?: number | null;
+      currencyCode?: string | null;
+      externalDocumentId?: string | null;
+      externalCompanyCode?: string | null;
+      externalProcessingStatus?: string | null;
+      ocrConfidenceScore?: number | null;
+      ocrData?: any | null;
+      sentForProcessingAt?: string | null;
+      processedAt?: string | null;
+      linkedAt?: string | null;
+      errorCode?: string | null;
+      errorMessage?: string | null;
+      retryCount: number;
+      lastRetryAt?: string | null;
+      notes?: string | null;
+      supplierNotes?: string | null;
+      rejectionNotes?: string | null;
+      isArchived: boolean;
+    } | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePurchaseInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null } | null };
-
-export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null };
+export type BusinessPartnerPortalPurchaseInvoicePositionFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+  rowId: number;
+  purchaseInvoiceHeaderId: string;
+  positionNumber: number;
+  description: string;
+  productCode?: string | null;
+  quantity: number;
+  unitPrice: number;
+  discountPercent: number;
+  discountAmount: number;
+  taxPercent: number;
+  taxAmount: number;
+  subtotal: number;
+  positionTotal: number;
+  expenseCategory?: string | null;
+  notes?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  purchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePurchaseInvoicePositionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetPurchaseInvoicePositionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', id: string, rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+export type BusinessPartnerPortalGetPurchaseInvoicePositionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    expenseCategory?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', id: string, rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalFindPurchaseInvoicePositionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    expenseCategory?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindPurchaseInvoicePositionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', id: string, rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalFindPurchaseInvoicePositionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+    id: string;
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    expenseCategory?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput;
 }>;
 
-
-export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePurchaseInvoicePosition?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalCreatePurchaseInvoicePositionMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreatePurchaseInvoicePosition?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    expenseCategory?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePurchaseInvoicePositionById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdatePurchaseInvoicePositionById?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    expenseCategory?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeletePurchaseInvoicePositionById?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition';
+    rowId: number;
+    purchaseInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    expenseCategory?: string | null;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeletePurchaseInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePurchaseInvoicePositionById?: { __typename?: 'BusinessPartnerPortalPurchaseInvoicePosition', rowId: number, purchaseInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, expenseCategory?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
-
-export type BusinessPartnerPortalSalesInvoiceHeaderFieldsFragment = { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null };
+export type BusinessPartnerPortalSalesInvoiceHeaderFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+  rowId: number;
+  invoiceNumber: string;
+  externalId?: string | null;
+  externalSystemCode?: string | null;
+  businessPartnerId: string;
+  invoiceDate: string;
+  dueDate?: string | null;
+  status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+  subtotal: number;
+  taxAmount: number;
+  discountAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  currencyCode: string;
+  paymentTermDays?: number | null;
+  notes?: string | null;
+  customerNotes?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  businessPartner?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginateSalesInvoiceHeadersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginateSalesInvoiceHeadersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginateSalesInvoiceHeadersQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetSalesInvoiceHeadersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetSalesInvoiceHeadersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalGetSalesInvoiceHeadersQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindSalesInvoiceHeaderByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindSalesInvoiceHeaderByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindSalesInvoiceHeaderByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindSalesInvoiceHeaderQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindSalesInvoiceHeaderQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindSalesInvoiceHeaderQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreateSalesInvoiceHeaderMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreateSalesInvoiceHeaderInput;
 }>;
 
-
-export type BusinessPartnerPortalCreateSalesInvoiceHeaderMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSalesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalCreateSalesInvoiceHeaderMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreateSalesInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateSalesInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalUpdateSalesInvoiceHeaderByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateSalesInvoiceHeaderById?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeleteSalesInvoiceHeaderByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeleteSalesInvoiceHeaderByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteSalesInvoiceHeaderById?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    businessPartnerId: string;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeleteSalesInvoiceHeaderByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteSalesInvoiceHeaderById?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null } | null };
-
-export type BusinessPartnerPortalSalesInvoicePositionFieldsFragment = { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null };
+export type BusinessPartnerPortalSalesInvoicePositionFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+  rowId: number;
+  salesInvoiceHeaderId: string;
+  positionNumber: number;
+  description: string;
+  productCode?: string | null;
+  quantity: number;
+  unitPrice: number;
+  discountPercent: number;
+  discountAmount: number;
+  taxPercent: number;
+  taxAmount: number;
+  subtotal: number;
+  positionTotal: number;
+  notes?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  salesInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    invoiceDate: string;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    customerNotes?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginateSalesInvoicePositionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginateSalesInvoicePositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginateSalesInvoicePositionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetSalesInvoicePositionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetSalesInvoicePositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalSalesInvoicePosition', id: string, rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null> };
+export type BusinessPartnerPortalGetSalesInvoicePositionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+    id: string;
+    rowId: number;
+    salesInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    salesInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      customerNotes?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindSalesInvoicePositionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindSalesInvoicePositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', id: string, rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalFindSalesInvoicePositionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+    id: string;
+    rowId: number;
+    salesInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    salesInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      customerNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindSalesInvoicePositionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindSalesInvoicePositionQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', id: string, rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalFindSalesInvoicePositionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+    id: string;
+    rowId: number;
+    salesInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    salesInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      customerNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreateSalesInvoicePositionMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreateSalesInvoicePositionInput;
 }>;
 
-
-export type BusinessPartnerPortalCreateSalesInvoicePositionMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSalesInvoicePosition?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalCreateSalesInvoicePositionMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreateSalesInvoicePosition?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+    rowId: number;
+    salesInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    salesInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      customerNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSalesInvoicePositionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateSalesInvoicePositionById?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalUpdateSalesInvoicePositionByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateSalesInvoicePositionById?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+    rowId: number;
+    salesInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    salesInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      customerNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteSalesInvoicePositionById?: {
+    __typename?: 'BusinessPartnerPortalSalesInvoicePosition';
+    rowId: number;
+    salesInvoiceHeaderId: string;
+    positionNumber: number;
+    description: string;
+    productCode?: string | null;
+    quantity: number;
+    unitPrice: number;
+    discountPercent: number;
+    discountAmount: number;
+    taxPercent: number;
+    taxAmount: number;
+    subtotal: number;
+    positionTotal: number;
+    notes?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    salesInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalSalesInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      customerNotes?: string | null;
+    } | null;
+  } | null;
+};
 
-export type BusinessPartnerPortalDeleteSalesInvoicePositionByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteSalesInvoicePositionById?: { __typename?: 'BusinessPartnerPortalSalesInvoicePosition', rowId: number, salesInvoiceHeaderId: string, positionNumber: number, description: string, productCode?: string | null, quantity: number, unitPrice: number, discountPercent: number, discountAmount: number, taxPercent: number, taxAmount: number, subtotal: number, positionTotal: number, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, salesInvoiceHeader?: { __typename?: 'BusinessPartnerPortalSalesInvoiceHeader', id: string, rowId: number, invoiceNumber: string, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, dueDate?: string | null, status: BusinessPartnerPortalSalesInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, customerNotes?: string | null } | null } | null };
-
-export type BusinessPartnerPortalSupplierDocumentFieldsFragment = { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null };
+export type BusinessPartnerPortalSupplierDocumentFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalSupplierDocument';
+  rowId: number;
+  tenantId: string;
+  businessPartnerId: string;
+  documentNumber?: string | null;
+  documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+  status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+  file?: any | null;
+  fileHash?: string | null;
+  supplierInvoiceNumber?: string | null;
+  supplierInvoiceDate?: string | null;
+  supplierInvoiceAmount?: number | null;
+  currencyCode?: string | null;
+  externalDocumentId?: string | null;
+  externalCompanyCode?: string | null;
+  externalProcessingStatus?: string | null;
+  purchaseInvoiceHeaderId?: string | null;
+  ocrConfidenceScore?: number | null;
+  ocrData?: any | null;
+  sentForProcessingAt?: string | null;
+  processedAt?: string | null;
+  linkedAt?: string | null;
+  errorCode?: string | null;
+  errorMessage?: string | null;
+  retryCount: number;
+  lastRetryAt?: string | null;
+  notes?: string | null;
+  supplierNotes?: string | null;
+  rejectionNotes?: string | null;
+  isArchived: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  tenant?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null;
+  businessPartner?: {
+    __typename?: 'BusinessPartnerPortalBusinessPartner';
+    id: string;
+    rowId: number;
+    externalId?: string | null;
+    type: Array<string>;
+    tin?: string | null;
+    email?: string | null;
+    website?: string | null;
+    phone?: string | null;
+    phoneCountryPrefix?: string | null;
+    phoneSanitized?: string | null;
+    meta?: any | null;
+  } | null;
+  purchaseInvoiceHeader?: {
+    __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+    id: string;
+    rowId: number;
+    invoiceNumber: string;
+    supplierInvoiceNumber?: string | null;
+    externalId?: string | null;
+    externalSystemCode?: string | null;
+    invoiceDate: string;
+    receivedDate?: string | null;
+    dueDate?: string | null;
+    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    subtotal: number;
+    taxAmount: number;
+    discountAmount: number;
+    totalAmount: number;
+    paidAmount: number;
+    currencyCode: string;
+    paymentTermDays?: number | null;
+    notes?: string | null;
+    approvalNotes?: string | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginateSupplierDocumentsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginateSupplierDocumentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginateSupplierDocumentsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type BusinessPartnerPortalGetSupplierDocumentsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalGetSupplierDocumentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+export type BusinessPartnerPortalGetSupplierDocumentsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    id: string;
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindSupplierDocumentByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalFindSupplierDocumentByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    id: string;
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalFindSupplierDocumentQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindSupplierDocumentQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalFindSupplierDocumentQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    id: string;
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalCreateSupplierDocumentMutationVariables = Exact<{
   payload: BusinessPartnerPortalCreateSupplierDocumentInput;
 }>;
 
-
-export type BusinessPartnerPortalCreateSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSupplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalCreateSupplierDocumentMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreateSupplierDocument?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateSupplierDocumentById?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalUpdateSupplierDocumentByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateSupplierDocumentById?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteSupplierDocumentById?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalDeleteSupplierDocumentByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteSupplierDocumentById?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalPaginateSupplierDocumentTenantQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery = { __typename?: 'Query', businessPartnerPortalPaginateSupplierDocumentTenant: Array<{ __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+export type BusinessPartnerPortalPaginateSupplierDocumentTenantQuery = {
+  __typename?: 'Query';
+  businessPartnerPortalPaginateSupplierDocumentTenant: Array<{
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = { __typename?: 'Query', businessPartnerPortalFindByIdSupplierDocumentTenant: Array<{ __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null> };
+export type BusinessPartnerPortalFindByIdSupplierDocumentTenantQuery = {
+  __typename?: 'Query';
+  businessPartnerPortalFindByIdSupplierDocumentTenant: Array<{
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type BusinessPartnerPortalCreateSupplierDocumentTenantMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalCreateSupplierDocumentTenantMutation = { __typename?: 'Mutation', businessPartnerPortalCreateSupplierDocumentTenant: boolean };
+export type BusinessPartnerPortalCreateSupplierDocumentTenantMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreateSupplierDocumentTenant: boolean;
+};
 
 export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteByIdSupplierDocumentTenant: boolean };
+export type BusinessPartnerPortalDeleteByIdSupplierDocumentTenantMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteByIdSupplierDocumentTenant: boolean;
+};
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutationVariables = Exact<{
   payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput;
 }>;
 
-
-export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = { __typename?: 'Mutation', businessPartnerPortalUploadFilesSupplierDocumentTenant?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUploadFilesSupplierDocumentTenant?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentMutationVariables = Exact<{
   payload: BusinessPartnerPortalUploadFilesSupplierDocumentInput;
 }>;
 
-
-export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalUploadFilesSupplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', rowId: number, tenantId: string, businessPartnerId: string, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, purchaseInvoiceHeaderId?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, purchaseInvoiceHeader?: { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', id: string, rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null } | null } | null };
+export type BusinessPartnerPortalUploadFilesSupplierDocumentMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUploadFilesSupplierDocument?: {
+    __typename?: 'BusinessPartnerPortalSupplierDocument';
+    rowId: number;
+    tenantId: string;
+    businessPartnerId: string;
+    documentNumber?: string | null;
+    documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null;
+    status: BusinessPartnerPortalSupplierDocumentStatusEnum;
+    file?: any | null;
+    fileHash?: string | null;
+    supplierInvoiceNumber?: string | null;
+    supplierInvoiceDate?: string | null;
+    supplierInvoiceAmount?: number | null;
+    currencyCode?: string | null;
+    externalDocumentId?: string | null;
+    externalCompanyCode?: string | null;
+    externalProcessingStatus?: string | null;
+    purchaseInvoiceHeaderId?: string | null;
+    ocrConfidenceScore?: number | null;
+    ocrData?: any | null;
+    sentForProcessingAt?: string | null;
+    processedAt?: string | null;
+    linkedAt?: string | null;
+    errorCode?: string | null;
+    errorMessage?: string | null;
+    retryCount: number;
+    lastRetryAt?: string | null;
+    notes?: string | null;
+    supplierNotes?: string | null;
+    rejectionNotes?: string | null;
+    isArchived: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    businessPartner?: {
+      __typename?: 'BusinessPartnerPortalBusinessPartner';
+      id: string;
+      rowId: number;
+      externalId?: string | null;
+      type: Array<string>;
+      tin?: string | null;
+      email?: string | null;
+      website?: string | null;
+      phone?: string | null;
+      phoneCountryPrefix?: string | null;
+      phoneSanitized?: string | null;
+      meta?: any | null;
+    } | null;
+    purchaseInvoiceHeader?: {
+      __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader';
+      id: string;
+      rowId: number;
+      invoiceNumber: string;
+      supplierInvoiceNumber?: string | null;
+      externalId?: string | null;
+      externalSystemCode?: string | null;
+      invoiceDate: string;
+      receivedDate?: string | null;
+      dueDate?: string | null;
+      status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+      subtotal: number;
+      taxAmount: number;
+      discountAmount: number;
+      totalAmount: number;
+      paidAmount: number;
+      currencyCode: string;
+      paymentTermDays?: number | null;
+      notes?: string | null;
+      approvalNotes?: string | null;
+    } | null;
+  } | null;
+};
 
 export type BusinessPartnerPortalRejectSupplierDocumentMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalRejectSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalRejectSupplierDocument: boolean };
+export type BusinessPartnerPortalRejectSupplierDocumentMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalRejectSupplierDocument: boolean;
+};
 
 export type BusinessPartnerPortalValidateSupplierDocumentMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type BusinessPartnerPortalValidateSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalValidateSupplierDocument: boolean };
+export type BusinessPartnerPortalValidateSupplierDocumentMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalValidateSupplierDocument: boolean;
+};
 
 export type BusinessPartnerPortalRecoverSupplierDocumentMutationVariables = Exact<{
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type BusinessPartnerPortalRecoverSupplierDocumentMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalRecoverSupplierDocument: boolean;
+};
 
-export type BusinessPartnerPortalRecoverSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalRecoverSupplierDocument: boolean };
-
-export type CommonCountryFieldsFragment = { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null };
+export type CommonCountryFieldsFragment = {
+  __typename?: 'CommonCountry';
+  rowId: number;
+  iso3166Alpha2: string;
+  iso3166Alpha3: string;
+  iso3166Numeric: string;
+  customCode?: string | null;
+  prefix?: string | null;
+  image?: string | null;
+  sort?: number | null;
+  administrativeAreas?: any | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  zoom?: number | null;
+  mapType?: CommonCountryMapTypeEnum | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  name?: string | null;
+  slug?: string | null;
+  administrativeAreaLevel1?: string | null;
+  administrativeAreaLevel2?: string | null;
+  administrativeAreaLevel3?: string | null;
+  translatedLocales?: Array<string> | null;
+};
 
 export type CommonPaginateCountriesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonPaginateCountriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type CommonPaginateCountriesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type CommonGetCountriesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonGetCountriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+export type CommonGetCountriesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'CommonCountry';
+    id: string;
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null>;
+};
 
 export type CommonFindCountryByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonFindCountryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+export type CommonFindCountryByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'CommonCountry';
+    id: string;
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type CommonFindCountryQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonFindCountryQuery = { __typename?: 'Query', object?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+export type CommonFindCountryQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'CommonCountry';
+    id: string;
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type CommonCreateCountryMutationVariables = Exact<{
   payload: CommonCreateCountryInput;
 }>;
 
-
-export type CommonCreateCountryMutation = { __typename?: 'Mutation', commonCreateCountry?: { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+export type CommonCreateCountryMutation = {
+  __typename?: 'Mutation';
+  commonCreateCountry?: {
+    __typename?: 'CommonCountry';
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type CommonCreateCountriesMutationVariables = Exact<{
   payload: Array<InputMaybe<CommonCreateCountryInput>> | InputMaybe<CommonCreateCountryInput>;
 }>;
 
-
-export type CommonCreateCountriesMutation = { __typename?: 'Mutation', commonCreateCountries: boolean };
+export type CommonCreateCountriesMutation = {
+  __typename?: 'Mutation';
+  commonCreateCountries: boolean;
+};
 
 export type CommonUpdateCountryByIdMutationVariables = Exact<{
   payload: CommonUpdateCountryByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonUpdateCountryByIdMutation = { __typename?: 'Mutation', commonUpdateCountryById?: { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+export type CommonUpdateCountryByIdMutation = {
+  __typename?: 'Mutation';
+  commonUpdateCountryById?: {
+    __typename?: 'CommonCountry';
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type CommonUpdateCountriesMutationVariables = Exact<{
   payload: CommonUpdateCountriesInput;
@@ -9227,233 +12794,1619 @@ export type CommonUpdateCountriesMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonUpdateCountriesMutation = { __typename?: 'Mutation', commonUpdateCountries: Array<{ __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+export type CommonUpdateCountriesMutation = {
+  __typename?: 'Mutation';
+  commonUpdateCountries: Array<{
+    __typename?: 'CommonCountry';
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null>;
+};
 
 export type CommonDeleteCountryByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonDeleteCountryByIdMutation = { __typename?: 'Mutation', commonDeleteCountryById?: { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null };
+export type CommonDeleteCountryByIdMutation = {
+  __typename?: 'Mutation';
+  commonDeleteCountryById?: {
+    __typename?: 'CommonCountry';
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type CommonDeleteCountriesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonDeleteCountriesMutation = { __typename?: 'Mutation', commonDeleteCountries: Array<{ __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
+export type CommonDeleteCountriesMutation = {
+  __typename?: 'Mutation';
+  commonDeleteCountries: Array<{
+    __typename?: 'CommonCountry';
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null>;
+};
 
 export type CommonAdministrativeAreasCountryQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type CommonAdministrativeAreasCountryQuery = {
+  __typename?: 'Query';
+  commonAdministrativeAreasCountry: Array<{
+    __typename?: 'CommonCountry';
+    rowId: number;
+    iso3166Alpha2: string;
+    iso3166Alpha3: string;
+    iso3166Numeric: string;
+    customCode?: string | null;
+    prefix?: string | null;
+    image?: string | null;
+    sort?: number | null;
+    administrativeAreas?: any | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    zoom?: number | null;
+    mapType?: CommonCountryMapTypeEnum | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    name?: string | null;
+    slug?: string | null;
+    administrativeAreaLevel1?: string | null;
+    administrativeAreaLevel2?: string | null;
+    administrativeAreaLevel3?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null>;
+};
 
-export type CommonAdministrativeAreasCountryQuery = { __typename?: 'Query', commonAdministrativeAreasCountry: Array<{ __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null } | null> };
-
-export type CommonLangFieldsFragment = { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+export type CommonLangFieldsFragment = {
+  __typename?: 'CommonLang';
+  rowId: number;
+  name: string;
+  image?: string | null;
+  iso6392: string;
+  iso6393: string;
+  ietf: string;
+  customCode?: string | null;
+  dir: CommonLangDirEnum;
+  sort?: number | null;
+  isActive: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type CommonPaginateLangsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonPaginateLangsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type CommonPaginateLangsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type CommonGetLangsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonGetLangsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonLang', id: string, rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type CommonGetLangsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'CommonLang';
+    id: string;
+    rowId: number;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CommonLangDirEnum;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type CommonFindLangByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonFindLangByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonLang', id: string, rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type CommonFindLangByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'CommonLang';
+    id: string;
+    rowId: number;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CommonLangDirEnum;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type CommonFindLangQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonFindLangQuery = { __typename?: 'Query', object?: { __typename?: 'CommonLang', id: string, rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type CommonFindLangQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'CommonLang';
+    id: string;
+    rowId: number;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CommonLangDirEnum;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type CommonCreateLangMutationVariables = Exact<{
   payload: CommonCreateLangInput;
 }>;
 
-
-export type CommonCreateLangMutation = { __typename?: 'Mutation', commonCreateLang?: { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type CommonCreateLangMutation = {
+  __typename?: 'Mutation';
+  commonCreateLang?: {
+    __typename?: 'CommonLang';
+    rowId: number;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CommonLangDirEnum;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type CommonCreateLangsMutationVariables = Exact<{
   payload: Array<InputMaybe<CommonCreateLangInput>> | InputMaybe<CommonCreateLangInput>;
 }>;
 
-
-export type CommonCreateLangsMutation = { __typename?: 'Mutation', commonCreateLangs: boolean };
+export type CommonCreateLangsMutation = { __typename?: 'Mutation'; commonCreateLangs: boolean };
 
 export type CommonUpdateLangByIdMutationVariables = Exact<{
   payload: CommonUpdateLangByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type CommonUpdateLangByIdMutation = { __typename?: 'Mutation', commonUpdateLangById?: { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type CommonUpdateLangByIdMutation = {
+  __typename?: 'Mutation';
+  commonUpdateLangById?: {
+    __typename?: 'CommonLang';
+    rowId: number;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CommonLangDirEnum;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type CommonDeleteLangByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type CommonDeleteLangByIdMutation = {
+  __typename?: 'Mutation';
+  commonDeleteLangById?: {
+    __typename?: 'CommonLang';
+    rowId: number;
+    name: string;
+    image?: string | null;
+    iso6392: string;
+    iso6393: string;
+    ietf: string;
+    customCode?: string | null;
+    dir: CommonLangDirEnum;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type CommonDeleteLangByIdMutation = { __typename?: 'Mutation', commonDeleteLangById?: { __typename?: 'CommonLang', rowId: number, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, customCode?: string | null, dir: CommonLangDirEnum, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type DashboardMyLayoutQueryVariables = Exact<{ [key: string]: never }>;
 
-export type DashboardMyLayoutQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type DashboardMyLayoutQuery = { __typename?: 'Query', object?: { __typename?: 'DashboardLayout', id: string, accountId?: string | null, roleId?: string | null, name?: string | null, items?: Array<{ __typename?: 'DashboardLayoutItem', id: string, layoutId: string, widgetId: string, x: number, y: number, cols: number, rows: number, sort?: number | null } | null> | null } | null };
+export type DashboardMyLayoutQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'DashboardLayout';
+    id: string;
+    accountId?: string | null;
+    roleId?: string | null;
+    name?: string | null;
+    items?: Array<{
+      __typename?: 'DashboardLayoutItem';
+      id: string;
+      layoutId: string;
+      widgetId: string;
+      x: number;
+      y: number;
+      cols: number;
+      rows: number;
+      sort?: number | null;
+    } | null> | null;
+  } | null;
+};
 
 export type DashboardSaveMyLayoutMutationVariables = Exact<{
   payload: DashboardSaveMyLayoutInput;
 }>;
 
+export type DashboardSaveMyLayoutMutation = { __typename?: 'Mutation'; saved: boolean };
 
-export type DashboardSaveMyLayoutMutation = { __typename?: 'Mutation', saved: boolean };
+export type FixtureCustomFieldChildFieldsFragment = {
+  __typename?: 'FixtureCustomFieldChild';
+  rowId: number;
+  parentId: string;
+  code: string;
+  name: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  parent?: {
+    __typename?: 'FixtureCustomFieldParent';
+    id: string;
+    rowId: number;
+    code: string;
+    name?: string | null;
+  } | null;
+  customFieldValues?: Array<{
+    __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+    id: string;
+    definitionId: string;
+    valueText?: string | null;
+    valueNumber?: number | null;
+    valueDate?: string | null;
+    valueBoolean?: boolean | null;
+    valueOptionId?: string | null;
+    valueOptionIds?: Array<string> | null;
+  } | null> | null;
+};
 
-export type HubAppFieldsFragment = { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+export type FixturePaginateCustomFieldChildrenQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixturePaginateCustomFieldChildrenQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type FixtureGetCustomFieldChildrenQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetCustomFieldChildrenQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureCustomFieldChild';
+    id: string;
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureFindCustomFieldChildByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindCustomFieldChildByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureCustomFieldChild';
+    id: string;
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureFindCustomFieldChildQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindCustomFieldChildQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureCustomFieldChild';
+    id: string;
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateCustomFieldChildMutationVariables = Exact<{
+  payload: FixtureCreateCustomFieldChildInput;
+}>;
+
+export type FixtureCreateCustomFieldChildMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateCustomFieldChild?: {
+    __typename?: 'FixtureCustomFieldChild';
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateCustomFieldChildrenMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateCustomFieldChildInput>>
+    | InputMaybe<FixtureCreateCustomFieldChildInput>;
+}>;
+
+export type FixtureCreateCustomFieldChildrenMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateCustomFieldChildren: boolean;
+};
+
+export type FixtureUpdateCustomFieldChildByIdMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldChildByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateCustomFieldChildByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateCustomFieldChildById?: {
+    __typename?: 'FixtureCustomFieldChild';
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureUpdateCustomFieldChildrenMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldChildrenInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateCustomFieldChildrenMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateCustomFieldChildren: Array<{
+    __typename?: 'FixtureCustomFieldChild';
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureDeleteCustomFieldChildByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteCustomFieldChildByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteCustomFieldChildById?: {
+    __typename?: 'FixtureCustomFieldChild';
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureDeleteCustomFieldChildrenMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteCustomFieldChildrenMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteCustomFieldChildren: Array<{
+    __typename?: 'FixtureCustomFieldChild';
+    rowId: number;
+    parentId: string;
+    code: string;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'FixtureCustomFieldParent';
+      id: string;
+      rowId: number;
+      code: string;
+      name?: string | null;
+    } | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureCustomFieldParentFieldsFragment = {
+  __typename?: 'FixtureCustomFieldParent';
+  rowId: number;
+  code: string;
+  name?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  translatedLocales?: Array<string> | null;
+  customFieldValues?: Array<{
+    __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+    id: string;
+    definitionId: string;
+    valueText?: string | null;
+    valueNumber?: number | null;
+    valueDate?: string | null;
+    valueBoolean?: boolean | null;
+    valueOptionId?: string | null;
+    valueOptionIds?: Array<string> | null;
+  } | null> | null;
+};
+
+export type FixturePaginateCustomFieldParentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixturePaginateCustomFieldParentsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type FixtureGetCustomFieldParentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureGetCustomFieldParentsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'FixtureCustomFieldParent';
+    id: string;
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureFindCustomFieldParentByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindCustomFieldParentByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureCustomFieldParent';
+    id: string;
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureFindCustomFieldParentQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureFindCustomFieldParentQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'FixtureCustomFieldParent';
+    id: string;
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateCustomFieldParentMutationVariables = Exact<{
+  payload: FixtureCreateCustomFieldParentInput;
+}>;
+
+export type FixtureCreateCustomFieldParentMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateCustomFieldParent?: {
+    __typename?: 'FixtureCustomFieldParent';
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureCreateCustomFieldParentsMutationVariables = Exact<{
+  payload:
+    | Array<InputMaybe<FixtureCreateCustomFieldParentInput>>
+    | InputMaybe<FixtureCreateCustomFieldParentInput>;
+}>;
+
+export type FixtureCreateCustomFieldParentsMutation = {
+  __typename?: 'Mutation';
+  fixtureCreateCustomFieldParents: boolean;
+};
+
+export type FixtureUpdateCustomFieldParentByIdMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldParentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateCustomFieldParentByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateCustomFieldParentById?: {
+    __typename?: 'FixtureCustomFieldParent';
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureUpdateCustomFieldParentsMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldParentsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureUpdateCustomFieldParentsMutation = {
+  __typename?: 'Mutation';
+  fixtureUpdateCustomFieldParents: Array<{
+    __typename?: 'FixtureCustomFieldParent';
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type FixtureDeleteCustomFieldParentByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteCustomFieldParentByIdMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteCustomFieldParentById?: {
+    __typename?: 'FixtureCustomFieldParent';
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null;
+};
+
+export type FixtureDeleteCustomFieldParentsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type FixtureDeleteCustomFieldParentsMutation = {
+  __typename?: 'Mutation';
+  fixtureDeleteCustomFieldParents: Array<{
+    __typename?: 'FixtureCustomFieldParent';
+    rowId: number;
+    code: string;
+    name?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    customFieldValues?: Array<{
+      __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+      id: string;
+      definitionId: string;
+      valueText?: string | null;
+      valueNumber?: number | null;
+      valueDate?: string | null;
+      valueBoolean?: boolean | null;
+      valueOptionId?: string | null;
+      valueOptionIds?: Array<string> | null;
+    } | null> | null;
+  } | null>;
+};
+
+export type HubAppFieldsFragment = {
+  __typename?: 'HubApp';
+  rowId: number;
+  code: string;
+  name: string;
+  description?: string | null;
+  url: string;
+  icon?: string | null;
+  color?: string | null;
+  sort?: number | null;
+  applicationId: string;
+  isActive: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type HubPaginateAppsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type HubPaginateAppsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type HubPaginateAppsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type HubGetAppsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type HubGetAppsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type HubGetAppsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'HubApp';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    description?: string | null;
+    url: string;
+    icon?: string | null;
+    color?: string | null;
+    sort?: number | null;
+    applicationId: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type HubFindAppByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type HubFindAppByIdQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type HubFindAppByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'HubApp';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    description?: string | null;
+    url: string;
+    icon?: string | null;
+    color?: string | null;
+    sort?: number | null;
+    applicationId: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type HubFindAppQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type HubFindAppQuery = { __typename?: 'Query', object?: { __typename?: 'HubApp', id: string, rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type HubFindAppQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'HubApp';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    description?: string | null;
+    url: string;
+    icon?: string | null;
+    color?: string | null;
+    sort?: number | null;
+    applicationId: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type HubCreateAppMutationVariables = Exact<{
   payload: HubCreateAppInput;
 }>;
 
-
-export type HubCreateAppMutation = { __typename?: 'Mutation', hubCreateApp?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, credentials?: { __typename?: 'HubAppCredentials', hubServerUrl: string, code: string, secret: string, redirectUri: string } | null } | null };
+export type HubCreateAppMutation = {
+  __typename?: 'Mutation';
+  hubCreateApp?: {
+    __typename?: 'HubApp';
+    rowId: number;
+    code: string;
+    name: string;
+    description?: string | null;
+    url: string;
+    icon?: string | null;
+    color?: string | null;
+    sort?: number | null;
+    applicationId: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    credentials?: {
+      __typename?: 'HubAppCredentials';
+      hubServerUrl: string;
+      code: string;
+      secret: string;
+      redirectUri: string;
+    } | null;
+  } | null;
+};
 
 export type HubUpdateAppByIdMutationVariables = Exact<{
   payload: HubUpdateAppByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type HubUpdateAppByIdMutation = { __typename?: 'Mutation', hubUpdateAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type HubUpdateAppByIdMutation = {
+  __typename?: 'Mutation';
+  hubUpdateAppById?: {
+    __typename?: 'HubApp';
+    rowId: number;
+    code: string;
+    name: string;
+    description?: string | null;
+    url: string;
+    icon?: string | null;
+    color?: string | null;
+    sort?: number | null;
+    applicationId: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type HubDeleteAppByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type HubDeleteAppByIdMutation = {
+  __typename?: 'Mutation';
+  hubDeleteAppById?: {
+    __typename?: 'HubApp';
+    rowId: number;
+    code: string;
+    name: string;
+    description?: string | null;
+    url: string;
+    icon?: string | null;
+    color?: string | null;
+    sort?: number | null;
+    applicationId: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type HubDeleteAppByIdMutation = { __typename?: 'Mutation', hubDeleteAppById?: { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type HubMyPreferencesAppQueryVariables = Exact<{ [key: string]: never }>;
 
-export type HubMyPreferencesAppQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type HubMyPreferencesAppQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'HubAppPreference', appId: string, isFavorite: boolean, x?: number | null, y?: number | null }> };
+export type HubMyPreferencesAppQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'HubAppPreference';
+    appId: string;
+    isFavorite: boolean;
+    x?: number | null;
+    y?: number | null;
+  }>;
+};
 
 export type HubToggleFavoriteAppMutationVariables = Exact<{
   payload: HubToggleFavoriteAppInput;
 }>;
 
-
-export type HubToggleFavoriteAppMutation = { __typename?: 'Mutation', hubToggleFavoriteApp: { __typename?: 'HubToggleFavoriteResult', appId: string, isFavorite: boolean } };
+export type HubToggleFavoriteAppMutation = {
+  __typename?: 'Mutation';
+  hubToggleFavoriteApp: {
+    __typename?: 'HubToggleFavoriteResult';
+    appId: string;
+    isFavorite: boolean;
+  };
+};
 
 export type HubSaveMyLaunchpadLayoutAppMutationVariables = Exact<{
   payload: HubSaveMyLaunchpadLayoutInput;
 }>;
 
+export type HubSaveMyLaunchpadLayoutAppMutation = {
+  __typename?: 'Mutation';
+  hubSaveMyLaunchpadLayoutApp: boolean;
+};
 
-export type HubSaveMyLaunchpadLayoutAppMutation = { __typename?: 'Mutation', hubSaveMyLaunchpadLayoutApp: boolean };
-
-export type IamAccountFieldsFragment = { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null };
+export type IamAccountFieldsFragment = {
+  __typename?: 'IamAccount';
+  rowId: number;
+  type: IamAccountTypeEnum;
+  code?: string | null;
+  email?: string | null;
+  username: string;
+  isActive: boolean;
+  clientId: string;
+  tags?: Array<string> | null;
+  scopes?: Array<string> | null;
+  dApplicationCodes: Array<string>;
+  dPermissions: any;
+  dTenants: Array<string>;
+  hasAddChildTenants: boolean;
+  meta?: any | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  client?: {
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+  } | null;
+  roles?: Array<{
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+  } | null> | null;
+  tenants?: Array<{
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null> | null;
+  user?: {
+    __typename?: 'IamUser';
+    id: string;
+    rowId: number;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+  } | null;
+};
 
 export type IamPaginateAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateAccountsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateAccountsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetAccountsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+export type IamGetAccountsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamFindAccountByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindAccountByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+export type IamFindAccountByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamFindAccountQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindAccountQuery = { __typename?: 'Query', object?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+export type IamFindAccountQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamCreateAccountMutationVariables = Exact<{
   payload: IamCreateAccountInput;
 }>;
 
-
-export type IamCreateAccountMutation = { __typename?: 'Mutation', iamCreateAccount?: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+export type IamCreateAccountMutation = {
+  __typename?: 'Mutation';
+  iamCreateAccount?: {
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamUpdateAccountByIdMutationVariables = Exact<{
   payload: IamUpdateAccountByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateAccountByIdMutation = { __typename?: 'Mutation', iamUpdateAccountById?: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+export type IamUpdateAccountByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateAccountById?: {
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamUpdateAccountsMutationVariables = Exact<{
   payload: IamUpdateAccountsInput;
@@ -9461,125 +14414,544 @@ export type IamUpdateAccountsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateAccountsMutation = { __typename?: 'Mutation', iamUpdateAccounts: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+export type IamUpdateAccountsMutation = {
+  __typename?: 'Mutation';
+  iamUpdateAccounts: Array<{
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamDeleteAccountByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteAccountByIdMutation = { __typename?: 'Mutation', iamDeleteAccountById?: { __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null };
+export type IamDeleteAccountByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteAccountById?: {
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamDeleteAccountsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeleteAccountsMutation = {
+  __typename?: 'Mutation';
+  iamDeleteAccounts: Array<{
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
-export type IamDeleteAccountsMutation = { __typename?: 'Mutation', iamDeleteAccounts: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+export type IamMeAccountQueryVariables = Exact<{ [key: string]: never }>;
 
-export type IamMeAccountQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type IamMeAccountQuery = { __typename?: 'Query', iamMeAccount: { __typename?: 'IamAccount', email?: string | null, username: string, dPermissions: any, user?: { __typename?: 'IamUser', name: string, surname?: string | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null } | null> | null } };
+export type IamMeAccountQuery = {
+  __typename?: 'Query';
+  iamMeAccount: {
+    __typename?: 'IamAccount';
+    email?: string | null;
+    username: string;
+    dPermissions: any;
+    user?: { __typename?: 'IamUser'; name: string; surname?: string | null } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+    } | null> | null;
+  };
+};
 
 export type IamCheckPasswordMeAccountQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamCheckPasswordMeAccountQuery = { __typename?: 'Query', iamCheckPasswordMeAccount: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+export type IamCheckPasswordMeAccountQuery = {
+  __typename?: 'Query';
+  iamCheckPasswordMeAccount: Array<{
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamCheckUniqueUsernameAccountQueryVariables = Exact<{
   username: Scalars['String']['input'];
   avoidUsernames?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
 }>;
 
-
-export type IamCheckUniqueUsernameAccountQuery = { __typename?: 'Query', iamCheckUniqueUsernameAccount: boolean };
+export type IamCheckUniqueUsernameAccountQuery = {
+  __typename?: 'Query';
+  iamCheckUniqueUsernameAccount: boolean;
+};
 
 export type IamCheckUniqueEmailAccountQueryVariables = Exact<{
   email: Scalars['String']['input'];
   avoidEmails?: InputMaybe<Array<Scalars['String']['input']> | Scalars['String']['input']>;
 }>;
 
-
-export type IamCheckUniqueEmailAccountQuery = { __typename?: 'Query', iamCheckUniqueEmailAccount: boolean };
+export type IamCheckUniqueEmailAccountQuery = {
+  __typename?: 'Query';
+  iamCheckUniqueEmailAccount: boolean;
+};
 
 export type IamPaginateWithTenantConstraintAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateWithTenantConstraintAccountsQuery = { __typename?: 'Query', iamPaginateWithTenantConstraintAccounts: Array<{ __typename?: 'IamAccount', rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, clientId: string, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null, tenants?: Array<{ __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null> | null, user?: { __typename?: 'IamUser', id: string, rowId: number, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null } | null } | null> };
+export type IamPaginateWithTenantConstraintAccountsQuery = {
+  __typename?: 'Query';
+  iamPaginateWithTenantConstraintAccounts: Array<{
+    __typename?: 'IamAccount';
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    clientId: string;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+    tenants?: Array<{
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null> | null;
+    user?: {
+      __typename?: 'IamUser';
+      id: string;
+      rowId: number;
+      name: string;
+      surname?: string | null;
+      avatar?: string | null;
+      mobile?: string | null;
+      langId?: string | null;
+      isTwoFactorAuthenticationEnabled: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamUpdateMeAccountMutationVariables = Exact<{
   payload: IamUpdateAccountByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamUpdateMeAccountMutation = { __typename?: 'Mutation'; iamUpdateMeAccount: boolean };
 
-export type IamUpdateMeAccountMutation = { __typename?: 'Mutation', iamUpdateMeAccount: boolean };
-
-export type IamBoundedContextFieldsFragment = { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+export type IamBoundedContextFieldsFragment = {
+  __typename?: 'IamBoundedContext';
+  rowId: number;
+  name: string;
+  root: string;
+  sort?: number | null;
+  isActive: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type IamPaginateBoundedContextsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateBoundedContextsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateBoundedContextsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetBoundedContextsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetBoundedContextsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type IamGetBoundedContextsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamBoundedContext';
+    id: string;
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type IamFindBoundedContextByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindBoundedContextByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamFindBoundedContextByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamBoundedContext';
+    id: string;
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamFindBoundedContextQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindBoundedContextQuery = { __typename?: 'Query', object?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamFindBoundedContextQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamBoundedContext';
+    id: string;
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamCreateBoundedContextMutationVariables = Exact<{
   payload: IamCreateBoundedContextInput;
 }>;
 
-
-export type IamCreateBoundedContextMutation = { __typename?: 'Mutation', iamCreateBoundedContext?: { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamCreateBoundedContextMutation = {
+  __typename?: 'Mutation';
+  iamCreateBoundedContext?: {
+    __typename?: 'IamBoundedContext';
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamCreateBoundedContextsMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreateBoundedContextInput>> | InputMaybe<IamCreateBoundedContextInput>;
+  payload:
+    Array<InputMaybe<IamCreateBoundedContextInput>> | InputMaybe<IamCreateBoundedContextInput>;
 }>;
 
-
-export type IamCreateBoundedContextsMutation = { __typename?: 'Mutation', iamCreateBoundedContexts: boolean };
+export type IamCreateBoundedContextsMutation = {
+  __typename?: 'Mutation';
+  iamCreateBoundedContexts: boolean;
+};
 
 export type IamUpdateBoundedContextByIdMutationVariables = Exact<{
   payload: IamUpdateBoundedContextByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateBoundedContextByIdMutation = { __typename?: 'Mutation', iamUpdateBoundedContextById?: { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamUpdateBoundedContextByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateBoundedContextById?: {
+    __typename?: 'IamBoundedContext';
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamUpdateBoundedContextsMutationVariables = Exact<{
   payload: IamUpdateBoundedContextsInput;
@@ -9587,42 +14959,107 @@ export type IamUpdateBoundedContextsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateBoundedContextsMutation = { __typename?: 'Mutation', iamUpdateBoundedContexts: Array<{ __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type IamUpdateBoundedContextsMutation = {
+  __typename?: 'Mutation';
+  iamUpdateBoundedContexts: Array<{
+    __typename?: 'IamBoundedContext';
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type IamDeleteBoundedContextByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteBoundedContextByIdMutation = { __typename?: 'Mutation', iamDeleteBoundedContextById?: { __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamDeleteBoundedContextByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteBoundedContextById?: {
+    __typename?: 'IamBoundedContext';
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamDeleteBoundedContextsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeleteBoundedContextsMutation = {
+  __typename?: 'Mutation';
+  iamDeleteBoundedContexts: Array<{
+    __typename?: 'IamBoundedContext';
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type IamDeleteBoundedContextsMutation = { __typename?: 'Mutation', iamDeleteBoundedContexts: Array<{ __typename?: 'IamBoundedContext', rowId: number, name: string, root: string, sort?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type IamPermissionRoleFieldsFragment = { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null };
+export type IamPermissionRoleFieldsFragment = {
+  __typename?: 'IamPermissionRole';
+  permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+  role?: {
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+  } | null;
+};
 
 export type IamPaginatePermissionsRolesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginatePermissionsRolesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginatePermissionsRolesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetPermissionsRolesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetPermissionsRolesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamPermissionRole', permissionId: string, roleId: string, permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+export type IamGetPermissionsRolesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamPermissionRole';
+    permissionId: string;
+    roleId: string;
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
 
 export type IamFindPermissionRoleByIdQueryVariables = Exact<{
   permissionId?: InputMaybe<Scalars['ID']['input']>;
@@ -9630,38 +15067,105 @@ export type IamFindPermissionRoleByIdQueryVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindPermissionRoleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermissionRole', permissionId: string, roleId: string, permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+export type IamFindPermissionRoleByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamPermissionRole';
+    permissionId: string;
+    roleId: string;
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
 
 export type IamFindPermissionRoleQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindPermissionRoleQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermissionRole', permissionId: string, roleId: string, permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+export type IamFindPermissionRoleQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamPermissionRole';
+    permissionId: string;
+    roleId: string;
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
 
 export type IamCreatePermissionRoleMutationVariables = Exact<{
   payload: IamCreatePermissionRoleInput;
 }>;
 
-
-export type IamCreatePermissionRoleMutation = { __typename?: 'Mutation', iamCreatePermissionRole?: { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+export type IamCreatePermissionRoleMutation = {
+  __typename?: 'Mutation';
+  iamCreatePermissionRole?: {
+    __typename?: 'IamPermissionRole';
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
 
 export type IamCreatePermissionsRolesMutationVariables = Exact<{
-  payload: Array<InputMaybe<IamCreatePermissionRoleInput>> | InputMaybe<IamCreatePermissionRoleInput>;
+  payload:
+    Array<InputMaybe<IamCreatePermissionRoleInput>> | InputMaybe<IamCreatePermissionRoleInput>;
 }>;
 
-
-export type IamCreatePermissionsRolesMutation = { __typename?: 'Mutation', iamCreatePermissionsRoles: boolean };
+export type IamCreatePermissionsRolesMutation = {
+  __typename?: 'Mutation';
+  iamCreatePermissionsRoles: boolean;
+};
 
 export type IamUpdatePermissionRoleByIdMutationVariables = Exact<{
   payload: IamUpdatePermissionRoleByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdatePermissionRoleByIdMutation = { __typename?: 'Mutation', iamUpdatePermissionRoleById?: { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+export type IamUpdatePermissionRoleByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdatePermissionRoleById?: {
+    __typename?: 'IamPermissionRole';
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
 
 export type IamUpdatePermissionsRolesMutationVariables = Exact<{
   payload: IamUpdatePermissionsRolesInput;
@@ -9669,8 +15173,23 @@ export type IamUpdatePermissionsRolesMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdatePermissionsRolesMutation = { __typename?: 'Mutation', iamUpdatePermissionsRoles: Array<{ __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+export type IamUpdatePermissionsRolesMutation = {
+  __typename?: 'Mutation';
+  iamUpdatePermissionsRoles: Array<{
+    __typename?: 'IamPermissionRole';
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
 
 export type IamDeletePermissionRoleByIdMutationVariables = Exact<{
   permissionId: Scalars['ID']['input'];
@@ -9678,72 +15197,275 @@ export type IamDeletePermissionRoleByIdMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeletePermissionRoleByIdMutation = { __typename?: 'Mutation', iamDeletePermissionRoleById?: { __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+export type IamDeletePermissionRoleByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeletePermissionRoleById?: {
+    __typename?: 'IamPermissionRole';
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null;
+};
 
 export type IamDeletePermissionsRolesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeletePermissionsRolesMutation = {
+  __typename?: 'Mutation';
+  iamDeletePermissionsRoles: Array<{
+    __typename?: 'IamPermissionRole';
+    permission?: { __typename?: 'IamPermission'; id: string; rowId: number; name: string } | null;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+  } | null>;
+};
 
-export type IamDeletePermissionsRolesMutation = { __typename?: 'Mutation', iamDeletePermissionsRoles: Array<{ __typename?: 'IamPermissionRole', permission?: { __typename?: 'IamPermission', id: string, rowId: number, name: string } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
-
-export type IamPermissionFieldsFragment = { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null };
+export type IamPermissionFieldsFragment = {
+  __typename?: 'IamPermission';
+  rowId: number;
+  name: string;
+  boundedContextId: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  boundedContext?: {
+    __typename?: 'IamBoundedContext';
+    id: string;
+    rowId: number;
+    name: string;
+    root: string;
+    sort?: number | null;
+    isActive: boolean;
+  } | null;
+  roles?: Array<{
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+  } | null> | null;
+};
 
 export type IamPaginatePermissionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginatePermissionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginatePermissionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetPermissionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetPermissionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
+export type IamGetPermissionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamPermission';
+    id: string;
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamFindPermissionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindPermissionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermission', id: string, rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+export type IamFindPermissionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamPermission';
+    id: string;
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type IamFindPermissionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindPermissionQuery = { __typename?: 'Query', object?: { __typename?: 'IamPermission', id: string, rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+export type IamFindPermissionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamPermission';
+    id: string;
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type IamCreatePermissionMutationVariables = Exact<{
   payload: IamCreatePermissionInput;
 }>;
 
-
-export type IamCreatePermissionMutation = { __typename?: 'Mutation', iamCreatePermission?: { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+export type IamCreatePermissionMutation = {
+  __typename?: 'Mutation';
+  iamCreatePermission?: {
+    __typename?: 'IamPermission';
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type IamCreatePermissionsMutationVariables = Exact<{
   payload: Array<InputMaybe<IamCreatePermissionInput>> | InputMaybe<IamCreatePermissionInput>;
 }>;
 
-
-export type IamCreatePermissionsMutation = { __typename?: 'Mutation', iamCreatePermissions: boolean };
+export type IamCreatePermissionsMutation = {
+  __typename?: 'Mutation';
+  iamCreatePermissions: boolean;
+};
 
 export type IamUpdatePermissionByIdMutationVariables = Exact<{
   payload: IamUpdatePermissionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdatePermissionByIdMutation = { __typename?: 'Mutation', iamUpdatePermissionById?: { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+export type IamUpdatePermissionByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdatePermissionById?: {
+    __typename?: 'IamPermission';
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type IamUpdatePermissionsMutationVariables = Exact<{
   payload: IamUpdatePermissionsInput;
@@ -9751,42 +15473,190 @@ export type IamUpdatePermissionsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdatePermissionsMutation = { __typename?: 'Mutation', iamUpdatePermissions: Array<{ __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
+export type IamUpdatePermissionsMutation = {
+  __typename?: 'Mutation';
+  iamUpdatePermissions: Array<{
+    __typename?: 'IamPermission';
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamDeletePermissionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeletePermissionByIdMutation = { __typename?: 'Mutation', iamDeletePermissionById?: { __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+export type IamDeletePermissionByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeletePermissionById?: {
+    __typename?: 'IamPermission';
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type IamDeletePermissionsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeletePermissionsMutation = {
+  __typename?: 'Mutation';
+  iamDeletePermissions: Array<{
+    __typename?: 'IamPermission';
+    rowId: number;
+    name: string;
+    boundedContextId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    boundedContext?: {
+      __typename?: 'IamBoundedContext';
+      id: string;
+      rowId: number;
+      name: string;
+      root: string;
+      sort?: number | null;
+      isActive: boolean;
+    } | null;
+    roles?: Array<{
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null> | null;
+  } | null>;
+};
 
-export type IamDeletePermissionsMutation = { __typename?: 'Mutation', iamDeletePermissions: Array<{ __typename?: 'IamPermission', rowId: number, name: string, boundedContextId: string, createdAt?: string | null, updatedAt?: string | null, boundedContext?: { __typename?: 'IamBoundedContext', id: string, rowId: number, name: string, root: string, sort?: number | null, isActive: boolean } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
-
-export type IamRoleAccountFieldsFragment = { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null };
+export type IamRoleAccountFieldsFragment = {
+  __typename?: 'IamRoleAccount';
+  role?: {
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+  } | null;
+  account?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+  } | null;
+};
 
 export type IamPaginateRolesAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateRolesAccountsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateRolesAccountsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetRolesAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetRolesAccountsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamRoleAccount', roleId: string, accountId: string, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null> };
+export type IamGetRolesAccountsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamRoleAccount';
+    roleId: string;
+    accountId: string;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamFindRoleAccountByIdQueryVariables = Exact<{
   roleId?: InputMaybe<Scalars['ID']['input']>;
@@ -9794,38 +15664,168 @@ export type IamFindRoleAccountByIdQueryVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindRoleAccountByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamRoleAccount', roleId: string, accountId: string, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamFindRoleAccountByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamRoleAccount';
+    roleId: string;
+    accountId: string;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamFindRoleAccountQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindRoleAccountQuery = { __typename?: 'Query', object?: { __typename?: 'IamRoleAccount', roleId: string, accountId: string, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamFindRoleAccountQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamRoleAccount';
+    roleId: string;
+    accountId: string;
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamCreateRoleAccountMutationVariables = Exact<{
   payload: IamCreateRoleAccountInput;
 }>;
 
-
-export type IamCreateRoleAccountMutation = { __typename?: 'Mutation', iamCreateRoleAccount?: { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamCreateRoleAccountMutation = {
+  __typename?: 'Mutation';
+  iamCreateRoleAccount?: {
+    __typename?: 'IamRoleAccount';
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamCreateRolesAccountsMutationVariables = Exact<{
   payload: Array<InputMaybe<IamCreateRoleAccountInput>> | InputMaybe<IamCreateRoleAccountInput>;
 }>;
 
-
-export type IamCreateRolesAccountsMutation = { __typename?: 'Mutation', iamCreateRolesAccounts: boolean };
+export type IamCreateRolesAccountsMutation = {
+  __typename?: 'Mutation';
+  iamCreateRolesAccounts: boolean;
+};
 
 export type IamUpdateRoleAccountByIdMutationVariables = Exact<{
   payload: IamUpdateRoleAccountByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateRoleAccountByIdMutation = { __typename?: 'Mutation', iamUpdateRoleAccountById?: { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamUpdateRoleAccountByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateRoleAccountById?: {
+    __typename?: 'IamRoleAccount';
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamUpdateRolesAccountsMutationVariables = Exact<{
   payload: IamUpdateRolesAccountsInput;
@@ -9833,8 +15833,39 @@ export type IamUpdateRolesAccountsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateRolesAccountsMutation = { __typename?: 'Mutation', iamUpdateRolesAccounts: Array<{ __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null> };
+export type IamUpdateRolesAccountsMutation = {
+  __typename?: 'Mutation';
+  iamUpdateRolesAccounts: Array<{
+    __typename?: 'IamRoleAccount';
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamDeleteRoleAccountByIdMutationVariables = Exact<{
   roleId: Scalars['ID']['input'];
@@ -9842,72 +15873,346 @@ export type IamDeleteRoleAccountByIdMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteRoleAccountByIdMutation = { __typename?: 'Mutation', iamDeleteRoleAccountById?: { __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamDeleteRoleAccountByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteRoleAccountById?: {
+    __typename?: 'IamRoleAccount';
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamDeleteRolesAccountsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeleteRolesAccountsMutation = {
+  __typename?: 'Mutation';
+  iamDeleteRolesAccounts: Array<{
+    __typename?: 'IamRoleAccount';
+    role?: {
+      __typename?: 'IamRole';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      defaultRedirection?: string | null;
+      hasHiddenVerticalNavigation?: boolean | null;
+      isMaster: boolean;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
-export type IamDeleteRolesAccountsMutation = { __typename?: 'Mutation', iamDeleteRolesAccounts: Array<{ __typename?: 'IamRoleAccount', role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null> };
-
-export type IamRoleFieldsFragment = { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null };
+export type IamRoleFieldsFragment = {
+  __typename?: 'IamRole';
+  rowId: number;
+  name: string;
+  code?: string | null;
+  defaultRedirection?: string | null;
+  hasHiddenVerticalNavigation?: boolean | null;
+  isMaster: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  permissions?: Array<{
+    __typename?: 'IamPermission';
+    id: string;
+    rowId: number;
+    name: string;
+  } | null> | null;
+  accounts?: Array<{
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+  } | null> | null;
+};
 
 export type IamPaginateRolesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateRolesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateRolesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetRolesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetRolesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamGetRolesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamFindRoleByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindRoleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamFindRoleByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamFindRoleQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindRoleQuery = { __typename?: 'Query', object?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamFindRoleQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamRole';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamCreateRoleMutationVariables = Exact<{
   payload: IamCreateRoleInput;
 }>;
 
-
-export type IamCreateRoleMutation = { __typename?: 'Mutation', iamCreateRole?: { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamCreateRoleMutation = {
+  __typename?: 'Mutation';
+  iamCreateRole?: {
+    __typename?: 'IamRole';
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamCreateRolesMutationVariables = Exact<{
   payload: Array<InputMaybe<IamCreateRoleInput>> | InputMaybe<IamCreateRoleInput>;
 }>;
 
-
-export type IamCreateRolesMutation = { __typename?: 'Mutation', iamCreateRoles: boolean };
+export type IamCreateRolesMutation = { __typename?: 'Mutation'; iamCreateRoles: boolean };
 
 export type IamUpdateRoleByIdMutationVariables = Exact<{
   payload: IamUpdateRoleByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateRoleByIdMutation = { __typename?: 'Mutation', iamUpdateRoleById?: { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamUpdateRoleByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateRoleById?: {
+    __typename?: 'IamRole';
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamUpdateRolesMutationVariables = Exact<{
   payload: IamUpdateRolesInput;
@@ -9915,107 +16220,337 @@ export type IamUpdateRolesMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateRolesMutation = { __typename?: 'Mutation', iamUpdateRoles: Array<{ __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamUpdateRolesMutation = {
+  __typename?: 'Mutation';
+  iamUpdateRoles: Array<{
+    __typename?: 'IamRole';
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamDeleteRoleByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteRoleByIdMutation = { __typename?: 'Mutation', iamDeleteRoleById?: { __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamDeleteRoleByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteRoleById?: {
+    __typename?: 'IamRole';
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamDeleteRolesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteRolesMutation = { __typename?: 'Mutation', iamDeleteRoles: Array<{ __typename?: 'IamRole', rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, permissions?: Array<{ __typename?: 'IamPermission', id: string, rowId: number, name: string } | null> | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamDeleteRolesMutation = {
+  __typename?: 'Mutation';
+  iamDeleteRoles: Array<{
+    __typename?: 'IamRole';
+    rowId: number;
+    name: string;
+    code?: string | null;
+    defaultRedirection?: string | null;
+    hasHiddenVerticalNavigation?: boolean | null;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    permissions?: Array<{
+      __typename?: 'IamPermission';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamInheritPermissionsRoleRoleMutationVariables = Exact<{
   payload: IamUpdateRoleByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamInheritPermissionsRoleRoleMutation = {
+  __typename?: 'Mutation';
+  iamInheritPermissionsRoleRole: boolean;
+};
 
-export type IamInheritPermissionsRoleRoleMutation = { __typename?: 'Mutation', iamInheritPermissionsRoleRole: boolean };
-
-export type IamTagFieldsFragment = { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null };
+export type IamTagFieldsFragment = {
+  __typename?: 'IamTag';
+  rowId: number;
+  name: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type IamPaginateTagsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateTagsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateTagsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetTagsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetTagsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamTag', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type IamGetTagsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamTag';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type IamFindTagByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindTagByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamTag', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamFindTagByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamTag';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamFindTagQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindTagQuery = { __typename?: 'Query', object?: { __typename?: 'IamTag', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamFindTagQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamTag';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamCreateTagMutationVariables = Exact<{
   payload: IamCreateTagInput;
 }>;
 
-
-export type IamCreateTagMutation = { __typename?: 'Mutation', iamCreateTag?: { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamCreateTagMutation = {
+  __typename?: 'Mutation';
+  iamCreateTag?: {
+    __typename?: 'IamTag';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamUpdateTagByIdMutationVariables = Exact<{
   payload: IamUpdateTagByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateTagByIdMutation = { __typename?: 'Mutation', iamUpdateTagById?: { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type IamUpdateTagByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateTagById?: {
+    __typename?: 'IamTag';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type IamDeleteTagByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeleteTagByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteTagById?: {
+    __typename?: 'IamTag';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type IamDeleteTagByIdMutation = { __typename?: 'Mutation', iamDeleteTagById?: { __typename?: 'IamTag', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type IamTenantAccountFieldsFragment = { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null };
+export type IamTenantAccountFieldsFragment = {
+  __typename?: 'IamTenantAccount';
+  tenant?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null;
+  account?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+  } | null;
+};
 
 export type IamPaginateTenantsAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateTenantsAccountsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateTenantsAccountsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetTenantsAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetTenantsAccountsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamTenantAccount', tenantId: string, accountId: string, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null> };
+export type IamGetTenantsAccountsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamTenantAccount';
+    tenantId: string;
+    accountId: string;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamFindTenantAccountByIdQueryVariables = Exact<{
   tenantId?: InputMaybe<Scalars['ID']['input']>;
@@ -10023,38 +16558,168 @@ export type IamFindTenantAccountByIdQueryVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindTenantAccountByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenantAccount', tenantId: string, accountId: string, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamFindTenantAccountByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamTenantAccount';
+    tenantId: string;
+    accountId: string;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamFindTenantAccountQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindTenantAccountQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenantAccount', tenantId: string, accountId: string, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamFindTenantAccountQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamTenantAccount';
+    tenantId: string;
+    accountId: string;
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamCreateTenantAccountMutationVariables = Exact<{
   payload: IamCreateTenantAccountInput;
 }>;
 
-
-export type IamCreateTenantAccountMutation = { __typename?: 'Mutation', iamCreateTenantAccount?: { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamCreateTenantAccountMutation = {
+  __typename?: 'Mutation';
+  iamCreateTenantAccount?: {
+    __typename?: 'IamTenantAccount';
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamCreateTenantsAccountsMutationVariables = Exact<{
   payload: Array<InputMaybe<IamCreateTenantAccountInput>> | InputMaybe<IamCreateTenantAccountInput>;
 }>;
 
-
-export type IamCreateTenantsAccountsMutation = { __typename?: 'Mutation', iamCreateTenantsAccounts: boolean };
+export type IamCreateTenantsAccountsMutation = {
+  __typename?: 'Mutation';
+  iamCreateTenantsAccounts: boolean;
+};
 
 export type IamUpdateTenantAccountByIdMutationVariables = Exact<{
   payload: IamUpdateTenantAccountByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateTenantAccountByIdMutation = { __typename?: 'Mutation', iamUpdateTenantAccountById?: { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamUpdateTenantAccountByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateTenantAccountById?: {
+    __typename?: 'IamTenantAccount';
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamUpdateTenantsAccountsMutationVariables = Exact<{
   payload: IamUpdateTenantsAccountsInput;
@@ -10062,8 +16727,39 @@ export type IamUpdateTenantsAccountsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateTenantsAccountsMutation = { __typename?: 'Mutation', iamUpdateTenantsAccounts: Array<{ __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null> };
+export type IamUpdateTenantsAccountsMutation = {
+  __typename?: 'Mutation';
+  iamUpdateTenantsAccounts: Array<{
+    __typename?: 'IamTenantAccount';
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamDeleteTenantAccountByIdMutationVariables = Exact<{
   tenantId: Scalars['ID']['input'];
@@ -10071,72 +16767,376 @@ export type IamDeleteTenantAccountByIdMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteTenantAccountByIdMutation = { __typename?: 'Mutation', iamDeleteTenantAccountById?: { __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null };
+export type IamDeleteTenantAccountByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteTenantAccountById?: {
+    __typename?: 'IamTenantAccount';
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamDeleteTenantsAccountsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamDeleteTenantsAccountsMutation = {
+  __typename?: 'Mutation';
+  iamDeleteTenantsAccounts: Array<{
+    __typename?: 'IamTenantAccount';
+    tenant?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
-export type IamDeleteTenantsAccountsMutation = { __typename?: 'Mutation', iamDeleteTenantsAccounts: Array<{ __typename?: 'IamTenantAccount', tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null } | null> };
-
-export type IamTenantFieldsFragment = { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null };
+export type IamTenantFieldsFragment = {
+  __typename?: 'IamTenant';
+  rowId: number;
+  parentId?: string | null;
+  name: string;
+  code?: string | null;
+  logo?: any | null;
+  isActive: boolean;
+  meta?: any | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  parent?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+  } | null;
+  accounts?: Array<{
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+  } | null> | null;
+};
 
 export type IamPaginateTenantsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateTenantsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateTenantsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetTenantsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetTenantsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamTenant', id: string, rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamGetTenantsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamFindTenantByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindTenantByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenant', id: string, rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamFindTenantByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamFindTenantQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindTenantQuery = { __typename?: 'Query', object?: { __typename?: 'IamTenant', id: string, rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamFindTenantQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamTenant';
+    id: string;
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamCreateTenantMutationVariables = Exact<{
   payload: IamCreateTenantInput;
 }>;
 
-
-export type IamCreateTenantMutation = { __typename?: 'Mutation', iamCreateTenant?: { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamCreateTenantMutation = {
+  __typename?: 'Mutation';
+  iamCreateTenant?: {
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamCreateTenantsMutationVariables = Exact<{
   payload: Array<InputMaybe<IamCreateTenantInput>> | InputMaybe<IamCreateTenantInput>;
 }>;
 
-
-export type IamCreateTenantsMutation = { __typename?: 'Mutation', iamCreateTenants: boolean };
+export type IamCreateTenantsMutation = { __typename?: 'Mutation'; iamCreateTenants: boolean };
 
 export type IamUpdateTenantByIdMutationVariables = Exact<{
   payload: IamUpdateTenantByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateTenantByIdMutation = { __typename?: 'Mutation', iamUpdateTenantById?: { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamUpdateTenantByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateTenantById?: {
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamUpdateTenantsMutationVariables = Exact<{
   payload: IamUpdateTenantsInput;
@@ -10144,82 +17144,440 @@ export type IamUpdateTenantsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateTenantsMutation = { __typename?: 'Mutation', iamUpdateTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamUpdateTenantsMutation = {
+  __typename?: 'Mutation';
+  iamUpdateTenants: Array<{
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamDeleteTenantByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteTenantByIdMutation = { __typename?: 'Mutation', iamDeleteTenantById?: { __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type IamDeleteTenantByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteTenantById?: {
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type IamDeleteTenantsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteTenantsMutation = { __typename?: 'Mutation', iamDeleteTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamDeleteTenantsMutation = {
+  __typename?: 'Mutation';
+  iamDeleteTenants: Array<{
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamGetWithTenantConstraintTenantsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetWithTenantConstraintTenantsQuery = { __typename?: 'Query', iamGetWithTenantConstraintTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type IamGetWithTenantConstraintTenantsQuery = {
+  __typename?: 'Query';
+  iamGetWithTenantConstraintTenants: Array<{
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type IamPaginateWithTenantConstraintTenantsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamPaginateWithTenantConstraintTenantsQuery = {
+  __typename?: 'Query';
+  iamPaginateWithTenantConstraintTenants: Array<{
+    __typename?: 'IamTenant';
+    rowId: number;
+    parentId?: string | null;
+    name: string;
+    code?: string | null;
+    logo?: any | null;
+    isActive: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    parent?: {
+      __typename?: 'IamTenant';
+      id: string;
+      rowId: number;
+      name: string;
+      code?: string | null;
+      logo?: any | null;
+      isActive: boolean;
+      meta?: any | null;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
-export type IamPaginateWithTenantConstraintTenantsQuery = { __typename?: 'Query', iamPaginateWithTenantConstraintTenants: Array<{ __typename?: 'IamTenant', rowId: number, parentId?: string | null, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
-
-export type IamUserFieldsFragment = { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
+export type IamUserFieldsFragment = {
+  __typename?: 'IamUser';
+  rowId: number;
+  accountId: string;
+  name: string;
+  surname?: string | null;
+  avatar?: string | null;
+  mobile?: string | null;
+  langId?: string | null;
+  isTwoFactorAuthenticationEnabled: boolean;
+  meta?: any | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  account?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    meta?: any | null;
+  } | null;
+};
 
 export type IamPaginateUsersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamPaginateUsersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type IamPaginateUsersQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type IamGetUsersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamGetUsersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamGetUsersQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'IamUser';
+    id: string;
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamFindUserByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindUserByIdQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamFindUserByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamUser';
+    id: string;
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamFindUserQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamFindUserQuery = { __typename?: 'Query', object?: { __typename?: 'IamUser', id: string, rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamFindUserQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'IamUser';
+    id: string;
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamUpdateUserByIdMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateUserByIdMutation = { __typename?: 'Mutation', iamUpdateUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamUpdateUserByIdMutation = {
+  __typename?: 'Mutation';
+  iamUpdateUserById?: {
+    __typename?: 'IamUser';
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamUpdateUsersMutationVariables = Exact<{
   payload: IamUpdateUsersInput;
@@ -10227,509 +17585,1751 @@ export type IamUpdateUsersMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamUpdateUsersMutation = { __typename?: 'Mutation', iamUpdateUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamUpdateUsersMutation = {
+  __typename?: 'Mutation';
+  iamUpdateUsers: Array<{
+    __typename?: 'IamUser';
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamDeleteUserByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteUserByIdMutation = { __typename?: 'Mutation', iamDeleteUserById?: { __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null };
+export type IamDeleteUserByIdMutation = {
+  __typename?: 'Mutation';
+  iamDeleteUserById?: {
+    __typename?: 'IamUser';
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null;
+};
 
 export type IamDeleteUsersMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamDeleteUsersMutation = { __typename?: 'Mutation', iamDeleteUsers: Array<{ __typename?: 'IamUser', rowId: number, accountId: string, name: string, surname?: string | null, avatar?: string | null, mobile?: string | null, langId?: string | null, isTwoFactorAuthenticationEnabled: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null } | null> };
+export type IamDeleteUsersMutation = {
+  __typename?: 'Mutation';
+  iamDeleteUsers: Array<{
+    __typename?: 'IamUser';
+    rowId: number;
+    accountId: string;
+    name: string;
+    surname?: string | null;
+    avatar?: string | null;
+    mobile?: string | null;
+    langId?: string | null;
+    isTwoFactorAuthenticationEnabled: boolean;
+    meta?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+  } | null>;
+};
 
 export type IamForgotPasswordUserMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamForgotPasswordUserMutation = { __typename?: 'Mutation', iamForgotPasswordUser: boolean };
+export type IamForgotPasswordUserMutation = {
+  __typename?: 'Mutation';
+  iamForgotPasswordUser: boolean;
+};
 
 export type IamResetPasswordUserMutationVariables = Exact<{
   payload: IamUpdateUserByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamResetPasswordUserMutation = { __typename?: 'Mutation', iamResetPasswordUser: boolean };
+export type IamResetPasswordUserMutation = {
+  __typename?: 'Mutation';
+  iamResetPasswordUser: boolean;
+};
 
 export type IamCountAccountsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type IamCountAccountsQuery = { __typename?: 'Query', count?: number | null };
+export type IamCountAccountsQuery = { __typename?: 'Query'; count?: number | null };
 
 export type IamGetAccountTypesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type IamGetAccountTypesQuery = {
+  __typename?: 'Query';
+  objects: Array<{ __typename?: 'IamAccount'; id: string; type: IamAccountTypeEnum } | null>;
+};
 
-export type IamGetAccountTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'IamAccount', id: string, type: IamAccountTypeEnum } | null> };
-
-export type NorthwindShipmentFieldsFragment = { __typename?: 'NorthwindShipment', rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null };
+export type NorthwindShipmentFieldsFragment = {
+  __typename?: 'NorthwindShipment';
+  rowId: number;
+  executedAt: string;
+  status: NorthwindShipmentStatusEnum;
+  attemptNumber: number;
+  payload?: any | null;
+  response?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type NorthwindPaginateShipmentsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type NorthwindPaginateShipmentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type NorthwindPaginateShipmentsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type NorthwindGetShipmentsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type NorthwindGetShipmentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type NorthwindGetShipmentsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'NorthwindShipment';
+    id: string;
+    rowId: number;
+    executedAt: string;
+    status: NorthwindShipmentStatusEnum;
+    attemptNumber: number;
+    payload?: any | null;
+    response?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type NorthwindFindShipmentByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type NorthwindFindShipmentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type NorthwindFindShipmentByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'NorthwindShipment';
+    id: string;
+    rowId: number;
+    executedAt: string;
+    status: NorthwindShipmentStatusEnum;
+    attemptNumber: number;
+    payload?: any | null;
+    response?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type NorthwindFindShipmentQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type NorthwindFindShipmentQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'NorthwindShipment';
+    id: string;
+    rowId: number;
+    executedAt: string;
+    status: NorthwindShipmentStatusEnum;
+    attemptNumber: number;
+    payload?: any | null;
+    response?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type NorthwindFindShipmentQuery = { __typename?: 'Query', object?: { __typename?: 'NorthwindShipment', id: string, rowId: number, executedAt: string, status: NorthwindShipmentStatusEnum, attemptNumber: number, payload?: any | null, response?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type OAuthAccessTokenFieldsFragment = { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null };
+export type OAuthAccessTokenFieldsFragment = {
+  __typename?: 'OAuthAccessToken';
+  rowId: number;
+  clientId: string;
+  accountId?: string | null;
+  name?: string | null;
+  isRevoked: boolean;
+  expiresAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  client?: {
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+  } | null;
+  refreshToken?: {
+    __typename?: 'OAuthRefreshToken';
+    id: string;
+    rowId: number;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+  } | null;
+};
 
 export type OAuthPaginateAccessTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthPaginateAccessTokensQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type OAuthPaginateAccessTokensQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type OAuthGetAccessTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetAccessTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
+export type OAuthGetAccessTokensQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthAccessToken';
+    id: string;
+    rowId: number;
+    clientId: string;
+    accountId?: string | null;
+    name?: string | null;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    refreshToken?: {
+      __typename?: 'OAuthRefreshToken';
+      id: string;
+      rowId: number;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type OAuthFindAccessTokenByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindAccessTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindAccessTokenByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthAccessToken';
+    id: string;
+    rowId: number;
+    clientId: string;
+    accountId?: string | null;
+    name?: string | null;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    refreshToken?: {
+      __typename?: 'OAuthRefreshToken';
+      id: string;
+      rowId: number;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null;
+};
 
 export type OAuthFindAccessTokenQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindAccessTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindAccessTokenQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthAccessToken';
+    id: string;
+    rowId: number;
+    clientId: string;
+    accountId?: string | null;
+    name?: string | null;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    refreshToken?: {
+      __typename?: 'OAuthRefreshToken';
+      id: string;
+      rowId: number;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null;
+};
 
 export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type OAuthDeleteAccessTokenByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteAccessTokenById?: {
+    __typename?: 'OAuthAccessToken';
+    rowId: number;
+    clientId: string;
+    accountId?: string | null;
+    name?: string | null;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+    refreshToken?: {
+      __typename?: 'OAuthRefreshToken';
+      id: string;
+      rowId: number;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null;
+};
 
-export type OAuthDeleteAccessTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteAccessTokenById?: { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null } | null } | null };
-
-export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
+export type OAuthApplicationFieldsFragment = {
+  __typename?: 'OAuthApplication';
+  rowId: number;
+  code: string;
+  name: string;
+  isMaster: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  clients?: Array<{
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+  } | null> | null;
+};
 
 export type OAuthPaginateApplicationsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthPaginateApplicationsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type OAuthPaginateApplicationsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type OAuthGetApplicationsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetApplicationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null> };
+export type OAuthGetApplicationsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthApplication';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    clients?: Array<{
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null> | null;
+  } | null>;
+};
 
 export type OAuthFindApplicationByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindApplicationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthFindApplicationByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthApplication';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    clients?: Array<{
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthFindApplicationQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindApplicationQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthFindApplicationQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthApplication';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    clients?: Array<{
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthCreateApplicationMutationVariables = Exact<{
   payload: OAuthCreateApplicationInput;
 }>;
 
-
-export type OAuthCreateApplicationMutation = { __typename?: 'Mutation', oAuthCreateApplication?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthCreateApplicationMutation = {
+  __typename?: 'Mutation';
+  oAuthCreateApplication?: {
+    __typename?: 'OAuthApplication';
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    clients?: Array<{
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthUpdateApplicationByIdMutationVariables = Exact<{
   payload: OAuthUpdateApplicationByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthUpdateApplicationByIdMutation = { __typename?: 'Mutation', oAuthUpdateApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthUpdateApplicationByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthUpdateApplicationById?: {
+    __typename?: 'OAuthApplication';
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    clients?: Array<{
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthDeleteApplicationByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type OAuthDeleteApplicationByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteApplicationById?: {
+    __typename?: 'OAuthApplication';
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    clients?: Array<{
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null> | null;
+  } | null;
+};
 
-export type OAuthDeleteApplicationByIdMutation = { __typename?: 'Mutation', oAuthDeleteApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
-
-export type OAuthAuthorizationCodeFieldsFragment = { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null };
+export type OAuthAuthorizationCodeFieldsFragment = {
+  __typename?: 'OAuthAuthorizationCode';
+  rowId: number;
+  code: string;
+  clientId: string;
+  accountId: string;
+  redirectUri: string;
+  scopes?: any | null;
+  codeChallenge?: string | null;
+  codeChallengeMethod?: string | null;
+  expiresAt: string;
+  isUsed: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  client?: {
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+  } | null;
+};
 
 export type OAuthPaginateAuthorizationCodesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthPaginateAuthorizationCodesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type OAuthPaginateAuthorizationCodesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type OAuthGetAuthorizationCodesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetAuthorizationCodesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAuthorizationCode', id: string, rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null> };
+export type OAuthGetAuthorizationCodesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthAuthorizationCode';
+    id: string;
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null>;
+};
 
 export type OAuthFindAuthorizationCodeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindAuthorizationCodeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAuthorizationCode', id: string, rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+export type OAuthFindAuthorizationCodeByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthAuthorizationCode';
+    id: string;
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null;
+};
 
 export type OAuthFindAuthorizationCodeQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindAuthorizationCodeQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthAuthorizationCode', id: string, rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+export type OAuthFindAuthorizationCodeQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthAuthorizationCode';
+    id: string;
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null;
+};
 
 export type OAuthCreateAuthorizationCodeMutationVariables = Exact<{
   payload: OAuthCreateAuthorizationCodeInput;
 }>;
 
-
-export type OAuthCreateAuthorizationCodeMutation = { __typename?: 'Mutation', oAuthCreateAuthorizationCode?: { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+export type OAuthCreateAuthorizationCodeMutation = {
+  __typename?: 'Mutation';
+  oAuthCreateAuthorizationCode?: {
+    __typename?: 'OAuthAuthorizationCode';
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null;
+};
 
 export type OAuthUpdateAuthorizationCodeByIdMutationVariables = Exact<{
   payload: OAuthUpdateAuthorizationCodeByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthUpdateAuthorizationCodeByIdMutation = { __typename?: 'Mutation', oAuthUpdateAuthorizationCodeById?: { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+export type OAuthUpdateAuthorizationCodeByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthUpdateAuthorizationCodeById?: {
+    __typename?: 'OAuthAuthorizationCode';
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null;
+};
 
 export type OAuthDeleteAuthorizationCodeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthDeleteAuthorizationCodeByIdMutation = { __typename?: 'Mutation', oAuthDeleteAuthorizationCodeById?: { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null };
+export type OAuthDeleteAuthorizationCodeByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteAuthorizationCodeById?: {
+    __typename?: 'OAuthAuthorizationCode';
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null;
+};
 
 export type OAuthDeleteAuthorizationCodesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type OAuthDeleteAuthorizationCodesMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteAuthorizationCodes: Array<{
+    __typename?: 'OAuthAuthorizationCode';
+    rowId: number;
+    code: string;
+    clientId: string;
+    accountId: string;
+    redirectUri: string;
+    scopes?: any | null;
+    codeChallenge?: string | null;
+    codeChallengeMethod?: string | null;
+    expiresAt: string;
+    isUsed: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    client?: {
+      __typename?: 'OAuthClient';
+      id: string;
+      rowId: number;
+      grantType: OAuthClientGrantTypeEnum;
+      scopeOptions?: Array<string> | null;
+      name: string;
+      isMaster: boolean;
+      authUrl?: string | null;
+      redirect?: string | null;
+      accessTokenLifetimeSeconds?: number | null;
+      refreshTokenLifetimeSeconds?: number | null;
+      isActive: boolean;
+    } | null;
+  } | null>;
+};
 
-export type OAuthDeleteAuthorizationCodesMutation = { __typename?: 'Mutation', oAuthDeleteAuthorizationCodes: Array<{ __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null> };
-
-export type OAuthClientFieldsFragment = { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null };
+export type OAuthClientFieldsFragment = {
+  __typename?: 'OAuthClient';
+  rowId: number;
+  grantType: OAuthClientGrantTypeEnum;
+  scopeOptions?: Array<string> | null;
+  name: string;
+  isMaster: boolean;
+  authUrl?: string | null;
+  redirect?: string | null;
+  accessTokenLifetimeSeconds?: number | null;
+  refreshTokenLifetimeSeconds?: number | null;
+  isActive: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  applications?: Array<{
+    __typename?: 'OAuthApplication';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isMaster: boolean;
+  } | null> | null;
+};
 
 export type OAuthPaginateClientsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthPaginateClientsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type OAuthPaginateClientsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type OAuthGetClientsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetClientsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null> };
+export type OAuthGetClientsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    applications?: Array<{
+      __typename?: 'OAuthApplication';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isMaster: boolean;
+    } | null> | null;
+  } | null>;
+};
 
 export type OAuthFindClientByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindClientByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthFindClientByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    applications?: Array<{
+      __typename?: 'OAuthApplication';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthFindClientQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindClientQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthFindClientQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthClient';
+    id: string;
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    applications?: Array<{
+      __typename?: 'OAuthApplication';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthCreateClientMutationVariables = Exact<{
   payload: OAuthCreateClientInput;
 }>;
 
-
-export type OAuthCreateClientMutation = { __typename?: 'Mutation', oAuthCreateClient?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthCreateClientMutation = {
+  __typename?: 'Mutation';
+  oAuthCreateClient?: {
+    __typename?: 'OAuthClient';
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    applications?: Array<{
+      __typename?: 'OAuthApplication';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthUpdateClientByIdMutationVariables = Exact<{
   payload: OAuthUpdateClientByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthUpdateClientByIdMutation = { __typename?: 'Mutation', oAuthUpdateClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthUpdateClientByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthUpdateClientById?: {
+    __typename?: 'OAuthClient';
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    applications?: Array<{
+      __typename?: 'OAuthApplication';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
 export type OAuthDeleteClientByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type OAuthDeleteClientByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteClientById?: {
+    __typename?: 'OAuthClient';
+    rowId: number;
+    grantType: OAuthClientGrantTypeEnum;
+    scopeOptions?: Array<string> | null;
+    name: string;
+    isMaster: boolean;
+    authUrl?: string | null;
+    redirect?: string | null;
+    accessTokenLifetimeSeconds?: number | null;
+    refreshTokenLifetimeSeconds?: number | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    applications?: Array<{
+      __typename?: 'OAuthApplication';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isMaster: boolean;
+    } | null> | null;
+  } | null;
+};
 
-export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
-
-export type OAuthRefreshTokenFieldsFragment = { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null };
+export type OAuthRefreshTokenFieldsFragment = {
+  __typename?: 'OAuthRefreshToken';
+  rowId: number;
+  accessTokenId: string;
+  isRevoked: boolean;
+  expiresAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  accessToken?: {
+    __typename?: 'OAuthAccessToken';
+    id: string;
+    rowId: number;
+    accountId?: string | null;
+    name?: string | null;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+  } | null;
+};
 
 export type OAuthPaginateRefreshTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthPaginateRefreshTokensQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type OAuthPaginateRefreshTokensQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type OAuthGetRefreshTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetRefreshTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null> };
+export type OAuthGetRefreshTokensQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthRefreshToken';
+    id: string;
+    rowId: number;
+    accessTokenId: string;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    accessToken?: {
+      __typename?: 'OAuthAccessToken';
+      id: string;
+      rowId: number;
+      accountId?: string | null;
+      name?: string | null;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null>;
+};
 
 export type OAuthFindRefreshTokenByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindRefreshTokenByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindRefreshTokenByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthRefreshToken';
+    id: string;
+    rowId: number;
+    accessTokenId: string;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    accessToken?: {
+      __typename?: 'OAuthAccessToken';
+      id: string;
+      rowId: number;
+      accountId?: string | null;
+      name?: string | null;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null;
+};
 
 export type OAuthFindRefreshTokenQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindRefreshTokenQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
+export type OAuthFindRefreshTokenQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthRefreshToken';
+    id: string;
+    rowId: number;
+    accessTokenId: string;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    accessToken?: {
+      __typename?: 'OAuthAccessToken';
+      id: string;
+      rowId: number;
+      accountId?: string | null;
+      name?: string | null;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null;
+};
 
 export type OAuthDeleteRefreshTokenByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type OAuthDeleteRefreshTokenByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteRefreshTokenById?: {
+    __typename?: 'OAuthRefreshToken';
+    rowId: number;
+    accessTokenId: string;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    accessToken?: {
+      __typename?: 'OAuthAccessToken';
+      id: string;
+      rowId: number;
+      accountId?: string | null;
+      name?: string | null;
+      isRevoked: boolean;
+      expiresAt?: string | null;
+    } | null;
+  } | null;
+};
 
-export type OAuthDeleteRefreshTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteRefreshTokenById?: { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, name?: string | null, isRevoked: boolean, expiresAt?: string | null } | null } | null };
-
-export type OAuthScopeFieldsFragment = { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null };
+export type OAuthScopeFieldsFragment = {
+  __typename?: 'OAuthScope';
+  rowId: number;
+  code: string;
+  name: string;
+  roleIds?: Array<string> | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type OAuthPaginateScopesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthPaginateScopesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type OAuthPaginateScopesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type OAuthGetScopesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetScopesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthScope', id: string, rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type OAuthGetScopesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthScope';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    roleIds?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type OAuthFindScopeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindScopeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthScope', id: string, rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type OAuthFindScopeByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthScope';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    roleIds?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type OAuthFindScopeQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthFindScopeQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthScope', id: string, rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type OAuthFindScopeQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'OAuthScope';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    roleIds?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type OAuthCreateScopeMutationVariables = Exact<{
   payload: OAuthCreateScopeInput;
 }>;
 
-
-export type OAuthCreateScopeMutation = { __typename?: 'Mutation', oAuthCreateScope?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type OAuthCreateScopeMutation = {
+  __typename?: 'Mutation';
+  oAuthCreateScope?: {
+    __typename?: 'OAuthScope';
+    rowId: number;
+    code: string;
+    name: string;
+    roleIds?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type OAuthUpdateScopeByIdMutationVariables = Exact<{
   payload: OAuthUpdateScopeByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthUpdateScopeByIdMutation = { __typename?: 'Mutation', oAuthUpdateScopeById?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type OAuthUpdateScopeByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthUpdateScopeById?: {
+    __typename?: 'OAuthScope';
+    rowId: number;
+    code: string;
+    name: string;
+    roleIds?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type OAuthDeleteScopeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthDeleteScopeByIdMutation = { __typename?: 'Mutation', oAuthDeleteScopeById?: { __typename?: 'OAuthScope', rowId: number, code: string, name: string, roleIds?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type OAuthDeleteScopeByIdMutation = {
+  __typename?: 'Mutation';
+  oAuthDeleteScopeById?: {
+    __typename?: 'OAuthScope';
+    rowId: number;
+    code: string;
+    name: string;
+    roleIds?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type OAuthCountAccessTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthCountAccessTokensQuery = { __typename?: 'Query', count?: number | null };
+export type OAuthCountAccessTokensQuery = { __typename?: 'Query'; count?: number | null };
 
 export type OAuthGetClientGrantTypesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type OAuthGetClientGrantTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, grantType: OAuthClientGrantTypeEnum } | null> };
+export type OAuthGetClientGrantTypesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthClient';
+    id: string;
+    grantType: OAuthClientGrantTypeEnum;
+  } | null>;
+};
 
 export type OAuthGetRecentAccessTokensQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type OAuthGetRecentAccessTokensQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'OAuthAccessToken';
+    id: string;
+    rowId: number;
+    isRevoked: boolean;
+    expiresAt?: string | null;
+    createdAt?: string | null;
+  } | null>;
+};
 
-export type OAuthGetRecentAccessTokensQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthAccessToken', id: string, rowId: number, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null } | null> };
-
-export type ProductionPlanningEquipmentFormatFieldsFragment = { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null };
+export type ProductionPlanningEquipmentFormatFieldsFragment = {
+  __typename?: 'ProductionPlanningEquipmentFormat';
+  rowId: number;
+  name: string;
+  equipmentId: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  equipment?: {
+    __typename?: 'ProductionPlanningEquipment';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+  } | null;
+};
 
 export type ProductionPlanningPaginateEquipmentFormatsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateEquipmentFormatsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateEquipmentFormatsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetEquipmentFormatsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetEquipmentFormatsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null> };
+export type ProductionPlanningGetEquipmentFormatsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    id: string;
+    rowId: number;
+    name: string;
+    equipmentId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindEquipmentFormatByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindEquipmentFormatByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+export type ProductionPlanningFindEquipmentFormatByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    id: string;
+    rowId: number;
+    name: string;
+    equipmentId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningFindEquipmentFormatQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindEquipmentFormatQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+export type ProductionPlanningFindEquipmentFormatQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    id: string;
+    rowId: number;
+    name: string;
+    equipmentId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateEquipmentFormatMutationVariables = Exact<{
   payload: ProductionPlanningCreateEquipmentFormatInput;
 }>;
 
-
-export type ProductionPlanningCreateEquipmentFormatMutation = { __typename?: 'Mutation', productionPlanningCreateEquipmentFormat?: { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+export type ProductionPlanningCreateEquipmentFormatMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateEquipmentFormat?: {
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    rowId: number;
+    name: string;
+    equipmentId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateEquipmentFormatByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateEquipmentFormatByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateEquipmentFormatByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateEquipmentFormatById?: { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
+export type ProductionPlanningUpdateEquipmentFormatByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateEquipmentFormatById?: {
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    rowId: number;
+    name: string;
+    equipmentId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteEquipmentFormatByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningDeleteEquipmentFormatByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteEquipmentFormatById?: {
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    rowId: number;
+    name: string;
+    equipmentId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+  } | null;
+};
 
-export type ProductionPlanningDeleteEquipmentFormatByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentFormatById?: { __typename?: 'ProductionPlanningEquipmentFormat', rowId: number, name: string, equipmentId: string, createdAt?: string | null, updatedAt?: string | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null } | null };
-
-export type ProductionPlanningEquipmentProcessFieldsFragment = { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null };
+export type ProductionPlanningEquipmentProcessFieldsFragment = {
+  __typename?: 'ProductionPlanningEquipmentProcess';
+  equipment?: {
+    __typename?: 'ProductionPlanningEquipment';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+  } | null;
+  process?: {
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+  } | null;
+};
 
 export type ProductionPlanningPaginateEquipmentsProcessesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateEquipmentsProcessesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateEquipmentsProcessesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetEquipmentsProcessesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetEquipmentsProcessesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningEquipmentProcess', equipmentId: string, processId: string, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null> };
+export type ProductionPlanningGetEquipmentsProcessesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipmentId: string;
+    processId: string;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindEquipmentProcessByIdQueryVariables = Exact<{
   equipmentId?: InputMaybe<Scalars['ID']['input']>;
@@ -10737,38 +19337,122 @@ export type ProductionPlanningFindEquipmentProcessByIdQueryVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindEquipmentProcessByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentProcess', equipmentId: string, processId: string, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+export type ProductionPlanningFindEquipmentProcessByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipmentId: string;
+    processId: string;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningFindEquipmentProcessQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindEquipmentProcessQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipmentProcess', equipmentId: string, processId: string, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+export type ProductionPlanningFindEquipmentProcessQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipmentId: string;
+    processId: string;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateEquipmentProcessMutationVariables = Exact<{
   payload: ProductionPlanningCreateEquipmentProcessInput;
 }>;
 
-
-export type ProductionPlanningCreateEquipmentProcessMutation = { __typename?: 'Mutation', productionPlanningCreateEquipmentProcess?: { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+export type ProductionPlanningCreateEquipmentProcessMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateEquipmentProcess?: {
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateEquipmentsProcessesMutationVariables = Exact<{
-  payload: Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>> | InputMaybe<ProductionPlanningCreateEquipmentProcessInput>;
+  payload:
+    | Array<InputMaybe<ProductionPlanningCreateEquipmentProcessInput>>
+    | InputMaybe<ProductionPlanningCreateEquipmentProcessInput>;
 }>;
 
-
-export type ProductionPlanningCreateEquipmentsProcessesMutation = { __typename?: 'Mutation', productionPlanningCreateEquipmentsProcesses: boolean };
+export type ProductionPlanningCreateEquipmentsProcessesMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateEquipmentsProcesses: boolean;
+};
 
 export type ProductionPlanningUpdateEquipmentProcessByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateEquipmentProcessByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateEquipmentProcessByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateEquipmentProcessById?: { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+export type ProductionPlanningUpdateEquipmentProcessByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateEquipmentProcessById?: {
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteEquipmentProcessByIdMutationVariables = Exact<{
   equipmentId: Scalars['ID']['input'];
@@ -10776,662 +19460,2722 @@ export type ProductionPlanningDeleteEquipmentProcessByIdMutationVariables = Exac
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningDeleteEquipmentProcessByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentProcessById?: { __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null };
+export type ProductionPlanningDeleteEquipmentProcessByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteEquipmentProcessById?: {
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteEquipmentsProcessesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningDeleteEquipmentsProcessesMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteEquipmentsProcesses: Array<{
+    __typename?: 'ProductionPlanningEquipmentProcess';
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+  } | null>;
+};
 
-export type ProductionPlanningDeleteEquipmentsProcessesMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentsProcesses: Array<{ __typename?: 'ProductionPlanningEquipmentProcess', equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null } | null> };
-
-export type ProductionPlanningEquipmentFieldsFragment = { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null };
+export type ProductionPlanningEquipmentFieldsFragment = {
+  __typename?: 'ProductionPlanningEquipment';
+  rowId: number;
+  name: string;
+  type: ProductionPlanningEquipmentTypeEnum;
+  productionCenterId: string;
+  roomId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  processes?: Array<{
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+  } | null> | null;
+  productionCenter?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    id: string;
+    rowId: number;
+    name: string;
+  } | null;
+  room?: { __typename?: 'ProductionPlanningRoom'; id: string; rowId: number; name: string } | null;
+  equipmentFormats?: Array<{
+    __typename?: 'ProductionPlanningEquipmentFormat';
+    id: string;
+    rowId: number;
+    name: string;
+  } | null> | null;
+};
 
 export type ProductionPlanningPaginateEquipmentsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateEquipmentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateEquipmentsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetEquipmentsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetEquipmentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null } | null> };
+export type ProductionPlanningGetEquipmentsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningEquipment';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    processes?: Array<{
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null> | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipmentFormats?: Array<{
+      __typename?: 'ProductionPlanningEquipmentFormat';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindEquipmentByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindEquipmentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null } | null };
+export type ProductionPlanningFindEquipmentByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningEquipment';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    processes?: Array<{
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null> | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipmentFormats?: Array<{
+      __typename?: 'ProductionPlanningEquipmentFormat';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningFindEquipmentQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindEquipmentQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null } | null };
+export type ProductionPlanningFindEquipmentQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningEquipment';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    processes?: Array<{
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null> | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipmentFormats?: Array<{
+      __typename?: 'ProductionPlanningEquipmentFormat';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateEquipmentMutationVariables = Exact<{
   payload: ProductionPlanningCreateEquipmentInput;
 }>;
 
-
-export type ProductionPlanningCreateEquipmentMutation = { __typename?: 'Mutation', productionPlanningCreateEquipment?: { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null } | null };
+export type ProductionPlanningCreateEquipmentMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateEquipment?: {
+    __typename?: 'ProductionPlanningEquipment';
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    processes?: Array<{
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null> | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipmentFormats?: Array<{
+      __typename?: 'ProductionPlanningEquipmentFormat';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateEquipmentByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateEquipmentByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateEquipmentByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateEquipmentById?: { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null } | null };
+export type ProductionPlanningUpdateEquipmentByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateEquipmentById?: {
+    __typename?: 'ProductionPlanningEquipment';
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    processes?: Array<{
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null> | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipmentFormats?: Array<{
+      __typename?: 'ProductionPlanningEquipmentFormat';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteEquipmentByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningDeleteEquipmentByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteEquipmentById?: {
+    __typename?: 'ProductionPlanningEquipment';
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+    productionCenterId: string;
+    roomId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    processes?: Array<{
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null> | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipmentFormats?: Array<{
+      __typename?: 'ProductionPlanningEquipmentFormat';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null> | null;
+  } | null;
+};
 
-export type ProductionPlanningDeleteEquipmentByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteEquipmentById?: { __typename?: 'ProductionPlanningEquipment', rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum, productionCenterId: string, roomId?: string | null, createdAt?: string | null, updatedAt?: string | null, processes?: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipmentFormats?: Array<{ __typename?: 'ProductionPlanningEquipmentFormat', id: string, rowId: number, name: string } | null> | null } | null };
-
-export type ProductionPlanningIssueTypeFieldsFragment = { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null };
+export type ProductionPlanningIssueTypeFieldsFragment = {
+  __typename?: 'ProductionPlanningIssueType';
+  rowId: number;
+  name: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ProductionPlanningPaginateIssueTypesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateIssueTypesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateIssueTypesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetIssueTypesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetIssueTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ProductionPlanningGetIssueTypesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningIssueType';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindIssueTypeByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindIssueTypeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindIssueTypeByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningIssueType';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningFindIssueTypeQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindIssueTypeQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindIssueTypeQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningIssueType';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateIssueTypeMutationVariables = Exact<{
   payload: ProductionPlanningCreateIssueTypeInput;
 }>;
 
-
-export type ProductionPlanningCreateIssueTypeMutation = { __typename?: 'Mutation', productionPlanningCreateIssueType?: { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningCreateIssueTypeMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateIssueType?: {
+    __typename?: 'ProductionPlanningIssueType';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateIssueTypeByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateIssueTypeByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateIssueTypeByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateIssueTypeById?: { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningUpdateIssueTypeByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateIssueTypeById?: {
+    __typename?: 'ProductionPlanningIssueType';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteIssueTypeByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningDeleteIssueTypeByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteIssueTypeById?: { __typename?: 'ProductionPlanningIssueType', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningDeleteIssueTypeByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteIssueTypeById?: {
+    __typename?: 'ProductionPlanningIssueType';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningGetPositionsForPlannerQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningGetPositionsForPlannerQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    id: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    batch?: string | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    productionOrderHeaderId: string;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      username: string;
+      email?: string | null;
+      user?: { __typename?: 'IamUser'; name: string; surname?: string | null } | null;
+    } | null> | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      productionCenterId: string;
+      totalEstimatedWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      estimatedEndDate?: string | null;
+      productionCenter?: {
+        __typename?: 'ProductionPlanningProductionCenter';
+        id: string;
+        name: string;
+      } | null;
+      product?: {
+        __typename?: 'ProductionPlanningProduct';
+        id: string;
+        name: string;
+        reference: string;
+      } | null;
+    } | null;
+  } | null>;
+};
 
-export type ProductionPlanningGetPositionsForPlannerQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPosition', id: string, code?: string | null, status: ProductionPlanningProductionOrderPositionStatusEnum, batch?: string | null, totalWeight?: number | null, totalProcessedWeight?: number | null, productionOrderHeaderId: string, accounts?: Array<{ __typename?: 'IamAccount', id: string, username: string, email?: string | null, user?: { __typename?: 'IamUser', name: string, surname?: string | null } | null } | null> | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, productionCenterId: string, totalEstimatedWeight?: number | null, totalProcessedWeight?: number | null, estimatedEndDate?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, name: string, reference: string } | null } | null } | null> };
+export type ProductionPlanningGetOperatorAccountsForPlannerQueryVariables = Exact<{
+  [key: string]: never;
+}>;
 
-export type ProductionPlanningGetOperatorAccountsForPlannerQueryVariables = Exact<{ [key: string]: never; }>;
+export type ProductionPlanningGetOperatorAccountsForPlannerQuery = {
+  __typename?: 'Query';
+  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{
+    __typename?: 'ProductionPlanningOperatorAccount';
+    id: string;
+    username: string;
+    email?: string | null;
+    name?: string | null;
+    surname?: string | null;
+  } | null>;
+};
 
-
-export type ProductionPlanningGetOperatorAccountsForPlannerQuery = { __typename?: 'Query', productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{ __typename?: 'ProductionPlanningOperatorAccount', id: string, username: string, email?: string | null, name?: string | null, surname?: string | null } | null> };
-
-export type ProductionPlanningProcessFieldsFragment = { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null };
+export type ProductionPlanningProcessFieldsFragment = {
+  __typename?: 'ProductionPlanningProcess';
+  rowId: number;
+  name: string;
+  isWeightRequired: boolean;
+  isEquipmentRequired: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ProductionPlanningPaginateProcessesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateProcessesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateProcessesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetProcessesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetProcessesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ProductionPlanningGetProcessesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindProcessByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProcessByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindProcessByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningFindProcessQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProcessQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindProcessQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProcessMutationVariables = Exact<{
   payload: ProductionPlanningCreateProcessInput;
 }>;
 
-
-export type ProductionPlanningCreateProcessMutation = { __typename?: 'Mutation', productionPlanningCreateProcess?: { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningCreateProcessMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProcess?: {
+    __typename?: 'ProductionPlanningProcess';
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProcessesMutationVariables = Exact<{
-  payload: Array<InputMaybe<ProductionPlanningCreateProcessInput>> | InputMaybe<ProductionPlanningCreateProcessInput>;
+  payload:
+    | Array<InputMaybe<ProductionPlanningCreateProcessInput>>
+    | InputMaybe<ProductionPlanningCreateProcessInput>;
 }>;
 
-
-export type ProductionPlanningCreateProcessesMutation = { __typename?: 'Mutation', productionPlanningCreateProcesses: boolean };
+export type ProductionPlanningCreateProcessesMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProcesses: boolean;
+};
 
 export type ProductionPlanningUpdateProcessByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateProcessByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateProcessByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProcessById?: { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningUpdateProcessByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateProcessById?: {
+    __typename?: 'ProductionPlanningProcess';
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteProcessByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningDeleteProcessByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteProcessById?: {
+    __typename?: 'ProductionPlanningProcess';
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type ProductionPlanningDeleteProcessByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProcessById?: { __typename?: 'ProductionPlanningProcess', rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type ProductionPlanningProductFieldsFragment = { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null };
+export type ProductionPlanningProductFieldsFragment = {
+  __typename?: 'ProductionPlanningProduct';
+  rowId: number;
+  name: string;
+  reference: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ProductionPlanningPaginateProductsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateProductsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateProductsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetProductsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetProductsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ProductionPlanningGetProductsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProduct';
+    id: string;
+    rowId: number;
+    name: string;
+    reference: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindProductByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindProductByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProduct';
+    id: string;
+    rowId: number;
+    name: string;
+    reference: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningFindProductQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindProductQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProduct';
+    id: string;
+    rowId: number;
+    name: string;
+    reference: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProductMutationVariables = Exact<{
   payload: ProductionPlanningCreateProductInput;
 }>;
 
-
-export type ProductionPlanningCreateProductMutation = { __typename?: 'Mutation', productionPlanningCreateProduct?: { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningCreateProductMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProduct?: {
+    __typename?: 'ProductionPlanningProduct';
+    rowId: number;
+    name: string;
+    reference: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateProductByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateProductByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateProductByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductById?: { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningUpdateProductByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateProductById?: {
+    __typename?: 'ProductionPlanningProduct';
+    rowId: number;
+    name: string;
+    reference: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteProductByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningDeleteProductByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteProductById?: {
+    __typename?: 'ProductionPlanningProduct';
+    rowId: number;
+    name: string;
+    reference: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type ProductionPlanningDeleteProductByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductById?: { __typename?: 'ProductionPlanningProduct', rowId: number, name: string, reference: string, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type ProductionPlanningProductionCenterFieldsFragment = { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null };
+export type ProductionPlanningProductionCenterFieldsFragment = {
+  __typename?: 'ProductionPlanningProductionCenter';
+  rowId: number;
+  name: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ProductionPlanningPaginateProductionCentersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateProductionCentersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateProductionCentersQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetProductionCentersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetProductionCentersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ProductionPlanningGetProductionCentersQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProductionCenter';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindProductionCenterByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionCenterByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindProductionCenterByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningFindProductionCenterQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionCenterQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningFindProductionCenterQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    id: string;
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProductionCenterMutationVariables = Exact<{
   payload: ProductionPlanningCreateProductionCenterInput;
 }>;
 
-
-export type ProductionPlanningCreateProductionCenterMutation = { __typename?: 'Mutation', productionPlanningCreateProductionCenter?: { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningCreateProductionCenterMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProductionCenter?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateProductionCenterByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateProductionCenterByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateProductionCenterByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionCenterById?: { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ProductionPlanningUpdateProductionCenterByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateProductionCenterById?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteProductionCenterByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningDeleteProductionCenterByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteProductionCenterById?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    rowId: number;
+    name: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
-export type ProductionPlanningDeleteProductionCenterByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionCenterById?: { __typename?: 'ProductionPlanningProductionCenter', rowId: number, name: string, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type ProductionPlanningProductionOrderHeaderFieldsFragment = { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null };
+export type ProductionPlanningProductionOrderHeaderFieldsFragment = {
+  __typename?: 'ProductionPlanningProductionOrderHeader';
+  rowId: number;
+  productionCenterId: string;
+  code?: string | null;
+  status: ProductionPlanningProductionOrderHeaderStatusEnum;
+  productId: string;
+  estimatedStartDate?: string | null;
+  estimatedEndDate?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  totalEstimatedWeight?: number | null;
+  totalWeight?: number | null;
+  totalProcessedWeight?: number | null;
+  totalDuration?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  productionCenter?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    id: string;
+    rowId: number;
+    name: string;
+  } | null;
+  product?: {
+    __typename?: 'ProductionPlanningProduct';
+    id: string;
+    rowId: number;
+    name: string;
+    reference: string;
+  } | null;
+};
 
 export type ProductionPlanningPaginateProductionOrderHeadersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateProductionOrderHeadersQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateProductionOrderHeadersQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetProductionOrderHeadersQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetProductionOrderHeadersQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null> };
+export type ProductionPlanningGetProductionOrderHeadersQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    id: string;
+    rowId: number;
+    productionCenterId: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    product?: {
+      __typename?: 'ProductionPlanningProduct';
+      id: string;
+      rowId: number;
+      name: string;
+      reference: string;
+    } | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindProductionOrderHeaderByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionOrderHeaderByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+export type ProductionPlanningFindProductionOrderHeaderByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    id: string;
+    rowId: number;
+    productionCenterId: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    product?: {
+      __typename?: 'ProductionPlanningProduct';
+      id: string;
+      rowId: number;
+      name: string;
+      reference: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningFindProductionOrderHeaderQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionOrderHeaderQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+export type ProductionPlanningFindProductionOrderHeaderQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    id: string;
+    rowId: number;
+    productionCenterId: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    product?: {
+      __typename?: 'ProductionPlanningProduct';
+      id: string;
+      rowId: number;
+      name: string;
+      reference: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProductionOrderHeaderMutationVariables = Exact<{
   payload: ProductionPlanningCreateProductionOrderHeaderInput;
 }>;
 
-
-export type ProductionPlanningCreateProductionOrderHeaderMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+export type ProductionPlanningCreateProductionOrderHeaderMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProductionOrderHeader?: {
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    rowId: number;
+    productionCenterId: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    product?: {
+      __typename?: 'ProductionPlanningProduct';
+      id: string;
+      rowId: number;
+      name: string;
+      reference: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateProductionOrderHeaderByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateProductionOrderHeaderByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateProductionOrderHeaderByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionOrderHeaderById?: { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+export type ProductionPlanningUpdateProductionOrderHeaderByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateProductionOrderHeaderById?: {
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    rowId: number;
+    productionCenterId: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    product?: {
+      __typename?: 'ProductionPlanningProduct';
+      id: string;
+      rowId: number;
+      name: string;
+      reference: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteProductionOrderHeaderByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningDeleteProductionOrderHeaderByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionOrderHeaderById?: { __typename?: 'ProductionPlanningProductionOrderHeader', rowId: number, productionCenterId: string, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, productId: string, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null, product?: { __typename?: 'ProductionPlanningProduct', id: string, rowId: number, name: string, reference: string } | null } | null };
+export type ProductionPlanningDeleteProductionOrderHeaderByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteProductionOrderHeaderById?: {
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    rowId: number;
+    productionCenterId: string;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    productId: string;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    product?: {
+      __typename?: 'ProductionPlanningProduct';
+      id: string;
+      rowId: number;
+      name: string;
+      reference: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningProvisionProductionOrderHeaderMutationVariables = Exact<{
   id: Scalars['ID']['input'];
 }>;
 
+export type ProductionPlanningProvisionProductionOrderHeaderMutation = {
+  __typename?: 'Mutation';
+  productionPlanningProvisionProductionOrderHeader: boolean;
+};
 
-export type ProductionPlanningProvisionProductionOrderHeaderMutation = { __typename?: 'Mutation', productionPlanningProvisionProductionOrderHeader: boolean };
-
-export type ProductionPlanningProductionOrderPositionEventFieldsFragment = { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null };
+export type ProductionPlanningProductionOrderPositionEventFieldsFragment = {
+  __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+  rowId: number;
+  productionOrderPositionId: string;
+  accountId?: string | null;
+  status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+  processId: string;
+  roomId?: string | null;
+  equipmentId?: string | null;
+  startAt?: string | null;
+  endAt?: string | null;
+  typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+  issueTypeId?: string | null;
+  totalDuration?: number | null;
+  observations?: string | null;
+  totalWeight?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  productionOrderPosition?: {
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    id: string;
+    rowId: number;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+  } | null;
+  account?: {
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    meta?: any | null;
+  } | null;
+  process?: {
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    rowId: number;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+  } | null;
+  room?: { __typename?: 'ProductionPlanningRoom'; id: string; rowId: number; name: string } | null;
+  equipment?: {
+    __typename?: 'ProductionPlanningEquipment';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ProductionPlanningEquipmentTypeEnum;
+  } | null;
+  issueType?: {
+    __typename?: 'ProductionPlanningIssueType';
+    id: string;
+    rowId: number;
+    name: string;
+  } | null;
+};
 
 export type ProductionPlanningPaginateProductionOrderPositionEventsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateProductionOrderPositionEventsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateProductionOrderPositionEventsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetProductionOrderPositionEventsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetProductionOrderPositionEventsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPositionEvent', id: string, rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null> };
+export type ProductionPlanningGetProductionOrderPositionEventsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    id: string;
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindProductionOrderPositionEventByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionOrderPositionEventByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', id: string, rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningFindProductionOrderPositionEventByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    id: string;
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningFindProductionOrderPositionEventQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionOrderPositionEventQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', id: string, rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningFindProductionOrderPositionEventQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    id: string;
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProductionOrderPositionEventMutationVariables = Exact<{
   payload: ProductionPlanningCreateProductionOrderPositionEventInput;
 }>;
 
-
-export type ProductionPlanningCreateProductionOrderPositionEventMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderPositionEvent?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningCreateProductionOrderPositionEventMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProductionOrderPositionEvent?: {
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionOrderPositionEventById?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningUpdateProductionOrderPositionEventByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateProductionOrderPositionEventById?: {
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionOrderPositionEventById?: { __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningDeleteProductionOrderPositionEventByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteProductionOrderPositionEventById?: {
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQuery = {
+  __typename?: 'Query';
+  productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<{
+    __typename?: 'ProductionPlanningProductionOrderPositionEvent';
+    rowId: number;
+    productionOrderPositionId: string;
+    accountId?: string | null;
+    status: ProductionPlanningProductionOrderPositionEventStatusEnum;
+    processId: string;
+    roomId?: string | null;
+    equipmentId?: string | null;
+    startAt?: string | null;
+    endAt?: string | null;
+    typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum;
+    issueTypeId?: string | null;
+    totalDuration?: number | null;
+    observations?: string | null;
+    totalWeight?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderPosition?: {
+      __typename?: 'ProductionPlanningProductionOrderPosition';
+      id: string;
+      rowId: number;
+      status: ProductionPlanningProductionOrderPositionStatusEnum;
+      code?: string | null;
+      batch?: string | null;
+      roomIds?: Array<string> | null;
+      equipments?: any | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+    } | null;
+    account?: {
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      meta?: any | null;
+    } | null;
+    process?: {
+      __typename?: 'ProductionPlanningProcess';
+      id: string;
+      rowId: number;
+      name: string;
+      isWeightRequired: boolean;
+      isEquipmentRequired: boolean;
+    } | null;
+    room?: {
+      __typename?: 'ProductionPlanningRoom';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+    equipment?: {
+      __typename?: 'ProductionPlanningEquipment';
+      id: string;
+      rowId: number;
+      name: string;
+      type: ProductionPlanningEquipmentTypeEnum;
+    } | null;
+    issueType?: {
+      __typename?: 'ProductionPlanningIssueType';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null>;
+};
 
-export type ProductionPlanningGetEventsByAccountProductionOrderPositionEventQuery = { __typename?: 'Query', productionPlanningGetEventsByAccountProductionOrderPositionEvent: Array<{ __typename?: 'ProductionPlanningProductionOrderPositionEvent', rowId: number, productionOrderPositionId: string, accountId?: string | null, status: ProductionPlanningProductionOrderPositionEventStatusEnum, processId: string, roomId?: string | null, equipmentId?: string | null, startAt?: string | null, endAt?: string | null, typeStop: ProductionPlanningProductionOrderPositionEventTypeStopEnum, issueTypeId?: string | null, totalDuration?: number | null, observations?: string | null, totalWeight?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null, process?: { __typename?: 'ProductionPlanningProcess', id: string, rowId: number, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null, room?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string } | null, equipment?: { __typename?: 'ProductionPlanningEquipment', id: string, rowId: number, name: string, type: ProductionPlanningEquipmentTypeEnum } | null, issueType?: { __typename?: 'ProductionPlanningIssueType', id: string, rowId: number, name: string } | null } | null> };
+export type ProductionPlanningFinishProductionProductionOrderPositionEventMutationVariables =
+  Exact<{
+    payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
+    constraint?: InputMaybe<QueryStatementInput>;
+  }>;
 
-export type ProductionPlanningFinishProductionProductionOrderPositionEventMutationVariables = Exact<{
-  payload: ProductionPlanningUpdateProductionOrderPositionEventByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
+export type ProductionPlanningFinishProductionProductionOrderPositionEventMutation = {
+  __typename?: 'Mutation';
+  productionPlanningFinishProductionProductionOrderPositionEvent: boolean;
+};
 
-
-export type ProductionPlanningFinishProductionProductionOrderPositionEventMutation = { __typename?: 'Mutation', productionPlanningFinishProductionProductionOrderPositionEvent: boolean };
-
-export type ProductionPlanningProductionOrderPositionFieldsFragment = { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null };
+export type ProductionPlanningProductionOrderPositionFieldsFragment = {
+  __typename?: 'ProductionPlanningProductionOrderPosition';
+  rowId: number;
+  productionOrderHeaderId: string;
+  status: ProductionPlanningProductionOrderPositionStatusEnum;
+  code?: string | null;
+  batch?: string | null;
+  roomIds?: Array<string> | null;
+  equipments?: any | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  totalEstimatedWeight?: number | null;
+  totalWeight?: number | null;
+  totalProcessedWeight?: number | null;
+  totalDuration?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  productionOrderHeader?: {
+    __typename?: 'ProductionPlanningProductionOrderHeader';
+    id: string;
+    rowId: number;
+    code?: string | null;
+    status: ProductionPlanningProductionOrderHeaderStatusEnum;
+    estimatedStartDate?: string | null;
+    estimatedEndDate?: string | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    productionCenterId: string;
+  } | null;
+  accounts?: Array<{
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+  } | null> | null;
+};
 
 export type ProductionPlanningPaginateProductionOrderPositionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateProductionOrderPositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateProductionOrderPositionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetProductionOrderPositionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetProductionOrderPositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type ProductionPlanningGetProductionOrderPositionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    id: string;
+    rowId: number;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      rowId: number;
+      code?: string | null;
+      status: ProductionPlanningProductionOrderHeaderStatusEnum;
+      estimatedStartDate?: string | null;
+      estimatedEndDate?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+      productionCenterId: string;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindProductionOrderPositionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionOrderPositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ProductionPlanningFindProductionOrderPositionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    id: string;
+    rowId: number;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      rowId: number;
+      code?: string | null;
+      status: ProductionPlanningProductionOrderHeaderStatusEnum;
+      estimatedStartDate?: string | null;
+      estimatedEndDate?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+      productionCenterId: string;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningFindProductionOrderPositionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindProductionOrderPositionQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningProductionOrderPosition', id: string, rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ProductionPlanningFindProductionOrderPositionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    id: string;
+    rowId: number;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      rowId: number;
+      code?: string | null;
+      status: ProductionPlanningProductionOrderHeaderStatusEnum;
+      estimatedStartDate?: string | null;
+      estimatedEndDate?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+      productionCenterId: string;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProductionOrderPositionMutationVariables = Exact<{
   payload: ProductionPlanningCreateProductionOrderPositionInput;
 }>;
 
-
-export type ProductionPlanningCreateProductionOrderPositionMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderPosition?: { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ProductionPlanningCreateProductionOrderPositionMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProductionOrderPosition?: {
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    rowId: number;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      rowId: number;
+      code?: string | null;
+      status: ProductionPlanningProductionOrderHeaderStatusEnum;
+      estimatedStartDate?: string | null;
+      estimatedEndDate?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+      productionCenterId: string;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateProductionOrderPositionsMutationVariables = Exact<{
-  payload: Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>> | InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>;
+  payload:
+    | Array<InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>>
+    | InputMaybe<ProductionPlanningCreateProductionOrderPositionInput>;
 }>;
 
-
-export type ProductionPlanningCreateProductionOrderPositionsMutation = { __typename?: 'Mutation', productionPlanningCreateProductionOrderPositions: boolean };
+export type ProductionPlanningCreateProductionOrderPositionsMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateProductionOrderPositions: boolean;
+};
 
 export type ProductionPlanningUpdateProductionOrderPositionByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateProductionOrderPositionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateProductionOrderPositionByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateProductionOrderPositionById?: { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ProductionPlanningUpdateProductionOrderPositionByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateProductionOrderPositionById?: {
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    rowId: number;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      rowId: number;
+      code?: string | null;
+      status: ProductionPlanningProductionOrderHeaderStatusEnum;
+      estimatedStartDate?: string | null;
+      estimatedEndDate?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+      productionCenterId: string;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteProductionOrderPositionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningDeleteProductionOrderPositionByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteProductionOrderPositionById?: { __typename?: 'ProductionPlanningProductionOrderPosition', rowId: number, productionOrderHeaderId: string, status: ProductionPlanningProductionOrderPositionStatusEnum, code?: string | null, batch?: string | null, roomIds?: Array<string> | null, equipments?: any | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, createdAt?: string | null, updatedAt?: string | null, productionOrderHeader?: { __typename?: 'ProductionPlanningProductionOrderHeader', id: string, rowId: number, code?: string | null, status: ProductionPlanningProductionOrderHeaderStatusEnum, estimatedStartDate?: string | null, estimatedEndDate?: string | null, startDate?: string | null, endDate?: string | null, totalEstimatedWeight?: number | null, totalWeight?: number | null, totalProcessedWeight?: number | null, totalDuration?: number | null, productionCenterId: string } | null, accounts?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ProductionPlanningDeleteProductionOrderPositionByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteProductionOrderPositionById?: {
+    __typename?: 'ProductionPlanningProductionOrderPosition';
+    rowId: number;
+    productionOrderHeaderId: string;
+    status: ProductionPlanningProductionOrderPositionStatusEnum;
+    code?: string | null;
+    batch?: string | null;
+    roomIds?: Array<string> | null;
+    equipments?: any | null;
+    startDate?: string | null;
+    endDate?: string | null;
+    totalEstimatedWeight?: number | null;
+    totalWeight?: number | null;
+    totalProcessedWeight?: number | null;
+    totalDuration?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionOrderHeader?: {
+      __typename?: 'ProductionPlanningProductionOrderHeader';
+      id: string;
+      rowId: number;
+      code?: string | null;
+      status: ProductionPlanningProductionOrderHeaderStatusEnum;
+      estimatedStartDate?: string | null;
+      estimatedEndDate?: string | null;
+      startDate?: string | null;
+      endDate?: string | null;
+      totalEstimatedWeight?: number | null;
+      totalWeight?: number | null;
+      totalProcessedWeight?: number | null;
+      totalDuration?: number | null;
+      productionCenterId: string;
+    } | null;
+    accounts?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ProductionPlanningGetProcessesProductionOrderPositionQueryVariables = Exact<{
   productionOrderPositionId: Scalars['ID']['input'];
 }>;
 
+export type ProductionPlanningGetProcessesProductionOrderPositionQuery = {
+  __typename?: 'Query';
+  productionPlanningGetProcessesProductionOrderPosition: Array<{
+    __typename?: 'ProductionPlanningProcess';
+    id: string;
+    name: string;
+    isWeightRequired: boolean;
+    isEquipmentRequired: boolean;
+  } | null>;
+};
 
-export type ProductionPlanningGetProcessesProductionOrderPositionQuery = { __typename?: 'Query', productionPlanningGetProcessesProductionOrderPosition: Array<{ __typename?: 'ProductionPlanningProcess', id: string, name: string, isWeightRequired: boolean, isEquipmentRequired: boolean } | null> };
+export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQueryVariables = Exact<{
+  [key: string]: never;
+}>;
 
-export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQueryVariables = Exact<{ [key: string]: never; }>;
+export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery = {
+  __typename?: 'Query';
+  productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{
+    __typename?: 'ProductionPlanningOperatorAccount';
+    id: string;
+    username: string;
+    email?: string | null;
+    name?: string | null;
+    surname?: string | null;
+  } | null>;
+};
 
-
-export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery = { __typename?: 'Query', productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{ __typename?: 'ProductionPlanningOperatorAccount', id: string, username: string, email?: string | null, name?: string | null, surname?: string | null } | null> };
-
-export type ProductionPlanningRoomFieldsFragment = { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null };
+export type ProductionPlanningRoomFieldsFragment = {
+  __typename?: 'ProductionPlanningRoom';
+  rowId: number;
+  name: string;
+  productionCenterId: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  productionCenter?: {
+    __typename?: 'ProductionPlanningProductionCenter';
+    id: string;
+    rowId: number;
+    name: string;
+  } | null;
+};
 
 export type ProductionPlanningPaginateRoomsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningPaginateRoomsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ProductionPlanningPaginateRoomsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ProductionPlanningGetRoomsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningGetRoomsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null> };
+export type ProductionPlanningGetRoomsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ProductionPlanningRoom';
+    id: string;
+    rowId: number;
+    name: string;
+    productionCenterId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null>;
+};
 
 export type ProductionPlanningFindRoomByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindRoomByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningFindRoomByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningRoom';
+    id: string;
+    rowId: number;
+    name: string;
+    productionCenterId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningFindRoomQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningFindRoomQuery = { __typename?: 'Query', object?: { __typename?: 'ProductionPlanningRoom', id: string, rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningFindRoomQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ProductionPlanningRoom';
+    id: string;
+    rowId: number;
+    name: string;
+    productionCenterId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningCreateRoomMutationVariables = Exact<{
   payload: ProductionPlanningCreateRoomInput;
 }>;
 
-
-export type ProductionPlanningCreateRoomMutation = { __typename?: 'Mutation', productionPlanningCreateRoom?: { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningCreateRoomMutation = {
+  __typename?: 'Mutation';
+  productionPlanningCreateRoom?: {
+    __typename?: 'ProductionPlanningRoom';
+    rowId: number;
+    name: string;
+    productionCenterId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningUpdateRoomByIdMutationVariables = Exact<{
   payload: ProductionPlanningUpdateRoomByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningUpdateRoomByIdMutation = { __typename?: 'Mutation', productionPlanningUpdateRoomById?: { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningUpdateRoomByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningUpdateRoomById?: {
+    __typename?: 'ProductionPlanningRoom';
+    rowId: number;
+    name: string;
+    productionCenterId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ProductionPlanningDeleteRoomByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ProductionPlanningDeleteRoomByIdMutation = { __typename?: 'Mutation', productionPlanningDeleteRoomById?: { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null } | null };
+export type ProductionPlanningDeleteRoomByIdMutation = {
+  __typename?: 'Mutation';
+  productionPlanningDeleteRoomById?: {
+    __typename?: 'ProductionPlanningRoom';
+    rowId: number;
+    name: string;
+    productionCenterId: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    productionCenter?: {
+      __typename?: 'ProductionPlanningProductionCenter';
+      id: string;
+      rowId: number;
+      name: string;
+    } | null;
+  } | null;
+};
 
 export type ReportingExecuteReportMutationVariables = Exact<{
   payload: ReportingExecuteReportInput;
 }>;
 
-
-export type ReportingExecuteReportMutation = { __typename?: 'Mutation', reportingExecuteReportReport: { __typename?: 'ReportingReportResult', rows: any, tooLarge?: boolean | null, columns: Array<{ __typename?: 'ReportingColumnMeta', key: string, type: string, label?: string | null, unit?: string | null, display?: any | null }>, meta: { __typename?: 'ReportingResultMeta', total?: number | null, mode: string } } };
+export type ReportingExecuteReportMutation = {
+  __typename?: 'Mutation';
+  reportingExecuteReportReport: {
+    __typename?: 'ReportingReportResult';
+    rows: any;
+    tooLarge?: boolean | null;
+    columns: Array<{
+      __typename?: 'ReportingColumnMeta';
+      key: string;
+      type: string;
+      label?: string | null;
+      unit?: string | null;
+      display?: any | null;
+    }>;
+    meta: { __typename?: 'ReportingResultMeta'; total?: number | null; mode: string };
+  };
+};
 
 export type ReportingGetCatalogQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingGetCatalogQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingReport', id: string, definitionKey: string, name: string, description?: string | null, owner?: string | null, updateFrequency?: string | null, selection: any, lastRunAt?: string | null, lastRowCount?: number | null, isSystem: boolean, visibility: string, category?: { __typename?: 'ReportingReportCategory', id: string, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string } | null> | null } | null> };
+export type ReportingGetCatalogQuery = {
+  __typename?: 'Query';
+  reportingGetReportingCatalogReport: Array<{
+    __typename?: 'ReportingReport';
+    id: string;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    isSystem: boolean;
+    visibility: string;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{ __typename?: 'IamAccount'; id: string } | null> | null;
+  } | null>;
+};
 
 export type ReportingToggleReportFavoriteMutationVariables = Exact<{
   payload: ReportingUpdateReportByIdInput;
 }>;
 
+export type ReportingToggleReportFavoriteMutation = {
+  __typename?: 'Mutation';
+  reportingToggleReportFavoriteReport: boolean;
+};
 
-export type ReportingToggleReportFavoriteMutation = { __typename?: 'Mutation', reportingToggleReportFavoriteReport: boolean };
-
-export type ReportingReportCategoryFieldsFragment = { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null };
+export type ReportingReportCategoryFieldsFragment = {
+  __typename?: 'ReportingReportCategory';
+  rowId: number;
+  name: string;
+  color: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ReportingPaginateReportCategoriesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingPaginateReportCategoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ReportingPaginateReportCategoriesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ReportingGetReportCategoriesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingGetReportCategoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ReportingGetReportCategoriesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ReportingReportCategory';
+    id: string;
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ReportingFindReportCategoryByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingFindReportCategoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ReportingFindReportCategoryByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ReportingReportCategory';
+    id: string;
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ReportingFindReportCategoryQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingFindReportCategoryQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ReportingFindReportCategoryQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ReportingReportCategory';
+    id: string;
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ReportingCreateReportCategoryMutationVariables = Exact<{
   payload: ReportingCreateReportCategoryInput;
 }>;
 
-
-export type ReportingCreateReportCategoryMutation = { __typename?: 'Mutation', reportingCreateReportCategory?: { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ReportingCreateReportCategoryMutation = {
+  __typename?: 'Mutation';
+  reportingCreateReportCategory?: {
+    __typename?: 'ReportingReportCategory';
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ReportingUpdateReportCategoryByIdMutationVariables = Exact<{
   payload: ReportingUpdateReportCategoryByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingUpdateReportCategoryByIdMutation = { __typename?: 'Mutation', reportingUpdateReportCategoryById?: { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ReportingUpdateReportCategoryByIdMutation = {
+  __typename?: 'Mutation';
+  reportingUpdateReportCategoryById?: {
+    __typename?: 'ReportingReportCategory';
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ReportingUpdateReportCategoriesMutationVariables = Exact<{
   payload: ReportingUpdateReportCategoriesInput;
@@ -11439,73 +22183,367 @@ export type ReportingUpdateReportCategoriesMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingUpdateReportCategoriesMutation = { __typename?: 'Mutation', reportingUpdateReportCategories: Array<{ __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ReportingUpdateReportCategoriesMutation = {
+  __typename?: 'Mutation';
+  reportingUpdateReportCategories: Array<{
+    __typename?: 'ReportingReportCategory';
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ReportingDeleteReportCategoryByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingDeleteReportCategoryByIdMutation = { __typename?: 'Mutation', reportingDeleteReportCategoryById?: { __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ReportingDeleteReportCategoryByIdMutation = {
+  __typename?: 'Mutation';
+  reportingDeleteReportCategoryById?: {
+    __typename?: 'ReportingReportCategory';
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ReportingDeleteReportCategoriesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ReportingDeleteReportCategoriesMutation = {
+  __typename?: 'Mutation';
+  reportingDeleteReportCategories: Array<{
+    __typename?: 'ReportingReportCategory';
+    rowId: number;
+    name: string;
+    color: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type ReportingDeleteReportCategoriesMutation = { __typename?: 'Mutation', reportingDeleteReportCategories: Array<{ __typename?: 'ReportingReportCategory', rowId: number, name: string, color: string, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type ReportingReportFieldsFragment = { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null };
+export type ReportingReportFieldsFragment = {
+  __typename?: 'ReportingReport';
+  rowId: number;
+  definitionKey: string;
+  name: string;
+  description?: string | null;
+  categoryId: string;
+  owner?: string | null;
+  updateFrequency?: string | null;
+  selection: any;
+  isSystem: boolean;
+  accountId?: string | null;
+  visibility: string;
+  tenantId?: string | null;
+  lastRunAt?: string | null;
+  lastRowCount?: number | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  category?: {
+    __typename?: 'ReportingReportCategory';
+    id: string;
+    rowId: number;
+    name: string;
+    color: string;
+  } | null;
+  favorites?: Array<{
+    __typename?: 'IamAccount';
+    id: string;
+    rowId: number;
+    type: IamAccountTypeEnum;
+    code?: string | null;
+    email?: string | null;
+    username: string;
+    isActive: boolean;
+    tags?: Array<string> | null;
+    scopes?: Array<string> | null;
+    dApplicationCodes: Array<string>;
+    dPermissions: any;
+    dTenants: Array<string>;
+    hasAddChildTenants: boolean;
+    meta?: any | null;
+  } | null> | null;
+};
 
 export type ReportingPaginateReportsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingPaginateReportsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ReportingPaginateReportsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ReportingGetReportsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingGetReportsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ReportingReport', id: string, rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type ReportingGetReportsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ReportingReport';
+    id: string;
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type ReportingFindReportByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingFindReportByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReport', id: string, rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ReportingFindReportByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ReportingReport';
+    id: string;
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ReportingFindReportQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingFindReportQuery = { __typename?: 'Query', object?: { __typename?: 'ReportingReport', id: string, rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ReportingFindReportQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ReportingReport';
+    id: string;
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ReportingCreateReportMutationVariables = Exact<{
   payload: ReportingCreateReportInput;
 }>;
 
-
-export type ReportingCreateReportMutation = { __typename?: 'Mutation', reportingCreateReport?: { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ReportingCreateReportMutation = {
+  __typename?: 'Mutation';
+  reportingCreateReport?: {
+    __typename?: 'ReportingReport';
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ReportingUpdateReportByIdMutationVariables = Exact<{
   payload: ReportingUpdateReportByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingUpdateReportByIdMutation = { __typename?: 'Mutation', reportingUpdateReportById?: { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ReportingUpdateReportByIdMutation = {
+  __typename?: 'Mutation';
+  reportingUpdateReportById?: {
+    __typename?: 'ReportingReport';
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ReportingUpdateReportsMutationVariables = Exact<{
   payload: ReportingUpdateReportsInput;
@@ -11513,189 +22551,640 @@ export type ReportingUpdateReportsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingUpdateReportsMutation = { __typename?: 'Mutation', reportingUpdateReports: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type ReportingUpdateReportsMutation = {
+  __typename?: 'Mutation';
+  reportingUpdateReports: Array<{
+    __typename?: 'ReportingReport';
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type ReportingDeleteReportByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingDeleteReportByIdMutation = { __typename?: 'Mutation', reportingDeleteReportById?: { __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null };
+export type ReportingDeleteReportByIdMutation = {
+  __typename?: 'Mutation';
+  reportingDeleteReportById?: {
+    __typename?: 'ReportingReport';
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null;
+};
 
 export type ReportingDeleteReportsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingDeleteReportsMutation = { __typename?: 'Mutation', reportingDeleteReports: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type ReportingDeleteReportsMutation = {
+  __typename?: 'Mutation';
+  reportingDeleteReports: Array<{
+    __typename?: 'ReportingReport';
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type ReportingGetReportingCatalogReportQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ReportingGetReportingCatalogReportQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type ReportingGetReportingCatalogReportQuery = {
+  __typename?: 'Query';
+  reportingGetReportingCatalogReport: Array<{
+    __typename?: 'ReportingReport';
+    rowId: number;
+    definitionKey: string;
+    name: string;
+    description?: string | null;
+    categoryId: string;
+    owner?: string | null;
+    updateFrequency?: string | null;
+    selection: any;
+    isSystem: boolean;
+    accountId?: string | null;
+    visibility: string;
+    tenantId?: string | null;
+    lastRunAt?: string | null;
+    lastRowCount?: number | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    category?: {
+      __typename?: 'ReportingReportCategory';
+      id: string;
+      rowId: number;
+      name: string;
+      color: string;
+    } | null;
+    favorites?: Array<{
+      __typename?: 'IamAccount';
+      id: string;
+      rowId: number;
+      type: IamAccountTypeEnum;
+      code?: string | null;
+      email?: string | null;
+      username: string;
+      isActive: boolean;
+      tags?: Array<string> | null;
+      scopes?: Array<string> | null;
+      dApplicationCodes: Array<string>;
+      dPermissions: any;
+      dTenants: Array<string>;
+      hasAddChildTenants: boolean;
+      meta?: any | null;
+    } | null> | null;
+  } | null>;
+};
 
 export type ReportingToggleReportFavoriteReportMutationVariables = Exact<{
   payload: ReportingUpdateReportByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ReportingToggleReportFavoriteReportMutation = {
+  __typename?: 'Mutation';
+  reportingToggleReportFavoriteReport: boolean;
+};
 
-export type ReportingToggleReportFavoriteReportMutation = { __typename?: 'Mutation', reportingToggleReportFavoriteReport: boolean };
-
-export type SapIntegrationSapEventLogFieldsFragment = { __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null };
+export type SapIntegrationSapEventLogFieldsFragment = {
+  __typename?: 'SapIntegrationSapEventLog';
+  rowId: number;
+  eventId: string;
+  type: string;
+  time: string;
+  source: string;
+  payload?: any | null;
+  status: SapIntegrationSapEventLogStatusEnum;
+  attempts: number;
+  lastAttemptAt?: string | null;
+  connectionId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type SapIntegrationPaginateSapEventLogsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationPaginateSapEventLogsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type SapIntegrationPaginateSapEventLogsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type SapIntegrationGetSapEventLogsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationGetSapEventLogsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'SapIntegrationSapEventLog', id: string, rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type SapIntegrationGetSapEventLogsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'SapIntegrationSapEventLog';
+    id: string;
+    rowId: number;
+    eventId: string;
+    type: string;
+    time: string;
+    source: string;
+    payload?: any | null;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: number;
+    lastAttemptAt?: string | null;
+    connectionId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type SapIntegrationFindSapEventLogByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationFindSapEventLogByIdQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapEventLog', id: string, rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationFindSapEventLogByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapEventLog';
+    id: string;
+    rowId: number;
+    eventId: string;
+    type: string;
+    time: string;
+    source: string;
+    payload?: any | null;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: number;
+    lastAttemptAt?: string | null;
+    connectionId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationFindSapEventLogQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationFindSapEventLogQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapEventLog', id: string, rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationFindSapEventLogQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapEventLog';
+    id: string;
+    rowId: number;
+    eventId: string;
+    type: string;
+    time: string;
+    source: string;
+    payload?: any | null;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: number;
+    lastAttemptAt?: string | null;
+    connectionId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationDeleteSapEventLogByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationDeleteSapEventLogByIdMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapEventLogById?: { __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationDeleteSapEventLogByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapEventLogById?: {
+    __typename?: 'SapIntegrationSapEventLog';
+    rowId: number;
+    eventId: string;
+    type: string;
+    time: string;
+    source: string;
+    payload?: any | null;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: number;
+    lastAttemptAt?: string | null;
+    connectionId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationDeleteSapEventLogsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type SapIntegrationDeleteSapEventLogsMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapEventLogs: Array<{
+    __typename?: 'SapIntegrationSapEventLog';
+    rowId: number;
+    eventId: string;
+    type: string;
+    time: string;
+    source: string;
+    payload?: any | null;
+    status: SapIntegrationSapEventLogStatusEnum;
+    attempts: number;
+    lastAttemptAt?: string | null;
+    connectionId?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type SapIntegrationDeleteSapEventLogsMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapEventLogs: Array<{ __typename?: 'SapIntegrationSapEventLog', rowId: number, eventId: string, type: string, time: string, source: string, payload?: any | null, status: SapIntegrationSapEventLogStatusEnum, attempts: number, lastAttemptAt?: string | null, connectionId?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type SapIntegrationSapSyncErrorFieldsFragment = { __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null };
+export type SapIntegrationSapSyncErrorFieldsFragment = {
+  __typename?: 'SapIntegrationSapSyncError';
+  rowId: number;
+  source: SapIntegrationSapSyncErrorSourceEnum;
+  entityType: string;
+  entityKey?: string | null;
+  stage: SapIntegrationSapSyncErrorStageEnum;
+  errorMessage: string;
+  payload?: any | null;
+  eventId?: string | null;
+  connectionId?: string | null;
+  occurredAt: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type SapIntegrationPaginateSapSyncErrorsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationPaginateSapSyncErrorsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type SapIntegrationPaginateSapSyncErrorsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type SapIntegrationGetSapSyncErrorsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationGetSapSyncErrorsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'SapIntegrationSapSyncError', id: string, rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type SapIntegrationGetSapSyncErrorsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'SapIntegrationSapSyncError';
+    id: string;
+    rowId: number;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: string;
+    entityKey?: string | null;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: string;
+    payload?: any | null;
+    eventId?: string | null;
+    connectionId?: string | null;
+    occurredAt: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type SapIntegrationFindSapSyncErrorByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationFindSapSyncErrorByIdQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncError', id: string, rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationFindSapSyncErrorByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapSyncError';
+    id: string;
+    rowId: number;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: string;
+    entityKey?: string | null;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: string;
+    payload?: any | null;
+    eventId?: string | null;
+    connectionId?: string | null;
+    occurredAt: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationFindSapSyncErrorQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationFindSapSyncErrorQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncError', id: string, rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationFindSapSyncErrorQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapSyncError';
+    id: string;
+    rowId: number;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: string;
+    entityKey?: string | null;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: string;
+    payload?: any | null;
+    eventId?: string | null;
+    connectionId?: string | null;
+    occurredAt: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationDeleteSapSyncErrorByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationDeleteSapSyncErrorByIdMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncErrorById?: { __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationDeleteSapSyncErrorByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapSyncErrorById?: {
+    __typename?: 'SapIntegrationSapSyncError';
+    rowId: number;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: string;
+    entityKey?: string | null;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: string;
+    payload?: any | null;
+    eventId?: string | null;
+    connectionId?: string | null;
+    occurredAt: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationDeleteSapSyncErrorsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type SapIntegrationDeleteSapSyncErrorsMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapSyncErrors: Array<{
+    __typename?: 'SapIntegrationSapSyncError';
+    rowId: number;
+    source: SapIntegrationSapSyncErrorSourceEnum;
+    entityType: string;
+    entityKey?: string | null;
+    stage: SapIntegrationSapSyncErrorStageEnum;
+    errorMessage: string;
+    payload?: any | null;
+    eventId?: string | null;
+    connectionId?: string | null;
+    occurredAt: string;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type SapIntegrationDeleteSapSyncErrorsMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncErrors: Array<{ __typename?: 'SapIntegrationSapSyncError', rowId: number, source: SapIntegrationSapSyncErrorSourceEnum, entityType: string, entityKey?: string | null, stage: SapIntegrationSapSyncErrorStageEnum, errorMessage: string, payload?: any | null, eventId?: string | null, connectionId?: string | null, occurredAt: string, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type SapIntegrationSapSyncStateFieldsFragment = { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null };
+export type SapIntegrationSapSyncStateFieldsFragment = {
+  __typename?: 'SapIntegrationSapSyncState';
+  rowId: number;
+  connectionId?: string | null;
+  entityType: string;
+  lastSyncAt?: string | null;
+  processedCount: number;
+  failedCount: number;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type SapIntegrationPaginateSapSyncStatesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationPaginateSapSyncStatesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type SapIntegrationPaginateSapSyncStatesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type SapIntegrationGetSapSyncStatesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationGetSapSyncStatesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'SapIntegrationSapSyncState', id: string, rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type SapIntegrationGetSapSyncStatesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'SapIntegrationSapSyncState';
+    id: string;
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type SapIntegrationFindSapSyncStateByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationFindSapSyncStateByIdQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncState', id: string, rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationFindSapSyncStateByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapSyncState';
+    id: string;
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationFindSapSyncStateQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationFindSapSyncStateQuery = { __typename?: 'Query', object?: { __typename?: 'SapIntegrationSapSyncState', id: string, rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationFindSapSyncStateQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'SapIntegrationSapSyncState';
+    id: string;
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationCreateSapSyncStateMutationVariables = Exact<{
   payload: SapIntegrationCreateSapSyncStateInput;
 }>;
 
-
-export type SapIntegrationCreateSapSyncStateMutation = { __typename?: 'Mutation', sapIntegrationCreateSapSyncState?: { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationCreateSapSyncStateMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationCreateSapSyncState?: {
+    __typename?: 'SapIntegrationSapSyncState';
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationUpdateSapSyncStateByIdMutationVariables = Exact<{
   payload: SapIntegrationUpdateSapSyncStateByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationUpdateSapSyncStateByIdMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapSyncStateById?: { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationUpdateSapSyncStateByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationUpdateSapSyncStateById?: {
+    __typename?: 'SapIntegrationSapSyncState';
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationUpdateSapSyncStatesMutationVariables = Exact<{
   payload: SapIntegrationUpdateSapSyncStatesInput;
@@ -11703,426 +23192,1264 @@ export type SapIntegrationUpdateSapSyncStatesMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationUpdateSapSyncStatesMutation = { __typename?: 'Mutation', sapIntegrationUpdateSapSyncStates: Array<{ __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type SapIntegrationUpdateSapSyncStatesMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationUpdateSapSyncStates: Array<{
+    __typename?: 'SapIntegrationSapSyncState';
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type SapIntegrationDeleteSapSyncStateByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type SapIntegrationDeleteSapSyncStateByIdMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncStateById?: { __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null };
+export type SapIntegrationDeleteSapSyncStateByIdMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapSyncStateById?: {
+    __typename?: 'SapIntegrationSapSyncState';
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type SapIntegrationDeleteSapSyncStatesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type SapIntegrationDeleteSapSyncStatesMutation = {
+  __typename?: 'Mutation';
+  sapIntegrationDeleteSapSyncStates: Array<{
+    __typename?: 'SapIntegrationSapSyncState';
+    rowId: number;
+    connectionId?: string | null;
+    entityType: string;
+    lastSyncAt?: string | null;
+    processedCount: number;
+    failedCount: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type SapIntegrationDeleteSapSyncStatesMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncStates: Array<{ __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type ToolsCustomFieldDefinitionFieldsFragment = { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsCustomFieldDefinitionFieldsFragment = {
+  __typename?: 'ToolsCustomFieldDefinition';
+  rowId: number;
+  key: string;
+  groupId: string;
+  labelI18n?: any | null;
+  type: ToolsCustomFieldDefinitionTypeEnum;
+  scale?: number | null;
+  required: boolean;
+  searchable: boolean;
+  filterable: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  translatedLocales?: Array<string> | null;
+  group?: {
+    __typename?: 'ToolsCustomFieldGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsPaginateCustomFieldDefinitionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateCustomFieldDefinitionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateCustomFieldDefinitionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetCustomFieldDefinitionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetCustomFieldDefinitionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
+export type ToolsGetCustomFieldDefinitionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsCustomFieldDefinition';
+    id: string;
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null>;
+};
 
 export type ToolsFindCustomFieldDefinitionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldDefinitionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldDefinitionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldDefinition';
+    id: string;
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsFindCustomFieldDefinitionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldDefinitionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldDefinitionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldDefinition';
+    id: string;
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldDefinitionMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldDefinitionInput;
 }>;
 
-
-export type ToolsCreateCustomFieldDefinitionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldDefinition?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsCreateCustomFieldDefinitionMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldDefinition?: {
+    __typename?: 'ToolsCustomFieldDefinition';
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldDefinitionsMutationVariables = Exact<{
-  payload: Array<InputMaybe<ToolsCreateCustomFieldDefinitionInput>> | InputMaybe<ToolsCreateCustomFieldDefinitionInput>;
+  payload:
+    | Array<InputMaybe<ToolsCreateCustomFieldDefinitionInput>>
+    | InputMaybe<ToolsCreateCustomFieldDefinitionInput>;
 }>;
 
-
-export type ToolsCreateCustomFieldDefinitionsMutation = { __typename?: 'Mutation', toolsCreateCustomFieldDefinitions: boolean };
+export type ToolsCreateCustomFieldDefinitionsMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldDefinitions: boolean;
+};
 
 export type ToolsUpdateCustomFieldDefinitionByIdMutationVariables = Exact<{
   payload: ToolsUpdateCustomFieldDefinitionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsUpdateCustomFieldDefinitionByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateCustomFieldDefinitionById?: {
+    __typename?: 'ToolsCustomFieldDefinition';
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldDefinitionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsDeleteCustomFieldDefinitionByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldDefinitionById?: {
+    __typename?: 'ToolsCustomFieldDefinition';
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldDefinitionsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ToolsDeleteCustomFieldDefinitionsMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldDefinitions: Array<{
+    __typename?: 'ToolsCustomFieldDefinition';
+    rowId: number;
+    key: string;
+    groupId: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    group?: {
+      __typename?: 'ToolsCustomFieldGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      labelI18n?: any | null;
+      sort?: number | null;
+      icon?: string | null;
+      entityTypes?: Array<string> | null;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null>;
+};
 
-export type ToolsDeleteCustomFieldDefinitionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitions: Array<{ __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
-
-export type ToolsCustomFieldEntityFieldsFragment = { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+export type ToolsCustomFieldEntityFieldsFragment = {
+  __typename?: 'ToolsCustomFieldEntity';
+  rowId: number;
+  entityType: string;
+  label?: string | null;
+  isActive: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ToolsPaginateCustomFieldEntitiesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateCustomFieldEntitiesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateCustomFieldEntitiesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetCustomFieldEntitiesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetCustomFieldEntitiesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldEntity', id: string, rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsGetCustomFieldEntitiesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsCustomFieldEntity';
+    id: string;
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsFindCustomFieldEntityByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldEntityByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldEntity', id: string, rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindCustomFieldEntityByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldEntity';
+    id: string;
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsFindCustomFieldEntityQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldEntityQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldEntity', id: string, rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindCustomFieldEntityQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldEntity';
+    id: string;
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldEntityMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldEntityInput;
 }>;
 
-
-export type ToolsCreateCustomFieldEntityMutation = { __typename?: 'Mutation', toolsCreateCustomFieldEntity?: { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsCreateCustomFieldEntityMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldEntity?: {
+    __typename?: 'ToolsCustomFieldEntity';
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldEntitiesMutationVariables = Exact<{
-  payload: Array<InputMaybe<ToolsCreateCustomFieldEntityInput>> | InputMaybe<ToolsCreateCustomFieldEntityInput>;
+  payload:
+    | Array<InputMaybe<ToolsCreateCustomFieldEntityInput>>
+    | InputMaybe<ToolsCreateCustomFieldEntityInput>;
 }>;
 
-
-export type ToolsCreateCustomFieldEntitiesMutation = { __typename?: 'Mutation', toolsCreateCustomFieldEntities: boolean };
+export type ToolsCreateCustomFieldEntitiesMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldEntities: boolean;
+};
 
 export type ToolsUpdateCustomFieldEntityByIdMutationVariables = Exact<{
   payload: ToolsUpdateCustomFieldEntityByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateCustomFieldEntityByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldEntityById?: { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsUpdateCustomFieldEntityByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateCustomFieldEntityById?: {
+    __typename?: 'ToolsCustomFieldEntity';
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldEntityByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteCustomFieldEntityByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldEntityById?: { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsDeleteCustomFieldEntityByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldEntityById?: {
+    __typename?: 'ToolsCustomFieldEntity';
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldEntitiesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ToolsDeleteCustomFieldEntitiesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldEntities: Array<{
+    __typename?: 'ToolsCustomFieldEntity';
+    rowId: number;
+    entityType: string;
+    label?: string | null;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type ToolsDeleteCustomFieldEntitiesMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldEntities: Array<{ __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type ToolsCustomFieldGroupFieldsFragment = { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null };
+export type ToolsCustomFieldGroupFieldsFragment = {
+  __typename?: 'ToolsCustomFieldGroup';
+  rowId: number;
+  code: string;
+  labelI18n?: any | null;
+  sort?: number | null;
+  icon?: string | null;
+  entityTypes?: Array<string> | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  translatedLocales?: Array<string> | null;
+};
 
 export type ToolsPaginateCustomFieldGroupsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateCustomFieldGroupsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateCustomFieldGroupsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetCustomFieldGroupsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetCustomFieldGroupsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
+export type ToolsGetCustomFieldGroupsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsCustomFieldGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null>;
+};
 
 export type ToolsFindCustomFieldGroupByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldGroupByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsFindCustomFieldGroupByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsFindCustomFieldGroupQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldGroupQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsFindCustomFieldGroupQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldGroupMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldGroupInput;
 }>;
 
-
-export type ToolsCreateCustomFieldGroupMutation = { __typename?: 'Mutation', toolsCreateCustomFieldGroup?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsCreateCustomFieldGroupMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldGroup?: {
+    __typename?: 'ToolsCustomFieldGroup';
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldGroupsMutationVariables = Exact<{
-  payload: Array<InputMaybe<ToolsCreateCustomFieldGroupInput>> | InputMaybe<ToolsCreateCustomFieldGroupInput>;
+  payload:
+    | Array<InputMaybe<ToolsCreateCustomFieldGroupInput>>
+    | InputMaybe<ToolsCreateCustomFieldGroupInput>;
 }>;
 
-
-export type ToolsCreateCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsCreateCustomFieldGroups: boolean };
+export type ToolsCreateCustomFieldGroupsMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldGroups: boolean;
+};
 
 export type ToolsUpdateCustomFieldGroupByIdMutationVariables = Exact<{
   payload: ToolsUpdateCustomFieldGroupByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsUpdateCustomFieldGroupByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateCustomFieldGroupById?: {
+    __typename?: 'ToolsCustomFieldGroup';
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldGroupByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsDeleteCustomFieldGroupByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldGroupById?: {
+    __typename?: 'ToolsCustomFieldGroup';
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldGroupsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ToolsDeleteCustomFieldGroupsMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldGroups: Array<{
+    __typename?: 'ToolsCustomFieldGroup';
+    rowId: number;
+    code: string;
+    labelI18n?: any | null;
+    sort?: number | null;
+    icon?: string | null;
+    entityTypes?: Array<string> | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+  } | null>;
+};
 
-export type ToolsDeleteCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroups: Array<{ __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
-
-export type ToolsCustomFieldOptionFieldsFragment = { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null };
+export type ToolsCustomFieldOptionFieldsFragment = {
+  __typename?: 'ToolsCustomFieldOption';
+  rowId: number;
+  definitionId: string;
+  code: string;
+  labelI18n?: any | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  translatedLocales?: Array<string> | null;
+  definition?: {
+    __typename?: 'ToolsCustomFieldDefinition';
+    id: string;
+    rowId: number;
+    key: string;
+    labelI18n?: any | null;
+    type: ToolsCustomFieldDefinitionTypeEnum;
+    scale?: number | null;
+    required: boolean;
+    searchable: boolean;
+    filterable: boolean;
+    translatedLocales?: Array<string> | null;
+  } | null;
+};
 
 export type ToolsPaginateCustomFieldOptionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateCustomFieldOptionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateCustomFieldOptionsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetCustomFieldOptionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetCustomFieldOptionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
+export type ToolsGetCustomFieldOptionsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsCustomFieldOption';
+    id: string;
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null>;
+};
 
 export type ToolsFindCustomFieldOptionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldOptionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldOptionByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldOption';
+    id: string;
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsFindCustomFieldOptionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindCustomFieldOptionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldOption', id: string, rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldOptionQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsCustomFieldOption';
+    id: string;
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldOptionMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldOptionInput;
 }>;
 
-
-export type ToolsCreateCustomFieldOptionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldOption?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsCreateCustomFieldOptionMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldOption?: {
+    __typename?: 'ToolsCustomFieldOption';
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsCreateCustomFieldOptionsMutationVariables = Exact<{
-  payload: Array<InputMaybe<ToolsCreateCustomFieldOptionInput>> | InputMaybe<ToolsCreateCustomFieldOptionInput>;
+  payload:
+    | Array<InputMaybe<ToolsCreateCustomFieldOptionInput>>
+    | InputMaybe<ToolsCreateCustomFieldOptionInput>;
 }>;
 
-
-export type ToolsCreateCustomFieldOptionsMutation = { __typename?: 'Mutation', toolsCreateCustomFieldOptions: boolean };
+export type ToolsCreateCustomFieldOptionsMutation = {
+  __typename?: 'Mutation';
+  toolsCreateCustomFieldOptions: boolean;
+};
 
 export type ToolsUpdateCustomFieldOptionByIdMutationVariables = Exact<{
   payload: ToolsUpdateCustomFieldOptionByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsUpdateCustomFieldOptionByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateCustomFieldOptionById?: {
+    __typename?: 'ToolsCustomFieldOption';
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldOptionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteCustomFieldOptionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptionById?: { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsDeleteCustomFieldOptionByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldOptionById?: {
+    __typename?: 'ToolsCustomFieldOption';
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null;
+};
 
 export type ToolsDeleteCustomFieldOptionsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ToolsDeleteCustomFieldOptionsMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteCustomFieldOptions: Array<{
+    __typename?: 'ToolsCustomFieldOption';
+    rowId: number;
+    definitionId: string;
+    code: string;
+    labelI18n?: any | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    translatedLocales?: Array<string> | null;
+    definition?: {
+      __typename?: 'ToolsCustomFieldDefinition';
+      id: string;
+      rowId: number;
+      key: string;
+      labelI18n?: any | null;
+      type: ToolsCustomFieldDefinitionTypeEnum;
+      scale?: number | null;
+      required: boolean;
+      searchable: boolean;
+      filterable: boolean;
+      translatedLocales?: Array<string> | null;
+    } | null;
+  } | null>;
+};
 
-export type ToolsDeleteCustomFieldOptionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldOptions: Array<{ __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null } | null> };
-
-export type ToolsKeyValueFieldsFragment = { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null };
+export type ToolsKeyValueFieldsFragment = {
+  __typename?: 'ToolsKeyValue';
+  rowId: number;
+  key: string;
+  type: ToolsKeyValueTypeEnum;
+  value?: string | null;
+  isCached: boolean;
+  isActive: boolean;
+  description?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ToolsPaginateKeyValuesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateKeyValuesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateKeyValuesQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetKeyValuesQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetKeyValuesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsKeyValue', id: string, rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsGetKeyValuesQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsKeyValue';
+    id: string;
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsFindKeyValueByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindKeyValueByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsKeyValue', id: string, rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindKeyValueByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsKeyValue';
+    id: string;
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsFindKeyValueQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindKeyValueQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsKeyValue', id: string, rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindKeyValueQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsKeyValue';
+    id: string;
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsCreateKeyValueMutationVariables = Exact<{
   payload: ToolsCreateKeyValueInput;
 }>;
 
-
-export type ToolsCreateKeyValueMutation = { __typename?: 'Mutation', toolsCreateKeyValue?: { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsCreateKeyValueMutation = {
+  __typename?: 'Mutation';
+  toolsCreateKeyValue?: {
+    __typename?: 'ToolsKeyValue';
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsCreateKeyValuesMutationVariables = Exact<{
   payload: Array<InputMaybe<ToolsCreateKeyValueInput>> | InputMaybe<ToolsCreateKeyValueInput>;
 }>;
 
-
-export type ToolsCreateKeyValuesMutation = { __typename?: 'Mutation', toolsCreateKeyValues: boolean };
+export type ToolsCreateKeyValuesMutation = {
+  __typename?: 'Mutation';
+  toolsCreateKeyValues: boolean;
+};
 
 export type ToolsUpdateKeyValueByIdMutationVariables = Exact<{
   payload: ToolsUpdateKeyValueByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateKeyValueByIdMutation = { __typename?: 'Mutation', toolsUpdateKeyValueById?: { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsUpdateKeyValueByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateKeyValueById?: {
+    __typename?: 'ToolsKeyValue';
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsDeleteKeyValueByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteKeyValueByIdMutation = { __typename?: 'Mutation', toolsDeleteKeyValueById?: { __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsDeleteKeyValueByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteKeyValueById?: {
+    __typename?: 'ToolsKeyValue';
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsDeleteKeyValuesMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ToolsDeleteKeyValuesMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteKeyValues: Array<{
+    __typename?: 'ToolsKeyValue';
+    rowId: number;
+    key: string;
+    type: ToolsKeyValueTypeEnum;
+    value?: string | null;
+    isCached: boolean;
+    isActive: boolean;
+    description?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
-export type ToolsDeleteKeyValuesMutation = { __typename?: 'Mutation', toolsDeleteKeyValues: Array<{ __typename?: 'ToolsKeyValue', rowId: number, key: string, type: ToolsKeyValueTypeEnum, value?: string | null, isCached: boolean, isActive: boolean, description?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type ToolsMigrationFieldsFragment = { __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null };
+export type ToolsMigrationFieldsFragment = {
+  __typename?: 'ToolsMigration';
+  rowId: number;
+  name: string;
+  isActive: boolean;
+  isExecuted: boolean;
+  upScript?: string | null;
+  downScript?: string | null;
+  executionOrder?: number | null;
+  executedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ToolsPaginateMigrationsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateMigrationsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateMigrationsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetMigrationsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetMigrationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsMigration', id: string, rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsGetMigrationsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsMigration';
+    id: string;
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsFindMigrationByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindMigrationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsMigration', id: string, rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindMigrationByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsMigration';
+    id: string;
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsFindMigrationQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindMigrationQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsMigration', id: string, rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindMigrationQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsMigration';
+    id: string;
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsUpdateMigrationByIdMutationVariables = Exact<{
   payload: ToolsUpdateMigrationByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateMigrationByIdMutation = { __typename?: 'Mutation', toolsUpdateMigrationById?: { __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsUpdateMigrationByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateMigrationById?: {
+    __typename?: 'ToolsMigration';
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsUpdateMigrationsMutationVariables = Exact<{
   payload: ToolsUpdateMigrationsInput;
@@ -12130,90 +24457,236 @@ export type ToolsUpdateMigrationsMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateMigrationsMutation = { __typename?: 'Mutation', toolsUpdateMigrations: Array<{ __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsUpdateMigrationsMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateMigrations: Array<{
+    __typename?: 'ToolsMigration';
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsDeleteMigrationByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteMigrationByIdMutation = { __typename?: 'Mutation', toolsDeleteMigrationById?: { __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsDeleteMigrationByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteMigrationById?: {
+    __typename?: 'ToolsMigration';
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsDeleteMigrationsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteMigrationsMutation = { __typename?: 'Mutation', toolsDeleteMigrations: Array<{ __typename?: 'ToolsMigration', rowId: number, name: string, isActive: boolean, isExecuted: boolean, upScript?: string | null, downScript?: string | null, executionOrder?: number | null, executedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsDeleteMigrationsMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteMigrations: Array<{
+    __typename?: 'ToolsMigration';
+    rowId: number;
+    name: string;
+    isActive: boolean;
+    isExecuted: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    executionOrder?: number | null;
+    executedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsUpScriptMigrationMutationVariables = Exact<{
   payload: ToolsUpdateMigrationByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpScriptMigrationMutation = { __typename?: 'Mutation', toolsUpScriptMigration: boolean };
+export type ToolsUpScriptMigrationMutation = {
+  __typename?: 'Mutation';
+  toolsUpScriptMigration: boolean;
+};
 
 export type ToolsDownScriptMigrationMutationVariables = Exact<{
   payload: ToolsUpdateMigrationByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDownScriptMigrationMutation = { __typename?: 'Mutation', toolsDownScriptMigration: boolean };
+export type ToolsDownScriptMigrationMutation = {
+  __typename?: 'Mutation';
+  toolsDownScriptMigration: boolean;
+};
 
 export type ToolsRunScriptsMigrationMutationVariables = Exact<{
   payload: ToolsUpdateMigrationByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
+export type ToolsRunScriptsMigrationMutation = {
+  __typename?: 'Mutation';
+  toolsRunScriptsMigration: boolean;
+};
 
-export type ToolsRunScriptsMigrationMutation = { __typename?: 'Mutation', toolsRunScriptsMigration: boolean };
-
-export type ToolsProcedureFieldsFragment = { __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null };
+export type ToolsProcedureFieldsFragment = {
+  __typename?: 'ToolsProcedure';
+  rowId: number;
+  name: string;
+  type: ToolsProcedureTypeEnum;
+  version: number;
+  isActive: boolean;
+  isExecuted: boolean;
+  isUpdated: boolean;
+  upScript?: string | null;
+  downScript?: string | null;
+  sort?: number | null;
+  hash?: string | null;
+  executedAt?: string | null;
+  checkedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
 
 export type ToolsPaginateProceduresQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsPaginateProceduresQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type ToolsPaginateProceduresQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
 
 export type ToolsGetProceduresQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsGetProceduresQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsProcedure', id: string, rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsGetProceduresQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'ToolsProcedure';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsFindProcedureByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindProcedureByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsProcedure', id: string, rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindProcedureByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsProcedure';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsFindProcedureQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsFindProcedureQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsProcedure', id: string, rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsFindProcedureQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'ToolsProcedure';
+    id: string;
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsUpdateProcedureByIdMutationVariables = Exact<{
   payload: ToolsUpdateProcedureByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateProcedureByIdMutation = { __typename?: 'Mutation', toolsUpdateProcedureById?: { __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsUpdateProcedureByIdMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateProcedureById?: {
+    __typename?: 'ToolsProcedure';
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsUpdateProceduresMutationVariables = Exact<{
   payload: ToolsUpdateProceduresInput;
@@ -12221,53 +24694,118 @@ export type ToolsUpdateProceduresMutationVariables = Exact<{
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpdateProceduresMutation = { __typename?: 'Mutation', toolsUpdateProcedures: Array<{ __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsUpdateProceduresMutation = {
+  __typename?: 'Mutation';
+  toolsUpdateProcedures: Array<{
+    __typename?: 'ToolsProcedure';
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsDeleteProcedureByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteProcedureByIdMutation = { __typename?: 'Mutation', toolsDeleteProcedureById?: { __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type ToolsDeleteProcedureByIdMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteProcedureById?: {
+    __typename?: 'ToolsProcedure';
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
 
 export type ToolsDeleteProceduresMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDeleteProceduresMutation = { __typename?: 'Mutation', toolsDeleteProcedures: Array<{ __typename?: 'ToolsProcedure', rowId: number, name: string, type: ToolsProcedureTypeEnum, version: number, isActive: boolean, isExecuted: boolean, isUpdated: boolean, upScript?: string | null, downScript?: string | null, sort?: number | null, hash?: string | null, executedAt?: string | null, checkedAt?: string | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type ToolsDeleteProceduresMutation = {
+  __typename?: 'Mutation';
+  toolsDeleteProcedures: Array<{
+    __typename?: 'ToolsProcedure';
+    rowId: number;
+    name: string;
+    type: ToolsProcedureTypeEnum;
+    version: number;
+    isActive: boolean;
+    isExecuted: boolean;
+    isUpdated: boolean;
+    upScript?: string | null;
+    downScript?: string | null;
+    sort?: number | null;
+    hash?: string | null;
+    executedAt?: string | null;
+    checkedAt?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
 
 export type ToolsUpScriptProcedureMutationVariables = Exact<{
   payload: ToolsUpdateProcedureByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsUpScriptProcedureMutation = { __typename?: 'Mutation', toolsUpScriptProcedure: boolean };
+export type ToolsUpScriptProcedureMutation = {
+  __typename?: 'Mutation';
+  toolsUpScriptProcedure: boolean;
+};
 
 export type ToolsDownScriptProcedureMutationVariables = Exact<{
   payload: ToolsUpdateProcedureByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsDownScriptProcedureMutation = { __typename?: 'Mutation', toolsDownScriptProcedure: boolean };
+export type ToolsDownScriptProcedureMutation = {
+  __typename?: 'Mutation';
+  toolsDownScriptProcedure: boolean;
+};
 
 export type ToolsCheckScriptProcedureMutationVariables = Exact<{
   payload: ToolsUpdateProcedureByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsCheckScriptProcedureMutation = { __typename?: 'Mutation', toolsCheckScriptProcedure: boolean };
+export type ToolsCheckScriptProcedureMutation = {
+  __typename?: 'Mutation';
+  toolsCheckScriptProcedure: boolean;
+};
 
 export type ToolsRunScriptsProcedureMutationVariables = Exact<{
   payload: ToolsUpdateProcedureByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
-
-export type ToolsRunScriptsProcedureMutation = { __typename?: 'Mutation', toolsRunScriptsProcedure: boolean };
+export type ToolsRunScriptsProcedureMutation = {
+  __typename?: 'Mutation';
+  toolsRunScriptsProcedure: boolean;
+};

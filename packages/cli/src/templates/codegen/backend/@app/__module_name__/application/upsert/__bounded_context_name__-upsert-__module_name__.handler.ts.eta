@@ -7,7 +7,14 @@
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
   let importsArray = [
     { items: hasCustomFields ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
-    { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`], path: '@api/graphql.js' },
+    {
+      items: [
+        it.schema.aggregateName,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`,
+      ],
+      path: '@api/graphql.js',
+    },
     {
       items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Upsert${it.fmt.toPascalCase(it.schema.moduleName)}Service`],
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/upsert/${it.fmt.toKebabCase(it.schema.boundedContextName)}-upsert-${it.fmt.toKebabCase(it.schema.moduleName)}.service.js`,
@@ -72,17 +79,26 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     const { customFieldValues, ...basePayload } = payload;
 
 <% } -%>
+<%_
+  /* The upsert handler's payload is typed as the UPDATE-by-id input (every
+     field but id optional, per the createOnly+upsert rule), but the
+     service's own parameter is the CREATE input (required fields) — upsert
+     can insert a new row. The cast bridges that structural gap; it is the
+     established pattern already committed for non-hasCustomFields modules
+     (partner-replica, sap-integration). */
+  const createInputType = it.fmt.toPascalCase(it.schema.boundedContextName) + 'Create' + it.fmt.toPascalCase(it.schema.moduleName) + 'Input';
+_%>
 <% if (isI18nEmbedded) { -%>
 <%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'unconditional', i18nValidateSource: 'payload' }) -%>
 <%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: 'payload' }) -%>
 
     await this.upsertService.main(
-      { ...<%= hasCustomFields ? 'basePayload' : 'payload' %>, ...i18nRecompute },
+      { ...<%= hasCustomFields ? 'basePayload' : 'payload' %>, ...i18nRecompute } as <%= createInputType %>,
       handlerMeta,
     );
 <% } else { -%>
     await this.upsertService.main(
-      <%= hasCustomFields ? 'basePayload' : 'payload' %>,
+      <%= hasCustomFields ? 'basePayload' : 'payload' %> as <%= createInputType %>,
       handlerMeta,
     );
 <% } -%>

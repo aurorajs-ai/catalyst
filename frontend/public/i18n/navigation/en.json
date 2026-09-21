@@ -131,5 +131,7 @@
   "Tools": "Tools",
   "Triage": "Triage inbox",
   "Users": "Users",
-  "WatchlistItems": "Watchlist Items"
+  "WatchlistItems": "Watchlist Items",
+  "CustomFieldParents": "Custom Field Parents",
+  "CustomFieldChildren": "Custom Field Children"
 }

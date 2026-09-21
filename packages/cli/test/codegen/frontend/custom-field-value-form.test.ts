@@ -109,7 +109,7 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       it('renders <au-custom-field-capture-form #customFields> after the static grid', () => {
         expect(rendered).to.match(/<au-custom-field-capture-form[\s\S]*#customFields/);
         expect(rendered).to.contain('[groups]="customFieldGroups()"');
-        expect(rendered).to.contain('[values]="initial()?.customFieldValues ?? []"');
+        expect(rendered).to.contain('[values]="customFieldValuesInitial()"');
         // sibling section, not nested inside the static <form>: the capture
         // form tag must appear AFTER the static form's closing </form>.
         const formCloseIndex = rendered.indexOf('</form>');
@@ -122,6 +122,39 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
         expect(rendered).to.match(/viewChild\(CustomFieldCaptureForm\)/);
         expect(rendered).to.match(/customFieldsValid\s*=\s*computed\(/);
         expect(rendered).to.match(/customFieldsDirty\s*=\s*computed\(/);
+      });
+
+      // Found implementing the fixture bounded context (T-163, group 4): `ng
+      // build` failed with "TS2322: Type 'Maybe<X>[]' is not assignable to
+      // type 'readonly CustomFieldValueRow[]'" — the GraphQL-codegen'd read
+      // type for a nullable list (`[<Aggregate>CustomFieldValue]`, design.md
+      // D5) is `Maybe<T>[]` (individual elements may ALSO be null, not just
+      // the list itself), but the `<au-custom-field-capture-form>`'s `values`
+      // input requires non-null elements. `initial()?.customFieldValues ??
+      // []` handled a null/undefined LIST but not a null ELEMENT inside it.
+      // Plain `tsc --noEmit` never catches this: Angular template bindings
+      // (inside the `template:` backtick string) are invisible to it — only
+      // `ng build`'s AOT compiler parses and type-checks them.
+      it('filters null elements out of customFieldValues before binding [values] (Maybe<T>[] read type)', () => {
+        expect(rendered).to.match(/customFieldValuesInitial\s*=\s*computed\(/);
+        expect(rendered).to.match(/\.filter\(\s*\([^)]*\)\s*(?::[^=]*=>|=>)\s*[^)]*!=\s*null\s*\)/);
+      });
+
+      // Found implementing the fixture bounded context (T-163, group 4): `ng
+      // build` (real Angular AOT template type-checking, which plain `tsc
+      // --noEmit` does NOT perform for template bindings) failed with
+      // "TS2445: Property 'customFieldsValid' is protected" — the generated
+      // detail/list shells (view-frame.eta / dialog-frame.eta) read
+      // `form.customFieldsValid()` / `form.customFieldsDirty()` through an
+      // EXTERNAL `#form` viewChild reference (confirmed above by the "Save
+      // gating" describe block below), so both members must be public. No
+      // isolated single-file typecheck (below) catches this, because nothing
+      // in that check accesses the property from outside the class.
+      it('customFieldsValid/customFieldsDirty are PUBLIC — view-frame/dialog-frame read them through an external #form viewChild', () => {
+        expect(rendered).to.not.match(/protected readonly customFieldsValid/);
+        expect(rendered).to.not.match(/protected readonly customFieldsDirty/);
+        expect(rendered).to.match(/(?<!protected )\breadonly customFieldsValid = computed\(/);
+        expect(rendered).to.match(/(?<!protected )\breadonly customFieldsDirty = computed\(/);
       });
 
       it('includes customFieldValues in the emitted save payload', () => {

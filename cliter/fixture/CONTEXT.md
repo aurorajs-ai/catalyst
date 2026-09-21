@@ -1,0 +1,41 @@
+# Fixture
+
+## Purpose
+
+This bounded context exists only to prove Aurora Catalyst framework capabilities end to end. It
+carries **no business logic** — it is not a domain a real installation would ever ship, and no
+other bounded context may depend on it. Today it is the live proof of the `hasCustomFields`
+capability (write path, required semantics, filtering, boot registration, and the generated
+frontend form/list wiring), covered by `backend/test/acceptance/fixture/`.
+
+## Modules
+
+| Module | Responsibility |
+|--------|----------------|
+| custom-field-parent | `i18nStrategy: table` aggregate with `hasCustomFields: true`. Proves the table-strategy i18n path (the `common/country` module is the pilot) alongside custom fields, and hosts `children` through the `grid-elements-manager` widget. |
+| custom-field-child | Non-i18n aggregate with `hasCustomFields: true`, edited both directly and through the parent's embedded grid (`front.embedSupport: true`, `front.detailMode: dialog`). Proves the plain (no-i18n) path. |
+
+## Key facts
+
+- **No business rules.** This BC has no `business-rules/` catalog and none is expected — there is
+  no domain invariant to crystallize, only framework mechanics to demonstrate.
+- **Nothing depends on it.** No other bounded context's YAML, code, or business rule may reference
+  `fixture/custom-field-parent` or `fixture/custom-field-child`. If a real dependency ever appears,
+  that is a sign the entity has stopped being a fixture and belongs in a real BC instead.
+- **UI footprint.** Generation adds two admin menu entries (Custom Field Parents, Custom Field
+  Children) and their permissions, exactly like any other generated module — nothing hand-wired.
+- **Removal.** Deleting this bounded context means: delete `cliter/fixture/`, the generated
+  `backend/src/@app/fixture/` and `backend/src/@api/fixture/` trees, the generated
+  `frontend/.../apps/fixture/` tree, `backend/test/acceptance/fixture/`, the two entries in
+  `backend/src/@config/drizzle/aurora-drizzle-schema.ts`, the `FixtureModule` import in
+  `backend/src/app.module.ts`, and add a drizzle-kit migration that drops the five fixture tables
+  (`fixture_custom_field_parent`, its `_i18n` companion, `fixture_custom_field_child`, and the two
+  `*_custom_field_value` satellite tables).
+
+## Dependencies
+
+- **Uses**: `tools` (custom-field definition/registration ports, consumed the same way any other
+  `hasCustomFields` consumer does — through `TOOLS_CUSTOM_FIELD_DEFINITION_READER` and
+  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, never a direct import).
+- **Used by**: nothing. If you are about to add a dependency FROM another BC TO `fixture`, stop —
+  that is the wrong direction; copy the pattern you need instead of depending on the fixture.
