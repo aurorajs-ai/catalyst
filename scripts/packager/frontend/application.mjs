@@ -3,10 +3,11 @@
  *
  * Standalone ESM script — run with: node scripts/packager/frontend/application.mjs
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import fg from 'fast-glob';
 import fse from 'fs-extra';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { SyntaxKind } from 'ts-morph';
 import * as codeWriter from '../lib/code-writer.mjs';
 import { cleanPublish, cleanSourceDirectory, copyToCLI } from '../lib/index.mjs';
@@ -366,9 +367,7 @@ function cleanNavMainIcons() {
   const commentRanges = hubSpread?.getLeadingCommentRanges() ?? [];
   if (commentRanges.length > 0) {
     // Start at the preceding newline so the whole comment line (indentation included) goes away.
-    const lineStart = sourceFile
-      .getFullText()
-      .lastIndexOf('\n', commentRanges[0].getPos());
+    const lineStart = sourceFile.getFullText().lastIndexOf('\n', commentRanges[0].getPos());
     sourceFile.replaceText([lineStart, commentRanges[commentRanges.length - 1].getEnd()], '');
   }
 
@@ -398,30 +397,35 @@ function cleanNavMainIcons() {
 }
 
 /**
- * Swap the `CurrentAccountService` provider in `aurora.provider.ts` from the IAM adapter
- * to the framework-default anonymous adapter.
+ * Applies every `aurora.provider.ts` scaffold edit to an already-loaded source file:
  *
- * In the catalyst dev repo, `aurora.provider.ts` wires `CurrentAccountIamAdapter` (the IAM
- * bounded context is always present). A clean scaffold (no IAM) would fail to resolve that
- * import. This step:
- *  - Removes the `CurrentAccountIamAdapter` import from the iam bounded-context path.
- *  - Removes the `{ provide: CurrentAccountService, useClass: CurrentAccountIamAdapter }` element.
- *  - Adds an import for `AnonymousCurrentAccountAdapter` from `@aurora`.
- *  - Adds `{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }` in its place.
+ *  1. Swaps the `CurrentAccountService` provider from the IAM adapter to the framework-default
+ *     anonymous adapter (unchanged behavior — see the two steps below).
+ *  2. Strips the `CustomFieldCatalogService` binding entirely (complete-custom-fields-capability,
+ *     task 3.5): the scaffold ships with no `tools` bounded context, so there is nothing to bind
+ *     the port to — unlike `CurrentAccountService`, there is no framework-default adapter to swap
+ *     in, and `provideAuthenticatedInitializer` does not reference this port, so nothing else in
+ *     the file needs it kept.
  *
- * The `provideAuthenticatedInitializer(() => inject(CurrentAccountService).load())` line is
- * intentionally preserved: it remains intact and now resolves to the anonymous adapter.
+ * Exported — unlike the rest of this pipeline — so `application.test.mjs` can drive it directly
+ * against an in-memory copy of the REAL source file, without running the whole publish pipeline
+ * (which culminates in `copyToCLI()`, writing into the committed CLI mirror — see `monorepo.mjs`'s
+ * `invokedDirectly` guard below for the same problem solved the same way for that template).
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile
  */
-function cleanAuroraProvider() {
-  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
-  const sourceFile = codeWriter.createSourceFile(project, [
-    PUBLISH,
-    'src',
-    'app',
-    'aurora.provider.ts',
-  ]);
-
-  // Remove the IAM-coupled import
+export function applyAuroraProviderClean(sourceFile) {
+  // ── 1. CurrentAccountService: IAM adapter → anonymous adapter ──────────────────────────────
+  // In the catalyst dev repo, `aurora.provider.ts` wires `CurrentAccountIamAdapter` (the IAM
+  // bounded context is always present). A clean scaffold (no IAM) would fail to resolve that
+  // import. This step:
+  //  - Removes the `CurrentAccountIamAdapter` import from the iam bounded-context path.
+  //  - Removes the `{ provide: CurrentAccountService, useClass: CurrentAccountIamAdapter }` element.
+  //  - Adds an import for `AnonymousCurrentAccountAdapter` from `@aurora`.
+  //  - Adds `{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }` in its place.
+  //
+  // The `provideAuthenticatedInitializer(() => inject(CurrentAccountService).load())` line is
+  // intentionally preserved: it remains intact and now resolves to the anonymous adapter.
   codeWriter.removeImport(sourceFile, './domains/admin/apps/iam/account/adapters');
 
   // Find the provideAurora arrow function's return array literal.
@@ -456,11 +460,37 @@ function cleanAuroraProvider() {
     '{ provide: CurrentAccountService, useClass: AnonymousCurrentAccountAdapter }',
   );
 
+  // ── 2. CustomFieldCatalogService: strip the tools adapter binding entirely ─────────────────
+  // Removes the adapter's import (from the tools bounded context's data-access), the port's own
+  // `@aurora/components` import (otherwise left dangling — nothing else in the file references
+  // `CustomFieldCatalogService` once its provider entry below is gone), and the
+  // `{ provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter }` element.
+  codeWriter.removeImport(
+    sourceFile,
+    './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter',
+  );
+  codeWriter.removeImport(sourceFile, '@aurora/components');
+  codeWriter.removeProviderFromArray(providerArray, 'CustomFieldCatalogService');
+}
+
+function cleanAuroraProvider() {
+  const project = codeWriter.createProject([PUBLISH, 'tsconfig.json']);
+  const sourceFile = codeWriter.createSourceFile(project, [
+    PUBLISH,
+    'src',
+    'app',
+    'aurora.provider.ts',
+  ]);
+
+  applyAuroraProviderClean(sourceFile);
+
   // Re-format so ts-morph's insertions (which inherit the project's 4-space setting) are
   // normalised back to the file's 2-space style before saving.
   sourceFile.formatText({ indentSize: 2 });
   sourceFile.saveSync();
-  console.log('✓ Cleaned aurora.provider.ts — swapped CurrentAccountIamAdapter → AnonymousCurrentAccountAdapter');
+  console.log(
+    '✓ Cleaned aurora.provider.ts — swapped CurrentAccountIamAdapter → AnonymousCurrentAccountAdapter, stripped CustomFieldCatalogService binding',
+  );
 }
 
 /**
@@ -534,9 +564,7 @@ async function cleanNavigationI18n() {
   for (const lang of ['en', 'es']) {
     const dictPath = `${PUBLISH}/public/i18n/navigation/${lang}.json`;
     const dict = await fse.readJson(dictPath);
-    const kept = Object.fromEntries(
-      Object.entries(dict).filter(([key]) => referenced.has(key)),
-    );
+    const kept = Object.fromEntries(Object.entries(dict).filter(([key]) => referenced.has(key)));
     // Fail loud rather than ship a scaffold with raw i18n keys in the sidebar: an empty keep-set
     // means the reference scan found nothing (a glob/path mistake), not that the dictionary is dead.
     if (Object.keys(kept).length === 0) {
@@ -556,81 +584,85 @@ async function cleanNavigationI18n() {
 
 // ── Execute pipeline ────────────────────────────────────────
 
-// Discover BC directory names once from the source tree; only copyApplication() needs them (see
-// discoverBoundedContextNames() docstring for why). Every wiring clean-step below keys off the
-// apps/ import signal directly and needs no name list.
-const boundedContextNames = discoverBoundedContextNames();
+// Only when invoked directly: importing this file (application.test.mjs does, to reach
+// `applyAuroraProviderClean` directly) must not publish — same guard as `monorepo.mjs`.
+const invokedDirectly =
+  process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-cleanSourceDirectory();
-await copyApplication(boundedContextNames);
-await writeHomePlaceholder();
-await editPackageJson();
-cleanAppRoutes({
-  // The root redirect points to hub/launchpad — a dev-only decision; the scaffold replaces it
-  // with a standalone placeholder home page. This is hub-specific and intentionally hardcoded.
-  from: 'hub/launchpad',
-  comment:
-    "// The scaffold ships a placeholder home page at '/'. Replace it by generating\n" +
-    '      // your first bounded context with the Aurora Catalyst CLI.',
-  replaceWith:
-    "{\n        path: '',\n        loadComponent: () => import('./home/home.component'),\n      }",
-});
-cleanAdminNavigation({
-  // The dev app hardcodes a 'Dashboard' nav item at /dashboard (in `projects`, not `navMain`);
-  // the scaffold drops it (its BC is stripped) and ships no replacement.
-  urlsToRemove: ['/dashboard'],
-});
-cleanEnvironments();
-cleanNavMainIcons();
-cleanAuroraProvider();
-cleanAuroraWidgetProviders();
-await cleanNavigationI18n();
+if (invokedDirectly) {
+  // Discover BC directory names once from the source tree; only copyApplication() needs them
+  // (see discoverBoundedContextNames() docstring for why). Every wiring clean-step below keys
+  // off the apps/ import signal directly and needs no name list.
+  const boundedContextNames = discoverBoundedContextNames();
 
-// ── Post-clean assertions ───────────────────────────────────
-// Guard against future regressions: these wiring files must contain no references to
-// `apps` directories after the strip steps run (every BC is stripped from the
-// scaffold, so any leftover import would dangle and the scaffold would not compile).
-const WIRING_FILES_TO_CHECK = [
-  `${PUBLISH}/src/app/domains/admin/routes.ts`,
-  `${PUBLISH}/src/app/domains/admin/navigation-data.ts`,
-  `${PUBLISH}/src/app/domains/admin/layout/sidebar/nav-main.ts`,
-  `${PUBLISH}/src/app/aurora.provider.ts`,
-  `${PUBLISH}/src/app/aurora-widget.providers.ts`,
-];
-const FORBIDDEN_SUBSTRING = 'apps';
-for (const wiringFile of WIRING_FILES_TO_CHECK) {
-  const content = await fse.readFile(wiringFile, 'utf8');
-  if (content.includes(FORBIDDEN_SUBSTRING)) {
+  cleanSourceDirectory();
+  await copyApplication(boundedContextNames);
+  await writeHomePlaceholder();
+  await editPackageJson();
+  cleanAppRoutes({
+    // The root redirect points to hub/launchpad — a dev-only decision; the scaffold replaces it
+    // with a standalone placeholder home page. This is hub-specific and intentionally hardcoded.
+    from: 'hub/launchpad',
+    comment:
+      "// The scaffold ships a placeholder home page at '/'. Replace it by generating\n" +
+      '      // your first bounded context with the Aurora Catalyst CLI.',
+    replaceWith:
+      "{\n        path: '',\n        loadComponent: () => import('./home/home.component'),\n      }",
+  });
+  cleanAdminNavigation({
+    // The dev app hardcodes a 'Dashboard' nav item at /dashboard (in `projects`, not `navMain`);
+    // the scaffold drops it (its BC is stripped) and ships no replacement.
+    urlsToRemove: ['/dashboard'],
+  });
+  cleanEnvironments();
+  cleanNavMainIcons();
+  cleanAuroraProvider();
+  cleanAuroraWidgetProviders();
+  await cleanNavigationI18n();
+
+  // ── Post-clean assertions ───────────────────────────────────
+  // Guard against future regressions: these wiring files must contain no references to
+  // `apps` directories after the strip steps run (every BC is stripped from the
+  // scaffold, so any leftover import would dangle and the scaffold would not compile).
+  const WIRING_FILES_TO_CHECK = [
+    `${PUBLISH}/src/app/domains/admin/routes.ts`,
+    `${PUBLISH}/src/app/domains/admin/navigation-data.ts`,
+    `${PUBLISH}/src/app/domains/admin/layout/sidebar/nav-main.ts`,
+    `${PUBLISH}/src/app/aurora.provider.ts`,
+    `${PUBLISH}/src/app/aurora-widget.providers.ts`,
+  ];
+  const FORBIDDEN_SUBSTRING = 'apps';
+  for (const wiringFile of WIRING_FILES_TO_CHECK) {
+    const content = await fse.readFile(wiringFile, 'utf8');
+    if (content.includes(FORBIDDEN_SUBSTRING)) {
+      throw new Error(
+        `Packager regression: "${wiringFile}" still contains "${FORBIDDEN_SUBSTRING}" after clean steps. ` +
+          'A clean-step is missing or broken — fix the packager before publishing.',
+      );
+    }
+  }
+  console.log('✓ Verified: no apps references in wiring files');
+
+  // The scaffold's landing route must resolve: the placeholder home component ships, and the
+  // root route loads it. Fail loudly if either half is missing — a broken `/` would ship silently.
+  const HOME_COMPONENT_PATH = `${PUBLISH}/src/app/domains/admin/home/home.component.ts`;
+  if (!(await fse.pathExists(HOME_COMPONENT_PATH))) {
     throw new Error(
-      `Packager regression: "${wiringFile}" still contains "${FORBIDDEN_SUBSTRING}" after clean steps. ` +
-        'A clean-step is missing or broken — fix the packager before publishing.',
+      `Packager regression: placeholder home component missing at "${HOME_COMPONENT_PATH}". ` +
+        'writeHomePlaceholder() did not run or failed.',
     );
   }
-}
-console.log('✓ Verified: no apps references in wiring files');
+  const routesContent = await fse.readFile(`${PUBLISH}/src/app/domains/admin/routes.ts`, 'utf8');
+  if (!routesContent.includes("import('./home/home.component')")) {
+    throw new Error(
+      "Packager regression: routes.ts root route does not load './home/home.component'. " +
+        'cleanAppRoutes() did not rewrite the root redirect into the placeholder home page.',
+    );
+  }
+  console.log('✓ Verified: root route loads the placeholder home page');
 
-// The scaffold's landing route must resolve: the placeholder home component ships, and the root
-// route loads it. Fail loudly if either half is missing — a broken `/` would ship silently.
-const HOME_COMPONENT_PATH = `${PUBLISH}/src/app/domains/admin/home/home.component.ts`;
-if (!(await fse.pathExists(HOME_COMPONENT_PATH))) {
-  throw new Error(
-    `Packager regression: placeholder home component missing at "${HOME_COMPONENT_PATH}". ` +
-      'writeHomePlaceholder() did not run or failed.',
-  );
-}
-const routesContent = await fse.readFile(
-  `${PUBLISH}/src/app/domains/admin/routes.ts`,
-  'utf8',
-);
-if (!routesContent.includes("import('./home/home.component')")) {
-  throw new Error(
-    "Packager regression: routes.ts root route does not load './home/home.component'. " +
-      'cleanAppRoutes() did not rewrite the root redirect into the placeholder home page.',
-  );
-}
-console.log('✓ Verified: root route loads the placeholder home page');
+  await copyToCLI(PUBLISH, CLI_DEST);
+  cleanPublish(PUBLISH);
 
-await copyToCLI(PUBLISH, CLI_DEST);
-cleanPublish(PUBLISH);
-
-console.log('\n🏁 Frontend application published successfully');
+  console.log('\n🏁 Frontend application published successfully');
+}
