@@ -1,10 +1,10 @@
 ## 1. Generator — backend write/read path (TDD, `pnpm cli:test`)
 
-- [ ] 1.1 RED: add failing CLI tests for the SDL of a `hasCustomFields` module. The output field is `customFieldValues: [<Agg>CustomFieldValue]` (nullable). `<Bc><Module>CustomFieldValueInput { definitionId: ID!, value: JSON }` exists, and `customFieldValues` is present on the create and update-by-id inputs. None of this appears for a non-opted module. Verify the new tests fail.
-- [ ] 1.2 GREEN: update the GraphQL `.eta` template (and the REST create/update-by-id DTO templates) until 1.1 passes. Verify with `pnpm cli:test`.
-- [ ] 1.3 RED: add a failing test that no `<bc>-<module>-custom-field-value.resolver.ts` is emitted for an opted-in module, and that the excluded-file list no longer names it. GREEN: delete the stub resolver template and its `getCustomFieldValueExcludedFiles` entry. Verify with `pnpm cli:test`.
-- [ ] 1.4 RED: add failing tests for the new per-module value repository template: upsert on `(parentId, definitionId)`, delete, find by parent id. It must be emitted only when `hasCustomFields` is set and excluded otherwise. GREEN: add the template and the excluded-file entry. Verify with `pnpm cli:test`.
-- [ ] 1.5 RED: add failing tests for the per-module value service template (design D2/D3). The rendered output must:
+- [x] 1.1 RED: add failing CLI tests for the SDL of a `hasCustomFields` module. The output field is `customFieldValues: [<Agg>CustomFieldValue]` (nullable). `<Bc><Module>CustomFieldValueInput { definitionId: ID!, value: JSON }` exists, and `customFieldValues` is present on the create and update-by-id inputs. None of this appears for a non-opted module. Verify the new tests fail.
+- [x] 1.2 GREEN: update the GraphQL `.eta` template (and the REST create/update-by-id DTO templates) until 1.1 passes. Verify with `pnpm cli:test`.
+- [x] 1.3 RED: add a failing test that no `<bc>-<module>-custom-field-value.resolver.ts` is emitted for an opted-in module, and that the excluded-file list no longer names it. GREEN: delete the stub resolver template and its `getCustomFieldValueExcludedFiles` entry. Verify with `pnpm cli:test`.
+- [x] 1.4 RED: add failing tests for the new per-module value repository template: upsert on `(parentId, definitionId)`, delete, find by parent id. It must be emitted only when `hasCustomFields` is set and excluded otherwise. GREEN: add the template and the excluded-file entry. Verify with `pnpm cli:test`.
+- [x] 1.5 RED: add failing tests for the per-module value service template (design D2/D3). The rendered output must:
   - resolve through `TOOLS_CUSTOM_FIELD_DEFINITION_READER` with the module `aggregateName`;
   - reject a duplicated `definitionId`;
   - guard each type (TEXT primitive, NUMBER `toFixed(scale)`, DATE parseable, BOOLEAN strict, SELECT/MULTISELECT shape and `listActiveOptionIds` membership);
@@ -12,15 +12,15 @@
   - throw 400s with `tools.error.customFieldValue*` keys;
   - separate validation (before any transaction) from the write plan (with `tx`).
   GREEN: add the template. Verify with `pnpm cli:test`.
-- [ ] 1.6 RED: add failing tests for the create and update-by-id handler templates of an opted-in module (design D1):
+- [x] 1.6 RED: add failing tests for the create and update-by-id handler templates of an opted-in module (design D1):
   - `customFieldValues` is taken off the payload;
   - validation runs before `db.transaction`;
   - `tx` travels in `repositoryOptions.transaction` to the parent service and the value writes;
   - this holds in all three i18n branches (none, embedded, table).
   GREEN: update both templates. Verify with `pnpm cli:test`.
-- [ ] 1.7 RED: add failing tests that the `createBatch` and `upsert` handler templates of an opted-in module throw a 400 when an item carries a non-empty `customFieldValues`, strip an empty or absent one, and run no required check (design D4). GREEN: update both templates. Verify with `pnpm cli:test`.
-- [ ] 1.8 RED: add failing tests for the per-module boot registration provider template. It must call `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR.register(<aggregateName>, <label>)`, be exported through the module's generated provider list, be excluded when the flag is absent, and leave `<bc>.seeder.ts` untouched (design D6). GREEN: add the template and its wiring. Verify with `pnpm cli:test`.
-- [ ] 1.9 Extend `custom-fields-non-breaking-regression.test.ts` so that a non-opted module's backend output stays byte-identical to its pre-change snapshot. Verify with `pnpm cli:test`.
+- [x] 1.7 RED: add failing tests that the `createBatch` and `upsert` handler templates of an opted-in module throw a 400 when an item carries a non-empty `customFieldValues`, strip an empty or absent one, and run no required check (design D4). GREEN: update both templates. Verify with `pnpm cli:test`.
+- [x] 1.8 RED: add failing tests for the per-module boot registration provider template. It must call `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR.register(<aggregateName>, <label>)`, be exported through the module's generated provider list, be excluded when the flag is absent, and leave `<bc>.seeder.ts` untouched (design D6). GREEN: add the template and its wiring. Verify with `pnpm cli:test`.
+- [x] 1.9 Extend `custom-fields-non-breaking-regression.test.ts` so that a non-opted module's backend output stays byte-identical to its pre-change snapshot. Verify with `pnpm cli:test`.
 
 ## 2. Generator — frontend templates (TDD, `pnpm cli:test`)
 

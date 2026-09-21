@@ -71,6 +71,16 @@ const TOUCHED_TEMPLATES = [
   path.join('backend', '@api', '__module_name__', 'graphql', '__bounded_context_name__-__module_name__.graphql.eta'),
   path.join('backend', '@app', '__module_name__', 'domain', '__bounded_context_name__-__module_name__.field-schema.ts.eta'),
   path.join('backend', '@app', '__module_name__', 'index.ts.eta'),
+  // complete-custom-fields-capability, group 1 (tasks 1.1/1.2/1.6/1.7): the
+  // write-path SDL/DTO surface and the create/update/createBatch/upsert
+  // handlers all gained `<% if (it.schema.hasCustomFields) %>` guards.
+  path.join('backend', '@api', '__module_name__', 'dto', '__bounded_context_name__-create-__module_name__.dto.ts.eta'),
+  path.join('backend', '@api', '__module_name__', 'dto', '__bounded_context_name__-update-__module_name__-by-id.dto.ts.eta'),
+  path.join('backend', '@api', '__module_name__', 'dto', 'index.ts.eta'),
+  path.join('backend', '@app', '__module_name__', 'application', 'create', '__bounded_context_name__-create-__module_name__.handler.ts.eta'),
+  path.join('backend', '@app', '__module_name__', 'application', 'create', '__bounded_context_name__-create-__module_names__.handler.ts.eta'),
+  path.join('backend', '@app', '__module_name__', 'application', 'update', '__bounded_context_name__-update-__module_name__-by-id.handler.ts.eta'),
+  path.join('backend', '@app', '__module_name__', 'application', 'upsert', '__bounded_context_name__-upsert-__module_name__.handler.ts.eta'),
 ];
 
 describe('add-custom-fields — non-breaking regression: flag-absent/false render is byte-identical to pre-change HEAD', () => {

@@ -1,0 +1,27 @@
+<% if (it.schema.hasCustomFields) { -%>
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*/
+<%_
+  const importsArray = [
+    { items: ['ApiProperty'], path: '@nestjs/swagger' },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+export class <%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %>Dto
+{
+ @ApiProperty({
+  type: String,
+  description: 'Id of the tools.custom_field_definition this value belongs to',
+  example: '<%= it.filters.uuid('definitionId') %>',
+ })
+ definitionId: string;
+
+ @ApiProperty({
+  description: 'Value to persist for the definition — shape depends on the definition type (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT). null deletes a persisted value on update.',
+  required: false,
+ })
+ value?: unknown;
+}
+<% } -%>

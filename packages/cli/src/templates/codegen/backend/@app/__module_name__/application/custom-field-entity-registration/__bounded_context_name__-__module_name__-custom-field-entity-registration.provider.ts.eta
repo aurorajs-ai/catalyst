@@ -1,0 +1,43 @@
+<% if (it.schema.hasCustomFields) { -%>
+/**
+* @aurora-catalyst-generated
+* @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
+*
+* complete-custom-fields-capability, group 1, task 1.8 (design.md D6, spec
+* `custom-fields` — "Every hasCustomFields module registers its entity type
+* at boot"). Registers this module's `aggregateName` in `tools`' custom-field
+* entity registry so it appears in the group's `entity_types` selector, with
+* NO hand-written seeder. `register` is idempotent and NEVER overwrites
+* `isActive` (the registrar's own contract — an operator's deactivation
+* survives every reboot).
+*/
+<%_
+  const aggregateName = it.schema.aggregateName;
+  const registrationProviderSymbol = it.customFieldValue.getCustomFieldValueRegistrationProviderSymbol(it.schema);
+  const label = it.customFieldValue.getCustomFieldValueRegistrationLabel(it.schema);
+  const importsArray = [
+    { items: ['Inject', 'Injectable', 'type OnApplicationBootstrap'], path: '@nestjs/common' },
+    {
+      items: [
+        'IToolsCustomFieldEntityRegistrar',
+        'TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR',
+      ],
+      path: '@bridges/tools/custom-field-entity/index.js',
+    },
+  ];
+_%>
+<%~ it.gen.importManager({ imports: importsArray }) %>
+@Injectable()
+export class <%= registrationProviderSymbol %> implements OnApplicationBootstrap
+{
+  constructor(
+    @Inject(TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR)
+    private readonly entityRegistrar: IToolsCustomFieldEntityRegistrar,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void>
+  {
+    await this.entityRegistrar.register('<%= aggregateName %>', '<%= label %>');
+  }
+}
+<% } -%>

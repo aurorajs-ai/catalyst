@@ -120,8 +120,13 @@ _%>
 <% for (const prop of it.filters.getPrimaryKeyPropertiesFromPivotTable(it.schema.aggregateProperties)) { -%>
   <%= it.fmt.toCamelCase(it.filters.getModuleNameFromPropertyRelationship(prop.modulePath)) %>: <%= it.fmt.toPascalCase(it.filters.getAggregateNameFromPropertyRelationship(prop.modulePath)) %>
 <% } -%>
+<%_ /* complete-custom-fields-capability, group 1, task 1.2 (design.md D5): the
+      output relation is an ORDINARY eager-loaded one-to-many, nullable like
+      every other generated navigation list — never non-null, since the
+      relation is only hydrated when the query's `relations` block requests
+      it. No dedicated field resolver exists any more (D5). */ _%>
 <% if (it.schema.hasCustomFields) { -%>
-  customFieldValues: [<%= it.schema.aggregateName %>CustomFieldValue!]!
+  customFieldValues: [<%= it.schema.aggregateName %>CustomFieldValue]
 <% } -%>
 }
 
@@ -131,6 +136,16 @@ type <%= it.schema.aggregateName %>CustomFieldValue {
 <% for (const field of it.customFieldValue.getCustomFieldValueGraphqlFields(it.schema)) { -%>
   <%= field.name %>: <%~ field.sdlType %>
 <% } -%>
+}
+
+<%_ /* task 1.1/1.2 (design.md D1): the write-side input, one item per
+      submitted value. `value` is untyped JSON on purpose — its shape depends
+      on the definition's `type` (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT),
+      resolved and validated server-side by the per-module value service
+      (design.md D2), never by the SDL. */ _%>
+input <%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %> {
+  definitionId: ID!
+  value: JSON
 }
 
 <% } -%>
@@ -158,6 +173,11 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.t
 <% } -%>
 <% } -%>
 <% } -%>
+<%_ /* task 1.1/1.2 (design.md D1): optional on the create input — a module
+      without hasCustomFields never gains this field or the input type. */ _%>
+<% if (it.schema.hasCustomFields) { -%>
+  customFieldValues: [<%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %>!]
+<% } -%>
 }
 
 input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdInput {
@@ -182,6 +202,12 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
   <%= it.fmt.toCamelCase(prop.name) %>: <%= it.mappers.getGraphqlTypeProperty(prop, it.config) %><%= prop.primaryKey ? '!' : '' %>
 <% } -%>
 <% } -%>
+<% } -%>
+<%_ /* task 1.1/1.2 (design.md D1): optional on the update-by-id input — same
+      shape as create, and the ONLY input that ever reaches an existing
+      persisted value row (upsert-by-definition, D3). */ _%>
+<% if (it.schema.hasCustomFields) { -%>
+  customFieldValues: [<%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %>!]
 <% } -%>
 }
 
