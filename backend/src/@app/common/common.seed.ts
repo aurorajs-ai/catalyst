@@ -98,6 +98,123 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion common.country */
+
+  /* #region common.administrativeAreaLevel1 */
+  {
+    id: 'c36e5ef3-fef7-5fe8-8e0b-18961605d127',
+    name: 'common.administrativeAreaLevel1.access',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '2838a64b-6c6e-54f8-b37b-abf8be886fdf',
+    name: 'common.administrativeAreaLevel1.get',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '028094d9-e1d6-52cc-aa3a-df575ce1088a',
+    name: 'common.administrativeAreaLevel1.create',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'd461aa1f-8b47-5da5-b8b5-006bcf244bb7',
+    name: 'common.administrativeAreaLevel1.update',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '333fb581-4cb1-518a-b385-21ed6d9b25c0',
+    name: 'common.administrativeAreaLevel1.upsert',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '647a9d69-08ed-5223-a266-36b8d7a237a8',
+    name: 'common.administrativeAreaLevel1.delete',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  /* #endregion common.administrativeAreaLevel1 */
+
+  /* #region common.administrativeAreaLevel2 */
+  {
+    id: 'cc79d565-28d9-5224-a046-f61f1590aa09',
+    name: 'common.administrativeAreaLevel2.access',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'cb4b0f78-80a2-50cf-9097-db2804785465',
+    name: 'common.administrativeAreaLevel2.get',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '5b7c5cce-ee81-5c66-84c0-fa2d0de44dae',
+    name: 'common.administrativeAreaLevel2.create',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '55f6853c-4665-5034-af4b-461f84ac08b9',
+    name: 'common.administrativeAreaLevel2.update',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'db04c13e-c27d-5308-9832-d1079005a784',
+    name: 'common.administrativeAreaLevel2.upsert',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '012c0ba1-6a79-5719-97cc-1099ce11b77e',
+    name: 'common.administrativeAreaLevel2.delete',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  /* #endregion common.administrativeAreaLevel2 */
+
+  /* #region common.administrativeAreaLevel3 */
+  {
+    id: '0bfd1b08-ce5e-5946-8884-92574a70182b',
+    name: 'common.administrativeAreaLevel3.access',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '78a3ca6a-715a-55f1-ac6e-f166fa309591',
+    name: 'common.administrativeAreaLevel3.get',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: 'f6b9850a-ca6e-540a-87ef-2080dbaf12f8',
+    name: 'common.administrativeAreaLevel3.create',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '358f7afe-ef0c-5215-90da-b1f0838a8bcc',
+    name: 'common.administrativeAreaLevel3.update',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '7a373351-148a-5cdc-a7af-5a9fed59ae30',
+    name: 'common.administrativeAreaLevel3.upsert',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  {
+    id: '8c9811bf-4a9d-5eda-bac7-82a5883cfe3e',
+    name: 'common.administrativeAreaLevel3.delete',
+    boundedContextId: '9cbb8085-3d8b-5538-98dd-3ad4cecbe432',
+    roleIds: [],
+  },
+  /* #endregion common.administrativeAreaLevel3 */
 ];
 
 /*
