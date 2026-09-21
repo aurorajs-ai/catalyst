@@ -26,6 +26,12 @@ _%>
 }); _%>
 <% } -%>
 <% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+<%_ importsArray.push({
+  items: [`${it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema)}Dto`],
+  path: `./${it.fmt.toKebabCase(it.schema.boundedContextName)}-${it.fmt.toKebabCase(it.schema.moduleName)}-custom-field-value.dto.js`,
+}); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdDto
 {
@@ -100,5 +106,14 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 
 <% } -%>
 <% } -%>
+<% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+  @ApiProperty({
+    type       : [<%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %>Dto],
+    description: 'Custom field values to upsert by definitionId — a null value deletes the persisted row, an omitted definition is left untouched',
+    required   : false,
+  })
+  customFieldValues?: <%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %>Dto[];
+
 <% } -%>
 }

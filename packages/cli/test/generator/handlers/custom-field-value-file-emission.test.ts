@@ -143,12 +143,113 @@ describe('add-custom-fields — file-tree emission gate (back.handler.ts::genera
       expect(content).to.contain("uniqueIndex('iam_tag_custom_field_value_tag_id_definition_id')");
     });
 
-    it('WRITES the custom-field-value resolver file with real content', async () => {
+    // complete-custom-fields-capability, group 1, task 1.3 (design.md D5):
+    // the stub resolver template is DELETED. customFieldValues is now an
+    // ordinary eager-loaded relation with no dedicated field resolver, so no
+    // resolver file is emitted any more — even for an opted-in module.
+    it('does NOT write the custom-field-value resolver file to disk (stub template removed)', async () => {
       await generateApiFiles(buildCtx(schema), makeResult());
-      const filePath = resolverFilePath('tag');
+      expect(fs.existsSync(resolverFilePath('tag'))).to.equal(false);
+    });
+
+    it('WRITES the custom-field-value repository file with real content', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const modKebab = toKebabCase('tag');
+      const filePath = path.join(
+        'src',
+        '@app',
+        'iam',
+        modKebab,
+        'infrastructure',
+        'drizzle',
+        `iam-drizzle-${modKebab}-custom-field-value.repository.ts`,
+      );
       expect(fs.existsSync(filePath)).to.equal(true);
       const content = fs.readFileSync(filePath, 'utf8');
-      expect(content).to.contain('@ResolveField');
+      expect(content).to.contain('IamDrizzleTagCustomFieldValueRepository');
+    });
+
+    it('WRITES the custom-field-value service file with real content', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const modKebab = toKebabCase('tag');
+      const filePath = path.join(
+        'src',
+        '@app',
+        'iam',
+        modKebab,
+        'application',
+        'custom-field-value',
+        `iam-${modKebab}-custom-field-value.service.ts`,
+      );
+      expect(fs.existsSync(filePath)).to.equal(true);
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content).to.contain('IamTagCustomFieldValueService');
+    });
+
+    it('WRITES the custom-field-entity-registration provider file with real content', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const modKebab = toKebabCase('tag');
+      const filePath = path.join(
+        'src',
+        '@app',
+        'iam',
+        modKebab,
+        'application',
+        'custom-field-entity-registration',
+        `iam-${modKebab}-custom-field-entity-registration.provider.ts`,
+      );
+      expect(fs.existsSync(filePath)).to.equal(true);
+      const content = fs.readFileSync(filePath, 'utf8');
+      expect(content).to.contain('OnApplicationBootstrap');
+    });
+  });
+
+  describe('hasCustomFields absent — new write-path templates', () => {
+    const schema = makeSchema({ moduleName: 'tag' });
+
+    it('does NOT write the custom-field-value repository file to disk', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const modKebab = toKebabCase('tag');
+      const filePath = path.join(
+        'src',
+        '@app',
+        'iam',
+        modKebab,
+        'infrastructure',
+        'drizzle',
+        `iam-drizzle-${modKebab}-custom-field-value.repository.ts`,
+      );
+      expect(fs.existsSync(filePath)).to.equal(false);
+    });
+
+    it('does NOT write the custom-field-value service file to disk', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const modKebab = toKebabCase('tag');
+      const filePath = path.join(
+        'src',
+        '@app',
+        'iam',
+        modKebab,
+        'application',
+        'custom-field-value',
+        `iam-${modKebab}-custom-field-value.service.ts`,
+      );
+      expect(fs.existsSync(filePath)).to.equal(false);
+    });
+
+    it('does NOT write the custom-field-entity-registration provider file to disk', async () => {
+      await generateAppFiles(buildCtx(schema), makeResult());
+      const modKebab = toKebabCase('tag');
+      const filePath = path.join(
+        'src',
+        '@app',
+        'iam',
+        modKebab,
+        'application',
+        'custom-field-entity-registration',
+        `iam-${modKebab}-custom-field-entity-registration.provider.ts`,
+      );
+      expect(fs.existsSync(filePath)).to.equal(false);
     });
   });
 });

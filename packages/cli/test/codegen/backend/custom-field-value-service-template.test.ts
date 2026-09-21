@@ -1,0 +1,158 @@
+/**
+ * Backend codegen — per-module custom-field-value service template
+ * (complete-custom-fields-capability change, group 1, task 1.5; design.md
+ * D2/D3).
+ *
+ * The service holds validation AND the write-plan/apply split: steps 1-5
+ * (dedup, resolve, route, option-membership, required check) run BEFORE any
+ * transaction opens; only `applyWritePlan` writes, receiving the caller's
+ * `tx`. Emission is tested at the render level (string assertions), per
+ * design.md D2's own testing note — behavior is proven by the fixture e2e
+ * (group 5), never by unit-testing generated output.
+ */
+
+import { expect } from 'chai';
+import path from 'node:path';
+
+import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
+
+import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+
+const TEMPLATES_DIR = getTemplatesDir();
+
+function templatePath(...segments: string[]): string {
+  return path.join(TEMPLATES_DIR, ...segments);
+}
+
+const SERVICE_TEMPLATE = templatePath(
+  'backend',
+  '@app',
+  '__module_name__',
+  'application',
+  'custom-field-value',
+  '__bounded_context_name__-__module_name__-custom-field-value.service.ts.eta',
+);
+
+const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamCustomFieldsSample',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasCustomFields: true,
+  hasOAuth: false,
+  hasTenant: false,
+  moduleName: 'custom-fields-sample',
+  moduleNames: 'custom-fields-samples',
+};
+
+const TAG_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamTag',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 255, name: 'name', nullable: false, type: 'varchar' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasOAuth: false,
+  hasTenant: false,
+  moduleName: 'tag',
+  moduleNames: 'tags',
+};
+
+function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
+  return { schema };
+}
+
+describe('backend codegen — custom-field-value service template (hasCustomFields: true)', () => {
+  it('injects TOOLS_CUSTOM_FIELD_DEFINITION_READER and the module value repository', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/@Inject\(TOOLS_CUSTOM_FIELD_DEFINITION_READER\)/);
+    expect(rendered).to.contain('IToolsCustomFieldDefinitionReader');
+    expect(rendered).to.contain('IamDrizzleCustomFieldsSampleCustomFieldValueRepository');
+  });
+
+  it('resolves each definition scoped to the module aggregateName as entityType', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/resolveDefinition\([^)]*'IamCustomFieldsSample'/);
+  });
+
+  it('rejects a duplicated definitionId with a 400 naming the customFieldValue key', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.contain('BadRequestException');
+    expect(rendered).to.match(/tools\.error\.customFieldValueDuplicateDefinition/);
+  });
+
+  it('guards TEXT (primitive only), rejecting object/array values', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.TEXT/);
+    expect(rendered).to.match(/typeof value === 'object'/);
+  });
+
+  it('guards NUMBER, rounding to the definition scale with toFixed', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.NUMBER/);
+    expect(rendered).to.contain('.toFixed(');
+    expect(rendered).to.contain('Number.isNaN');
+  });
+
+  it('guards DATE, rejecting an unparseable value', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.DATE/);
+    expect(rendered).to.contain('Date.parse(');
+  });
+
+  it('guards BOOLEAN strictly, WITHOUT coercing with Boolean(value)', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.BOOLEAN/);
+    expect(rendered).to.match(/typeof value !== 'boolean'/);
+    expect(rendered).to.not.match(/valueBoolean:\s*Boolean\(value\)/);
+  });
+
+  it('guards SELECT shape (a string) before checking option membership', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.SELECT\b/);
+    expect(rendered).to.contain("typeof value !== 'string'");
+    expect(rendered).to.contain('listActiveOptionIds(');
+  });
+
+  it('guards MULTISELECT shape (array of strings) before checking option membership', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.MULTISELECT/);
+    expect(rendered).to.contain('Array.isArray(value)');
+    expect(rendered).to.match(/tools\.error\.customFieldValueInvalidOption/);
+  });
+
+  it('runs the required check over the resulting state (persisted ⊕ submitted) via listRequiredDefinitions', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.contain('listRequiredDefinitions(');
+    expect(rendered).to.match(/tools\.error\.customFieldValueRequired/);
+    expect(rendered).to.contain('resultingDefinitionIds');
+  });
+
+  it('separates buildWritePlan (validation) from applyWritePlan (the only method that writes, with tx)', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/async buildWritePlan\(/);
+    expect(rendered).to.match(/async applyWritePlan\(/);
+    // buildWritePlan must not call the repository's write methods
+    const buildWritePlanBody = rendered.split('async buildWritePlan(')[1].split('async applyWritePlan(')[0];
+    expect(buildWritePlanBody).to.not.contain('.upsert(');
+    expect(buildWritePlanBody).to.not.contain('.deleteByDefinitionId(');
+    const applyWritePlanBody = rendered.split('async applyWritePlan(')[1];
+    expect(applyWritePlanBody).to.contain('.upsert(');
+    expect(applyWritePlanBody).to.contain('.deleteByDefinitionId(');
+    expect(applyWritePlanBody).to.contain('transaction: tx');
+  });
+
+  it('renders empty when hasCustomFields is absent', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(TAG_SCHEMA));
+    expect(rendered.trim()).to.equal('');
+  });
+
+  it('renders empty when hasCustomFields is explicitly false', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData({ ...CUSTOM_FIELDS_SCHEMA, hasCustomFields: false }));
+    expect(rendered.trim()).to.equal('');
+  });
+});

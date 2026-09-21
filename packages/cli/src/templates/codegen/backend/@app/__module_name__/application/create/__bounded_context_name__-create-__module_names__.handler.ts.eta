@@ -5,8 +5,9 @@
 <%_
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   const isI18nEmbedded = it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []), it.i18nStrategy);
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
   let importsArray = [
-    { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
+    { items: (isI18nTable || hasCustomFields) ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
     {
       items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleNames)}Service`],
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/create/${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.js`,
@@ -58,6 +59,24 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<boolean>
   {
+<% if (hasCustomFields) { -%>
+<%_ /* complete-custom-fields-capability, group 1, task 1.7 (design.md D4):
+      bulk create rejects any item that carries a non-empty customFieldValues
+      instead of silently dropping it, and runs NO required check (the
+      programmatic write path is out of scope, T-164). An empty/absent field
+      is stripped so the parent service never sees it. */ _%>
+    const invalidItem = payload.find(
+      (item) => Array.isArray(item.customFieldValues) && item.customFieldValues.length > 0,
+    );
+    if (invalidItem) {
+      throw new BadRequestException({
+        message: 'Bulk create does not accept custom field values — use the generated create instead',
+        translation: 'tools.error.customFieldValueBulkNotAllowed',
+      });
+    }
+    const basePayload = payload.map(({ customFieldValues, ...item }) => item);
+
+<% } -%>
 <% if (isI18nTable) { -%>
     // resolve the operation language from the Content-Language header (never the payload)
     const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
@@ -68,7 +87,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       );
 
     await this.createService.main(
-      payload,
+      <%= hasCustomFields ? 'basePayload' : 'payload' %>,
       lang,
       handlerMeta,
     );
@@ -76,7 +95,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
 <%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'union', i18nValidateSource: 'payload' }) -%>
 
     await this.createService.main(
-      payload.map((item) => {
+      <%= hasCustomFields ? 'basePayload' : 'payload' %>.map((item) => {
 <%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: 'item' }) -%>
 
         return { ...item, ...i18nRecompute };
@@ -85,7 +104,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     );
 <% } else { -%>
     await this.createService.main(
-      payload,
+      <%= hasCustomFields ? 'basePayload' : 'payload' %>,
       handlerMeta,
     );
 <% } -%>

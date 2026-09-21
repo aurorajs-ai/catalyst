@@ -24,6 +24,18 @@ _%>
 <% if (hasReadonlyPayloadTypes) { -%>
 export type { <%= it.readonlyPayload.getCreatePayloadTypeName(it.schema) %>, <%= it.readonlyPayload.getUpdateByIdPayloadTypeName(it.schema) %>, <%= it.readonlyPayload.getUpdatePayloadTypeName(it.schema) %> } from './application/<%= it.readonlyPayload.getReadonlyPayloadTypesFileBaseName(it.schema) %>.js';
 <% } -%>
+<%_
+  /* complete-custom-fields-capability, group 1, task 1.8 (design.md D6): the
+     boot registration provider is spread through THIS module's generated
+     provider list, exactly like every other service — never a hand-edit of
+     the BC seeder. */
+  const customFieldEntityRegistrationProviderSymbol = it.schema.hasCustomFields
+    ? it.customFieldValue.getCustomFieldValueRegistrationProviderSymbol(it.schema)
+    : null;
+_%>
+<% if (customFieldEntityRegistrationProviderSymbol) { -%>
+import { <%= customFieldEntityRegistrationProviderSymbol %> } from './application/custom-field-entity-registration/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-entity-registration.provider.js';
+<% } -%>
 
 // 3 - import services
 <% if (it.filters.isAllowPath(it.schema, 'create', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'create', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-create-${it.fmt.toKebabCase(it.schema.moduleName)}.service.ts`)) { -%>
@@ -176,6 +188,9 @@ export {
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
   <% } -%>
+<%_ if (customFieldEntityRegistrationProviderSymbol) { -%>
+  <%= customFieldEntityRegistrationProviderSymbol %>,
+<% } -%>
 };
 
 // 6 - export handlers
@@ -323,4 +338,7 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
   <% } -%>
+<%_ if (customFieldEntityRegistrationProviderSymbol) { -%>
+  <%= customFieldEntityRegistrationProviderSymbol %>,
+<% } -%>
 ];
