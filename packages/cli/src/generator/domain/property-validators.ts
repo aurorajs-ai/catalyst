@@ -95,11 +95,11 @@ export function getSignalFormValidators(property: Property, pathVar = 'path'): s
   const validators: string[] = [];
 
   if (!property.nullable && property.type !== 'boolean') {
-    // add-encrypted-property-type design.md D6: an empty `encrypted` value
-    // means "keep the stored value" in edit mode — the control must stay
-    // editable and MUST NOT block submit there. `required` therefore only
-    // applies in create mode (the effective mode expression mirrors the
-    // `createOnly` `disabled()` rule the form templates already emit).
+    // An empty `encrypted` value means "keep the stored value" in edit mode —
+    // the control must stay editable and MUST NOT block submit there.
+    // `required` therefore only applies in create mode (the effective mode
+    // expression mirrors the `createOnly` `disabled()` rule the form
+    // templates already emit).
     validators.push(
       property.type === 'encrypted'
         ? `required(${pathVar}, { when: () => (this.transportMode() ?? this.mode()) !== 'edit' })`

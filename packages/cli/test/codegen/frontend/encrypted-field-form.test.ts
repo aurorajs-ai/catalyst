@@ -1,14 +1,13 @@
 /**
- * TDD guard — `add-encrypted-property-type` design.md D6: an `encrypted`
- * property renders a WRITE-ONLY masked input (`<aurora-password-input
- * [showGenerate]="false">`, no `<au-hlm-password-strength>`), with
- * omit-on-empty semantics in edit mode and a conditional `required` that
- * only applies in create mode.
+ * TDD guard — an `encrypted` property renders a WRITE-ONLY masked input
+ * (`<aurora-password-input [showGenerate]="false">`, no
+ * `<au-hlm-password-strength>`), with omit-on-empty semantics in edit mode
+ * and a conditional `required` that only applies in create mode.
  *
  * Covers BOTH the standalone form (`__module_name__-form.component.ts.eta`)
  * and the `-form-embed` dialog variant.
  *
- * Regression (design.md D6, spec scenario "the password form is unchanged"):
+ * Regression (spec scenario "the password form is unchanged"):
  * a `password`-only fixture (the pre-existing `iam/credential` /
  * `iam/credential-embed` fixtures) must render BYTE-IDENTICAL output to the
  * pre-change template — captured in
@@ -86,7 +85,7 @@ function extractComponentImports(rendered: string): string {
   return match![1];
 }
 
-describe('encrypted property — form widget (design.md D6)', () => {
+describe('encrypted property — form widget', () => {
   describe('standalone form — partials/fields/encrypted-field.eta dispatch', () => {
     const schema = withFixturesCwd(() => loadSchema('iam', 'encrypted-form-widget'));
     const out = withFixturesCwd(() => render(TEMPLATE_FORM, buildTemplateData(schema)));
@@ -135,6 +134,10 @@ describe('encrypted property — form widget (design.md D6)', () => {
       );
       expect(out).to.include('this.save.emit(payload as unknown as IamEncryptedFormWidget);');
     });
+
+    it("initializes apiToken to '' from the model, in both create and edit mode (read documents never carry it)", () => {
+      expect(out).to.include("apiToken: init?.apiToken ?? '',");
+    });
   });
 
   describe('form-embed variant — same widget + omit-on-empty semantics', () => {
@@ -171,6 +174,10 @@ describe('encrypted property — form widget (design.md D6)', () => {
         /if \(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit' && !payload\.apiToken\) \{\s*delete payload\.apiToken;\s*\}/,
       );
       expect(out).to.include('this.save.emit(payload as unknown as IamEncryptedFormEmbedWidget);');
+    });
+
+    it("initializes apiToken to '' from the model, in both create and edit mode (read documents never carry it)", () => {
+      expect(out).to.include("apiToken: init?.apiToken ?? '',");
     });
   });
 

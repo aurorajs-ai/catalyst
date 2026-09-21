@@ -206,7 +206,7 @@ describe('formatRecord', () => {
     });
   });
 
-  describe('encrypted type — masked on read, identical to secret and password (add-encrypted-property-type)', () => {
+  describe('encrypted type — masked on read, identical to secret and password', () => {
     it('masks a flat encrypted field', () => {
       const schema: FieldSchema[] = [
         { name: 'id', type: 'id' },
@@ -250,7 +250,7 @@ describe('formatRecord', () => {
 
   describe('unregistered type — fail-fast as a server config error (retire-encrypted-type-and-fail-fast-unknown-types)', () => {
     // `encrypted` used to be the canonical example of an unregistered type (it was retired at the
-    // time). `add-encrypted-property-type` re-registers it, so a placeholder that must stay
+    // time). It has since been re-registered as a real type, so a placeholder that must stay
     // UNREGISTERED for this describe block to mean anything can no longer use that literal.
     it('throws InternalServerErrorException when a scalar field declares a type with no registered handler', () => {
       const schema: FieldSchema[] = [{ name: 'secretValue', type: 'unregistered-example-type' }];

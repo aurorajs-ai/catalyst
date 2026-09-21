@@ -137,7 +137,7 @@ describe('masked-property getRaw guard (section 7, Defect C)', () => {
       expect(() => validateMaskedPropertyGetRawExclusion(schema)).to.throw(/password/);
     });
 
-    it('throws when an encrypted property is declared and getRaw is NOT excluded (add-encrypted-property-type)', () => {
+    it('throws when an encrypted property is declared and getRaw is NOT excluded', () => {
       const schema = makeSchema({
         aggregateProperties: [
           { name: 'id', nullable: false, primaryKey: true, type: 'id' },

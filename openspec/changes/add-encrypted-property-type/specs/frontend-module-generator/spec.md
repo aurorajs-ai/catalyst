@@ -44,9 +44,9 @@ The generated list-column file (`<module>.columns.ts`) MUST NOT emit a column fo
 
 #### Scenario: non-secret, non-password properties are unaffected
 
-- **WHEN** an aggregate mixes `secret`, `password`, and other-typed properties
+- **WHEN** an aggregate mixes `secret`, `password`, `encrypted`, and other-typed properties
 - **THEN** every other-typed property SHALL be emitted into columns and the form exactly as before
-- **AND** only `secret` and `password` properties SHALL be omitted from columns
+- **AND** only `secret`, `password` and `encrypted` properties SHALL be omitted from columns
 - **AND** only `secret` properties SHALL be omitted from the form
 
 ## ADDED Requirements

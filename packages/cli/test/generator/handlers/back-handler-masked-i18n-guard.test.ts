@@ -140,7 +140,7 @@ describe('masked-property + embedded i18n guard (Defect J)', () => {
       expect(() => validateMaskedPropertyNotEmbeddedI18n(schema)).to.throw(/secretPhrase/);
     });
 
-    it('throws when an encrypted property also declares isI18n: true (add-encrypted-property-type)', () => {
+    it('throws when an encrypted property also declares isI18n: true', () => {
       const schema = makeSchema({
         aggregateProperties: [
           { name: 'id', nullable: false, primaryKey: true, type: 'id' },

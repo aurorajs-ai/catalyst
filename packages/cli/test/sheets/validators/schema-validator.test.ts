@@ -20,9 +20,8 @@ import {
 // Hard-coded on purpose: this list IS the contract (the `type` enum of
 // aurora-2.0.json minus `manyToMany`). Deriving it from the validator's own
 // source would make the test pass whatever the validator accepts.
-// add-encrypted-property-type: `encrypted` joins the canonical vocabulary,
-// alphabetically between `decimal` and `enum` (matches aurora-2.0.json's
-// enum ordering).
+// `encrypted` sits in the canonical vocabulary alphabetically between
+// `decimal` and `enum` (matches aurora-2.0.json's enum ordering).
 const CANONICAL_TYPES = [
   'array', 'bigint', 'blob', 'blob.long', 'blob.medium', 'blob.tiny',
   'boolean', 'char', 'date', 'dateTime', 'decimal', 'encrypted', 'enum',

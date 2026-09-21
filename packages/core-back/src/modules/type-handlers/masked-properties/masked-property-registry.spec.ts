@@ -36,7 +36,7 @@ describe('masked-property-registry', () => {
       },
     );
 
-    it('recognizes "encrypted" as a masked type (add-encrypted-property-type)', () => {
+    it('recognizes "encrypted" as a masked type', () => {
       expect(isMaskedPropertyType('encrypted')).toBe(true);
     });
   });

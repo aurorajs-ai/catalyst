@@ -215,10 +215,9 @@ describe('property-predicates', () => {
     });
 
     /**
-     * add-encrypted-property-type (design.md D3): `encrypted` joins the
-     * masked-read set. Ciphertext is recoverable only server-side, so it
-     * gets the same fragment/columns/SDL/getRaw/i18n treatment as
-     * `secret`/`password`.
+     * `encrypted` joins the masked-read set. Ciphertext is recoverable only
+     * server-side, so it gets the same fragment/columns/SDL/getRaw/i18n
+     * treatment as `secret`/`password`.
      */
     it('returns true for an encrypted-typed property', () => {
       expect(isMaskedReadProperty(makeProperty({ type: 'encrypted' }))).to.be.true;
@@ -229,7 +228,7 @@ describe('property-predicates', () => {
     });
   });
 
-  describe('isSecretProperty — encrypted is NOT secret (D3: only isMaskedReadProperty grows, forms keep isSecretProperty narrow)', () => {
+  describe('isSecretProperty — encrypted is NOT secret (only isMaskedReadProperty grows, forms keep isSecretProperty narrow)', () => {
     it('returns false for an encrypted-typed property', () => {
       expect(isSecretProperty(makeProperty({ type: 'encrypted' }))).to.be.false;
     });

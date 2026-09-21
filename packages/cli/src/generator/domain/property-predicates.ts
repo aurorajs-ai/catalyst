@@ -56,17 +56,16 @@ export const isSecretProperty = (p: Property): boolean => p.type === 'secret';
 /**
  * `secret`, `password` OR `encrypted` — all three masked on read (`format()`
  * returns `undefined` server-side for all three: `secret` since design.md
- * D1, `password` since BR-OAUTH-APPLICATION-001, `encrypted` since
- * add-encrypted-property-type design.md D3 — its stored ciphertext is
- * recoverable only server-side). Scope extension (design.md D10, approved by
- * the user in scope review): selecting any of them in a fragment/column is
- * dead weight — the value is guaranteed absent — and is the exact cause of
- * the manual `// SECURITY password` fragment trims catalogued in the
- * consumer. Applied at the fragment, list-columns, forced-nullable-SDL, and
- * getRaw/embedded-i18n generation-refusal surfaces; forms deliberately use
- * the narrower `isSecretProperty` — a `password` or `encrypted` control still
- * needs to be writable on create/edit, so both stay in the form (only
- * `secret` is excluded there).
+ * D1, `password` since BR-OAUTH-APPLICATION-001, `encrypted` because its
+ * stored ciphertext is recoverable only server-side). Scope extension
+ * (design.md D10, approved by the user in scope review): selecting any of
+ * them in a fragment/column is dead weight — the value is guaranteed absent
+ * — and is the exact cause of the manual `// SECURITY password` fragment
+ * trims catalogued in the consumer. Applied at the fragment, list-columns,
+ * forced-nullable-SDL, and getRaw/embedded-i18n generation-refusal surfaces;
+ * forms deliberately use the narrower `isSecretProperty` — a `password` or
+ * `encrypted` control still needs to be writable on create/edit, so both
+ * stay in the form (only `secret` is excluded there).
  */
 export const isMaskedReadProperty = (p: Property): boolean =>
   p.type === 'secret' || p.type === 'password' || p.type === 'encrypted';
