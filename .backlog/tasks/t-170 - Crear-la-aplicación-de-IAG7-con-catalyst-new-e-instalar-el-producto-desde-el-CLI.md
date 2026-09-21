@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:31'
-updated_date: '2026-09-18 21:31'
+updated_date: '2026-09-20 20:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -25,6 +25,7 @@ dependencies:
   - T-165
   - T-168
   - T-169
+  - T-176
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
@@ -59,3 +60,12 @@ Test command: pnpm cli:test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-20 20:48
+---
+Se añade la dependencia de T-176: el criterio 3 de esta tarea exige que catalyst new funcione sin pasos manuales, y hoy un backend creado con catalyst new no compila (158 errores de nest build, medido el 2026-09-20 en T-174).
+---
+<!-- COMMENTS:END -->

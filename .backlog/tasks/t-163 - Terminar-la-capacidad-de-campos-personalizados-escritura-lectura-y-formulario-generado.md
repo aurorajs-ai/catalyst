@@ -3,9 +3,10 @@ id: T-163
 title: >-
   Terminar la capacidad de campos personalizados: escritura, lectura y
   formulario generado
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 21:12'
+updated_date: '2026-09-21 17:28'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
