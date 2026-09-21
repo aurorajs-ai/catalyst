@@ -30,6 +30,7 @@
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalOperationTypeFieldSchema } from '@app/business-partner-portal/operation-type/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
 import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
@@ -93,6 +94,7 @@ import { FieldSchema } from '@aurorajs.dev/core-back';
 
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
+  BusinessPartnerPortalOperationType: BusinessPartnerPortalOperationTypeFieldSchema,
   BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
   BusinessPartnerPortalPaymentCollectionMode: BusinessPartnerPortalPaymentCollectionModeFieldSchema,
   BusinessPartnerPortalPaymentMode: BusinessPartnerPortalPaymentModeFieldSchema,

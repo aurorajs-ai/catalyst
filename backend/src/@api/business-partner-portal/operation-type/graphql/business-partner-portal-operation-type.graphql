@@ -1,0 +1,113 @@
+# @aurora-catalyst-generated
+# @source cliter/business-partner-portal/operation-type.aurora.yaml
+
+type BusinessPartnerPortalOperationType {
+  """
+  Unique identifier for the operation type. UUID v4 format, generated automatically on creation. Used as primary key for referencing this operation type from any document or configuration that needs to classify a transaction.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for the operation type. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting.
+  """
+  rowId: GraphQLInt!
+  """
+  Unique operation type code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "NATIONAL", "INTRA_COMMUNITY", "EXTRA_COMMUNITY"). Required and unique across all operation types because tax eligibility rules and integrations reference the type by this stable key instead of by its display name.
+  """
+  code: GraphQLString!
+  """
+  Human-readable name of the operation type displayed in user interfaces and reports (e.g., "National", "Intra-community", "Extra-community"). Required so users can tell operation types apart in selection lists and on invoices, where the code alone is not descriptive enough.
+  """
+  name: GraphQLString!
+  """
+  Free-text explanation of the operation type, such as when it applies and which tax treatment it usually implies. NULL indicates no explanation was provided. Meant as guidance for users choosing an operation type; it is never used for business logic.
+  """
+  description: GraphQLString
+  """
+  Indicates whether the operation type is currently available for use. When false, the operation type should not be offered for new documents, while records that already reference it stay valid. Prefer deactivating over deleting so historical invoices keep their classification. Required field, defaults to true.
+  """
+  isActive: GraphQLBoolean!
+  """
+  Timestamp when the operation type was created. Set automatically on record creation. Part of the audit trail of the catalog, used to know when each classification became available.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this operation type. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Deletion timestamp required by the module contract of the framework. NULL indicates the operation type has not been deleted. Kept for schema consistency with the rest of the bounded context.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input BusinessPartnerPortalCreateOperationTypeInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  description: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input BusinessPartnerPortalUpdateOperationTypeByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input BusinessPartnerPortalUpdateOperationTypesInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  description: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  businessPartnerPortalFindOperationType(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalOperationType
+
+  businessPartnerPortalFindOperationTypeById(
+    id: ID
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalOperationType
+
+  businessPartnerPortalGetOperationTypes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalOperationType]!
+
+  businessPartnerPortalPaginateOperationTypes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  businessPartnerPortalCreateOperationType(
+    payload: BusinessPartnerPortalCreateOperationTypeInput!
+  ): BusinessPartnerPortalOperationType
+
+  businessPartnerPortalUpdateOperationTypeById(
+    payload: BusinessPartnerPortalUpdateOperationTypeByIdInput!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalOperationType
+
+  businessPartnerPortalUpdateOperationTypes(
+    payload: BusinessPartnerPortalUpdateOperationTypesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalOperationType]!
+
+  businessPartnerPortalDeleteOperationTypeById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalOperationType
+
+  businessPartnerPortalDeleteOperationTypes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalOperationType]!
+}

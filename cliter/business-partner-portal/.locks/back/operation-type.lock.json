@@ -1,0 +1,213 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:e7b2536e113465a9d7532e42caced858f8e1aefe",
+      "path": "backend/src/@app/business-partner-portal/business-partner-portal.seed.ts"
+    },
+    {
+      "integrity": "sha1:d5d340072d9fa44f2b782ba6066f4ec769e629c6",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/create/business-partner-portal-create-operation-type.handler.ts"
+    },
+    {
+      "integrity": "sha1:22ce21b45bfe8ced68062326ddb31d8af78605f8",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/create/business-partner-portal-create-operation-type.service.ts"
+    },
+    {
+      "integrity": "sha1:cd61070a38bc7eaff52c836416bfdfcf85de502d",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/delete/business-partner-portal-delete-operation-type-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:bdb6127c1989ccd341e28c064dd350b230304bfd",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/delete/business-partner-portal-delete-operation-type-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4783c75c5aea511cebaf0f74b6316c307ea8bebd",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/delete/business-partner-portal-delete-operation-types.handler.ts"
+    },
+    {
+      "integrity": "sha1:ab3963a8c7518ecd0029ac94d8bbc940d993eb58",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/delete/business-partner-portal-delete-operation-types.service.ts"
+    },
+    {
+      "integrity": "sha1:bcacd972520b6bd00d961a0e4fd326ffc52f52f1",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/find/business-partner-portal-find-operation-type-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:5a1b15d16e2663a3dfb6f145b75c3bde3ea84a67",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/find/business-partner-portal-find-operation-type-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:9fe756e5f80226635df3463a688c4801c7cbf9cd",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/find/business-partner-portal-find-operation-type.handler.ts"
+    },
+    {
+      "integrity": "sha1:9b0c363a3c3c3e18e136d4bf5c97bc0709b79ecd",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/find/business-partner-portal-find-operation-type.service.ts"
+    },
+    {
+      "integrity": "sha1:2378705c9af9316c0b362f02059064da87b799db",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/get/business-partner-portal-get-operation-types.handler.ts"
+    },
+    {
+      "integrity": "sha1:d1f122646911a0430287f778c6186d30df28b7f1",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/get/business-partner-portal-get-operation-types.service.ts"
+    },
+    {
+      "integrity": "sha1:48371f5a1bb53765c4d9349126ab44e1f6d76976",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/paginate/business-partner-portal-paginate-operation-types.handler.ts"
+    },
+    {
+      "integrity": "sha1:020c1313a1761b0e0d1daaccd688403f76d91f8a",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/paginate/business-partner-portal-paginate-operation-types.service.ts"
+    },
+    {
+      "integrity": "sha1:cbf85ccdee89a6641c897fe9f726c4caf347aa82",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/update/business-partner-portal-update-operation-type-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:08aeff9c05af4ac9997da1fbbd102cd93987a5c4",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/update/business-partner-portal-update-operation-type-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:79df898d493e8af1a7c923240494653d56eef66c",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/update/business-partner-portal-update-operation-types.handler.ts"
+    },
+    {
+      "integrity": "sha1:67009b7910d1956242ed20541ccc1f879461e712",
+      "path": "backend/src/@app/business-partner-portal/operation-type/application/update/business-partner-portal-update-operation-types.service.ts"
+    },
+    {
+      "integrity": "sha1:e08e1e940c5fac734f7a21790fab8eded2241e03",
+      "path": "backend/src/@app/business-partner-portal/operation-type/domain/business-partner-portal-operation-type.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:0d7b828f2946c6c49abfb3c26810f19d762a7ed4",
+      "path": "backend/src/@app/business-partner-portal/operation-type/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:b35a265e22ebc14d4a42a05f2cafa05c2da86f57",
+      "path": "backend/src/@app/business-partner-portal/operation-type/index.ts"
+    },
+    {
+      "integrity": "sha1:bcb32a04d7b1860dc703211f16aaa1064d46ca30",
+      "path": "backend/src/@app/business-partner-portal/operation-type/infrastructure/drizzle/business-partner-portal-drizzle-operation-type.repository.ts"
+    },
+    {
+      "integrity": "sha1:0136af0ed3bb395ca087e4ab1b703eb42e0bfde0",
+      "path": "backend/src/@app/business-partner-portal/operation-type/infrastructure/drizzle/business-partner-portal-drizzle-operation-type.schema.ts"
+    },
+    {
+      "integrity": "sha1:0a6dfd3cf10264c7d19b0c92fe7171da7d1cd02b",
+      "path": "backend/src/@app/business-partner-portal/index.ts"
+    },
+    {
+      "integrity": "sha1:381510ca576c1d5446add57411ee05bffa7b2888",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.module.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:83b1f416d7dba7569bc825ae9fd2e1c1bed9bd24",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-create-operation-type.controller.ts"
+    },
+    {
+      "integrity": "sha1:75c66c71b47b066fbe0b8621da56cf8f2dd456a9",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-delete-operation-type-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:137a6f55642527495ce360312d2e0e32313fc9d9",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-delete-operation-types.controller.ts"
+    },
+    {
+      "integrity": "sha1:9b43364a9db202f452acab9226d02320d9e24644",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-find-operation-type-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:18e476394f431fbbf53eff112ab532fda790c6da",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-find-operation-type.controller.ts"
+    },
+    {
+      "integrity": "sha1:7d6d5502ff6d38f39e58b2ac0eeffaa5c8693987",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-get-operation-types.controller.ts"
+    },
+    {
+      "integrity": "sha1:ddddb74e4ae1dfcc4b3765e1f0130fc0b96fbb8c",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-paginate-operation-types.controller.ts"
+    },
+    {
+      "integrity": "sha1:85c4bd33c469108309e3c7de5b2098d29b1de1d8",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-update-operation-type-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:b0e4bc08135433f6552fc2ae0cc92bd8a1674def",
+      "path": "backend/src/@api/business-partner-portal/operation-type/controllers/business-partner-portal-update-operation-types.controller.ts"
+    },
+    {
+      "integrity": "sha1:168d61dd8e9d951ebebde6d4c0c650c24db363b9",
+      "path": "backend/src/@api/business-partner-portal/operation-type/dto/business-partner-portal-operation-type.dto.ts"
+    },
+    {
+      "integrity": "sha1:64ffe99563c989cf3a1f7f3f5140d42ee314c246",
+      "path": "backend/src/@api/business-partner-portal/operation-type/dto/business-partner-portal-create-operation-type.dto.ts"
+    },
+    {
+      "integrity": "sha1:e6778500421b2b230e06da2e85d0d7371be3be6b",
+      "path": "backend/src/@api/business-partner-portal/operation-type/dto/business-partner-portal-update-operation-type-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:e6d0de76c62845e87760adf5e5f60e35d01fe134",
+      "path": "backend/src/@api/business-partner-portal/operation-type/dto/business-partner-portal-update-operation-types.dto.ts"
+    },
+    {
+      "integrity": "sha1:0eeb4f0dab6cc767a57da749d70d93287c2934fd",
+      "path": "backend/src/@api/business-partner-portal/operation-type/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:4132a0c9241ac3aabfc7f61668b8784166fde1fa",
+      "path": "backend/src/@api/business-partner-portal/operation-type/graphql/business-partner-portal-operation-type.graphql"
+    },
+    {
+      "integrity": "sha1:ee511d5e0643b7389de81c3604f4d408f924dcd7",
+      "path": "backend/src/@api/business-partner-portal/operation-type/index.ts"
+    },
+    {
+      "integrity": "sha1:a9e61f73217207f83363de820d0a46e3497beb69",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-create-operation-type.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4bc3f20e2c19b25cfaa7a0f1d5d2d632e416fb21",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-delete-operation-type-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:20655fec90075f243ae706ab1962c96aefacf31a",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-delete-operation-types.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ede008a228d2f7be52e65d5dea84c422be04ef52",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-find-operation-type-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9e710f4ba70d429c43a660def86e4e4a8120822a",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-find-operation-type.resolver.ts"
+    },
+    {
+      "integrity": "sha1:41ac3dd65e786f8a77c8a8d98a3f73156a24b762",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-get-operation-types.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6fd89bc7441e820df56dad7ad405dfbd746da687",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-paginate-operation-types.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e18628e23ea539528372645349946cb5168a528c",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-update-operation-type-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:dbdc27ffc818a0cf3c55cff5584de75d66f435e1",
+      "path": "backend/src/@api/business-partner-portal/operation-type/resolvers/business-partner-portal-update-operation-types.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
