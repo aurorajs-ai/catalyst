@@ -38,6 +38,18 @@
     },
     "Website": "Sitio web"
   },
+  "operation-type": {
+    "Code": "Código",
+    "Description": "Descripción",
+    "IsActive": "Activo",
+    "Name": "Nombre",
+    "NoOperationTypesFound": "No se encontraron tipos de operación.",
+    "OperationType": "Tipo de operación",
+    "OperationTypeDetails": "Detalles del tipo de operación",
+    "OperationTypeDetailsDescription": "Completa la información del tipo de operación.",
+    "RowId": "ID de fila",
+    "Title": "Tipos de operación"
+  },
   "partner-contact": {
     "Account": "Cuenta",
     "AccountId": "Cuenta",
