@@ -1,0 +1,207 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ */
+import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type BusinessPartnerPortalLegalEntity } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+
+export const getLegalEntityStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<BusinessPartnerPortalLegalEntity>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+    {
+      accessorKey: 'rowId',
+      id: 'rowId',
+      size: 100,
+      label: () => translator?.translate('business-partner-portal.legal-entity.RowId') ?? 'RowId',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'code',
+      id: 'code',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('business-partner-portal.legal-entity.Code') ?? 'Code',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'externalId',
+      id: 'externalId',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.ExternalId') ?? 'ExternalId',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'name',
+      id: 'name',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('business-partner-portal.legal-entity.Name') ?? 'Name',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'legalName',
+      id: 'legalName',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.LegalName') ?? 'LegalName',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'tin',
+      id: 'tin',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('business-partner-portal.legal-entity.Tin') ?? 'Tin',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'registrationNumber',
+      id: 'registrationNumber',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.RegistrationNumber') ??
+        'RegistrationNumber',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'addressLine1',
+      id: 'addressLine1',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.AddressLine1') ??
+        'AddressLine1',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'addressLine2',
+      id: 'addressLine2',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.AddressLine2') ??
+        'AddressLine2',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'city',
+      id: 'city',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('business-partner-portal.legal-entity.City') ?? 'City',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'postalCode',
+      id: 'postalCode',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.PostalCode') ?? 'PostalCode',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.country?.name ?? '',
+      id: 'country.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'country' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.Country') ?? 'Country',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'mailboxAddress',
+      id: 'mailboxAddress',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.MailboxAddress') ??
+        'MailboxAddress',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'isConfigurationComplete',
+      id: 'isConfigurationComplete',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.IsConfigurationComplete') ??
+        'IsConfigurationComplete',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'isActive',
+      id: 'isActive',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.IsActive') ?? 'IsActive',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+  ];
+};
