@@ -30,6 +30,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`). Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documentos de factura subidos por proveedores para procesamiento OCR/ERP externo (diseño original: SAP VIM). Trackea ciclo completo: subida, envio a procesamiento, OCR, vinculacion con purchase-invoice-header resultante.                                                         |
+| `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD IAG7: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
 | `operation-type`          | BusinessPartnerPortalOperationType           | Catalogo maestro de tipos de operacion (nacional, intracomunitaria, extracomunitaria, ...). Decide que impuestos son elegibles en una factura. Campos: `code` unico, `name`, `description`, `isActive`. Sin relaciones con otros modulos por ahora.                                    |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
@@ -285,13 +286,13 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Uses (imports from)
 
 - **iam/user**: Credenciales de portal para contactos (avoidConstraint: true)
-- **common/country**: Paises para direcciones (avoidConstraint: true) — **fase 2**, via `partner-address`
-- **common/administrative-area-level-1**: Estados/provincias (avoidConstraint: true) — **fase 2**, via `partner-address`
-- **common/administrative-area-level-2**: Condados/distritos (avoidConstraint: true) — **fase 2**, via `partner-address`
-- **common/administrative-area-level-3**: Municipios/localidades (avoidConstraint: true) — **fase 2**, via `partner-address`
+- **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true) — activa desde que `legal-entity` se genero; `common/country` ya esta generado en este backend.
+- **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true) — activa desde que ese modulo de `common` se genero.
+- **common/administrative-area-level-2**: Condados/distritos, mismo modulo y misma relacion.
+- **common/administrative-area-level-3**: Municipios/localidades, mismo modulo y misma relacion.
 
-> Las cuatro dependencias de `common/*` solo se activan cuando `partner-address` se genere en fase 2.
-> Ninguno de los 9 modulos de fase 1 depende del BC `common`.
+> Las cuatro dependencias hacia `common/*` (`country` y `administrativeAreaLevel1/2/3`) estan activas
+> en `legal-entity`. `partner-address` sigue en **fase 2**, pendiente de ese modulo por separado.
 
 ### Used by (potential consumers)
 
@@ -308,6 +309,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 - `BusinessPartnerPortalSalesInvoiceHeader` - Documento de venta
 - `BusinessPartnerPortalPurchaseInvoiceHeader` - Documento de compra
 - `BusinessPartnerPortalSupplierDocument` - Documento subido por proveedor
+- `BusinessPartnerPortalLegalEntity` - Sociedad de la holding (configuracion)
 
 ### Indices Importantes
 
@@ -330,6 +332,10 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 | supplier-document         | externalDocumentId    | index  | Callback sistema externo (OCR/ERP) |
 | supplier-document         | fileHash              | index  | Deteccion duplicados       |
 | supplier-document         | errorCode             | index  | Analisis errores           |
+| legal-entity              | code                  | unique | Clave de negocio del portal |
+| legal-entity              | externalId            | index  | Codigo de sociedad SAP     |
+| legal-entity              | name                  | index  | Busqueda por nombre        |
+| legal-entity              | tin                   | index  | Busqueda por NIF/CIF       |
 
 > Corregido `sapDocumentId` → `externalDocumentId`: el campo real en `supplier-document.aurora.yaml`
 > usa nomenclatura generica multi-ERP, no especifica de SAP.
