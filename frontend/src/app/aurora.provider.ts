@@ -5,7 +5,13 @@ import {
   type Provider,
 } from '@angular/core';
 import type { CanActivateFn } from '@angular/router';
-import { CustomFieldCatalogService } from '@aurora/components';
+// File-level alias (HR-BARRELS-004 case 9 — a declared alias table entry, not a bare deep-path),
+// NOT the folder's `custom-field-capture-form` barrel: this file is eager (loaded at bootstrap),
+// and that barrel ALSO `export *`s the `CustomFieldCaptureForm` Angular component (and
+// transitively its Spartan combobox/date-picker/calendar deps, ~150 KB) — esbuild cannot
+// tree-shake a co-exported component out of a barrel (its `ɵcmp` definition is a non-pure call),
+// so importing only the class NAME still pulled the whole component in. Measured.
+import { CustomFieldCatalogService } from '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,

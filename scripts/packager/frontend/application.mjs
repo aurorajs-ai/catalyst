@@ -462,14 +462,20 @@ export function applyAuroraProviderClean(sourceFile) {
 
   // ── 2. CustomFieldCatalogService: strip the tools adapter binding entirely ─────────────────
   // Removes the adapter's import (from the tools bounded context's data-access), the port's own
-  // `@aurora/components` import (otherwise left dangling — nothing else in the file references
-  // `CustomFieldCatalogService` once its provider entry below is gone), and the
+  // `@aurora/components/custom-field-capture-form/custom-field-catalog.service` import (a
+  // file-level tsconfig alias, deliberately NOT the folder's `index.ts` barrel — see the matching
+  // comment in `frontend/src/app/aurora.provider.ts` for why; otherwise left dangling, since
+  // nothing else in the file references `CustomFieldCatalogService` once its provider entry
+  // below is gone), and the
   // `{ provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter }` element.
   codeWriter.removeImport(
     sourceFile,
     './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter',
   );
-  codeWriter.removeImport(sourceFile, '@aurora/components');
+  codeWriter.removeImport(
+    sourceFile,
+    '@aurora/components/custom-field-capture-form/custom-field-catalog.service',
+  );
   codeWriter.removeProviderFromArray(providerArray, 'CustomFieldCatalogService');
 }
 
