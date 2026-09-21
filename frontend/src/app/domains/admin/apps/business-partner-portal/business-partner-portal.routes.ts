@@ -9,6 +9,11 @@ import {
   businessPartnerNewResolver,
 } from './business-partner/data-access';
 import {
+  operationTypeDetailResolver,
+  operationTypeListResolver,
+  operationTypeNewResolver,
+} from './operation-type/data-access';
+import {
   paymentCollectionModeDetailResolver,
   paymentCollectionModeListResolver,
   paymentCollectionModeNewResolver,
@@ -145,5 +150,22 @@ export const businessPartnerPortalRoutes: Routes = [
     loadComponent: () => import('./business-partner/features/business-partner-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: businessPartnerDetailResolver },
+  },
+  {
+    path: 'operation-type',
+    loadComponent: () => import('./operation-type/features/operation-type-list.component'),
+    resolve: { pagination: operationTypeListResolver },
+  },
+  {
+    path: 'operation-type/new',
+    loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: operationTypeNewResolver },
+  },
+  {
+    path: 'operation-type/edit/:id',
+    loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: operationTypeDetailResolver },
   },
 ];
