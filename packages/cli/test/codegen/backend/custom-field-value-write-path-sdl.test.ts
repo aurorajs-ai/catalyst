@@ -55,6 +55,8 @@ const UPDATE_BY_ID_DTO_TEMPLATE = templatePath(
   '__bounded_context_name__-update-__module_name__-by-id.dto.ts.eta',
 );
 
+const DTO_INDEX_TEMPLATE = templatePath('backend', '@api', '__module_name__', 'dto', 'index.ts.eta');
+
 const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamCustomFieldsSample',
   aggregateProperties: [
@@ -158,6 +160,28 @@ describe('backend codegen — write-path SDL/DTO surface (hasCustomFields: true)
     it('does NOT add the field for a module without hasCustomFields', () => {
       const rendered = render(UPDATE_BY_ID_DTO_TEMPLATE, buildTemplateData(TAG_SCHEMA));
       expect(rendered).to.not.contain('customFieldValues');
+      expect(rendered).to.not.contain('CustomFieldValue');
+    });
+  });
+
+  describe('REST DTO barrel (dto/index.ts.eta)', () => {
+    it('re-exports the custom-field-value input DTO from the sibling file', () => {
+      const rendered = render(DTO_INDEX_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(
+        /export \{ IamCustomFieldsSampleCustomFieldValueInputDto \} from '\.\/iam-custom-fields-sample-custom-field-value\.dto\.js'/,
+      );
+    });
+
+    it('does NOT re-export it for a module without hasCustomFields', () => {
+      const rendered = render(DTO_INDEX_TEMPLATE, buildTemplateData(TAG_SCHEMA));
+      expect(rendered).to.not.contain('CustomFieldValue');
+    });
+
+    it('does NOT re-export it when hasCustomFields is explicitly false', () => {
+      const rendered = render(
+        DTO_INDEX_TEMPLATE,
+        buildTemplateData({ ...CUSTOM_FIELDS_SCHEMA, hasCustomFields: false }),
+      );
       expect(rendered).to.not.contain('CustomFieldValue');
     });
   });
