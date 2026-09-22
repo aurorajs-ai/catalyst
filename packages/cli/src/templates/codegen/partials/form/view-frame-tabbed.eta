@@ -85,7 +85,9 @@
   // Same hasCustomFields Save-gate branch as view-frame.eta (design.md D7,
   // complete-custom-fields-capability, group 2, task 2.2) — Save is gated on
   // the static form AND the custom-field section both being valid, plus
-  // either section being dirty.
+  // either section being dirty. Same T-163 finding 6 (translation lock-out)
+  // rationale as view-frame.eta applies here — see that file for the full
+  // comment.
   const ccHasCustomFields = Boolean(it.schema.hasCustomFields);
 _%>
       <!-- Header -->
@@ -125,7 +127,9 @@ _%>
 <% } -%>
         <button
           type="submit"
-<% if (ccHasCustomFields) { -%>
+<% if (ccHasCustomFields && it.isI18n) { -%>
+          [disabled]="form.disableNotI18nFields() ? (form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()) : (form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading())"
+<% } else if (ccHasCustomFields) { -%>
           [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
 <% } else { -%>
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
