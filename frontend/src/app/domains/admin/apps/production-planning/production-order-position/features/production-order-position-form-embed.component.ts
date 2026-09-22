@@ -153,7 +153,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         }
 
         @if (signalForm.roomIds().value().length > 0) {
-          <hlm-field class="col-span-12 md:col-span-3">
+          <hlm-field class="col-span-12 md:col-span-6">
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-position.Equipments') }}
             </label>
