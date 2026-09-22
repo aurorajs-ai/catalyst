@@ -1,10 +1,10 @@
 ---
 id: T-128
 title: Adaptar supplier-document como documento recibido en bruto
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-21 18:58'
+updated_date: '2026-09-22 08:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
