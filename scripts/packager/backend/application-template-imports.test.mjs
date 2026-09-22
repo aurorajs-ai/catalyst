@@ -215,6 +215,26 @@ describe('every import in the backend template composition roots resolves, or is
   }
 });
 
+// ── T-163 follow-up A: the fixture BC (cliter/fixture/, design D8: "exists only to prove
+// framework capabilities ... nothing depends on it") must never reach a scaffolded app, exactly
+// like AuthorizationCodeModule/IamModule/OAuthModule/.../ToolsModule above (`cleanAppModule()`
+// in `application.mjs`) ────────────────────────────────────────────────────────────────────────
+describe('the scaffold carries no reference to the fixture BC (D8)', () => {
+  it('app.module.ts imports no FixtureModule and lists none in @Module({ imports })', () => {
+    const content = fs.readFileSync(path.join(SRC_DIR, 'app.module.ts'), 'utf8');
+    assert.ok(
+      !content.includes('FixtureModule'),
+      'app.module.ts must not import or register FixtureModule — the fixture BC is a ' +
+        'framework-capability demo (design D8) with no business logic, never meant to ship ' +
+        'in a scaffolded app',
+    );
+    assert.ok(
+      !content.includes('@api/fixture'),
+      'app.module.ts must carry no @api/fixture specifier',
+    );
+  });
+});
+
 // ── package fragments: no tsconfig of their own, so a hand-built specifier is the only risk ────
 
 /** Every `.ts` file under `dir`, recursively — the package fragments carry no `dist`/`node_modules`. */

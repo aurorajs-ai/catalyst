@@ -320,7 +320,9 @@ describe('CustomFieldCaptureForm', () => {
       {
         groupId: 'g1',
         label: 'General',
-        definitions: [{ definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false }],
+        definitions: [
+          { definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false },
+        ],
       },
     ]);
 

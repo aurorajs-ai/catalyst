@@ -22,12 +22,7 @@ export const CUSTOM_FIELD_COLUMN_PREFIX = 'customField.';
  * translation never matches against the real property.
  */
 export type CustomFieldValueColumn =
-  | 'valueText'
-  | 'valueNumber'
-  | 'valueDate'
-  | 'valueBoolean'
-  | 'valueOptionId'
-  | 'valueOptionIds';
+  'valueText' | 'valueNumber' | 'valueDate' | 'valueBoolean' | 'valueOptionId' | 'valueOptionIds';
 
 /**
  * One row of a consumer's `<entity>CustomFieldValues` relation (e.g.

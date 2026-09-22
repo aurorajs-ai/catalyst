@@ -1,6 +1,5 @@
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
 import { CommonModule } from '@api/common/common.module.js';
-import { FixtureModule } from '@api/fixture/fixture.module.js';
 import { ProductionPlanningModule } from '@api/production-planning/production-planning.module.js';
 import { ReportingModule } from '@api/reporting/reporting.module.js';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
@@ -46,8 +45,7 @@ import { AppService } from './app.service.js';
     BusinessPartnerPortalModule,
     StorageAccountModule,
     ProductionPlanningModule,
-    CommonModule,
-    FixtureModule,
+    CommonModule
   ],
   controllers: [AppController],
   providers: [AppService],
