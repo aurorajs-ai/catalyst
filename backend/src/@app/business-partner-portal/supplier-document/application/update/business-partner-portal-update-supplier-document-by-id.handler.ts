@@ -67,7 +67,8 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
     if (
       supplierDocument.ocrData !== null &&
       payload.ocrData !== undefined &&
-      'ocrData' in Obj.diffAtomic({ ocrData: payload.ocrData }, { ocrData: supplierDocument.ocrData })
+      'ocrData' in
+        Obj.diffAtomic({ ocrData: payload.ocrData }, { ocrData: supplierDocument.ocrData })
     ) {
       throw new ConflictException(
         `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, ocrData is write-once and cannot be modified once set`,
