@@ -8,6 +8,12 @@
   const i18nFieldNames = it.filters
     .getI18nProperties(it.schema.aggregateProperties ?? [])
     .map((prop) => it.fmt.toCamelCase(it.mappers.getPropertyName(prop)));
+  const i18nTableRelations = it.crossSchema.getI18nTableRelations(it.schema).map((relation) => {
+    const relationProperty = (it.schema.aggregateProperties ?? []).find(
+      (prop) => prop.relationship && it.fmt.toCamelCase(prop.relationship.field) === relation.relationField,
+    );
+    return { ...relation, targetAggregateName: relationProperty.relationship.aggregateName };
+  });
 _%>
 <%_ let importsArray = [
   { items: ['Injectable'], path: '@nestjs/common' },
@@ -18,6 +24,9 @@ _%>
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/infrastructure/drizzle/${it.fmt.toKebabCase(it.schema.boundedContextName)}-drizzle-${it.fmt.toKebabCase(it.schema.moduleName)}.repository.js`,
     },
 ]; _%>
+<% for (const relation of i18nTableRelations) { -%>
+<%_ importsArray.push({ items: [relation.targetAggregateName], path: '@api/graphql.js' }); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service
@@ -38,7 +47,20 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
       handlerMeta,
     });
 
+<% if (i18nTableRelations.length > 0) { -%>
+    return rows.map((row) => {
 <% if (isI18nTable) { -%>
+      let flattened = this.flattenI18n(row);
+<% } else { -%>
+      let flattened = row;
+<% } -%>
+<% for (const relation of i18nTableRelations) { -%>
+      flattened = this.flatten<%= it.fmt.toPascalCase(relation.relationField) %>I18n(flattened);
+<% } -%>
+
+      return flattened;
+    });
+<% } else if (isI18nTable) { -%>
     return rows.map((row) => this.flattenI18n(row));
 <% } else { -%>
     return rows;
@@ -58,5 +80,24 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
 
     return { ...base, <%= i18nFieldNames.join(', ') %> };
   }
+<% } -%>
+<% for (const relation of i18nTableRelations) { -%>
+  // Flattens the joined `<%= relation.i18nRelationLabel %>` companion row of the `<%= relation.relationField %>`
+  // relation (i18n-table-through-relations, T-182, design.md D3) — the related sub-record exposes
+  // the translated fields as top-level scalars, not nested under the companion relation.
+  private flatten<%= it.fmt.toPascalCase(relation.relationField) %>I18n(
+    row: <%= it.schema.aggregateName %> & {
+      <%= relation.relationField %>?: (<%= relation.targetAggregateName %> & { <%= relation.i18nRelationLabel %>?: Pick<<%= relation.targetAggregateName %>, <% for (const [i, name] of relation.i18nFieldNames.entries()) { -%>'<%= name %>'<% if (i < relation.i18nFieldNames.length - 1) { -%> | <% } -%><% } -%>>[] }) | null;
+    },
+  ): <%= it.schema.aggregateName %>
+  {
+    if (!row.<%= relation.relationField %>) return row;
+
+    const { <%= relation.i18nRelationLabel %>, ...<%= relation.relationField %> } = row.<%= relation.relationField %>;
+    const { <%= relation.i18nFieldNames.join(', ') %> } = <%= relation.i18nRelationLabel %>?.[0] ?? {};
+
+    return { ...row, <%= relation.relationField %>: { ...<%= relation.relationField %>, <%= relation.i18nFieldNames.join(', ') %> } };
+  }
+
 <% } -%>
 }

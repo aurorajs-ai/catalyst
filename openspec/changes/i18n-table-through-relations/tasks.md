@@ -89,7 +89,7 @@
 
 ## 4. Generator — backend templates
 
-- [ ] 4.1 RED: render-and-assert tests for the four read handler templates
+- [x] 4.1 RED: render-and-assert tests for the four read handler templates
   (`@app/__module_name__/application/{find,get,paginate}/…handler.ts.eta`, including find-by-id). For
   a consumer fixture with an m2o into a `table` target: `CoreAddI18nConstraintService` is imported
   and injected; one `add(constraint, '<relation>.<label>', contentLanguage)` is emitted, guarded by
@@ -97,23 +97,45 @@
   `constraint` in find-by-id) (D2, D5). For a module that is itself `table` AND has such a relation:
   the root and nested calls coexist and share one `contentLanguage`. For a module with neither: the
   output is byte-identical to the current render. Verify they fail.
-- [ ] 4.2 GREEN: implement 4.1 in the four handler templates, gated by one computed boolean shared by
+  New suite `packages/cli/test/codegen/backend/i18n-table-through-relations.test.ts`; new fixtures
+  `common/country.aurora.yaml` (table-i18n target) and `iam/section.aurora.yaml` (embedded target)
+  under the CLI backend test fixture tree. RED confirmed: 48 failing / 32 passing (the passing ones
+  are the "nothing new" negative controls, true by construction before implementation).
+- [x] 4.2 GREEN: implement 4.1 in the four handler templates, gated by one computed boolean shared by
   the templates (D6). Verify 4.1 passes.
-- [ ] 4.3 RED: render-and-assert tests for the four read service templates: one private
+  `needsContentLanguage = isI18nTable || i18nTableRelations.length > 0` gates the injection/param; the
+  ROOT `add(...)` stays gated on `isI18nTable` alone, one guarded `add(...)` per entry of
+  `it.crossSchema.getI18nTableRelations(it.schema)`. 24/24 new handler tests pass; the pre-existing
+  root-case suite (`i18n-table-read.test.ts`, 68 tests) stays green — no regression.
+- [x] 4.3 RED: render-and-assert tests for the four read service templates: one private
   `flatten<Relation>I18n` per qualifying relation, applied to every returned row (paginate rows, get
   rows, find, find-by-id). It returns the row untouched when the relation is null or absent, drops
   the companion key, and types the companion row by intersection with the `@api/graphql` type, with
   no `as unknown as` (HR-ACL-001) (D3). Include a composition case with the root `flattenI18n`, and a
   byte-identical control. Verify they fail.
-- [ ] 4.4 GREEN: implement 4.3 in the four service templates. Verify 4.3 passes.
-- [ ] 4.5 RED → GREEN: render-and-assert tests for the four read resolver and four read controller
+  Same suite, section (b). RED confirmed as part of the 48 failures above.
+- [x] 4.4 GREEN: implement 4.3 in the four service templates. Verify 4.3 passes.
+  Method signature: `row: <Agg> & { <rel>?: (<Target> & { <label>?: Pick<<Target>, <fields>>[] }) | null }`
+  — the explicit `| null` (not relying on TS to distribute an intersection over the base type's own
+  union) avoids the never-branch pitfall; verified compiling clean under task 4.6. 24/24 new service
+  tests pass; the root-case suite stays green.
+- [x] 4.5 RED → GREEN: render-and-assert tests for the four read resolver and four read controller
   templates (`find`, `find-by-id`, `get`, `paginate`). `@ContentLanguage()` and
   `meta: { contentLanguage }` are emitted when the module is `table`-i18n OR has a qualifying relation.
   The parameter is placed after `@Timezone()`, and the `@TenantConstraint` indices are unchanged
   (hasTenant fixture). Unrelated modules are byte-identical. Implement, then verify the tests pass.
-- [ ] 4.6 Type-check the emitted code: render the fixture consumer and run `tsc --noEmit` over it (or
+  Same `needsContentLanguage` boolean added to all 8 templates; every `isI18nTable`-gated
+  Content-Language site switched to it (the ROOT `isI18nTable` const itself is untouched — resolvers/
+  controllers never call `add()`, only gate the header plumbing). 32/32 new tests pass.
+- [x] 4.6 Type-check the emitted code: render the fixture consumer and run `tsc --noEmit` over it (or
   the CLI's existing compile-check harness for generated output, if one exists). Verify it exits 0.
   A render test alone does not prove the flatten typechecks.
+  New `packages/cli/test/codegen/backend/i18n-relation-typecheck.test.ts`, reusing
+  `test/helpers/typecheck-rendered.ts`'s exported `CORE_BACK_AMBIENT` + a faithful
+  `CommonAdministrativeAreaLevel1`/`CommonCountry` ambient pair (target's translated fields nullable,
+  per D6b). `ts-morph`'s `getPreEmitDiagnostics` (real typecheck, not `transpileModule`) reports ZERO
+  diagnostics for all 4 services' `flattenCountryI18n` and the find-by-id handler. Full `pnpm cli:test`
+  after this task group: 3129 passing, 0 lint errors, exit 0.
 
 ## 5. Generator — frontend columns template
 
