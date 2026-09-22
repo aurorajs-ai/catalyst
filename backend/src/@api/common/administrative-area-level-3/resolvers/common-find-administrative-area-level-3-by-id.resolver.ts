@@ -5,7 +5,7 @@
 import { CommonAdministrativeAreaLevel3 } from '@api/graphql.js';
 import { CommonFindAdministrativeAreaLevel3ByIdHandler } from '@app/common/administrative-area-level-3/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,9 +18,11 @@ export class CommonFindAdministrativeAreaLevel3ByIdResolver {
     @Args('id') id: string,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
   ): Promise<CommonAdministrativeAreaLevel3> {
     return await this.handler.main(id, constraint, {
       timezone,
+      meta: { contentLanguage },
     });
   }
 }

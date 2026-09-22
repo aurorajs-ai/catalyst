@@ -5,7 +5,7 @@
 import { CommonAdministrativeAreaLevel2Dto } from '@api/common/administrative-area-level-2/index.js';
 import { CommonFindAdministrativeAreaLevel2ByIdHandler } from '@app/common/administrative-area-level-2/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -26,9 +26,11 @@ export class CommonFindAdministrativeAreaLevel2ByIdController {
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
   ) {
     return await this.handler.main(id, constraint, {
       timezone,
+      meta: { contentLanguage },
     });
   }
 }

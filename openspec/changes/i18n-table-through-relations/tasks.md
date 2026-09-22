@@ -158,19 +158,38 @@
 
 ## 6. Regenerate the consumers
 
-- [ ] 6.1 Rebuild the CLI binary for the worktree (`catalyst-cli` skill, "Execution contexts"), then
+- [x] 6.1 Rebuild the CLI binary for the worktree (`catalyst-cli` skill, "Execution contexts"), then
   regenerate the backend AND frontend of `common/administrative-area-level-1`,
   `common/administrative-area-level-2`, `common/administrative-area-level-3` and
   `business-partner-portal/legal-entity` with `--force`. Verify the regen log lists the expected
   files.
-- [ ] 6.2 Reconcile every `.origin` one file at a time, relevance first, then authorship
+  Rebuilt (`pnpm cli:build`), then `node packages/cli/bin/run.js generate {back,front} module
+  --name=<bc>/<module> --force --no-review` for all 4 consumers. All backend regens produced ZERO
+  `.origin` (no prior hand-customization in the touched read files); the frontend regens produced
+  the expected `.origin`s, reconciled in 6.2.
+- [x] 6.2 Reconcile every `.origin` one file at a time, relevance first, then authorship
   (`.claude/skills/catalyst-cli/SKILL.md`, HR-CODEGEN-001). Accept the hunks of this change: nested
   `add`, flatten, `@ContentLanguage`, and the display-only `country.name` column, which replaces the
   hand-written `iso3166Alpha2` workaround and its comment. Keep unrelated customizations. Also check
   the files the regen rewrites with NO `.origin` (the skill's blind-spot section). Verify
   `catalyst origin list` is empty and `git diff` shows only this change's hunks.
-- [ ] 6.3 Run the e2e from 1.1 and 1.2. Verify both are GREEN, and update `design.md` § Measurements
+  Per-file decisions: `administrative-area-level-{1,2,3}.columns.ts` — ACCEPTED (the exact D9
+  `country.name` display-only hunk). `administrative-area-level-{1,2,3}-form.component.ts` —
+  REJECTED (drift: an unrelated `itemLabelOf` template-evolution hunk touching `countryItemToString`,
+  not caused by this change). `legal-entity.columns.ts` — ACCEPTED (same D9 hunk).
+  `legal-entity-detail.component.ts` — REJECTED (drift deleting the hand-written
+  `showIncompleteConfigurationAlert` block, BR-BPP-LEGAL-ENTITY-001 UI, untouched by this change).
+  `legal-entity-form.component.ts` — REJECTED (drift: three unrelated hunks — the country-options
+  nullability coercion, `isActive: init?.isActive ?? true → false`, and the `computed` import —
+  none caused by this change). `business-partner-portal-{create,update-by-id}-legal-entity.handler.ts`
+  and `business-partner-portal.seeder.ts` — REJECTED (drift deleting the hand-written
+  `isConfigurationComplete` computation and the `TOOLS_KEY_VALUE_SEEDER` wiring; this change never
+  touches create/update handlers or the BC seeder). No BC-scope blind-spot file (seed/navigation/
+  icons-providers/module) changed for either BC. `catalyst origin list` → empty; `git status`
+  confirms only the 4 consumers' read-path files + columns.ts changed.
+- [x] 6.3 Run the e2e from 1.1 and 1.2. Verify both are GREEN, and update `design.md` § Measurements
   M1/M2 with the green result.
+  Both GREEN: 2 files, 6 tests, all passing.
 - [ ] 6.4 Run `pnpm --filter aurora-back build`, `pnpm --filter aurora-back test`, the frontend build,
   and `tsc --noEmit` on both apps. Verify all exit 0 (a green exit alone is not proof: check that
   `tsc` saw the regenerated files).

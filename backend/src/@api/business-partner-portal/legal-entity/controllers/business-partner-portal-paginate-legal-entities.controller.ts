@@ -4,7 +4,7 @@
  */
 import { BusinessPartnerPortalPaginateLegalEntitiesHandler } from '@app/business-partner-portal/legal-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, Pagination, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
@@ -24,9 +24,11 @@ export class BusinessPartnerPortalPaginateLegalEntitiesController {
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
   ) {
     return await this.handler.main(queryStatement, constraint, {
       timezone,
+      meta: { contentLanguage },
     });
   }
 }

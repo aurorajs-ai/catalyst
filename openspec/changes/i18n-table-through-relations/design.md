@@ -274,6 +274,12 @@ caller is unaffected either way.
 Filled during apply (task group 1). Records the result of each measurement so that later decisions
 (scope B) rest on data.
 
+- **M1 GREEN after implementation**: all 4 tests in
+  `administrative-area-level-1-country-relation.e2e-spec.ts` pass after the templates were
+  implemented and the four consumers regenerated (`pnpm --filter aurora-back exec vitest run
+  --config ./vitest.config.e2e.ts`).
+- **M2 GREEN after implementation**: both tests in `legal-entity-country-relation.e2e-spec.ts`
+  pass, cross-BC nested load included.
 - **M1 (two-language nested e2e, red before code)**: RED confirmed, as expected on `main`.
   `backend/test/acceptance/common/administrative-area-level-1-country-relation.e2e-spec.ts` was
   rewritten to seed one country with two `common_country_i18n` rows (`es`/`APP_FALLBACK_LANG` and

@@ -5,12 +5,20 @@
 import { CommonAdministrativeAreaLevel3 } from '@api/graphql.js';
 import { CommonGetAdministrativeAreasLevel3Service } from '@app/common/administrative-area-level-3/application/get/common-get-administrative-areas-level-3.service.js';
 import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
-import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import {
+  CoreAddI18nConstraintService,
+  Format,
+  HandlerMeta,
+  QueryStatement,
+} from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class CommonGetAdministrativeAreasLevel3Handler {
-  constructor(private readonly getService: CommonGetAdministrativeAreasLevel3Service) {}
+  constructor(
+    private readonly getService: CommonGetAdministrativeAreasLevel3Service,
+    private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
+  ) {}
 
   @Format(CommonAdministrativeAreaLevel3FieldSchema)
   async main(
@@ -18,6 +26,19 @@ export class CommonGetAdministrativeAreasLevel3Handler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<CommonAdministrativeAreaLevel3[]> {
+    // read locale: no header required — an absent/unknown Content-Language falls
+    // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
+    // (and '*' selects every translation); an explicit header overrides the default.
+    const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
+
+    if (queryStatement?.relations?.country || constraint?.relations?.country) {
+      constraint = await this.coreAddI18nConstraintService.add(
+        constraint,
+        'country.countryI18n',
+        contentLanguage,
+      );
+    }
+
     return await this.getService.main(queryStatement, constraint, handlerMeta);
   }
 }
