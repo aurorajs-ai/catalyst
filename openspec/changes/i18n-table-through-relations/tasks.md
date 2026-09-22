@@ -140,17 +140,26 @@
 ## 5. Generator — frontend columns template
 
 - [x] 5.1 RED → GREEN: render-and-assert tests for
-  `codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta`. FK many-to-one and has-one
-  branches over a target whose display field is `isTableI18nDisplayField` emit
-  `id: '<rel>.<field>'` and `accessorFn: (row) => row.<rel>?.<field> ?? ''`, with no `sortable`,
-  `searchable` or `filterable`, `exportable: true`, and the one-line reason comment (D9). Embedded and
-  plain targets are byte-identical. Implement, then verify the tests pass.
+  `codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta`. The FK many-to-one /
+  BelongsTo one-to-one branch (owned foreign key column only — the side the backend actually
+  translates through the relation, per D8) over a target whose display field is
+  `isTableI18nDisplayField` emits `id: '<rel>.<field>'` and `accessorFn: (row) => row.<rel>?.<field>
+  ?? ''`, with no `sortable`, `searchable` or `filterable`, `exportable: true`, an explicit `header`
+  (since `applySortHeaders` only synthesizes one for `sortable` columns), and the one-line reason
+  comment (D9). The inverse has-one (HasOne, no owned FK column) branch is a non-goal and keeps its
+  pre-existing sortable/searchable/filterable behaviour unconditionally — the backend never
+  translates through that side. Embedded and plain targets are byte-identical. Implement, then
+  verify the tests pass.
   Strengthened the two pre-existing `iam/section-table` "control negative" tests in
-  `i18n-relation-columns.test.ts` into real D9 assertions (same accessor/id, no
-  sortable/searchable/filterable, `exportable: true`, reason comment present). Found and fixed a
-  collateral regression: `relation-column-search-eligibility.test.ts`'s Defect F fixture reused
-  `iam/section-table` as its generic "text target" complementary case; D9 now makes that target
-  display-only regardless of text-shapedness, so it no longer fits that pairing — swapped the
+  `i18n-relation-columns.test.ts` into real D9 assertions for the FK branch (same accessor/id, no
+  sortable/searchable/filterable, `exportable: true`, explicit `header`, reason comment present);
+  the has-one counterpart test asserts the OPPOSITE (sortable/searchable/filterable present,
+  unchanged) — an initial over-application of the display-only treatment to the has-one branch was
+  reverted, since the backend never translates through that side. Found and fixed a collateral
+  regression:
+  `relation-column-search-eligibility.test.ts`'s Defect F fixture reused `iam/section-table` as its
+  generic "text target" complementary case; the FK branch's display-only treatment now makes that
+  target display-only regardless of text-shapedness, so it no longer fits that pairing — swapped the
   fixture's text target to `iam/tag` (plain varchar `name`, no i18n) and updated the 3 affected
   column ids (`.label` → `.name`).
 - [x] 5.2 Run the full `pnpm cli:test` and `pnpm cli:build`. Verify both exit 0.
@@ -261,12 +270,20 @@
   Only `templates/monorepo/.claude/skills/catalyst-langs/SKILL.md` changed (mirrors the doc edit —
   the codegen `.eta` templates this change touches live under `templates/codegen/`, never mirrored).
   `pnpm test:packager`: 257/257 passing. Committed.
+  Re-run after fixing verified findings (comment provenance cleanup in the skill doc, the FK
+  branch's explicit `header`, the has-one revert): mirror regenerated again, same single file
+  changed, `pnpm test:packager` 257/257 passing, committed again.
 - [x] 9.2 Run `pnpm cli:test` again after the mirror commit (it wakes `cli-tests.yml`). Verify
   exit 0, then push and open the PR to `main` in Spanish, with M1–M3 and the owner's pending release
   step (7.4) in the body.
   `pnpm cli:test`: 3131 passing, 0 lint errors, exit 0. Push and PR are NOT done — outside this
   implementer's workspace rules (no push, no PR; the orchestrator/owner does this after the
   fresh-context review gates in section 8).
+  Re-run after fixing verified findings: `pnpm cli:test` 3131 passing, 0 lint errors, exit 0
+  (a title changed and a tautological hasTenant test was replaced with a stronger one — count is
+  net-neutral). `pnpm --filter @aurorajs.dev/core-back test` 1051 passing; `pnpm --filter aurora-back
+  test` 250 files / 2190 passing; both country-relation e2e specs and `test/app.e2e-spec.ts` green
+  (`vitest.config.e2e.ts`); backend/frontend `tsc --noEmit` show 0 NEW errors in touched files.
 
 > **No `/business-rules:promote` task.** The proposal declares only `mantiene` and no `Nuevas`.
 > **No `/harness-rules:promote` task.** No such lifecycle exists, and no HR is derogated.

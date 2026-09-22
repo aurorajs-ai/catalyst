@@ -163,34 +163,53 @@ behaviour (`name: null`), not an error. Adding it then is one more guarded line.
 ### D8 — The generator's knowledge of the target's translated fields
 
 A new helper in `cross-schema-resolver.ts`, `getI18nTableRelations(schema, cwd)`, returns for each
-many-to-one / one-to-one relationship property of `schema` whose target (loaded with `loadSchema`)
-has `i18nStrategy: 'table'` and at least one `isI18n` property:
+many-to-one relationship property, or one-to-one relationship property WITH an owned foreign key
+column (BelongsTo — mirrors `isForeignKeyRelationshipProperty`), of `schema` whose target (loaded
+with `loadSchema`) has `i18nStrategy: 'table'` and at least one `isI18n` property:
 `{ relationField, i18nRelationLabel, i18nFieldNames }`. `i18nRelationLabel` comes from
 `getI18nTableRelationLabel(targetSchema)` and `i18nFieldNames` from the same
 `getI18nProperties` + `getPropertyName` chain the root templates use, so the root and nested names
 cannot drift. It is exposed to templates through the existing `it.crossSchema` namespace. The result
-is computed once per template render; the schema loader already caches per module.
+is computed once per template render; the schema loader re-reads the target YAML from disk on every
+call (`loadSchema`, `schema-loader.ts`), so each relation still costs one file read — no cache to
+rely on.
 
 - Multiple `table`-i18n relations in one module: the helper returns a list, and every template loops
   over it. One guarded `add`, one flatten method, one call site per relation.
-- To-many relations and multi-hop paths are excluded by the helper (non-goals). The `add` path format
-  (D1) would support them, but the flatten and the guard would need array and depth handling that no
-  consumer needs.
+- To-many relations, an inverse one-to-one with no owned foreign key column (HasOne — no physical
+  column on this side to key the load from), and multi-hop paths are excluded by the helper
+  (non-goals). The `add` path format (D1) would support the multi-hop case, but the flatten and the
+  guard would need array and depth handling that no consumer needs; the HasOne case has no column to
+  drive the load from at all.
 
-### D9 — Frontend list column over a `table`-i18n display field is display-only
+### D9 — Frontend list column over a `table`-i18n display field is display-only (FK branch only)
 
 `TargetDisplayFieldInfo` gains `isTableI18nDisplayField`, true when the target's display field is an
-`isI18n` property under `i18nStrategy: 'table'`. The FK and has-one branches of
-`__module_name__.columns.ts.eta` then emit the column with `id: '<rel>.<field>'` and no
+`isI18n` property under `i18nStrategy: 'table'`. Only the FK branch (many-to-one / BelongsTo
+one-to-one — the owned-FK side the backend actually translates, per D8) of
+`__module_name__.columns.ts.eta` emits the column with `id: '<rel>.<field>'` and no
 `sortable`/`searchable`/`filterable`, plus a one-line comment: the value is translated server-side and
-has no column on the target table. The column stays `exportable`.
+has no column on the target table. `header` is emitted explicitly in this branch (mirroring the m2m
+branch's precedent below), since `applySortHeaders` only synthesizes a header for `sortable`
+columns and this column loses that flag. The column stays `exportable`.
 
+The has-one (inverse HasOne, no owned FK column) branch is a **non-goal**: the backend's D8 helper
+never covers it (nothing translates the value server-side through that relation), so its column
+keeps its pre-existing sortable/searchable/filterable behaviour unconditionally, identical to before
+this change.
+
+- *Alternative: also make the has-one branch display-only.* Rejected — measured as a defect during
+  review: no consumer module reaches this shape, and doing so would silently drop
+  sortable/searchable/filterable from a column whose value the backend never actually translates
+  (the display-only comment would be a lie for that branch).
 - *Alternative: hand-edit the regenerated `columns.ts` in each consumer.* Rejected. Every regen would
   bring back the broken flags, and HR-CODEGEN-001 would reconcile the same hunk forever.
 - *Alternative: keep `iso3166Alpha2`.* Rejected. It is the workaround this change retires. The owner
   chose `country.name`.
 - Precedent: the "non-text display field → not searchable/filterable" branch (Defect F) in the same
-  template already makes the column's capabilities follow what the target declares.
+  template already makes the column's capabilities follow what the target declares; the m2m branch's
+  explicit `header` alongside `label` is the precedent this D9 FK branch now reuses for the same
+  `applySortHeaders` reason (no `sortable`, no synthesized header).
 
 ### D10 — Test strategy
 
