@@ -9,7 +9,11 @@
 // An authenticated account with no linked partner-contact cannot upload, and
 // an account linked to MORE THAN ONE partner-contact is an explicit ambiguous
 // owner error rather than a silent "first match wins" pick.
-import { BusinessPartnerPortalSupplierDocumentStatusEnum, IamAccount } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
+  IamAccount,
+} from '@api/graphql.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
 import {
   BusinessPartnerPortalCreateSupplierDocumentService,
@@ -123,6 +127,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
         id: DOCUMENT_ID,
         tenantId: TENANT_ID,
         businessPartnerId: BUSINESS_PARTNER_ID,
+        receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.PORTAL,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
         file: uploadedFile,
       }),
@@ -155,7 +160,11 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     );
 
     expect(createService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ businessPartnerId: BUSINESS_PARTNER_ID, tenantId: TENANT_ID }),
+      expect.objectContaining({
+        businessPartnerId: BUSINESS_PARTNER_ID,
+        tenantId: TENANT_ID,
+        receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.PORTAL,
+      }),
       expect.anything(),
     );
   });
@@ -282,8 +291,8 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
   });
 
   it('rejects an invalid documentType via @ApplySchema before it reaches the create service', async () => {
-    // Same validation gap as the admin handler, on the portal-facing endpoint —
-    // fails if the @ApplySchema decorator is removed (verified manually).
+    // @ApplySchema validates the aggregate-shaped fields on this externally-reachable
+    // endpoint, same as the admin handler.
     getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
 
     // @Sanitize's wrapper is a plain (non-async) function: sanitizeRecord throws
