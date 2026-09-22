@@ -7,7 +7,7 @@
 
 ## 1. Measurements (before any code)
 
-- [ ] 1.1 M1: rewrite `backend/test/acceptance/common/administrative-area-level-1-country-relation.e2e-spec.ts`
+- [x] 1.1 M1: rewrite `backend/test/acceptance/common/administrative-area-level-1-country-relation.e2e-spec.ts`
   into the target contract. Seed ONE country with TWO `common_country_i18n` rows (`es` =
   `APP_FALLBACK_LANG`, and `en`, lang ids from `coreLangs`). Assert through
   `commonGetAdministrativeAreasLevel1` and `commonPaginateAdministrativeAreasLevel1` with
@@ -16,7 +16,8 @@
   `commonFindCountryById` positive control. Keep a test that reads `commonFindAdministrativeAreaLevel1ById`
   with `constraint.relations.country`. Run it and verify it is RED on `name` (today's `null`). Record
   the observed output in `design.md` § Measurements M1.
-- [ ] 1.2 M2: add `backend/test/acceptance/business-partner-portal/legal-entity-country-relation.e2e-spec.ts`
+  RED confirmed: 3/4 failed, `name` null/undefined, `iso3166Alpha2` and the positive control passed.
+- [x] 1.2 M2: add `backend/test/acceptance/business-partner-portal/legal-entity-country-relation.e2e-spec.ts`
   beside it, with the same two-language fixture. A legal entity (`hasTenant: false`) linked to the
   country is paginated with `relations: { country: true }` and `Content-Language: en`. Assert
   `country.name` is `en`, and assert `mailboxCredentials` is absent on a row that has it persisted
@@ -25,13 +26,19 @@
   that `countryI18n` is accepted (not an "unknown relation" error). Record both outcomes in
   `design.md` § Measurements M2. If the nested name is rejected cross-BC, STOP and report: it
   invalidates D2's premise.
-- [ ] 1.3 M3: measure country's OWN list. Against the running backend (or a throwaway e2e case that is
+  MEASURED: cross-BC nested probe accepted (200, no errors) — D2 holds. Full contract test failed
+  only on the not-yet-wired translation, same shape as M1; `mailboxCredentials` masking already
+  passed (unaffected by this change's scope).
+- [x] 1.3 M3: measure country's OWN list. Against the running backend (or a throwaway e2e case that is
   NOT committed), call `commonPaginateCountries` with (a) `where: { name: { iLike: '%<x>%' } }` and
   (b) `order: [{ field: 'name', dir: 'asc' }]`, the same shapes
   `frontend/src/app/domains/admin/apps/common/country/country.columns.ts:163-169` makes the data table
   send. Record the exact outcome (error text, or silent wrong result) in `design.md` § Measurements
   M3. Do NOT fix it here (scope B is a non-goal). Report the result to the owner in the PR body,
   so the owner decides whether scope B becomes its own change.
+  MEASURED via throwaway e2e (not committed): `where` by `name` → GraphQL error "Unknown relational
+  filter field: \"name\""; `order` by `name` → GraphQL error wrapping Postgres 42703 "column d0.name
+  does not exist". Both pre-existing on `main`, unrelated to this change. Not fixed (non-goal).
 
 ## 2. core-back — dotted path in `CoreAddI18nConstraintService.add`
 

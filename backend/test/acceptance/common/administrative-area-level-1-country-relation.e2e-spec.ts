@@ -1,23 +1,26 @@
 /**
- * E2E — country relation on `common/administrative-area-level-1`.
+ * E2E — country relation on `common/administrative-area-level-1` (i18n-table-through-relations,
+ * T-182).
  *
  * `commonCountry` has no `name` column: the translated name lives in the `commonCountryI18n`
- * companion table. Only country's own read path merges it in: its handlers add the
- * language-filtered `countryI18n` relation (`coreAddI18nConstraintService.add`), and its services'
- * `flattenI18n` copies that single companion row onto the response. A GENERIC eager-loaded
- * relation — like the `country` relation `administrativeAreaLevel1` declares — runs neither step,
- * so it returns the bare `common_country` row: `name` is absent no matter how many translations
- * exist, while `iso3166Alpha2` (a real column on `common_country` itself) resolves correctly. Any
- * list column that needs a country label through a generic relation must read a real column,
- * never `name`.
+ * companion table. Before this change, only country's OWN read path merged it in — a generic
+ * eager-loaded relation like `administrativeAreaLevel1.country` returned the bare `common_country`
+ * row, `name` always `null`. This change makes the read handlers of any module with a
+ * cardinality-one relation into a `table`-i18n target request that target's language-filtered
+ * companion row too, and flatten it onto the related sub-record, WHEN the client already requested
+ * the relation.
  *
- * This test proves the gap discriminately, through a REAL fully-booted `AppModule` and a REAL
- * GraphQL resolver (never a mock of the relation-loading pipeline): it seeds a `commonCountryI18n`
- * row so the fixture country DOES have a translated name, then shows (a) country's own
- * `commonFindCountryById` query returns that name (positive control — the translation exists and
- * is reachable, so a missing name cannot explain the null below), and (b) the SAME country reached
- * through `administrativeAreaLevel1`'s generic `country` relation still comes back with
- * `name: null` and `iso3166Alpha2` populated.
+ * This test proves the target contract through a REAL fully-booted `AppModule` and REAL GraphQL
+ * resolvers (never a mock of the relation-loading pipeline). It seeds one country with TWO
+ * `common_country_i18n` rows (`es` = `APP_FALLBACK_LANG`, and `en`) and asserts:
+ *
+ * (a) `Content-Language: en` → `country.name` is the `en` translation.
+ * (b) no header → `country.name` is the `es` (fallback) translation.
+ * (c) `country.iso3166Alpha2` (a real column of `common_country`) always resolves.
+ * (d) `commonFindCountryById` positive control — the country's own read path already translates.
+ *
+ * Covers `commonGetAdministrativeAreasLevel1`, `commonPaginateAdministrativeAreasLevel1`, and
+ * `commonFindAdministrativeAreaLevel1ById` (via `constraint.relations.country`).
  */
 
 import { BOOTSTRAP_OAUTH_CLIENT_ID } from '@api/o-auth/o-auth-bootstrap.seeder.js';
@@ -39,10 +42,10 @@ import { AppModule } from '../../../src/app.module.js';
 const ADMINISTRATIVE_AREA_LEVEL_1_GET_PERMISSION = 'common.administrativeAreaLevel1.get';
 const COUNTRY_GET_PERMISSION = 'common.country.get';
 
-// No Content-Language header is sent below, so `coreAddI18nConstraintService.add()` resolves the
-// APP_FALLBACK_LANG ('es', see `.env`) against the `common/langs` cache, which the JSON lang
-// adapter fills from `coreLangs` at bootstrap — the same list read here, so the ids match.
+// `APP_FALLBACK_LANG` in `.env` is 'es'. `coreAddI18nConstraintService.add()` resolves it
+// server-side when no (or an unknown) Content-Language header is sent.
 const FALLBACK_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'es')!.id;
+const EN_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'en')!.id;
 
 describe('common/administrative-area-level-1 — country relation (e2e)', () => {
   let app: INestApplication<App>;
@@ -52,10 +55,12 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
 
   const READER_ID = randomUUID();
   const COUNTRY_ID = randomUUID();
-  const COUNTRY_I18N_ID = randomUUID();
+  const COUNTRY_I18N_ES_ID = randomUUID();
+  const COUNTRY_I18N_EN_ID = randomUUID();
   const AREA_ID = randomUUID();
   const SUFFIX = randomUUID().slice(0, 8);
-  const COUNTRY_NAME = `E2E Test Country ${SUFFIX}`;
+  const COUNTRY_NAME_ES = `E2E Pais ${SUFFIX}`;
+  const COUNTRY_NAME_EN = `E2E Country ${SUFFIX}`;
 
   let readerToken: string;
 
@@ -102,11 +107,15 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
       VALUES (${COUNTRY_ID}, ${`Z${SUFFIX.slice(0, 1)}`}, ${`Z${SUFFIX.slice(0, 2)}`}, '999', NOW())
     `);
 
-    // The translated name lives ONLY in this companion table, written in the language the request
-    // resolves to (see FALLBACK_LANG_ID above).
+    // TWO translations of the same country — the language-filtered nested load must pick the one
+    // matching the request's Content-Language (or fall back to APP_FALLBACK_LANG), never both.
     await db.execute(sql`
       INSERT INTO common_country_i18n (id, country_id, lang_id, name, slug, created_at)
-      VALUES (${COUNTRY_I18N_ID}, ${COUNTRY_ID}, ${FALLBACK_LANG_ID}, ${COUNTRY_NAME}, ${`e2e-test-country-${SUFFIX}`}, NOW())
+      VALUES (${COUNTRY_I18N_ES_ID}, ${COUNTRY_ID}, ${FALLBACK_LANG_ID}, ${COUNTRY_NAME_ES}, ${`e2e-test-country-es-${SUFFIX}`}, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO common_country_i18n (id, country_id, lang_id, name, slug, created_at)
+      VALUES (${COUNTRY_I18N_EN_ID}, ${COUNTRY_ID}, ${EN_LANG_ID}, ${COUNTRY_NAME_EN}, ${`e2e-test-country-en-${SUFFIX}`}, NOW())
     `);
 
     await db.execute(sql`
@@ -120,7 +129,8 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
   afterAll(async () => {
     if (db) {
       await db.execute(sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${AREA_ID}`);
-      await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${COUNTRY_I18N_ID}`);
+      await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${COUNTRY_I18N_ES_ID}`);
+      await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${COUNTRY_I18N_EN_ID}`);
       await db.execute(sql`DELETE FROM common_country WHERE id = ${COUNTRY_ID}`);
       await db.execute(sql`DELETE FROM iam_account WHERE id = ${READER_ID}`);
     }
@@ -131,7 +141,7 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
     await app?.close();
   }, 30_000);
 
-  it('positive control: the country read endpoint DOES merge the translated name', async () => {
+  it('positive control: the country read endpoint DOES merge the translated name (en)', async () => {
     const QUERY = `query ($id: ID) {
       commonFindCountryById(id: $id) { id name }
     }`;
@@ -140,14 +150,15 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
       .post('/graphql')
       .set('Authorization', `Bearer ${readerToken}`)
       .set('Content-Type', 'application/json')
+      .set('Content-Language', 'en')
       .send({ query: QUERY, variables: { id: COUNTRY_ID } })
       .expect(200);
 
     expect(res.body.errors).toBeUndefined();
-    expect(res.body.data.commonFindCountryById).toEqual({ id: COUNTRY_ID, name: COUNTRY_NAME });
+    expect(res.body.data.commonFindCountryById).toEqual({ id: COUNTRY_ID, name: COUNTRY_NAME_EN });
   });
 
-  it('eager-loads the country relation with a real column (iso3166Alpha2) but NOT `name`', async () => {
+  it('commonGetAdministrativeAreasLevel1: requested country relation resolves the translated name in the request language', async () => {
     const QUERY = `query ($query: QueryStatementInput) {
       commonGetAdministrativeAreasLevel1(query: $query) {
         id
@@ -160,13 +171,11 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
       .post('/graphql')
       .set('Authorization', `Bearer ${readerToken}`)
       .set('Content-Type', 'application/json')
+      .set('Content-Language', 'en')
       .send({
         query: QUERY,
         variables: {
-          query: {
-            where: { id: { eq: AREA_ID } },
-            relations: { country: true },
-          },
+          query: { where: { id: { eq: AREA_ID } }, relations: { country: true } },
         },
       })
       .expect(200);
@@ -176,15 +185,74 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
     const rows = res.body.data.commonGetAdministrativeAreasLevel1 as Array<Record<string, unknown>>;
     expect(rows).toHaveLength(1);
     const [row] = rows;
-
     expect(row).toMatchObject({ id: AREA_ID, countryId: COUNTRY_ID });
+
     const country = row.country as { id: string; iso3166Alpha2: string; name: unknown };
     expect(country.id).toBe(COUNTRY_ID);
-    // A real column on `common_country` itself — populated correctly through the generic
-    // eager-loaded relation.
     expect(country.iso3166Alpha2).toBe(`Z${SUFFIX.slice(0, 1)}`);
-    // `name` lives in the i18n companion table and a translation DOES exist (the positive
-    // control above proves it): still null here, because the generic relation never merges it.
-    expect(country.name == null).toBe(true);
+    expect(country.name).toBe(COUNTRY_NAME_EN);
+  });
+
+  it('commonPaginateAdministrativeAreasLevel1: no Content-Language header falls back to APP_FALLBACK_LANG (es)', async () => {
+    const QUERY = `query ($query: QueryStatementInput) {
+      commonPaginateAdministrativeAreasLevel1(query: $query) {
+        rows
+      }
+    }`;
+
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${readerToken}`)
+      .set('Content-Type', 'application/json')
+      .send({
+        query: QUERY,
+        variables: {
+          query: { where: { id: { eq: AREA_ID } }, relations: { country: true } },
+        },
+      })
+      .expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    const rows = res.body.data.commonPaginateAdministrativeAreasLevel1.rows as Array<
+      Record<string, unknown>
+    >;
+    expect(rows).toHaveLength(1);
+    const [row] = rows;
+    const country = row.country as { id: string; iso3166Alpha2: string; name: unknown };
+    expect(country.id).toBe(COUNTRY_ID);
+    expect(country.iso3166Alpha2).toBe(`Z${SUFFIX.slice(0, 1)}`);
+    expect(country.name).toBe(COUNTRY_NAME_ES);
+  });
+
+  it('commonFindAdministrativeAreaLevel1ById: requested country relation via constraint resolves the translated name', async () => {
+    const QUERY = `query ($id: ID, $constraint: QueryStatementInput) {
+      commonFindAdministrativeAreaLevel1ById(id: $id, constraint: $constraint) {
+        id
+        country { id iso3166Alpha2 name }
+      }
+    }`;
+
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${readerToken}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', 'en')
+      .send({
+        query: QUERY,
+        variables: { id: AREA_ID, constraint: { relations: { country: true } } },
+      })
+      .expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    const country = res.body.data.commonFindAdministrativeAreaLevel1ById.country as {
+      id: string;
+      iso3166Alpha2: string;
+      name: unknown;
+    };
+    expect(country.id).toBe(COUNTRY_ID);
+    expect(country.iso3166Alpha2).toBe(`Z${SUFFIX.slice(0, 1)}`);
+    expect(country.name).toBe(COUNTRY_NAME_EN);
   });
 });
