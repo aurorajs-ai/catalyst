@@ -28,10 +28,10 @@ aggregateProperties:
     nullable: true
     relationship:
       type: many-to-one
-      aggregateName: IamSectionTable
+      aggregateName: IamTag
       avoidConstraint: false
       field: sectionTable
-      modulePath: iam/section-table
+      modulePath: iam/tag
     widget:
       type: search-select
   - name: sectionDetail
@@ -46,10 +46,10 @@ aggregateProperties:
     type: relationship
     relationship:
       type: one-to-one
-      aggregateName: IamSectionTable
+      aggregateName: IamTag
       avoidConstraint: false
       field: ''
-      modulePath: iam/section-table
+      modulePath: iam/tag
   - name: sections
     type: relationship
     nullable: true
@@ -97,14 +97,14 @@ aggregateProperties:
     relationship:
       type: many-to-many
       singularName: sectionTable
-      aggregateName: IamSectionTable
-      modulePath: iam/section-table
+      aggregateName: IamTag
+      modulePath: iam/tag
       avoidConstraint: false
       pivot:
         boundedContextName: iam
         moduleName: section-table-relation-search-eligibility
         moduleNames: section-tables-relation-search-eligibility
-        aggregateName: IamSectionTableRelationSearchEligibility
+        aggregateName: IamTagRelationSearchEligibility
         hasOAuth: false
         hasAuditing: false
         aggregateProperties:
@@ -114,8 +114,8 @@ aggregateProperties:
             nullable: false
             relationship:
               type: many-to-one
-              aggregateName: IamSectionTable
-              modulePath: iam/section-table
+              aggregateName: IamTag
+              modulePath: iam/tag
               field: sectionTable
               avoidConstraint: true
           - name: relationSearchEligibilityId
