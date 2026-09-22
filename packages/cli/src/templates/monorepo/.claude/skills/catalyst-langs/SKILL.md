@@ -175,6 +175,20 @@ aggregate level (not per-field):
 | `embedded` (default) | jsonb map on the SAME row: `<field>_i18n` (locale → value) + `<field>_i18n_search_text` (concatenated plain text for `iLike` search across all locales) | Small aggregates, few translatable fields, no need to query/join per-locale rows |
 | `table` | companion table `<aggregate>_i18n` (own `id`, `rowId`, FK to parent, `langId`, unique compound key, timestamps) | Larger aggregates, per-locale row lifecycle, `country` is the pilot |
 
+**A `table`-i18n field also translates through a relation, when the client requests it**
+(i18n-table-through-relations, T-182). For every cardinality-one relation (many-to-one, or
+one-to-one with an owned FK column) whose TARGET is `table`-i18n, the generated `find`/
+`find-by-id`/`get`/`paginate` read handlers add the target's language-filtered companion load —
+but ONLY when the client's `query`/`constraint` already requests that relation
+(`CoreAddI18nConstraintService.add(constraint, '<relation>.<companionLabel>', contentLanguage)`,
+a dotted relation path). The matching service flattens the companion row onto the related
+sub-record before `@Format` runs, so the target's own field-schema (masking included) still
+applies. The frontend list column over that relation's display field is emitted DISPLAY-ONLY: no
+`sortable`/`searchable`/`filterable`, because the value has no column of its own on the target's
+table (searching/sorting by a translated field — "scope B" — is a non-goal of this change; see
+`openspec/changes/archive/*-i18n-table-through-relations/` once archived, or the live change while
+it is in flight).
+
 Naming for `embedded` is generator-controlled, never a mechanical `snakeCase()` of the field name —
 a lodash-style transform produces the bug `label_i_18_n` instead of `label_i18n`. This is a NAMING
 CONTRACT, not an implementation detail to improvise: if you hand-write an embedded i18n field
