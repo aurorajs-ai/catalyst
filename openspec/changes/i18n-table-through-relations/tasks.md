@@ -35,19 +35,28 @@
 
 ## 2. core-back — dotted path in `CoreAddI18nConstraintService.add`
 
-- [ ] 2.1 RED: in `packages/core-back/src/infrastructure/persistence/drizzle/` add a `DrizzleCriteria`
+- [x] 2.1 RED: in `packages/core-back/src/infrastructure/persistence/drizzle/` add a `DrizzleCriteria`
   test: `mergeQueryConstraintStatement({ relations: { country: true } }, { relations: { country: { relations: { countryI18n: { where: … } } } } })`
   yields the object node (D5 merge link). Run it. If it passes already, keep it as a regression pin
   and note that in the task; it is a measurement, not an implementation driver.
-- [ ] 2.2 RED: extend `packages/core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.spec.ts`
+  **Measured: it passed already** — `lodash.merge` replaces a primitive (`true`) destination with an
+  object source. Kept as the regression pin:
+  `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.spec.ts:235-256`
+  (test "turns a client relation \"true\" into the object node the constraint adds (D5,
+  i18n-table-through-relations)"). Not an implementation driver — D5's merge premise holds as-is.
+- [x] 2.2 RED: extend `packages/core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.spec.ts`
   with one case per scenario of the spec requirement "Language-filtered companion load through a
   relation path": empty constraint; intermediate `true`; explicit intermediate node with `where`;
   existing leaf kept; `*`; unknown header → `APP_FALLBACK_LANG`. Add a root-key regression case that
   asserts deep equality with today's output. Run the scoped suite and verify the new cases fail.
-- [ ] 2.3 GREEN: implement the path walk in `core-add-i18n-constraint.service.ts` (D1). Rename the
+  RED confirmed: 6 of 13 tests failed pre-implementation (root-key case passed, as expected — no dot
+  means no new code path).
+- [x] 2.3 GREEN: implement the path walk in `core-add-i18n-constraint.service.ts` (D1). Rename the
   parameter to say it is a path, and replace the class comment's "Confirmed UNUSED today" sentence
   with the current state (the service now has callers). Verify the scoped suite passes, and that
   `pnpm --filter @aurorajs.dev/core-back build` and `pnpm --filter @aurorajs.dev/core-back lint`
+  exit 0.
+  GREEN: 13/13 tests pass. Full core-back suite: 63 files, 1051 tests, all green. Build and lint both
   exit 0.
 
 ## 3. Generator — domain helper
@@ -133,11 +142,14 @@
   paragraph, the WHY of the walk rules). Verify core-back builds.
 - [ ] 7.3 Tick every acceptance criterion of Backlog task T-182 with its evidence (`file:line` plus
   the covering test) BEFORE opening the PR.
-- [ ] 7.4 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR (4.1.0 →
-  4.2.0), because `add` gains the path semantics. After release, check how the packager sets the
-  scaffold's `@aurorajs.dev/core-back` range (`packages/cli/src/templates/backend/application/package.json:33`,
-  today `^4.1.0`) and raise its floor to `^4.2.0` through that mechanism. Record both in the PR body
-  as pending owner steps.
+- [ ] 7.4 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR (4.2.0 →
+  4.3.0 — corrected from the original 4.1.0 → 4.2.0: the owner already published 4.2.0 from
+  `origin/main` for an unrelated change, T-177's `encrypted` type; this change's release is the NEXT
+  minor), because `add` gains the path semantics. After release, check how the packager sets the
+  scaffold's `@aurorajs.dev/core-back` range (`packages/cli/src/templates/backend/application/package.json:33`)
+  and raise its floor to `^4.3.0` through that mechanism. Record both in the PR body as pending owner
+  steps. The floor raise itself is NOT done by the implementer — it depends on the 4.3.0 release
+  existing first.
 
 ## 8. Verification gates (fresh context, never the implementer)
 

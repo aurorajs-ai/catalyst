@@ -259,6 +259,29 @@ describe('DrizzleCriteria', () => {
       // would still AND-wrap, emitting the nonsensical `{ and: [{}, x] }`.
       expect(merged.where).toEqual({ name: { eq: 'x' } });
     });
+
+    it('turns a client relation "true" into the object node the constraint adds (D5, i18n-table-through-relations)', () => {
+      // The list client sends `relations: { country: true }`; the generated
+      // read handler's nested `add()` writes an object node with a filtered
+      // `countryI18n` companion under the SAME relation name. The merge must
+      // keep the load (not drop `country`) and must not let the client's
+      // `true` win over the server's object.
+      const query: QueryStatement = { relations: { country: true } };
+      const constraint: QueryStatement = {
+        relations: {
+          country: { relations: { countryI18n: { where: { langId: { eq: 'en-id' } } } } },
+        },
+      };
+
+      const merged = criteria.mergeQueryConstraintStatement(
+        query,
+        constraint,
+      ) as QueryStatement;
+
+      expect(merged.relations).toEqual({
+        country: { relations: { countryI18n: { where: { langId: { eq: 'en-id' } } } } },
+      });
+    });
   });
 
   describe('ICriteria port contract (implements)', () => {
