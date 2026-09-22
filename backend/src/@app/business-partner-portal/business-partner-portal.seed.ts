@@ -374,6 +374,45 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.salesInvoicePosition */
 
+  /* #region businessPartnerPortal.legalEntity */
+  {
+    id: '4e5c00e2-1565-5e72-82fb-cdc24d87c8ab',
+    name: 'businessPartnerPortal.legalEntity.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '09b23811-a5db-5710-95f2-d1b7d82efc67',
+    name: 'businessPartnerPortal.legalEntity.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '8008ea05-6a9c-55ba-9501-f30c12749863',
+    name: 'businessPartnerPortal.legalEntity.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c55c35a0-4211-51a9-8e5f-abf75c63fae0',
+    name: 'businessPartnerPortal.legalEntity.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'aa56e74c-88da-5a69-adfe-eec53f084c3e',
+    name: 'businessPartnerPortal.legalEntity.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '918b7d41-c24a-5f92-9df3-51559f43fae2',
+    name: 'businessPartnerPortal.legalEntity.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.legalEntity */
+
   /* #region businessPartnerPortal.operationType */
   {
     id: '9d03fa56-3999-50a0-ac07-4122d2fab626',
