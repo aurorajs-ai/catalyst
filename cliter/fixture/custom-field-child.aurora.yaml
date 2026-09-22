@@ -7,12 +7,6 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 hasCustomFields: true
-customFieldValueIndexNames:
-  fk: fixture_cfc_cfv_child_id
-  definitionId: fixture_cfc_cfv_definition_id
-  valueOptionId: fixture_cfc_cfv_value_option_id
-  valueOptionIds: fixture_cfc_cfv_value_option_ids
-  unique: fixture_cfc_cfv_child_definition_uniq
 front:
   outlineIcon: lucidePackage
   solidIcon: lucidePackage

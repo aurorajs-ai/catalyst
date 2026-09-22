@@ -42,11 +42,15 @@ export const fixtureCustomFieldChildCustomFieldValueTable = pgTable(
     updatedAt: bigint('updated_at', { mode: 'number' }),
   },
   (table) => [
-    index('fixture_cfc_cfv_child_id').on(table.customFieldChildId),
-    index('fixture_cfc_cfv_definition_id').on(table.definitionId),
-    index('fixture_cfc_cfv_value_option_id').on(table.valueOptionId),
-    index('fixture_cfc_cfv_value_option_ids').on(table.valueOptionIds),
-    uniqueIndex('fixture_cfc_cfv_child_definition_uniq').on(
+    index('fixture_custom_field_child_custom_field_value_custom_640883500c').on(
+      table.customFieldChildId,
+    ),
+    index('fixture_custom_field_child_custom_field_value_definition_id').on(table.definitionId),
+    index('fixture_custom_field_child_custom_field_value_value_option_id').on(table.valueOptionId),
+    index('fixture_custom_field_child_custom_field_value_value_option_ids').on(
+      table.valueOptionIds,
+    ),
+    uniqueIndex('fixture_custom_field_child_custom_field_value_custom_7f6105542f').on(
       table.customFieldChildId,
       table.definitionId,
     ),

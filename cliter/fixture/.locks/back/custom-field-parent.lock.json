@@ -145,7 +145,7 @@
       "path": "backend/src/@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.ts"
     },
     {
-      "integrity": "sha1:3c4ff236b56b47d8219e0093510b37c296331a84",
+      "integrity": "sha1:d78c5b8aa6f8e0920cd03d977f409ee769e6eb69",
       "path": "backend/src/@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.schema.ts"
     },
     {
