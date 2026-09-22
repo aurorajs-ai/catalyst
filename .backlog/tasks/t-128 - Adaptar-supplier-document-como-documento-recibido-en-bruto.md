@@ -1,10 +1,10 @@
 ---
 id: T-128
 title: Adaptar supplier-document como documento recibido en bruto
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-22 11:21'
+updated_date: '2026-09-22 11:50'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -84,3 +84,12 @@ Evidencia de los criterios (rama task/T-128, 2026-09-22). 1: tenantId y business
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #278
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-22 11:50
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
