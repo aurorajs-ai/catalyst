@@ -2,6 +2,9 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
+import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
+import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
+import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
@@ -98,16 +101,34 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
+    name: 'administrativeAreaLevel1',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => CommonAdministrativeAreaLevel1FieldSchema,
+  },
+  {
     name: 'administrativeAreaLevel2Id',
     type: 'id',
     nullable: true,
     maxLength: 36,
   },
   {
+    name: 'administrativeAreaLevel2',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => CommonAdministrativeAreaLevel2FieldSchema,
+  },
+  {
     name: 'administrativeAreaLevel3Id',
     type: 'id',
     nullable: true,
     maxLength: 36,
+  },
+  {
+    name: 'administrativeAreaLevel3',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => CommonAdministrativeAreaLevel3FieldSchema,
   },
   {
     name: 'mailboxAddress',

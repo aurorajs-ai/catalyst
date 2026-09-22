@@ -35,7 +35,7 @@ type BusinessPartnerPortalLegalEntity {
   """
   registrationNumber: GraphQLString
   """
-  First line of the registered legal address (street and number). Printed on invoices as thefiscal address of the entity. Kept as embedded fields instead of a relationship becausepartner-address and the common bounded context are deferred to phase 2.
+  First line of the registered legal address (street and number). Printed on invoices as thefiscal address of the entity. Kept as an embedded field instead of a relationship because afull address model (partner-address) is deferred to phase 2; the country and administrativearea still resolve through their own relationships below.
   """
   addressLine1: GraphQLString
   """
@@ -56,17 +56,20 @@ type BusinessPartnerPortalLegalEntity {
   countryId: ID!
   country: CommonCountry
   """
-  Identifier of the first-level administrative division (state, province, region) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-1 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+  Foreign key reference to the first-level administrative division (state, province, region) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-1 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
   """
   administrativeAreaLevel1Id: ID
+  administrativeAreaLevel1: CommonAdministrativeAreaLevel1
   """
-  Identifier of the second-level administrative division (county, district, comarca) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-2 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+  Foreign key reference to the second-level administrative division (county, district, comarca) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-2 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
   """
   administrativeAreaLevel2Id: ID
+  administrativeAreaLevel2: CommonAdministrativeAreaLevel2
   """
-  Identifier of the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-3 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+  Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
   """
   administrativeAreaLevel3Id: ID
+  administrativeAreaLevel3: CommonAdministrativeAreaLevel3
   """
   E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it.
   """

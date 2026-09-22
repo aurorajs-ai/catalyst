@@ -89,6 +89,28 @@ export type BusinessPartnerPortalCreateBusinessPartnerInput = {
   website?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type BusinessPartnerPortalCreateLegalEntityInput = {
+  addressLine1?: InputMaybe<Scalars['GraphQLString']['input']>;
+  addressLine2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  city?: InputMaybe<Scalars['GraphQLString']['input']>;
+  code: Scalars['GraphQLString']['input'];
+  countryId: Scalars['ID']['input'];
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  legalName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mailboxAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mailboxCredentials?: InputMaybe<Scalars['GraphQLString']['input']>;
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  name: Scalars['GraphQLString']['input'];
+  postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tin: Scalars['GraphQLString']['input'];
+};
+
 export type BusinessPartnerPortalCreateOperationTypeInput = {
   code: Scalars['GraphQLString']['input'];
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -262,6 +284,62 @@ export type BusinessPartnerPortalCreateSupplierDocumentInput = {
   supplierInvoiceNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
   tenantId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalLegalEntity = {
+  __typename?: 'BusinessPartnerPortalLegalEntity';
+  /** First line of the registered legal address (street and number). Printed on invoices as thefiscal address of the entity. Kept as an embedded field instead of a relationship because afull address model (partner-address) is deferred to phase 2; the country and administrativearea still resolve through their own relationships below. */
+  addressLine1?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Second line of the registered legal address (floor, suite, building). Complements addressLine1on printed documents. NULL when a single line is sufficient. */
+  addressLine2?: Maybe<Scalars['GraphQLString']['output']>;
+  administrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
+  /** Foreign key reference to the first-level administrative division (state, province, region) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-1 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable. */
+  administrativeAreaLevel1Id?: Maybe<Scalars['ID']['output']>;
+  administrativeAreaLevel2?: Maybe<CommonAdministrativeAreaLevel2>;
+  /** Foreign key reference to the second-level administrative division (county, district, comarca) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-2 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable. */
+  administrativeAreaLevel2Id?: Maybe<Scalars['ID']['output']>;
+  administrativeAreaLevel3?: Maybe<CommonAdministrativeAreaLevel3>;
+  /** Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable. */
+  administrativeAreaLevel3Id?: Maybe<Scalars['ID']['output']>;
+  /** City or locality of the registered legal address. Used for document printing and fiscalreporting. */
+  city?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Internal, human-facing business key of the legal entity within the portal (e.g., "ES-MAD-01"). Chosen by the portal, not by SAP — it does not represent the SAP company code (see externalId for that). Used as the readable identifier in listings and manual document assignment. */
+  code: Scalars['GraphQLString']['output'];
+  country?: Maybe<CommonCountry>;
+  /** Foreign key reference to the country of the legal entity's registered legal address, from the common bounded context. Required field used for fiscal reporting and invoice printing. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts. */
+  countryId: Scalars['ID']['output'];
+  /** Timestamp when the legal entity record was created. Automatically set on record creation.Part of the audit trail of master data. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the legal entity is hiddenfrom normal queries but preserved because historical invoices must keep referencing it. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Company code of this legal entity in SAP (e.g., "1000"), the same externalId pattern used across this bounded context (see business-partner.externalId). Used to address the company when its invoices are sent to SAP. NULL indicates the legal entity is not yet mapped to a SAP company code. */
+  externalId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the legal entity. UUID v4 format, generated automatically on creation.Used as primary key for referencing this legal entity across the system, notably from invoiceheaders as the issuing/receiving company. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the legal entity is operational. Inactive entities are preserved forhistorical documents but cannot be assigned to new invoices or configurations. Used to retirecompanies after mergers or closures without losing document history. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** True when the legal entity has everything the automatic invoice flow needs: externalId, mailboxAddress and mailboxCredentials all present. Maintained by the create and update-by-id handlers, never supplied by the client. Drives the incomplete-configuration indicator and lets ingestion skip incomplete companies. */
+  isConfigurationComplete: Scalars['GraphQLBoolean']['output'];
+  /** Full registered name of the company as it appears in the commercial registry and on legaldocuments (e.g., "Acme Iberia Sociedad Limitada Unipersonal"). Used for invoice printing andlegal compliance. NULL indicates the trade name is also the legal name. */
+  legalName?: Maybe<Scalars['GraphQLString']['output']>;
+  /** E-mail address of the mailbox where this legal entity receives supplier invoices. Read by the automatic invoice ingestion process. NULL means the legal entity does not receive invoices by mail yet, and the ingestion process skips it. */
+  mailboxAddress?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Secret the platform presents to the mail provider to read mailboxAddress. Opaque to this module — its internal format belongs to the mailbox adapter that consumes it. Encrypted at rest, never returned by any read, decrypted only server-side. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
+  mailboxCredentials?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Free-form extension attributes for customer-specific or ERP-specific data that does notwarrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryablethrough indexed filters; promote a key to a real column when it becomes load-bearing. */
+  meta?: Maybe<Scalars['JSON']['output']>;
+  /** Trade or short name of the legal entity used in listings, selectors, and document headers.May differ from the registered legal name (e.g., "Acme Iberia" vs "Acme Iberia S.L.U.").Indexed to support search by name. */
+  name: Scalars['GraphQLString']['output'];
+  /** Postal code of the registered legal address. Format varies by country. Used for documentprinting and fiscal reporting. */
+  postalCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Commercial registry identification of the company (e.g., registro mercantil entry in Spain,company number in UK). Used on legal documents and for due diligence. NULL indicates theregistration reference is not recorded. */
+  registrationNumber?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier for the legal entity. Used for internal ordering,human-readable reference numbers, and optimized queries. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Tax identification number of the legal entity (e.g., NIF/CIF in Spain, VAT number in EU, EINin US). Required because the legal entity is the fiscal party on every invoice it issues orreceives. Format varies by country; must be validated against country-specific formats whereapplicable. */
+  tin: Scalars['GraphQLString']['output'];
+  /** Timestamp of the last modification to this legal entity record. Automatically updated on anyfield change. Used for audit compliance and ERP synchronization deltas. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export type BusinessPartnerPortalOperationType = {
@@ -760,6 +838,50 @@ export type BusinessPartnerPortalUpdateBusinessPartnersInput = {
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
   type?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
   website?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateLegalEntitiesInput = {
+  addressLine1?: InputMaybe<Scalars['GraphQLString']['input']>;
+  addressLine2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  city?: InputMaybe<Scalars['GraphQLString']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  legalName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mailboxAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mailboxCredentials?: InputMaybe<Scalars['GraphQLString']['input']>;
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tin?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateLegalEntityByIdInput = {
+  addressLine1?: InputMaybe<Scalars['GraphQLString']['input']>;
+  addressLine2?: InputMaybe<Scalars['GraphQLString']['input']>;
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel3Id?: InputMaybe<Scalars['ID']['input']>;
+  city?: InputMaybe<Scalars['GraphQLString']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  legalName?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mailboxAddress?: InputMaybe<Scalars['GraphQLString']['input']>;
+  mailboxCredentials?: InputMaybe<Scalars['GraphQLString']['input']>;
+  meta?: InputMaybe<Scalars['JSON']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tin?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type BusinessPartnerPortalUpdateOperationTypeByIdInput = {
@@ -2525,6 +2647,7 @@ export type LacremUpdateShipmentsInput = {
 export type Mutation = {
   __typename?: 'Mutation';
   businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
+  businessPartnerPortalCreateLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalCreateOperationType?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
@@ -2539,6 +2662,7 @@ export type Mutation = {
   businessPartnerPortalDeleteBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalDeleteByIdPartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalDeleteOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalDeleteOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -2553,6 +2677,7 @@ export type Mutation = {
   businessPartnerPortalRejectSupplierDocument: Scalars['Boolean']['output'];
   businessPartnerPortalUpdateBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalUpdateByIdPartnerContactTenant: Scalars['Boolean']['output'];
+  businessPartnerPortalUpdateLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalUpdateOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalUpdateOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalUpdatePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -2851,6 +2976,11 @@ export type MutationBusinessPartnerPortalCreateBusinessPartnerArgs = {
 };
 
 
+export type MutationBusinessPartnerPortalCreateLegalEntityArgs = {
+  payload: BusinessPartnerPortalCreateLegalEntityInput;
+};
+
+
 export type MutationBusinessPartnerPortalCreateOperationTypeArgs = {
   payload: BusinessPartnerPortalCreateOperationTypeInput;
 };
@@ -2923,6 +3053,12 @@ export type MutationBusinessPartnerPortalDeleteByIdPartnerContactTenantArgs = {
 export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalDeleteLegalEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
 };
 
 
@@ -3007,6 +3143,12 @@ export type MutationBusinessPartnerPortalUpdateBusinessPartnerByIdArgs = {
 export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdatePartnerContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateLegalEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateLegalEntityByIdInput;
 };
 
 
@@ -5764,6 +5906,8 @@ export type Query = {
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindByIdPartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalFindByIdSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalFindLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
+  businessPartnerPortalFindLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindOperationType?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalFindOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -5783,6 +5927,7 @@ export type Query = {
   businessPartnerPortalFindSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalFindSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
+  businessPartnerPortalGetLegalEntities: Array<Maybe<BusinessPartnerPortalLegalEntity>>;
   businessPartnerPortalGetOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
@@ -5793,6 +5938,7 @@ export type Query = {
   businessPartnerPortalGetSalesInvoicePositions: Array<Maybe<BusinessPartnerPortalSalesInvoicePosition>>;
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateBusinessPartners: Pagination;
+  businessPartnerPortalPaginateLegalEntities: Pagination;
   businessPartnerPortalPaginateOperationTypes: Pagination;
   businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
@@ -6069,6 +6215,18 @@ export type QueryBusinessPartnerPortalFindByIdSupplierDocumentTenantArgs = {
 };
 
 
+export type QueryBusinessPartnerPortalFindLegalEntityArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindLegalEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryBusinessPartnerPortalFindOperationTypeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6183,6 +6341,12 @@ export type QueryBusinessPartnerPortalGetBusinessPartnersArgs = {
 };
 
 
+export type QueryBusinessPartnerPortalGetLegalEntitiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryBusinessPartnerPortalGetOperationTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6238,6 +6402,12 @@ export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
 
 
 export type QueryBusinessPartnerPortalPaginateBusinessPartnersArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateLegalEntitiesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9115,6 +9285,63 @@ export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables = Ex
 
 
 export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalLegalEntityFieldsFragment = { __typename?: 'BusinessPartnerPortalLegalEntity', rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null };
+
+export type BusinessPartnerPortalPaginateLegalEntitiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateLegalEntitiesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetLegalEntitiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetLegalEntitiesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null } | null> };
+
+export type BusinessPartnerPortalFindLegalEntityByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindLegalEntityByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null } | null };
+
+export type BusinessPartnerPortalFindLegalEntityQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindLegalEntityQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null } | null };
+
+export type BusinessPartnerPortalCreateLegalEntityMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateLegalEntityInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateLegalEntityMutation = { __typename?: 'Mutation', businessPartnerPortalCreateLegalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateLegalEntityByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateLegalEntityByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateLegalEntityByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateLegalEntityById?: { __typename?: 'BusinessPartnerPortalLegalEntity', rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null } | null };
+
+export type BusinessPartnerPortalDeleteLegalEntityByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteLegalEntityById?: { __typename?: 'BusinessPartnerPortalLegalEntity', rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null } | null };
 
 export type BusinessPartnerPortalOperationTypeFieldsFragment = { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 

@@ -12,6 +12,9 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
   type BusinessPartnerPortalLegalEntity,
+  type CommonAdministrativeAreaLevel1,
+  type CommonAdministrativeAreaLevel2,
+  type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
 
@@ -241,6 +244,87 @@ import {
           }
         </hlm-field>
 
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel1Id') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.administrativeAreaLevel1Id"
+            [itemToString]="administrativeAreaLevel1ItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="administrativeAreaLevel1Id"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of administrativeAreaLevel1Options(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.administrativeAreaLevel1Id().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel2Id') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.administrativeAreaLevel2Id"
+            [itemToString]="administrativeAreaLevel2ItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="administrativeAreaLevel2Id"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of administrativeAreaLevel2Options(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.administrativeAreaLevel2Id().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity.AdministrativeAreaLevel3Id') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.administrativeAreaLevel3Id"
+            [itemToString]="administrativeAreaLevel3ItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="administrativeAreaLevel3Id"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of administrativeAreaLevel3Options(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.administrativeAreaLevel3Id().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.legal-entity.MailboxAddress') }}
@@ -319,6 +403,9 @@ export class LegalEntityFormComponent {
   readonly save = output<BusinessPartnerPortalLegalEntity>();
   readonly cancel = output<void>();
   readonly countryOptions = input<CommonCountry[]>([]);
+  readonly administrativeAreaLevel1Options = input<CommonAdministrativeAreaLevel1[]>([]);
+  readonly administrativeAreaLevel2Options = input<CommonAdministrativeAreaLevel2[]>([]);
+  readonly administrativeAreaLevel3Options = input<CommonAdministrativeAreaLevel3[]>([]);
 
   /* #region customizations */
   // CommonCountry.name is nullable (i18n-embedded: null when the row has no
@@ -329,6 +416,15 @@ export class LegalEntityFormComponent {
     computed(() => this.countryOptions().map((option) => ({ ...option, name: option.name ?? '' }))),
   );
   /* #endregion customizations */
+  protected readonly administrativeAreaLevel1ItemToString = itemLabelOf(
+    this.administrativeAreaLevel1Options,
+  );
+  protected readonly administrativeAreaLevel2ItemToString = itemLabelOf(
+    this.administrativeAreaLevel2Options,
+  );
+  protected readonly administrativeAreaLevel3ItemToString = itemLabelOf(
+    this.administrativeAreaLevel3Options,
+  );
 
   // form
   protected readonly model = linkedSignal<{

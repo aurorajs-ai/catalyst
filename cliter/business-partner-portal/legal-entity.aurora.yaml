@@ -90,8 +90,9 @@ aggregateProperties:
     nullable: true
     description: |
       First line of the registered legal address (street and number). Printed on invoices as the
-      fiscal address of the entity. Kept as embedded fields instead of a relationship because
-      partner-address and the common bounded context are deferred to phase 2.
+      fiscal address of the entity. Kept as an embedded field instead of a relationship because a
+      full address model (partner-address) is deferred to phase 2; the country and administrative
+      area still resolve through their own relationships below.
   - name: addressLine2
     type: varchar
     maxLength: 255
@@ -137,22 +138,52 @@ aggregateProperties:
     nullable: true
     index: index
     indexName: bpp_legal_entity_admin_area_lvl1_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAdministrativeAreaLevel1
+      modulePath: common/administrative-area-level-1
+      key: id
+      field: administrativeAreaLevel1
+      avoidConstraint: true
     description: |
-      Identifier of the first-level administrative division (state, province, region) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-1 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+      Foreign key reference to the first-level administrative division (state, province, region) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-1 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
+    widget:
+      type: select
+      span: 4
   - name: administrativeAreaLevel2Id
     type: id
     nullable: true
     index: index
     indexName: bpp_legal_entity_admin_area_lvl2_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAdministrativeAreaLevel2
+      modulePath: common/administrative-area-level-2
+      key: id
+      field: administrativeAreaLevel2
+      avoidConstraint: true
     description: |
-      Identifier of the second-level administrative division (county, district, comarca) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-2 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+      Foreign key reference to the second-level administrative division (county, district, comarca) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-2 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
+    widget:
+      type: select
+      span: 4
   - name: administrativeAreaLevel3Id
     type: id
     nullable: true
     index: index
     indexName: bpp_legal_entity_admin_area_lvl3_id
+    relationship:
+      type: many-to-one
+      aggregateName: CommonAdministrativeAreaLevel3
+      modulePath: common/administrative-area-level-3
+      key: id
+      field: administrativeAreaLevel3
+      avoidConstraint: true
     description: |
-      Identifier of the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-3 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.
+      Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.
+    widget:
+      type: select
+      span: 4
   - name: mailboxAddress
     type: varchar
     maxLength: 128

@@ -131,7 +131,7 @@ escribe una clave ausente del payload.
 - `backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.handler.ts:15` — `@Format` enmascara el valor de retorno de una lectura por API (caso 2).
 - `backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.handler.ts:65-67` — `Obj.diffAtomic` sobre las claves propias del payload: una `mailboxCredentials` ausente en el payload nunca se incluye en el delta persistido (caso 3).
 - `cliter/business-partner-portal/legal-entity.aurora.yaml` — `mailboxCredentials: type encrypted, maxLength: 1022, nullable: true`.
-- `frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts:396-400` — `submit()` borra `mailboxCredentials` del payload si está vacío en modo `edit` (caso 4).
+- `frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts:492-498` — `submit()` borra `mailboxCredentials` del payload si está vacío en modo `edit` (caso 4).
 
 ### Tests
 
