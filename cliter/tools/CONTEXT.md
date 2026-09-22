@@ -56,6 +56,11 @@ seeder.
 - **Live example.** `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
   `custom-field-child`, no i18n) exercises the whole capability end to end, covered by
   `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
+- **Required role permissions.** Any role that uses an entity with `hasCustomFields: true` must
+  also be granted `tools.customFieldGroup.get`, `tools.customFieldDefinition.get` and
+  `tools.customFieldOption.get` — the generated list/form calls the catalog adapter, which reads
+  through these three. Permission-to-role assignment is manual (seeds ship `roleIds: []`); a role
+  missing them breaks the list/form for that entity with no generator-side guard against it.
 
 ## Key Business Rules
 
