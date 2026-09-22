@@ -107,6 +107,8 @@ export interface CodeWriterOptions {
   excludedOperations?: string[];
   /** Defaults to the consumer project's Prettier (`prettier-engine.ts::formatCode`). */
   formatCode?: CodeFormatter;
+  /** `hasCustomFields: true` emits a companion `<Bc>Drizzle<Mod>CustomFieldValueRepository` that also needs BC-level registration (complete-custom-fields-capability, design.md D2). */
+  hasCustomFields?: boolean;
   hasI18n: boolean;
   /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
   i18nStrategy?: 'embedded' | 'table';
@@ -160,6 +162,7 @@ export class CodeWriter {
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
   public readonly excludedOperations: string[];
+  public readonly hasCustomFields: boolean;
   public readonly hasI18n: boolean;
   public readonly i18nStrategy?: 'embedded' | 'table';
   public readonly moduleName: string;
@@ -180,6 +183,7 @@ export class CodeWriter {
     this.detailMode = opts.detailMode;
     this.excludedOperations = opts.excludedOperations ?? [];
     this.formatCode = opts.formatCode ?? formatCode;
+    this.hasCustomFields = opts.hasCustomFields ?? false;
     this.hasI18n = opts.hasI18n;
     this.i18nStrategy = opts.i18nStrategy;
     this.logger = opts.logger ?? console;
@@ -696,6 +700,14 @@ export class CodeWriter {
     // (a runtime DI error tsc/compile-check cannot catch).
     const isI18nTable = this.hasI18n && this.i18nStrategy === 'table';
 
+    // Same shape for `hasCustomFields: true` (complete-custom-fields-capability,
+    // design.md D2): the module barrel exports a companion
+    // `<Bc>Drizzle<Mod>CustomFieldValueRepository` that
+    // `<Bc><Mod>CustomFieldValueService` injects — it must be registered
+    // here too, or the generated create/update-by-id handler (which injects
+    // that service) fails to resolve at boot.
+    const hasCustomFieldsRepository = this.hasCustomFields;
+
     const imports = [
       `${bcPascal}${modPascal}Handlers`,
       `${bcPascal}${modPascal}Services`,
@@ -703,6 +715,10 @@ export class CodeWriter {
     ];
     if (isI18nTable) {
       imports.push(`${bcPascal}Drizzle${modPascal}I18nRepository`);
+    }
+
+    if (hasCustomFieldsRepository) {
+      imports.push(`${bcPascal}Drizzle${modPascal}CustomFieldValueRepository`);
     }
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}/index.js`, imports);
@@ -729,6 +745,14 @@ export class CodeWriter {
       ArrayDriver.addArrayItem(
         sourceFile,
         `${bcPascal}Drizzle${modPascal}I18nRepository`,
+        `${bcPascal}Repositories`,
+      );
+    }
+
+    if (hasCustomFieldsRepository) {
+      ArrayDriver.addArrayItem(
+        sourceFile,
+        `${bcPascal}Drizzle${modPascal}CustomFieldValueRepository`,
         `${bcPascal}Repositories`,
       );
     }
