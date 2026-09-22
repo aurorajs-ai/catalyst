@@ -24,8 +24,8 @@ import { CoreSearchKeyLang } from '../../domain/types/index.js';
  * it reaches through an intermediate relation to a sub-record's own
  * companion table (e.g. `'country.countryI18n'`). Every segment before the
  * last is walked and, if missing, created as an object relation node; the
- * last segment gets the language filter, exactly like the single-segment
- * (root) case. A path with no dot is the root case, unchanged.
+ * last segment gets the language filter. A path with no dot targets the
+ * aggregate's own companion relation.
  */
 @Injectable()
 export class CoreAddI18nConstraintService {
@@ -54,11 +54,8 @@ export class CoreAddI18nConstraintService {
     const companionRelation = segments[segments.length - 1];
     const intermediateSegments = segments.slice(0, -1);
 
-    // Walk (or create) every intermediate relation node, ending on the
-    // `RelationsBlock` that should hold the companion relation key. A path
-    // with no dot never enters the loop: `parentRelations` stays the root
-    // `constraint.relations` and the behaviour is exactly the pre-existing
-    // root case.
+    // An explicit client node is extended, never replaced, so a client
+    // `where` on an intermediate relation keeps narrowing what it loads.
     let parentRelations: RelationsBlock = constraint.relations;
     for (const segment of intermediateSegments) {
       const existingNode = parentRelations[segment];
