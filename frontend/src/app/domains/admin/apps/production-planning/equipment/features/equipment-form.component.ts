@@ -176,7 +176,7 @@ import {
           }
         </hlm-field>
 
-        @if (filteredRoomOptions().length > 0) {
+        @if (signalForm.type().value() !== 'MOBILE' && filteredRoomOptions().length > 0) {
           <hlm-field class="col-span-12 md:col-span-8">
             <label hlmFieldLabel>
               {{ t('production-planning.equipment.RoomId') }}
@@ -271,6 +271,18 @@ export class EquipmentFormComponent {
         const room = this.roomOptions().find((option) => option.id === roomId);
         if (room?.productionCenterId !== productionCenterId) {
           this.model.update((value) => ({ ...value, roomId: null }));
+        }
+      });
+    });
+
+    // mobile equipment has no room: the hidden selector must not keep a stale value;
+    // markAsDirty lets a record saved as MOBILE with a room persist the correction on load
+    effect(() => {
+      const type = this.signalForm.type().value();
+      untracked(() => {
+        if (type === 'MOBILE' && this.model().roomId) {
+          this.model.update((value) => ({ ...value, roomId: null }));
+          this.signalForm.roomId().markAsDirty();
         }
       });
     });
