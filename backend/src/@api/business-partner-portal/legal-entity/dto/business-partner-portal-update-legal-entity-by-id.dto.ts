@@ -57,7 +57,7 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'First line of the registered legal address (street and number). Printed on invoices as thefiscal address of the entity. Kept as embedded fields instead of a relationship becausepartner-address and the common bounded context are deferred to phase 2.',
+      'First line of the registered legal address (street and number). Printed on invoices as thefiscal address of the entity. Kept as an embedded field instead of a relationship because afull address model (partner-address) is deferred to phase 2; the country and administrativearea still resolve through their own relationships below.',
   })
   addressLine1?: string;
 
@@ -93,21 +93,24 @@ export class BusinessPartnerPortalUpdateLegalEntityByIdDto {
   @ApiProperty({
     type: String,
     description:
-      "Identifier of the first-level administrative division (state, province, region) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-1 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.",
+      "Foreign key reference to the first-level administrative division (state, province, region) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-1 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.",
+    example: '7be2de38-b26b-5549-ba9e-8d04d32b1e03',
   })
   administrativeAreaLevel1Id?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "Identifier of the second-level administrative division (county, district, comarca) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-2 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.",
+      "Foreign key reference to the second-level administrative division (county, district, comarca) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-2 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.",
+    example: '58a6f3b7-7a2f-56e4-82bf-e482a0bd2547',
   })
   administrativeAreaLevel2Id?: string;
 
   @ApiProperty({
     type: String,
     description:
-      "Identifier of the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address. Not yet a relationship to common/administrative-area-level-3 because that module is not generated in this bounded context (same deferral as partner-address, see CONTEXT.md); kept as a bare id column so it can be wired to the relation once common's administrative-area migration lands. NULL indicates not specified or not applicable.",
+      "Foreign key reference to the third-level administrative division (municipality, township, city district) of the legal entity's registered legal address, from the common bounded context. Links to common/administrative-area-level-3 module for standardized data. Constraint avoided to prevent circular dependencies across bounded contexts. NULL indicates not specified or not applicable.",
+    example: 'e223b857-d420-524f-b91e-04f82b9e52f1',
   })
   administrativeAreaLevel3Id?: string;
 

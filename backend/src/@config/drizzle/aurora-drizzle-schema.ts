@@ -129,6 +129,18 @@ export const auroraDrizzleSchema = {
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
   businessPartnerPortalLegalEntity: {
+    administrativeAreaLevel1: r.one.commonAdministrativeAreaLevel1({
+      from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel1Id,
+      to: r.commonAdministrativeAreaLevel1.id,
+    }),
+    administrativeAreaLevel2: r.one.commonAdministrativeAreaLevel2({
+      from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel2Id,
+      to: r.commonAdministrativeAreaLevel2.id,
+    }),
+    administrativeAreaLevel3: r.one.commonAdministrativeAreaLevel3({
+      from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel3Id,
+      to: r.commonAdministrativeAreaLevel3.id,
+    }),
     country: r.one.commonCountry({
       from: r.businessPartnerPortalLegalEntity.countryId,
       to: r.commonCountry.id,

@@ -153,13 +153,58 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.country?.name ?? '',
-      id: 'country.name',
+      accessorFn: (row) => row.country?.iso3166Alpha2 ?? '',
+      id: 'country.iso3166Alpha2',
       size: 220,
       minSize: 140,
       relation: { association: 'country' },
       label: () =>
         translator?.translate('business-partner-portal.legal-entity.Country') ?? 'Country',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.administrativeAreaLevel1?.name ?? '',
+      id: 'administrativeAreaLevel1.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'administrativeAreaLevel1' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.AdministrativeAreaLevel1') ??
+        'AdministrativeAreaLevel1',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.administrativeAreaLevel2?.name ?? '',
+      id: 'administrativeAreaLevel2.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'administrativeAreaLevel2' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.AdministrativeAreaLevel2') ??
+        'AdministrativeAreaLevel2',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.administrativeAreaLevel3?.name ?? '',
+      id: 'administrativeAreaLevel3.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'administrativeAreaLevel3' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.AdministrativeAreaLevel3') ??
+        'AdministrativeAreaLevel3',
       sortable: true,
       searchable: true,
       filterable: true,

@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.ts"
     },
     {
-      "integrity": "sha1:5da04de6edbc0fddb49aee36438935ea0dc81a95",
+      "integrity": "sha1:98391fc933f075ad971c2f41e494a9645b76c639",
       "path": "backend/src/@app/business-partner-portal/legal-entity/domain/business-partner-portal-legal-entity.field-schema.ts"
     },
     {
@@ -125,19 +125,19 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-update-legal-entity-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:d8e0dff60b8dee5b0b088fe4f6224ec84faa592b",
+      "integrity": "sha1:14dd6334ed7e451e7f7c1c80a62f8eb2d76ee787",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:7ed8a1ebec8380b25de5043b681efa609d870413",
+      "integrity": "sha1:259ff38e251dcd7641d6a8d204f4fa0a37ed61e1",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-create-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:97ce06360f05b186acd1fef46fa3a567b05792c8",
+      "integrity": "sha1:4bb915af4bfcc53a84e1223e3181c9b5f7244846",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entity-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:b5b38175ebcb634d6ad7d82d1623f8316692d38c",
+      "integrity": "sha1:60eb22a655bd1fafb322d2e83c440f14b757a752",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entities.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/index.ts"
     },
     {
-      "integrity": "sha1:a66d7ed461ff2f9bb91479d0f6b9d9969ebcd2ed",
+      "integrity": "sha1:e9b2e7e82ffc6c5798215d1ce1a823ccb59d45dd",
       "path": "backend/src/@api/business-partner-portal/legal-entity/graphql/business-partner-portal-legal-entity.graphql"
     },
     {

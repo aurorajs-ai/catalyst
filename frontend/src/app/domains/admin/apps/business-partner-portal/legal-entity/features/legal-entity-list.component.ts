@@ -34,6 +34,9 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalLegalEntity,
+  type CommonAdministrativeAreaLevel1,
+  type CommonAdministrativeAreaLevel2,
+  type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -170,6 +173,9 @@ export default class LegalEntityListComponent {
     | {
         pagination: DataTableData<BusinessPartnerPortalLegalEntity>;
         countryOptions: CommonCountry[];
+        administrativeAreaLevel1Options: CommonAdministrativeAreaLevel1[];
+        administrativeAreaLevel2Options: CommonAdministrativeAreaLevel2[];
+        administrativeAreaLevel3Options: CommonAdministrativeAreaLevel3[];
       }
     | undefined;
   readonly legalEntityToDelete = signal<BusinessPartnerPortalLegalEntity | null>(null);

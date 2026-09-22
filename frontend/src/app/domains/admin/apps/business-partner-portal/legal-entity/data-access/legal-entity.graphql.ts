@@ -61,8 +61,44 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       administrativeAreaLevel3
     }
     administrativeAreaLevel1Id
+    administrativeAreaLevel1 {
+      id
+      rowId
+      code
+      customCode
+      name
+      slug
+      latitude
+      longitude
+      zoom
+      mapType
+    }
     administrativeAreaLevel2Id
+    administrativeAreaLevel2 {
+      id
+      rowId
+      code
+      customCode
+      name
+      slug
+      latitude
+      longitude
+      zoom
+      mapType
+    }
     administrativeAreaLevel3Id
+    administrativeAreaLevel3 {
+      id
+      rowId
+      code
+      customCode
+      name
+      slug
+      latitude
+      longitude
+      zoom
+      mapType
+    }
     mailboxAddress
     isConfigurationComplete
     isActive

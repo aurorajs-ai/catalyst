@@ -15,6 +15,9 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type BusinessPartnerPortalLegalEntity,
+  type CommonAdministrativeAreaLevel1,
+  type CommonAdministrativeAreaLevel2,
+  type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
@@ -120,6 +123,9 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
               [initial]="shell.initial()"
               [mode]="mode()"
               [countryOptions]="countryOptions()"
+              [administrativeAreaLevel1Options]="administrativeAreaLevel1Options()"
+              [administrativeAreaLevel2Options]="administrativeAreaLevel2Options()"
+              [administrativeAreaLevel3Options]="administrativeAreaLevel3Options()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -144,6 +150,9 @@ export default class LegalEntityDetailComponent {
   });
 
   readonly countryOptions = signal<CommonCountry[]>([]);
+  readonly administrativeAreaLevel1Options = signal<CommonAdministrativeAreaLevel1[]>([]);
+  readonly administrativeAreaLevel2Options = signal<CommonAdministrativeAreaLevel2[]>([]);
+  readonly administrativeAreaLevel3Options = signal<CommonAdministrativeAreaLevel3[]>([]);
 
   /* #region customizations */
   // BR-BPP-LEGAL-ENTITY-001: readOnly excludes isConfigurationComplete from
@@ -164,6 +173,9 @@ export default class LegalEntityDetailComponent {
       | {
           item?: BusinessPartnerPortalLegalEntity | null;
           countryOptions?: CommonCountry[];
+          administrativeAreaLevel1Options?: CommonAdministrativeAreaLevel1[];
+          administrativeAreaLevel2Options?: CommonAdministrativeAreaLevel2[];
+          administrativeAreaLevel3Options?: CommonAdministrativeAreaLevel3[];
         }
       | null
       | undefined;
@@ -171,6 +183,9 @@ export default class LegalEntityDetailComponent {
       this.shell.setInitial(data.item);
     }
     this.countryOptions.set(data?.countryOptions ?? []);
+    this.administrativeAreaLevel1Options.set(data?.administrativeAreaLevel1Options ?? []);
+    this.administrativeAreaLevel2Options.set(data?.administrativeAreaLevel2Options ?? []);
+    this.administrativeAreaLevel3Options.set(data?.administrativeAreaLevel3Options ?? []);
   }
 
   async onSave(value: BusinessPartnerPortalLegalEntity): Promise<void> {
