@@ -316,7 +316,17 @@ export class CustomFieldCaptureForm {
           !areCustomFieldCaptureValuesEqual(value ?? null, initial[definitionId] ?? null) ||
           (requiredIds.has(definitionId) && !isCustomFieldValueMissing(value)),
       )
-      .map(([definitionId, value]) => ({ definitionId, value }));
+      .map(([definitionId, value]) => ({
+        definitionId,
+        // T-163 fix 4: an emptied TEXT (or otherwise blank string) value must
+        // send `null`, not ''. An empty string is itself a valid TEXT
+        // primitive the backend would happily persist — only `null` tells
+        // the generated value service to DELETE the row (spec
+        // `custom-field-value-frontend`, "Clearing a value sends null").
+        // Date, select, multiselect and boolean never hold a blank string —
+        // clearing them already produces `null`/`[]`/`false` upstream.
+        value: typeof value === 'string' && value.trim() === '' ? null : value,
+      }));
   });
 
   // ─── template helpers ──────────────────────────────────────────────────

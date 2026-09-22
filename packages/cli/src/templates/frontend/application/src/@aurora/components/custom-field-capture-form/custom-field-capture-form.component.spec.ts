@@ -79,7 +79,7 @@ describe('CustomFieldCaptureForm', () => {
     expect(component.submissionValues()).toEqual([]);
   });
 
-  it('emits a value that was CLEARED from a previously-set one, so the backend can clear it (finding #4)', () => {
+  it('emits null (not empty string) for a TEXT value CLEARED from a previously-set one, so the backend DELETES the row (T-163 fix 4)', () => {
     setGroups(
       [
         {
@@ -91,11 +91,13 @@ describe('CustomFieldCaptureForm', () => {
       [{ definitionId: 'd1', valueText: 'Alice' }],
     );
 
-    // Seed had a value; user clears it → empty but DIFFERENT from the seed → still emitted.
+    // Seed had a value; user clears it → empty but DIFFERENT from the seed → still emitted, as
+    // `null` — an empty STRING is a valid TEXT primitive the backend would persist as-is, not
+    // delete (spec `custom-field-value-frontend`, "Clearing a value sends null").
     setFieldValue(component, 'd1', '');
     fixture.detectChanges();
 
-    expect(component.submissionValues()).toEqual([{ definitionId: 'd1', value: '' }]);
+    expect(component.submissionValues()).toEqual([{ definitionId: 'd1', value: null }]);
   });
 
   it('is not dirty right after seeding, and becomes dirty once a value is edited', () => {
