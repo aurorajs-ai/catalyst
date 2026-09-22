@@ -9,6 +9,7 @@ import type {
 
 import {
   findFkProperty,
+  getI18nTableRelations,
   getTargetDisplayFieldInfo,
 } from '../../../src/generator/domain/cross-schema-resolver.js';
 
@@ -168,29 +169,35 @@ describe('cross-schema-resolver', () => {
       expect(info).to.deep.equal({
         i18nName: 'labelI18n',
         isEmbeddedI18n: true,
+        isTableI18nDisplayField: false,
         isTextDisplayField: true,
         name: 'label',
         searchTextName: 'labelI18nSearchText',
       });
     });
 
-    it('target with table-strategy i18n displayField is not embedded', () => {
+    // i18n-table-through-relations (T-182, D9): the mirror image of the
+    // embedded case above — same fixture SHAPE (isI18n displayField), opposite
+    // strategy, so `isTableI18nDisplayField` is the one that flips.
+    it('target with table-strategy i18n displayField reports isTableI18nDisplayField: true, not embedded', () => {
       const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section-table'));
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
+        isTableI18nDisplayField: true,
         isTextDisplayField: true,
         name: 'label',
       });
     });
 
-    it('target with plain scalar displayField is not embedded', () => {
+    it('target with plain scalar displayField is not embedded, not table-i18n', () => {
       const info = withFixturesCwd(() =>
         getTargetDisplayFieldInfo('iam/widget-with-i18n-relations'),
       );
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
+        isTableI18nDisplayField: false,
         isTextDisplayField: true,
         name: 'name',
       });
@@ -204,10 +211,200 @@ describe('cross-schema-resolver', () => {
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
+        isTableI18nDisplayField: false,
         isTextDisplayField: false,
         name: 'id',
         nonTextSqlTypeNoun: 'uuid',
       });
+    });
+  });
+
+  // i18n-table-through-relations (T-182, design.md D8): the generator's knowledge of which of a
+  // consumer's cardinality-one relations point at a `table`-i18n target.
+  describe('getI18nTableRelations', () => {
+    it('a many-to-one relation into a table-i18n target with isI18n fields yields one entry', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'sectionTableId',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: 'sectionTable',
+            modulePath: 'iam/section-table',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      const relations = withFixturesCwd(() => getI18nTableRelations(consumer));
+
+      expect(relations).to.deep.equal([
+        {
+          i18nFieldNames: ['label'],
+          i18nRelationLabel: 'sectionTableI18n',
+          relationField: 'sectionTable',
+        },
+      ]);
+    });
+
+    it('a one-to-one relation WITH field (BelongsTo) into a table-i18n target yields an entry', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'primarySectionTableId',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: 'primarySectionTable',
+            modulePath: 'iam/section-table',
+            type: 'one-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      const relations = withFixturesCwd(() => getI18nTableRelations(consumer));
+
+      expect(relations).to.deep.equal([
+        {
+          i18nFieldNames: ['label'],
+          i18nRelationLabel: 'sectionTableI18n',
+          relationField: 'primarySectionTable',
+        },
+      ]);
+    });
+
+    it('a one-to-one relation WITHOUT field (inverse HasOne nav) is excluded — no owned FK column', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'sectionTableDetail',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/section-table',
+            type: 'one-to-one',
+          },
+          type: 'relationship',
+        },
+      ]);
+
+      expect(withFixturesCwd(() => getI18nTableRelations(consumer))).to.deep.equal([]);
+    });
+
+    it('a many-to-one relation into an embedded-i18n target yields nothing', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'sectionId',
+          relationship: {
+            aggregateName: 'IamSection',
+            avoidConstraint: false,
+            field: 'section',
+            modulePath: 'iam/section',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      expect(withFixturesCwd(() => getI18nTableRelations(consumer))).to.deep.equal([]);
+    });
+
+    it('a many-to-one relation into a target with no isI18n fields at all yields nothing', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'tagId',
+          relationship: {
+            aggregateName: 'IamTag',
+            avoidConstraint: false,
+            field: 'tag',
+            modulePath: 'iam/tag',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      expect(withFixturesCwd(() => getI18nTableRelations(consumer))).to.deep.equal([]);
+    });
+
+    it('one-to-many and many-to-many relations into a table-i18n target are excluded (non-goal)', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'sectionTables',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/section-table',
+            type: 'one-to-many',
+          },
+          type: 'relationship',
+        },
+        {
+          name: 'sectionTablesM2m',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: '',
+            modulePath: 'iam/section-table',
+            singularName: 'sectionTable',
+            type: 'many-to-many',
+          },
+          type: 'relationship',
+        },
+      ]);
+
+      expect(withFixturesCwd(() => getI18nTableRelations(consumer))).to.deep.equal([]);
+    });
+
+    it('two qualifying relations into table-i18n targets yield two entries', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'sectionTableId',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: 'sectionTable',
+            modulePath: 'iam/section-table',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+        {
+          name: 'primarySectionTableId',
+          relationship: {
+            aggregateName: 'IamSectionTable',
+            avoidConstraint: false,
+            field: 'primarySectionTable',
+            modulePath: 'iam/section-table',
+            type: 'one-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      const relations = withFixturesCwd(() => getI18nTableRelations(consumer));
+
+      expect(relations).to.deep.equal([
+        {
+          i18nFieldNames: ['label'],
+          i18nRelationLabel: 'sectionTableI18n',
+          relationField: 'sectionTable',
+        },
+        {
+          i18nFieldNames: ['label'],
+          i18nRelationLabel: 'sectionTableI18n',
+          relationField: 'primarySectionTable',
+        },
+      ]);
     });
   });
 });
