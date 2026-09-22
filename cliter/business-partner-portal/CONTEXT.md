@@ -22,7 +22,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | ------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `business-partner`        | BusinessPartnerPortalBusinessPartner         | Entidad central de socios comerciales. Datos maestros: identificacion, clasificacion (CUSTOMER/SUPPLIER/VENDOR/AFFILIATE/PARTNER), limite de credito, terminos de pago. Punto de integracion ERP via `externalId`.                                                                    |
 | `partner-contact`         | BusinessPartnerPortalPartnerContact          | Personas de contacto asociadas a cada partner. Nombre, cargo, departamento, email, telefono, idioma preferido. Soporta contacto primario por partner. Relacion 1:1 opcional con iam/user para acceso al portal (`isUser`, `userId`).                                                  |
-| `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (pendiente de migracion del BC `common`)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
+| `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
 | `payment-mode`            | BusinessPartnerPortalPaymentMode             | Catalogo maestro de metodos de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Define requisitos (cuenta, routing) y capacidades (recurrente).                                                        |
 | `payment-collection-mode` | BusinessPartnerPortalPaymentCollectionMode   | Configuracion especifica de cobro por partner. Vincula partner con payment-mode y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda.                                                                                                            |
 | `sales-invoice-header`    | BusinessPartnerPortalSalesInvoiceHeader      | Facturas de venta emitidas a clientes. Cabecera con totales, impuestos, descuentos, estado, fechas. Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                          |
@@ -80,11 +80,11 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 ```
 
 > **Nota fase 1/fase 2 (addresses)**: el bloque `ADDRESSES (1:N)` de este diagrama representa el
-> diseño de dominio completo, pero **no esta activo todavia**. El campo `addresses` fue retirado de
-> `business-partner.aurora.yaml` porque `partner-address` depende del BC `common` (country +
-> administrative areas), que aun no esta migrado a catalyst. El YAML de `partner-address` existe en
-> `cliter/` con su FK `businessPartnerId`, pero la relacion inversa en `business-partner` y la
-> generacion de codigo quedan pospuestas a fase 2. Se restaurara cuando `common` este disponible.
+> diseño de dominio completo, pero **no esta activo todavia**. El modulo `partner-address` no esta
+> generado: su YAML existe en `cliter/` con su FK `businessPartnerId`, pero `business-partner` no
+> declara el campo `addresses` y no hay codigo generado. Los modulos de `common` de los que depende
+> (country y administrative areas 1/2/3) ya estan generados; generar `partner-address` y restaurar
+> `addresses` es el trabajo de fase 2.
 
 ## Key Business Rules
 
@@ -94,8 +94,8 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 - **Integracion ERP**: Campo `externalId` permite vincular con ID del partner en sistema origen
 - **Contacto primario**: Solo un contacto por partner puede tener `isPrimary=true`
 - **Direccion primaria**: Solo una direccion por partner puede tener `isPrimary=true` (regla de
-  dominio del modulo `partner-address`, **fase 2**, pendiente de la migracion del BC `common`; no
-  aplicable todavia en el codigo generado)
+  dominio del modulo `partner-address`, **fase 2**, sin generar; no aplicable todavia en el codigo
+  generado)
 - **Soft delete**: Todos los registros usan `deletedAt` para preservar historial
 
 ### Portal Access (Partner Contacts)
@@ -286,13 +286,13 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Uses (imports from)
 
 - **iam/user**: Credenciales de portal para contactos (avoidConstraint: true)
-- **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true) — activa desde que `legal-entity` se genero; `common/country` ya esta generado en este backend.
-- **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true) — activa desde que ese modulo de `common` se genero.
+- **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true).
+- **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true).
 - **common/administrative-area-level-2**: Condados/distritos, mismo modulo y misma relacion.
 - **common/administrative-area-level-3**: Municipios/localidades, mismo modulo y misma relacion.
 
 > Las cuatro dependencias hacia `common/*` (`country` y `administrativeAreaLevel1/2/3`) estan activas
-> en `legal-entity`. `partner-address` sigue en **fase 2**, pendiente de ese modulo por separado.
+> en `legal-entity`. `partner-address` sigue en **fase 2**, sin generar.
 
 ### Used by (potential consumers)
 
@@ -456,7 +456,7 @@ GET    /business-partner-portal/supplier-documents/:id/download # Get signed URL
    - **Duplicados**: Hash SHA-256 (`fileHash`) para detectar documentos identicos
    - **Proveedor**: Restringir el alta a partners de tipo SUPPLIER/VENDOR
 8. **`partner-address` (fase 2)**: generar el modulo, restaurar la relacion `addresses` en
-   `business-partner.aurora.yaml` y activar las dependencias del BC `common` (country +
-   administrative areas 1/2/3), una vez ese BC este migrado a catalyst
+   `business-partner.aurora.yaml`; sus dependencias de `common` (country + administrative areas
+   1/2/3) ya estan generadas
 9. **Webhook SAP VIM / callback de sistema externo**: declarar el `additionalApi` de tipo webhook
    para recibir la notificacion de fin de procesamiento (hoy no existe en el esquema)
