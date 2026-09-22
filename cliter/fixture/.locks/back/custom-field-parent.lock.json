@@ -13,7 +13,7 @@
       "path": "backend/src/@app/fixture/custom-field-parent/application/count/fixture-count-custom-field-parent.service.ts"
     },
     {
-      "integrity": "sha1:05742ced29a133fc115632101a73ef99a6cb700e",
+      "integrity": "sha1:227deb62cd79e63a58b38c4149c8b75eec5541e1",
       "path": "backend/src/@app/fixture/custom-field-parent/application/create/fixture-create-custom-field-parent.handler.ts"
     },
     {

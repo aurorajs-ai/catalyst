@@ -69,12 +69,12 @@ export class FixtureCreateCustomFieldParentHandler {
 
     // re-add the i18n join so the just-written companion row comes back on the response
     // (design.md D5) — an empty constraint would leave the translated fields undefined
-    const constraint = await this.coreAddI18nConstraintService.add(
+    const i18nConstraint = await this.coreAddI18nConstraintService.add(
       {},
       'customFieldParentI18n',
       lang.iso6392,
     );
 
-    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+    return await this.findByIdService.main(payload.id, i18nConstraint, handlerMeta);
   }
 }
