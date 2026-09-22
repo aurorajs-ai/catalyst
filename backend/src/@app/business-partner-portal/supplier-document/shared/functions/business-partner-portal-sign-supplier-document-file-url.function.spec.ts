@@ -4,6 +4,7 @@
 // once here instead of duplicated per-consumer.
 import {
   BusinessPartnerPortalSupplierDocument,
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 
@@ -29,6 +30,7 @@ function buildSupplierDocument(
     rowId: 1,
     tenantId: 'tenant-uuid-4444',
     businessPartnerId: 'bp-uuid-4444',
+    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.PORTAL,
     status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
     retryCount: 0,
     isArchived: false,
