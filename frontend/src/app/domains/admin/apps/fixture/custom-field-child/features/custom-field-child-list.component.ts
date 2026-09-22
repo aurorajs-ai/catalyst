@@ -423,7 +423,7 @@ export default class CustomFieldChildListComponent implements OnInit {
       // the `{ eq: ... }` leaf.
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
-    relations: () => this.relations,
+    relations: () => ({ ...this.relations, customFieldValues: true }),
   });
 
   constructor() {
@@ -450,7 +450,9 @@ export default class CustomFieldChildListComponent implements OnInit {
   }
 
   async onEdit(customFieldChild: FixtureCustomFieldChild) {
-    const obj = await this.shell.fetchForEdit(customFieldChild.id);
+    const obj = await this.shell.fetchForEdit(customFieldChild.id, {
+      constraint: { relations: { customFieldValues: true } },
+    });
     this.dialogInitial.set(obj);
     this.dialogMode.set('edit');
     this.dialogOpen.set(true);

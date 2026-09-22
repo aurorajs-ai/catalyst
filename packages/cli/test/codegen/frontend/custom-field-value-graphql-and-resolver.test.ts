@@ -93,4 +93,25 @@ describe('frontend codegen — GraphQL document + detail resolver (hasCustomFiel
       expect(rendered).to.not.contain('customFieldValues');
     });
   });
+
+  describe('list resolver — pagination preload (T-163 fix 1)', () => {
+    it('the plain (non-relational) ListResolver requests customFieldValues via constraint.relations', () => {
+      // CUSTOM_FIELDS_SCHEMA has no FK/m2m relation, so ListResolver takes the
+      // `!hasRelational` branch. Before the fix, that branch's queryPaginate
+      // call had no `constraint` at all, so the route-resolved first page
+      // never carried customFieldValues. Scope strictly to the ListResolver
+      // export body (up to the next `export const`) so the already-fixed
+      // DetailResolver body below it cannot make this assertion pass by
+      // accident.
+      const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const afterListResolver = rendered.split('ListResolver:')[1];
+      const listResolverBody = afterListResolver.slice(0, afterListResolver.indexOf('\nexport const'));
+      expect(listResolverBody).to.match(/constraint:\s*\{\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}/);
+    });
+
+    it('does NOT touch the ListResolver for a module without hasCustomFields', () => {
+      const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(rendered).to.not.contain('customFieldValues');
+    });
+  });
 });

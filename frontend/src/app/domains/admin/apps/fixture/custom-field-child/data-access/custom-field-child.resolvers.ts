@@ -28,6 +28,7 @@ export const customFieldChildListResolver: ResolveFn<
       order: buildSortOrder([]),
       relations,
     },
+    constraint: { relations: { customFieldValues: true } },
   });
 };
 

@@ -307,6 +307,7 @@ export default class CustomFieldParentListComponent {
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
     resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
+    relations: () => ({ customFieldValues: true }),
   });
 
   constructor() {
