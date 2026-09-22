@@ -150,6 +150,15 @@ describe('backend codegen — create handler add-translation probe tenant scopin
       expect(rendered).to.not.contain('constraint?: QueryStatement');
       expect(rendered).to.not.contain('QueryStatement');
     });
+
+    it('always reads its own just-written row back with an EMPTY i18n constraint, tenant-scoped probe or not — the caller-supplied `constraint` must never reach this join', () => {
+      const tenantRendered = render(CREATE_HANDLER, buildTemplateData(TABLE_I18N_TENANT_SCHEMA));
+      expect(tenantRendered).to.match(/this\.coreAddI18nConstraintService\.add\(\s*\{\},\s*'customFieldsTenantSampleI18n',\s*lang\.iso6392,?\s*\)/);
+      expect(tenantRendered).to.not.contain('add(constraint ?? {}');
+
+      const noTenantRendered = render(CREATE_HANDLER, buildTemplateData(TABLE_I18N_NO_TENANT_SCHEMA));
+      expect(noTenantRendered).to.match(/this\.coreAddI18nConstraintService\.add\(\s*\{\},\s*'customFieldsTenantSampleI18n',\s*lang\.iso6392,?\s*\)/);
+    });
   });
 
   describe('create resolver', () => {
