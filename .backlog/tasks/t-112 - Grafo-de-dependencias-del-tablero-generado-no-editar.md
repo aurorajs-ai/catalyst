@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-22 07:49'
+updated_date: '2026-09-22 08:54'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -29,7 +29,9 @@ Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edi
 LISTAS — sin dependencias abiertas
   T-124 [To Do]
   T-125 [To Do]
-  T-129 [In Progress]
+  T-128 [To Do]
+  T-130 [To Do]
+  T-131 [To Do]
   T-133 [To Do]
   T-145 [To Do]
   T-150 [To Do]
@@ -44,28 +46,25 @@ LISTAS — sin dependencias abiertas
 EN ESPERA
   T-126 [To Do]  espera a: T-124
   T-127 [To Do]  espera a: T-124, T-125
-  T-128 [To Do]  espera a: T-129
-  T-130 [To Do]  espera a: T-129
-  T-131 [To Do]  espera a: T-129
+  T-132 [To Do]  espera a: T-130
   T-134 [To Do]  espera a: T-133
+  T-149 [To Do]  espera a: T-128
   T-162 [To Do]  espera a: T-161
   T-164 [To Do]  espera a: T-163
+  T-171 [To Do]  espera a: T-131
   T-179 [To Do]  espera a: T-163
-  T-132 [To Do]  espera a: T-130
   T-136 [To Do]  espera a: T-131, T-134
   T-138 [To Do]  espera a: T-128, T-134
   T-139 [To Do]  espera a: T-134
-  T-149 [To Do]  espera a: T-128, T-129
+  T-141 [To Do]  espera a: T-125, T-132, T-133
+  T-151 [To Do]  espera a: T-128, T-132, T-150
+  T-157 [To Do]  espera a: T-131, T-156, T-171
   T-165 [To Do]  espera a: T-125, T-126, T-163, T-164
   T-166 [To Do]  espera a: T-125, T-126
-  T-171 [To Do]  espera a: T-131
-  T-141 [To Do]  espera a: T-125, T-132, T-133
-  T-151 [To Do]  espera a: T-128, T-129, T-132, T-150
-  T-157 [To Do]  espera a: T-131, T-156, T-171
   T-137 [To Do]  espera a: T-132, T-134, T-141
   T-144 [To Do]  espera a: T-141
   T-146 [To Do]  espera a: T-128, T-141, T-145
-  T-153 [To Do]  espera a: T-129, T-141
+  T-153 [To Do]  espera a: T-141
   T-147 [To Do]  espera a: T-125, T-126, T-146
   T-152 [To Do]  espera a: T-146
   T-159 [To Do]  espera a: T-132, T-141, T-144, T-158
@@ -74,7 +73,7 @@ EN ESPERA
   T-167 [To Do]  espera a: T-147, T-164
   T-135 [To Do]  espera a: T-134, T-141, T-142
   T-143 [To Do]  espera a: T-142
-  T-168 [To Do]  espera a: T-129, T-132, T-141, T-144, T-159, T-163, T-167, T-179
+  T-168 [To Do]  espera a: T-132, T-141, T-144, T-159, T-163, T-167, T-179
   T-140 [To Do]  espera a: T-135
   T-154 [To Do]  espera a: T-126, T-127, T-135, T-148, T-155, T-171
   T-169 [To Do]  espera a: T-124, T-135, T-136, T-137, T-138, T-165, T-167

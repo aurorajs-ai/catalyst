@@ -1,10 +1,10 @@
 ---
 id: T-129
 title: Ampliar legal-entity como sociedad receptora de facturas
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-22 08:39'
+updated_date: '2026-09-22 08:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,3 +80,12 @@ Evidencia de los criterios (rama task/T-129, 2026-09-22). 1: columna isConfigura
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #277
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-22 08:54
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
