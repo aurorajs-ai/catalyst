@@ -38,9 +38,17 @@
 
 // Sub-barrel import, not the '@aurora/modules' root barrel — see the tenant-scoping precedent
 // for why (`AuthenticationModule` must stay a leaf, HR-MODGRAPH-001).
+import { FixtureDrizzleCustomFieldChildCustomFieldValueRepository } from '@app/fixture/custom-field-child/infrastructure/drizzle/fixture-drizzle-custom-field-child-custom-field-value.repository.js';
+import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.js';
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { INestApplication } from '@nestjs/common';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+  type LiteralObject,
+} from '@aurorajs.dev/core-back';
+import { INestApplication, Inject, Injectable } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
@@ -87,6 +95,9 @@ const PARENT_RW_ID = randomUUID();
 const CHILD_HOST_PARENT_ID = randomUUID(); // hosts every FixtureCustomFieldChild row below
 const PARENT_CLEARED_REQUIRED_ID = randomUUID();
 const PARENT_MISSING_REQUIRED_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_REQUIRED_NULL_ID = randomUUID(); // required def sent as value: null — must NEVER persist
+const PARENT_REQUIRED_EMPTY_ARRAY_ID = randomUUID(); // required def sent as value: [] — must NEVER persist
+const PARENT_TEXT_OBJECT_ID = randomUUID(); // TEXT def receives an object — must NEVER persist
 const PARENT_UNKNOWN_DEF_ID = randomUUID(); // create rejected — must NEVER persist
 const PARENT_UNASSOCIATED_DEF_ID = randomUUID(); // create rejected — must NEVER persist
 const PARENT_WRONG_TYPE_ID = randomUUID(); // create rejected — must NEVER persist
@@ -95,6 +106,7 @@ const PARENT_DUPLICATE_DEF_ID = randomUUID(); // create rejected — must NEVER 
 const PARENT_BULK_VALID_ID = randomUUID(); // batch item WITHOUT values — must NEVER persist (whole batch rejected)
 const PARENT_BULK_INVALID_ID = randomUUID(); // batch item WITH values — must NEVER persist
 const PARENT_TX_ROLLBACK_ID = randomUUID(); // create rejected — must NEVER persist (base or i18n)
+const PARENT_TX_ROLLBACK_INSIDE_TX_ID = randomUUID(); // create rejected INSIDE the transaction — must NEVER persist (base, i18n or value)
 const PARENT_FILTER_A_ID = randomUUID(); // SELECT_DEF = OPTION_A, valueText contains 'Alpha'
 const PARENT_FILTER_B_ID = randomUUID(); // SELECT_DEF = OPTION_B, valueText contains 'Beta'
 const PARENT_FILTER_C_ID = randomUUID(); // SELECT_DEF = OPTION_A, valueText contains 'Alpha' too
@@ -104,6 +116,7 @@ const PARENT_LATE_ID = randomUUID();
 const CHILD_RW_ID = randomUUID();
 const CHILD_CLEARED_REQUIRED_ID = randomUUID();
 const CHILD_MISSING_REQUIRED_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_BULK_NO_VALUES_ID = randomUUID(); // createBatch item with NO customFieldValues key — MUST persist despite a required def existing
 const CHILD_UNKNOWN_DEF_ID = randomUUID(); // create rejected — must NEVER persist
 const CHILD_UNASSOCIATED_DEF_ID = randomUUID(); // create rejected — must NEVER persist
 const CHILD_WRONG_TYPE_ID = randomUUID(); // create rejected — must NEVER persist
@@ -113,11 +126,74 @@ const CHILD_BULK_VALID_ID = randomUUID(); // batch item WITHOUT values — must 
 const CHILD_BULK_INVALID_ID = randomUUID(); // batch item WITH values — must NEVER persist
 const CHILD_UPSERT_REJECTED_ID = randomUUID(); // upsert with values rejected — must NEVER persist
 const CHILD_TX_ROLLBACK_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_TX_ROLLBACK_INSIDE_TX_ID = randomUUID(); // create rejected INSIDE the transaction — must NEVER persist
 const CHILD_FILTER_A_ID = randomUUID();
 const CHILD_FILTER_B_ID = randomUUID();
 const CHILD_LATE_ID = randomUUID();
 
 const ACCOUNT_ID = randomUUID();
+
+// ── T-163 fix 5: repository overrides that fail INSIDE the transaction ─────────────────────────
+//
+// The generated write path (design.md D1/D2) validates everything BEFORE `db.transaction` opens
+// — `buildWritePlan` runs steps 1-5 (duplicate check, definition resolution, type routing, option
+// membership, required check) with NO side effects, and only `applyWritePlan` writes, already
+// inside `tx`. Every value-row column is either unconstrained at the DB level (`text`, unbounded
+// `numeric`, `boolean`) or a SOFT reference (`definitionId` carries no FK) — by design, there is
+// no realistic client-supplied payload that passes `buildWritePlan`'s validation and then still
+// violates a DB constraint on the value INSERT. That makes a genuine "DB constraint violation
+// after the parent row is written" unreachable from the outside, so this suite takes the
+// documented fallback: override the value repository's `upsert` with a subclass that throws for
+// ONE sentinel parent/child id, delegating to the real implementation (`super.upsert(...)`) for
+// every other id — including every other test in this file, which is why sharing the ONE `app`
+// booted in `beforeAll` below is safe. The thrown error surfaces exactly like a real mid-write DB
+// failure would: uncaught, inside the open transaction, after the parent (and — for the
+// table-i18n parent — its companion) row was already inserted by the SAME transaction.
+@Injectable()
+class FailingParentCustomFieldValueRepository extends FixtureDrizzleCustomFieldParentCustomFieldValueRepository {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
+    criteria: DrizzleCriteria,
+    auditingRunner: AuditingRunner,
+  ) {
+    super(db, criteria, auditingRunner);
+  }
+
+  override async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
+    if (
+      (data as { customFieldParentId?: string }).customFieldParentId ===
+      PARENT_TX_ROLLBACK_INSIDE_TX_ID
+    ) {
+      throw new Error(
+        'T-163 fix 5: simulated DB failure on the value INSERT, inside the open transaction',
+      );
+    }
+    return super.upsert(data, repositoryOptions);
+  }
+}
+
+@Injectable()
+class FailingChildCustomFieldValueRepository extends FixtureDrizzleCustomFieldChildCustomFieldValueRepository {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
+    criteria: DrizzleCriteria,
+    auditingRunner: AuditingRunner,
+  ) {
+    super(db, criteria, auditingRunner);
+  }
+
+  override async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
+    if (
+      (data as { customFieldChildId?: string }).customFieldChildId ===
+      CHILD_TX_ROLLBACK_INSIDE_TX_ID
+    ) {
+      throw new Error(
+        'T-163 fix 5: simulated DB failure on the value INSERT, inside the open transaction',
+      );
+    }
+    return super.upsert(data, repositoryOptions);
+  }
+}
 
 type Row = Record<string, unknown>;
 
@@ -172,7 +248,14 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
 
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      // T-163 fix 5 — see the class comments above for why this override is inert for every id
+      // other than the two dedicated sentinels below.
+      .overrideProvider(FixtureDrizzleCustomFieldParentCustomFieldValueRepository)
+      .useClass(FailingParentCustomFieldValueRepository)
+      .overrideProvider(FixtureDrizzleCustomFieldChildCustomFieldValueRepository)
+      .useClass(FailingChildCustomFieldValueRepository)
+      .compile();
 
     app = moduleRef.createNestApplication();
     await app.init();
@@ -336,6 +419,9 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       CHILD_HOST_PARENT_ID,
       PARENT_CLEARED_REQUIRED_ID,
       PARENT_MISSING_REQUIRED_ID,
+      PARENT_REQUIRED_NULL_ID,
+      PARENT_REQUIRED_EMPTY_ARRAY_ID,
+      PARENT_TEXT_OBJECT_ID,
       PARENT_UNKNOWN_DEF_ID,
       PARENT_UNASSOCIATED_DEF_ID,
       PARENT_WRONG_TYPE_ID,
@@ -344,6 +430,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       PARENT_BULK_VALID_ID,
       PARENT_BULK_INVALID_ID,
       PARENT_TX_ROLLBACK_ID,
+      PARENT_TX_ROLLBACK_INSIDE_TX_ID,
       PARENT_FILTER_A_ID,
       PARENT_FILTER_B_ID,
       PARENT_FILTER_C_ID,
@@ -353,6 +440,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       CHILD_RW_ID,
       CHILD_CLEARED_REQUIRED_ID,
       CHILD_MISSING_REQUIRED_ID,
+      CHILD_BULK_NO_VALUES_ID,
       CHILD_UNKNOWN_DEF_ID,
       CHILD_UNASSOCIATED_DEF_ID,
       CHILD_WRONG_TYPE_ID,
@@ -362,6 +450,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       CHILD_BULK_INVALID_ID,
       CHILD_UPSERT_REJECTED_ID,
       CHILD_TX_ROLLBACK_ID,
+      CHILD_TX_ROLLBACK_INSIDE_TX_ID,
       CHILD_FILTER_A_ID,
       CHILD_FILTER_B_ID,
       CHILD_LATE_ID,
@@ -647,6 +736,35 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       expect(byDef[SELECT_DEF_ID]).toBeUndefined();
       expect(byDef[MULTI_DEF_ID].valueOptionIds).toEqual([MULTI_OPTION_A_ID]); // untouched
     });
+
+    it('FixtureCustomFieldParent: an update touching only a static field, with NO customFieldValues, succeeds when the required value is already persisted (T-163 fix 6b)', async () => {
+      const res = await updateParentById({ id: PARENT_RW_ID, name: 'RW Parent renamed' });
+      expectNoGraphqlErrors(res.body);
+      expect(res.body.data.fixtureUpdateCustomFieldParentById.name).toBe('RW Parent renamed');
+
+      // The required value, persisted by an earlier test in this block, is untouched.
+      const findRes = await findParentById(PARENT_RW_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+      }[];
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Alpha updated');
+    });
+
+    it('FixtureCustomFieldChild: an update touching only a static field, with NO customFieldValues, succeeds when the required value is already persisted (T-163 fix 6b)', async () => {
+      const res = await updateChildById({ id: CHILD_RW_ID, name: 'RW Child renamed' });
+      expectNoGraphqlErrors(res.body);
+      expect(res.body.data.fixtureUpdateCustomFieldChildById.name).toBe('RW Child renamed');
+
+      const findRes = await findChildById(CHILD_RW_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+      }[];
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Child Alpha updated');
+    });
   });
 
   // ════════════════════════════════════════════════════════════════════════════════════════
@@ -662,6 +780,36 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         const rows = await selectRows(
           db,
           sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_MISSING_REQUIRED_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a required definition explicitly sent as value: null is rejected (400), nothing persisted (T-163 fix 6a)', async () => {
+        const res = await createParent(PARENT_REQUIRED_NULL_ID, `req-null-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: null },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_REQUIRED_NULL_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a required definition explicitly sent as value: [] is rejected (400), nothing persisted (T-163 fix 6a)', async () => {
+        // `isEmpty` in buildWritePlan treats a non-null EMPTY ARRAY as missing regardless of the
+        // definition's own type — exercised here against the catalog's only required definition
+        // (TEXT), the same generic check a required MULTISELECT would hit.
+        const res = await createParent(
+          PARENT_REQUIRED_EMPTY_ARRAY_ID,
+          `req-empty-arr-${RUN_KEY}`,
+          'X',
+          [{ definitionId: REQ_TEXT_DEF_ID, value: [] }],
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_REQUIRED_EMPTY_ARRAY_ID}`,
         );
         expect(rows).toHaveLength(0);
       });
@@ -728,6 +876,18 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows).toHaveLength(0);
       });
 
+      it('create: a TEXT definition receiving an object is rejected (400), nothing persisted (T-163 fix 6d)', async () => {
+        const res = await createParent(PARENT_TEXT_OBJECT_ID, `text-object-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: { a: 1 } },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidType');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_TEXT_OBJECT_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
       it('create: an option id belonging to a DIFFERENT definition is rejected (400), nothing persisted', async () => {
         const res = await createParent(PARENT_FOREIGN_OPTION_ID, `foreign-option-${RUN_KEY}`, 'X', [
           { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
@@ -780,6 +940,17 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         );
         expect(rows).toHaveLength(0); // neither batch item was written
       });
+
+      // T-163 fix 6c's positive case ("createBatch WITHOUT customFieldValues succeeds") is NOT
+      // covered here for the PARENT: it uncovered a separate, pre-existing generator defect —
+      // `fixture-create-custom-field-parents.resolver.ts` (the createBatch resolver for a
+      // table-i18n module) never wires `@ContentLanguage()`/`meta: { contentLanguage }`, even
+      // though its handler (`fixture-create-custom-field-parents.handler.ts:44-51`) requires
+      // `handlerMeta.meta.contentLanguage` and rejects with no lang otherwise. That bug is
+      // unrelated to custom fields — it breaks `createBatch` for ANY table-i18n module — and is
+      // out of this task's fix list; reported separately rather than patched here. The FIXTURE
+      // CHILD case right below (`i18nStrategy` none, unaffected) covers the scenario this item
+      // asks for.
     });
 
     describe('FixtureCustomFieldChild', () => {
@@ -950,6 +1121,30 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows).toHaveLength(0);
       });
 
+      it('createBatch: an item WITHOUT customFieldValues succeeds even though a required definition exists (T-163 fix 6c)', async () => {
+        const res = await childRequest(
+          `mutation ($payload: [FixtureCreateCustomFieldChildInput]!) {
+            fixtureCreateCustomFieldChildren(payload: $payload)
+          }`,
+          {
+            payload: [
+              {
+                id: CHILD_BULK_NO_VALUES_ID,
+                parentId: CHILD_HOST_PARENT_ID,
+                code: `bulk-no-values-${RUN_KEY}`,
+                name: 'X',
+              },
+            ],
+          },
+        );
+        expectNoGraphqlErrors(res.body);
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_BULK_NO_VALUES_ID}`,
+        );
+        expect(rows).toHaveLength(1); // written despite REQ_TEXT_DEF_ID being required — createBatch runs no required check
+      });
+
       it('upsert: non-empty customFieldValues is rejected (400), nothing persisted — design.md D8 (no upsert on the parent)', async () => {
         const res = await childRequest(
           `mutation ($payload: FixtureUpdateCustomFieldChildByIdInput!) {
@@ -1028,6 +1223,67 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       const valueRows = await selectRows(
         db,
         sql`SELECT id FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_TX_ROLLBACK_ID}`,
+      );
+      expect(valueRows).toHaveLength(0);
+    });
+
+    // T-163 fix 5: the two cases above fail inside `buildWritePlan`, BEFORE `db.transaction` ever
+    // opens — they prove nothing is written when validation rejects up front, not that the
+    // transaction itself rolls back a failure that happens INSIDE it. These two cases use the
+    // `FailingParentCustomFieldValueRepository`/`FailingChildCustomFieldValueRepository`
+    // overrides (see the class comments near the top of this file) to fail during
+    // `applyWritePlan`'s value INSERT — after `buildWritePlan` already validated everything, and
+    // after the SAME transaction already wrote the parent base row (and, for the table-i18n
+    // parent, its companion translation row).
+    it('FixtureCustomFieldParent (i18nStrategy: table): a failure DURING the value write (inside the open transaction) leaves neither the base row nor the i18n companion row', async () => {
+      const res = await createParent(
+        PARENT_TX_ROLLBACK_INSIDE_TX_ID,
+        `tx-rollback-inside-${RUN_KEY}`,
+        'X',
+        [{ definitionId: REQ_TEXT_DEF_ID, value: 'passes validation, fails on write' }],
+      );
+      // An uncaught error from inside the transaction is not a generated BadRequestException —
+      // no specific statusCode/translation is asserted here, only that the mutation failed.
+      expect(res.body.errors).toBeDefined();
+
+      const baseRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(baseRows).toHaveLength(0);
+
+      const i18nRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent_i18n WHERE custom_field_parent_id = ${PARENT_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(i18nRows).toHaveLength(0);
+
+      const valueRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(valueRows).toHaveLength(0);
+    });
+
+    it('FixtureCustomFieldChild: a failure DURING the value write (inside the open transaction) leaves no row at all', async () => {
+      const res = await createChild(
+        CHILD_TX_ROLLBACK_INSIDE_TX_ID,
+        CHILD_HOST_PARENT_ID,
+        `tx-rollback-inside-${RUN_KEY}`,
+        'X',
+        [{ definitionId: REQ_TEXT_DEF_ID, value: 'passes validation, fails on write' }],
+      );
+      expect(res.body.errors).toBeDefined();
+
+      const baseRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(baseRows).toHaveLength(0);
+
+      const valueRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_TX_ROLLBACK_INSIDE_TX_ID}`,
       );
       expect(valueRows).toHaveLength(0);
     });
