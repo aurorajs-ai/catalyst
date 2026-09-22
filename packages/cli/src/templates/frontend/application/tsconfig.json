@@ -15,6 +15,12 @@
     "paths": {
       "@aurora": ["./src/@aurora/index.ts"],
       "@aurora/components": ["./src/@aurora/components/index.ts"],
+      "@aurora/components/custom-field-capture-form": [
+        "./src/@aurora/components/custom-field-capture-form/index.ts"
+      ],
+      "@aurora/components/custom-field-capture-form/custom-field-catalog.service": [
+        "./src/@aurora/components/custom-field-capture-form/custom-field-catalog.service.ts"
+      ],
       "@aurora/composables": ["./src/@aurora/composables/index.ts"],
       "@aurora/directives": ["./src/@aurora/directives/index.ts"],
       "@aurora/lib": ["./src/@aurora/lib/index.ts"],
