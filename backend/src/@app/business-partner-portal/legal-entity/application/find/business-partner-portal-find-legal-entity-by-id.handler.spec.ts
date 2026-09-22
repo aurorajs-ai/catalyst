@@ -3,6 +3,7 @@
 // masks mailboxCredentials, not hand-written code — this proves the real
 // pipeline does it, not an assumption about the schema.
 import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { CoreAddI18nConstraintService } from '@aurorajs.dev/core-back';
 import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -14,6 +15,9 @@ const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 describe('BusinessPartnerPortalFindLegalEntityByIdHandler', () => {
   let handler: BusinessPartnerPortalFindLegalEntityByIdHandler;
   const findByIdService = { main: vi.fn() };
+  // i18n-table-through-relations (T-182): the handler now injects this to add
+  // the guarded, language-filtered companion load for the `country` relation.
+  const coreAddI18nConstraintService = { add: vi.fn((constraint) => constraint) };
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -22,6 +26,7 @@ describe('BusinessPartnerPortalFindLegalEntityByIdHandler', () => {
       providers: [
         BusinessPartnerPortalFindLegalEntityByIdHandler,
         { provide: BusinessPartnerPortalFindLegalEntityByIdService, useValue: findByIdService },
+        { provide: CoreAddI18nConstraintService, useValue: coreAddI18nConstraintService },
       ],
     }).compile();
 
