@@ -22,11 +22,10 @@ import { CoreSearchKeyLang } from '../../domain/types/index.js';
  *
  * `i18nRelationPath` (the second argument) is a relation PATH, dotted when
  * it reaches through an intermediate relation to a sub-record's own
- * companion table (`'country.countryI18n'`, i18n-table-through-relations,
- * T-182). Every segment before the last is walked and, if missing, created
- * as an object relation node; the last segment gets the language filter,
- * exactly like the single-segment (root) case did before this path support
- * existed. A path with no dot is the root case, unchanged.
+ * companion table (e.g. `'country.countryI18n'`). Every segment before the
+ * last is walked and, if missing, created as an object relation node; the
+ * last segment gets the language filter, exactly like the single-segment
+ * (root) case. A path with no dot is the root case, unchanged.
  */
 @Injectable()
 export class CoreAddI18nConstraintService {

@@ -12,13 +12,12 @@
  * and an m2m relation to BOTH a non-text target (`iam/section-id-display`,
  * `displayField: id`) and a text target (`iam/tag`, `displayField: name`,
  * `varchar`) so every assertion has its complementary case in the SAME
- * fixture. The text target used to be `iam/section-table` — switched to
- * `iam/tag` when i18n-table-through-relations (T-182, D9) made a relation
- * into a `table`-i18n target display-only (no sortable/searchable/filterable)
- * regardless of its display field's own text-shapedness: `section-table`
- * stopped being a plain "text target" and became its own, differently-gated
- * case (see `i18n-relation-columns.test.ts`), so it no longer fits the
- * complementary pairing this suite tests.
+ * fixture. The text target used to be `iam/section-table`, a `table`-i18n
+ * target: a relation into it is display-only (no
+ * sortable/searchable/filterable) regardless of its display field's own
+ * text-shapedness, which no longer fits the complementary pairing this suite
+ * tests — that differently-gated case is covered separately in
+ * `i18n-relation-columns.test.ts`.
  */
 
 import { expect } from 'chai';

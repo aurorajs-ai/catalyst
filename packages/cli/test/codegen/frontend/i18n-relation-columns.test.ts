@@ -95,13 +95,14 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
       expect(sectionBlockMatch![0]).to.include('sortable: true,');
     });
 
-    // i18n-table-through-relations (T-182, D9): `sectionTable`'s display field
-    // (`label`) is `isI18n` under `i18nStrategy: table` — the accessor/id stay
-    // the plain scalar shape (unchanged from before D9), but the column is now
-    // display-only (no sortable/searchable/filterable): the value is
-    // translated server-side through the relation and has no column of its
-    // own on the target's table.
-    it('FK many-to-one to a TABLE-strategy target is display-only (D9): same accessor/id, no sortable/searchable/filterable', () => {
+    // `sectionTable`'s display field (`label`) is `isI18n` under
+    // `i18nStrategy: table` — the accessor/id stay the plain scalar shape, but
+    // the column is display-only (no sortable/searchable/filterable): the
+    // value is translated server-side through the relation and has no column
+    // of its own on the target's table. `header` is EXPLICIT here because
+    // `applySortHeaders` only synthesizes a header for `sortable` columns —
+    // without it, TanStack falls back to the raw column id as the header text.
+    it('FK many-to-one to a TABLE-strategy target is display-only: same accessor/id, no sortable/searchable/filterable, explicit header', () => {
       const out = withFixturesCwd(() => render(TEMPLATE_COLUMNS, buildTemplateData(schema)));
 
       expect(out).to.include("accessorFn: (row) => row.sectionTable?.label ?? '',");
@@ -119,6 +120,11 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
       expect(sectionTableBlockMatch![0]).to.not.match(/^\s*filterable:/m);
       expect(sectionTableBlockMatch![0]).to.include('exportable: true,');
       expect(sectionTableBlockMatch![0]).to.include('translated server-side');
+      // `toKebabCase` splits the digit boundary in `i18n` (`i-18-n`), so the module's own
+      // kebab segment reflects that — not the assertion's own concern, just the real emit.
+      expect(sectionTableBlockMatch![0]).to.match(
+        /header: \(\) => translator\?\.translate\('iam\.widget-with-i-18-n-relations\.SectionTable'\) \?\? 'SectionTable',/,
+      );
     });
 
     it('HasOne nav to an EMBEDDED-i18n target resolves via resolveI18nValue and points id at the search-text column (finding 3)', () => {
@@ -134,9 +140,15 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
       expect(blockMatch![0]).to.include('sortable: true,');
     });
 
-    // i18n-table-through-relations (T-182, D9): same display-only treatment as
-    // the FK branch above, over the HasOne nav counterpart.
-    it('HasOne nav to a TABLE-strategy target is display-only (D9): same accessor/id, no sortable/searchable/filterable (finding 3)', () => {
+    // The backend's read-through-relation i18n only covers cardinality-one
+    // relations with an OWNED FK column (many-to-one / BelongsTo one-to-one —
+    // see `getI18nTableRelations`, which excludes an inverse HasOne on
+    // purpose: it has no physical column on this side, so the read handlers
+    // never add a language-filtered companion load for it). A HasOne nav to a
+    // table-strategy target therefore stays on its PRE-existing behaviour —
+    // sortable/searchable/filterable like any other text display field — the
+    // display-only treatment is FK-only, never HasOne.
+    it('HasOne nav to a TABLE-strategy target is NOT display-only: sortable/searchable/filterable, unchanged', () => {
       const out = withFixturesCwd(() => render(TEMPLATE_COLUMNS, buildTemplateData(schema)));
 
       expect(out).to.include("accessorFn: (row) => row.sectionTableDetail?.label ?? '',");
@@ -146,14 +158,11 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
 
       const sectionTableDetailBlockMatch = out.match(/accessorFn: \(row\) => row\.sectionTableDetail\?\.label[\s\S]*?\n {4}\},/);
       expect(sectionTableDetailBlockMatch, 'sectionTableDetail column block must be present').to.not.equal(null);
-      // `.not.include('sortable')` would also match the explanatory comment
-      // ("Not sortable/searchable/filterable: ...") — assert the absence of
-      // the actual KEY, not the substring.
-      expect(sectionTableDetailBlockMatch![0]).to.not.match(/^\s*sortable:/m);
-      expect(sectionTableDetailBlockMatch![0]).to.not.match(/^\s*searchable:/m);
-      expect(sectionTableDetailBlockMatch![0]).to.not.match(/^\s*filterable:/m);
+      expect(sectionTableDetailBlockMatch![0]).to.include('sortable: true,');
+      expect(sectionTableDetailBlockMatch![0]).to.include('searchable: true,');
+      expect(sectionTableDetailBlockMatch![0]).to.include('filterable: true,');
       expect(sectionTableDetailBlockMatch![0]).to.include('exportable: true,');
-      expect(sectionTableDetailBlockMatch![0]).to.include('translated server-side');
+      expect(sectionTableDetailBlockMatch![0]).to.not.include('translated server-side');
     });
 
     it('many-to-many to an EMBEDDED-i18n target resolves each row via resolveI18nValue (with the cast — finding 4), no sortable key', () => {
