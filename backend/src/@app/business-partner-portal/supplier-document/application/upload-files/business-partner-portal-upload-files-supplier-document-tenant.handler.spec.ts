@@ -30,10 +30,11 @@ import { Readable } from 'node:stream';
 
 import { BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler } from './business-partner-portal-upload-files-supplier-document-tenant.handler.js';
 
-const DOCUMENT_ID = 'doc-uuid-2222';
-const ACCOUNT_ID = 'account-uuid-2222';
-const TENANT_ID = 'tenant-uuid-2222';
-const BUSINESS_PARTNER_ID = 'bp-uuid-2222';
+// @ApplySchema's IdTypeHandler requires RFC 4122 shape — real UUIDs, not readable stubs.
+const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d482';
+const ACCOUNT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d483';
+const TENANT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d484';
+const BUSINESS_PARTNER_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d485';
 
 const uploadedFile: StorageAccountFileManagerFile = {
   id: 'file-uuid-2222',
@@ -142,8 +143,13 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
         // A malicious client cannot even pass these — the tenant payload type
         // has no businessPartnerId/tenantId slot — but assert defensively that
         // whatever is persisted matches the SERVER-derived ids, not attacker
-        // data smuggled through an untyped call site.
-        ...({ businessPartnerId: 'attacker-supplied', tenantId: 'attacker-supplied' } as object),
+        // data smuggled through an untyped call site. Well-formed UUIDs (not
+        // the real owner's) so the smuggled value clears @ApplySchema's format
+        // check and the assertion below proves the SERVER-derived ids win.
+        ...({
+          businessPartnerId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4aa',
+          tenantId: 'f47ac10b-58cc-4372-a567-0e02b2c3d4bb',
+        } as object),
       },
       { currentAccount },
     );
@@ -273,6 +279,29 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler', () => 
     const [pinnedFile] = uploadedPayloads;
     expect(pinnedFile.file.filename.endsWith('.png')).toBe(true);
     expect(pinnedFile.file.filename.endsWith('.svg')).toBe(false);
+  });
+
+  it('rejects an invalid documentType via @ApplySchema before it reaches the create service', async () => {
+    // Same validation gap as the admin handler, on the portal-facing endpoint —
+    // fails if the @ApplySchema decorator is removed (verified manually).
+    getPartnerContactsService.main.mockResolvedValue([singleLinkedPartnerContact]);
+
+    // @Sanitize's wrapper is a plain (non-async) function: sanitizeRecord throws
+    // SYNCHRONOUSLY, before the async main() body ever runs.
+    expect(() =>
+      handler.main(
+        {
+          id: DOCUMENT_ID,
+          documentType: 'NOT_A_REAL_TYPE' as any,
+          files: [buildResolvedFilePayload()],
+        },
+        { currentAccount },
+      ),
+    ).toThrow(BadRequestException);
+
+    expect(getPartnerContactsService.main).not.toHaveBeenCalled();
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+    expect(createService.main).not.toHaveBeenCalled();
   });
 
   it('deletes the just-uploaded blob when createService.main throws after a successful upload', async () => {
