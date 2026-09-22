@@ -5,7 +5,7 @@
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
 import { CommonFindAdministrativeAreaLevel3Handler } from '@app/common/administrative-area-level-3/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
@@ -28,9 +28,11 @@ export class CommonFindAdministrativeAreaLevel3Controller {
     @Body('query') queryStatement?: QueryStatement,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
   ) {
     return await this.handler.main(queryStatement, constraint, {
       timezone,
+      meta: { contentLanguage },
     });
   }
 }

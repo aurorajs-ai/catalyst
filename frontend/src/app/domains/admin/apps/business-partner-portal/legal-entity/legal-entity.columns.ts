@@ -153,16 +153,15 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorFn: (row) => row.country?.iso3166Alpha2 ?? '',
-      id: 'country.iso3166Alpha2',
+      accessorFn: (row) => row.country?.name ?? '',
+      id: 'country.name',
       size: 220,
       minSize: 140,
       relation: { association: 'country' },
       label: () =>
         translator?.translate('business-partner-portal.legal-entity.Country') ?? 'Country',
-      sortable: true,
-      searchable: true,
-      filterable: true,
+      // Not sortable/searchable/filterable: 'country.name' is translated server-side
+      // through the relation and has no column of its own on the target's table.
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

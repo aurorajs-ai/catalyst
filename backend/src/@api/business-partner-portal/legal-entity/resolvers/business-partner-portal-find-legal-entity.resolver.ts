@@ -5,7 +5,7 @@
 import { BusinessPartnerPortalLegalEntity } from '@api/graphql.js';
 import { BusinessPartnerPortalFindLegalEntityHandler } from '@app/business-partner-portal/legal-entity/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Query, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -18,9 +18,11 @@ export class BusinessPartnerPortalFindLegalEntityResolver {
     @Args('query') queryStatement?: QueryStatement,
     @Args('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
   ): Promise<BusinessPartnerPortalLegalEntity> {
     return await this.handler.main(queryStatement, constraint, {
       timezone,
+      meta: { contentLanguage },
     });
   }
 }
