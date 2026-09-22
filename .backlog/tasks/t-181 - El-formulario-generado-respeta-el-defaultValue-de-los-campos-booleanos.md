@@ -4,7 +4,7 @@ title: El formulario generado respeta el defaultValue de los campos booleanos
 status: In Progress
 assignee: []
 created_date: '2026-09-22 11:52'
-updated_date: '2026-09-22 12:15'
+updated_date: '2026-09-22 12:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,10 +44,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -59,3 +59,12 @@ AC2. property-pick-model.test.ts anade dos casos nuevos, boolean con defaultValu
 
 AC3. pnpm cli test en verde, 3039 passing, eslint sin errores, 76 warnings preexistentes mas la complejidad de getPickModelDefault subiendo de 20 a 22 por el ternario nuevo, sin bloquear el build. El diff toca solo generator domain model.ts, generator domain property-pick-model.ts y su test, ninguno bajo templates backend frontend o monorepo, asi que el espejo del packager no tiene drift que regenerar. Revision de un juez ciego sin hallazgos severos y con los tres criterios de aceptacion presentes, mas code review medium sin hallazgos.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-22 12:17
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/279
+---
+<!-- COMMENTS:END -->
