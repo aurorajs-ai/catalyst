@@ -123,11 +123,29 @@ export const auroraDrizzleSchema = {
  * names a different bounded context — cross-referenced against
  * `backend/src/@config/drizzle/aurora-drizzle-schema.spec.ts`'s
  * `CROSS_BC_INVENTORY`, which pins the count and shape measured at the time
- * of this change (13 tables, 17 entries, of which `hubApp.accounts` is the one
+ * of this change (14 tables, 21 entries, of which `hubApp.accounts` is the one
  * the generator adds rather than a human — the runtime failure T-4.1 measured)
  * and is expected to grow as new cross-BC relations are declared and generated.
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
+  businessPartnerPortalLegalEntity: {
+    administrativeAreaLevel1: r.one.commonAdministrativeAreaLevel1({
+      from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel1Id,
+      to: r.commonAdministrativeAreaLevel1.id,
+    }),
+    administrativeAreaLevel2: r.one.commonAdministrativeAreaLevel2({
+      from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel2Id,
+      to: r.commonAdministrativeAreaLevel2.id,
+    }),
+    administrativeAreaLevel3: r.one.commonAdministrativeAreaLevel3({
+      from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel3Id,
+      to: r.commonAdministrativeAreaLevel3.id,
+    }),
+    country: r.one.commonCountry({
+      from: r.businessPartnerPortalLegalEntity.countryId,
+      to: r.commonCountry.id,
+    }),
+  },
   hubApp: {
     accounts: r.many.iamAccount({
       from: r.hubApp.id.through(r.hubAppAccount.appId),
@@ -239,6 +257,13 @@ export const auroraDrizzleRelations = {
   ...partnerRelations,
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
+  businessPartnerPortalLegalEntity: {
+    ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity.relations,
+      ...crossBcRelations.businessPartnerPortalLegalEntity.relations,
+    },
+  },
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {

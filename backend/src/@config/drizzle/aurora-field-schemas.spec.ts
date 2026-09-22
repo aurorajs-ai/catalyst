@@ -12,6 +12,7 @@
  * `scripts/contracts/masked-property-guard.test.ts` (task 9) owns the general completeness check
  * against the repositories on disk; this spec pins the CONCRETE inventory for this repository.
  */
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/index.js';
 import { IamUserFieldSchema } from '@app/iam/user/index.js';
 import { OAuthAccessTokenFieldSchema } from '@app/o-auth/access-token/index.js';
 import { OAuthApplicationFieldSchema } from '@app/o-auth/application/index.js';
@@ -30,11 +31,11 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 64 field-schema files, one per aggregate.
+    // 65 field-schema files, one per aggregate.
     // `CommonCountryI18n` is the only repository with no field schema of its own (the CLI folds
     // i18n columns into the parent's schema), so it cannot be registered — the contract test
     // pins it as the single reviewed exception.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(64);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(65);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -76,13 +77,23 @@ describe('auroraFieldSchemas', () => {
     expect(maskedNames(auroraFieldSchemas.OAuthRefreshToken)).toEqual(['token']);
   });
 
-  it('exactly four aggregates declare a masked property of their own', () => {
+  it('registers BusinessPartnerPortalLegalEntity with mailboxCredentials masked', () => {
+    expect(auroraFieldSchemas.BusinessPartnerPortalLegalEntity).toBe(
+      BusinessPartnerPortalLegalEntityFieldSchema,
+    );
+    expect(maskedNames(auroraFieldSchemas.BusinessPartnerPortalLegalEntity)).toEqual([
+      'mailboxCredentials',
+    ]);
+  });
+
+  it('exactly five aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
       .sort();
 
     expect(declaring).toEqual([
+      'BusinessPartnerPortalLegalEntity',
       'IamUser',
       'OAuthAccessToken',
       'OAuthApplication',
