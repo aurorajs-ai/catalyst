@@ -46,6 +46,13 @@ const OAuthAccessTokenSchema: FieldSchema[] = [
   },
 ];
 
+/** encrypted-property-type: covers `encrypted` on the same terms as `secret`/`password`. */
+const OAuthCredentialSchema: FieldSchema[] = [
+  { name: 'id', type: 'id', nullable: false },
+  { name: 'mailboxPassword', type: 'encrypted', nullable: true, maxLength: 200 },
+  { name: 'name', type: 'varchar', nullable: true, maxLength: 128 },
+];
+
 /**
  * Shares the property NAME `token` with `OAuthAccessTokenSchema` but is a DIFFERENT aggregate that
  * OWNS its own `token` column — the exact shape `masked-property-exemption.ts`'s doc claims is
@@ -69,6 +76,7 @@ beforeEach(() => {
     OAuthAccessToken: OAuthAccessTokenSchema,
     OAuthRefreshToken: OAuthRefreshTokenSchema,
     SelfReferential: SelfReferentialSchema,
+    OAuthCredential: OAuthCredentialSchema,
   });
 });
 
@@ -203,6 +211,74 @@ describe('assertNoMaskedPropertyReferences — aggregation', () => {
     };
 
     expect(() => assertNoMaskedPropertyReferences('OAuthAccessToken', statement)).not.toThrow();
+  });
+});
+
+describe('assertNoMaskedPropertyReferences — encrypted is rejected on the same terms as secret', () => {
+  it('rejects an encrypted property as a direct predicate key (where)', () => {
+    const statement: QueryStatement = { where: { mailboxPassword: { eq: 'x' } } };
+
+    expect(() => assertNoMaskedPropertyReferences('OAuthCredential', statement)).toThrow(
+      MaskedPropertyQueryError,
+    );
+  });
+
+  it('rejects an encrypted OrderClause.field (order)', () => {
+    const statement: QueryStatement = { order: [{ field: 'mailboxPassword', dir: 'asc' }] };
+
+    expect(() => assertNoMaskedPropertyReferences('OAuthCredential', statement)).toThrow(
+      MaskedPropertyQueryError,
+    );
+  });
+
+  it('rejects an encrypted AggregationBlock.fields[].field (aggregation)', () => {
+    const statement: QueryStatement = {
+      aggregation: { fields: [{ fn: 'max', field: 'mailboxPassword', as: 'stolen' }] },
+    };
+
+    expect(() => assertNoMaskedPropertyReferences('OAuthCredential', statement)).toThrow(
+      MaskedPropertyQueryError,
+    );
+  });
+
+  it('rejects an encrypted groupBy entry', () => {
+    const statement: QueryStatement = {
+      aggregation: { fields: [{ fn: 'count', field: 'id' }], groupBy: ['mailboxPassword'] },
+    };
+
+    expect(() => assertNoMaskedPropertyReferences('OAuthCredential', statement)).toThrow(
+      MaskedPropertyQueryError,
+    );
+  });
+
+  it('produces the SAME 403 body shape a secret reference produces', () => {
+    const encryptedStatement: QueryStatement = { where: { mailboxPassword: { eq: 'x' } } };
+    const secretStatement: QueryStatement = { where: { token: { eq: 'x' } } };
+
+    expect.assertions(2);
+    let encryptedResponse: unknown;
+    let secretResponse: unknown;
+    try {
+      assertNoMaskedPropertyReferences('OAuthCredential', encryptedStatement);
+    } catch (error) {
+      encryptedResponse = (error as MaskedPropertyQueryError).getResponse();
+    }
+    try {
+      assertNoMaskedPropertyReferences('OAuthAccessToken', secretStatement);
+    } catch (error) {
+      secretResponse = (error as MaskedPropertyQueryError).getResponse();
+    }
+
+    expect(encryptedResponse).toMatchObject({
+      statusCode: 403,
+      error: 'Forbidden',
+      translation: 'Errors.MaskedPropertyNotQueryable',
+    });
+    expect(secretResponse).toMatchObject({
+      statusCode: 403,
+      error: 'Forbidden',
+      translation: 'Errors.MaskedPropertyNotQueryable',
+    });
   });
 });
 

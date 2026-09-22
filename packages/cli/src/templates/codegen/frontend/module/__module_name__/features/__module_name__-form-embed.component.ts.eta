@@ -206,6 +206,11 @@
   const hasDateField = renderedFields.some(p => p.type === 'date');
   const hasDateTimeField = renderedFields.some(p => p.type === 'dateTime');
   const hasPasswordField = renderedFields.some(p => p.type === 'password');
+  /* encrypted renders through the SAME aurora-password-input component as
+     password -- shares its import gate below, but NOT the
+     HlmPasswordStrength/passwordRules gate (no strength meter for a
+     third-party credential). */
+  const hasEncryptedField = renderedFields.some(p => p.type === 'encrypted');
   // password renders via <aurora-password-input> (partials/fields/password-field.eta),
   // never through <hlm-input> — excluded here to mirror the standalone form template
   // (__module_name__-form.component.ts.eta), which never included it either.
@@ -278,7 +283,7 @@
   if (hasAsyncSearchSelectField) auroraImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) auroraImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) auroraImports.push('GridSelectElement');
-  if (hasPasswordField) auroraImports.push('AuroraPasswordInput');
+  if (hasPasswordField || hasEncryptedField) auroraImports.push('AuroraPasswordInput');
   if (hasPasswordField) auroraImports.push('HlmPasswordStrength');
   if (hasSelectField) auroraImports.push('itemLabelOf');
   if (hasDateField) auroraImports.push('DatePicker');
@@ -365,7 +370,7 @@
   if (hasAsyncSearchSelectField) componentImports.push('AsyncSearchSelect');
   if (hasAsyncMultipleSearchSelectField) componentImports.push('AsyncMultipleSearchSelect');
   if (hasGridSelectElementField) componentImports.push('GridSelectElement');
-  if (hasPasswordField) componentImports.push('AuroraPasswordInput');
+  if (hasPasswordField || hasEncryptedField) componentImports.push('AuroraPasswordInput');
   if (hasPasswordField) componentImports.push('HlmPasswordStrength');
   if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
   if (useFormTabs) {
@@ -462,6 +467,12 @@ export class <%= modPascal %>FormEmbedComponent {
   // payload differ by mode.
   const createOnlyFields = emittedFields.filter((f) => f.property.createOnly === true);
   const hasCreateOnlyFields = createOnlyFields.length > 0;
+
+  /* Same rationale as the standalone form -- an empty encrypted control in
+     edit mode means keep the stored value, so its key is omitted from the
+     save payload entirely. */
+  const encryptedFields = emittedFields.filter((f) => f.property.type === 'encrypted');
+  const hasEncryptedFields = encryptedFields.length > 0;
 
   // Embedded i18n fields — same rationale as the main form template: the
   // model keeps the SCALAR control name as the editable field, but its
@@ -591,6 +602,26 @@ export class <%= modPascal %>FormEmbedComponent {
 _%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = rest;
+<% if (hasEncryptedFields) { -%>
+      const payload: Record<string, unknown> = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+<% if (embedFkIsCreateOnly) { -%>
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+<% } else { -%>
+        <%= embedFkField %>: this.parentValue(),
+<% } -%>
+<% if (hasCustomFields) { -%>
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+<% } -%>
+      };
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else { -%>
       const payload = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
@@ -604,6 +635,23 @@ _%>
 <% } -%>
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
+<% } -%>
+<% } else { -%>
+<% if (hasEncryptedFields) { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
+<% } else { -%>
+      const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, <%= embedFkField %>: this.parentValue() };
+<% } -%>
+<% if (hasCustomFields) { -%>
+      payload.customFieldValues = this.customFields()?.submissionValues() ?? [];
+<% } -%>
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else if (hasCustomFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload = {
@@ -629,9 +677,29 @@ _%>
 <% } -%>
       this.save.emit(payload);
 <% } -%>
+<% } -%>
 <% } else { -%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+<% if (hasEncryptedFields) { -%>
+      const payload: Record<string, unknown> = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+<% if (embedFkIsCreateOnly) { -%>
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
+<% } else { -%>
+        <%= embedFkField %>: this.parentValue(),
+<% } -%>
+<% if (hasCustomFields) { -%>
+        customFieldValues: this.customFields()?.submissionValues() ?? [],
+<% } -%>
+      };
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else { -%>
       const payload = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
 <% if (embedFkIsCreateOnly) { -%>
@@ -644,6 +712,23 @@ _%>
 <% } -%>
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
+<% } -%>
+<% } else { -%>
+<% if (hasEncryptedFields) { -%>
+<% if (embedFkIsCreateOnly) { -%>
+      const payload: Record<string, unknown> = { ...this.model(), ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
+<% } else { -%>
+      const payload: Record<string, unknown> = { ...this.model(), <%= embedFkField %>: this.parentValue() };
+<% } -%>
+<% if (hasCustomFields) { -%>
+      payload.customFieldValues = this.customFields()?.submissionValues() ?? [];
+<% } -%>
+<% for (const f of encryptedFields) { -%>
+      if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
+        delete payload['<%= f.name %>'];
+      }
+<% } -%>
+      this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else if (hasCustomFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload = {
@@ -666,6 +751,7 @@ _%>
       const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
 <% } -%>
       this.save.emit(payload);
+<% } -%>
 <% } -%>
 <% } -%>
     });

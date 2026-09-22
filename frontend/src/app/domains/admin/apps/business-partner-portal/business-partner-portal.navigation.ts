@@ -75,6 +75,20 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         icon: 'lucideListOrdered',
         permission: 'businessPartnerPortal.salesInvoicePosition.access',
       },
+      {
+        title: 'LegalEntities',
+        translation: 'navigation.LegalEntities',
+        url: '/business-partner-portal/legal-entity',
+        icon: 'lucideLandmark',
+        permission: 'businessPartnerPortal.legalEntity.access',
+      },
+      {
+        title: 'OperationTypes',
+        translation: 'navigation.OperationTypes',
+        url: '/business-partner-portal/operation-type',
+        icon: 'lucideGlobe',
+        permission: 'businessPartnerPortal.operationType.access',
+      },
     ],
   },
 ];

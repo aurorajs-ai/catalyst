@@ -22,14 +22,16 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | ------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `business-partner`        | BusinessPartnerPortalBusinessPartner         | Entidad central de socios comerciales. Datos maestros: identificacion, clasificacion (CUSTOMER/SUPPLIER/VENDOR/AFFILIATE/PARTNER), limite de credito, terminos de pago. Punto de integracion ERP via `externalId`.                                                                    |
 | `partner-contact`         | BusinessPartnerPortalPartnerContact          | Personas de contacto asociadas a cada partner. Nombre, cargo, departamento, email, telefono, idioma preferido. Soporta contacto primario por partner. Relacion 1:1 opcional con iam/user para acceso al portal (`isUser`, `userId`).                                                  |
-| `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (pendiente de migracion del BC `common`)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
+| `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
 | `payment-mode`            | BusinessPartnerPortalPaymentMode             | Catalogo maestro de metodos de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Define requisitos (cuenta, routing) y capacidades (recurrente).                                                        |
 | `payment-collection-mode` | BusinessPartnerPortalPaymentCollectionMode   | Configuracion especifica de cobro por partner. Vincula partner con payment-mode y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda.                                                                                                            |
 | `sales-invoice-header`    | BusinessPartnerPortalSalesInvoiceHeader      | Facturas de venta emitidas a clientes. Cabecera con totales, impuestos, descuentos, estado, fechas. Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                          |
 | `sales-invoice-position`  | BusinessPartnerPortalSalesInvoicePosition    | Lineas de detalle de facturas de venta. Producto, cantidad, precio unitario, descuentos, impuestos, subtotales.                                                                                                                                                                        |
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`). Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
-| `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documentos de factura subidos por proveedores para procesamiento OCR/ERP externo (diseño original: SAP VIM). Trackea ciclo completo: subida, envio a procesamiento, OCR, vinculacion con purchase-invoice-header resultante.                                                         |
+| `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
+| `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD ACME: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
+| `operation-type`          | BusinessPartnerPortalOperationType           | Catalogo maestro de tipos de operacion (nacional, intracomunitaria, extracomunitaria, ...). Decide que impuestos son elegibles en una factura. Campos: `code` unico, `name`, `description`, `isActive`. Sin relaciones con otros modulos por ahora.                                    |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
 > (`purchase-invoice-header.aurora.yaml`, `sales-invoice-position.aurora.yaml`, etc.), no
@@ -67,22 +69,25 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
                                                      +--------------+
                                                        (links to)
 
-  SUPPLIER DOCUMENT FLOW (SAP VIM Integration)
+  SUPPLIER DOCUMENT FLOW (raw received document; SAP VIM Integration)
 
   +----------+    +----------+    +---------+    +----------+    +----------+
-  | SUPPLIER |    | UPLOAD   |    | SAP VIM |    | WEBHOOK  |    | PURCHASE |
-  | (Portal) |--->| DOCUMENT |--->|   OCR   |--->| CALLBACK |--->| INVOICE  |
-  +----------+    +----------+    +---------+    +----------+    +----------+
-       |                                                              |
-       +------------------------ Views -------------------------------+
+  | EMAIL /  |    | RAW      |    | SAP VIM |    | WEBHOOK  |    | PURCHASE |
+  | MANUAL / |--->| RECEIVED |--->|   OCR   |--->| CALLBACK |--->| INVOICE  |
+  | PORTAL   |    | DOCUMENT |    +---------+    +----------+    +----------+
+  +----------+    +----------+                                        |
+       |          (only PORTAL knows                                  |
+       |           supplier/tenant                                    |
+       |           at this point)                                     |
+       +------------------------ Views --------------------------------+
 ```
 
 > **Nota fase 1/fase 2 (addresses)**: el bloque `ADDRESSES (1:N)` de este diagrama representa el
-> diseño de dominio completo, pero **no esta activo todavia**. El campo `addresses` fue retirado de
-> `business-partner.aurora.yaml` porque `partner-address` depende del BC `common` (country +
-> administrative areas), que aun no esta migrado a catalyst. El YAML de `partner-address` existe en
-> `cliter/` con su FK `businessPartnerId`, pero la relacion inversa en `business-partner` y la
-> generacion de codigo quedan pospuestas a fase 2. Se restaurara cuando `common` este disponible.
+> diseño de dominio completo, pero **no esta activo todavia**. El modulo `partner-address` no esta
+> generado: su YAML existe en `cliter/` con su FK `businessPartnerId`, pero `business-partner` no
+> declara el campo `addresses` y no hay codigo generado. Los modulos de `common` de los que depende
+> (country y administrative areas 1/2/3) ya estan generados; generar `partner-address` y restaurar
+> `addresses` es el trabajo de fase 2.
 
 ## Key Business Rules
 
@@ -92,8 +97,8 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 - **Integracion ERP**: Campo `externalId` permite vincular con ID del partner en sistema origen
 - **Contacto primario**: Solo un contacto por partner puede tener `isPrimary=true`
 - **Direccion primaria**: Solo una direccion por partner puede tener `isPrimary=true` (regla de
-  dominio del modulo `partner-address`, **fase 2**, pendiente de la migracion del BC `common`; no
-  aplicable todavia en el codigo generado)
+  dominio del modulo `partner-address`, **fase 2**, sin generar; no aplicable todavia en el codigo
+  generado)
 - **Soft delete**: Todos los registros usan `deletedAt` para preservar historial
 
 ### Portal Access (Partner Contacts)
@@ -104,8 +109,9 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
   NULL
 - **Operaciones permitidas**: Usuarios de contacto pueden subir documentos, ver facturas, gestionar
   datos del partner
-- **Roles por tipo de partner**: Proveedores pueden subir facturas (supplier-document), clientes
-  pueden ver facturas de venta
+- **Roles por tipo de partner**: Proveedores pueden subir documentos via el portal
+  (supplier-document, canal PORTAL; el agregado tambien recibe documentos por EMAIL/MANUAL
+  sin proveedor identificado), clientes pueden ver facturas de venta
 
 ### Collection Modes
 
@@ -186,8 +192,18 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 #### Flujo de Integracion con Sistema Externo (SAP VIM en el diseño original)
 
 ```
-1. UPLOAD (Portal)
-   - Proveedor sube documento (PDF/imagen)
+0. RECEPCION (uno de tres canales, receptionChannel)
+   - EMAIL: extraido del buzon de una sociedad (legalEntityId) por el job de
+     ingesta. Sin supplier ni tenant conocidos todavia.
+   - MANUAL: dado de alta a mano en el back office. Tampoco conoce supplier
+     ni tenant en el alta.
+   - PORTAL: subido por un proveedor autenticado. Unico canal que aporta
+     businessPartnerId y tenantId desde la creacion; legalEntityId queda
+     null hasta identificar la sociedad receptora por el NIF del cliente.
+   - Los documentos EMAIL/MANUAL se vinculan a un supplier/tenant mas tarde,
+     por un flujo de identificacion posterior (fuera del alcance actual).
+
+1. UPLOAD
    - Genera documentNumber unico
    - Almacena en storage (S3/Azure/local)
    - Calcula fileHash para detectar duplicados
@@ -203,7 +219,9 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
    - El sistema externo ejecuta OCR sobre documento
    - Extrae: numero factura, fecha, lineas, importes, impuestos
    - Calcula ocrConfidenceScore
-   - Almacena resultado en ocrData (jsonb)
+   - Almacena resultado en ocrData (jsonb) — la extraccion ORIGINAL, de
+     escritura unica (BR-BPP-SUPPLIER-DOCUMENT-005): una segunda escritura
+     que difiera del valor ya persistido se rechaza
 
 4. WEBHOOK CALLBACK
    - El sistema externo notifica completion via webhook
@@ -284,13 +302,13 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Uses (imports from)
 
 - **iam/user**: Credenciales de portal para contactos (avoidConstraint: true)
-- **common/country**: Paises para direcciones (avoidConstraint: true) — **fase 2**, via `partner-address`
-- **common/administrative-area-level-1**: Estados/provincias (avoidConstraint: true) — **fase 2**, via `partner-address`
-- **common/administrative-area-level-2**: Condados/distritos (avoidConstraint: true) — **fase 2**, via `partner-address`
-- **common/administrative-area-level-3**: Municipios/localidades (avoidConstraint: true) — **fase 2**, via `partner-address`
+- **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true).
+- **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true).
+- **common/administrative-area-level-2**: Condados/distritos, mismo modulo y misma relacion.
+- **common/administrative-area-level-3**: Municipios/localidades, mismo modulo y misma relacion.
 
-> Las cuatro dependencias de `common/*` solo se activan cuando `partner-address` se genere en fase 2.
-> Ninguno de los 9 modulos de fase 1 depende del BC `common`.
+> Las cuatro dependencias hacia `common/*` (`country` y `administrativeAreaLevel1/2/3`) estan activas
+> en `legal-entity`. `partner-address` sigue en **fase 2**, sin generar.
 
 ### Used by (potential consumers)
 
@@ -306,7 +324,8 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 - `BusinessPartnerPortalPaymentMode` - Catalogo independiente
 - `BusinessPartnerPortalSalesInvoiceHeader` - Documento de venta
 - `BusinessPartnerPortalPurchaseInvoiceHeader` - Documento de compra
-- `BusinessPartnerPortalSupplierDocument` - Documento subido por proveedor
+- `BusinessPartnerPortalSupplierDocument` - Documento RECIBIDO en bruto (canales EMAIL/MANUAL/PORTAL)
+- `BusinessPartnerPortalLegalEntity` - Sociedad de la holding (configuracion)
 
 ### Indices Importantes
 
@@ -329,6 +348,10 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 | supplier-document         | externalDocumentId    | index  | Callback sistema externo (OCR/ERP) |
 | supplier-document         | fileHash              | index  | Deteccion duplicados       |
 | supplier-document         | errorCode             | index  | Analisis errores           |
+| legal-entity              | code                  | unique | Clave de negocio del portal |
+| legal-entity              | externalId            | index  | Codigo de sociedad SAP     |
+| legal-entity              | name                  | index  | Busqueda por nombre        |
+| legal-entity              | tin                   | index  | Busqueda por NIF/CIF       |
 
 > Corregido `sapDocumentId` → `externalDocumentId`: el campo real en `supplier-document.aurora.yaml`
 > usa nomenclatura generica multi-ERP, no especifica de SAP.
@@ -449,7 +472,7 @@ GET    /business-partner-portal/supplier-documents/:id/download # Get signed URL
    - **Duplicados**: Hash SHA-256 (`fileHash`) para detectar documentos identicos
    - **Proveedor**: Restringir el alta a partners de tipo SUPPLIER/VENDOR
 8. **`partner-address` (fase 2)**: generar el modulo, restaurar la relacion `addresses` en
-   `business-partner.aurora.yaml` y activar las dependencias del BC `common` (country +
-   administrative areas 1/2/3), una vez ese BC este migrado a catalyst
+   `business-partner.aurora.yaml`; sus dependencias de `common` (country + administrative areas
+   1/2/3) ya estan generadas
 9. **Webhook SAP VIM / callback de sistema externo**: declarar el `additionalApi` de tipo webhook
    para recibir la notificacion de fin de procesamiento (hoy no existe en el esquema)

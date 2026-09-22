@@ -22,6 +22,7 @@ import {
   isPrimaryKey,
   isReadOnly,
   isRelationship,
+  isSecretProperty,
   isTimezone,
 } from '../../../src/generator/domain/property-predicates.js';
 
@@ -213,8 +214,23 @@ describe('property-predicates', () => {
       expect(isMaskedReadProperty(makeProperty({ type: 'password' }))).to.be.true;
     });
 
+    /**
+     * `encrypted` joins the masked-read set. Ciphertext is recoverable only
+     * server-side, so it gets the same fragment/columns/SDL/getRaw/i18n
+     * treatment as `secret`/`password`.
+     */
+    it('returns true for an encrypted-typed property', () => {
+      expect(isMaskedReadProperty(makeProperty({ type: 'encrypted' }))).to.be.true;
+    });
+
     it('returns false for a varchar-typed property', () => {
       expect(isMaskedReadProperty(makeProperty({ type: 'varchar' }))).to.be.false;
+    });
+  });
+
+  describe('isSecretProperty — encrypted is NOT secret (only isMaskedReadProperty grows, forms keep isSecretProperty narrow)', () => {
+    it('returns false for an encrypted-typed property', () => {
+      expect(isSecretProperty(makeProperty({ type: 'encrypted' }))).to.be.false;
     });
   });
 

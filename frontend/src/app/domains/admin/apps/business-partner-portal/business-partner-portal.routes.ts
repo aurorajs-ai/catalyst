@@ -9,6 +9,16 @@ import {
   businessPartnerNewResolver,
 } from './business-partner/data-access';
 import {
+  legalEntityDetailResolver,
+  legalEntityListResolver,
+  legalEntityNewResolver,
+} from './legal-entity/data-access';
+import {
+  operationTypeDetailResolver,
+  operationTypeListResolver,
+  operationTypeNewResolver,
+} from './operation-type/data-access';
+import {
   paymentCollectionModeDetailResolver,
   paymentCollectionModeListResolver,
   paymentCollectionModeNewResolver,
@@ -145,5 +155,39 @@ export const businessPartnerPortalRoutes: Routes = [
     loadComponent: () => import('./business-partner/features/business-partner-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: businessPartnerDetailResolver },
+  },
+  {
+    path: 'legal-entity',
+    loadComponent: () => import('./legal-entity/features/legal-entity-list.component'),
+    resolve: { pagination: legalEntityListResolver },
+  },
+  {
+    path: 'legal-entity/new',
+    loadComponent: () => import('./legal-entity/features/legal-entity-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: legalEntityNewResolver },
+  },
+  {
+    path: 'legal-entity/edit/:id',
+    loadComponent: () => import('./legal-entity/features/legal-entity-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: legalEntityDetailResolver },
+  },
+  {
+    path: 'operation-type',
+    loadComponent: () => import('./operation-type/features/operation-type-list.component'),
+    resolve: { pagination: operationTypeListResolver },
+  },
+  {
+    path: 'operation-type/new',
+    loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: operationTypeNewResolver },
+  },
+  {
+    path: 'operation-type/edit/:id',
+    loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: operationTypeDetailResolver },
   },
 ];

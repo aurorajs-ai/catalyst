@@ -1,0 +1,212 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ */
+import { type TypedDocumentNode } from '@apollo/client/core';
+import {
+  type BusinessPartnerPortalCreateLegalEntityMutation,
+  type BusinessPartnerPortalCreateLegalEntityMutationVariables,
+  type BusinessPartnerPortalDeleteLegalEntityByIdMutation,
+  type BusinessPartnerPortalDeleteLegalEntityByIdMutationVariables,
+  type BusinessPartnerPortalFindLegalEntityByIdQuery,
+  type BusinessPartnerPortalFindLegalEntityByIdQueryVariables,
+  type BusinessPartnerPortalFindLegalEntityQuery,
+  type BusinessPartnerPortalFindLegalEntityQueryVariables,
+  type BusinessPartnerPortalGetLegalEntitiesQuery,
+  type BusinessPartnerPortalGetLegalEntitiesQueryVariables,
+  type BusinessPartnerPortalLegalEntityFieldsFragment,
+  type BusinessPartnerPortalPaginateLegalEntitiesQuery,
+  type BusinessPartnerPortalPaginateLegalEntitiesQueryVariables,
+  type BusinessPartnerPortalUpdateLegalEntityByIdMutation,
+  type BusinessPartnerPortalUpdateLegalEntityByIdMutationVariables,
+} from '@src/src/app/aurora.types';
+import gql from 'graphql-tag';
+
+export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
+  BusinessPartnerPortalLegalEntityFieldsFragment,
+  unknown
+> = gql`
+  fragment BusinessPartnerPortalLegalEntityFields on BusinessPartnerPortalLegalEntity {
+    rowId
+    code
+    externalId
+    name
+    legalName
+    tin
+    registrationNumber
+    addressLine1
+    addressLine2
+    city
+    postalCode
+    countryId
+    country {
+      id
+      rowId
+      iso3166Alpha2
+      iso3166Alpha3
+      iso3166Numeric
+      customCode
+      prefix
+      image
+      sort
+      administrativeAreas
+      latitude
+      longitude
+      zoom
+      mapType
+      name
+      slug
+      administrativeAreaLevel1
+      administrativeAreaLevel2
+      administrativeAreaLevel3
+    }
+    administrativeAreaLevel1Id
+    administrativeAreaLevel1 {
+      id
+      rowId
+      code
+      customCode
+      name
+      slug
+      latitude
+      longitude
+      zoom
+      mapType
+    }
+    administrativeAreaLevel2Id
+    administrativeAreaLevel2 {
+      id
+      rowId
+      code
+      customCode
+      name
+      slug
+      latitude
+      longitude
+      zoom
+      mapType
+    }
+    administrativeAreaLevel3Id
+    administrativeAreaLevel3 {
+      id
+      rowId
+      code
+      customCode
+      name
+      slug
+      latitude
+      longitude
+      zoom
+      mapType
+    }
+    mailboxAddress
+    isConfigurationComplete
+    isActive
+    meta
+    createdAt
+    updatedAt
+  }
+`;
+
+// default methods
+export const paginationQuery: TypedDocumentNode<
+  BusinessPartnerPortalPaginateLegalEntitiesQuery,
+  BusinessPartnerPortalPaginateLegalEntitiesQueryVariables
+> = gql`
+  query BusinessPartnerPortalPaginateLegalEntities(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: businessPartnerPortalPaginateLegalEntities(query: $query, constraint: $constraint) {
+      total
+      rows
+      count
+    }
+  }
+`;
+
+export const getQuery: TypedDocumentNode<
+  BusinessPartnerPortalGetLegalEntitiesQuery,
+  BusinessPartnerPortalGetLegalEntitiesQueryVariables
+> = gql`
+  query BusinessPartnerPortalGetLegalEntities(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: businessPartnerPortalGetLegalEntities(query: $query, constraint: $constraint) {
+      id
+      ...BusinessPartnerPortalLegalEntityFields
+    }
+  }
+  ${businessPartnerPortalLegalEntityFields}
+`;
+
+export const findByIdQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindLegalEntityByIdQuery,
+  BusinessPartnerPortalFindLegalEntityByIdQueryVariables
+> = gql`
+  query BusinessPartnerPortalFindLegalEntityById($id: ID, $constraint: QueryStatementInput) {
+    object: businessPartnerPortalFindLegalEntityById(id: $id, constraint: $constraint) {
+      id
+      ...BusinessPartnerPortalLegalEntityFields
+    }
+  }
+  ${businessPartnerPortalLegalEntityFields}
+`;
+
+export const findQuery: TypedDocumentNode<
+  BusinessPartnerPortalFindLegalEntityQuery,
+  BusinessPartnerPortalFindLegalEntityQueryVariables
+> = gql`
+  query BusinessPartnerPortalFindLegalEntity(
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    object: businessPartnerPortalFindLegalEntity(query: $query, constraint: $constraint) {
+      id
+      ...BusinessPartnerPortalLegalEntityFields
+    }
+  }
+  ${businessPartnerPortalLegalEntityFields}
+`;
+
+export const createMutation: TypedDocumentNode<
+  BusinessPartnerPortalCreateLegalEntityMutation,
+  BusinessPartnerPortalCreateLegalEntityMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalCreateLegalEntity(
+    $payload: BusinessPartnerPortalCreateLegalEntityInput!
+  ) {
+    businessPartnerPortalCreateLegalEntity(payload: $payload) {
+      ...BusinessPartnerPortalLegalEntityFields
+    }
+  }
+  ${businessPartnerPortalLegalEntityFields}
+`;
+
+export const updateByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalUpdateLegalEntityByIdMutation,
+  BusinessPartnerPortalUpdateLegalEntityByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalUpdateLegalEntityById(
+    $payload: BusinessPartnerPortalUpdateLegalEntityByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    businessPartnerPortalUpdateLegalEntityById(payload: $payload, constraint: $constraint) {
+      ...BusinessPartnerPortalLegalEntityFields
+    }
+  }
+  ${businessPartnerPortalLegalEntityFields}
+`;
+
+export const deleteByIdMutation: TypedDocumentNode<
+  BusinessPartnerPortalDeleteLegalEntityByIdMutation,
+  BusinessPartnerPortalDeleteLegalEntityByIdMutationVariables
+> = gql`
+  mutation BusinessPartnerPortalDeleteLegalEntityById($id: ID!, $constraint: QueryStatementInput) {
+    businessPartnerPortalDeleteLegalEntityById(id: $id, constraint: $constraint) {
+      ...BusinessPartnerPortalLegalEntityFields
+    }
+  }
+  ${businessPartnerPortalLegalEntityFields}
+`;

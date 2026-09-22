@@ -56,6 +56,7 @@ export { CharTypeHandler } from './handlers/char.type-handler.js';
 export { DateTypeHandler } from './handlers/date.type-handler.js';
 export { DateTimeTypeHandler } from './handlers/datetime.type-handler.js';
 export { DecimalTypeHandler } from './handlers/decimal.type-handler.js';
+export { EncryptedTypeHandler } from './handlers/encrypted.type-handler.js';
 export { EnumTypeHandler } from './handlers/enum.type-handler.js';
 export { FloatTypeHandler } from './handlers/float.type-handler.js';
 export { IdTypeHandler } from './handlers/id.type-handler.js';

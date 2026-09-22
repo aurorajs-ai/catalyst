@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:ec45b827463ee956930aee4096ccbb8a59173812",
+      "integrity": "sha1:9c1bc7c9608fd78d912b4215f2a2de250343a542",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/supplier-document.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.detail-config.ts"
     },
     {
-      "integrity": "sha1:a40e5a7e7d616758f86e16c1fff431320e90a6d3",
+      "integrity": "sha1:f4fa2bbe139473dab1bef93a986b1f55bed826d8",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.graphql.ts"
     },
     {
@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.list-config.ts"
     },
     {
-      "integrity": "sha1:5063f71abd1646ced33b19d83fdfe931501519ed",
+      "integrity": "sha1:a9c07ea24205c9172c7ad7cde437a5490d7efec1",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/supplier-document.resolvers.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/data-access/index.ts"
     },
     {
-      "integrity": "sha1:6ea687eae212e4b74d0b83d2a976bdbd31c4d651",
+      "integrity": "sha1:13dfbd15629974cce4def36e17e16adf7b43fbcc",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-detail.component.ts"
     },
     {
-      "integrity": "sha1:89ad304739e228999620545c60951ded4cb1caaf",
+      "integrity": "sha1:f0a47cca4c5989f4bb77e840bfefcc55dcab6bc2",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-form.component.ts"
     },
     {
@@ -41,7 +41,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:8d7398387880bf0f1d8ee74ff790da9981bb7338",
+      "integrity": "sha1:0f6766bc3c584d4d973ae5fbdf743be2d115a727",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts"
     },
     {

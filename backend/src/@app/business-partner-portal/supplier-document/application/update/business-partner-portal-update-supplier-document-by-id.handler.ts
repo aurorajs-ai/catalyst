@@ -13,7 +13,7 @@ import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 // #endregion
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -55,6 +55,23 @@ export class BusinessPartnerPortalUpdateSupplierDocumentByIdHandler {
         payload.purchaseInvoiceHeaderId,
         payload.id,
         handlerMeta,
+      );
+    }
+    // #endregion
+
+    // #region customizations
+    // @rule BR-BPP-SUPPLIER-DOCUMENT-005: ocrData is the original OCR extraction and is
+    // write-once. Reject a second write that differs from what is already persisted;
+    // echoing back the identical value is accepted (the admin form resends the whole
+    // record, ocrData included, even when the operator never touched it).
+    if (
+      supplierDocument.ocrData !== null &&
+      payload.ocrData !== undefined &&
+      'ocrData' in
+        Obj.diffAtomic({ ocrData: payload.ocrData }, { ocrData: supplierDocument.ocrData })
+    ) {
+      throw new ConflictException(
+        `BusinessPartnerPortalSupplierDocument with id: ${payload.id}, ocrData is write-once and cannot be modified once set`,
       );
     }
     // #endregion

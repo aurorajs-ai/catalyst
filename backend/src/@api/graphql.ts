@@ -49,6 +49,12 @@ export enum BusinessPartnerPortalSalesInvoiceHeaderStatusEnum {
     REFUNDED = "REFUNDED"
 }
 
+export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
+    EMAIL = "EMAIL",
+    MANUAL = "MANUAL",
+    PORTAL = "PORTAL"
+}
+
 export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
     INVOICE = "INVOICE",
     CREDIT_NOTE = "CREDIT_NOTE",
@@ -67,6 +73,27 @@ export enum BusinessPartnerPortalSupplierDocumentStatusEnum {
     LINKED = "LINKED",
     ERROR = "ERROR",
     REJECTED = "REJECTED"
+}
+
+export enum CommonAdministrativeAreaLevel1MapTypeEnum {
+    ROADMAP = "ROADMAP",
+    SATELLITE = "SATELLITE",
+    HYBRID = "HYBRID",
+    TERRAIN = "TERRAIN"
+}
+
+export enum CommonAdministrativeAreaLevel2MapTypeEnum {
+    ROADMAP = "ROADMAP",
+    SATELLITE = "SATELLITE",
+    HYBRID = "HYBRID",
+    TERRAIN = "TERRAIN"
+}
+
+export enum CommonAdministrativeAreaLevel3MapTypeEnum {
+    ROADMAP = "ROADMAP",
+    SATELLITE = "SATELLITE",
+    HYBRID = "HYBRID",
+    TERRAIN = "TERRAIN"
 }
 
 export enum CommonCountryMapTypeEnum {
@@ -242,6 +269,96 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
     phoneCountryPrefix?: Nullable<GraphQLString>;
     phoneSanitized?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalCreateLegalEntityInput {
+    id: string;
+    code: GraphQLString;
+    externalId?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    legalName?: Nullable<GraphQLString>;
+    tin: GraphQLString;
+    registrationNumber?: Nullable<GraphQLString>;
+    addressLine1?: Nullable<GraphQLString>;
+    addressLine2?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    countryId: string;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    mailboxAddress?: Nullable<GraphQLString>;
+    mailboxCredentials?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+    meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    legalName?: Nullable<GraphQLString>;
+    tin?: Nullable<GraphQLString>;
+    registrationNumber?: Nullable<GraphQLString>;
+    addressLine1?: Nullable<GraphQLString>;
+    addressLine2?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    mailboxAddress?: Nullable<GraphQLString>;
+    mailboxCredentials?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+    meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    legalName?: Nullable<GraphQLString>;
+    tin?: Nullable<GraphQLString>;
+    registrationNumber?: Nullable<GraphQLString>;
+    addressLine1?: Nullable<GraphQLString>;
+    addressLine2?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    mailboxAddress?: Nullable<GraphQLString>;
+    mailboxCredentials?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+    meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalCreateOperationTypeInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+}
+
+export interface BusinessPartnerPortalUpdateOperationTypeByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BusinessPartnerPortalUpdateOperationTypesInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface BusinessPartnerPortalCreatePartnerContactInput {
@@ -650,8 +767,10 @@ export interface BusinessPartnerPortalUpdateSalesInvoicePositionsInput {
 
 export interface BusinessPartnerPortalCreateSupplierDocumentInput {
     id: string;
-    tenantId: string;
-    businessPartnerId: string;
+    tenantId?: Nullable<string>;
+    businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
@@ -684,6 +803,8 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     id: string;
     tenantId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    receptionChannel?: Nullable<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
@@ -742,6 +863,8 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     id?: Nullable<string>;
     tenantId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    receptionChannel?: Nullable<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
@@ -768,6 +891,132 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     supplierNotes?: Nullable<GraphQLString>;
     rejectionNotes?: Nullable<GraphQLString>;
     isArchived?: Nullable<GraphQLBoolean>;
+}
+
+export interface CommonCreateAdministrativeAreaLevel1Input {
+    id: string;
+    countryId: string;
+    code: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel1MapTypeEnum>;
+}
+
+export interface CommonUpdateAdministrativeAreaLevel1ByIdInput {
+    id: string;
+    countryId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel1MapTypeEnum>;
+}
+
+export interface CommonUpdateAdministrativeAreasLevel1Input {
+    id?: Nullable<string>;
+    countryId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel1MapTypeEnum>;
+}
+
+export interface CommonCreateAdministrativeAreaLevel2Input {
+    id: string;
+    countryId: string;
+    administrativeAreaLevel1Id: string;
+    code: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel2MapTypeEnum>;
+}
+
+export interface CommonUpdateAdministrativeAreaLevel2ByIdInput {
+    id: string;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel2MapTypeEnum>;
+}
+
+export interface CommonUpdateAdministrativeAreasLevel2Input {
+    id?: Nullable<string>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel2MapTypeEnum>;
+}
+
+export interface CommonCreateAdministrativeAreaLevel3Input {
+    id: string;
+    countryId: string;
+    administrativeAreaLevel1Id: string;
+    administrativeAreaLevel2Id: string;
+    code: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel3MapTypeEnum>;
+}
+
+export interface CommonUpdateAdministrativeAreaLevel3ByIdInput {
+    id: string;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel3MapTypeEnum>;
+}
+
+export interface CommonUpdateAdministrativeAreasLevel3Input {
+    id?: Nullable<string>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    customCode?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    slug?: Nullable<GraphQLString>;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel3MapTypeEnum>;
 }
 
 export interface CommonCreateCountryInput {
@@ -2366,6 +2615,14 @@ export interface IQuery {
     businessPartnerPortalFindBusinessPartnerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalGetBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner>[] | Promise<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     businessPartnerPortalPaginateBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindLegalEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalFindLegalEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalGetLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity>[] | Promise<Nullable<BusinessPartnerPortalLegalEntity>[]>;
+    businessPartnerPortalPaginateLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindOperationType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalFindOperationTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalGetOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
+    businessPartnerPortalPaginateOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindPartnerContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalFindPartnerContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalGetPartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -2402,6 +2659,18 @@ export interface IQuery {
     businessPartnerPortalPaginateSupplierDocuments(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalPaginateSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
     businessPartnerPortalFindByIdSupplierDocumentTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalSupplierDocument>[] | Promise<Nullable<BusinessPartnerPortalSupplierDocument>[]>;
+    commonFindAdministrativeAreaLevel1(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel1> | Promise<Nullable<CommonAdministrativeAreaLevel1>>;
+    commonFindAdministrativeAreaLevel1ById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel1> | Promise<Nullable<CommonAdministrativeAreaLevel1>>;
+    commonGetAdministrativeAreasLevel1(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel1>[] | Promise<Nullable<CommonAdministrativeAreaLevel1>[]>;
+    commonPaginateAdministrativeAreasLevel1(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    commonFindAdministrativeAreaLevel2(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel2> | Promise<Nullable<CommonAdministrativeAreaLevel2>>;
+    commonFindAdministrativeAreaLevel2ById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel2> | Promise<Nullable<CommonAdministrativeAreaLevel2>>;
+    commonGetAdministrativeAreasLevel2(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel2>[] | Promise<Nullable<CommonAdministrativeAreaLevel2>[]>;
+    commonPaginateAdministrativeAreasLevel2(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    commonFindAdministrativeAreaLevel3(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel3> | Promise<Nullable<CommonAdministrativeAreaLevel3>>;
+    commonFindAdministrativeAreaLevel3ById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel3> | Promise<Nullable<CommonAdministrativeAreaLevel3>>;
+    commonGetAdministrativeAreasLevel3(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel3>[] | Promise<Nullable<CommonAdministrativeAreaLevel3>[]>;
+    commonPaginateAdministrativeAreasLevel3(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     commonFindCountry(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
     commonFindCountryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
     commonGetCountries(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry>[] | Promise<Nullable<CommonCountry>[]>;
@@ -2650,6 +2919,14 @@ export interface IMutation {
     businessPartnerPortalCreateBusinessPartner(payload: BusinessPartnerPortalCreateBusinessPartnerInput): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalUpdateBusinessPartnerById(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalDeleteBusinessPartnerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
+    businessPartnerPortalCreateLegalEntity(payload: BusinessPartnerPortalCreateLegalEntityInput): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
+    businessPartnerPortalCreateOperationType(payload: BusinessPartnerPortalCreateOperationTypeInput): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalUpdateOperationTypeById(payload: BusinessPartnerPortalUpdateOperationTypeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalUpdateOperationTypes(payload: BusinessPartnerPortalUpdateOperationTypesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
+    businessPartnerPortalDeleteOperationTypeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
+    businessPartnerPortalDeleteOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
     businessPartnerPortalCreatePartnerContact(payload: BusinessPartnerPortalCreatePartnerContactInput): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContactById(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContacts(payload: BusinessPartnerPortalUpdatePartnerContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -2685,6 +2962,18 @@ export interface IMutation {
     businessPartnerPortalRejectSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalValidateSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalRecoverSupplierDocument(payload: BusinessPartnerPortalUpdateSupplierDocumentByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    commonCreateAdministrativeAreaLevel1(payload: CommonCreateAdministrativeAreaLevel1Input): Nullable<CommonAdministrativeAreaLevel1> | Promise<Nullable<CommonAdministrativeAreaLevel1>>;
+    commonCreateAdministrativeAreasLevel1(payload: Nullable<CommonCreateAdministrativeAreaLevel1Input>[]): boolean | Promise<boolean>;
+    commonUpdateAdministrativeAreaLevel1ById(payload: CommonUpdateAdministrativeAreaLevel1ByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel1> | Promise<Nullable<CommonAdministrativeAreaLevel1>>;
+    commonDeleteAdministrativeAreaLevel1ById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel1> | Promise<Nullable<CommonAdministrativeAreaLevel1>>;
+    commonCreateAdministrativeAreaLevel2(payload: CommonCreateAdministrativeAreaLevel2Input): Nullable<CommonAdministrativeAreaLevel2> | Promise<Nullable<CommonAdministrativeAreaLevel2>>;
+    commonCreateAdministrativeAreasLevel2(payload: Nullable<CommonCreateAdministrativeAreaLevel2Input>[]): boolean | Promise<boolean>;
+    commonUpdateAdministrativeAreaLevel2ById(payload: CommonUpdateAdministrativeAreaLevel2ByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel2> | Promise<Nullable<CommonAdministrativeAreaLevel2>>;
+    commonDeleteAdministrativeAreaLevel2ById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel2> | Promise<Nullable<CommonAdministrativeAreaLevel2>>;
+    commonCreateAdministrativeAreaLevel3(payload: CommonCreateAdministrativeAreaLevel3Input): Nullable<CommonAdministrativeAreaLevel3> | Promise<Nullable<CommonAdministrativeAreaLevel3>>;
+    commonCreateAdministrativeAreasLevel3(payload: Nullable<CommonCreateAdministrativeAreaLevel3Input>[]): boolean | Promise<boolean>;
+    commonUpdateAdministrativeAreaLevel3ById(payload: CommonUpdateAdministrativeAreaLevel3ByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel3> | Promise<Nullable<CommonAdministrativeAreaLevel3>>;
+    commonDeleteAdministrativeAreaLevel3ById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonAdministrativeAreaLevel3> | Promise<Nullable<CommonAdministrativeAreaLevel3>>;
     commonCreateCountry(payload: CommonCreateCountryInput): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
     commonCreateCountries(payload: Nullable<CommonCreateCountryInput>[]): boolean | Promise<boolean>;
     commonUpdateCountryById(payload: CommonUpdateCountryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonCountry> | Promise<Nullable<CommonCountry>>;
@@ -2944,6 +3233,49 @@ export interface IMutation {
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
 }
 
+export interface BusinessPartnerPortalLegalEntity {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    externalId?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    legalName?: Nullable<GraphQLString>;
+    tin: GraphQLString;
+    registrationNumber?: Nullable<GraphQLString>;
+    addressLine1?: Nullable<GraphQLString>;
+    addressLine2?: Nullable<GraphQLString>;
+    city?: Nullable<GraphQLString>;
+    postalCode?: Nullable<GraphQLString>;
+    countryId: string;
+    country?: Nullable<CommonCountry>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel1?: Nullable<CommonAdministrativeAreaLevel1>;
+    administrativeAreaLevel2Id?: Nullable<string>;
+    administrativeAreaLevel2?: Nullable<CommonAdministrativeAreaLevel2>;
+    administrativeAreaLevel3Id?: Nullable<string>;
+    administrativeAreaLevel3?: Nullable<CommonAdministrativeAreaLevel3>;
+    mailboxAddress?: Nullable<GraphQLString>;
+    mailboxCredentials?: Nullable<GraphQLString>;
+    isConfigurationComplete: GraphQLBoolean;
+    isActive: GraphQLBoolean;
+    meta?: Nullable<JSON>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface BusinessPartnerPortalOperationType {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface BusinessPartnerPortalPartnerContact {
     id: string;
     rowId: GraphQLInt;
@@ -3120,10 +3452,13 @@ export interface BusinessPartnerPortalSalesInvoicePosition {
 export interface BusinessPartnerPortalSupplierDocument {
     id: string;
     rowId: GraphQLInt;
-    tenantId: string;
+    tenantId?: Nullable<string>;
     tenant?: Nullable<IamTenant>;
-    businessPartnerId: string;
+    businessPartnerId?: Nullable<string>;
     businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
+    legalEntityId?: Nullable<string>;
+    legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
+    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
@@ -3151,6 +3486,66 @@ export interface BusinessPartnerPortalSupplierDocument {
     supplierNotes?: Nullable<GraphQLString>;
     rejectionNotes?: Nullable<GraphQLString>;
     isArchived: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface CommonAdministrativeAreaLevel1 {
+    id: string;
+    rowId: GraphQLInt;
+    countryId: string;
+    country?: Nullable<CommonCountry>;
+    code: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel1MapTypeEnum>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface CommonAdministrativeAreaLevel2 {
+    id: string;
+    rowId: GraphQLInt;
+    countryId: string;
+    country?: Nullable<CommonCountry>;
+    administrativeAreaLevel1Id: string;
+    administrativeAreaLevel1?: Nullable<CommonAdministrativeAreaLevel1>;
+    code: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel2MapTypeEnum>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface CommonAdministrativeAreaLevel3 {
+    id: string;
+    rowId: GraphQLInt;
+    countryId: string;
+    country?: Nullable<CommonCountry>;
+    administrativeAreaLevel1Id: string;
+    administrativeAreaLevel1?: Nullable<CommonAdministrativeAreaLevel1>;
+    administrativeAreaLevel2Id: string;
+    administrativeAreaLevel2?: Nullable<CommonAdministrativeAreaLevel2>;
+    code: GraphQLString;
+    customCode?: Nullable<GraphQLString>;
+    name: GraphQLString;
+    slug: GraphQLString;
+    latitude?: Nullable<GraphQLFloat>;
+    longitude?: Nullable<GraphQLFloat>;
+    zoom?: Nullable<GraphQLInt>;
+    mapType?: Nullable<CommonAdministrativeAreaLevel3MapTypeEnum>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

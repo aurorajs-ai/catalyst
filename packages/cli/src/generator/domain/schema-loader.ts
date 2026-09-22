@@ -484,13 +484,9 @@ export function validatePropertyFlags(
 /** Actionable, load-time rejection of an unrecognized `type` value — see `VALID_PROPERTY_TYPES`. */
 function throwUnknownPropertyType(propertyPath: string, type: unknown): never {
   const validTypesList = [...VALID_PROPERTY_TYPES].sort().join(', ');
-  const remedy =
-    type === 'encrypted'
-      ? '"encrypted" was retired — no runtime handler ever existed for it (it was silently stored as plaintext). Use "varchar" (plaintext, same storage) or "secret" (masked-on-read), depending on intent.'
-      : 'use one of the valid types listed above.';
 
   throw new TypeError(
-    `YAML schema error in "${propertyPath}": unknown property type "${String(type)}". Valid types: ${validTypesList}. Remedy: ${remedy}`,
+    `YAML schema error in "${propertyPath}": unknown property type "${String(type)}". Valid types: ${validTypesList}. Remedy: use one of the valid types listed above.`,
   );
 }
 
@@ -499,8 +495,8 @@ function throwUnknownPropertyType(propertyPath: string, type: unknown): never {
  * types and types nested inside a many-to-many pivot's own
  * `aggregateProperties`) MUST be a member of `VALID_PROPERTY_TYPES`.
  *
- * Without this guard an unrecognized type (e.g. the retired `encrypted`, or
- * any typo) sails through `loadSchema` untouched and only surfaces DURING
+ * Without this guard an unrecognized type (e.g. a typo, or a type from a
+ * newer schema version) sails through `loadSchema` untouched and only surfaces DURING
  * codegen — as either an inactionable `TypeError` (`DRIZZLE_COLUMNS[type] is
  * not a function`) or, worse, a silent `undefined` written into a generated
  * file (`JAVASCRIPT_TYPES[type]` returns `undefined` for an unknown key).

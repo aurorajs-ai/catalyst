@@ -1,0 +1,22 @@
+boundedContextName: iam
+moduleName: encrypted-form-widget
+moduleNames: encrypted-form-widgets
+aggregateName: IamEncryptedFormWidget
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: apiToken
+    type: encrypted
+    nullable: false
+    maxLength: 255

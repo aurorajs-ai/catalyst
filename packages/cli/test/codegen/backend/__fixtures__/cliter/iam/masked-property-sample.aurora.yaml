@@ -21,3 +21,7 @@ aggregateProperties:
     type: secret
     maxLength: 255
     nullable: false
+  - name: apiToken
+    type: encrypted
+    maxLength: 255
+    nullable: false

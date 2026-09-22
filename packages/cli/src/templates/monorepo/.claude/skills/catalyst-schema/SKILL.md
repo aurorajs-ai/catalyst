@@ -316,6 +316,13 @@ Fixed set of options? ────YES───> type: enum with enumOptions
       │
       NO
       │
+A credential or secret, masked on read? ────YES───> which one:
+      │                                                - compared, never recovered → type: password
+      │                                                - looked up by exact value → type: secret
+      │                                                - server-side decrypt needed → type: encrypted
+      │                                              (see types-reference.md § Masked types)
+      NO
+      │
 Date and time (an instant)? ────YES───> type: dateTime   (timestamp column, timezone-bearing unless `applyTimezone: false`; ISO string on write, raw Postgres text on read; `timestamp` is a numeric epoch — rarely used)
       │
       NO

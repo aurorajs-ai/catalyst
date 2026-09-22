@@ -510,7 +510,7 @@ export type FieldSchemaEntry =
       type: string;
     };
 
-const STRING_TYPES_REQUIRING_MIN_LENGTH = new Set(['char', 'secret', 'text', 'varchar']);
+const STRING_TYPES_REQUIRING_MIN_LENGTH = new Set(['char', 'encrypted', 'secret', 'text', 'varchar']);
 
 /**
  * `i18nStrategy` (design.md D6, add-i18n-table-codegen change, group 3)

@@ -202,6 +202,7 @@ options. No handler reads it today: the server applies no timezone to any field.
 | `char`                                             | string + maxLength                           | trim                       | -                   |
 | `password`                                         | string + minLength                           | bcrypt hash                | returns `undefined` |
 | `secret`                                           | string + maxLength                           | - (verbatim, no transform) | returns `undefined` |
+| `encrypted`                                        | string + maxLength, on the PLAINTEXT         | RSA/AES-GCM hybrid encrypt | returns `undefined` |
 | `int`                                              | integer                                      | -                          | -                   |
 | `smallint`                                         | integer                                      | -                          | -                   |
 | `bigint`                                           | integer                                      | -                          | -                   |
@@ -236,6 +237,26 @@ options. No handler reads it today: the server applies no timezone to any field.
 > validate a minimal shape (string or Buffer), never sanitize or format — the payload persists and
 > reads back byte-for-byte untouched.
 
+> `encrypted` sits between `secret` (masked, stored in clear) and `password` (masked, one-way
+> bcrypt hash): masked like both, but stored as CIPHERTEXT and recoverable. `validate` copies
+> `secret`'s rules and applies them to the PLAINTEXT — `maxLength`/`rules.minLength` run BEFORE
+> `sanitize`, so a 200-character limit means 200 plaintext characters, not 200 ciphertext bytes.
+> `sanitize` replaces the value with `Crypt.encryptWithAuroraPublicKey(value)`
+> (`domain/shared/crypt.ts`), a hybrid AES-256-GCM + RSA-OAEP-SHA256 scheme keyed by the SAME RSA
+> pair (`OAUTH_PUBLIC_KEY_PATH` / `OAUTH_PRIVATE_KEY_PATH`) that signs OAuth JWTs — there is no
+> dedicated key pair. Encryption is non-deterministic: the same plaintext encrypted twice yields two
+> different stored values. `format()` returns `undefined` unconditionally, identical to `secret` and
+> `password` — there is no decrypting read path anywhere in this pipeline. Server-side code that
+> needs the plaintext reads the column through the repository (bypassing `@Format`) and calls
+> `Crypt.decryptWithAuroraPrivateKey(ciphertext)` directly; that call THROWS on a value that is not
+> valid ciphertext for the configured key pair (a tampered value, or one encrypted under a
+> DIFFERENT key). **Key-rotation limit**: rotating `OAUTH_PRIVATE_KEY_PATH`/`OAUTH_PUBLIC_KEY_PATH`,
+> or deploying a different pair, makes every previously stored `encrypted` value permanently
+> unrecoverable — there is no re-encryption or migration path today. The Drizzle column is always
+> `text`, regardless of any declared `maxLength`, because the ciphertext is several times longer
+> than the plaintext (see `catalyst-schema`'s types reference for the exact figures) — this is a
+> CLI/codegen concern, not something this handler enforces at runtime.
+
 > `manyToMany` and `relationship` (both valid `type` values in aurora-2.0.json's YAML enum) never
 > appear as a `FieldSchema` entry's literal `type` — `aurora-catalyst-cli` always resolves them at
 > generation time into a `{ type: 'relation', cardinality, target }` entry instead (see
@@ -247,7 +268,8 @@ options. No handler reads it today: the server applies no timezone to any field.
 ### Unregistered `type` is a fail-fast SERVER error, not a silent skip
 
 If a `FieldSchema` entry declares a `type` that has no entry in `typeHandlers` (a typo, a half-wired
-type, or a type retired from the generator's vocabulary — e.g. the former `encrypted`), the pipeline
+type, or a type retired from the generator's vocabulary — `encrypted` was one such example between
+its retirement and being re-registered as a reversible, recoverable type), the pipeline
 **fails loud** instead of silently doing nothing with the value. This is a **server configuration
 error** — the schema itself is wrong, not the caller's request — so both directions throw the SAME
 `InternalServerErrorException` (500), never a `BadRequestException` (400, which would wrongly imply

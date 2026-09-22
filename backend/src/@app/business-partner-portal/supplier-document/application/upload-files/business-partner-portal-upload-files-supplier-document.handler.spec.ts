@@ -11,9 +11,11 @@
 // `file` is a single jsonb column on the aggregate (one physical file per
 // document), while the storage port's `uploadFiles` is plural — `files`
 // therefore accepts an array to match the port's contract, but exactly one
-// entry is expected per call (BR-BPP-SUPPLIER-DOCUMENT-004, documented in the
-// handler).
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
+// entry is expected per call (documented in the handler).
+import {
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
+} from '@api/graphql.js';
 import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
@@ -28,9 +30,10 @@ import { Readable } from 'node:stream';
 
 import { BusinessPartnerPortalUploadFilesSupplierDocumentHandler } from './business-partner-portal-upload-files-supplier-document.handler.js';
 
-const DOCUMENT_ID = 'doc-uuid-1111';
-const TENANT_ID = 'tenant-uuid-1111';
-const BUSINESS_PARTNER_ID = 'bp-uuid-1111';
+// @ApplySchema's IdTypeHandler requires RFC 4122 shape — real UUIDs, not readable stubs.
+const DOCUMENT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const TENANT_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d480';
+const BUSINESS_PARTNER_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d481';
 
 const uploadedFile: StorageAccountFileManagerFile = {
   id: 'file-uuid-1111',
@@ -116,6 +119,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
         tenantId: TENANT_ID,
         businessPartnerId: BUSINESS_PARTNER_ID,
         documentNumber: 'DOC-001',
+        receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.MANUAL,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
         file: uploadedFile,
         retryCount: 0,
@@ -234,6 +238,27 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
     const [pinnedFile] = uploadedPayloads;
     expect(pinnedFile.file.filename.endsWith('.png')).toBe(true);
     expect(pinnedFile.file.filename.endsWith('.svg')).toBe(false);
+  });
+
+  it('rejects an invalid currencyCode via @ApplySchema before it reaches the create service', async () => {
+    // @ApplySchema is what validates documentType, supplierInvoiceDate,
+    // supplierInvoiceAmount, currencyCode, documentNumber and supplierInvoiceNumber on
+    // this externally-reachable endpoint, which has no aggregate-shape guard of its own.
+    // @Sanitize's wrapper is a plain (non-async) function: sanitizeRecord throws
+    // SYNCHRONOUSLY, before the async main() body ever runs — assert with a thunk,
+    // not `rejects`, or the throw escapes before `.rejects` attaches.
+    expect(() =>
+      handler.main({
+        id: DOCUMENT_ID,
+        tenantId: TENANT_ID,
+        businessPartnerId: BUSINESS_PARTNER_ID,
+        currencyCode: 'EURO', // char(3) — 4 chars, rejected by CharTypeHandler
+        files: [buildResolvedFilePayload()],
+      }),
+    ).toThrow(BadRequestException);
+
+    expect(fileManager.uploadFiles).not.toHaveBeenCalled();
+    expect(createService.main).not.toHaveBeenCalled();
   });
 
   it('deletes the just-uploaded blob when createService.main throws after a successful upload', async () => {

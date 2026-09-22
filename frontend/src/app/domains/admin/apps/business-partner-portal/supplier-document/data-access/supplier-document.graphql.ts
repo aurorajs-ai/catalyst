@@ -70,6 +70,26 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       phoneSanitized
       meta
     }
+    legalEntityId
+    legalEntity {
+      id
+      rowId
+      code
+      externalId
+      name
+      legalName
+      tin
+      registrationNumber
+      addressLine1
+      addressLine2
+      city
+      postalCode
+      mailboxAddress
+      isConfigurationComplete
+      isActive
+      meta
+    }
+    receptionChannel
     documentNumber
     documentType
     status

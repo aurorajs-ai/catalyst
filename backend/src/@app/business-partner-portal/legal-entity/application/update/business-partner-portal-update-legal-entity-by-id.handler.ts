@@ -1,0 +1,79 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/legal-entity.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalLegalEntity,
+  BusinessPartnerPortalUpdateLegalEntityByIdInput,
+} from '@api/graphql.js';
+import { BusinessPartnerPortalFindLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalUpdateLegalEntityByIdService } from '@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.js';
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { businessPartnerPortalComputeLegalEntityConfigurationComplete } from '@app/business-partner-portal/legal-entity/shared/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalUpdateLegalEntityByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: BusinessPartnerPortalUpdateLegalEntityByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindLegalEntityByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.legalEntity.updated')
+  @ApplySchema({ schema: BusinessPartnerPortalLegalEntityFieldSchema, operation: 'update' })
+  async main(
+    payload: BusinessPartnerPortalUpdateLegalEntityByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalLegalEntity> {
+    const legalEntity = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!legalEntity) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalLegalEntity with id: ${payload.id}, not found`,
+      );
+    }
+
+    // @rule BR-BPP-LEGAL-ENTITY-001 — recomputed here, AFTER @ApplySchema ran,
+    // from the MERGE of the persisted record and the payload: an omitted key
+    // keeps the persisted value, a key explicitly set to null clears it. The
+    // persisted `legalEntity` comes from the SERVICE (not the @Format-decorated
+    // handler), so mailboxCredentials arrives here as raw ciphertext, not the
+    // masked `undefined` a client read would see — presence is all this needs.
+    const isConfigurationComplete = businessPartnerPortalComputeLegalEntityConfigurationComplete({
+      externalId: 'externalId' in payload ? payload.externalId : legalEntity.externalId,
+      mailboxAddress:
+        'mailboxAddress' in payload ? payload.mailboxAddress : legalEntity.mailboxAddress,
+      mailboxCredentials:
+        'mailboxCredentials' in payload
+          ? payload.mailboxCredentials
+          : legalEntity.mailboxCredentials,
+    });
+
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md. diffAtomic only compares
+    // the payload's own keys against the persisted record, so folding
+    // isConfigurationComplete into the payload BEFORE the diff is what makes
+    // it a candidate at all — it then reaches dataToUpdate only when its
+    // computed value actually differs from the persisted one.
+    const dataToUpdate = Obj.diffAtomic<
+      BusinessPartnerPortalUpdateLegalEntityByIdInput & { isConfigurationComplete: boolean }
+    >({ ...payload, isConfigurationComplete }, legalEntity);
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}
