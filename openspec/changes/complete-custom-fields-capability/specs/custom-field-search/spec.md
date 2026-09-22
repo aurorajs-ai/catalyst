@@ -2,9 +2,9 @@
 
 ### Requirement: The generated list of a custom-field entity filters by a value end to end
 
-For a `hasCustomFields` module, the generated paginate/get query SHALL accept a `where` that nests a predicate under the `customFieldValues` relation key. For example, `{ customFieldValues: { and: [{ definitionId: { eq } }, { valueOptionId: { eq } }] } }` selects parent rows that have at least one value row matching the nested predicate. This relies on the existing relation-key-in-`where` translation, with no custom-field-specific backend code.
+For a `hasCustomFields` module, the generated paginate/get query SHALL accept a `where` that nests a predicate under the `customFieldValues` relation key: `{ customFieldValues: { and: [{ definitionId: { eq } }, { <valueColumn>: <leaf> }] } }`, where `<valueColumn>` is the one typed column the definition's `type` routes to (`valueText`, `valueOptionId`, `valueOptionIds`, ...). This relies on the existing relation-key-in-`where` translation, with no custom-field-specific backend code.
 
-The paginated total (`count`) SHALL apply the same predicate as the returned rows, so the pagination is consistent. The frontend list SHALL emit exactly this shape through the existing data-table custom-field filter resolution.
+The paginated total (`count`) SHALL apply the same predicate as the returned rows, so the pagination is consistent. The frontend SHALL emit exactly this shape through the existing data-table custom-field filter resolution (`nestCustomFieldWhere`/`resolveCustomFieldFilter`), using this operator vocabulary per type: `eq`/`in` on `valueOptionId` (SELECT), `contains`/`overlap` on `valueOptionIds` (MULTISELECT), `iLike` on `valueText` (TEXT, including the general free-text search column).
 
 #### Scenario: Filtering by a select value returns only matching parents
 
