@@ -1,10 +1,10 @@
 ---
 id: T-181
 title: El formulario generado respeta el defaultValue de los campos booleanos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-22 11:52'
-updated_date: '2026-09-22 12:17'
+updated_date: '2026-09-22 21:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -58,6 +58,17 @@ AC1. getPickModelDefault en property-pick-model.ts linea 38 ahora devuelve true 
 AC2. property-pick-model.test.ts anade dos casos nuevos, boolean con defaultValue true espera true, boolean con defaultValue false espera false, y renombra el caso existente a boolean sin defaultValue. Los tres fallan si el switch vuelve a devolver el literal fijo false.
 
 AC3. pnpm cli test en verde, 3039 passing, eslint sin errores, 76 warnings preexistentes mas la complejidad de getPickModelDefault subiendo de 20 a 22 por el ternario nuevo, sin bloquear el build. El diff toca solo generator domain model.ts, generator domain property-pick-model.ts y su test, ninguno bajo templates backend frontend o monorepo, asi que el espejo del packager no tiene drift que regenerar. Revision de un juez ciego sin hallazgos severos y con los tres criterios de aceptacion presentes, mas code review medium sin hallazgos.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-181/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -66,5 +77,10 @@ AC3. pnpm cli test en verde, 3039 passing, eslint sin errores, 76 warnings preex
 created: 2026-09-22 12:17
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/279
+---
+
+created: 2026-09-22 21:18
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
