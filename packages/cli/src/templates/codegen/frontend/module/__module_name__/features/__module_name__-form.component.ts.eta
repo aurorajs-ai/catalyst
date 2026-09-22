@@ -223,6 +223,14 @@
   // capture-form section is entity-agnostic (no aggregateProperties driven
   // dispatch), so it needs no per-field metadata — only the flag.
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  // T-163 finding 2: while a translator is editing a non-base locale
+  // (disableNotI18nFields()), custom-field values are untranslatable data —
+  // the capture form is rendered disabled (see the <fieldset> above) and the
+  // save payload must not carry customFieldValues at all.
+  const gateCustomFieldsOnI18n = hasCustomFields && Boolean(it.isI18n);
+  const customFieldValuesEmit = gateCustomFieldsOnI18n
+    ? '...(this.disableNotI18nFields() ? {} : { customFieldValues: this.customFields()?.submissionValues() ?? [] }),'
+    : 'customFieldValues: this.customFields()?.submissionValues() ?? [],';
 
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
@@ -400,11 +408,27 @@ _%>
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', it) -%>
 <% if (hasCustomFields) { -%>
+<% if (it.isI18n) { -%>
+<%_ /* T-163 finding 2: a translator editing a non-base locale must not be
+      able to overwrite untranslatable custom-field data. The native
+      <fieldset [disabled]> cascades to every descendant form control inside
+      <au-custom-field-capture-form> (input/select/button — HTML disables
+      form-associated elements by DOM position, not by component boundary),
+      so no change to that component is needed. */ _%>
+      <fieldset [disabled]="disableNotI18nFields()">
+        <au-custom-field-capture-form
+          #customFields
+          [groups]="customFieldGroups()"
+          [values]="customFieldValuesInitial()"
+        />
+      </fieldset>
+<% } else { -%>
       <au-custom-field-capture-form
         #customFields
         [groups]="customFieldGroups()"
         [values]="customFieldValuesInitial()"
       />
+<% } -%>
 <% } -%>
     </ng-container>
   `,
@@ -624,14 +648,14 @@ _%>
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
 <% if (hasCustomFields) { -%>
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        <%~ customFieldValuesEmit %>
 <% } -%>
       } as unknown as <%= aggregate %>);
 <% } else if (hasCustomFields) { -%>
       this.save.emit({
         ...rest,
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        <%~ customFieldValuesEmit %>
       } as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit({ ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>);
@@ -641,7 +665,7 @@ _%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
       this.save.emit({
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        <%~ customFieldValuesEmit %>
       } as unknown as <%= aggregate %>);
 <% } else if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
@@ -650,7 +674,7 @@ _%>
 <% if (hasCustomFields) { -%>
       this.save.emit({
         ...this.model(),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        <%~ customFieldValuesEmit %>
       } as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit(this.model() as unknown as <%= aggregate %>);

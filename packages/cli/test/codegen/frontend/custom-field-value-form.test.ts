@@ -27,6 +27,7 @@ const FEATURES = `${TEMPLATES_DIR}/frontend/module/__module_name__/features`;
 const FORM_TEMPLATE = `${FEATURES}/__module_name__-form.component.ts.eta`;
 const FORM_EMBED_TEMPLATE = `${FEATURES}/__module_name__-form-embed.component.ts.eta`;
 const VIEW_FRAME_TEMPLATE = `${TEMPLATES_DIR}/partials/form/view-frame.eta`;
+const VIEW_FRAME_TABBED_TEMPLATE = `${TEMPLATES_DIR}/partials/form/view-frame-tabbed.eta`;
 const DIALOG_FRAME_TEMPLATE = `${TEMPLATES_DIR}/partials/form/dialog-frame.eta`;
 
 function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unknown> {
@@ -71,6 +72,20 @@ const CUSTOM_FIELDS_EMBED_SCHEMA: ModuleDefinitionSchema = {
       type: 'id',
     },
   ],
+};
+
+// isI18n + hasCustomFields together (table-strategy add-translation scenario,
+// T-163 finding 2): disableNotI18nFields()/true must disable the capture
+// form and drop customFieldValues from the save payload — a translator
+// touching only the translated field must never overwrite untranslatable
+// custom-field data.
+const CUSTOM_FIELDS_I18N_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    { isI18n: true, maxLength: 128, name: 'label', nullable: false, type: 'varchar' },
+  ],
+  i18nStrategy: 'table',
 };
 
 const PLAIN_SCHEMA: ModuleDefinitionSchema = {
@@ -167,6 +182,30 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
     });
   }
 
+  describe('translator disabled state (isI18n + hasCustomFields, T-163 finding 2)', () => {
+    const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
+
+    it('wraps <au-custom-field-capture-form> in a native <fieldset [disabled]="disableNotI18nFields()">', () => {
+      const fieldsetIndex = rendered.indexOf('<fieldset [disabled]="disableNotI18nFields()">');
+      const captureIndex = rendered.indexOf('<au-custom-field-capture-form');
+      const fieldsetCloseIndex = rendered.indexOf('</fieldset>');
+      expect(fieldsetIndex, 'expected a disabled fieldset wrapper').to.be.greaterThan(-1);
+      expect(captureIndex).to.be.greaterThan(fieldsetIndex);
+      expect(fieldsetCloseIndex).to.be.greaterThan(captureIndex);
+    });
+
+    it('omits customFieldValues from the save payload while disableNotI18nFields() is true', () => {
+      const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
+      const guardedEmits = rendered.match(
+        /\.\.\.\(this\.disableNotI18nFields\(\) \? \{\} : \{ customFieldValues: this\.customFields\(\)\?\.submissionValues\(\) \?\? \[\] \}\)/g,
+      ) ?? [];
+      expect(emitCalls.length).to.be.greaterThan(0);
+      expect(guardedEmits.length).to.equal(emitCalls.length);
+      // never the unconditional form (that would still send it while disabled)
+      expect(rendered).to.not.match(/\n\s*customFieldValues: this\.customFields\(\)\?\.submissionValues\(\) \?\? \[\],\n/);
+    });
+  });
+
   describe('a module without hasCustomFields', () => {
     it('does not touch the form template', () => {
       const rendered = render(FORM_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
@@ -229,6 +268,23 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       });
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
+
+    it('form (isI18n + hasCustomFields): the disableNotI18nFields-gated save payload typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_I18N_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_I18N_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_I18N_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'table',
+          moduleName: CUSTOM_FIELDS_I18N_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
   });
 
   describe('Save gating (view-frame.eta / dialog-frame.eta partials)', () => {
@@ -244,6 +300,22 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       const withoutCustomFields = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
       expect(withCustomFields).to.contain('form.customFieldsValid()');
       expect(withoutCustomFields).to.not.contain('customFieldsValid');
+    });
+
+    // view-frame-tabbed.eta is the tabbed variant of view-frame.eta (used
+    // when any property declares widget.tab) and must gate Save the same
+    // way — otherwise a tabbed hasCustomFields form lets Save go through
+    // while the custom-field section is still invalid/dirty.
+    it('view-frame-tabbed adds the same hasCustomFields gate as view-frame.eta (invalid or dirty custom-field section)', () => {
+      const withCustomFields = render(VIEW_FRAME_TABBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const withoutCustomFields = render(VIEW_FRAME_TABBED_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
+      expect(withCustomFields).to.contain(
+        "[disabled]=\"form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()\"",
+      );
+      expect(withoutCustomFields).to.not.contain('customFieldsValid');
+      expect(withoutCustomFields).to.contain(
+        "[disabled]=\"form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()\"",
+      );
     });
   });
 });

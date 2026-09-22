@@ -81,6 +81,12 @@
   const ccHasDeleteTranslation =
     (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
     (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
+
+  // Same hasCustomFields Save-gate branch as view-frame.eta (design.md D7,
+  // complete-custom-fields-capability, group 2, task 2.2) — Save is gated on
+  // the static form AND the custom-field section both being valid, plus
+  // either section being dirty.
+  const ccHasCustomFields = Boolean(it.schema.hasCustomFields);
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">
@@ -119,7 +125,11 @@ _%>
 <% } -%>
         <button
           type="submit"
+<% if (ccHasCustomFields) { -%>
+          [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
           hlmBtn
           size="sm"
           form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
