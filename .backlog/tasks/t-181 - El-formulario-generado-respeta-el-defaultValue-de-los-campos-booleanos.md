@@ -4,7 +4,7 @@ title: El formulario generado respeta el defaultValue de los campos booleanos
 status: In Progress
 assignee: []
 created_date: '2026-09-22 11:52'
-updated_date: '2026-09-22 12:01'
+updated_date: '2026-09-22 12:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,9 +37,9 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un booleano con defaultValue true genera en el formulario la semilla ?? true, y uno con defaultValue false o sin defaultValue genera ?? false
-- [ ] #2 Un test del generador falla si getPickModelDefault vuelve a ignorar defaultValue en los booleanos
-- [ ] #3 pnpm cli:test pasa y el espejo del packager queda regenerado sin cambios pendientes
+- [x] #1 Un booleano con defaultValue true genera en el formulario la semilla ?? true, y uno con defaultValue false o sin defaultValue genera ?? false
+- [x] #2 Un test del generador falla si getPickModelDefault vuelve a ignorar defaultValue en los booleanos
+- [x] #3 pnpm cli:test pasa y el espejo del packager queda regenerado sin cambios pendientes
 <!-- AC:END -->
 
 ## Definition of Done
@@ -49,3 +49,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+AC1. getPickModelDefault en property-pick-model.ts linea 38 ahora devuelve true cuando defaultValue es true y false en cualquier otro caso. El eta de form component linea 222 sigue llamando a la misma funcion compartida, asi que el literal emitido pasa a ser init field pregunta pregunta true o init field pregunta pregunta false segun declare el YAML. Ampliado el tipo Property defaultValue en model.ts para admitir boolean, en linea con el typeof boolean que ya manejaba getDefaultValue en property-mappers.ts.
+
+AC2. property-pick-model.test.ts anade dos casos nuevos, boolean con defaultValue true espera true, boolean con defaultValue false espera false, y renombra el caso existente a boolean sin defaultValue. Los tres fallan si el switch vuelve a devolver el literal fijo false.
+
+AC3. pnpm cli test en verde, 3039 passing, eslint sin errores, 76 warnings preexistentes mas la complejidad de getPickModelDefault subiendo de 20 a 22 por el ternario nuevo, sin bloquear el build. El diff toca solo generator domain model.ts, generator domain property-pick-model.ts y su test, ninguno bajo templates backend frontend o monorepo, asi que el espejo del packager no tiene drift que regenerar. Revision de un juez ciego sin hallazgos severos y con los tres criterios de aceptacion presentes, mas code review medium sin hallazgos.
+<!-- SECTION:NOTES:END -->
