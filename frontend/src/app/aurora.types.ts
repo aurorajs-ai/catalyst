@@ -1137,6 +1137,135 @@ export type BusinessPartnerPortalUploadFilesSupplierDocumentTenantInput = {
   supplierNotes?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
+export type CommonAdministrativeAreaLevel1 = {
+  __typename?: 'CommonAdministrativeAreaLevel1';
+  /** Standard code for the administrative area (e.g., "CA" for California, "TX" for Texas). Must be unique across all level 1 areas. Maximum 8 characters. */
+  code: Scalars['GraphQLString']['output'];
+  country?: Maybe<CommonCountry>;
+  /** Foreign key to the country this administrative area belongs to. Establishes parent-child relationship in geographical hierarchy. */
+  countryId: Scalars['ID']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic. */
+  customCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the administrative area level 1. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
+  mapType?: Maybe<CommonAdministrativeAreaLevel1MapTypeEnum>;
+  /** Full name of the administrative area (e.g., "California", "Texas", "Ontario"). Indexed for efficient searching and sorting. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the administrative area level 1. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** URL-friendly identifier derived from the name. Lowercase, hyphenated format (e.g., "california", "new-york"). Used for SEO-friendly URLs and routing. */
+  slug: Scalars['GraphQLString']['output'];
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Default zoom level for map display when viewing this administrative area. Typical range: 1 (world view) to 21 (building level). Determines initial map scale in UI. */
+  zoom?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export enum CommonAdministrativeAreaLevel1MapTypeEnum {
+  HYBRID = 'HYBRID',
+  ROADMAP = 'ROADMAP',
+  SATELLITE = 'SATELLITE',
+  TERRAIN = 'TERRAIN'
+}
+
+export type CommonAdministrativeAreaLevel2 = {
+  __typename?: 'CommonAdministrativeAreaLevel2';
+  administrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
+  /** Foreign key to the parent administrative area level 1. Establishes hierarchical relationship (e.g., county belongs to state). */
+  administrativeAreaLevel1Id: Scalars['ID']['output'];
+  /** Standard code for the administrative area (e.g., "LAC" for Los Angeles County). Must be unique across all level 2 areas. Maximum 8 characters. */
+  code: Scalars['GraphQLString']['output'];
+  country?: Maybe<CommonCountry>;
+  /** Foreign key to the country this administrative area belongs to. Denormalized from level 1 for efficient querying without joins. */
+  countryId: Scalars['ID']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic. */
+  customCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the administrative area level 2. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
+  mapType?: Maybe<CommonAdministrativeAreaLevel2MapTypeEnum>;
+  /** Full name of the administrative area (e.g., "Los Angeles County", "District of Columbia"). Indexed for efficient searching and sorting. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the administrative area level 2. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** URL-friendly identifier derived from the name. Lowercase, hyphenated format (e.g., "los-angeles-county", "king-county"). Used for SEO-friendly URLs and routing. */
+  slug: Scalars['GraphQLString']['output'];
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Default zoom level for map display when viewing this administrative area. Typical range: 1 (world view) to 21 (building level). Usually higher than level 1 for more detailed view. */
+  zoom?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export enum CommonAdministrativeAreaLevel2MapTypeEnum {
+  HYBRID = 'HYBRID',
+  ROADMAP = 'ROADMAP',
+  SATELLITE = 'SATELLITE',
+  TERRAIN = 'TERRAIN'
+}
+
+export type CommonAdministrativeAreaLevel3 = {
+  __typename?: 'CommonAdministrativeAreaLevel3';
+  administrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
+  /** Foreign key to the administrative area level 1. Denormalized from level 2 for efficient querying without joins. Establishes top-level hierarchy. */
+  administrativeAreaLevel1Id: Scalars['ID']['output'];
+  administrativeAreaLevel2?: Maybe<CommonAdministrativeAreaLevel2>;
+  /** Foreign key to the parent administrative area level 2. Establishes direct hierarchical relationship (e.g., city belongs to county). */
+  administrativeAreaLevel2Id: Scalars['ID']['output'];
+  /** Standard code for the administrative area (e.g., "LA" for Los Angeles city). Must be unique across all level 3 areas. Maximum 8 characters. */
+  code: Scalars['GraphQLString']['output'];
+  country?: Maybe<CommonCountry>;
+  /** Foreign key to the country this administrative area belongs to. Denormalized from level 1 for efficient querying without joins. */
+  countryId: Scalars['ID']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic. */
+  customCode?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Soft delete timestamp. NULL indicates active record. When set, record is excluded from normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the administrative area level 3. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
+  /** Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
+  mapType?: Maybe<CommonAdministrativeAreaLevel3MapTypeEnum>;
+  /** Full name of the administrative area (e.g., "Los Angeles", "Manhattan", "Paris"). Indexed for efficient searching and sorting. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the administrative area level 3. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** URL-friendly identifier derived from the name. Lowercase, hyphenated format (e.g., "los-angeles", "new-york-city"). Used for SEO-friendly URLs and routing. */
+  slug: Scalars['GraphQLString']['output'];
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part of audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Default zoom level for map display when viewing this administrative area. Typical range: 1 (world view) to 21 (building level). Usually highest zoom level for detailed city/municipality view. */
+  zoom?: Maybe<Scalars['GraphQLInt']['output']>;
+};
+
+export enum CommonAdministrativeAreaLevel3MapTypeEnum {
+  HYBRID = 'HYBRID',
+  ROADMAP = 'ROADMAP',
+  SATELLITE = 'SATELLITE',
+  TERRAIN = 'TERRAIN'
+}
+
 export type CommonCountry = {
   __typename?: 'CommonCountry';
   /** Localized label for administrative area level 1 in this country and language (e.g., "State" in English, "État" in French, "Bundesland" in German). Used for dynamic form labels. */
@@ -1192,6 +1321,48 @@ export enum CommonCountryMapTypeEnum {
   SATELLITE = 'SATELLITE',
   TERRAIN = 'TERRAIN'
 }
+
+export type CommonCreateAdministrativeAreaLevel1Input = {
+  code: Scalars['GraphQLString']['input'];
+  countryId: Scalars['ID']['input'];
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel1MapTypeEnum>;
+  name: Scalars['GraphQLString']['input'];
+  slug: Scalars['GraphQLString']['input'];
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonCreateAdministrativeAreaLevel2Input = {
+  administrativeAreaLevel1Id: Scalars['ID']['input'];
+  code: Scalars['GraphQLString']['input'];
+  countryId: Scalars['ID']['input'];
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel2MapTypeEnum>;
+  name: Scalars['GraphQLString']['input'];
+  slug: Scalars['GraphQLString']['input'];
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonCreateAdministrativeAreaLevel3Input = {
+  administrativeAreaLevel1Id: Scalars['ID']['input'];
+  administrativeAreaLevel2Id: Scalars['ID']['input'];
+  code: Scalars['GraphQLString']['input'];
+  countryId: Scalars['ID']['input'];
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel3MapTypeEnum>;
+  name: Scalars['GraphQLString']['input'];
+  slug: Scalars['GraphQLString']['input'];
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
 
 export type CommonCreateCountryInput = {
   administrativeAreaLevel1?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1263,6 +1434,90 @@ export enum CommonLangDirEnum {
   LTR = 'LTR',
   RTL = 'RTL'
 }
+
+export type CommonUpdateAdministrativeAreaLevel1ByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel1MapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateAdministrativeAreaLevel2ByIdInput = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel2MapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateAdministrativeAreaLevel3ByIdInput = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel3MapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateAdministrativeAreasLevel1Input = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel1MapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateAdministrativeAreasLevel2Input = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel2MapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type CommonUpdateAdministrativeAreasLevel3Input = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  administrativeAreaLevel2Id?: InputMaybe<Scalars['ID']['input']>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  customCode?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  latitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  longitude?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  mapType?: InputMaybe<CommonAdministrativeAreaLevel3MapTypeEnum>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  slug?: InputMaybe<Scalars['GraphQLString']['input']>;
+  zoom?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
 
 export type CommonUpdateCountriesInput = {
   administrativeAreaLevel1?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -2312,13 +2567,25 @@ export type Mutation = {
   businessPartnerPortalUploadFilesSupplierDocument?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalUploadFilesSupplierDocumentTenant?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalValidateSupplierDocument: Scalars['Boolean']['output'];
+  commonCreateAdministrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
+  commonCreateAdministrativeAreaLevel2?: Maybe<CommonAdministrativeAreaLevel2>;
+  commonCreateAdministrativeAreaLevel3?: Maybe<CommonAdministrativeAreaLevel3>;
+  commonCreateAdministrativeAreasLevel1: Scalars['Boolean']['output'];
+  commonCreateAdministrativeAreasLevel2: Scalars['Boolean']['output'];
+  commonCreateAdministrativeAreasLevel3: Scalars['Boolean']['output'];
   commonCreateCountries: Scalars['Boolean']['output'];
   commonCreateCountry?: Maybe<CommonCountry>;
   commonCreateLang?: Maybe<CommonLang>;
   commonCreateLangs: Scalars['Boolean']['output'];
+  commonDeleteAdministrativeAreaLevel1ById?: Maybe<CommonAdministrativeAreaLevel1>;
+  commonDeleteAdministrativeAreaLevel2ById?: Maybe<CommonAdministrativeAreaLevel2>;
+  commonDeleteAdministrativeAreaLevel3ById?: Maybe<CommonAdministrativeAreaLevel3>;
   commonDeleteCountries: Array<Maybe<CommonCountry>>;
   commonDeleteCountryById?: Maybe<CommonCountry>;
   commonDeleteLangById?: Maybe<CommonLang>;
+  commonUpdateAdministrativeAreaLevel1ById?: Maybe<CommonAdministrativeAreaLevel1>;
+  commonUpdateAdministrativeAreaLevel2ById?: Maybe<CommonAdministrativeAreaLevel2>;
+  commonUpdateAdministrativeAreaLevel3ById?: Maybe<CommonAdministrativeAreaLevel3>;
   commonUpdateCountries: Array<Maybe<CommonCountry>>;
   commonUpdateCountryById?: Maybe<CommonCountry>;
   commonUpdateLangById?: Maybe<CommonLang>;
@@ -2827,6 +3094,36 @@ export type MutationBusinessPartnerPortalValidateSupplierDocumentArgs = {
 };
 
 
+export type MutationCommonCreateAdministrativeAreaLevel1Args = {
+  payload: CommonCreateAdministrativeAreaLevel1Input;
+};
+
+
+export type MutationCommonCreateAdministrativeAreaLevel2Args = {
+  payload: CommonCreateAdministrativeAreaLevel2Input;
+};
+
+
+export type MutationCommonCreateAdministrativeAreaLevel3Args = {
+  payload: CommonCreateAdministrativeAreaLevel3Input;
+};
+
+
+export type MutationCommonCreateAdministrativeAreasLevel1Args = {
+  payload: Array<InputMaybe<CommonCreateAdministrativeAreaLevel1Input>>;
+};
+
+
+export type MutationCommonCreateAdministrativeAreasLevel2Args = {
+  payload: Array<InputMaybe<CommonCreateAdministrativeAreaLevel2Input>>;
+};
+
+
+export type MutationCommonCreateAdministrativeAreasLevel3Args = {
+  payload: Array<InputMaybe<CommonCreateAdministrativeAreaLevel3Input>>;
+};
+
+
 export type MutationCommonCreateCountriesArgs = {
   payload: Array<InputMaybe<CommonCreateCountryInput>>;
 };
@@ -2847,6 +3144,24 @@ export type MutationCommonCreateLangsArgs = {
 };
 
 
+export type MutationCommonDeleteAdministrativeAreaLevel1ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationCommonDeleteAdministrativeAreaLevel2ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationCommonDeleteAdministrativeAreaLevel3ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationCommonDeleteCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -2862,6 +3177,24 @@ export type MutationCommonDeleteCountryByIdArgs = {
 export type MutationCommonDeleteLangByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationCommonUpdateAdministrativeAreaLevel1ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: CommonUpdateAdministrativeAreaLevel1ByIdInput;
+};
+
+
+export type MutationCommonUpdateAdministrativeAreaLevel2ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: CommonUpdateAdministrativeAreaLevel2ByIdInput;
+};
+
+
+export type MutationCommonUpdateAdministrativeAreaLevel3ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: CommonUpdateAdministrativeAreaLevel3ByIdInput;
 };
 
 
@@ -5472,12 +5805,24 @@ export type Query = {
   businessPartnerPortalPaginateSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
   commonAdministrativeAreasCountry: Array<Maybe<CommonCountry>>;
+  commonFindAdministrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
+  commonFindAdministrativeAreaLevel1ById?: Maybe<CommonAdministrativeAreaLevel1>;
+  commonFindAdministrativeAreaLevel2?: Maybe<CommonAdministrativeAreaLevel2>;
+  commonFindAdministrativeAreaLevel2ById?: Maybe<CommonAdministrativeAreaLevel2>;
+  commonFindAdministrativeAreaLevel3?: Maybe<CommonAdministrativeAreaLevel3>;
+  commonFindAdministrativeAreaLevel3ById?: Maybe<CommonAdministrativeAreaLevel3>;
   commonFindCountry?: Maybe<CommonCountry>;
   commonFindCountryById?: Maybe<CommonCountry>;
   commonFindLang?: Maybe<CommonLang>;
   commonFindLangById?: Maybe<CommonLang>;
+  commonGetAdministrativeAreasLevel1: Array<Maybe<CommonAdministrativeAreaLevel1>>;
+  commonGetAdministrativeAreasLevel2: Array<Maybe<CommonAdministrativeAreaLevel2>>;
+  commonGetAdministrativeAreasLevel3: Array<Maybe<CommonAdministrativeAreaLevel3>>;
   commonGetCountries: Array<Maybe<CommonCountry>>;
   commonGetLangs: Array<Maybe<CommonLang>>;
+  commonPaginateAdministrativeAreasLevel1: Pagination;
+  commonPaginateAdministrativeAreasLevel2: Pagination;
+  commonPaginateAdministrativeAreasLevel3: Pagination;
   commonPaginateCountries: Pagination;
   commonPaginateLangs: Pagination;
   coreGetBase64FromFile?: Maybe<Scalars['GraphQLString']['output']>;
@@ -5970,6 +6315,42 @@ export type QueryCommonAdministrativeAreasCountryArgs = {
 };
 
 
+export type QueryCommonFindAdministrativeAreaLevel1Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindAdministrativeAreaLevel1ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryCommonFindAdministrativeAreaLevel2Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindAdministrativeAreaLevel2ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryCommonFindAdministrativeAreaLevel3Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonFindAdministrativeAreaLevel3ByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryCommonFindCountryArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -5994,6 +6375,24 @@ export type QueryCommonFindLangByIdArgs = {
 };
 
 
+export type QueryCommonGetAdministrativeAreasLevel1Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonGetAdministrativeAreasLevel2Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonGetAdministrativeAreasLevel3Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryCommonGetCountriesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6001,6 +6400,24 @@ export type QueryCommonGetCountriesArgs = {
 
 
 export type QueryCommonGetLangsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonPaginateAdministrativeAreasLevel1Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonPaginateAdministrativeAreasLevel2Args = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryCommonPaginateAdministrativeAreasLevel3Args = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9347,6 +9764,198 @@ export type BusinessPartnerPortalRecoverSupplierDocumentMutationVariables = Exac
 
 
 export type BusinessPartnerPortalRecoverSupplierDocumentMutation = { __typename?: 'Mutation', businessPartnerPortalRecoverSupplierDocument: boolean };
+
+export type CommonAdministrativeAreaLevel1FieldsFragment = { __typename?: 'CommonAdministrativeAreaLevel1', rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null };
+
+export type CommonPaginateAdministrativeAreasLevel1QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonPaginateAdministrativeAreasLevel1Query = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type CommonGetAdministrativeAreasLevel1QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonGetAdministrativeAreasLevel1Query = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null } | null> };
+
+export type CommonFindAdministrativeAreaLevel1ByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindAdministrativeAreaLevel1ByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null } | null };
+
+export type CommonFindAdministrativeAreaLevel1QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindAdministrativeAreaLevel1Query = { __typename?: 'Query', object?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null } | null };
+
+export type CommonCreateAdministrativeAreaLevel1MutationVariables = Exact<{
+  payload: CommonCreateAdministrativeAreaLevel1Input;
+}>;
+
+
+export type CommonCreateAdministrativeAreaLevel1Mutation = { __typename?: 'Mutation', commonCreateAdministrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null } | null };
+
+export type CommonCreateAdministrativeAreasLevel1MutationVariables = Exact<{
+  payload: Array<InputMaybe<CommonCreateAdministrativeAreaLevel1Input>> | InputMaybe<CommonCreateAdministrativeAreaLevel1Input>;
+}>;
+
+
+export type CommonCreateAdministrativeAreasLevel1Mutation = { __typename?: 'Mutation', commonCreateAdministrativeAreasLevel1: boolean };
+
+export type CommonUpdateAdministrativeAreaLevel1ByIdMutationVariables = Exact<{
+  payload: CommonUpdateAdministrativeAreaLevel1ByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonUpdateAdministrativeAreaLevel1ByIdMutation = { __typename?: 'Mutation', commonUpdateAdministrativeAreaLevel1ById?: { __typename?: 'CommonAdministrativeAreaLevel1', rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null } | null };
+
+export type CommonDeleteAdministrativeAreaLevel1ByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonDeleteAdministrativeAreaLevel1ByIdMutation = { __typename?: 'Mutation', commonDeleteAdministrativeAreaLevel1ById?: { __typename?: 'CommonAdministrativeAreaLevel1', rowId: number, countryId: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null } | null };
+
+export type CommonAdministrativeAreaLevel2FieldsFragment = { __typename?: 'CommonAdministrativeAreaLevel2', rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null };
+
+export type CommonPaginateAdministrativeAreasLevel2QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonPaginateAdministrativeAreasLevel2Query = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type CommonGetAdministrativeAreasLevel2QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonGetAdministrativeAreasLevel2Query = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null } | null> };
+
+export type CommonFindAdministrativeAreaLevel2ByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindAdministrativeAreaLevel2ByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null } | null };
+
+export type CommonFindAdministrativeAreaLevel2QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindAdministrativeAreaLevel2Query = { __typename?: 'Query', object?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null } | null };
+
+export type CommonCreateAdministrativeAreaLevel2MutationVariables = Exact<{
+  payload: CommonCreateAdministrativeAreaLevel2Input;
+}>;
+
+
+export type CommonCreateAdministrativeAreaLevel2Mutation = { __typename?: 'Mutation', commonCreateAdministrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null } | null };
+
+export type CommonCreateAdministrativeAreasLevel2MutationVariables = Exact<{
+  payload: Array<InputMaybe<CommonCreateAdministrativeAreaLevel2Input>> | InputMaybe<CommonCreateAdministrativeAreaLevel2Input>;
+}>;
+
+
+export type CommonCreateAdministrativeAreasLevel2Mutation = { __typename?: 'Mutation', commonCreateAdministrativeAreasLevel2: boolean };
+
+export type CommonUpdateAdministrativeAreaLevel2ByIdMutationVariables = Exact<{
+  payload: CommonUpdateAdministrativeAreaLevel2ByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonUpdateAdministrativeAreaLevel2ByIdMutation = { __typename?: 'Mutation', commonUpdateAdministrativeAreaLevel2ById?: { __typename?: 'CommonAdministrativeAreaLevel2', rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null } | null };
+
+export type CommonDeleteAdministrativeAreaLevel2ByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonDeleteAdministrativeAreaLevel2ByIdMutation = { __typename?: 'Mutation', commonDeleteAdministrativeAreaLevel2ById?: { __typename?: 'CommonAdministrativeAreaLevel2', rowId: number, countryId: string, administrativeAreaLevel1Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null } | null };
+
+export type CommonAdministrativeAreaLevel3FieldsFragment = { __typename?: 'CommonAdministrativeAreaLevel3', rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null };
+
+export type CommonPaginateAdministrativeAreasLevel3QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonPaginateAdministrativeAreasLevel3Query = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type CommonGetAdministrativeAreasLevel3QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonGetAdministrativeAreasLevel3Query = { __typename?: 'Query', objects: Array<{ __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null } | null> };
+
+export type CommonFindAdministrativeAreaLevel3ByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindAdministrativeAreaLevel3ByIdQuery = { __typename?: 'Query', object?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null } | null };
+
+export type CommonFindAdministrativeAreaLevel3QueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonFindAdministrativeAreaLevel3Query = { __typename?: 'Query', object?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null } | null };
+
+export type CommonCreateAdministrativeAreaLevel3MutationVariables = Exact<{
+  payload: CommonCreateAdministrativeAreaLevel3Input;
+}>;
+
+
+export type CommonCreateAdministrativeAreaLevel3Mutation = { __typename?: 'Mutation', commonCreateAdministrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null } | null };
+
+export type CommonCreateAdministrativeAreasLevel3MutationVariables = Exact<{
+  payload: Array<InputMaybe<CommonCreateAdministrativeAreaLevel3Input>> | InputMaybe<CommonCreateAdministrativeAreaLevel3Input>;
+}>;
+
+
+export type CommonCreateAdministrativeAreasLevel3Mutation = { __typename?: 'Mutation', commonCreateAdministrativeAreasLevel3: boolean };
+
+export type CommonUpdateAdministrativeAreaLevel3ByIdMutationVariables = Exact<{
+  payload: CommonUpdateAdministrativeAreaLevel3ByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonUpdateAdministrativeAreaLevel3ByIdMutation = { __typename?: 'Mutation', commonUpdateAdministrativeAreaLevel3ById?: { __typename?: 'CommonAdministrativeAreaLevel3', rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null } | null };
+
+export type CommonDeleteAdministrativeAreaLevel3ByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type CommonDeleteAdministrativeAreaLevel3ByIdMutation = { __typename?: 'Mutation', commonDeleteAdministrativeAreaLevel3ById?: { __typename?: 'CommonAdministrativeAreaLevel3', rowId: number, countryId: string, administrativeAreaLevel1Id: string, administrativeAreaLevel2Id: string, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, customCode?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null } | null };
 
 export type CommonCountryFieldsFragment = { __typename?: 'CommonCountry', rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, customCode?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, createdAt?: string | null, updatedAt?: string | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null, translatedLocales?: Array<string> | null };
 

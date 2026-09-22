@@ -39,6 +39,9 @@ import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/bu
 import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/business-partner-portal/sales-invoice-header/domain/index.js';
 import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
+import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
+import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain/index.js';
@@ -157,4 +160,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsKeyValue: ToolsKeyValueFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,
   ToolsProcedure: ToolsProcedureFieldSchema,
+  CommonAdministrativeAreaLevel1: CommonAdministrativeAreaLevel1FieldSchema,
+  CommonAdministrativeAreaLevel2: CommonAdministrativeAreaLevel2FieldSchema,
+  CommonAdministrativeAreaLevel3: CommonAdministrativeAreaLevel3FieldSchema,
 };

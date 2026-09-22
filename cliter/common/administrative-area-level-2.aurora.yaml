@@ -7,8 +7,9 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  solidIcon: mat_solid:share_location
-  outlineIcon: mat_outline:share_location
+  gender: feminine
+  solidIcon: lucideMapPin
+  outlineIcon: lucideMapPin
 description: |
   Second-level administrative subdivisions (counties, districts, departments) within level 1 areas. Provides intermediate geographical hierarchy between level 1 and level 3 for detailed location management.
 aggregateProperties:
@@ -37,6 +38,8 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key to the country this administrative area belongs to. Denormalized from level 1 for efficient querying without joins.
+    widget:
+      type: select
   - name: administrativeAreaLevel1Id
     type: id
     nullable: false
@@ -49,6 +52,8 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key to the parent administrative area level 1. Establishes hierarchical relationship (e.g., county belongs to state).
+    widget:
+      type: select
   - name: code
     type: varchar
     maxLength: 8
@@ -63,6 +68,8 @@ aggregateProperties:
     index: unique
     description: |
       Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic.
+    widget:
+      span: 12
   - name: name
     type: varchar
     maxLength: 128
@@ -107,7 +114,7 @@ aggregateProperties:
       - HYBRID
       - TERRAIN
     nullable: true
-    example: CommonAdministrativeAreaLevel2MapType.TERRAIN
+    example: CommonAdministrativeAreaLevel2MapTypeEnum.TERRAIN
     description: |
       Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default.
   - name: createdAt
