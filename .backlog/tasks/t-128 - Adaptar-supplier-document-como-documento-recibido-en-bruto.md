@@ -4,7 +4,7 @@ title: Adaptar supplier-document como documento recibido en bruto
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-22 08:55'
+updated_date: '2026-09-22 11:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,12 +48,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 tenantId y businessPartnerId admiten null y un documento sin ellos se crea por el endpoint estándar
-- [ ] #2 El documento tiene canal de entrada (correo, manual, portal) y relación many-to-one con legal-entity
-- [ ] #3 Una segunda escritura de ocrData sobre un documento que ya lo tiene se rechaza, con test que falla si se quita la guarda
-- [ ] #4 Los dos handlers upload-files llevan ApplySchema con BusinessPartnerPortalSupplierDocumentFieldSchema
-- [ ] #5 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
-- [ ] #6 CONTEXT.md y las reglas BR-BPP-SUPPLIER-DOCUMENT describen el documento como documento recibido en bruto
+- [x] #1 tenantId y businessPartnerId admiten null y un documento sin ellos se crea por el endpoint estándar
+- [x] #2 El documento tiene canal de entrada (correo, manual, portal) y relación many-to-one con legal-entity
+- [x] #3 Una segunda escritura de ocrData sobre un documento que ya lo tiene se rechaza, con test que falla si se quita la guarda
+- [x] #4 Los dos handlers upload-files llevan ApplySchema con BusinessPartnerPortalSupplierDocumentFieldSchema
+- [x] #5 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [x] #6 CONTEXT.md y las reglas BR-BPP-SUPPLIER-DOCUMENT describen el documento como documento recibido en bruto
 <!-- AC:END -->
 
 ## Definition of Done
@@ -70,4 +70,17 @@ Files to touch:
 El criterio sobre los endpoints -tenant pasó a T-175 como criterio 5 el 2026-09-21, por decisión del propietario: las lecturas -tenant son andamios que devuelven siempre una lista vacía, y un e2e sobre ellas no prueba nada. Los criterios restantes se renumeran.
 
 Parada el 2026-09-21 en espera de T-129. El módulo legal-entity nunca se generó y la relación legalEntityId no compila sin él. Trabajo guardado en la rama task/T-128, commit temporal 657a4deb1: YAML editado, backend regenerado y 67 origin conciliados. Falta la guarda de ocrData, ApplySchema en upload-files, la migración, los tests, el frontend y la documentación. Al retomar, rebasar sobre main con T-129 fusionada y regenerar supplier-document.
+
+Evidencia de los criterios (rama task/T-128, 2026-09-22). 1: tenantId y businessPartnerId nullable en YAML, field-schema y migración; test del handler create con tenantId y businessPartnerId null explícitos y control negativo (con nullable false falla). 2: receptionChannel EMAIL|MANUAL|PORTAL NOT NULL y legalEntityId many-to-one a legal-entity, en backend, GraphQL, formulario, listado y migración 20260922101424_adapt-supplier-document-raw-document (encadenada tras legal-entity). 3: guarda de escritura única en el handler update-by-id; cinco tests (primera escritura, valor distinto 409, eco idéntico, ocrData ausente, null sobre valor guardado 409) con control negativo. 4: @ApplySchema con BusinessPartnerPortalSupplierDocumentFieldSchema en las dos subidas; tests de valor inválido con control negativo; canal MANUAL y PORTAL fijado en servidor y comprobado. 5: security-review sin hallazgos altos; un medio anterior a esta rama (permiso update compartido entre la subida del proveedor y la edición de administración) anotado en T-175, hoy sin rol de portal que lo tenga; un bajo (carrera entre dos escritores) sin incidente. 6: CONTEXT.md, glosario y BR-BPP-SUPPLIER-DOCUMENT-005 describen el documento recibido en bruto; br:validate limpio. Puertas: judgment-day con dos jueces más re-juicio, todos los hallazgos reales arreglados; el CRITICAL de la migración sin relleno no aplica por decisión del propietario (tabla vacía, sin instalación desplegada). Arranque completo en verde con la migración.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea del PRD ACME trabajada en sesión interactiva; esperó a T-129 y T-180 por una relación sin destino generado
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 4 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #278
 <!-- SECTION:NOTES:END -->
