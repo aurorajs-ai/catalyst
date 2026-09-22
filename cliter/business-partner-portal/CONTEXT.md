@@ -109,8 +109,9 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
   NULL
 - **Operaciones permitidas**: Usuarios de contacto pueden subir documentos, ver facturas, gestionar
   datos del partner
-- **Roles por tipo de partner**: Proveedores pueden subir facturas (supplier-document), clientes
-  pueden ver facturas de venta
+- **Roles por tipo de partner**: Proveedores pueden subir documentos via el portal
+  (supplier-document, canal PORTAL; el agregado tambien recibe documentos por EMAIL/MANUAL
+  sin proveedor identificado), clientes pueden ver facturas de venta
 
 ### Collection Modes
 
@@ -323,7 +324,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 - `BusinessPartnerPortalPaymentMode` - Catalogo independiente
 - `BusinessPartnerPortalSalesInvoiceHeader` - Documento de venta
 - `BusinessPartnerPortalPurchaseInvoiceHeader` - Documento de compra
-- `BusinessPartnerPortalSupplierDocument` - Documento subido por proveedor
+- `BusinessPartnerPortalSupplierDocument` - Documento RECIBIDO en bruto (canales EMAIL/MANUAL/PORTAL)
 - `BusinessPartnerPortalLegalEntity` - Sociedad de la holding (configuracion)
 
 ### Indices Importantes

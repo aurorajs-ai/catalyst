@@ -65,11 +65,10 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
   ) {}
 
-  // Closes a validation gap: documentType, supplierInvoiceDate, supplierInvoiceAmount,
-  // currencyCode, documentNumber and supplierInvoiceNumber used to reach persistence
-  // unvalidated from this externally-reachable endpoint. `payload` is not aggregate-shaped
-  // (it carries `files`, has no `tenantId`/`businessPartnerId`/`receptionChannel`), but
-  // sanitizeRecord only acts on schema keys PRESENT in the payload, so this is safe.
+  // Validates the client-supplied fields against the aggregate schema before they reach
+  // persistence. `payload` is not aggregate-shaped (it carries `files`, has no
+  // `tenantId`/`businessPartnerId`/`receptionChannel`), but sanitizeRecord only acts on
+  // schema keys PRESENT in the payload, so this is safe.
   @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantPayload,
@@ -146,8 +145,8 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
           id: payload.id,
           tenantId: partnerContact.tenantId,
           businessPartnerId: partnerContact.businessPartnerId,
-          // BR-BPP-SUPPLIER-DOCUMENT-004: this is the portal (supplier) upload — always
-          // PORTAL, never trusted from the payload.
+          // The portal (supplier) upload is always PORTAL; the channel is never read
+          // from the payload.
           receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.PORTAL,
           documentNumber: payload.documentNumber,
           documentType: payload.documentType,
