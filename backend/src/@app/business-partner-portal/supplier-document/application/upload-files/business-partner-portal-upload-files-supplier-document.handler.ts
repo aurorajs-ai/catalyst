@@ -5,11 +5,13 @@
 import {
   BusinessPartnerPortalSupplierDocument,
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
@@ -153,6 +155,12 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
   ) {}
 
+  // Closes a validation gap: documentType, supplierInvoiceDate, supplierInvoiceAmount,
+  // currencyCode, documentNumber and supplierInvoiceNumber used to reach persistence
+  // unvalidated from this externally-reachable endpoint. `payload` is not aggregate-shaped
+  // (it carries `files`, has no `receptionChannel`/`status`), but sanitizeRecord only acts
+  // on schema keys PRESENT in the payload and never rejects an absent one, so this is safe.
+  @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalUploadFilesSupplierDocumentPayload,
     handlerMeta?: HandlerMeta,
@@ -189,6 +197,9 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentHandler {
           id: payload.id,
           tenantId: payload.tenantId,
           businessPartnerId: payload.businessPartnerId,
+          // BR-BPP-SUPPLIER-DOCUMENT-004: this is the admin/back-office upload — always
+          // MANUAL, never trusted from the payload.
+          receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.MANUAL,
           documentNumber: payload.documentNumber,
           documentType: payload.documentType,
           status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
