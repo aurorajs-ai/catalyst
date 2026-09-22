@@ -120,6 +120,27 @@ describe('backend codegen — create/update-by-id handler write path (hasCustomF
         );
         expect(txBlock).to.contain('applyWritePlan(');
       });
+
+      if (label === 'table i18n') {
+        // The create handler is ALSO the add-translation entry point for the
+        // table i18n strategy (the create SERVICE reuses the existing base
+        // row when payload.id already exists). buildWritePlan must validate
+        // with the RESULTING-state semantics ('update' + parentId) in that
+        // case — 'create' mode ignores persisted values and would reject a
+        // translation that sends no customFieldValues even though every
+        // required value is already on the row.
+        it("checks for an existing base row and builds the write plan in 'update' mode (parentId) when it exists, 'create' mode when it does not — BEFORE the transaction opens", () => {
+          expect(rendered).to.contain('this.findByIdService.main(');
+          expect(rendered).to.contain("buildWritePlan(customFieldValues, 'update', payload.id)");
+          expect(rendered).to.contain("buildWritePlan(customFieldValues, 'create')");
+
+          const findIndex = rendered.indexOf('this.findByIdService.main(');
+          const planIndex = rendered.lastIndexOf('buildWritePlan(');
+          const txIndex = rendered.indexOf('this.db.transaction(');
+          expect(findIndex).to.be.lessThan(planIndex);
+          expect(planIndex).to.be.lessThan(txIndex);
+        });
+      }
     });
 
     describe(`update-by-id handler — ${label}`, () => {
@@ -141,6 +162,22 @@ describe('backend codegen — create/update-by-id handler write path (hasCustomF
       it('threads tx through repositoryOptions.transaction to both the parent service and the value writes', () => {
         expect(rendered).to.contain('repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx }');
         expect(rendered).to.contain('applyWritePlan(');
+      });
+
+      // A missing/out-of-scope id must 404 — not surface as a 400 from
+      // buildWritePlan's required-value check, which runs regardless of
+      // whether the row exists.
+      it('checks existence (findByIdService.main + NotFoundException) BEFORE buildWritePlan, exactly once', () => {
+        const findIndex = rendered.indexOf('this.findByIdService.main(');
+        const notFoundIndex = rendered.indexOf('throw new NotFoundException(');
+        const planIndex = rendered.indexOf('buildWritePlan(');
+        expect(findIndex, 'expected a findByIdService.main call').to.be.greaterThan(-1);
+        expect(notFoundIndex, 'expected a NotFoundException throw').to.be.greaterThan(-1);
+        expect(findIndex).to.be.lessThan(planIndex);
+        expect(notFoundIndex).to.be.lessThan(planIndex);
+
+        const notFoundCalls = rendered.match(/throw new NotFoundException\(/g) ?? [];
+        expect(notFoundCalls, 'existence check must not be duplicated').to.have.lengthOf(1);
       });
     });
   }

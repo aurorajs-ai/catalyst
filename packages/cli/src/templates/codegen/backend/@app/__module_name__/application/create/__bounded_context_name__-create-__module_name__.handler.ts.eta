@@ -99,7 +99,27 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       to the aggregate and must not see this field), and validated (steps
       1-5, design.md D2) BEFORE any transaction opens. */ _%>
     const { customFieldValues, ...basePayload } = payload;
+<% if (isI18nTable) { -%>
+<%_ /* The create handler is ALSO the add-translation entry point for the
+      table i18n strategy (the create SERVICE below reuses the existing base
+      row when payload.id already exists). buildWritePlan must validate
+      against the RESULTING state (mode 'update', design.md D3) in that case
+      — 'create' mode ignores what is already persisted and would reject a
+      translation that sends no customFieldValues even though every required
+      value is already on the row. */ _%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase = await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      {},
+      handlerMeta,
+    );
+    const writePlan = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase
+      ? await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id)
+      : await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
+<% } else { -%>
     const writePlan = await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
+<% } -%>
 
 <% } -%>
 <% if (isI18nEmbedded) { -%>
