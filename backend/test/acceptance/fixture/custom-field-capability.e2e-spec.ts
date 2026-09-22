@@ -147,27 +147,6 @@ function expectGraphqlRejection(
   if (translation) expect(originalError?.translation).toBe(translation);
 }
 
-/**
- * `IToolsCustomFieldDefinitionReader`'s adapter (`@bridges/tools/custom-field/adapters/
- * tools-custom-field-definition-reader.adapter.ts`) throws `NotFoundException({message,
- * translation, placeholders})` with NO `statusCode` key in the payload — pre-existing,
- * hand-written framework code from an earlier change, outside this change's own
- * generated templates. `@nestjs/apollo` only attaches `extensions.originalError` (and a
- * distinguishable GraphQL error code) when `exception.getResponse().statusCode` is set
- * (`apollo-base.driver.js::createTransformHttpErrorFn`), so these two rejections surface
- * as a generic `INTERNAL_SERVER_ERROR` with a specific `message` but no `originalError`.
- * The spec (`custom-field-value-generation/spec.md`, "An unknown/unassociated definition
- * is rejected") only requires "an explicit error" here — unlike the value-service's OWN
- * rejections (required/duplicate/type/option/bulk), which the spec requires to fail
- * observably "with a 400" and which this suite's `expectGraphqlRejection` above proves.
- */
-function expectGraphqlErrorMessage(
-  body: { errors?: { message?: string }[] },
-  messageSubstring: string,
-): void {
-  expect(body.errors?.[0]?.message).toContain(messageSubstring);
-}
-
 describe('fixture — custom-field capability end to end (e2e)', () => {
   let app: INestApplication<App>;
   let db: NodePgDatabase;
@@ -710,12 +689,12 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows[0]['value_text']).toBe('keep me');
       });
 
-      it('create: an unknown definitionId is rejected with an explicit error, nothing persisted', async () => {
+      it('create: an unknown definitionId is rejected (404), nothing persisted', async () => {
         const res = await createParent(PARENT_UNKNOWN_DEF_ID, `unknown-def-${RUN_KEY}`, 'X', [
           { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
           { definitionId: randomUUID(), value: 'ghost' },
         ]);
-        expectGraphqlErrorMessage(res.body, 'not found');
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
         const rows = await selectRows(
           db,
           sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_UNKNOWN_DEF_ID}`,
@@ -723,12 +702,12 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows).toHaveLength(0);
       });
 
-      it('create: a definition from a group not associated with the entity is rejected with an explicit error, nothing persisted', async () => {
+      it('create: a definition from a group not associated with the entity is rejected (404), nothing persisted', async () => {
         const res = await createParent(PARENT_UNASSOCIATED_DEF_ID, `unassoc-def-${RUN_KEY}`, 'X', [
           { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
           { definitionId: UNASSOCIATED_DEF_ID, value: 'not for me' },
         ]);
-        expectGraphqlErrorMessage(res.body, 'not associated with entityType');
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotAssociated');
         const rows = await selectRows(
           db,
           sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_UNASSOCIATED_DEF_ID}`,
@@ -844,7 +823,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows[0]['value_text']).toBe('keep me');
       });
 
-      it('create: an unknown definitionId is rejected with an explicit error, nothing persisted', async () => {
+      it('create: an unknown definitionId is rejected (404), nothing persisted', async () => {
         const res = await createChild(
           CHILD_UNKNOWN_DEF_ID,
           CHILD_HOST_PARENT_ID,
@@ -855,7 +834,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
             { definitionId: randomUUID(), value: 'ghost' },
           ],
         );
-        expectGraphqlErrorMessage(res.body, 'not found');
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
         const rows = await selectRows(
           db,
           sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_UNKNOWN_DEF_ID}`,
@@ -863,7 +842,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows).toHaveLength(0);
       });
 
-      it('create: a definition from a group not associated with the entity is rejected with an explicit error, nothing persisted', async () => {
+      it('create: a definition from a group not associated with the entity is rejected (404), nothing persisted', async () => {
         const res = await createChild(
           CHILD_UNASSOCIATED_DEF_ID,
           CHILD_HOST_PARENT_ID,
@@ -874,7 +853,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
             { definitionId: UNASSOCIATED_DEF_ID, value: 'not for me' },
           ],
         );
-        expectGraphqlErrorMessage(res.body, 'not associated with entityType');
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotAssociated');
         const rows = await selectRows(
           db,
           sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_UNASSOCIATED_DEF_ID}`,
@@ -1006,7 +985,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         { definitionId: REQ_TEXT_DEF_ID, value: 'valid' },
         { definitionId: randomUUID(), value: 'this one fails' },
       ]);
-      expectGraphqlErrorMessage(res.body, 'not found');
+      expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
 
       const baseRows = await selectRows(
         db,
@@ -1038,7 +1017,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           { definitionId: randomUUID(), value: 'this one fails' },
         ],
       );
-      expectGraphqlErrorMessage(res.body, 'not found');
+      expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
 
       const baseRows = await selectRows(
         db,
