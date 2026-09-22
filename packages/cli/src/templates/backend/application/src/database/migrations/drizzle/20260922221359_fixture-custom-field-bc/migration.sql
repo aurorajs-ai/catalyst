@@ -77,6 +77,6 @@ CREATE UNIQUE INDEX "fixture_custom_field_parent_custom_field_value_custo_a39e4c
 CREATE UNIQUE INDEX "fixture_custom_field_parent_i18n_custom_field_parent_id_lang_id" ON "fixture_custom_field_parent_i18n" ("custom_field_parent_id","lang_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_parent_row_id" ON "fixture_custom_field_parent" ("row_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_parent_code" ON "fixture_custom_field_parent" ("code");--> statement-breakpoint
-ALTER TABLE "fixture_custom_field_child_custom_field_value" ADD CONSTRAINT "8Z8NUcVVyBoE_fkey" FOREIGN KEY ("custom_field_child_id") REFERENCES "fixture_custom_field_child"("id");--> statement-breakpoint
+ALTER TABLE "fixture_custom_field_child_custom_field_value" ADD CONSTRAINT "8Z8NUcVVyBoE_fkey" FOREIGN KEY ("custom_field_child_id") REFERENCES "fixture_custom_field_child"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "fixture_custom_field_child" ADD CONSTRAINT "fixture_custom_field_child_1XUbFtnFfUTg_fkey" FOREIGN KEY ("parent_id") REFERENCES "fixture_custom_field_parent"("id");--> statement-breakpoint
-ALTER TABLE "fixture_custom_field_parent_custom_field_value" ADD CONSTRAINT "MS6rKf3t1UUW_fkey" FOREIGN KEY ("custom_field_parent_id") REFERENCES "fixture_custom_field_parent"("id");
+ALTER TABLE "fixture_custom_field_parent_custom_field_value" ADD CONSTRAINT "MS6rKf3t1UUW_fkey" FOREIGN KEY ("custom_field_parent_id") REFERENCES "fixture_custom_field_parent"("id") ON DELETE CASCADE;
