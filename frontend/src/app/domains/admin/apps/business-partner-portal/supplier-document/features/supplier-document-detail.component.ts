@@ -14,6 +14,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
@@ -111,6 +112,7 @@ import { SupplierDocumentFormComponent } from './supplier-document-form.componen
               [initial]="shell.initial()"
               [mode]="mode()"
               [businessPartnerOptions]="businessPartnerOptions()"
+              [legalEntityOptions]="legalEntityOptions()"
               [purchaseInvoiceHeaderOptions]="purchaseInvoiceHeaderOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
@@ -136,6 +138,7 @@ export default class SupplierDocumentDetailComponent {
   });
 
   readonly businessPartnerOptions = signal<BusinessPartnerPortalBusinessPartner[]>([]);
+  readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>([]);
   readonly purchaseInvoiceHeaderOptions = signal<BusinessPartnerPortalPurchaseInvoiceHeader[]>([]);
 
   // #region AI customizations: signed download link (task 8.1)
@@ -165,6 +168,7 @@ export default class SupplierDocumentDetailComponent {
       | {
           item?: BusinessPartnerPortalSupplierDocument | null;
           businessPartnerOptions?: BusinessPartnerPortalBusinessPartner[];
+          legalEntityOptions?: BusinessPartnerPortalLegalEntity[];
           purchaseInvoiceHeaderOptions?: BusinessPartnerPortalPurchaseInvoiceHeader[];
         }
       | null
@@ -173,6 +177,7 @@ export default class SupplierDocumentDetailComponent {
       this.shell.setInitial(data.item);
     }
     this.businessPartnerOptions.set(data?.businessPartnerOptions ?? []);
+    this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
     this.purchaseInvoiceHeaderOptions.set(data?.purchaseInvoiceHeaderOptions ?? []);
   }
 

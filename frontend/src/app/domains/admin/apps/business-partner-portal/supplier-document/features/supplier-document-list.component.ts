@@ -51,6 +51,7 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
@@ -263,6 +264,7 @@ export default class SupplierDocumentListComponent {
     | {
         pagination: DataTableData<BusinessPartnerPortalSupplierDocument>;
         businessPartnerOptions: BusinessPartnerPortalBusinessPartner[];
+        legalEntityOptions: BusinessPartnerPortalLegalEntity[];
         purchaseInvoiceHeaderOptions: BusinessPartnerPortalPurchaseInvoiceHeader[];
       }
     | undefined;
