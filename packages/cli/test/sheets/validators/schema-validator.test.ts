@@ -20,11 +20,13 @@ import {
 // Hard-coded on purpose: this list IS the contract (the `type` enum of
 // aurora-2.0.json minus `manyToMany`). Deriving it from the validator's own
 // source would make the test pass whatever the validator accepts.
+// `encrypted` sits in the canonical vocabulary alphabetically between
+// `decimal` and `enum` (matches aurora-2.0.json's enum ordering).
 const CANONICAL_TYPES = [
   'array', 'bigint', 'blob', 'blob.long', 'blob.medium', 'blob.tiny',
-  'boolean', 'char', 'date', 'dateTime', 'decimal', 'enum', 'float', 'id',
-  'int', 'json', 'jsonb', 'password', 'relationship', 'secret', 'smallint',
-  'text', 'timestamp', 'varchar',
+  'boolean', 'char', 'date', 'dateTime', 'decimal', 'encrypted', 'enum',
+  'float', 'id', 'int', 'json', 'jsonb', 'password', 'relationship',
+  'secret', 'smallint', 'text', 'timestamp', 'varchar',
 ];
 
 function makeSchema(overrides?: Partial<AuroraSchema>): AuroraSchema {

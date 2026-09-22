@@ -3,7 +3,7 @@ bounded_contexts:
   - business-partner-portal
 aggregates:
   - business-partner-portal/supplier-document
-last_updated: 2026-08-03
+last_updated: 2026-09-22
 keywords:
   - supplier document
   - documento de proveedor
@@ -37,6 +37,16 @@ keywords:
   - vínculo único con factura de compra
   - duplicate link guard
   - guard de vínculo duplicado
+  - raw received document
+  - documento recibido en bruto
+  - reception channel
+  - canal de recepción
+  - legal entity
+  - sociedad
+  - ocr data write once
+  - ocrData de escritura única
+  - unidentified document
+  - documento sin identificar
 paths:
   - backend/src/@app/business-partner-portal/supplier-document/**
   - backend/src/@api/business-partner-portal/supplier-document/**
@@ -47,8 +57,22 @@ paths:
 
 > **Glosario**:
 >
-> - **Supplier Document**: documento subido por un proveedor (factura, nota,
->   etc.) para procesamiento OCR y registro automático como factura de compra.
+> - **Supplier Document**: el documento RECIBIDO en bruto (PDF/imagen) antes de
+>   procesarlo, no todavía una factura. Llega por uno de tres canales de
+>   recepción (`receptionChannel`): `EMAIL` (extraído del buzón de una
+>   sociedad por el job de ingesta), `MANUAL` (subido a mano en el back
+>   office) o `PORTAL` (subido por un proveedor autenticado en el portal).
+>   Solo el canal `PORTAL` conoce el proveedor y el tenant en el momento de
+>   la creación; `EMAIL` y `MANUAL` llegan SIN identificar y se vinculan a un
+>   proveedor/tenant más tarde, por un flujo posterior de identificación.
+> - **Sociedad (Legal Entity)**: la empresa del grupo que recibió el
+>   documento, vía `legalEntityId`. Se registra cuando se conoce: en `EMAIL`
+>   es la sociedad dueña del buzón donde entró. En `MANUAL` la fija el
+>   operario si da de alta el documento desde el formulario de
+>   administración; la subida de ficheros de administración no la admite
+>   todavía y la deja en `null`. En `PORTAL` queda
+>   `null` hasta identificar la sociedad receptora a partir del NIF del
+>   cliente en la factura.
 > - **Status**: estado actual del documento en el lifecycle.
 >   Valores: `PENDING_UPLOAD`, `UPLOADED`, `VALIDATED`, `SENT_FOR_PROCESSING`,
 >   `PROCESSING`, `PROCESSED`, `LINKED`, `ERROR`, `REJECTED`.
@@ -97,10 +121,10 @@ Un `supplier-document` solo puede transicionar manualmente al estado `VALIDATED`
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:14` — constante `VALIDATABLE_STATUSES = [UPLOADED]`
-- `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:34-38` — guard `if (!VALIDATABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
-- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:57` — constante frontend `VALIDATABLE_STATUSES = [UPLOADED]`
-- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:109` — condición de visibilidad de la acción `validate` en el grid (`!isTenant() && VALIDATABLE_STATUSES.includes(row.status)`)
+- `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:20-22` — constante `VALIDATABLE_STATUSES = [UPLOADED]`
+- `backend/src/@app/business-partner-portal/supplier-document/application/validate/business-partner-portal-validate-supplier-document.handler.ts:48-52` — guard `if (!VALIDATABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts:35-37` — constante frontend `VALIDATABLE_STATUSES = [UPLOADED]`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts:156` — condición de visibilidad de la acción `validate` en el grid (`canUpdate() && VALIDATABLE_STATUSES.includes(row.status)`)
 
 ### Tests
 
@@ -138,11 +162,11 @@ Un `supplier-document` solo puede recuperarse desde el estado `REJECTED` hacia `
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:14` — constante `RECOVERABLE_STATUSES = [REJECTED]`
-- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:34-38` — guard `if (!RECOVERABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
-- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:40-55` — `UpdateSupplierDocumentByIdCommand({ id, status: UPLOADED, rejectionNotes: null })` atómico (un único UPDATE SQL)
-- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:59` — constante frontend `RECOVERABLE_STATUSES = [REJECTED]`
-- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list.component.ts:125` — condición de visibilidad de la acción `recover` en el grid (`!isTenant() && RECOVERABLE_STATUSES.includes(row.status)`)
+- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:20-22` — constante `RECOVERABLE_STATUSES = [REJECTED]`
+- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:48-52` — guard `if (!RECOVERABLE_STATUSES.includes(document.status)) throw new BadRequestException(...)`
+- `backend/src/@app/business-partner-portal/supplier-document/application/recover/business-partner-portal-recover-supplier-document.handler.ts:65-73` — `updateByIdService.main({ id, status: UPLOADED, rejectionNotes: null })` atómico (un único UPDATE SQL)
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts:48-50` — constante frontend `RECOVERABLE_STATUSES = [REJECTED]`
+- `frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/features/supplier-document-list-actions-cell.component.ts:164` — condición de visibilidad de la acción `recover` en el grid (`canUpdate() && RECOVERABLE_STATUSES.includes(row.status)`)
 
 ### Tests
 
@@ -190,11 +214,11 @@ que varios documentos sin factura conviven sin conflicto.
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:70` — `uniqueIndex('bpp_sup_doc_pur_inv_hdr_id').on(table.purchaseInvoiceHeaderId)` (invariante en BD)
+- `backend/src/@app/business-partner-portal/supplier-document/infrastructure/drizzle/business-partner-portal-drizzle-supplier-document.schema.ts:75` — `uniqueIndex('bpp_sup_doc_pur_inv_hdr_id').on(table.purchaseInvoiceHeaderId)` (invariante en BD)
 - `backend/src/@app/business-partner-portal/supplier-document/shared/services/business-partner-portal-supplier-document-purchase-invoice-link.service.ts:36-58` — `assertPurchaseInvoiceHeaderNotAlreadyLinked(purchaseInvoiceHeaderId, excludeSupplierDocumentId?, handlerMeta?)`: no-op si la FK es `null`; query GLOBAL (`constraint` no reenviado desde el cliente) con `where` `and`+`ne` para excluir self en update; lanza `ConflictException` si encuentra otro documento
-- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts:42-43` — llamada al guard antes de `createService.main`
-- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts:55-57` — llamada al guard gateada por cambio de FK (`payload.purchaseInvoiceHeaderId !== supplierDocument.purchaseInvoiceHeaderId`), pasando `payload.id` como exclusión de self
-- `backend/src/@api/business-partner-portal/business-partner-portal.module.ts:80` — registro del guard como provider del módulo del BC (HR-MODULES-001)
+- `backend/src/@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.handler.ts:40-44` — llamada al guard antes de `createService.main`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts:53-59` — llamada al guard gateada por cambio de FK (`payload.purchaseInvoiceHeaderId !== supplierDocument.purchaseInvoiceHeaderId`), pasando `payload.id` como exclusión de self
+- `backend/src/@api/business-partner-portal/business-partner-portal.module.ts:90` — registro del guard como provider del módulo del BC (HR-MODULES-001)
 
 ### Tests
 
@@ -254,8 +278,8 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 
 ### Implementa
 
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:185` — subida admin: `uploadFiles([...], { visibility: 'private' })`
-- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:134` — subida tenant: misma política fija
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document.handler.ts:190` — subida admin: `uploadFiles([...], { visibility: 'private' })`
+- `backend/src/@app/business-partner-portal/supplier-document/application/upload-files/business-partner-portal-upload-files-supplier-document-tenant.handler.ts:139` — subida tenant: misma política fija
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:13` — `SUPPLIER_DOCUMENT_SIGNED_URL_EXPIRATION_MS = 10 * 60 * 1000` (TTL corto)
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:27` — gate: solo firma si `visibility === PRIVATE` **y** hay `url`; en otro caso devuelve el documento intacto
 - `backend/src/@app/business-partner-portal/supplier-document/shared/functions/business-partner-portal-sign-supplier-document-file-url.function.ts:33` — `signedUrl.signReadUrl(file.url, expirationMs)` vía el puerto cross-BC; el error se propaga (fail-closed)
@@ -274,4 +298,47 @@ y el documento nunca sale con una URL sin firmar (fail-closed).
 - **BR-BPP-SUPPLIER-DOCUMENT-001** — mismo agregado; gobierna la transición a `VALIDATED`. Ortogonal: el lifecycle no altera la política de privacidad del archivo.
 - **BR-BPP-SUPPLIER-DOCUMENT-002** — mismo agregado; gobierna la recuperación desde `REJECTED`. Ortogonal por el mismo motivo.
 - **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra. Relacionada de refilón: el detalle de la factura muestra el archivo del documento enlazado, y por tanto depende de esta firma por lectura.
+
+---
+
+## BR-BPP-SUPPLIER-DOCUMENT-005 — `ocrData` es la extracción original y es de escritura única
+
+| Campo      | Valor                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| Estado     | `active`                                                                                        |
+| Severidad  | `blocking`                                                                                      |
+| Origen     | retro-documentada                                                                               |
+| Trigger en | business-partner-portal/supplier-document (update-by-id)                                        |
+| Efecto en  | business-partner-portal/supplier-document (columna `ocrData`)                                   |
+
+### Enunciado
+
+Una vez que `ocrData` tiene un valor persistido (no `null`), ningún escritor puede modificarlo: el único camino de escritura hacia esa columna (`BusinessPartnerPortalUpdateSupplierDocumentByIdHandler.main()`) rechaza con `ConflictException` (409) cualquier payload cuyo `ocrData` difiera del valor ya guardado, ANTES de persistir. Reenviar el mismo valor (el formulario admin reenvía el registro completo, `ocrData` incluido) se acepta sin error. La primera escritura (persistido `null`) siempre se acepta. Las operaciones masivas `update` y `upsert` están excluidas del agregado (`excludedOperations`), así que este handler es la única vía de escritura a vigilar.
+
+### Casos exhaustivos
+
+| # | `ocrData` persistido | `ocrData` del payload      | Resultado                                                          |
+| - | --------------------- | --------------------------- | ------------------------------------------------------------------- |
+| 1 | `null`                 | valor A                     | OK — primera escritura, se persiste A                               |
+| 2 | valor A                | valor B (distinto)          | 409 `ConflictException` — se rechaza; `updateByIdService` NO se llama |
+| 3 | valor A                | valor A (idéntico, eco)     | OK — se persiste (no-op semántico); el formulario reenvía el registro completo |
+| 4 | valor A                | ausente del payload         | OK — el guard ni siquiera evalúa el `Obj.diffAtomic`: su propia condición `payload.ocrData !== undefined` corta antes |
+| 5 | valor A                | `null` explícito            | 409 `ConflictException` — se rechaza igual que cualquier otro valor distinto; `updateByIdService` NO se llama |
+
+### Implementa
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.ts:67-75` — guard: compara `payload.ocrData` contra `supplierDocument.ocrData` con `Obj.diffAtomic` (comparación profunda, no por referencia) y lanza `ConflictException` si difieren y ya había un valor persistido
+- `packages/core-back/src/domain/shared/obj.ts:253-263` — `Obj.diffAtomic`: comparación profunda vía `Obj.isEqual`, no shallow — la base que hace fiable la detección de "difiere" sobre un valor `jsonb`
+
+### Tests
+
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'accepts the first write when the persisted ocrData is null'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'rejects a second write that DIFFERS from the persisted ocrData — update service NOT called'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'accepts an identical echo of the already-persisted ocrData'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'accepts a payload that omits ocrData over a persisted non-null value'`
+- `backend/src/@app/business-partner-portal/supplier-document/application/update/business-partner-portal-update-supplier-document-by-id.handler.spec.ts:'rejects ocrData: null over a persisted non-null ocrData — update service NOT called'`
+
+### Reglas relacionadas
+
+- **BR-BPP-SUPPLIER-DOCUMENT-003** — mismo agregado; gobierna el vínculo 1:1 con la factura de compra, evaluado en el mismo handler antes que este guard.
 

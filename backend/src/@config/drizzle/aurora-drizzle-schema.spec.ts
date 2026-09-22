@@ -47,9 +47,8 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **13 tables, 17
- * entries**, the count `hubApp.accounts` took it to when task 7.3 regenerated
- * its module.
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 21
+ * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
  * regeneration, matching the "16 resolve because someone remembered" figure
@@ -142,6 +141,16 @@ const CROSS_BC_INVENTORY: {
     ownRelations: productionPlanningRelations.productionPlanningProductionOrderPosition,
     tableKey: 'productionPlanningProductionOrderPosition',
   },
+  {
+    crossBc: [
+      { label: 'administrativeAreaLevel1', targetKey: 'commonAdministrativeAreaLevel1' },
+      { label: 'administrativeAreaLevel2', targetKey: 'commonAdministrativeAreaLevel2' },
+      { label: 'administrativeAreaLevel3', targetKey: 'commonAdministrativeAreaLevel3' },
+      { label: 'country', targetKey: 'commonCountry' },
+    ],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
+    tableKey: 'businessPartnerPortalLegalEntity',
+  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -221,12 +230,18 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // 16 was T-4.1's measured figure — the entries that resolved because a
   // human had remembered to hand-write them. The other one, `hubApp.accounts`,
   // is the one nobody wrote and the generator now does; it closes the
-  // silent-column failure T-4.1 measured. The count is pinned so a FURTHER
-  // change has to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 17 across 13 tables (T-4.1 measured 16 hand-written, plus the one the generator adds)', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(13);
+  // silent-column failure T-4.1 measured. 17 -> 18 across 13 -> 14 tables adds
+  // `businessPartnerPortalLegalEntity.country -> commonCountry`, generated
+  // when legal-entity was first generated. 18 -> 21 adds
+  // `administrativeAreaLevel1/2/3 -> commonAdministrativeAreaLevel1/2/3`, wired
+  // once common/administrative-area-level-1/2/3 were generated (T-180) and
+  // legal-entity's bare id columns were turned into real relationships. The
+  // count is pinned so a FURTHER change has to be deliberate, not so it can
+  // never move.
+  it('pins the TOTAL cross-BC entry count at 21 across 14 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(14);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(17);
+    expect(totalEntries).toBe(21);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

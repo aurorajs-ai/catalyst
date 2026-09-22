@@ -5,13 +5,15 @@
 import {
   BusinessPartnerPortalSupplierDocument,
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   IamAccount,
 } from '@api/graphql.js';
 import { BusinessPartnerPortalGetPartnerContactsService } from '@app/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { ApplySchema, HandlerMeta } from '@aurorajs.dev/core-back';
 import {
   IStorageAccountFileManager,
   STORAGE_ACCOUNT_FILE_MANAGER,
@@ -63,6 +65,11 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
     private readonly findByIdService: BusinessPartnerPortalFindSupplierDocumentByIdService,
   ) {}
 
+  // Validates the client-supplied fields against the aggregate schema before they reach
+  // persistence. `payload` is not aggregate-shaped (it carries `files`, has no
+  // `tenantId`/`businessPartnerId`/`receptionChannel`), but sanitizeRecord only acts on
+  // schema keys PRESENT in the payload, so this is safe.
+  @ApplySchema({ schema: BusinessPartnerPortalSupplierDocumentFieldSchema, operation: 'create' })
   async main(
     payload: BusinessPartnerPortalUploadFilesSupplierDocumentTenantPayload,
     handlerMeta?: HandlerMeta & { currentAccount?: IamAccount },
@@ -138,6 +145,9 @@ export class BusinessPartnerPortalUploadFilesSupplierDocumentTenantHandler {
           id: payload.id,
           tenantId: partnerContact.tenantId,
           businessPartnerId: partnerContact.businessPartnerId,
+          // The portal (supplier) upload is always PORTAL; the channel is never read
+          // from the payload.
+          receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.PORTAL,
           documentNumber: payload.documentNumber,
           documentType: payload.documentType,
           status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,

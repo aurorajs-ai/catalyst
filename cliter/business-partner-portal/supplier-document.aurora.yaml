@@ -11,7 +11,7 @@ front:
   solidIcon: lucideCloudUpload
   displayField: documentNumber
 description: |
-  Manages supplier invoice document uploads for automated processing via OCR and external invoice management systems. Each record represents a document (PDF, image) uploaded by a supplier that will be sent to an external system for OCR and automatic registration. The module tracks the complete lifecycle: upload, transmission to processing system, OCR processing, and linking with the resulting purchase invoice. Allows suppliers to view their submission status and the relationship with registered invoices. Related modules: business-partner (supplier), purchase-invoice-header (resulting invoice after processing).
+  Represents the raw document as it is RECEIVED, before it is identified as belonging to any supplier or tenant. A document arrives through one of three reception channels: extracted from a legal entity's company mailbox, uploaded by hand in the back office, or uploaded by a supplier in the portal. Only the last channel supplies a supplier and tenant at creation time; the other two arrive unidentified and are linked to a supplier/tenant later, by a downstream flow. The module tracks the complete lifecycle: reception, transmission to an external OCR/ERP system, processing, and linking with the resulting purchase invoice. Related modules: business-partner (supplier, once identified), legal-entity (receiving company for a mailbox/manual reception), purchase-invoice-header (resulting invoice after processing).
 aggregateProperties:
   - name: id
     type: id
@@ -29,7 +29,7 @@ aggregateProperties:
       Auto-incrementing sequential identifier for the supplier document. Used for internal ordering, human-readable reference (e.g., "DOC-00001234"), and optimized queries. Not exposed in external APIs. Provides stable identifier for database operations.
   - name: tenantId
     type: id
-    nullable: false
+    nullable: true
     index: index
     indexName: bpp_supplier_doc_tenant_id
     relationship:
@@ -40,10 +40,10 @@ aggregateProperties:
       field: tenant
       avoidConstraint: true
     description: |
-      Foreign key reference to the tenant this document belongs to. Each document is associated with exactly one tenant organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all documents for a specific tenant. Constraint enforced to maintain referential integrity.
+      Foreign key reference to the tenant this document belongs to. NULL until the document is identified: a mailbox or manual reception arrives with no known tenant, and this field is filled in later by the identification flow. A portal upload always supplies it at creation. Indexed for efficient queries when loading all documents for a specific tenant. Constraint avoided to keep the FK a soft reference, consistent with its nullable, post-hoc nature.
   - name: businessPartnerId
     type: id
-    nullable: false
+    nullable: true
     index: index
     indexName: bpp_sup_doc_bp_id
     relationship:
@@ -54,9 +54,38 @@ aggregateProperties:
       field: businessPartner
       avoidConstraint: true
     description: |
-      Foreign key to the business partner (supplier) who uploaded this document. Required field - every document must be associated with a supplier. Used to filter documents by supplier in the portal view, validate upload permissions, and associate with supplier master data. Partner type should be SUPPLIER or VENDOR.
+      Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR.
     widget:
       type: search-select
+  - name: legalEntityId
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_sup_doc_legal_entity_id
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalLegalEntity
+      modulePath: business-partner-portal/legal-entity
+      key: id
+      field: legalEntity
+      avoidConstraint: true
+    description: |
+      Foreign key to the legal entity (receiving company/"sociedad") that received this document, recorded when known. For the EMAIL channel it is the company whose mailbox the ingestion job read it from. For MANUAL it is set by the operator when the document is created from the admin form, while the admin file upload does not accept it yet and leaves it NULL. NULL at creation for PORTAL, because a portal supplier does not know which legal entity they are invoicing until the receiving company is identified from the invoice's customer tax id.
+    widget:
+      type: select
+  - name: receptionChannel
+    type: enum
+    enumOptions:
+      - EMAIL
+      - MANUAL
+      - PORTAL
+    nullable: false
+    index: index
+    indexName: bpp_sup_doc_reception_channel
+    description: |
+      How this document reached the system. Every writer states its channel explicitly (no default). EMAIL: extracted from a legal entity's company mailbox by the ingestion job, with no supplier/tenant known yet. MANUAL: uploaded by back-office staff in the admin panel, also without a known supplier/tenant. PORTAL: uploaded by an authenticated supplier in the portal, which supplies both businessPartnerId and tenantId at creation. Indexed to filter the intake queue by channel.
+    widget:
+      span: 4
   - name: documentNumber
     type: varchar
     maxLength: 64
@@ -183,7 +212,7 @@ aggregateProperties:
     type: jsonb
     nullable: true
     description: |
-      Raw OCR extraction results from the processing system in JSON format. Contains structured data extracted from document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Used to create purchase invoice and for displaying extracted data to supplier for verification. Schema depends on processing system configuration.
+      The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.
   - name: sentForProcessingAt
     type: dateTime
     nullable: true

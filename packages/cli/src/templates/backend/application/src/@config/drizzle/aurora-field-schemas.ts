@@ -30,6 +30,8 @@
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { BusinessPartnerPortalOperationTypeFieldSchema } from '@app/business-partner-portal/operation-type/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
 import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
@@ -38,6 +40,9 @@ import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/bu
 import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/business-partner-portal/sales-invoice-header/domain/index.js';
 import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
+import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
+import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain/index.js';
@@ -95,6 +100,8 @@ import { FieldSchema } from '@aurorajs.dev/core-back';
 
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
+  BusinessPartnerPortalLegalEntity: BusinessPartnerPortalLegalEntityFieldSchema,
+  BusinessPartnerPortalOperationType: BusinessPartnerPortalOperationTypeFieldSchema,
   BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
   BusinessPartnerPortalPaymentCollectionMode: BusinessPartnerPortalPaymentCollectionModeFieldSchema,
   BusinessPartnerPortalPaymentMode: BusinessPartnerPortalPaymentModeFieldSchema,
@@ -157,6 +164,9 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   ToolsKeyValue: ToolsKeyValueFieldSchema,
   ToolsMigration: ToolsMigrationFieldSchema,
   ToolsProcedure: ToolsProcedureFieldSchema,
+  CommonAdministrativeAreaLevel1: CommonAdministrativeAreaLevel1FieldSchema,
+  CommonAdministrativeAreaLevel2: CommonAdministrativeAreaLevel2FieldSchema,
+  CommonAdministrativeAreaLevel3: CommonAdministrativeAreaLevel3FieldSchema,
   FixtureCustomFieldParent: FixtureCustomFieldParentFieldSchema,
   FixtureCustomFieldChild: FixtureCustomFieldChildFieldSchema,
 };

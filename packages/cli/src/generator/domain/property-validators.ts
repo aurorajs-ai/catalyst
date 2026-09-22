@@ -10,7 +10,7 @@ import type { Property } from './model.js';
  * (has a `.length`): string-backed scalars and arrays. Length validators
  * (`minLength`/`maxLength`) are only emitted for these.
  */
-const LENGTH_BEARING_TYPES = new Set(['array', 'char', 'password', 'secret', 'text', 'varchar']);
+const LENGTH_BEARING_TYPES = new Set(['array', 'char', 'encrypted', 'password', 'secret', 'text', 'varchar']);
 
 /**
  * Build the list of Angular `Validators.*` expressions for the generated form control.
@@ -95,7 +95,16 @@ export function getSignalFormValidators(property: Property, pathVar = 'path'): s
   const validators: string[] = [];
 
   if (!property.nullable && property.type !== 'boolean') {
-    validators.push(`required(${pathVar})`);
+    // An empty `encrypted` value means "keep the stored value" in edit mode —
+    // the control must stay editable and MUST NOT block submit there.
+    // `required` therefore only applies in create mode (the effective mode
+    // expression mirrors the `createOnly` `disabled()` rule the form
+    // templates already emit).
+    validators.push(
+      property.type === 'encrypted'
+        ? `required(${pathVar}, { when: () => (this.transportMode() ?? this.mode()) !== 'edit' })`
+        : `required(${pathVar})`,
+    );
   }
 
   // Signal Forms `minLength`/`maxLength` are constrained to `ValueWithLengthOrSize`

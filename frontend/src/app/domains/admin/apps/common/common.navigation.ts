@@ -26,6 +26,27 @@ export const commonNavigation: NavItem[] = [
         icon: 'lucideFlag',
         permission: 'common.country.access',
       },
+      {
+        title: 'AdministrativeAreasLevel1',
+        translation: 'navigation.AdministrativeAreasLevel1',
+        url: '/common/administrative-area-level-1',
+        icon: 'lucideMapPin',
+        permission: 'common.administrativeAreaLevel1.access',
+      },
+      {
+        title: 'AdministrativeAreasLevel2',
+        translation: 'navigation.AdministrativeAreasLevel2',
+        url: '/common/administrative-area-level-2',
+        icon: 'lucideMapPin',
+        permission: 'common.administrativeAreaLevel2.access',
+      },
+      {
+        title: 'AdministrativeAreasLevel3',
+        translation: 'navigation.AdministrativeAreasLevel3',
+        url: '/common/administrative-area-level-3',
+        icon: 'lucideMapPin',
+        permission: 'common.administrativeAreaLevel3.access',
+      },
     ],
   },
 ];

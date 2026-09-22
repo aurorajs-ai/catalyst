@@ -1,6 +1,6 @@
 // TDD — RED phase for BusinessPartnerPortalRejectSupplierDocumentHandler.
 //
-// BR-BPP-SUPPLIER-DOCUMENT-003 (new): a supplier-document can transition to
+// A supplier-document can transition to
 // REJECTED from UPLOADED, VALIDATED, SENT_FOR_PROCESSING, PROCESSING, PROCESSED
 // or ERROR, setting `rejectionNotes` from the payload. LINKED and PENDING_UPLOAD
 // (and an already-REJECTED document) are NOT rejectable and throw
@@ -37,7 +37,10 @@ describe('BusinessPartnerPortalRejectSupplierDocumentHandler', () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
       providers: [
         BusinessPartnerPortalRejectSupplierDocumentHandler,
-        { provide: BusinessPartnerPortalFindSupplierDocumentByIdService, useValue: findByIdService },
+        {
+          provide: BusinessPartnerPortalFindSupplierDocumentByIdService,
+          useValue: findByIdService,
+        },
         {
           provide: BusinessPartnerPortalUpdateSupplierDocumentByIdService,
           useValue: updateByIdService,
@@ -80,14 +83,17 @@ describe('BusinessPartnerPortalRejectSupplierDocumentHandler', () => {
     BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED,
     BusinessPartnerPortalSupplierDocumentStatusEnum.PENDING_UPLOAD,
     BusinessPartnerPortalSupplierDocumentStatusEnum.REJECTED,
-  ])('rejects the transition from %s with BadRequestException and does not persist', async (status) => {
-    findByIdService.main.mockResolvedValue(buildDocument(status));
+  ])(
+    'rejects the transition from %s with BadRequestException and does not persist',
+    async (status) => {
+      findByIdService.main.mockResolvedValue(buildDocument(status));
 
-    await expect(
-      handler.main({ id: DOCUMENT_ID, rejectionNotes: 'x' }, undefined, undefined),
-    ).rejects.toThrow(BadRequestException);
-    expect(updateByIdService.main).not.toHaveBeenCalled();
-  });
+      await expect(
+        handler.main({ id: DOCUMENT_ID, rejectionNotes: 'x' }, undefined, undefined),
+      ).rejects.toThrow(BadRequestException);
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    },
+  );
 
   it('throws NotFoundException when the document does not exist and does not persist', async () => {
     findByIdService.main.mockResolvedValue(null);

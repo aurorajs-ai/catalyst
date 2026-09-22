@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
-  "totalFiles": 25,
-  "totalRules": 87,
-  "activeRules": 76,
+  "totalFiles": 26,
+  "totalRules": 90,
+  "activeRules": 79,
   "derogatedRules": 11,
   "proposedRules": 0,
   "byId": {
@@ -85,6 +85,74 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-07-07"
+    },
+    "BR-BPP-LEGAL-ENTITY-001": {
+      "id": "BR-BPP-LEGAL-ENTITY-001",
+      "title": "isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente",
+      "filePath": "cliter/business-partner-portal/business-rules/legal-entity.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/legal-entity"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/legal-entity/**",
+        "backend/src/@api/business-partner-portal/legal-entity/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+        "cliter/business-partner-portal/legal-entity.aurora.yaml"
+      ],
+      "keywords": [
+        "legal entity",
+        "sociedad",
+        "configuration complete",
+        "configuracion completa",
+        "SAP company code",
+        "codigo de sociedad SAP",
+        "mailbox credentials",
+        "credenciales del buzon",
+        "encrypted",
+        "cifrado",
+        "invoice ingestion",
+        "ingesta de facturas"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-21"
+    },
+    "BR-BPP-LEGAL-ENTITY-002": {
+      "id": "BR-BPP-LEGAL-ENTITY-002",
+      "title": "mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve",
+      "filePath": "cliter/business-partner-portal/business-rules/legal-entity.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/legal-entity"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/legal-entity/**",
+        "backend/src/@api/business-partner-portal/legal-entity/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+        "cliter/business-partner-portal/legal-entity.aurora.yaml"
+      ],
+      "keywords": [
+        "legal entity",
+        "sociedad",
+        "configuration complete",
+        "configuracion completa",
+        "SAP company code",
+        "codigo de sociedad SAP",
+        "mailbox credentials",
+        "credenciales del buzon",
+        "encrypted",
+        "cifrado",
+        "invoice ingestion",
+        "ingesta de facturas"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-21"
     },
     "BR-BPP-003": {
       "id": "BR-BPP-003",
@@ -277,11 +345,21 @@
         "unique purchase invoice link",
         "vínculo único con factura de compra",
         "duplicate link guard",
-        "guard de vínculo duplicado"
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-08-03"
+      "last_updated": "2026-09-22"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-002": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-002",
@@ -330,11 +408,21 @@
         "unique purchase invoice link",
         "vínculo único con factura de compra",
         "duplicate link guard",
-        "guard de vínculo duplicado"
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-08-03"
+      "last_updated": "2026-09-22"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-003": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-003",
@@ -383,11 +471,21 @@
         "unique purchase invoice link",
         "vínculo único con factura de compra",
         "duplicate link guard",
-        "guard de vínculo duplicado"
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-08-03"
+      "last_updated": "2026-09-22"
     },
     "BR-BPP-SUPPLIER-DOCUMENT-004": {
       "id": "BR-BPP-SUPPLIER-DOCUMENT-004",
@@ -436,11 +534,84 @@
         "unique purchase invoice link",
         "vínculo único con factura de compra",
         "duplicate link guard",
-        "guard de vínculo duplicado"
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-08-03"
+      "last_updated": "2026-09-22"
+    },
+    "BR-BPP-SUPPLIER-DOCUMENT-005": {
+      "id": "BR-BPP-SUPPLIER-DOCUMENT-005",
+      "title": "`ocrData` es la extracción original y es de escritura única",
+      "filePath": "cliter/business-partner-portal/business-rules/supplier-document.md",
+      "bounded_contexts": [
+        "business-partner-portal"
+      ],
+      "aggregates": [
+        "business-partner-portal/supplier-document"
+      ],
+      "paths": [
+        "backend/src/@app/business-partner-portal/supplier-document/**",
+        "backend/src/@api/business-partner-portal/supplier-document/**",
+        "frontend/src/app/domains/admin/apps/business-partner-portal/supplier-document/**"
+      ],
+      "keywords": [
+        "supplier document",
+        "documento de proveedor",
+        "private file",
+        "archivo privado",
+        "signed url",
+        "url firmada",
+        "short ttl",
+        "expiración corta",
+        "file visibility",
+        "visibilidad de archivo",
+        "download link",
+        "enlace de descarga",
+        "supplier document status",
+        "estado de documento de proveedor",
+        "validate supplier document",
+        "validar documento de proveedor",
+        "reject supplier document",
+        "rechazar documento de proveedor",
+        "recover supplier document",
+        "recuperar documento de proveedor",
+        "validation transition guard",
+        "guard de transición de validación",
+        "recovery transition guard",
+        "guard de transición de recuperación",
+        "rejection notes cleanup",
+        "limpieza de notas de rechazo",
+        "one to one purchase invoice",
+        "uno a uno factura de compra",
+        "unique purchase invoice link",
+        "vínculo único con factura de compra",
+        "duplicate link guard",
+        "guard de vínculo duplicado",
+        "raw received document",
+        "documento recibido en bruto",
+        "reception channel",
+        "canal de recepción",
+        "legal entity",
+        "sociedad",
+        "ocr data write once",
+        "ocrData de escritura única",
+        "unidentified document",
+        "documento sin identificar"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-22"
     },
     "BR-COMMON-LANG-001": {
       "id": "BR-COMMON-LANG-001",
@@ -4627,13 +4798,16 @@
     "business-partner-portal": [
       "BR-BPP-001",
       "BR-BPP-002",
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
       "BR-BPP-003",
       "BR-BPP-004",
       "BR-BPP-005",
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "common": [
       "BR-COMMON-LANG-001",
@@ -4781,6 +4955,10 @@
       "BR-BPP-001",
       "BR-BPP-002"
     ],
+    "business-partner-portal/legal-entity": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
     "business-partner-portal/partner-contact": [
       "BR-BPP-003",
       "BR-BPP-004",
@@ -4790,7 +4968,8 @@
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "common/lang": [
       "BR-COMMON-LANG-001",
@@ -5166,6 +5345,64 @@
       "BR-BPP-001",
       "BR-BPP-002"
     ],
+    "legal entity": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "sociedad": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "configuration complete": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "configuracion completa": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "sap company code": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "codigo de sociedad sap": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "mailbox credentials": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "credenciales del buzon": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "encrypted": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "cifrado": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "invoice ingestion": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
+    "ingesta de facturas": [
+      "BR-BPP-LEGAL-ENTITY-001",
+      "BR-BPP-LEGAL-ENTITY-002"
+    ],
     "partner contact": [
       "BR-BPP-003",
       "BR-BPP-004",
@@ -5294,193 +5531,281 @@
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "private file": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "archivo privado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "signed url": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "url firmada": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "short ttl": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "expiración corta": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "file visibility": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "visibilidad de archivo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "download link": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "enlace de descarga": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "supplier document status": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "estado de documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "validate supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "validar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "reject supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "rechazar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "recover supplier document": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "recuperar documento de proveedor": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "validation transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "guard de transición de validación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "recovery transition guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "guard de transición de recuperación": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "rejection notes cleanup": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "limpieza de notas de rechazo": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "one to one purchase invoice": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "uno a uno factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "unique purchase invoice link": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "vínculo único con factura de compra": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "duplicate link guard": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "guard de vínculo duplicado": [
       "BR-BPP-SUPPLIER-DOCUMENT-001",
       "BR-BPP-SUPPLIER-DOCUMENT-002",
       "BR-BPP-SUPPLIER-DOCUMENT-003",
-      "BR-BPP-SUPPLIER-DOCUMENT-004"
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "raw received document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "documento recibido en bruto": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "reception channel": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "canal de recepción": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "ocr data write once": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "ocrdata de escritura única": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "unidentified document": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
+    ],
+    "documento sin identificar": [
+      "BR-BPP-SUPPLIER-DOCUMENT-001",
+      "BR-BPP-SUPPLIER-DOCUMENT-002",
+      "BR-BPP-SUPPLIER-DOCUMENT-003",
+      "BR-BPP-SUPPLIER-DOCUMENT-004",
+      "BR-BPP-SUPPLIER-DOCUMENT-005"
     ],
     "catálogo de idiomas": [
       "BR-COMMON-LANG-001",
@@ -7907,6 +8232,34 @@
       ]
     },
     {
+      "pattern": "backend/src/@app/business-partner-portal/legal-entity/**",
+      "ruleIds": [
+        "BR-BPP-LEGAL-ENTITY-001",
+        "BR-BPP-LEGAL-ENTITY-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/business-partner-portal/legal-entity/**",
+      "ruleIds": [
+        "BR-BPP-LEGAL-ENTITY-001",
+        "BR-BPP-LEGAL-ENTITY-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/**",
+      "ruleIds": [
+        "BR-BPP-LEGAL-ENTITY-001",
+        "BR-BPP-LEGAL-ENTITY-002"
+      ]
+    },
+    {
+      "pattern": "cliter/business-partner-portal/legal-entity.aurora.yaml",
+      "ruleIds": [
+        "BR-BPP-LEGAL-ENTITY-001",
+        "BR-BPP-LEGAL-ENTITY-002"
+      ]
+    },
+    {
       "pattern": "backend/src/@app/business-partner-portal/partner-contact/**",
       "ruleIds": [
         "BR-BPP-003",
@@ -7960,7 +8313,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003",
-        "BR-BPP-SUPPLIER-DOCUMENT-004"
+        "BR-BPP-SUPPLIER-DOCUMENT-004",
+        "BR-BPP-SUPPLIER-DOCUMENT-005"
       ]
     },
     {
@@ -7969,7 +8323,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003",
-        "BR-BPP-SUPPLIER-DOCUMENT-004"
+        "BR-BPP-SUPPLIER-DOCUMENT-004",
+        "BR-BPP-SUPPLIER-DOCUMENT-005"
       ]
     },
     {
@@ -7978,7 +8333,8 @@
         "BR-BPP-SUPPLIER-DOCUMENT-001",
         "BR-BPP-SUPPLIER-DOCUMENT-002",
         "BR-BPP-SUPPLIER-DOCUMENT-003",
-        "BR-BPP-SUPPLIER-DOCUMENT-004"
+        "BR-BPP-SUPPLIER-DOCUMENT-004",
+        "BR-BPP-SUPPLIER-DOCUMENT-005"
       ]
     },
     {

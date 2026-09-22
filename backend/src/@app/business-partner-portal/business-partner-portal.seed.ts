@@ -373,6 +373,84 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion businessPartnerPortal.salesInvoicePosition */
+
+  /* #region businessPartnerPortal.legalEntity */
+  {
+    id: '4e5c00e2-1565-5e72-82fb-cdc24d87c8ab',
+    name: 'businessPartnerPortal.legalEntity.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '09b23811-a5db-5710-95f2-d1b7d82efc67',
+    name: 'businessPartnerPortal.legalEntity.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '8008ea05-6a9c-55ba-9501-f30c12749863',
+    name: 'businessPartnerPortal.legalEntity.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c55c35a0-4211-51a9-8e5f-abf75c63fae0',
+    name: 'businessPartnerPortal.legalEntity.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'aa56e74c-88da-5a69-adfe-eec53f084c3e',
+    name: 'businessPartnerPortal.legalEntity.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '918b7d41-c24a-5f92-9df3-51559f43fae2',
+    name: 'businessPartnerPortal.legalEntity.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.legalEntity */
+
+  /* #region businessPartnerPortal.operationType */
+  {
+    id: '9d03fa56-3999-50a0-ac07-4122d2fab626',
+    name: 'businessPartnerPortal.operationType.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'd2394242-c30f-50de-afb8-da8e035e107d',
+    name: 'businessPartnerPortal.operationType.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'f01350dc-8fad-5b83-8650-ed8c0be74eab',
+    name: 'businessPartnerPortal.operationType.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '9dcf045a-fecd-5e33-8eff-6167463609cb',
+    name: 'businessPartnerPortal.operationType.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '8269c541-4a52-5251-9df7-94ce2133692d',
+    name: 'businessPartnerPortal.operationType.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c262b62a-0b44-5786-8e92-e82a25c6f66e',
+    name: 'businessPartnerPortal.operationType.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.operationType */
 ];
 
 export const keyValues = [
