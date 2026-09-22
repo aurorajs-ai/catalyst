@@ -65,8 +65,16 @@ const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; propertie
  * parent aggregate's field schema, so the satellite has none. Its relation targets are
  * `CommonCountry` and `CommonLang`, neither of which declares a masked property, so no masked
  * value is reachable from it.
+ *
+ * `FixtureCustomFieldParentI18n`: the i18n satellite of `FixtureCustomFieldParent`, same shape and
+ * same cause as `CommonCountryI18n` above — `i18nStrategy: 'table'` folds the translated columns
+ * into the PARENT's own `*.field-schema.ts` (verified: no `.eta` template emits a dedicated
+ * FieldSchema export for an i18n-table companion, unlike the `hasCustomFields` satellite, which
+ * DOES get its own export and is registered under its own key). Its relation targets are
+ * `FixtureCustomFieldParent` and `CommonLang`, neither of which declares a masked property, so no
+ * masked value is reachable from it.
  */
-const REVIEWED_UNREGISTRABLE_AGGREGATES = ['CommonCountryI18n'];
+const REVIEWED_UNREGISTRABLE_AGGREGATES = ['CommonCountryI18n', 'FixtureCustomFieldParentI18n'];
 
 function listFilesRecursive(dir: string, predicate: (name: string) => boolean): string[] {
   const results: string[] = [];
