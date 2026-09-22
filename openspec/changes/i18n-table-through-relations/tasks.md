@@ -1,0 +1,168 @@
+> Framework mode (touches `packages/core-back` and `packages/cli`). Complex tier. TDD is active for
+> every hand-written task: write the failing test, see it fail, then implement
+> (`superpowers:test-driven-development`). Runners: core-back
+> `pnpm --filter @aurorajs.dev/core-back test`; CLI `pnpm cli:test` (after
+> `pnpm --dir packages/cli install` once per worktree); backend e2e
+> `pnpm --filter aurora-back test:e2e -- <file>`. Generated consumer files are never TDD'd.
+
+## 1. Measurements (before any code)
+
+- [ ] 1.1 M1: rewrite `backend/test/acceptance/common/administrative-area-level-1-country-relation.e2e-spec.ts`
+  into the target contract. Seed ONE country with TWO `common_country_i18n` rows (`es` =
+  `APP_FALLBACK_LANG`, and `en`, lang ids from `coreLangs`). Assert through
+  `commonGetAdministrativeAreasLevel1` and `commonPaginateAdministrativeAreasLevel1` with
+  `relations: { country: true }`: (a) `Content-Language: en` → `country.name` is the `en` name;
+  (b) no header → the `es` name; (c) `iso3166Alpha2` still resolves; (d) the country's own
+  `commonFindCountryById` positive control. Keep a test that reads `commonFindAdministrativeAreaLevel1ById`
+  with `constraint.relations.country`. Run it and verify it is RED on `name` (today's `null`). Record
+  the observed output in `design.md` § Measurements M1.
+- [ ] 1.2 M2: add `backend/test/acceptance/business-partner-portal/legal-entity-country-relation.e2e-spec.ts`
+  beside it, with the same two-language fixture. A legal entity (`hasTenant: false`) linked to the
+  country is paginated with `relations: { country: true }` and `Content-Language: en`. Assert
+  `country.name` is `en`, and assert `mailboxCredentials` is absent on a row that has it persisted
+  (BR-BPP-LEGAL-ENTITY-002). Before writing any core-back code, also probe the cross-BC nested load
+  directly: send `relations: { country: { relations: { countryI18n: true } } }` in `query` and check
+  that `countryI18n` is accepted (not an "unknown relation" error). Record both outcomes in
+  `design.md` § Measurements M2. If the nested name is rejected cross-BC, STOP and report: it
+  invalidates D2's premise.
+- [ ] 1.3 M3: measure country's OWN list. Against the running backend (or a throwaway e2e case that is
+  NOT committed), call `commonPaginateCountries` with (a) `where: { name: { iLike: '%<x>%' } }` and
+  (b) `order: [{ field: 'name', dir: 'asc' }]`, the same shapes
+  `frontend/src/app/domains/admin/apps/common/country/country.columns.ts:163-169` makes the data table
+  send. Record the exact outcome (error text, or silent wrong result) in `design.md` § Measurements
+  M3. Do NOT fix it here (scope B is a non-goal). Report the result to the owner in the PR body,
+  so the owner decides whether scope B becomes its own change.
+
+## 2. core-back — dotted path in `CoreAddI18nConstraintService.add`
+
+- [ ] 2.1 RED: in `packages/core-back/src/infrastructure/persistence/drizzle/` add a `DrizzleCriteria`
+  test: `mergeQueryConstraintStatement({ relations: { country: true } }, { relations: { country: { relations: { countryI18n: { where: … } } } } })`
+  yields the object node (D5 merge link). Run it. If it passes already, keep it as a regression pin
+  and note that in the task; it is a measurement, not an implementation driver.
+- [ ] 2.2 RED: extend `packages/core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.spec.ts`
+  with one case per scenario of the spec requirement "Language-filtered companion load through a
+  relation path": empty constraint; intermediate `true`; explicit intermediate node with `where`;
+  existing leaf kept; `*`; unknown header → `APP_FALLBACK_LANG`. Add a root-key regression case that
+  asserts deep equality with today's output. Run the scoped suite and verify the new cases fail.
+- [ ] 2.3 GREEN: implement the path walk in `core-add-i18n-constraint.service.ts` (D1). Rename the
+  parameter to say it is a path, and replace the class comment's "Confirmed UNUSED today" sentence
+  with the current state (the service now has callers). Verify the scoped suite passes, and that
+  `pnpm --filter @aurorajs.dev/core-back build` and `pnpm --filter @aurorajs.dev/core-back lint`
+  exit 0.
+
+## 3. Generator — domain helper
+
+- [ ] 3.1 RED: CLI tests for a new `getI18nTableRelations(schema, cwd)` in
+  `packages/cli/src/generator/domain/cross-schema-resolver.ts` (D8). Cases: m2o into a `table` target
+  → one entry `{ relationField, i18nRelationLabel, i18nFieldNames }` equal to the root helpers' names;
+  one-to-one → entry; `embedded` target → none; target with no `isI18n` → none; one-to-many and
+  many-to-many → none; two qualifying relations → two entries. Use fixtures under the CLI test fixture
+  tree. Verify they fail.
+- [ ] 3.2 GREEN: implement the helper, expose it through `it.crossSchema`, and verify 3.1 passes.
+- [ ] 3.3 RED → GREEN: add `isTableI18nDisplayField` to `TargetDisplayFieldInfo`
+  (`getTargetDisplayFieldInfo`) (D9). Test: `common/country`-shaped target → `true`; embedded and
+  plain targets → `false`, with the other fields unchanged. Verify it passes.
+
+## 4. Generator — backend templates
+
+- [ ] 4.1 RED: render-and-assert tests for the four read handler templates
+  (`@app/__module_name__/application/{find,get,paginate}/…handler.ts.eta`, including find-by-id). For
+  a consumer fixture with an m2o into a `table` target: `CoreAddI18nConstraintService` is imported
+  and injected; one `add(constraint, '<relation>.<label>', contentLanguage)` is emitted, guarded by
+  the presence of `<relation>` in `queryStatement.relations` or `constraint.relations` (only
+  `constraint` in find-by-id) (D2, D5). For a module that is itself `table` AND has such a relation:
+  the root and nested calls coexist and share one `contentLanguage`. For a module with neither: the
+  output is byte-identical to the current render. Verify they fail.
+- [ ] 4.2 GREEN: implement 4.1 in the four handler templates, gated by one computed boolean shared by
+  the templates (D6). Verify 4.1 passes.
+- [ ] 4.3 RED: render-and-assert tests for the four read service templates: one private
+  `flatten<Relation>I18n` per qualifying relation, applied to every returned row (paginate rows, get
+  rows, find, find-by-id). It returns the row untouched when the relation is null or absent, drops
+  the companion key, and types the companion row by intersection with the `@api/graphql` type, with
+  no `as unknown as` (HR-ACL-001) (D3). Include a composition case with the root `flattenI18n`, and a
+  byte-identical control. Verify they fail.
+- [ ] 4.4 GREEN: implement 4.3 in the four service templates. Verify 4.3 passes.
+- [ ] 4.5 RED → GREEN: render-and-assert tests for the four read resolver and four read controller
+  templates (`find`, `find-by-id`, `get`, `paginate`). `@ContentLanguage()` and
+  `meta: { contentLanguage }` are emitted when the module is `table`-i18n OR has a qualifying relation.
+  The parameter is placed after `@Timezone()`, and the `@TenantConstraint` indices are unchanged
+  (hasTenant fixture). Unrelated modules are byte-identical. Implement, then verify the tests pass.
+- [ ] 4.6 Type-check the emitted code: render the fixture consumer and run `tsc --noEmit` over it (or
+  the CLI's existing compile-check harness for generated output, if one exists). Verify it exits 0.
+  A render test alone does not prove the flatten typechecks.
+
+## 5. Generator — frontend columns template
+
+- [ ] 5.1 RED → GREEN: render-and-assert tests for
+  `codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta`. FK many-to-one and has-one
+  branches over a target whose display field is `isTableI18nDisplayField` emit
+  `id: '<rel>.<field>'` and `accessorFn: (row) => row.<rel>?.<field> ?? ''`, with no `sortable`,
+  `searchable` or `filterable`, `exportable: true`, and the one-line reason comment (D9). Embedded and
+  plain targets are byte-identical. Implement, then verify the tests pass.
+- [ ] 5.2 Run the full `pnpm cli:test` and `pnpm cli:build`. Verify both exit 0.
+
+## 6. Regenerate the consumers
+
+- [ ] 6.1 Rebuild the CLI binary for the worktree (`catalyst-cli` skill, "Execution contexts"), then
+  regenerate the backend AND frontend of `common/administrative-area-level-1`,
+  `common/administrative-area-level-2`, `common/administrative-area-level-3` and
+  `business-partner-portal/legal-entity` with `--force`. Verify the regen log lists the expected
+  files.
+- [ ] 6.2 Reconcile every `.origin` one file at a time, relevance first, then authorship
+  (`.claude/skills/catalyst-cli/SKILL.md`, HR-CODEGEN-001). Accept the hunks of this change: nested
+  `add`, flatten, `@ContentLanguage`, and the display-only `country.name` column, which replaces the
+  hand-written `iso3166Alpha2` workaround and its comment. Keep unrelated customizations. Also check
+  the files the regen rewrites with NO `.origin` (the skill's blind-spot section). Verify
+  `catalyst origin list` is empty and `git diff` shows only this change's hunks.
+- [ ] 6.3 Run the e2e from 1.1 and 1.2. Verify both are GREEN, and update `design.md` § Measurements
+  M1/M2 with the green result.
+- [ ] 6.4 Run `pnpm --filter aurora-back build`, `pnpm --filter aurora-back test`, the frontend build,
+  and `tsc --noEmit` on both apps. Verify all exit 0 (a green exit alone is not proof: check that
+  `tsc` saw the regenerated files).
+- [ ] 6.5 Run the app (`pnpm dev`) and open the four lists. Verify the country column shows the
+  translated name, has no sort header, search does not target it, and switching the panel language
+  changes the name.
+
+## 7. Documentation and release
+
+- [ ] 7.1 Update `.claude/skills/catalyst-langs/SKILL.md` §4 with the current state: a `table`-i18n
+  field is translated through a cardinality-one relation when the client requests the relation, and
+  it is display-only (no search or sort, scope B). Then invoke
+  `.claude/skills/catalyst-update-skill-registry/SKILL.md` and verify `REGISTRY.md` reflects it.
+- [ ] 7.2 Update the TSDoc of `CoreAddI18nConstraintService.add` with the path semantics (one short
+  paragraph, the WHY of the walk rules). Verify core-back builds.
+- [ ] 7.3 Tick every acceptance criterion of Backlog task T-182 with its evidence (`file:line` plus
+  the covering test) BEFORE opening the PR.
+- [ ] 7.4 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR (4.1.0 →
+  4.2.0), because `add` gains the path semantics. After release, check how the packager sets the
+  scaffold's `@aurorajs.dev/core-back` range (`packages/cli/src/templates/backend/application/package.json:33`,
+  today `^4.1.0`) and raise its floor to `^4.2.0` through that mechanism. Record both in the PR body
+  as pending owner steps.
+
+## 8. Verification gates (fresh context, never the implementer)
+
+- [ ] 8.1 SPEC CONFORMITY: a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests) walks
+  every requirement and scenario of both delta specs and classifies each as implemented, partial or
+  missing, with `file:line` and the covering test. Checked boxes do not count as evidence. Any
+  partial or missing item goes back to implementation before 8.2.
+- [ ] 8.2 SECURITY REVIEW: `/security-review` over the change's diff. Surface: the handlers now
+  rewrite a client-supplied `constraint` (the GraphQL `constraint` argument is client input), and the
+  flatten sits in front of `@Format`'s masking. Confirm that no client node can make the service load
+  a relation the client could not already request, and that masking still applies to the final
+  shape. Fix confirmed findings before 8.3.
+- [ ] 8.3 FINAL VERIFICATION: `judgment-day` (two blind judges → orchestrator verifies every severe
+  finding → fix → one scoped re-judge) plus `/code-review high` (Framework mode). The judges MUST
+  judge test quality: for each new test, "would it fail if the logic it covers broke?". Record the
+  verdict.
+
+## 9. Pre-push (last file-writing steps)
+
+- [ ] 9.1 Regenerate the packager mirror: `node scripts/packager/publish.mjs`, then
+  `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo`
+  and `pnpm test:packager`. Commit the mirror.
+- [ ] 9.2 Run `pnpm cli:test` again after the mirror commit (it wakes `cli-tests.yml`). Verify
+  exit 0, then push and open the PR to `main` in Spanish, with M1–M3 and the owner's pending release
+  step (7.4) in the body.
+
+> **No `/business-rules:promote` task.** The proposal declares only `mantiene` and no `Nuevas`.
+> **No `/harness-rules:promote` task.** No such lifecycle exists, and no HR is derogated.
