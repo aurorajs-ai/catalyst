@@ -7,12 +7,6 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 hasCustomFields: true
-customFieldValueIndexNames:
-  fk: fixture_cfp_cfv_parent_id
-  definitionId: fixture_cfp_cfv_definition_id
-  valueOptionId: fixture_cfp_cfv_value_option_id
-  valueOptionIds: fixture_cfp_cfv_value_option_ids
-  unique: fixture_cfp_cfv_parent_definition_uniq
 i18nStrategy: table
 front:
   outlineIcon: lucidePuzzle

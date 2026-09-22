@@ -308,31 +308,24 @@ export function getCustomFieldValueFieldSchemaEntries(
  * exists to prevent. Guarded by
  * `test/generator/domain/custom-field-value-index-parity.test.ts`.
  *
- * KNOWN LIMIT: `tableName` embeds the module name and the FK field
- * (`<module>Id`) embeds it again, so a long module name can push the
- * composite-unique default past Postgres' 63-char cap — `indexesManager` then
- * truncates with a warning, and throws if two names collapse. That budget
- * allows module names up to ~11 snake_case chars; longer names need shorter
- * modules or the `customFieldValueIndexNames` per-consumer escape hatch
- * (`ModuleDefinitionSchema`, exercised by the `fixture/custom-field-parent`
- * and `fixture/custom-field-child` fixture modules). Absent (the common
- * case), every entry keeps the qualified default with NO explicit
- * `indexName` — required for the `iam/tag` consumer-parity guard
- * (`custom-field-value-index-parity.test.ts`) to keep holding.
+ * `tableName` embeds the module name and the FK field (`<module>Id`) embeds
+ * it again, so a long module name can push the composite-unique default past
+ * Postgres' 63-char cap — `indexesManager`'s own `shortenIdentifier` handles
+ * that automatically (a deterministic hash-suffixed shortening of the FULL
+ * name, no author action needed), so no per-consumer override exists or is
+ * needed here (owner decision, T-163 addendum — see `code-gen.ts`).
  */
 export function buildCustomFieldValueIndexProperties(schema: ModuleDefinitionSchema): Property[] {
   const fkName = getCustomFieldValueForeignKeyName(schema);
-  const overrides = schema.customFieldValueIndexNames;
 
   return [
-    { index: 'index', indexName: overrides?.fk, name: fkName, type: 'id' },
-    { index: 'index', indexName: overrides?.definitionId, name: 'definitionId', type: 'id' },
-    { index: 'index', indexName: overrides?.valueOptionId, name: 'valueOptionId', type: 'id' },
-    { index: 'index', indexName: overrides?.valueOptionIds, name: 'valueOptionIds', type: 'id' },
+    { index: 'index', name: fkName, type: 'id' },
+    { index: 'index', name: 'definitionId', type: 'id' },
+    { index: 'index', name: 'valueOptionId', type: 'id' },
+    { index: 'index', name: 'valueOptionIds', type: 'id' },
     {
       index: 'unique',
       indexFields: [fkName, 'definitionId'],
-      indexName: overrides?.unique,
       name: `${fkName}DefinitionIdUnique`,
       type: 'id',
     },

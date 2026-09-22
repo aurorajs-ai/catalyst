@@ -3,6 +3,8 @@
  * importManager, constructorInjectorManager, returnTypeManager, indexesManager, variablesInjectorManager.
  */
 
+import crypto from 'node:crypto';
+
 import type {
     ConstructorInjectionStatement,
     ImportStatement,
@@ -180,6 +182,46 @@ export interface IndexesManagerOptions {
     tableName: string;
 }
 
+/** Hex characters of the SHA-256 digest kept by {@link shortenIdentifier} (owner decision, T-163 addendum). */
+const SHORTENED_IDENTIFIER_HASH_LENGTH = 10;
+
+/**
+ * Deterministically shortens a Postgres identifier that exceeds `maxLength`
+ * (default the 63-char Postgres limit): a readable prefix of the FULL
+ * original name, an underscore separator, and a {@link SHORTENED_IDENTIFIER_HASH_LENGTH}-hex-char
+ * SHA-256 digest of the FULL original name (never of the truncated prefix —
+ * hashing only the prefix would let two names that merely share their first
+ * N characters collapse onto the same shortened value, which is the exact
+ * incident this function replaces: plain `.slice(0, 63)` truncation silently
+ * collided two differently-suffixed long names on the same table).
+ *
+ * A name that already fits is returned byte-identical — this is a strict
+ * no-op below the limit, so every existing short name (the overwhelming
+ * majority) is untouched. Same input always produces the same output; two
+ * DIFFERENT full names collide only in the astronomically unlikely case of a
+ * genuine SHA-256 collision within the kept hex prefix — `indexesManager`
+ * still guards that case with a thrown Error, same as any other duplicate.
+ *
+ * Mirrors the shape drizzle-kit itself uses for generated FK constraint names
+ * (a short opaque id, never a hopeful truncation) — see the `*_fkey` names in
+ * any generated `migration.sql`.
+ */
+export function shortenIdentifier(
+    name: string,
+    maxLength: number = POSTGRES_IDENTIFIER_MAX_LENGTH,
+): string {
+    if (name.length <= maxLength) return name;
+
+    const hash = crypto
+        .createHash('sha256')
+        .update(name)
+        .digest('hex')
+        .slice(0, SHORTENED_IDENTIFIER_HASH_LENGTH);
+    const prefixLength = maxLength - SHORTENED_IDENTIFIER_HASH_LENGTH - 1; // -1 for the '_' separator
+
+    return `${name.slice(0, prefixLength)}_${hash}`;
+}
+
 /**
  * Generate Drizzle `index()`/`uniqueIndex()` builder calls from `Property[]`
  * (successor of the Sequelize `@Table` `indexes:` array emission). Each entry
@@ -198,14 +240,14 @@ export interface IndexesManagerOptions {
  * access into the pgTable object, not DB identifiers.
  *
  * ANY resolved name (qualified default AND explicit `indexName`) exceeding
- * Postgres' 63-char identifier limit is truncated deterministically
- * (`.slice(0, 63)`) with a `console.warn` — otherwise Postgres itself would
- * silently truncate at `CREATE INDEX` time, and a long `tableName` feeding
- * explicit names would reintroduce silent overflow through that branch. If
- * two index names on the SAME table resolve to the same value — same field
- * set indexed twice, duplicated explicit `indexName`s, or truncation collapse
- * — generation fails with a thrown Error: better to fail at `generate` time
- * than at migration/`CREATE INDEX` time.
+ * Postgres' 63-char identifier limit is shortened deterministically by
+ * {@link shortenIdentifier} — no warning, no YAML escape hatch: the shortened
+ * name is a pure function of the full original name, so it is reproducible
+ * and requires no author action. If two index names on the SAME table still
+ * resolve to the same value — same field set indexed twice, duplicated
+ * explicit `indexName`s, or (astronomically unlikely) a genuine hash
+ * collision — generation fails with a thrown Error: better to fail at
+ * `generate` time than at migration/`CREATE INDEX` time.
  */
 /**
  * Trailing `i18n`/`_i18n` suffix (case-insensitive) on a physical table
@@ -246,20 +288,11 @@ export function indexesManager({
             ? toSnakeCase(indexProperty.indexName)
             : `${tableNameSnake}_${fields.map((f) => toSnakeCase(f)).join('_')}`;
 
-        let name = resolvedName;
-        if (resolvedName.length > POSTGRES_IDENTIFIER_MAX_LENGTH) {
-            name = resolvedName.slice(0, POSTGRES_IDENTIFIER_MAX_LENGTH);
-            const recommendation = indexProperty.indexName
-                ? `Shorten the explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}'.`
-                : `Set an explicit 'indexName' in the YAML for property '${indexProperty.name}' on table '${tableName}' to control the name.`;
-            console.warn(
-                `[codegen] Drizzle index name '${resolvedName}' (${resolvedName.length} chars) exceeds Postgres' ${POSTGRES_IDENTIFIER_MAX_LENGTH}-char identifier limit and was truncated to '${name}'. ${recommendation}`,
-            );
-        }
+        const name = shortenIdentifier(resolvedName);
 
         if (usedNames.has(name)) {
             throw new Error(
-                `[codegen] Duplicate Drizzle index name '${name}' on table '${tableName}'. Possible causes: the same field set indexed twice (e.g. a unique and a plain index over the same fields), two properties declaring the same explicit 'indexName', or two long names collapsing to the same value after truncation at ${POSTGRES_IDENTIFIER_MAX_LENGTH} chars. Set distinct explicit 'indexName' values in the YAML to disambiguate.`,
+                `[codegen] Duplicate Drizzle index name '${name}' on table '${tableName}'. Possible causes: the same field set indexed twice (e.g. a unique and a plain index over the same fields), two properties declaring the same explicit 'indexName', or (astronomically unlikely) two distinct long names hashing to the same shortened value. Set distinct explicit 'indexName' values in the YAML to disambiguate.`,
             );
         }
 

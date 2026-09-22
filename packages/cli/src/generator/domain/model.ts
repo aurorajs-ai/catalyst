@@ -297,27 +297,6 @@ export interface ModuleDefinitionSchema {
   aggregateName: string;
   aggregateProperties: Property[];
   boundedContextName: string;
-  /**
-   * Per-consumer escape hatch for the `hasCustomFields` satellite value
-   * table's index names (design.md, add-custom-fields change). The default
-   * (`indexesManager`'s qualified `<tableName>_<fields>` naming, no
-   * override) embeds the bounded context AND module name twice over — once
-   * in the value table's own name, once in the FK column name
-   * (`<module>Id`) — which budgets module names to roughly 11 snake_case
-   * characters before the composite-unique index truncates at Postgres'
-   * 63-char limit and risks colliding with a sibling index (see
-   * `custom-field-value.ts`'s `buildCustomFieldValueIndexProperties`
-   * JSDoc). Optional and default-absent: a schema that does not declare
-   * this keeps the untouched default naming — required for the `iam/tag`
-   * consumer-parity guard (`custom-field-value-index-parity.test.ts`) to
-   * keep holding. Keys map 1:1 to the five index entries
-   * `buildCustomFieldValueIndexProperties` emits: `fk` (the parent FK
-   * column), `definitionId`, `valueOptionId`, `valueOptionIds`, and
-   * `unique` (the composite `(fk, definitionId)` unique index).
-   */
-  customFieldValueIndexNames?: Partial<
-    Record<'definitionId' | 'fk' | 'unique' | 'valueOptionId' | 'valueOptionIds', string>
-  >;
   /** Templates skipped when generating this module. */
   excludedFiles?: string[];
   /** CRUD operations skipped when generating this module. */
