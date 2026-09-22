@@ -8,6 +8,12 @@
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
   const customFieldValueServiceSymbol = it.customFieldValue.getCustomFieldValueServiceSymbol(it.schema);
+  /* T-163 finding 7: the add-translation probe below (isI18nTable branch)
+     reads a possibly-PRE-EXISTING base row by id before any write. Without
+     tenant scoping, a hasTenant module would let it read (and validate the
+     write plan against) another tenant's persisted row. Gated to the exact
+     case the probe exists for and the risk applies to. */
+  const needsCreateProbeTenantConstraint = hasCustomFields && isI18nTable && Boolean(it.schema.hasTenant);
   let importsArray = [
     {
       items: (() => {
@@ -41,12 +47,13 @@
     },
     {
       items: (() => {
-        const items = isI18nTable
+        let items = isI18nTable
           ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta']
           : isI18nEmbedded
             ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta']
             : ['ApplySchema', 'EmitEvent', 'HandlerMeta'];
-        return hasCustomFields ? [...items, 'DRIZZLE_CONNECTION', 'type DrizzleDatabaseLike'] : items;
+        if (hasCustomFields) items = [...items, 'DRIZZLE_CONNECTION', 'type DrizzleDatabaseLike'];
+        return needsCreateProbeTenantConstraint ? [...items, 'QueryStatement'] : items;
       })(),
       path: it.config.AURORA_CORE_BACK,
     },
@@ -90,6 +97,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     <% if (it.schema.hasTenant) { -%>
     account: IamAccount,
     <% } -%>
+    <% if (needsCreateProbeTenantConstraint) { -%>
+    constraint?: QueryStatement,
+    <% } -%>
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
@@ -111,7 +121,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
       <% } -%>
+      <% if (needsCreateProbeTenantConstraint) { -%>
+      constraint,
+      <% } else { -%>
       {},
+      <% } -%>
       handlerMeta,
     );
     const writePlan = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase

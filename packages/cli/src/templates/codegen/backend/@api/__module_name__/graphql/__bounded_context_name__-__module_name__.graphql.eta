@@ -266,6 +266,14 @@ input <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.t
     deleteById: isAllowedResolver('deleteById', `${bcKebab}-delete-${moduleKebab}-by-id.resolver.ts`),
     delete: isAllowedResolver('delete', `${bcKebab}-delete-${modulesKebab}.resolver.ts`),
   };
+  /* T-163 finding 7 — see the create handler template for the full rationale.
+     Gated to the exact case the add-translation probe exists for AND the
+     tenant-leak risk applies to. */
+  const needsCreateProbeTenantConstraint =
+    Boolean(it.schema.hasCustomFields) &&
+    it.i18nStrategy === 'table' &&
+    it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []) &&
+    Boolean(it.schema.hasTenant);
   const hasProperties = it.filters.hasProperties(it.schema.aggregateProperties);
   const emitsQuery = (hasProperties && Object.values(allowedQueries).some(Boolean)) || it.filters.hasAdditionalApiQueries(it.schema.additionalApis);
   const emitsMutation = (hasProperties && Object.values(allowedMutations).some(Boolean)) || it.filters.hasAdditionalApiMutations(it.schema.additionalApis);
@@ -359,6 +367,9 @@ type Mutation {
 <% if (allowedMutations.create) { -%>
   <%= it.fmt.toCamelCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>(
     payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Input!
+<% if (needsCreateProbeTenantConstraint) { -%>
+    constraint: QueryStatementInput
+<% } -%>
   ): <%= it.schema.aggregateName %>
 
 <% } -%>
