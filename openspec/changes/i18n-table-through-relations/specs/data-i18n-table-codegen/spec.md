@@ -50,15 +50,18 @@ before this change.
 
 ### Requirement: Read handlers translate a table-i18n relation only when it is requested
 
-For every many-to-one or one-to-one relation whose TARGET aggregate declares `i18nStrategy: table`
-with at least one `isI18n` field, the generated `find`, `find-by-id`, `get` and `paginate` read paths
-SHALL request that target's language-filtered companion rows under the relation. They SHALL do so
-only when the client's query or constraint already requests that relation. They SHALL NOT make any
-relation load that the client did not request. The consumer's YAML SHALL NOT need any new
-declaration: the relation declares the load, and the target declares that it is `table`-i18n. No
-code SHALL be emitted for relations into a target that is not `table`-i18n, for to-many relations, or
-for relations more than one hop deep. Cross-BC relations SHALL keep using the declarative persistence
-relations only, with no new cross-BC import (per HR-BRIDGES-002).
+For every many-to-one relation, or one-to-one relation WITH AN OWNED FOREIGN KEY COLUMN
+(BelongsTo — the property carries `relationship.field`), whose TARGET aggregate declares
+`i18nStrategy: table` with at least one `isI18n` field, the generated `find`, `find-by-id`, `get`
+and `paginate` read paths SHALL request that target's language-filtered companion rows under the
+relation. They SHALL do so only when the client's query or constraint already requests that
+relation. They SHALL NOT make any relation load that the client did not request. The consumer's
+YAML SHALL NOT need any new declaration: the relation declares the load, and the target declares
+that it is `table`-i18n. No code SHALL be emitted for relations into a target that is not
+`table`-i18n, for to-many relations, for an inverse one-to-one relation with no owned foreign key
+column (HasOne — no physical column on this side to key the load from), or for relations more than
+one hop deep. Cross-BC relations SHALL keep using the declarative persistence relations only, with
+no new cross-BC import (per HR-BRIDGES-002).
 
 #### Scenario: requested relation comes back translated in the request language
 
@@ -100,6 +103,14 @@ relations only, with no new cross-BC import (per HR-BRIDGES-002).
 
 - **WHEN** a module's relation targets an aggregate with `embedded` or no i18n strategy
 - **THEN** the generated read handlers and services are identical to the output before this change
+
+#### Scenario: inverse one-to-one relation is a non-goal
+
+- **WHEN** a module has an inverse one-to-one (HasOne) navigation into a `table`-i18n target, with no
+  owned foreign key column on this side
+- **THEN** no `add`/flatten code is emitted for that relation, and the frontend list column over its
+  display field keeps its pre-existing sortable/searchable/filterable behaviour (no display-only
+  treatment) — the read-through-relation mechanism covers only the FK-owning side
 
 ### Requirement: The related sub-record exposes the translated fields as scalars before formatting
 
