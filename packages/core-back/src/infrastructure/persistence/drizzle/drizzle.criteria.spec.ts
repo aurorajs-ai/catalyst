@@ -245,7 +245,7 @@ describe('DrizzleCriteria', () => {
       expect(merged.where).toEqual({ name: { eq: 'x' } });
     });
 
-    it('turns a client relation "true" into the object node the constraint adds (D5, i18n-table-through-relations)', () => {
+    it('turns a client relation "true" into the object node the constraint adds', () => {
       // The list client sends `relations: { country: true }`; the generated
       // read handler's nested `add()` writes an object node with a filtered
       // `countryI18n` companion under the SAME relation name. The merge must

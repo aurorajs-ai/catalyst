@@ -1,6 +1,5 @@
 /**
- * Backend codegen — i18n `table`-strategy READ THROUGH A RELATION
- * (i18n-table-through-relations, T-182; design.md D2/D3/D5/D6).
+ * Backend codegen — i18n `table`-strategy READ THROUGH A RELATION.
  *
  * `i18n-table-read.test.ts` covers the ROOT case: an aggregate whose OWN
  * `i18nStrategy` is `table` translates ITSELF. This file covers the
@@ -14,10 +13,10 @@
  *  - forward `Content-Language` (resolver/controller) whenever the module is
  *    itself `table`-i18n OR has a qualifying relation;
  *  - guard the nested `add(...)` call on the CLIENT already having requested
- *    the relation (D5) — never an unconditional eager-load;
+ *    the relation — never an unconditional eager-load;
  *  - flatten the companion row onto the relation's own sub-record, typed by
  *    intersection with the target's `@api/graphql` shape (no `as unknown as`);
- *  - leave a module with NEITHER byte-identical to today's render.
+ *  - emit none of this plumbing for a module with neither condition.
  *
  * Fixtures on disk (`__fixtures__/cliter/`): `common/country` (table-i18n
  * target, `name`+`slug` isI18n — mirrors the real aggregate),
@@ -107,7 +106,7 @@ const CONSUMER_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'administrative-areas-level1',
 };
 
-/** hasTenant variant of the consumer above — proves @TenantConstraint indices are untouched (D6). */
+/** hasTenant variant of the consumer above — proves @TenantConstraint indices are untouched. */
 const TENANT_CONSUMER_SCHEMA: ModuleDefinitionSchema = {
   ...CONSUMER_SCHEMA,
   aggregateProperties: [
@@ -117,7 +116,7 @@ const TENANT_CONSUMER_SCHEMA: ModuleDefinitionSchema = {
   hasTenant: true,
 };
 
-/** the consumer is ITSELF table-i18n AND has a relation into another table-i18n target (coexistence, D2). */
+/** the consumer is ITSELF table-i18n AND has a relation into another table-i18n target (coexistence). */
 const COMBO_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'BusinessPartnerPortalLegalEntity',
   aggregateProperties: [
@@ -186,8 +185,31 @@ const PLAIN_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'tags',
 };
 
-function extractTenantConstraintLine(source: string): string | undefined {
-  return source.split('\n').find((line) => line.includes('@TenantConstraint('));
+// Extracts the ORDERED parameter names of the rendered `async main(...)` signature (resolver,
+// controller, or handler), stripping each parameter's decorator (`@Args('query')`, `@Body(...)`,
+// `@Timezone()`, `@CurrentAccount()`, ...). The closing `)` of the parameter list is always on its
+// own line in every one of these templates, which disambiguates it from a decorator's own
+// parenthesized argument (e.g. `@Args('query')`) earlier in the same block.
+function extractMainParamNames(source: string): string[] {
+  const match = source.match(/async main\(([\s\S]*?)\n\s*\)(?::\s*Promise<[\s\S]*?>)?\s*\r?\n\s*\{/);
+  if (!match) throw new Error('async main(...) signature not found in rendered output');
+
+  return match[1]
+    .split(',')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => {
+      const withoutDecorator = line.replace(/^@\w+\([^)]*\)\s*/, '');
+      const nameMatch = withoutDecorator.match(/^(\w+)/);
+      if (!nameMatch) throw new Error(`could not extract a parameter name from '${line}'`);
+      return nameMatch[1];
+    });
+}
+
+function extractTenantConstraintIndex(source: string): number {
+  const match = source.match(/@TenantConstraint\(\{[^}]*constraintIndex:\s*(\d+)/);
+  if (!match) throw new Error('@TenantConstraint(...) not found in rendered output');
+  return Number(match[1]);
 }
 
 function withFixturesCwd<T>(fn: () => T): T {
@@ -243,7 +265,7 @@ describe('backend codegen — i18n table-strategy READ THROUGH A RELATION', () =
           expect(out).to.not.contain('contentLanguage');
         });
 
-        it('a module with neither is byte-identical to the pre-existing render (no i18n plumbing at all)', () => {
+        it('emits none of the relation-i18n code for a module without a qualifying relation', () => {
           const out = withFixturesCwd(() => render(tpl, buildTemplateData(PLAIN_SCHEMA)));
           expect(out).to.not.contain('CoreAddI18nConstraintService');
           expect(out).to.not.contain('ContentLanguage');
@@ -310,7 +332,7 @@ describe('backend codegen — i18n table-strategy READ THROUGH A RELATION', () =
           expect(out).to.not.contain('flattenSectionI18n');
         });
 
-        it('a module with neither is byte-identical (no flatten method at all)', () => {
+        it('emits no flatten method for a module without a qualifying relation', () => {
           const out = withFixturesCwd(() => render(tpl, buildTemplateData(PLAIN_SCHEMA)));
           expect(out).to.not.contain('flattenI18n');
           expect(out).to.not.contain('flattenCountryI18n');
@@ -347,19 +369,33 @@ describe('backend codegen — i18n table-strategy READ THROUGH A RELATION', () =
           expect(out).to.not.contain('ContentLanguage');
         });
 
-        it('a module with neither does NOT gain the parameter (byte-identical control)', () => {
+        it('a module with neither does NOT gain the parameter', () => {
           const out = withFixturesCwd(() => render(tpl, buildTemplateData(PLAIN_SCHEMA)));
           expect(out).to.not.contain('ContentLanguage');
         });
 
-        it('hasTenant: @TenantConstraint indices are unaffected by the added parameter', () => {
+        // The `constraintIndex` a `@TenantConstraint(...)` decorator carries is a POSITIONAL
+        // index into `main(...)`'s parameter list. `@ContentLanguage()` is appended AFTER
+        // `@Timezone()`, never inserted before `constraint` — so `constraintIndex` must still
+        // point at the ACTUAL `constraint` parameter once the trailing Content-Language
+        // parameter is present. A test that only compares the literal `@TenantConstraint(...)`
+        // line across two renders would stay green even if BOTH renders computed the wrong
+        // index the same way — it proves nothing about where `constraint` really sits.
+        it('hasTenant: constraintIndex still points at the actual constraint parameter, and @ContentLanguage() follows @Timezone()', () => {
           const out = withFixturesCwd(() => render(tpl, buildTemplateData(TENANT_CONSUMER_SCHEMA)));
-          const withoutRelation = withFixturesCwd(() =>
-            render(tpl, buildTemplateData({ ...TENANT_CONSUMER_SCHEMA, aggregateProperties: TENANT_CONSUMER_SCHEMA.aggregateProperties.filter((p) => !p.relationship) })),
-          );
-          // Same @TenantConstraint(...) line whether or not the relation (and thus the trailing
-          // Content-Language parameter) is present — the index formula must not shift.
-          expect(extractTenantConstraintLine(out)).to.equal(extractTenantConstraintLine(withoutRelation));
+
+          const params = extractMainParamNames(out);
+          const timezoneIndex = params.indexOf('timezone');
+          const contentLanguageIndex = params.indexOf('contentLanguage');
+          expect(timezoneIndex, 'timezone param must be present').to.be.greaterThan(-1);
+          expect(contentLanguageIndex, 'contentLanguage param must be present').to.be.greaterThan(-1);
+          expect(contentLanguageIndex).to.be.greaterThan(timezoneIndex);
+
+          const constraintIndex = extractTenantConstraintIndex(out);
+          expect(
+            params[constraintIndex],
+            `constraintIndex ${constraintIndex} must resolve to the 'constraint' parameter, got '${params[constraintIndex]}' (params: ${params.join(', ')})`,
+          ).to.equal('constraint');
         });
       });
     }

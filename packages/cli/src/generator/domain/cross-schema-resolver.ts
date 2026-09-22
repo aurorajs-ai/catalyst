@@ -108,11 +108,11 @@ export interface TargetDisplayFieldInfo {
   isEmbeddedI18n: boolean;
   /**
    * `true` iff `name` is an `isI18n` property AND the target IS table-strategy
-   * (i18n-table-through-relations, T-182, design.md D9) — the mirror image of
-   * `isEmbeddedI18n`. Drives the frontend relation column's display-only
-   * emission: the value is translated server-side through the relation and
-   * has no column of its own on the target's table, so the column must not
-   * declare `sortable`/`searchable`/`filterable`.
+   * — the mirror image of `isEmbeddedI18n`. Drives the frontend relation
+   * column's display-only emission (FK/BelongsTo branch only — the owned-FK
+   * side the backend actually translates through the relation): the value is
+   * translated server-side and has no column of its own on the target's
+   * table, so the column must not declare `sortable`/`searchable`/`filterable`.
    */
   isTableI18nDisplayField: boolean;
   /**
@@ -174,9 +174,9 @@ export function getTargetDisplayFieldInfo(
   const property = targetSchema.aggregateProperties.find((p) => p.name === name);
   const embedded = isEmbeddedI18n(Boolean(property?.isI18n), targetSchema.i18nStrategy);
   // Mirror image of `embedded`: the display field is translated through a
-  // relation, not embedded on the same row (i18n-table-through-relations,
-  // T-182, D9). Mutually exclusive with `embedded` — `isEmbeddedI18n` only
-  // ever turns true under a non-`'table'` strategy.
+  // relation, not embedded on the same row. Mutually exclusive with
+  // `embedded` — `isEmbeddedI18n` only ever turns true under a non-`'table'`
+  // strategy.
   const isTableI18nDisplayField =
     targetSchema.i18nStrategy === 'table' && Boolean(property?.isI18n);
 
@@ -243,8 +243,7 @@ export function getTargetDisplayFieldTemplate(
 
 /**
  * One of `schema`'s cardinality-one relations whose TARGET declares
- * `i18nStrategy: 'table'` with at least one `isI18n` field
- * (i18n-table-through-relations, T-182, design.md D8).
+ * `i18nStrategy: 'table'` with at least one `isI18n` field.
  */
 export interface I18nTableRelationInfo {
   /** Camel-cased `isI18n` property names of the target, in YAML order (e.g. `['name', 'slug']`). */
@@ -265,10 +264,9 @@ export interface I18nTableRelationInfo {
  * An inverse one-to-one nav (no owned FK column, `relationship.field === ''`)
  * is excluded: it has no physical column on THIS side, so it is not one of
  * the relations the read handlers add a language-filtered companion load
- * for (design.md D8, "non-goals"). To-many relations (one-to-many,
- * many-to-many) are excluded for the same reason the proposal names them a
- * non-goal — no consumer needs them and the flatten/guard shape assumes a
- * single related row.
+ * for — a non-goal. To-many relations (one-to-many, many-to-many) are
+ * excluded for the same reason — no consumer needs them and the
+ * flatten/guard shape assumes a single related row.
  *
  * Reuses {@link getI18nTableRelationLabel} and the same
  * `getI18nProperties` + `getPropertyName` chain the root i18n-table

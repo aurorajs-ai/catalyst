@@ -1,6 +1,5 @@
 /**
- * Compile-check (typecheck) test for the i18n READ-THROUGH-A-RELATION codegen
- * (i18n-table-through-relations, T-182, task 4.6).
+ * Compile-check (typecheck) test for the i18n READ-THROUGH-A-RELATION codegen.
  *
  * `i18n-table-through-relations.test.ts` only asserts the RENDERED STRING of
  * the four read services' `flatten<Relation>I18n` method. This file compiles
@@ -8,8 +7,8 @@
  * never `transpileModule`, which skips typechecking) against a faithful
  * ambient `@api/graphql` pair (`CommonAdministrativeAreaLevel1` +
  * `CommonCountry`, mirroring the real generated contract: the target's
- * translated fields are nullable in the read type per the D6b "nullable
- * read under table" contract) — proving the parameter's intersection type
+ * translated fields read back nullable when the requested language has no
+ * matching companion row) — proving the parameter's intersection type
  * (`Agg & { <relation>?: (<Target> & { <label>?: Pick<...>[] }) | null }`)
  * is not just render-clean but ACTUALLY typechecks, exactly as `i18n-table
  * -typecheck.test.ts` does for the ROOT case's `flattenI18n`.
@@ -113,8 +112,8 @@ declare module '@nestjs/common' {
 /**
  * Faithful ambient `@api/graphql` pair — `CommonCountry`'s translated fields
  * (`name`, `slug`) are NULLABLE in the read type, mirroring the real
- * generated contract for a `table`-i18n aggregate (design.md D6b of the
- * archived add-i18n-table-codegen change).
+ * generated contract for a `table`-i18n aggregate: a row with no matching
+ * translation reads back with those fields `null`, never throws.
  */
 const API_GRAPHQL_AMBIENT = `
 declare module '@api/graphql.js' {

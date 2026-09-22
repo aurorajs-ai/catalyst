@@ -138,9 +138,8 @@ describe('CoreAddI18nConstraintService', () => {
     });
   });
 
-  // i18n-table-through-relations (T-182): the second argument gains dotted-path
-  // semantics. Every case here must fail if the relation walk is broken — no
-  // mock of `add` itself.
+  // The second argument carries dotted-path semantics. Every case here must
+  // fail if the relation walk is broken — no mock of `add` itself.
   describe('dotted relation path — language-filtered companion load through a relation', () => {
     test('nested path on an empty constraint creates the intermediate node', async () => {
       expect(

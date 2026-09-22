@@ -83,8 +83,8 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
 <% } -%>
 <% for (const relation of i18nTableRelations) { -%>
   // Flattens the joined `<%= relation.i18nRelationLabel %>` companion row of the `<%= relation.relationField %>`
-  // relation (i18n-table-through-relations, T-182, design.md D3) — the related sub-record exposes
-  // the translated fields as top-level scalars, not nested under the companion relation.
+  // relation — the related sub-record exposes the translated fields as top-level scalars, not
+  // nested under the companion relation.
   private flatten<%= it.fmt.toPascalCase(relation.relationField) %>I18n(
     row: <%= it.schema.aggregateName %> & {
       <%= relation.relationField %>?: (<%= relation.targetAggregateName %> & { <%= relation.i18nRelationLabel %>?: Pick<<%= relation.targetAggregateName %>, <% for (const [i, name] of relation.i18nFieldNames.entries()) { -%>'<%= name %>'<% if (i < relation.i18nFieldNames.length - 1) { -%> | <% } -%><% } -%>>[] }) | null;

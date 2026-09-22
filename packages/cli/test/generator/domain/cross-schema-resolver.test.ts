@@ -176,9 +176,9 @@ describe('cross-schema-resolver', () => {
       });
     });
 
-    // i18n-table-through-relations (T-182, D9): the mirror image of the
-    // embedded case above — same fixture SHAPE (isI18n displayField), opposite
-    // strategy, so `isTableI18nDisplayField` is the one that flips.
+    // Mirror image of the embedded case above — same fixture SHAPE (isI18n
+    // displayField), opposite strategy, so `isTableI18nDisplayField` is the
+    // one that flips.
     it('target with table-strategy i18n displayField reports isTableI18nDisplayField: true, not embedded', () => {
       const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section-table'));
 
@@ -219,8 +219,8 @@ describe('cross-schema-resolver', () => {
     });
   });
 
-  // i18n-table-through-relations (T-182, design.md D8): the generator's knowledge of which of a
-  // consumer's cardinality-one relations point at a `table`-i18n target.
+  // The generator's knowledge of which of a consumer's cardinality-one
+  // relations point at a `table`-i18n target.
   describe('getI18nTableRelations', () => {
     it('a many-to-one relation into a table-i18n target with isI18n fields yields one entry', () => {
       const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
