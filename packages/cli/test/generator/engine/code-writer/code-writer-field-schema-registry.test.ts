@@ -72,6 +72,7 @@ function makeSchema(
   moduleName: string,
   moduleNames: string,
   aggregateName: string,
+  hasCustomFields = false,
 ): ModuleDefinitionSchema {
   return {
     aggregateName,
@@ -81,6 +82,7 @@ function makeSchema(
     ],
     boundedContextName,
     hasAuditing: false,
+    hasCustomFields,
     hasOAuth: false,
     hasTenant: false,
     moduleName,
@@ -179,6 +181,90 @@ describe('CodeWriter.registerModuleInFieldSchemaRegistry', () => {
 
     await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'user', 'users', 'IamUser'));
     expect(fs.existsSync(registryFilePath(sandbox.srcDir))).to.equal(false);
+  });
+
+  // ── hasCustomFields satellite (T-163) ──────────────────────────────────
+  // `<mod>.field-schema.ts.eta` exports a SECOND FieldSchema const from the
+  // SAME file — `<AggregateName>CustomFieldValueFieldSchema` — whenever
+  // `hasCustomFields: true` (design.md D2, point 5). Both symbols are
+  // re-exported from the SAME domain barrel, so both entries share the ONE
+  // import path already used for the parent aggregate.
+  it('(d) hasCustomFields: true also registers the CustomFieldValue satellite, from the same import path', async () => {
+    writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    await writer.registerModuleInFieldSchemaRegistry(
+      makeSchema('iam', 'tag', 'tags', 'IamTag', true),
+    );
+
+    const written = readRegistryFile(sandbox.srcDir);
+    expect(written).to.contain('IamTag: IamTagFieldSchema');
+    expect(written).to.contain('IamTagCustomFieldValue: IamTagCustomFieldValueFieldSchema');
+    // ONE import declaration for '@app/iam/tag/domain/index.js', carrying BOTH symbols.
+    const importMatches = [
+      ...written.matchAll(/import \{ ([^}]+) \} from '@app\/iam\/tag\/domain\/index\.js';/g),
+    ];
+    expect(importMatches.length).to.equal(1);
+    expect(importMatches[0][1]).to.contain('IamTagFieldSchema');
+    expect(importMatches[0][1]).to.contain('IamTagCustomFieldValueFieldSchema');
+  });
+
+  it('(e) hasCustomFields absent/false registers ONLY the parent aggregate — no satellite entry', async () => {
+    writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    await writer.registerModuleInFieldSchemaRegistry(makeSchema('iam', 'tag', 'tags', 'IamTag', false));
+
+    const written = readRegistryFile(sandbox.srcDir);
+    expect(written).to.contain('IamTag: IamTagFieldSchema');
+    expect(written).to.not.contain('CustomFieldValue');
+  });
+
+  it('(f) hasCustomFields: true on an ALREADY-registered parent still adds the missing satellite entry', async () => {
+    // Reproduces the T-163 defect: the parent aggregate was registered by an
+    // earlier generation before `hasCustomFields` existed on the schema; a
+    // later regen must still catch the satellite up, not skip it because the
+    // parent's own property is already present.
+    writeRegistryFile(
+      sandbox.srcDir,
+      `import { IamTagFieldSchema } from '@app/iam/tag/domain/index.js';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
+  IamTag: IamTagFieldSchema,
+};
+`,
+    );
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    await writer.registerModuleInFieldSchemaRegistry(
+      makeSchema('iam', 'tag', 'tags', 'IamTag', true),
+    );
+
+    const written = readRegistryFile(sandbox.srcDir);
+    expect((written.match(/IamTag: IamTagFieldSchema/g) ?? []).length).to.equal(1);
+    expect(written).to.contain('IamTagCustomFieldValue: IamTagCustomFieldValueFieldSchema');
+  });
+
+  it('(g) a second run with hasCustomFields: true is idempotent — no duplicate satellite entry or import', async () => {
+    writeRegistryFile(sandbox.srcDir, EMPTY_REGISTRY);
+    const writer = makeCodeWriter(sandbox.srcDir);
+
+    await writer.registerModuleInFieldSchemaRegistry(
+      makeSchema('iam', 'tag', 'tags', 'IamTag', true),
+    );
+    const once = readRegistryFile(sandbox.srcDir);
+
+    await writer.registerModuleInFieldSchemaRegistry(
+      makeSchema('iam', 'tag', 'tags', 'IamTag', true),
+    );
+    const twice = readRegistryFile(sandbox.srcDir);
+
+    expect(twice).to.equal(once);
+    expect(
+      (once.match(/IamTagCustomFieldValue: IamTagCustomFieldValueFieldSchema/g) ?? []).length,
+    ).to.equal(1);
+    expect((once.match(/IamTagCustomFieldValueFieldSchema/g) ?? []).length).to.equal(2); // import + entry
   });
 
   // ── WIRING guard ──────────────────────────────────────────────────────
