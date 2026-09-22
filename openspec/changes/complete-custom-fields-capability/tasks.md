@@ -48,9 +48,9 @@
 
 ## 5. End-to-end proof (`backend/test/acceptance/fixture/`)
 
-- [ ] 5.1 Write the e2e per design D9. It boots the full `AppModule` against the real database and seeds a group associated with `FixtureCustomFieldParent` and `FixtureCustomFieldChild`, holding one required TEXT, one NUMBER (`scale: 2`), one SELECT (two options) and one MULTISELECT. Verify that the file compiles and the suite starts.
-- [ ] 5.2 Cover the write/read scenarios for BOTH entities: create with values, then find-by-id with `relations.customFieldValues` returns the typed rows (NUMBER rounded); update upserts, `null` deletes, and unsubmitted values are untouched. Verify with `pnpm --filter aurora-back test:e2e -- test/acceptance/fixture`.
-- [ ] 5.3 Cover the rejection scenarios for both entities:
+- [x] 5.1 Write the e2e per design D9. It boots the full `AppModule` against the real database and seeds a group associated with `FixtureCustomFieldParent` and `FixtureCustomFieldChild`, holding one required TEXT, one NUMBER (`scale: 2`), one SELECT (two options) and one MULTISELECT. Verify that the file compiles and the suite starts.
+- [x] 5.2 Cover the write/read scenarios for BOTH entities: create with values, then find-by-id with `relations.customFieldValues` returns the typed rows (NUMBER rounded); update upserts, `null` deletes, and unsubmitted values are untouched. Verify with `pnpm --filter aurora-back test:e2e -- test/acceptance/fixture`.
+- [x] 5.3 Cover the rejection scenarios for both entities:
   - a missing required value on create;
   - a cleared required value on update;
   - a required definition added after creation blocks the update until it is filled;
@@ -60,8 +60,8 @@
   - a duplicated `definitionId`;
   - `createBatch` with values → 400.
   Each must leave nothing written. Verify with the same command.
-- [ ] 5.4 Cover the transaction on the table-i18n parent: a create rejected on a custom-field value leaves neither the base row nor its companion translation row. Verify with the same command.
-- [ ] 5.5 Cover filtering for both entities. The paginate call nests the `definitionId` + `valueOptionId eq` (and `valueText iLike`) predicate under `customFieldValues`; assert the returned rows AND `count`. Also assert that the boot registration created both entity types in the registry. Verify with the same command.
+- [x] 5.4 Cover the transaction on the table-i18n parent: a create rejected on a custom-field value leaves neither the base row nor its companion translation row. Verify with the same command.
+- [x] 5.5 Cover filtering for both entities. The paginate call nests the `definitionId` + `valueOptionId eq` (and `valueText iLike`) predicate under `customFieldValues`; assert the returned rows AND `count`. Also assert that the boot registration created both entity types in the registry. Verify with the same command.
 
 ## 6. Documentation and mirrors
 
