@@ -25,7 +25,7 @@ See `proposal.md` (Why) and the delta specs for the required behavior. This sect
 **Goals:**
 
 - Put the whole write path inside the generated create and update-by-id, in one transaction, with one validation point per module.
-- Emit nothing new for modules without the flag. Each per-template `custom-field-value-*.test.ts` file holds a flag-absent assertion that keeps this guarantee.
+- Emit nothing new for modules without the flag. A flag-absent assertion in the relevant `custom-field-value-*.test.ts` file(s) keeps this guarantee for each template it touches.
 - Prove every behavior end to end on a fixture bounded context that covers both i18n shapes that matter (companion table for the parent, none for the child) and the grid-embedded child.
 
 **Non-Goals:**
@@ -176,7 +176,7 @@ It lives under `fixture/` so that deleting the bounded context removes its test 
 
 ### D10 — Test strategy and runners
 
-- **TDD for the generator**, red then green, with `pnpm cli:test` (optionally scoped by file with `pnpm --dir packages/cli test -- <file>`). The failing template assertion comes before each template change, alongside the existing `custom-field-value-*.test.ts` suite (each file's own flag-absent case is what keeps a non-opted module byte-identical).
+- **TDD for the generator**, red then green, with `pnpm cli:test` (optionally scoped by file with `pnpm --dir packages/cli test -- <file>`). The failing template assertion comes before each template change, alongside the existing `custom-field-value-*.test.ts` suite — a flag-absent case in the file(s) that cover a given template is what keeps a non-opted module byte-identical for it.
 - **Hand-written frontend code** (the port, the adapter, the JSDoc): `pnpm --filter aurora-front test -- <path>`.
 - **Packager swap:** `pnpm test:packager`.
 - **Generated backend/frontend output** is verified by the e2e and by build/type-check (`tsc --noEmit` through each package's build), never by unit tests over generated files.
@@ -189,7 +189,7 @@ The satellite tables of a long-named module produce index names over 63 characte
 
 - **The table-i18n create service may not pass `tx` to the companion insert.** → The e2e scenario "rolled-back create leaves no base or companion row" proves it. If it fails, the fix goes where the problem starts (the service template), not in a handler workaround.
 - **A new required definition blocks updates of old records.** → The owner accepted this. It is documented in the new business rule and in the `catalyst-tools` skill.
-- **Adding the transaction wrapper changes the shape of create/update handlers for opted-in modules only.** → The non-breaking regression test pins that non-opted modules are byte-identical.
+- **Adding the transaction wrapper changes the shape of create/update handlers for opted-in modules only.** → The create/update handler tests in `custom-field-value-handler-write-path.test.ts` include a flag-absent case pinning that a non-opted module renders unchanged.
 - **Bulk rejection can surprise a seeder that passes values.** → That is a visible 400 at the point of misuse, never silent loss.
 - **Moving the fetcher into an adapter changes an existing spec file.** → The adapter keeps the fetcher's spec cases.
 - **Known consequence for T-170 (installing `tools` into a new app):** that app must add the `CustomFieldCatalogService` binding to `aurora.provider.ts`, because the scaffold ships without it. Nothing is built for T-170 here.

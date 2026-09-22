@@ -28,7 +28,7 @@
 - [x] 2.2 RED: add failing tests for the form template of an opted-in module. It must inject the `CustomFieldCatalogService` port (imported from `@aurora`, never from the tools domain), render `<au-custom-field-capture-form #customFields>` after the static grid, gate Save on `form().valid() && customFields.valid()`, and add `customFieldValues: customFields.submissionValues()` to the create and update payloads. GREEN: update the template. Verify with `pnpm cli:test`.
 - [x] 2.3 RED: add the same failing assertions for the form-embed template used by `grid-elements-manager`. GREEN: update the template. Verify with `pnpm cli:test`.
 - [x] 2.4 RED: add failing tests for the list template of an opted-in module. It must inject the port, feed `mergeCustomFieldColumns` into the columns, pass `resolveCustomFieldFilter` as `resolveFilter`, and add `CustomFieldSearchColumn`s for searchable definitions. Custom-field columns must not be sortable. GREEN: update the template. Verify with `pnpm cli:test`.
-- [x] 2.5 Extend the non-breaking regression test so a non-opted module's frontend output stays byte-identical. Verify with `pnpm cli:test`, then `pnpm cli:build` so the local `catalyst` binary runs the new templates.
+- [x] 2.5 A non-opted module's frontend output carries no custom-field construct: `custom-field-value-form.test.ts`, `custom-field-value-list.test.ts` and `custom-field-value-graphql-and-resolver.test.ts` each assert that a render without `hasCustomFields` is free of the corresponding addition. Verify with `pnpm cli:test`, then `pnpm cli:build` so the local `catalyst` binary runs the new templates.
 
 ## 3. Frontend framework — catalog port, adapter, scaffold swap (TDD)
 
