@@ -3,10 +3,10 @@ id: T-163
 title: >-
   Terminar la capacidad de campos personalizados: escritura, lectura y
   formulario generado
-status: In Progress
+status: Blocked
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-09-21 17:28'
+updated_date: '2026-09-22 17:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -52,3 +52,12 @@ Test command: pnpm cli:test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-22 17:30
+---
+In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-163/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+<!-- COMMENTS:END -->
