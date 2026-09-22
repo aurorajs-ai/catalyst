@@ -324,7 +324,13 @@
     "Validate": "Validate",
     "ValidateSuccess": "Document validated successfully",
     "ValidateSupplierDocument": "Validate supplier document",
-    "ValidateSupplierDocumentConfirmation": "Validate document {{documentNumber}}? It will be marked ready for processing."
+    "ValidateSupplierDocumentConfirmation": "Validate document {{documentNumber}}? It will be marked ready for processing.",
+    "LegalEntity": "Legal Entity",
+    "LegalEntityId": "Legal Entity",
+    "ReceptionChannel": "Reception Channel",
+    "ReceptionChannel.EMAIL": "Email",
+    "ReceptionChannel.MANUAL": "Manual",
+    "ReceptionChannel.PORTAL": "Portal"
   },
   "legal-entity": {
     "RowId": "Row ID",
