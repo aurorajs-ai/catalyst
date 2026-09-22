@@ -1,10 +1,10 @@
 ---
 id: T-180
 title: 'Generar los módulos de áreas administrativas de common (niveles 1, 2 y 3)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-21 21:01'
-updated_date: '2026-09-21 22:33'
+updated_date: '2026-09-22 07:44'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -73,3 +73,12 @@ Evidencia de los criterios (rama task/T-180, 2026-09-22). 1: módulos generados 
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #276
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-22 07:44
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
