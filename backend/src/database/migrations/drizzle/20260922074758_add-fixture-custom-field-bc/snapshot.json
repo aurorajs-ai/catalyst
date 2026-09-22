@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "531daf4b-a583-46f7-b86b-6ca9ed51efb9",
+  "id": "98e79c5b-b400-4d29-bfd7-d55363eb82c6",
   "prevIds": [
     "9ffd0136-b60a-4fcd-8414-f2ae9c12583d"
   ],
@@ -11953,7 +11953,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfc_cfv_child_id",
+      "name": "fixture_custom_field_child_custom_field_value_custom_640883500c",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_child_custom_field_value"
@@ -11974,7 +11974,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfc_cfv_definition_id",
+      "name": "fixture_custom_field_child_custom_field_value_definition_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_child_custom_field_value"
@@ -11995,7 +11995,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfc_cfv_value_option_id",
+      "name": "fixture_custom_field_child_custom_field_value_value_option_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_child_custom_field_value"
@@ -12016,7 +12016,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfc_cfv_value_option_ids",
+      "name": "fixture_custom_field_child_custom_field_value_value_option_ids",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_child_custom_field_value"
@@ -12044,7 +12044,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfc_cfv_child_definition_uniq",
+      "name": "fixture_custom_field_child_custom_field_value_custom_7f6105542f",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_child_custom_field_value"
@@ -12149,7 +12149,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfp_cfv_parent_id",
+      "name": "fixture_custom_field_parent_custom_field_value_custo_bafe2d4a38",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_parent_custom_field_value"
@@ -12170,7 +12170,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfp_cfv_definition_id",
+      "name": "fixture_custom_field_parent_custom_field_value_definition_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_parent_custom_field_value"
@@ -12191,7 +12191,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfp_cfv_value_option_id",
+      "name": "fixture_custom_field_parent_custom_field_value_value_option_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_parent_custom_field_value"
@@ -12212,7 +12212,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfp_cfv_value_option_ids",
+      "name": "fixture_custom_field_parent_custom_field_value_value_option_ids",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_parent_custom_field_value"
@@ -12240,7 +12240,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "fixture_cfp_cfv_parent_definition_uniq",
+      "name": "fixture_custom_field_parent_custom_field_value_custo_a39e4ce0be",
       "entityType": "indexes",
       "schema": "public",
       "table": "fixture_custom_field_parent_custom_field_value"

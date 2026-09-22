@@ -60,20 +60,20 @@ CREATE TABLE "fixture_custom_field_parent" (
 	"translated_locales" varchar(10)[]
 );
 --> statement-breakpoint
-CREATE INDEX "fixture_cfc_cfv_child_id" ON "fixture_custom_field_child_custom_field_value" ("custom_field_child_id");--> statement-breakpoint
-CREATE INDEX "fixture_cfc_cfv_definition_id" ON "fixture_custom_field_child_custom_field_value" ("definition_id");--> statement-breakpoint
-CREATE INDEX "fixture_cfc_cfv_value_option_id" ON "fixture_custom_field_child_custom_field_value" ("value_option_id");--> statement-breakpoint
-CREATE INDEX "fixture_cfc_cfv_value_option_ids" ON "fixture_custom_field_child_custom_field_value" ("value_option_ids");--> statement-breakpoint
-CREATE UNIQUE INDEX "fixture_cfc_cfv_child_definition_uniq" ON "fixture_custom_field_child_custom_field_value" ("custom_field_child_id","definition_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_child_custom_field_value_custom_640883500c" ON "fixture_custom_field_child_custom_field_value" ("custom_field_child_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_child_custom_field_value_definition_id" ON "fixture_custom_field_child_custom_field_value" ("definition_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_child_custom_field_value_value_option_id" ON "fixture_custom_field_child_custom_field_value" ("value_option_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_child_custom_field_value_value_option_ids" ON "fixture_custom_field_child_custom_field_value" ("value_option_ids");--> statement-breakpoint
+CREATE UNIQUE INDEX "fixture_custom_field_child_custom_field_value_custom_7f6105542f" ON "fixture_custom_field_child_custom_field_value" ("custom_field_child_id","definition_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_child_row_id" ON "fixture_custom_field_child" ("row_id");--> statement-breakpoint
 CREATE INDEX "fixture_custom_field_child_parent_id" ON "fixture_custom_field_child" ("parent_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_child_code" ON "fixture_custom_field_child" ("code");--> statement-breakpoint
 CREATE INDEX "fixture_custom_field_child_name" ON "fixture_custom_field_child" ("name");--> statement-breakpoint
-CREATE INDEX "fixture_cfp_cfv_parent_id" ON "fixture_custom_field_parent_custom_field_value" ("custom_field_parent_id");--> statement-breakpoint
-CREATE INDEX "fixture_cfp_cfv_definition_id" ON "fixture_custom_field_parent_custom_field_value" ("definition_id");--> statement-breakpoint
-CREATE INDEX "fixture_cfp_cfv_value_option_id" ON "fixture_custom_field_parent_custom_field_value" ("value_option_id");--> statement-breakpoint
-CREATE INDEX "fixture_cfp_cfv_value_option_ids" ON "fixture_custom_field_parent_custom_field_value" ("value_option_ids");--> statement-breakpoint
-CREATE UNIQUE INDEX "fixture_cfp_cfv_parent_definition_uniq" ON "fixture_custom_field_parent_custom_field_value" ("custom_field_parent_id","definition_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_parent_custom_field_value_custo_bafe2d4a38" ON "fixture_custom_field_parent_custom_field_value" ("custom_field_parent_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_parent_custom_field_value_definition_id" ON "fixture_custom_field_parent_custom_field_value" ("definition_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_parent_custom_field_value_value_option_id" ON "fixture_custom_field_parent_custom_field_value" ("value_option_id");--> statement-breakpoint
+CREATE INDEX "fixture_custom_field_parent_custom_field_value_value_option_ids" ON "fixture_custom_field_parent_custom_field_value" ("value_option_ids");--> statement-breakpoint
+CREATE UNIQUE INDEX "fixture_custom_field_parent_custom_field_value_custo_a39e4ce0be" ON "fixture_custom_field_parent_custom_field_value" ("custom_field_parent_id","definition_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_parent_i18n_custom_field_parent_id_lang_id" ON "fixture_custom_field_parent_i18n" ("custom_field_parent_id","lang_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_parent_row_id" ON "fixture_custom_field_parent" ("row_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "fixture_custom_field_parent_code" ON "fixture_custom_field_parent" ("code");--> statement-breakpoint
