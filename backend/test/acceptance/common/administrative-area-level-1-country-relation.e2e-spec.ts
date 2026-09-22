@@ -1,6 +1,5 @@
 /**
- * E2E — country relation on `common/administrative-area-level-1` (i18n-table-through-relations,
- * T-182).
+ * E2E — country relation on `common/administrative-area-level-1`.
  *
  * `commonCountry` has no `name` column: the translated name lives in the `commonCountryI18n`
  * companion table. Before this change, only country's OWN read path merged it in — a generic
@@ -46,6 +45,10 @@ const COUNTRY_GET_PERMISSION = 'common.country.get';
 // server-side when no (or an unknown) Content-Language header is sent.
 const FALLBACK_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'es')!.id;
 const EN_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'en')!.id;
+// Present in `coreLangs` (a real, recognized language) but no `common_country_i18n` row is ever
+// seeded for it — proves the missing-translation path is a valid-but-absent row, not an unknown
+// language falling back to APP_FALLBACK_LANG.
+const NO_TRANSLATION_LANG = 'fr';
 
 describe('common/administrative-area-level-1 — country relation (e2e)', () => {
   let app: INestApplication<App>;
@@ -58,6 +61,10 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
   const COUNTRY_I18N_ES_ID = randomUUID();
   const COUNTRY_I18N_EN_ID = randomUUID();
   const AREA_ID = randomUUID();
+  // `country_id` is `notNull` but `avoidConstraint: true` (no physical FK) — this UUID never
+  // matches a `common_country` row, so the relation's LEFT JOIN LATERAL yields no match.
+  const ORPHAN_COUNTRY_ID = randomUUID();
+  const ORPHAN_AREA_ID = randomUUID();
   const SUFFIX = randomUUID().slice(0, 8);
   const COUNTRY_NAME_ES = `E2E Pais ${SUFFIX}`;
   const COUNTRY_NAME_EN = `E2E Country ${SUFFIX}`;
@@ -123,12 +130,22 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
       VALUES (${AREA_ID}, ${COUNTRY_ID}, ${`Z${SUFFIX.slice(0, 7)}`}, 'E2E Test Area', ${`e2e-test-area-${SUFFIX}`}, NOW())
     `);
 
+    // No matching `common_country` row for `ORPHAN_COUNTRY_ID` — `avoidConstraint: true` on the
+    // relation means the insert succeeds despite the dangling reference.
+    await db.execute(sql`
+      INSERT INTO common_administrative_area_level_1 (id, country_id, code, name, slug, created_at)
+      VALUES (${ORPHAN_AREA_ID}, ${ORPHAN_COUNTRY_ID}, ${`Y${SUFFIX.slice(0, 7)}`}, 'E2E Orphan Area', ${`e2e-orphan-area-${SUFFIX}`}, NOW())
+    `);
+
     readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
       await db.execute(sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${AREA_ID}`);
+      await db.execute(
+        sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${ORPHAN_AREA_ID}`,
+      );
       await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${COUNTRY_I18N_ES_ID}`);
       await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${COUNTRY_I18N_EN_ID}`);
       await db.execute(sql`DELETE FROM common_country WHERE id = ${COUNTRY_ID}`);
@@ -254,5 +271,106 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
     expect(country.id).toBe(COUNTRY_ID);
     expect(country.iso3166Alpha2).toBe(`Z${SUFFIX.slice(0, 1)}`);
     expect(country.name).toBe(COUNTRY_NAME_EN);
+  });
+
+  it('commonFindAdministrativeAreaLevel1ById: requested language with no translation row resolves name as null, iso3166Alpha2 still resolves', async () => {
+    // Would fail if broken: a regression that fell back to APP_FALLBACK_LANG on a MISSING
+    // translation row (instead of only on an UNRECOGNIZED language) would return the `es` name
+    // here instead of `null`.
+    const QUERY = `query ($id: ID, $constraint: QueryStatementInput) {
+      commonFindAdministrativeAreaLevel1ById(id: $id, constraint: $constraint) {
+        id
+        country { id iso3166Alpha2 name }
+      }
+    }`;
+
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${readerToken}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', NO_TRANSLATION_LANG)
+      .send({
+        query: QUERY,
+        variables: { id: AREA_ID, constraint: { relations: { country: true } } },
+      })
+      .expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    const country = res.body.data.commonFindAdministrativeAreaLevel1ById.country as {
+      id: string;
+      iso3166Alpha2: string;
+      name: unknown;
+    };
+    expect(country.id).toBe(COUNTRY_ID);
+    expect(country.iso3166Alpha2).toBe(`Z${SUFFIX.slice(0, 1)}`);
+    expect(country.name).toBeNull();
+  });
+
+  it('commonPaginateAdministrativeAreasLevel1: country NOT requested in relations is not loaded', async () => {
+    // Would fail if broken: an unconditional eager-load (the alternative D5 rejects) would
+    // populate `country` here even though the client never asked for the relation.
+    const QUERY = `query ($query: QueryStatementInput) {
+      commonPaginateAdministrativeAreasLevel1(query: $query) {
+        rows
+      }
+    }`;
+
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${readerToken}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', 'en')
+      .send({
+        query: QUERY,
+        variables: {
+          query: { where: { id: { eq: AREA_ID } } },
+        },
+      })
+      .expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    const rows = res.body.data.commonPaginateAdministrativeAreasLevel1.rows as Array<
+      Record<string, unknown>
+    >;
+    expect(rows).toHaveLength(1);
+    const [row] = rows;
+    expect(row).toMatchObject({ id: AREA_ID, countryId: COUNTRY_ID });
+    expect(row.country == null).toBe(true);
+  });
+
+  it('commonFindAdministrativeAreaLevel1ById: a countryId with no matching country resolves country as null, request succeeds', async () => {
+    // Would fail if broken: a naive inner join, or a flatten that assumes `row.country` is
+    // always present when requested, would either drop the row or throw on the dangling FK.
+    const QUERY = `query ($id: ID, $constraint: QueryStatementInput) {
+      commonFindAdministrativeAreaLevel1ById(id: $id, constraint: $constraint) {
+        id
+        countryId
+        country { id iso3166Alpha2 name }
+      }
+    }`;
+
+    const res = await request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${readerToken}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', 'en')
+      .send({
+        query: QUERY,
+        variables: { id: ORPHAN_AREA_ID, constraint: { relations: { country: true } } },
+      })
+      .expect(200);
+
+    expect(res.body.errors).toBeUndefined();
+
+    const result = res.body.data.commonFindAdministrativeAreaLevel1ById as {
+      country: unknown;
+      countryId: string;
+      id: string;
+    };
+    expect(result.id).toBe(ORPHAN_AREA_ID);
+    expect(result.countryId).toBe(ORPHAN_COUNTRY_ID);
+    expect(result.country).toBeNull();
   });
 });

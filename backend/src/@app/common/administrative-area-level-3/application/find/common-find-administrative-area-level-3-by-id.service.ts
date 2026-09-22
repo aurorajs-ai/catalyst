@@ -30,8 +30,8 @@ export class CommonFindAdministrativeAreaLevel3ByIdService {
   }
 
   // Flattens the joined `countryI18n` companion row of the `country`
-  // relation (i18n-table-through-relations, T-182, design.md D3) — the related sub-record exposes
-  // the translated fields as top-level scalars, not nested under the companion relation.
+  // relation — the related sub-record exposes the translated fields as top-level scalars, not
+  // nested under the companion relation.
   private flattenCountryI18n(
     row: CommonAdministrativeAreaLevel3 & {
       country?:

@@ -15,8 +15,8 @@ const LEGAL_ENTITY_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 describe('BusinessPartnerPortalFindLegalEntityByIdHandler', () => {
   let handler: BusinessPartnerPortalFindLegalEntityByIdHandler;
   const findByIdService = { main: vi.fn() };
-  // i18n-table-through-relations (T-182): the handler now injects this to add
-  // the guarded, language-filtered companion load for the `country` relation.
+  // The handler injects this to add the guarded, language-filtered companion
+  // load for the `country` relation.
   const coreAddI18nConstraintService = { add: vi.fn((constraint) => constraint) };
 
   beforeEach(async () => {

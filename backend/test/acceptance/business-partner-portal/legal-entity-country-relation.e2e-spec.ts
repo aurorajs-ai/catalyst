@@ -1,12 +1,10 @@
 /**
- * E2E — country relation on `business-partner-portal/legal-entity` (i18n-table-through-relations,
- * T-182).
+ * E2E — country relation on `business-partner-portal/legal-entity`.
  *
  * `legalEntity.country` is a CROSS-BC relation (`business-partner-portal` → `common`), declared
  * only in the merged cross-BC relations config
  * (`backend/src/@config/drizzle/aurora-drizzle-schema.ts`'s `crossBcRelations`), not in
- * `business-partner-portal.relations.ts` itself. This test measures TWO things (design.md
- * "Measurements" M2):
+ * `business-partner-portal.relations.ts` itself. This test measures TWO things:
  *
  * 1. The cross-BC NESTED load: can a `business-partner-portal` query reach `country.countryI18n`
  *    at all? `commonCountry`'s OWN relations (`countryI18n`) live in `common.relations.ts` and are
