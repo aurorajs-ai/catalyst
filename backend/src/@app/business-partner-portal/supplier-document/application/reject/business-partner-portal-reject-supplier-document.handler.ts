@@ -14,7 +14,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 
 // #region customizations
 /**
- * BR-BPP-SUPPLIER-DOCUMENT-003 — a supplier-document may transition to
+ * A supplier-document may transition to
  * REJECTED from any of these statuses. LINKED and PENDING_UPLOAD (and an
  * already-REJECTED document) are NOT rejectable. A reject also REQUIRES a
  * non-empty `rejectionNotes` — a document cannot be rejected without a
