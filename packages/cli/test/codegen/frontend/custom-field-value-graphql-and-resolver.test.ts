@@ -52,6 +52,19 @@ const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'custom-fields-samples',
 };
 
+// isI18n + hasCustomFields (T-163 finding 2): the NewResolver's guide fetch
+// (new/:id/:langId) reads the base-language row to seed the translation
+// form — it must ALSO carry customFieldValues, or the capture form renders
+// empty on first load even though the row already has values.
+const CUSTOM_FIELDS_I18N_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    { isI18n: true, maxLength: 128, name: 'label', nullable: false, type: 'varchar' },
+  ],
+  i18nStrategy: 'table',
+};
+
 const PLAIN_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamTag',
   aggregateProperties: [
@@ -112,6 +125,17 @@ describe('frontend codegen — GraphQL document + detail resolver (hasCustomFiel
     it('does NOT touch the ListResolver for a module without hasCustomFields', () => {
       const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
       expect(rendered).to.not.contain('customFieldValues');
+    });
+  });
+
+  describe('NewResolver guide fetch — isI18n + hasCustomFields (T-163 finding 2)', () => {
+    it("the new/:id/:langId guide fetch requests customFieldValues via constraint.relations", () => {
+      const rendered = render(RESOLVERS_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
+      const afterNewResolver = rendered.split('NewResolver:')[1];
+      const newResolverBody = afterNewResolver.slice(0, afterNewResolver.indexOf('\nexport const'));
+      expect(newResolverBody).to.match(
+        /constraint:\s*\{\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}/,
+      );
     });
   });
 });
