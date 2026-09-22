@@ -87,17 +87,17 @@ A `definitionId` that does not exist, is soft-deleted, or belongs to a group not
 - **SELECT:** the value must be one option id that belongs to the definition's active options (`listActiveOptionIds`). Any other value is rejected.
 - **MULTISELECT:** the value must be an array of option ids, each belonging to the definition's active options. Any other value is rejected.
 
-The same `definitionId` MUST NOT appear twice in one payload. Every rejection SHALL be a 400 that names the definition key. This validation lives in ONE generated place per module, which both create and update-by-id use.
+The same `definitionId` MUST NOT appear twice in one payload. This validation lives in ONE generated place per module, which both create and update-by-id use. Rejections carry two distinct status codes, by cause: a validation rejection (wrong type, foreign option, duplicated definitionId in the payload) SHALL be a 400 naming the definition key; a `definitionId` that does not RESOLVE (unknown, soft-deleted or unassociated with the entity type) SHALL be rejected with a 404 naming the id — resolution happens through `IToolsCustomFieldDefinitionReader.resolveDefinition`, which fails closed with `NotFoundException` before any type routing runs. A duplicated `definitionId` is a 400 naming that id, since duplication is a payload-shape defect, not an unresolved reference.
 
 #### Scenario: An unknown definition is rejected
 
 - **WHEN** a payload references a `definitionId` that does not exist
-- **THEN** the operation fails with an explicit error and nothing is written
+- **THEN** the operation fails with a 404 naming the id and nothing is written
 
 #### Scenario: A definition from a group not associated with the entity is rejected
 
 - **WHEN** a payload for entity A references a definition whose group lists only entity B in `entity_types`
-- **THEN** the operation fails with an explicit error and nothing is written
+- **THEN** the operation fails with a 404 naming the id and nothing is written
 
 #### Scenario: A number is rounded to the definition scale
 
@@ -112,12 +112,12 @@ The same `definitionId` MUST NOT appear twice in one payload. Every rejection SH
 #### Scenario: An option from another definition is rejected
 
 - **WHEN** a SELECT value carries an option id that belongs to a different definition, or to a soft-deleted option
-- **THEN** the operation fails with a 400 and nothing is written
+- **THEN** the operation fails with a 400 naming the definition key and nothing is written
 
 #### Scenario: A duplicated definition in one payload is rejected
 
 - **WHEN** `customFieldValues` contains two items with the same `definitionId`
-- **THEN** the operation fails with a 400
+- **THEN** the operation fails with a 400 naming that id
 
 ### Requirement: Update upserts submitted values by definition and leaves the rest untouched
 
@@ -146,7 +146,7 @@ Omitting `customFieldValues` altogether SHALL leave every value row unchanged.
 
 ### Requirement: Bulk create and upsert reject custom-field values
 
-For a `hasCustomFields` module, the generated `createBatch` and `upsert` operations share the input types that carry `customFieldValues`, but they SHALL NOT persist custom-field values. Any item with a non-empty `customFieldValues` MUST be rejected with a 400, and nothing is written. Values are never silently dropped. These operations SHALL NOT run the required check; the programmatic write path is out of scope.
+For a `hasCustomFields` module, this requirement applies to the `createBatch` and `upsert` operations the module generates — a table-i18n module generates no `upsert`, so there the requirement applies to `createBatch` alone. Whichever of the two exist share the input types that carry `customFieldValues`, but SHALL NOT persist custom-field values. Any item with a non-empty `customFieldValues` MUST be rejected with a 400, and nothing is written. Values are never silently dropped. These operations SHALL NOT run the required check; the programmatic write path is out of scope.
 
 #### Scenario: Bulk create with values is rejected
 
