@@ -67,9 +67,10 @@ paths:
 >   proveedor/tenant más tarde, por un flujo posterior de identificación.
 > - **Sociedad (Legal Entity)**: la empresa del grupo que recibió el
 >   documento, vía `legalEntityId`. Se registra cuando se conoce: en `EMAIL`
->   es la sociedad dueña del buzón donde entró. En `MANUAL` queda `null` al
->   crear — el alta a mano de hoy no tiene forma de fijarla, esa capacidad
->   pertenece a una tarea posterior de subida manual. En `PORTAL` queda
+>   es la sociedad dueña del buzón donde entró. En `MANUAL` la fija el
+>   operario si da de alta el documento desde el formulario de
+>   administración; la subida de ficheros de administración no la admite
+>   todavía y la deja en `null`. En `PORTAL` queda
 >   `null` hasta identificar la sociedad receptora a partir del NIF del
 >   cliente en la factura.
 > - **Status**: estado actual del documento en el lifecycle.

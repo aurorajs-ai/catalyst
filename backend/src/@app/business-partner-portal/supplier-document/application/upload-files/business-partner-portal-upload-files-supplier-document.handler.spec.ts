@@ -11,8 +11,7 @@
 // `file` is a single jsonb column on the aggregate (one physical file per
 // document), while the storage port's `uploadFiles` is plural — `files`
 // therefore accepts an array to match the port's contract, but exactly one
-// entry is expected per call (BR-BPP-SUPPLIER-DOCUMENT-004, documented in the
-// handler).
+// entry is expected per call (documented in the handler).
 import {
   BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
