@@ -32,6 +32,16 @@ import { isProvisionableStatus } from '../data-access/production-order-header.de
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-40">
+            <button
+              hlmDropdownMenuItem
+              (click)="onEdit()"
+            >
+              <ng-icon
+                name="lucidePencil"
+                class="mr-2"
+              />
+              {{ t('Edit') }}
+            </button>
             <!-- #region customizations — provision action, PENDING campaigns + update permission (BR-PROD-HEADER-008) -->
             @if (canProvision()) {
               <button
@@ -47,16 +57,6 @@ import { isProvisionableStatus } from '../data-access/production-order-header.de
               </button>
             }
             <!-- #endregion customizations -->
-            <button
-              hlmDropdownMenuItem
-              (click)="onEdit()"
-            >
-              <ng-icon
-                name="lucidePencil"
-                class="mr-2"
-              />
-              {{ t('Edit') }}
-            </button>
             <button
               class="text-destructive"
               hlmDropdownMenuItem
