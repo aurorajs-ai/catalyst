@@ -1,9 +1,10 @@
 ---
 id: T-181
 title: El formulario generado respeta el defaultValue de los campos booleanos
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-22 11:52'
+updated_date: '2026-09-22 12:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -16,7 +17,7 @@ references:
   - T-129
 priority: medium
 type: bug
-ordinal: 58001
+ordinal: 1000
 ---
 
 ## Description
