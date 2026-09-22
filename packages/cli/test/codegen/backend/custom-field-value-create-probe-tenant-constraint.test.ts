@@ -120,6 +120,21 @@ const TENANT_NO_I18N_SCHEMA: ModuleDefinitionSchema = {
 const EXPECTED_TENANT_CONSTRAINT_LINE =
   "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantId', isArray: false, nullable: false })";
 
+// A NULLABLE tenant property — the device from `tenant-write-nullable-guard.test.ts`: a
+// `nullable: false` fixture (TABLE_I18N_TENANT_SCHEMA above) passes a pass-through assertion
+// EITHER WAY (real value or a hardcoded `false` both render `nullable: false`), so it cannot
+// prove the doc-comment's "never a hardcoded false" claim. This is the only fixture that
+// distinguishes the two.
+const TABLE_I18N_TENANT_NULLABLE_SCHEMA: ModuleDefinitionSchema = {
+  ...TABLE_I18N_TENANT_SCHEMA,
+  aggregateProperties: TABLE_I18N_TENANT_SCHEMA.aggregateProperties.map((p) =>
+    p.name === 'tenantId' ? { ...p, nullable: true } : p,
+  ),
+};
+
+const EXPECTED_TENANT_CONSTRAINT_LINE_NULLABLE =
+  "@TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: 'tenantId', isArray: false, nullable: true })";
+
 describe('backend codegen — create handler add-translation probe tenant scoping (T-163 finding 7)', () => {
   describe('create handler', () => {
     it('threads a real constraint into the probe for hasCustomFields + table i18n + hasTenant', () => {
@@ -159,6 +174,11 @@ describe('backend codegen — create handler add-translation probe tenant scopin
       expect(rendered).to.not.contain('TenantConstraint');
       expect(rendered).to.not.contain("@Args('constraint')");
     });
+
+    it('emits @TenantConstraint with nullable: true for a NULLABLE tenant property (real pass-through, never hardcoded false)', () => {
+      const rendered = render(CREATE_RESOLVER, buildTemplateData(TABLE_I18N_TENANT_NULLABLE_SCHEMA));
+      expect(rendered).to.contain(EXPECTED_TENANT_CONSTRAINT_LINE_NULLABLE);
+    });
   });
 
   describe('create controller', () => {
@@ -170,6 +190,11 @@ describe('backend codegen — create handler add-translation probe tenant scopin
       const constraintArgIndex = rendered.indexOf('constraint,', handlerCallIndex);
       expect(handlerCallIndex).to.be.greaterThan(-1);
       expect(constraintArgIndex).to.be.greaterThan(handlerCallIndex);
+    });
+
+    it('emits @TenantConstraint with nullable: true for a NULLABLE tenant property (real pass-through, never hardcoded false)', () => {
+      const rendered = render(CREATE_CONTROLLER, buildTemplateData(TABLE_I18N_TENANT_NULLABLE_SCHEMA));
+      expect(rendered).to.contain(EXPECTED_TENANT_CONSTRAINT_LINE_NULLABLE);
     });
 
     it('does not add a constraint arg without hasTenant', () => {
