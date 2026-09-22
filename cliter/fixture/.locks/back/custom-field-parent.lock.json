@@ -185,7 +185,7 @@
       "path": "backend/src/@api/fixture/custom-field-parent/controllers/fixture-create-custom-field-parent.controller.ts"
     },
     {
-      "integrity": "sha1:fb34f8b84bf74556f90b8a6bcb06c885131dec30",
+      "integrity": "sha1:db2776885fa26d243c238b21d3750047ff605611",
       "path": "backend/src/@api/fixture/custom-field-parent/controllers/fixture-create-custom-field-parents.controller.ts"
     },
     {
@@ -273,7 +273,7 @@
       "path": "backend/src/@api/fixture/custom-field-parent/resolvers/fixture-create-custom-field-parent.resolver.ts"
     },
     {
-      "integrity": "sha1:f7d1cfdff07d095d347663d4580fcffa48a0c9ac",
+      "integrity": "sha1:169ffe6368acbc2268c8cad4352a757c987a93eb",
       "path": "backend/src/@api/fixture/custom-field-parent/resolvers/fixture-create-custom-field-parents.resolver.ts"
     },
     {
