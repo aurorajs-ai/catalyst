@@ -66,8 +66,7 @@ export class CoreAddI18nConstraintService {
       // missing → create `{}`; `true` → replace with `{}` (same meaning,
       // "load it", now able to carry `relations`); object → keep every key
       // it already has.
-      const node: RelationNode =
-        existingNode && existingNode !== true ? existingNode : {};
+      const node: RelationNode = existingNode && existingNode !== true ? existingNode : {};
       node.relations = node.relations ?? {};
       parentRelations[segment] = node;
       parentRelations = node.relations;
