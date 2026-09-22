@@ -39,10 +39,14 @@ export class FixtureCreateCustomFieldParentHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<FixtureCustomFieldParent> {
     const { customFieldValues, ...basePayload } = payload;
-    const writePlan = await this.customFieldValueService.buildWritePlan(
-      customFieldValues,
-      'create',
+    const customFieldParentExistingBase = await this.findByIdService.main(
+      payload.id,
+      {},
+      handlerMeta,
     );
+    const writePlan = customFieldParentExistingBase
+      ? await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id)
+      : await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
 
     // resolve the operation language from the Content-Language header (never the payload)
     const lang = await this.coreGetContentLanguageObjectService.get(

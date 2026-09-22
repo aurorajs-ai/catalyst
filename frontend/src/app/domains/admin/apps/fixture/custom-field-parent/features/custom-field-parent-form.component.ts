@@ -78,11 +78,13 @@ import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
           }
         </hlm-field>
       </form>
-      <au-custom-field-capture-form
-        #customFields
-        [groups]="customFieldGroups()"
-        [values]="customFieldValuesInitial()"
-      />
+      <fieldset [disabled]="disableNotI18nFields()">
+        <au-custom-field-capture-form
+          #customFields
+          [groups]="customFieldGroups()"
+          [values]="customFieldValuesInitial()"
+        />
+      </fieldset>
     </ng-container>
   `,
 })
@@ -165,7 +167,9 @@ export class CustomFieldParentFormComponent {
     submit(this.signalForm, async () => {
       this.save.emit({
         ...this.model(),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        ...(this.disableNotI18nFields()
+          ? {}
+          : { customFieldValues: this.customFields()?.submissionValues() ?? [] }),
       } as unknown as FixtureCustomFieldParent);
     });
   }
