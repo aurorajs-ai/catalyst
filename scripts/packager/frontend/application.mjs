@@ -472,11 +472,17 @@ export function applyAuroraProviderClean(sourceFile) {
     sourceFile,
     './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter',
   );
-  codeWriter.removeImport(
+  codeWriter.removeProviderFromArray(providerArray, 'CustomFieldCatalogService');
+  // T-163 fix 8: this specific import owns the "File-level alias (HR-BARRELS-004 case 9...)"
+  // explanatory comment above it — removeImportWithLeadingComment drops that comment together
+  // with the import so it does not survive as an orphan above the next import in the file.
+  // Kept LAST: it is a raw sourceFile.removeText() manipulation (unlike the structural
+  // node.remove() the other steps use), which invalidates every other node reference held
+  // across it — `providerArray` above must finish its work before this call runs.
+  codeWriter.removeImportWithLeadingComment(
     sourceFile,
     '@aurora/components/custom-field-capture-form/custom-field-catalog.service',
   );
-  codeWriter.removeProviderFromArray(providerArray, 'CustomFieldCatalogService');
 }
 
 function cleanAuroraProvider() {

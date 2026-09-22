@@ -80,6 +80,21 @@ describe('applyAuroraProviderClean — CustomFieldCatalogService strip (task 3.5
       'a leftover apps/tools reference would dangle in a scaffold with no tools bounded context',
     );
   });
+
+  it('removes the explanatory comment ABOVE the port import together with the import itself (T-163 fix 8)', () => {
+    // The comment explains why the port is imported from the file-level tsconfig alias instead of
+    // the folder barrel. Once the import is stripped, the comment has nothing left to explain and
+    // must not survive as an orphan above an unrelated import in the scaffold.
+    const cleaned = cleanedRealSource();
+    assert.ok(
+      !cleaned.includes('File-level alias (HR-BARRELS-004 case 9'),
+      'the CustomFieldCatalogService import comment must be removed together with that import',
+    );
+    assert.ok(
+      !cleaned.includes("NOT the folder's `custom-field-capture-form` barrel"),
+      'the CustomFieldCatalogService import comment must be removed together with that import',
+    );
+  });
 });
 
 describe('applyAuroraProviderClean — CurrentAccountService swap keeps working (pre-existing behavior)', () => {
