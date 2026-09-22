@@ -127,8 +127,9 @@ en lo listado, el coste es parametrización y datos, no desarrollo.
   entidades), **definiciones** tipadas (TEXT, NUMBER, DATE, BOOLEAN, SELECT, MULTISELECT; flags
   required/searchable/filterable, escala decimal, `key` inmutable), **opciones** de catálogo
   para los selects (código inmutable) e **inventario de entidades** habilitadas. Etiquetas
-  traducibles (i18n embebido) y UI de administración completa para las cuatro piezas.
-  **La captura de valores en entidades de negocio no está operativa hoy — ver avisos.**
+  traducibles (i18n embebido) y UI de administración completa para las cuatro piezas. La captura
+  de valores en una entidad de negocio se activa por entidad con el flag `hasCustomFields` del
+  YAML — ver avisos.
 
 ### Dashboard — cuadros de mando
 
@@ -234,12 +235,14 @@ reales cuando existan.
 
 - **Webhooks**: el módulo está declarado en el esquema pero **no implementado**; cualquier
   requisito de webhooks salientes es desarrollo nuevo (bucket C), no configuración.
-- **Custom fields**: la mitad administrativa (grupos, definiciones, opciones, entidades) es
-  funcional y estable; la captura de valores extremo a extremo **no está activa**. El generador
-  ya emite la tabla satélite de valores (flag `hasCustomFields`) y existe un formulario genérico
-  de captura, pero falta el handler de lectura de valores y hoy ninguna entidad del producto los
-  captura (el piloto sobre IamTag se revirtió). Habilitar custom fields en una entidad real es
-  desarrollo acotado (bucket C), no configuración.
+- **Custom fields**: la captura de valores extremo a extremo está activa. El flag
+  `hasCustomFields: true` en el YAML de un módulo genera el path de escritura completo (creación y
+  edición del padre y sus valores en una transacción, validación fail-closed contra la definición,
+  filtrado por valor en el listado) y el formulario, la lista y el filtro correspondientes en el
+  frontend — capa de configuración + regeneración, no desarrollo a medida. Un aviso sobre su
+  semántica: un campo requerido nuevo, asociado a la entidad después de crear registros, bloquea la
+  edición de esos registros hasta que alguien rellena el valor — a tener en cuenta al planificar
+  cuándo se introduce un campo requerido. Detalle: `backend/.claude/skills/catalyst-tools/SKILL.md`.
 - **Idiomas**: hoy se distribuyen inglés y español; añadir un idioma es trabajo de traducción +
   alta, no de arquitectura.
 - **OIDC Discovery**: el SSO del Hub usa configuración explícita por variables de entorno; no hay

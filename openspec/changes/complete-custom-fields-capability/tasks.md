@@ -65,11 +65,11 @@
 
 ## 6. Documentation and mirrors
 
-- [ ] 6.1 Update `cliter/tools/CONTEXT.md`: add the four custom-field modules and the capability (write path, required semantics, filtering, registration, catalog port), with the fixture as the live example. Verify by reading it against the specs.
-- [ ] 6.2 Add a custom-fields section to `backend/.claude/skills/catalyst-tools/SKILL.md`. It covers: when to use `hasCustomFields`, the embedded write path, the required semantics (and the "old records blocked until filled" consequence), bulk rejection, filtering, registration, the `CustomFieldCatalogService` port and its binding, and the fixture as the live example. Extend its `description`/triggers. Verify by reading it against the specs.
-- [ ] 6.3 Regenerate the skill registry per `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify with `pnpm test:skills-index`.
-- [ ] 6.4 Update `docs/AURORA-CATALYST-BRIEF.md` (the "Custom fields" warning) to say value capture is active through `hasCustomFields`. Verify by reading the edited section.
-- [ ] 6.5 Regenerate the packager mirrors (`packages/cli/src/templates/frontend/application/**` for the port, adapter-free `aurora.provider.ts` and JSDoc; `packages/cli/src/templates/monorepo/docs/**` for the brief). Verify that the mirror drift check is clean and that `pnpm test:packager` passes.
+- [x] 6.1 Update `cliter/tools/CONTEXT.md`: add the four custom-field modules and the capability (write path, required semantics, filtering, registration, catalog port), with the fixture as the live example. Verify by reading it against the specs.
+- [x] 6.2 Add a custom-fields section to `backend/.claude/skills/catalyst-tools/SKILL.md`. It covers: when to use `hasCustomFields`, the embedded write path, the required semantics (and the "old records blocked until filled" consequence), bulk rejection, filtering, registration, the `CustomFieldCatalogService` port and its binding, and the fixture as the live example. Extend its `description`/triggers. Verify by reading it against the specs.
+- [x] 6.3 Regenerate the skill registry per `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify with `pnpm test:skills-index`.
+- [x] 6.4 Update `docs/AURORA-CATALYST-BRIEF.md` (the "Custom fields" warning) to say value capture is active through `hasCustomFields`. Verify by reading the edited section.
+- [x] 6.5 Regenerate the packager mirrors (`packages/cli/src/templates/frontend/application/**` for the port, adapter-free `aurora.provider.ts` and JSDoc; `packages/cli/src/templates/monorepo/docs/**` for the brief). Verify that the mirror drift check is clean and that `pnpm test:packager` passes.
 
 ## 7. Verification gates (fresh context, not the implementer)
 
