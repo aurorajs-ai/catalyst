@@ -142,7 +142,12 @@ const CROSS_BC_INVENTORY: {
     tableKey: 'productionPlanningProductionOrderPosition',
   },
   {
-    crossBc: [{ label: 'country', targetKey: 'commonCountry' }],
+    crossBc: [
+      { label: 'administrativeAreaLevel1', targetKey: 'commonAdministrativeAreaLevel1' },
+      { label: 'administrativeAreaLevel2', targetKey: 'commonAdministrativeAreaLevel2' },
+      { label: 'administrativeAreaLevel3', targetKey: 'commonAdministrativeAreaLevel3' },
+      { label: 'country', targetKey: 'commonCountry' },
+    ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
     tableKey: 'businessPartnerPortalLegalEntity',
   },
@@ -226,14 +231,16 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // is the one nobody wrote and the generator now does; it closes the
   // silent-column failure T-4.1 measured. 17 -> 18 across 13 -> 14 tables adds
   // `businessPartnerPortalLegalEntity.country -> commonCountry`, generated
-  // when legal-entity was first generated (its only resolved cross-BC FK;
-  // administrativeAreaLevel1/2/3 stayed bare ids because their common/*
-  // targets are not generated). The count is pinned so a FURTHER change has
-  // to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 18 across 14 tables', () => {
+  // when legal-entity was first generated. 18 -> 21 adds
+  // `administrativeAreaLevel1/2/3 -> commonAdministrativeAreaLevel1/2/3`, wired
+  // once common/administrative-area-level-1/2/3 were generated (T-180) and
+  // legal-entity's bare id columns were turned into real relationships. The
+  // count is pinned so a FURTHER change has to be deliberate, not so it can
+  // never move.
+  it('pins the TOTAL cross-BC entry count at 21 across 14 tables', () => {
     expect(CROSS_BC_INVENTORY).toHaveLength(14);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(18);
+    expect(totalEntries).toBe(21);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries
