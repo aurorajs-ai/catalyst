@@ -263,7 +263,8 @@ client ◄── country { name: "Spain" }   (no header → APP_FALLBACK_LANG; '
 2. Generator helper, then templates, backend then frontend (tests first).
 3. Regenerate the four consumers and reconcile the `.origin` files. The e2e files go green.
 4. Packager mirror + `pnpm cli:test`, the last file-writing step.
-5. Owner releases core-back 4.2.0.
+5. Owner releases core-back 4.3.0 (corrected from 4.2.0: the owner already published 4.2.0 from
+   `origin/main` for T-177's `encrypted` type before this change's apply phase).
 
 Rollback: revert the templates and regenerate. The core-back change is additive, so a root-only
 caller is unaffected either way.

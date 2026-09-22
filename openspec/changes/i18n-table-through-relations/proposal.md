@@ -123,7 +123,9 @@ reading it.
    (`@aurorajs.dev/core-back` public API). The signature does not change. The second argument gains a
    meaning: a dotted relation path (`'country.countryI18n'`) instead of only a root key. New semantics:
    walk the nodes, create missing ones, turn a bare `true` into an object node, extend an explicit
-   node. No new exported function or type. Released as a core-back **minor** (4.1.0 → 4.2.0).
+   node. No new exported function or type. Released as a core-back **minor** (4.2.0 → 4.3.0 —
+   corrected: the owner published 4.2.0 from `origin/main` for an unrelated change, T-177's
+   `encrypted` type, before this change's apply phase; this change releases the next minor).
 2. **Generated backend code shape** (generator contract) for any module with a cardinality-one
    relation into a `table`-i18n target:
    - in the `find`/`find-by-id`/`get`/`paginate` handlers: one guarded `add(...)` per such relation,
@@ -154,4 +156,4 @@ reading it.
   rewritten to assert the new contract, and a sibling e2e covers `legal-entity` (cross-BC).
 - `business-partner-portal/partner-address` also has a `country` relation but has no generated
   module yet. It picks up the behaviour when it is first generated. No action here.
-- `packages/cli/src/templates/**` packager mirror; core-back release 4.2.0 (owner's release step).
+- `packages/cli/src/templates/**` packager mirror; core-back release 4.3.0 (owner's release step).
