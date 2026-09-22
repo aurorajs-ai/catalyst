@@ -68,4 +68,15 @@ Files to touch:
 Parada el 2026-09-21 en espera de T-180 por decisión del propietario. Rama task/T-129 con 5 commits, sin subir, worktree limpio. Hecho: módulo generado en backend y frontend, cálculo de isConfigurationComplete con TDD, mailboxCredentials cifrada, migración, reglas BR-BPP-LEGAL-ENTITY-001 y 002. Puertas pasadas: security-review sin hallazgos altos ni medios, judgment-day con dos jueces APPROVED tras una ronda de arreglo. Pendiente al retomar: 1) rebasar sobre main con T-180 fusionada y devolver al YAML las relaciones y el widget select de administrativeAreaLevel1Id, 2Id y 3Id, que se quitaron porque su destino no estaba generado, y regenerar. 2) Hallazgo de code-review medium verificado en el esquema: la columna country.name del listado apunta a una columna que no existe en common_country, porque el nombre vive en la tabla de traducciones common_country_i18n; la celda sale vacía y ordenar o buscar por ella puede romper la consulta. Falta medirlo en ejecución y decidir el arreglo. 3) Marcar criterios, abrir la PR y escribir el Registro de ejecución.
 
 Evidencia de los criterios (rama task/T-129, 2026-09-22). 1: columna isConfigurationComplete en legal-entity.columns.ts y aviso destructivo en legal-entity-detail.component.ts en modo edición; el backend lo calcula en los handlers create y update-by-id (BR-BPP-LEGAL-ENTITY-001, specs con TDD). 2: security-review en contexto fresco sin hallazgos altos ni medios; dos notas bajas del framework sin código en esta rama (clave RSA de OAuth reutilizada por encrypted; auditoría inerte hoy). 3: .origin conciliados sin restos; migración 20260922080224_add-business-partner-portal-legal-entity encadenada tras la de T-180, solo la tabla y 9 índices; db:check sin drift; arranque completo en verde. 4: externalId es el código de sociedad SAP; code ya no reclama ese papel; mailboxAddress presente; ningún campo SFTP. 5: mailboxCredentials es type encrypted, columna text cifrada; test con claves RSA reales que descifra lo guardado; todas las lecturas lo enmascaran y el guard de propiedades enmascaradas lo cubre. Puertas: judgment-day con dos jueces APPROVED, más un juez sobre el cambio posterior al rebase; code-review medium. Ajustes durante la sesión: relaciones con common/administrative-area-level-1, 2 y 3 restauradas tras T-180; la columna País lee country.iso3166Alpha2 porque name vive en common_country_i18n. Incidente: la base de datos de desarrollo tenía la migración con el nombre de carpeta anterior al rebase; el propietario borró la tabla vacía y su fila del registro.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tarea del PRD ACME trabajada en sesión interactiva; esperó a T-180 por relaciones sin destino generado
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 3 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** red
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #277
 <!-- SECTION:NOTES:END -->
