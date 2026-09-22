@@ -215,7 +215,7 @@ export interface Property {
   /** Two-element tuple `[precision, scale]` for `decimal` types. */
   decimals?: number[];
   /** Literal default value emitted in the DTO / column definition. */
-  defaultValue?: number | string;
+  defaultValue?: boolean | number | string;
   /** Values accepted by a scalar `enum` property. */
   enumOptions?: string[];
   /** Concrete example surfaced in Swagger / GraphQL docs. */

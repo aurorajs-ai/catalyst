@@ -35,7 +35,7 @@ export function getPickModelDefault(property: Property): string {
     }
 
     case 'boolean': {
-      return 'false';
+      return property.defaultValue === true ? 'true' : 'false';
     }
 
     case 'char':

@@ -49,8 +49,20 @@ describe('property-pick-model', () => {
       expect(getPickModelDefault(fkWithWidget)).to.equal('null');
     });
 
-    it('returns false for boolean', () => {
+    it('returns false for boolean with no defaultValue', () => {
       expect(getPickModelDefault(makeProperty('boolean'))).to.equal('false');
+    });
+
+    it('returns true for boolean with defaultValue true', () => {
+      expect(
+        getPickModelDefault(makeProperty('boolean', { defaultValue: true })),
+      ).to.equal('true');
+    });
+
+    it('returns false for boolean with defaultValue false', () => {
+      expect(
+        getPickModelDefault(makeProperty('boolean', { defaultValue: false })),
+      ).to.equal('false');
     });
 
     it('returns empty array literal for array', () => {
