@@ -1,0 +1,2 @@
+ALTER TABLE "fixture_custom_field_child_custom_field_value" DROP CONSTRAINT "8Z8NUcVVyBoE_fkey", ADD CONSTRAINT "8Z8NUcVVyBoE_fkey" FOREIGN KEY ("custom_field_child_id") REFERENCES "fixture_custom_field_child"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "fixture_custom_field_parent_custom_field_value" DROP CONSTRAINT "MS6rKf3t1UUW_fkey", ADD CONSTRAINT "MS6rKf3t1UUW_fkey" FOREIGN KEY ("custom_field_parent_id") REFERENCES "fixture_custom_field_parent"("id") ON DELETE CASCADE;

@@ -351,6 +351,12 @@ consumer; it is the reference implementation the generator produces.
 - **The port belongs to `@aurora`, the adapter to the `tools` domain** - do not move the fetch
   logic into `@aurora` to "simplify" it; that breaks HR-PORTS-001 and does not compile in a
   scaffold that never ships `tools`.
+- **A role using a `hasCustomFields` entity also needs the `tools` read permissions** - the
+  generated list/form calls the catalog adapter, which queries `tools.customFieldGroup.get`,
+  `tools.customFieldDefinition.get` and `tools.customFieldOption.get`. Permission-to-role
+  assignment is manual (seeds ship `roleIds: []` - see `project_permission_role_assignment_manual`
+  in the project memory); a role missing these three breaks the list/form for every
+  `hasCustomFields` entity it can otherwise see, with no generator-side guard against it.
 
 ---
 
