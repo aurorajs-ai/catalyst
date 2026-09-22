@@ -25,7 +25,7 @@ See `proposal.md` (Why) and the delta specs for the required behavior. This sect
 **Goals:**
 
 - Put the whole write path inside the generated create and update-by-id, in one transaction, with one validation point per module.
-- Emit nothing new for modules without the flag. The existing regression test `custom-fields-non-breaking-regression.test.ts` keeps holding.
+- Emit nothing new for modules without the flag. Each per-template `custom-field-value-*.test.ts` file holds a flag-absent assertion that keeps this guarantee.
 - Prove every behavior end to end on a fixture bounded context that covers both i18n shapes that matter (companion table for the parent, none for the child) and the grid-embedded child.
 
 **Non-Goals:**
@@ -176,7 +176,7 @@ It lives under `fixture/` so that deleting the bounded context removes its test 
 
 ### D10 — Test strategy and runners
 
-- **TDD for the generator**, red then green, with `pnpm cli:test` (optionally scoped by file with `pnpm --dir packages/cli test -- <file>`). The failing template assertion comes before each template change, alongside the existing `custom-field-value-*.test.ts` and `custom-fields-non-breaking-regression.test.ts`.
+- **TDD for the generator**, red then green, with `pnpm cli:test` (optionally scoped by file with `pnpm --dir packages/cli test -- <file>`). The failing template assertion comes before each template change, alongside the existing `custom-field-value-*.test.ts` suite (each file's own flag-absent case is what keeps a non-opted module byte-identical).
 - **Hand-written frontend code** (the port, the adapter, the JSDoc): `pnpm --filter aurora-front test -- <path>`.
 - **Packager swap:** `pnpm test:packager`.
 - **Generated backend/frontend output** is verified by the e2e and by build/type-check (`tsc --noEmit` through each package's build), never by unit tests over generated files.

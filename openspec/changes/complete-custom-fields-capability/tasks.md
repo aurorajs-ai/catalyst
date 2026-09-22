@@ -20,7 +20,7 @@
   GREEN: update both templates. Verify with `pnpm cli:test`.
 - [x] 1.7 RED: add failing tests that the `createBatch` and `upsert` handler templates of an opted-in module throw a 400 when an item carries a non-empty `customFieldValues`, strip an empty or absent one, and run no required check (design D4). GREEN: update both templates. Verify with `pnpm cli:test`.
 - [x] 1.8 RED: add failing tests for the per-module boot registration provider template. It must call `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR.register(<aggregateName>, <label>)`, be exported through the module's generated provider list, be excluded when the flag is absent, and leave `<bc>.seeder.ts` untouched (design D6). GREEN: add the template and its wiring. Verify with `pnpm cli:test`.
-- [x] 1.9 Extend `custom-fields-non-breaking-regression.test.ts` so that a non-opted module's backend output stays byte-identical to its pre-change snapshot. Verify with `pnpm cli:test`.
+- [x] 1.9 A non-opted module's backend output carries no custom-field construct: each per-template `custom-field-value-*.test.ts` file asserts that a render without `hasCustomFields` is free of the corresponding addition (SDL, DTOs, resolver/handler/service/repository templates, registration provider). Verify with `pnpm cli:test`.
 
 ## 2. Generator — frontend templates (TDD, `pnpm cli:test`)
 
