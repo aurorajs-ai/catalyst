@@ -29,7 +29,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `sales-invoice-position`  | BusinessPartnerPortalSalesInvoicePosition    | Lineas de detalle de facturas de venta. Producto, cantidad, precio unitario, descuentos, impuestos, subtotales.                                                                                                                                                                        |
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`). Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
-| `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documentos de factura subidos por proveedores para procesamiento OCR/ERP externo (diseño original: SAP VIM). Trackea ciclo completo: subida, envio a procesamiento, OCR, vinculacion con purchase-invoice-header resultante.                                                         |
+| `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD IAG7: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
 | `operation-type`          | BusinessPartnerPortalOperationType           | Catalogo maestro de tipos de operacion (nacional, intracomunitaria, extracomunitaria, ...). Decide que impuestos son elegibles en una factura. Campos: `code` unico, `name`, `description`, `isActive`. Sin relaciones con otros modulos por ahora.                                    |
 
@@ -69,14 +69,17 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
                                                      +--------------+
                                                        (links to)
 
-  SUPPLIER DOCUMENT FLOW (SAP VIM Integration)
+  SUPPLIER DOCUMENT FLOW (raw received document; SAP VIM Integration)
 
   +----------+    +----------+    +---------+    +----------+    +----------+
-  | SUPPLIER |    | UPLOAD   |    | SAP VIM |    | WEBHOOK  |    | PURCHASE |
-  | (Portal) |--->| DOCUMENT |--->|   OCR   |--->| CALLBACK |--->| INVOICE  |
-  +----------+    +----------+    +---------+    +----------+    +----------+
-       |                                                              |
-       +------------------------ Views -------------------------------+
+  | EMAIL /  |    | RAW      |    | SAP VIM |    | WEBHOOK  |    | PURCHASE |
+  | MANUAL / |--->| RECEIVED |--->|   OCR   |--->| CALLBACK |--->| INVOICE  |
+  | PORTAL   |    | DOCUMENT |    +---------+    +----------+    +----------+
+  +----------+    +----------+                                        |
+       |          (only PORTAL knows                                  |
+       |           supplier/tenant                                    |
+       |           at this point)                                     |
+       +------------------------ Views --------------------------------+
 ```
 
 > **Nota fase 1/fase 2 (addresses)**: el bloque `ADDRESSES (1:N)` de este diagrama representa el
@@ -106,8 +109,9 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
   NULL
 - **Operaciones permitidas**: Usuarios de contacto pueden subir documentos, ver facturas, gestionar
   datos del partner
-- **Roles por tipo de partner**: Proveedores pueden subir facturas (supplier-document), clientes
-  pueden ver facturas de venta
+- **Roles por tipo de partner**: Proveedores pueden subir documentos via el portal
+  (supplier-document, canal PORTAL; el agregado tambien recibe documentos por EMAIL/MANUAL
+  sin proveedor identificado), clientes pueden ver facturas de venta
 
 ### Collection Modes
 
@@ -188,8 +192,18 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 #### Flujo de Integracion con Sistema Externo (SAP VIM en el diseño original)
 
 ```
-1. UPLOAD (Portal)
-   - Proveedor sube documento (PDF/imagen)
+0. RECEPCION (uno de tres canales, receptionChannel)
+   - EMAIL: extraido del buzon de una sociedad (legalEntityId) por el job de
+     ingesta. Sin supplier ni tenant conocidos todavia.
+   - MANUAL: dado de alta a mano en el back office. Tampoco conoce supplier
+     ni tenant en el alta.
+   - PORTAL: subido por un proveedor autenticado. Unico canal que aporta
+     businessPartnerId y tenantId desde la creacion; legalEntityId queda
+     null hasta identificar la sociedad receptora por el NIF del cliente.
+   - Los documentos EMAIL/MANUAL se vinculan a un supplier/tenant mas tarde,
+     por un flujo de identificacion posterior (fuera del alcance actual).
+
+1. UPLOAD
    - Genera documentNumber unico
    - Almacena en storage (S3/Azure/local)
    - Calcula fileHash para detectar duplicados
@@ -205,7 +219,9 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
    - El sistema externo ejecuta OCR sobre documento
    - Extrae: numero factura, fecha, lineas, importes, impuestos
    - Calcula ocrConfidenceScore
-   - Almacena resultado en ocrData (jsonb)
+   - Almacena resultado en ocrData (jsonb) — la extraccion ORIGINAL, de
+     escritura unica (BR-BPP-SUPPLIER-DOCUMENT-005): una segunda escritura
+     que difiera del valor ya persistido se rechaza
 
 4. WEBHOOK CALLBACK
    - El sistema externo notifica completion via webhook
@@ -308,7 +324,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 - `BusinessPartnerPortalPaymentMode` - Catalogo independiente
 - `BusinessPartnerPortalSalesInvoiceHeader` - Documento de venta
 - `BusinessPartnerPortalPurchaseInvoiceHeader` - Documento de compra
-- `BusinessPartnerPortalSupplierDocument` - Documento subido por proveedor
+- `BusinessPartnerPortalSupplierDocument` - Documento RECIBIDO en bruto (canales EMAIL/MANUAL/PORTAL)
 - `BusinessPartnerPortalLegalEntity` - Sociedad de la holding (configuracion)
 
 ### Indices Importantes

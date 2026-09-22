@@ -324,7 +324,13 @@
     "Validate": "Validar",
     "ValidateSuccess": "Documento validado correctamente",
     "ValidateSupplierDocument": "Validar documento de proveedor",
-    "ValidateSupplierDocumentConfirmation": "¿Validar el documento {{documentNumber}}? Se marcará como listo para procesar."
+    "ValidateSupplierDocumentConfirmation": "¿Validar el documento {{documentNumber}}? Se marcará como listo para procesar.",
+    "LegalEntity": "Sociedad",
+    "LegalEntityId": "Sociedad",
+    "ReceptionChannel": "Canal de recepción",
+    "ReceptionChannel.EMAIL": "Email",
+    "ReceptionChannel.MANUAL": "Manual",
+    "ReceptionChannel.PORTAL": "Portal"
   },
   "legal-entity": {
     "RowId": "ID de fila",

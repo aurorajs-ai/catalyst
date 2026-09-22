@@ -4,6 +4,7 @@
  */
 import {
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
@@ -19,7 +20,7 @@ export class BusinessPartnerPortalUpdateSupplierDocumentsDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key reference to the tenant this document belongs to. Each document is associated with exactly one tenant organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all documents for a specific tenant. Constraint enforced to maintain referential integrity.',
+      'Foreign key reference to the tenant this document belongs to. NULL until the document is identified: a mailbox or manual reception arrives with no known tenant, and this field is filled in later by the identification flow. A portal upload always supplies it at creation. Indexed for efficient queries when loading all documents for a specific tenant. Constraint avoided to keep the FK a soft reference, consistent with its nullable, post-hoc nature.',
     example: 'b90b3391-780a-5e2b-b36b-d08548e79a7a',
   })
   tenantId?: string;
@@ -27,10 +28,25 @@ export class BusinessPartnerPortalUpdateSupplierDocumentsDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the business partner (supplier) who uploaded this document. Required field - every document must be associated with a supplier. Used to filter documents by supplier in the portal view, validate upload permissions, and associate with supplier master data. Partner type should be SUPPLIER or VENDOR.',
+      'Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR.',
     example: 'ec449203-946d-5608-bf28-eced300c3942',
   })
   businessPartnerId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the legal entity (receiving company/"sociedad") this document was received by, for the EMAIL and MANUAL channels. NULL for a PORTAL upload until the receiving company is identified from the invoice\'s customer tax id — the portal supplier has no notion of which of the organization\'s legal entities they are invoicing at upload time.',
+    example: '30f3bfa2-08d5-5c1b-a4a3-bacace167bbb',
+  })
+  legalEntityId?: string;
+
+  @ApiProperty({
+    enum: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
+    description:
+      "How this document reached the system. Every writer states its channel explicitly (no default). EMAIL: extracted from a legal entity's company mailbox by the ingestion job, with no supplier/tenant known yet. MANUAL: uploaded by back-office staff in the admin panel, also without a known supplier/tenant. PORTAL: uploaded by an authenticated supplier in the portal, which supplies both businessPartnerId and tenantId at creation. Indexed to filter the intake queue by channel.",
+  })
+  receptionChannel?: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
 
   @ApiProperty({
     type: String,
@@ -134,7 +150,7 @@ export class BusinessPartnerPortalUpdateSupplierDocumentsDto {
   @ApiProperty({
     type: Object,
     description:
-      'Raw OCR extraction results from the processing system in JSON format. Contains structured data extracted from document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Used to create purchase invoice and for displaying extracted data to supplier for verification. Schema depends on processing system configuration.',
+      'The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.',
   })
   ocrData?: any;
 

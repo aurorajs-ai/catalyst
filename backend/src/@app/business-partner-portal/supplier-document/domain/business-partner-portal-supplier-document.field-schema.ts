@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -21,7 +22,7 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
   {
     name: 'tenantId',
     type: 'id',
-    nullable: false,
+    nullable: true,
     maxLength: 36,
   },
   {
@@ -33,7 +34,7 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
   {
     name: 'businessPartnerId',
     type: 'id',
-    nullable: false,
+    nullable: true,
     maxLength: 36,
   },
   {
@@ -41,6 +42,24 @@ export const BusinessPartnerPortalSupplierDocumentFieldSchema: FieldSchema[] = [
     type: 'relation',
     cardinality: 'one',
     target: () => BusinessPartnerPortalBusinessPartnerFieldSchema,
+  },
+  {
+    name: 'legalEntityId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'legalEntity',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BusinessPartnerPortalLegalEntityFieldSchema,
+  },
+  {
+    name: 'receptionChannel',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['EMAIL', 'MANUAL', 'PORTAL'],
   },
   {
     name: 'documentNumber',

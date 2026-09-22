@@ -56,6 +56,36 @@ export const getSupplierDocumentStandaloneColumns = (properties?: {
       ),
     },
     {
+      accessorFn: (row) => row.legalEntity?.name ?? '',
+      id: 'legalEntity.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'legalEntity' },
+      label: () =>
+        translator?.translate('business-partner-portal.supplier-document.LegalEntity') ??
+        'LegalEntity',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: relationCell<BusinessPartnerPortalSupplierDocument, 'legalEntity'>('legalEntity'),
+    },
+    {
+      accessorKey: 'receptionChannel',
+      id: 'receptionChannel',
+      size: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.supplier-document.ReceptionChannel') ??
+        'ReceptionChannel',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(EnumCell, {
+          inputs: { prefix: 'business-partner-portal.supplier-document.ReceptionChannel' },
+        }),
+    },
+    {
       accessorKey: 'documentNumber',
       id: 'documentNumber',
       size: 200,

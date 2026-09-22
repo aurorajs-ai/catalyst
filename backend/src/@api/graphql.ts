@@ -49,6 +49,12 @@ export enum BusinessPartnerPortalSalesInvoiceHeaderStatusEnum {
     REFUNDED = "REFUNDED"
 }
 
+export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
+    EMAIL = "EMAIL",
+    MANUAL = "MANUAL",
+    PORTAL = "PORTAL"
+}
+
 export enum BusinessPartnerPortalSupplierDocumentDocumentTypeEnum {
     INVOICE = "INVOICE",
     CREDIT_NOTE = "CREDIT_NOTE",
@@ -761,8 +767,10 @@ export interface BusinessPartnerPortalUpdateSalesInvoicePositionsInput {
 
 export interface BusinessPartnerPortalCreateSupplierDocumentInput {
     id: string;
-    tenantId: string;
-    businessPartnerId: string;
+    tenantId?: Nullable<string>;
+    businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;
@@ -795,6 +803,8 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentByIdInput {
     id: string;
     tenantId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    receptionChannel?: Nullable<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
@@ -853,6 +863,8 @@ export interface BusinessPartnerPortalUpdateSupplierDocumentsInput {
     id?: Nullable<string>;
     tenantId?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    receptionChannel?: Nullable<BusinessPartnerPortalSupplierDocumentReceptionChannelEnum>;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status?: Nullable<BusinessPartnerPortalSupplierDocumentStatusEnum>;
@@ -3358,10 +3370,13 @@ export interface BusinessPartnerPortalSalesInvoicePosition {
 export interface BusinessPartnerPortalSupplierDocument {
     id: string;
     rowId: GraphQLInt;
-    tenantId: string;
+    tenantId?: Nullable<string>;
     tenant?: Nullable<IamTenant>;
-    businessPartnerId: string;
+    businessPartnerId?: Nullable<string>;
     businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
+    legalEntityId?: Nullable<string>;
+    legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
+    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
     documentNumber?: Nullable<GraphQLString>;
     documentType?: Nullable<BusinessPartnerPortalSupplierDocumentDocumentTypeEnum>;
     status: BusinessPartnerPortalSupplierDocumentStatusEnum;

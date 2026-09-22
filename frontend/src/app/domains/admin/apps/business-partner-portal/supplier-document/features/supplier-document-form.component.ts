@@ -7,6 +7,7 @@ import { form, FormField, maxLength, minLength, required, submit } from '@angula
 import {
   DatePicker,
   DateTimePicker,
+  itemLabelOf,
   SearchSelect,
   ToOptionsPipe,
   ValidationMessagePipe,
@@ -19,6 +20,7 @@ import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import {
   type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalLegalEntity,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
 } from '@src/src/app/aurora.types';
@@ -51,15 +53,8 @@ import {
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.supplier-document.BusinessPartnerId') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <au-search-select
-            aria-required="true"
             [inputId]="'businessPartnerId'"
             [formField]="signalForm.businessPartnerId"
             [options]="businessPartnerOptions() | toOptions: '{tin}'"
@@ -67,6 +62,76 @@ import {
             [emptyMessage]="t('NoResults')"
           />
           @for (error of signalForm.businessPartnerId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.supplier-document.LegalEntityId') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.legalEntityId"
+            [itemToString]="legalEntityItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="legalEntityId"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of legalEntityOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.legalEntityId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.supplier-document.ReceptionChannel') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <hlm-select [formField]="signalForm.receptionChannel">
+            <hlm-select-trigger
+              aria-required="true"
+              class="w-full"
+              buttonId="receptionChannel"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValueTemplate
+                let-value
+              >
+                {{ t('business-partner-portal.supplier-document.ReceptionChannel.' + value) }}
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-item value="EMAIL">
+                {{ t('business-partner-portal.supplier-document.ReceptionChannel.EMAIL') }}
+              </hlm-select-item>
+              <hlm-select-item value="MANUAL">
+                {{ t('business-partner-portal.supplier-document.ReceptionChannel.MANUAL') }}
+              </hlm-select-item>
+              <hlm-select-item value="PORTAL">
+                {{ t('business-partner-portal.supplier-document.ReceptionChannel.PORTAL') }}
+              </hlm-select-item>
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.receptionChannel().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -553,13 +618,18 @@ export class SupplierDocumentFormComponent {
   readonly save = output<BusinessPartnerPortalSupplierDocument>();
   readonly cancel = output<void>();
   readonly businessPartnerOptions = input<BusinessPartnerPortalBusinessPartner[]>([]);
+  readonly legalEntityOptions = input<BusinessPartnerPortalLegalEntity[]>([]);
   readonly purchaseInvoiceHeaderOptions = input<BusinessPartnerPortalPurchaseInvoiceHeader[]>([]);
+
+  protected readonly legalEntityItemToString = itemLabelOf(this.legalEntityOptions);
 
   // form
   protected readonly model = linkedSignal<{
     id: string | null;
     tenantId: string | null;
     businessPartnerId: string | null;
+    legalEntityId: string | null;
+    receptionChannel: string | null;
     documentNumber: string;
     documentType: string | null;
     status: string | null;
@@ -592,6 +662,8 @@ export class SupplierDocumentFormComponent {
       id: init?.id ?? null,
       tenantId: init?.tenantId ?? null,
       businessPartnerId: init?.businessPartnerId ?? null,
+      legalEntityId: init?.legalEntityId ?? null,
+      receptionChannel: init?.receptionChannel ?? null,
       documentNumber: init?.documentNumber ?? '',
       documentType: init?.documentType ?? null,
       status: init?.status ?? null,
@@ -622,7 +694,7 @@ export class SupplierDocumentFormComponent {
   });
 
   readonly signalForm = form(this.model, (path) => {
-    required(path.businessPartnerId);
+    required(path.receptionChannel);
     maxLength(path.documentNumber, 64);
     required(path.status);
     maxLength(path.fileHash, 64);

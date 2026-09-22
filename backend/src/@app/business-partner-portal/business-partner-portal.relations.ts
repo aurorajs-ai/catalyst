@@ -62,6 +62,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalSupplierDocument.businessPartnerId,
       to: r.businessPartnerPortalBusinessPartner.id,
     }),
+    legalEntity: r.one.businessPartnerPortalLegalEntity({
+      from: r.businessPartnerPortalSupplierDocument.legalEntityId,
+      to: r.businessPartnerPortalLegalEntity.id,
+    }),
     purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
       from: r.businessPartnerPortalSupplierDocument.purchaseInvoiceHeaderId,
       to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
