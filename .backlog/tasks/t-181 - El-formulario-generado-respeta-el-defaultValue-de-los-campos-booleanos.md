@@ -1,7 +1,7 @@
 ---
 id: T-181
 title: El formulario generado respeta el defaultValue de los campos booleanos
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-22 11:52'
 updated_date: '2026-09-22 12:01'
