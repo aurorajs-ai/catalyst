@@ -51,6 +51,11 @@ const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'custom-fields-samples',
 };
 
+const CUSTOM_FIELDS_DIALOG_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  front: { detailMode: 'dialog' },
+};
+
 const PLAIN_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamTag',
   aggregateProperties: [
@@ -86,6 +91,23 @@ describe('frontend codegen — custom-field column/filter/search wiring in the l
   it('adds CustomFieldSearchColumns for searchable definitions to searchableColumnIds', () => {
     expect(rendered).to.contain('searchableColumnIds:');
     expect(rendered).to.match(/kind:\s*'customField'/);
+  });
+
+  it('requests customFieldValues in usePaginatedDataTable relations even with no FK/m2m relation (T-163 fix 1)', () => {
+    // CUSTOM_FIELDS_SCHEMA has no relational properties, so before the fix no
+    // `relations` entry was emitted at all and merged custom-field columns
+    // rendered no data on every refetch.
+    expect(rendered).to.match(/relations:\s*\(\)\s*=>\s*\(\{\s*customFieldValues:\s*true\s*\}\)/);
+  });
+
+  it('dialog-mode onEdit requests customFieldValues so the edit dialog form is seeded (T-163 fix 3)', () => {
+    // Dialog mode has no m2m relation here, so before the fix onEdit() called
+    // shell.fetchForEdit(id) with NO constraint at all — the edit dialog's
+    // form-embed then rendered the custom-field section with no persisted
+    // values.
+    const dialogRendered = render(LIST_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_DIALOG_SCHEMA));
+    const onEditBody = dialogRendered.split('async onEdit(')[1];
+    expect(onEditBody).to.match(/fetchForEdit\(\s*\w+\.id\s*,\s*\{\s*constraint:\s*\{\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}\s*,?\s*\}\s*\)/);
   });
 
   it('does not touch a module without hasCustomFields', () => {

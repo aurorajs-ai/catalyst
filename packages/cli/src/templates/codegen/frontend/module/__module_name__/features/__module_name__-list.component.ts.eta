@@ -119,6 +119,15 @@
     .map(p => `${it.fmt.toCamelCase(p.name)}: true`);
   const hasM2mInclude = m2mRelationEntries.length > 0;
 
+  // T-163 fix 1: the parent list's usePaginatedDataTable must also request
+  // customFieldValues on every paginate()/refetch() call — otherwise
+  // mergeCustomFieldColumns' synthetic columns render no data. Merged with
+  // whatever m2m entries already exist; independent of hasForeignKey/hasM2mInclude.
+  const listRelationEntries = hasCustomFields
+    ? [...m2mRelationEntries, 'customFieldValues: true']
+    : m2mRelationEntries;
+  const hasListRelationEntries = listRelationEntries.length > 0;
+
   // @angular/core imports — conditional to avoid dead imports under strict mode:
   //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (dialogEmitted)
   //   `viewChild` — needed ONLY by deleteDialog (!deleteByIdExcluded)
@@ -745,12 +754,12 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
 <% } -%>
-<% if (hasForeignKey && hasM2mInclude) { -%>
-    relations: () => ({ ...this.relations, <%= m2mRelationEntries.join(', ') %> }),
+<% if (hasForeignKey && hasListRelationEntries) { -%>
+    relations: () => ({ ...this.relations, <%= listRelationEntries.join(', ') %> }),
 <% } else if (hasForeignKey) { -%>
     relations: () => this.relations,
-<% } else if (hasM2mInclude) { -%>
-    relations: () => ({ <%= m2mRelationEntries.join(', ') %> }),
+<% } else if (hasListRelationEntries) { -%>
+    relations: () => ({ <%= listRelationEntries.join(', ') %> }),
 <% } -%>
   });
 
@@ -792,9 +801,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 <% if (!updateByIdExcluded) { -%>
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
-<% if (hasM2mInclude) { -%>
+<% if (hasListRelationEntries) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
-      constraint: { relations: { <%= m2mRelationEntries.join(', ') %> } },
+      constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
     });
 <% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);

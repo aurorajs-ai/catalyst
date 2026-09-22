@@ -25,6 +25,7 @@ export const customFieldParentListResolver: ResolveFn<
       limit: DEFAULT_PAGE_SIZE,
       order: buildSortOrder([]),
     },
+    constraint: { relations: { customFieldValues: true } },
   });
 };
 
