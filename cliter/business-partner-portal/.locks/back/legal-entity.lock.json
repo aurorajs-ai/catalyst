@@ -29,7 +29,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.handler.ts"
     },
     {
-      "integrity": "sha1:7a78a90f2d3bdd09feb8426a5dcbc021cddd3047",
+      "integrity": "sha1:c90e56581abafe0e68c6e6bdf43de8f20da45c08",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity-by-id.service.ts"
     },
     {
@@ -37,7 +37,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity.handler.ts"
     },
     {
-      "integrity": "sha1:658276591c9cd72fc7cd61ab3049f3faa4020666",
+      "integrity": "sha1:72865f0091043e358aa330b39272948ddf2595b6",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/find/business-partner-portal-find-legal-entity.service.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/get/business-partner-portal-get-legal-entities.handler.ts"
     },
     {
-      "integrity": "sha1:8f29bc7012ea2f78ccdbf4439ca05c58ee438120",
+      "integrity": "sha1:af618c92d6ebf39a7cc531f99850e184c67c3c39",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/get/business-partner-portal-get-legal-entities.service.ts"
     },
     {
@@ -53,7 +53,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/paginate/business-partner-portal-paginate-legal-entities.handler.ts"
     },
     {
-      "integrity": "sha1:e9d4590b70bf1fcfb0b1a34a59b498a862b55836",
+      "integrity": "sha1:c8b454e4ac89d59f83b27bbfea84f6e298a4eb0c",
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/paginate/business-partner-portal-paginate-legal-entities.service.ts"
     },
     {

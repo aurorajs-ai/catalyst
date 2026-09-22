@@ -162,6 +162,10 @@ export const getLegalEntityStandaloneColumns = (properties?: {
         translator?.translate('business-partner-portal.legal-entity.Country') ?? 'Country',
       // Not sortable/searchable/filterable: 'country.name' is translated server-side
       // through the relation and has no column of its own on the target's table.
+      // `header` is EXPLICIT because `applySortHeaders` only synthesizes a
+      // header for `sortable` columns.
+      header: () =>
+        translator?.translate('business-partner-portal.legal-entity.Country') ?? 'Country',
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },

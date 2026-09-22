@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:bd2cf2375317cd89703743e71b3f825d636987a5",
+      "integrity": "sha1:b452d68fb77a55e2b896efab4296b6cf7b8bce76",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/legal-entity.columns.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts"
     },
     {
-      "integrity": "sha1:d2caa80637076b83aac443abdbb66129895e2d72",
+      "integrity": "sha1:259b316b7b263ad1a267088808ee069b1229f04e",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-form.component.ts"
     },
     {
