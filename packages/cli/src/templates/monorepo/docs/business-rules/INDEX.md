@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **86**
-  - Activas: 75
+- Reglas totales: **88**
+  - Activas: 77
   - Derogadas: 11
   - Propuestas: 0
-- Archivos: 25
+- Archivos: 26
 
 ## Catálogo
 
@@ -18,6 +18,8 @@
 | `BR-BPP-003` | El flag isUser gobierna el ciclo de vida de la cuenta del contacto | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-004` | Unicidad del contacto principal (isPrincipal) por business-partner | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
 | `BR-BPP-005` | El tenant del business-partner destino se verifica contra el alcance del llamante antes de provisionar | business-partner-portal | partner-contact | `active` | `blocking` | 2026-09-16 | [link](../../cliter/business-partner-portal/business-rules/partner-contact.md) |
+| `BR-BPP-LEGAL-ENTITY-001` | isConfigurationComplete se calcula en el backend, nunca lo suministra el cliente | business-partner-portal | legal-entity | `active` | `blocking` | 2026-09-21 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
+| `BR-BPP-LEGAL-ENTITY-002` | mailboxCredentials se guarda cifrado y ninguna lectura lo devuelve | business-partner-portal | legal-entity | `active` | `blocking` | 2026-09-21 | [link](../../cliter/business-partner-portal/business-rules/legal-entity.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-001` | Transición de validación restringida a origen UPLOADED | business-partner-portal | supplier-document | `active` | `blocking` | 2026-08-03 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-002` | Transición de recuperación restringida a origen REJECTED con limpieza de `rejectionNotes` | business-partner-portal | supplier-document | `active` | `blocking` | 2026-08-03 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
 | `BR-BPP-SUPPLIER-DOCUMENT-003` | Cardinalidad 1:1 documento↔factura de compra | business-partner-portal | supplier-document | `active` | `blocking` | 2026-08-03 | [link](../../cliter/business-partner-portal/business-rules/supplier-document.md) |
