@@ -46,9 +46,8 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **13 tables, 17
- * entries**, the count `hubApp.accounts` took it to when task 7.3 regenerated
- * its module.
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 21
+ * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
  * regeneration, matching the "16 resolve because someone remembered" figure
