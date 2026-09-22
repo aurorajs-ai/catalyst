@@ -274,6 +274,38 @@ caller is unaffected either way.
 Filled during apply (task group 1). Records the result of each measurement so that later decisions
 (scope B) rest on data.
 
-- M1 (two-language nested e2e, red before code): _pending_
-- M2 (cross-BC nested load, legal-entity): _pending_
-- M3 (country's own list: search and sort by `name` today): _pending_
+- **M1 (two-language nested e2e, red before code)**: RED confirmed, as expected on `main`.
+  `backend/test/acceptance/common/administrative-area-level-1-country-relation.e2e-spec.ts` was
+  rewritten to seed one country with two `common_country_i18n` rows (`es`/`APP_FALLBACK_LANG` and
+  `en`) and to assert through `commonGetAdministrativeAreasLevel1`,
+  `commonPaginateAdministrativeAreasLevel1` and `commonFindAdministrativeAreaLevel1ById` (all with
+  `relations: { country: true }`). Observed: 3 of 4 tests failed — `country.name` came back `null`
+  (get, find-by-id) or `undefined` (paginate) in every case, while `country.iso3166Alpha2` resolved
+  correctly and the positive control (`commonFindCountryById`, country's own read path) passed. This
+  is exactly the gap the proposal names — nothing loads/forwards the language yet on the consumer.
+- **M2 (cross-BC nested load, legal-entity)**: MEASURED, D2's premise HOLDS.
+  `backend/test/acceptance/business-partner-portal/legal-entity-country-relation.e2e-spec.ts`, test
+  "M2 probe": sending `relations: { country: { relations: { countryI18n: true } } }` from a
+  `business-partner-portal` query returns `200` with `errors: undefined` — Drizzle does NOT reject
+  the cross-BC nested relation. Mechanism: `commonCountry`'s OWN relations (`countryI18n`) are
+  declared once in `common.relations.ts` and merged into the single flat `auroraDrizzleRelations`
+  object consumed by ONE Drizzle engine (`backend/src/@config/drizzle/aurora-drizzle-schema.ts`);
+  RQB v2 resolves a table's relation set per-table, not per-caller-BC, so the second hop
+  (`country.countryI18n`) works identically whether the traversal started in `common` or in
+  `business-partner-portal`. The full contract test (translated name + `mailboxCredentials` masked)
+  failed only on the translation (not yet wired), exactly like M1 — no new failure mode introduced by
+  the cross-BC hop itself. **No STOP triggered.**
+- **M3 (country's own list: search and sort by `name` today)**: MEASURED via a throwaway (not
+  committed) e2e case against `commonPaginateCountries`, per task 1.3.
+  - `where: { name: { iLike: '%a%' } }` → HTTP 200, GraphQL error:
+    `"Unknown relational filter field: \"name\""` (`DrizzleError` thrown by `relationsFilterToSQL`,
+    surfaced as `extensions.code: INTERNAL_SERVER_ERROR`). The DSL validator accepts `name` as a
+    field (it does not know it is i18n), but Drizzle's RQB `where` translation only recognizes real
+    columns of `common_country`, and `name` is not one.
+  - `order: [{ field: 'name', dir: 'asc' }]` → HTTP 200, GraphQL error wrapping a Postgres 42703:
+    `column d0.name does not exist` — the generated SQL orders by `"d0"."name"` on the PARENT table
+    alias, which has no such column (the nested `countryI18n` LEFT JOIN LATERAL is present in the
+    same query for the response shape, but `order by` never qualifies into it).
+  - Not fixed here (scope B is a non-goal of this change). Reported to the owner in the PR body as a
+    pre-existing defect independent of this change (the frontend's `country.columns.ts` already
+    marks `name` `sortable`/`searchable`/`filterable` today, on `main`, with no relation involved).
