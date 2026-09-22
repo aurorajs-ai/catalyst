@@ -190,19 +190,19 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     );
 <% } -%>
 
-<% if (needsCreateProbeTenantConstraint) { -%>
-    // re-add the i18n join so the just-written companion row comes back on the response
-    // (design.md D5). Named `i18nConstraint`, not `constraint` — the add-translation probe
-    // above already declares a same-named method parameter (typed QueryStatement, optional),
-    // so reusing that name here would redeclare it (a block-scoped collision). Threading the
-    // caller's own value in (`constraint ?? {}`) keeps this read-back tenant-scoped too,
-    // instead of silently dropping back to an unscoped `{}`.
-    const i18nConstraint = await this.coreAddI18nConstraintService.add(constraint ?? {}, '<%= i18nRelationLabel %>', lang.iso6392);
-<% } else { -%>
+<% /* Named `i18nConstraint`, not `constraint` — when needsCreateProbeTenantConstraint the
+      add-translation probe above already declares a same-named method parameter (typed
+      QueryStatement, optional), so reusing that name here would redeclare it (a block-scoped
+      collision). This read-back always passes an EMPTY constraint, on both branches: it finds
+      by primary key the row THIS SAME REQUEST just wrote, so no caller-supplied filter is
+      needed. Threading the caller's `constraint` in here instead (T-163 round 4) let a
+      caller-supplied `where` make the read-back match nothing — the SDL returns a nullable
+      aggregate, so a successful write returned null — and a caller-supplied
+      `relations['<mod>I18n']` made CoreAddI18nConstraintService.add skip the langId filter and
+      return an arbitrary locale's companion row instead of the one just written. */ -%>
     // re-add the i18n join so the just-written companion row comes back on the response
     // (design.md D5) — an empty constraint would leave the translated fields undefined
     const i18nConstraint = await this.coreAddI18nConstraintService.add({}, '<%= i18nRelationLabel %>', lang.iso6392);
-<% } -%>
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
