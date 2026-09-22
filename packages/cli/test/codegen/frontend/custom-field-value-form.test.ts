@@ -317,5 +317,67 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
         "[disabled]=\"form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()\"",
       );
     });
+
+    // T-163 round-2 finding 6 (translation lock-out): round-1's <fieldset
+    // [disabled]="disableNotI18nFields()"> disables the capture controls
+    // while a translator edits a non-base locale, but if a required
+    // definition has no persisted value, customFieldsValid() stays false
+    // forever for that screen — Save can never be pressed. The gate must
+    // ignore customFieldsValid()/customFieldsDirty() while the capture
+    // section itself is disabled, and stay byte-identical to the round-1
+    // gate everywhere else (non-i18n hasCustomFields, and the
+    // hasCustomFields:false case already covered above).
+    const GATED_DISABLED_EXPR =
+      '[disabled]="form.disableNotI18nFields() ? (form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()) : (form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading())"';
+    const UNGATED_DISABLED_EXPR =
+      '[disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"';
+
+    for (const [label, template] of [
+      ['view-frame', VIEW_FRAME_TEMPLATE],
+      ['view-frame-tabbed', VIEW_FRAME_TABBED_TEMPLATE],
+      ['dialog-frame', DIALOG_FRAME_TEMPLATE],
+    ] as const) {
+      it(`${label} ignores customFieldsValid()/customFieldsDirty() while disableNotI18nFields() is true (isI18n + hasCustomFields)`, () => {
+        const rendered = render(template, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
+        expect(rendered).to.contain(GATED_DISABLED_EXPR);
+      });
+
+      it(`${label} keeps the round-1 gate unchanged for hasCustomFields without isI18n`, () => {
+        const rendered = render(template, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+        expect(rendered).to.contain(UNGATED_DISABLED_EXPR);
+        expect(rendered).to.not.contain('form.disableNotI18nFields()');
+      });
+    }
+
+    // dialog-frame's embed-mode Save button binds #form to
+    // <au-mod-form-embed>, which exposes no disableNotI18nFields input (it
+    // only ever renders isEmbeddedI18n handling — see
+    // __module_name__-form-embed.component.ts.eta). It must keep the
+    // round-1 gate even for an isI18n + hasCustomFields module that also
+    // supports embed, while the module's OWN standalone dialog form (bound
+    // to the regular <au-mod-form>, same file) gets the gated expression.
+    it('dialog-frame keeps the embed-mode button ungated (no disableNotI18nFields on form-embed) while gating the standalone-form button', () => {
+      const embedSchema: ModuleDefinitionSchema = {
+        ...CUSTOM_FIELDS_I18N_SCHEMA,
+        front: { embedSupport: true },
+      };
+      const rendered = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(embedSchema));
+      const gatedCount = (rendered.match(/form\.disableNotI18nFields\(\)/g) ?? []).length;
+      const ungatedCount = (rendered.match(
+        /\[disabled\]="form\.signalForm\(\)\.invalid\(\) \|\| !form\.customFieldsValid\(\) \|\| \(!form\.signalForm\(\)\.dirty\(\) && !form\.customFieldsDirty\(\)\) \|\| shell\.loading\(\)"/g,
+      ) ?? []).length;
+      // exactly one gated Save button (the standalone-form branch) and
+      // exactly one ungated Save button (the embed-mode branch).
+      expect(gatedCount).to.equal(1);
+      expect(ungatedCount).to.equal(1);
+      const embedFormIndex = rendered.indexOf('-form-embed');
+      const embedButtonIndex = rendered.indexOf(
+        '[disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"',
+      );
+      const gatedButtonIndex = rendered.indexOf('form.disableNotI18nFields()');
+      expect(embedFormIndex).to.be.greaterThan(-1);
+      expect(embedButtonIndex).to.be.greaterThan(embedFormIndex);
+      expect(gatedButtonIndex).to.be.greaterThan(embedButtonIndex);
+    });
   });
 });

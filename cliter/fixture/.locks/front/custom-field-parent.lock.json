@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/data-access/index.ts"
     },
     {
-      "integrity": "sha1:5de3b26b355e259b4a4d7c7d5f1d2ce35862c6de",
+      "integrity": "sha1:bc8d538ceb55f58f227d997645d2b34b3a3186be",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-detail.component.ts"
     },
     {

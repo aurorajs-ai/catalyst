@@ -71,10 +71,12 @@ import { CustomFieldParentFormComponent } from './custom-field-parent-form.compo
           <button
             type="submit"
             [disabled]="
-              form.signalForm().invalid() ||
-              !form.customFieldsValid() ||
-              (!form.signalForm().dirty() && !form.customFieldsDirty()) ||
-              shell.loading()
+              form.disableNotI18nFields()
+                ? form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+                : form.signalForm().invalid() ||
+                  !form.customFieldsValid() ||
+                  (!form.signalForm().dirty() && !form.customFieldsDirty()) ||
+                  shell.loading()
             "
             hlmBtn
             size="sm"
