@@ -3,9 +3,11 @@
  * @source cliter/business-partner-portal/supplier-document.aurora.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from '@api/business-partner-portal/purchase-invoice-header/index.js';
 import {
   BusinessPartnerPortalSupplierDocumentDocumentTypeEnum,
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
 } from '@api/graphql.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
@@ -30,10 +32,10 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key reference to the tenant this document belongs to. Each document is associated with exactly one tenant organization. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all documents for a specific tenant. Constraint enforced to maintain referential integrity.',
+      'Foreign key reference to the tenant this document belongs to. NULL until the document is identified: a mailbox or manual reception arrives with no known tenant, and this field is filled in later by the identification flow. A portal upload always supplies it at creation. Indexed for efficient queries when loading all documents for a specific tenant. Constraint avoided to keep the FK a soft reference, consistent with its nullable, post-hoc nature.',
     example: 'b90b3391-780a-5e2b-b36b-d08548e79a7a',
   })
-  tenantId: string;
+  tenantId?: string;
 
   @ApiProperty({
     type: () => IamTenantDto,
@@ -44,16 +46,37 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the business partner (supplier) who uploaded this document. Required field - every document must be associated with a supplier. Used to filter documents by supplier in the portal view, validate upload permissions, and associate with supplier master data. Partner type should be SUPPLIER or VENDOR.',
+      'Foreign key to the business partner (supplier) who owns this document. NULL until the document is identified: a mailbox or manual reception arrives with no known supplier, and this field is filled in later by the identification flow. A portal upload always supplies it at creation, since the supplier is the authenticated uploader. Used to filter documents by supplier in the portal view once identified. Partner type should be SUPPLIER or VENDOR.',
     example: 'ec449203-946d-5608-bf28-eced300c3942',
   })
-  businessPartnerId: string;
+  businessPartnerId?: string;
 
   @ApiProperty({
     type: () => BusinessPartnerPortalBusinessPartnerDto,
     description: 'BusinessPartnerPortalBusinessPartner [input here api field description]',
   })
   businessPartner?: WrapperType<BusinessPartnerPortalBusinessPartnerDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the legal entity (receiving company/"sociedad") this document was received by, for the EMAIL and MANUAL channels. NULL for a PORTAL upload until the receiving company is identified from the invoice\'s customer tax id — the portal supplier has no notion of which of the organization\'s legal entities they are invoicing at upload time.',
+    example: '30f3bfa2-08d5-5c1b-a4a3-bacace167bbb',
+  })
+  legalEntityId?: string;
+
+  @ApiProperty({
+    type: () => BusinessPartnerPortalLegalEntityDto,
+    description: 'BusinessPartnerPortalLegalEntity [input here api field description]',
+  })
+  legalEntity?: WrapperType<BusinessPartnerPortalLegalEntityDto>;
+
+  @ApiProperty({
+    enum: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
+    description:
+      "How this document reached the system. Every writer states its channel explicitly (no default). EMAIL: extracted from a legal entity's company mailbox by the ingestion job, with no supplier/tenant known yet. MANUAL: uploaded by back-office staff in the admin panel, also without a known supplier/tenant. PORTAL: uploaded by an authenticated supplier in the portal, which supplies both businessPartnerId and tenantId at creation. Indexed to filter the intake queue by channel.",
+  })
+  receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum;
 
   @ApiProperty({
     type: String,
@@ -149,7 +172,8 @@ export class BusinessPartnerPortalSupplierDocumentDto {
 
   @ApiProperty({
     type: () => BusinessPartnerPortalPurchaseInvoiceHeaderDto,
-    description: 'BusinessPartnerPortalPurchaseInvoiceHeader [input here api field description]',
+    description:
+      'Foreign key to the purchase invoice header created from this document after processing. NULL until processing completes and invoice is created in our system. Establishes the link between uploaded document and registered invoice. Allows supplier to navigate from their upload to the resulting invoice record. Set when status transitions to LINKED.',
   })
   purchaseInvoiceHeader?: WrapperType<BusinessPartnerPortalPurchaseInvoiceHeaderDto>;
 
@@ -163,7 +187,7 @@ export class BusinessPartnerPortalSupplierDocumentDto {
   @ApiProperty({
     type: Object,
     description:
-      'Raw OCR extraction results from the processing system in JSON format. Contains structured data extracted from document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Used to create purchase invoice and for displaying extracted data to supplier for verification. Schema depends on processing system configuration.',
+      'The ORIGINAL OCR extraction results from the processing system, in JSON format. Contains structured data extracted from the document: invoice number, date, line items, amounts, vendor info, tax details, etc. NULL until OCR completes. Write-once: once a value is persisted here, it is never modified afterward — the update-by-id handler rejects a second write that differs from the stored value (an identical echo is accepted). Used to create the purchase invoice and for displaying the extracted data to the supplier for verification. Schema depends on processing system configuration.',
   })
   ocrData?: any;
 
