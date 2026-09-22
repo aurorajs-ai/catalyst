@@ -133,7 +133,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
              entirely (requirement "Sin centro de producción conocido no se ofrecen asignaciones"),
              mirroring the roomOptions gate in equipment-form.component.ts -->
         @if (roomOptions().length > 0) {
-          <hlm-field class="col-span-12 md:col-span-3">
+          <hlm-field class="col-span-12 md:col-span-6">
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-position.RoomIds') }}
             </label>
@@ -177,7 +177,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         <!-- empty operator catalog -> operatorOptions() stays empty and the selector is omitted
              entirely (requirement "Sin catálogo de operarios no se ofrece la selección") -->
         @if (operatorOptions().length > 0) {
-          <hlm-field class="col-span-12 md:col-span-6">
+          <hlm-field class="col-span-12 md:col-span-12">
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-position.Accounts') }}
             </label>
