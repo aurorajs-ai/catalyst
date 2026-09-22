@@ -105,6 +105,7 @@ const PARENT_FOREIGN_OPTION_ID = randomUUID(); // create rejected — must NEVER
 const PARENT_DUPLICATE_DEF_ID = randomUUID(); // create rejected — must NEVER persist
 const PARENT_BULK_VALID_ID = randomUUID(); // batch item WITHOUT values — must NEVER persist (whole batch rejected)
 const PARENT_BULK_INVALID_ID = randomUUID(); // batch item WITH values — must NEVER persist
+const PARENT_BULK_NO_VALUES_ID = randomUUID(); // createBatch item with NO customFieldValues key — MUST persist despite a required def existing
 const PARENT_TX_ROLLBACK_ID = randomUUID(); // create rejected — must NEVER persist (base or i18n)
 const PARENT_TX_ROLLBACK_INSIDE_TX_ID = randomUUID(); // create rejected INSIDE the transaction — must NEVER persist (base, i18n or value)
 const PARENT_FILTER_A_ID = randomUUID(); // SELECT_DEF = OPTION_A, valueText contains 'Alpha'
@@ -429,6 +430,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       PARENT_DUPLICATE_DEF_ID,
       PARENT_BULK_VALID_ID,
       PARENT_BULK_INVALID_ID,
+      PARENT_BULK_NO_VALUES_ID,
       PARENT_TX_ROLLBACK_ID,
       PARENT_TX_ROLLBACK_INSIDE_TX_ID,
       PARENT_FILTER_A_ID,
@@ -941,16 +943,28 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         expect(rows).toHaveLength(0); // neither batch item was written
       });
 
-      // T-163 fix 6c's positive case ("createBatch WITHOUT customFieldValues succeeds") is NOT
-      // covered here for the PARENT: it uncovered a separate, pre-existing generator defect —
-      // `fixture-create-custom-field-parents.resolver.ts` (the createBatch resolver for a
-      // table-i18n module) never wires `@ContentLanguage()`/`meta: { contentLanguage }`, even
-      // though its handler (`fixture-create-custom-field-parents.handler.ts:44-51`) requires
-      // `handlerMeta.meta.contentLanguage` and rejects with no lang otherwise. That bug is
-      // unrelated to custom fields — it breaks `createBatch` for ANY table-i18n module — and is
-      // out of this task's fix list; reported separately rather than patched here. The FIXTURE
-      // CHILD case right below (`i18nStrategy` none, unaffected) covers the scenario this item
-      // asks for.
+      it('createBatch: an item WITHOUT customFieldValues succeeds even though a required definition exists (T-163 fix 6c)', async () => {
+        // FixtureCustomFieldParent is i18nStrategy: table — parentRequest already carries
+        // Content-Language: en, which the createBatch resolver now forwards as
+        // meta: { contentLanguage } (T-163 fix B; previously dropped, unconditionally breaking
+        // createBatch for any table-i18n module).
+        const res = await parentRequest(
+          `mutation ($payload: [FixtureCreateCustomFieldParentInput]!) {
+            fixtureCreateCustomFieldParents(payload: $payload)
+          }`,
+          {
+            payload: [
+              { id: PARENT_BULK_NO_VALUES_ID, code: `bulk-no-values-${RUN_KEY}`, name: 'X' },
+            ],
+          },
+        );
+        expectNoGraphqlErrors(res.body);
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_BULK_NO_VALUES_ID}`,
+        );
+        expect(rows).toHaveLength(1); // written despite REQ_TEXT_DEF_ID being required — createBatch runs no required check
+      });
     });
 
     describe('FixtureCustomFieldChild', () => {
