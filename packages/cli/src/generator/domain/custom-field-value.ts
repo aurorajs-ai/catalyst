@@ -239,7 +239,11 @@ export function buildCustomFieldValueColumns(schema: ModuleDefinitionSchema): Cu
 
       default: {
         if (prop.name === fkName) {
-          expression += `.notNull().references(() => ${parentTableSymbol}.id)`;
+          // ON DELETE CASCADE: the parent row must stay deletable even when
+          // it has custom-field values — without it Postgres rejects the
+          // delete with 23503 (foreign key violation) and the request
+          // surfaces as a 500.
+          expression += `.notNull().references(() => ${parentTableSymbol}.id, { onDelete: 'cascade' })`;
         }
       }
     }

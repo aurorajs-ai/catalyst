@@ -97,9 +97,9 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
       );
     });
 
-    it('emits the hard FK to the parent module (<module>Id) with .notNull().references()', () => {
+    it('emits the hard FK to the parent module (<module>Id) with .notNull().references() and ON DELETE CASCADE (a parent row with values must stay deletable)', () => {
       expect(rendered).to.contain(
-        "tagId: uuid('tag_id').notNull().references(() => iamTagTable.id)",
+        "tagId: uuid('tag_id').notNull().references(() => iamTagTable.id, { onDelete: 'cascade' })",
       );
     });
 
