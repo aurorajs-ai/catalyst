@@ -56,7 +56,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Batch') }}
           </label>
@@ -153,7 +153,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         }
 
         @if (signalForm.roomIds().value().length > 0) {
-          <hlm-field class="col-span-12 md:col-span-6">
+          <hlm-field class="col-span-12 md:col-span-3">
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-position.Equipments') }}
             </label>
@@ -177,7 +177,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         <!-- empty operator catalog -> operatorOptions() stays empty and the selector is omitted
              entirely (requirement "Sin catálogo de operarios no se ofrece la selección") -->
         @if (operatorOptions().length > 0) {
-          <hlm-field class="col-span-12 md:col-span-3">
+          <hlm-field class="col-span-12 md:col-span-6">
             <label hlmFieldLabel>
               {{ t('production-planning.production-order-position.Accounts') }}
             </label>

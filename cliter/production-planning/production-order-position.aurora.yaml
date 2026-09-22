@@ -13,6 +13,7 @@ front:
   solidIcon: lucideReceiptText
   embedSupport: true
   detailMode: dialog
+  dialogWidth: xl
   displayField: code
 aggregateProperties:
   - name: id
@@ -70,6 +71,8 @@ aggregateProperties:
     nullable: true
     description: |
       Batch or lot number assigned to this production position. Used for traceability, quality control, and regulatory compliance. NULL indicates batch not yet assigned.
+    widget:
+      span: 3
   - name: roomIds
     type: array
     arrayOptions:
@@ -111,17 +114,23 @@ aggregateProperties:
     nullable: true
     description: |
       Actual date and time when production started for this specific position/batch. NULL indicates production has not yet begun. Set when position transitions to in-progress status.
+    widget:
+      span: 3
   - name: endDate
     type: dateTime
     nullable: true
     description: |
       Actual date and time when production completed for this specific position/batch. NULL indicates production is not yet finished. Must be after startDate when both are set.
+    widget:
+      span: 3
   - name: totalEstimatedWeight
     type: int
     nullable: true
     unsigned: true
     description: |
       Total estimated weight for this position in the smallest unit (e.g., grams). NULL indicates weight has not been estimated yet. Used for material planning specific to this batch.
+    widget:
+      span: 3
   - name: totalWeight
     type: int
     nullable: true
