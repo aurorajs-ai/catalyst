@@ -56,7 +56,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.Batch') }}
           </label>
@@ -104,7 +104,7 @@ import { useEquipmentSelection } from '../data-access/use-equipment-selection';
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 md:col-span-4">
+        <hlm-field class="col-span-12 md:col-span-3">
           <label hlmFieldLabel>
             {{ t('production-planning.production-order-position.TotalEstimatedWeight') }}
           </label>
