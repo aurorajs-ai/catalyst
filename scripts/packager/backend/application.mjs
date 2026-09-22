@@ -198,6 +198,12 @@ function cleanAppModule() {
   codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'ToolsModule');
 
+  // remove FixtureModule (T-163 follow-up A — design D8: the fixture BC exists only to prove
+  // framework capabilities end to end, has no business logic, and must never reach a scaffolded
+  // app; removing it is explicitly reversible — deleting the BC plus a drop migration)
+  codeWriter.removeImport(sourceFile, '@api/fixture/fixture.module.js');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'FixtureModule');
+
   // Currently no modules to remove in catalyst — placeholder for future use
   sourceFile.saveSync();
   console.log('✓ Cleaned app.module.ts');
