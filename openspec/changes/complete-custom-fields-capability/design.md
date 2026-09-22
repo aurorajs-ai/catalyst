@@ -181,6 +181,10 @@ It lives under `fixture/` so that deleting the bounded context removes its test 
 - **Packager swap:** `pnpm test:packager`.
 - **Generated backend/frontend output** is verified by the e2e and by build/type-check (`tsc --noEmit` through each package's build), never by unit tests over generated files.
 
+### D11 — Index names past Postgres' 63-char limit are shortened by the generator
+
+The satellite tables of a long-named module produce index names over 63 characters, and plain truncation makes two names that differ only at the end collapse into one. `indexesManager` now shortens every generated index name that does not fit: a 52-char prefix, `_`, and 10 hex chars of the SHA-256 of the FULL untruncated name (63 chars in total). A name that fits is emitted unchanged, so existing modules generate byte-identical output. The final name is still written literally in the `.schema.ts` and in the migration. No YAML key exists for this: the developer is not expected to know the limit (owner decision, which replaced a short-lived `customFieldValueIndexNames` override).
+
 ## Risks / Trade-offs
 
 - **The table-i18n create service may not pass `tx` to the companion insert.** → The e2e scenario "rolled-back create leaves no base or companion row" proves it. If it fails, the fix goes where the problem starts (the service template), not in a handler workaround.
