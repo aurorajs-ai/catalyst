@@ -27,6 +27,7 @@ export class FixtureCreateCustomFieldChildrenHandler {
     );
     if (invalidItem) {
       throw new BadRequestException({
+        statusCode: 400,
         message:
           'Bulk create does not accept custom field values — use the generated create instead',
         translation: 'tools.error.customFieldValueBulkNotAllowed',

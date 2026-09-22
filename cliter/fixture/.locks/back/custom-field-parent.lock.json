@@ -21,7 +21,7 @@
       "path": "backend/src/@app/fixture/custom-field-parent/application/create/fixture-create-custom-field-parent.service.ts"
     },
     {
-      "integrity": "sha1:4ef3245582f61eab6c672fbaf2de5bd16fcd638d",
+      "integrity": "sha1:b0071c18e3021a0a690649b7573676b7b56d40e0",
       "path": "backend/src/@app/fixture/custom-field-parent/application/create/fixture-create-custom-field-parents.handler.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "backend/src/@app/fixture/custom-field-parent/application/custom-field-entity-registration/fixture-custom-field-parent-custom-field-entity-registration.provider.ts"
     },
     {
-      "integrity": "sha1:98a226ee1f9569b33c4385a2a657eba316f7a4c1",
+      "integrity": "sha1:c524d420b4ae6674c1227a981473474b13df7a62",
       "path": "backend/src/@app/fixture/custom-field-parent/application/custom-field-value/fixture-custom-field-parent-custom-field-value.service.ts"
     },
     {
@@ -137,7 +137,7 @@
       "path": "backend/src/@app/fixture/custom-field-parent/domain/index.ts"
     },
     {
-      "integrity": "sha1:90e16b65a107fc5c1613c7e44fdb5a44be690863",
+      "integrity": "sha1:7c9c3448f3b56ebf2c3125f8060db098a3badd4c",
       "path": "backend/src/@app/fixture/custom-field-parent/index.ts"
     },
     {
