@@ -1,7 +1,7 @@
-// Raw received document (BR-BPP-SUPPLIER-DOCUMENT-004): tenantId/businessPartnerId are
-// unknown until identification for the EMAIL/MANUAL channels, so the standard create
-// endpoint must accept a payload that omits both. receptionChannel has no default (every
-// writer states it explicitly) and is rejected when explicitly null.
+// Raw received document: tenantId/businessPartnerId are unknown until identification for
+// the EMAIL/MANUAL channels, so the standard create endpoint must accept a payload with
+// both explicitly null. receptionChannel has no default (every writer states it
+// explicitly) and is rejected when explicitly null.
 import { BusinessPartnerPortalSupplierDocumentReceptionChannelEnum } from '@api/graphql.js';
 import { BusinessPartnerPortalCreateSupplierDocumentService } from '@app/business-partner-portal/supplier-document/application/create/business-partner-portal-create-supplier-document.service.js';
 import { BusinessPartnerPortalFindSupplierDocumentByIdService } from '@app/business-partner-portal/supplier-document/application/find/business-partner-portal-find-supplier-document-by-id.service.js';
@@ -44,10 +44,12 @@ describe('BusinessPartnerPortalCreateSupplierDocumentHandler — raw received do
     handler = moduleRef.get(BusinessPartnerPortalCreateSupplierDocumentHandler);
   });
 
-  it('accepts a payload with no tenantId/businessPartnerId when the channel is EMAIL', async () => {
+  it('accepts a payload with explicit null tenantId/businessPartnerId when the channel is EMAIL', async () => {
     const payload = {
       id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
       legalEntityId: 'f47ac10b-58cc-4372-a567-0e02b2c3d480',
+      tenantId: null,
+      businessPartnerId: null,
       receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.EMAIL,
       status: 'UPLOADED',
       retryCount: 0,

@@ -13,7 +13,10 @@
 // therefore accepts an array to match the port's contract, but exactly one
 // entry is expected per call (BR-BPP-SUPPLIER-DOCUMENT-004, documented in the
 // handler).
-import { BusinessPartnerPortalSupplierDocumentStatusEnum } from '@api/graphql.js';
+import {
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
+  BusinessPartnerPortalSupplierDocumentStatusEnum,
+} from '@api/graphql.js';
 import {
   BusinessPartnerPortalCreateSupplierDocumentService,
   BusinessPartnerPortalFindSupplierDocumentByIdService,
@@ -117,6 +120,7 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
         tenantId: TENANT_ID,
         businessPartnerId: BUSINESS_PARTNER_ID,
         documentNumber: 'DOC-001',
+        receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.MANUAL,
         status: BusinessPartnerPortalSupplierDocumentStatusEnum.UPLOADED,
         file: uploadedFile,
         retryCount: 0,
@@ -238,11 +242,9 @@ describe('BusinessPartnerPortalUploadFilesSupplierDocumentHandler', () => {
   });
 
   it('rejects an invalid currencyCode via @ApplySchema before it reaches the create service', async () => {
-    // BR-BPP-SUPPLIER-DOCUMENT (upload-files validation gap): documentType,
-    // supplierInvoiceDate, supplierInvoiceAmount, currencyCode, documentNumber and
-    // supplierInvoiceNumber reach this externally-reachable endpoint with no
-    // aggregate-shape guard of its own — @ApplySchema is what closes it. This test
-    // fails if the decorator is removed from the handler (verified manually).
+    // @ApplySchema is what validates documentType, supplierInvoiceDate,
+    // supplierInvoiceAmount, currencyCode, documentNumber and supplierInvoiceNumber on
+    // this externally-reachable endpoint, which has no aggregate-shape guard of its own.
     // @Sanitize's wrapper is a plain (non-async) function: sanitizeRecord throws
     // SYNCHRONOUSLY, before the async main() body ever runs — assert with a thunk,
     // not `rejects`, or the throw escapes before `.rejects` attaches.
