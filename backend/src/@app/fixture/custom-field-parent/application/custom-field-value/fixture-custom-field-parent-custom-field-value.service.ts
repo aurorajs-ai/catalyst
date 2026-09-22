@@ -88,6 +88,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
     for (const item of submissions) {
       if (seenDefinitionIds.has(item.definitionId)) {
         throw new BadRequestException({
+          statusCode: 400,
           message: `Duplicated custom field definitionId "${item.definitionId}" in the submitted values`,
           translation: 'tools.error.customFieldValueDuplicateDefinition',
           placeholders: { definitionId: item.definitionId },
@@ -141,6 +142,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
     );
     if (missingDefinitions.length > 0) {
       throw new BadRequestException({
+        statusCode: 400,
         message: `Missing required custom field value(s): ${missingDefinitions.map((definition) => definition.key).join(', ')}`,
         translation: 'tools.error.customFieldValueRequired',
         placeholders: { keys: missingDefinitions.map((definition) => definition.key).join(', ') },
@@ -157,7 +159,10 @@ export class FixtureCustomFieldParentCustomFieldValueService {
     tx: unknown,
   ): Promise<void> {
     const repositoryOptions = { transaction: tx };
-    const now = new Date().toISOString();
+    // The value table's createdAt/updatedAt are FieldSchema `timestamp` — a bigint
+    // (epoch millis) column, not a Postgres timestamp — so this must be a number,
+    // never an ISO string (design.md D2; DRIZZLE_COLUMNS.timestamp).
+    const now = Date.now();
 
     for (const upsert of plan.upserts) {
       await this.repository.upsert(
@@ -185,6 +190,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
       case ToolsCustomFieldDefinitionTypeEnum.TEXT: {
         if (typeof value === 'object') {
           throw new BadRequestException({
+            statusCode: 400,
             message: `Custom field "${definition.key}" expects a primitive value, received: ${Array.isArray(value) ? 'an array' : 'an object'}`,
             translation: 'tools.error.customFieldValueInvalidType',
             placeholders: { key: definition.key },
@@ -200,6 +206,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
         const numeric = typeof value === 'number' ? value : Number(value);
         if (Number.isNaN(numeric)) {
           throw new BadRequestException({
+            statusCode: 400,
             message: `Custom field "${definition.key}" expects a numeric value, received: ${String(value)}`,
             translation: 'tools.error.customFieldValueInvalidType',
             placeholders: { key: definition.key },
@@ -215,6 +222,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
         const dateString = String(value);
         if (Number.isNaN(Date.parse(dateString))) {
           throw new BadRequestException({
+            statusCode: 400,
             message: `Custom field "${definition.key}" expects a parseable date value, received: ${dateString}`,
             translation: 'tools.error.customFieldValueInvalidType',
             placeholders: { key: definition.key },
@@ -229,6 +237,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
       case ToolsCustomFieldDefinitionTypeEnum.BOOLEAN: {
         if (typeof value !== 'boolean') {
           throw new BadRequestException({
+            statusCode: 400,
             message: `Custom field "${definition.key}" expects a boolean value, received: ${typeof value}`,
             translation: 'tools.error.customFieldValueInvalidType',
             placeholders: { key: definition.key },
@@ -243,6 +252,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
       case ToolsCustomFieldDefinitionTypeEnum.SELECT: {
         if (typeof value !== 'string') {
           throw new BadRequestException({
+            statusCode: 400,
             message: `Custom field "${definition.key}" expects a single option id (string), received: ${typeof value}`,
             translation: 'tools.error.customFieldValueInvalidType',
             placeholders: { key: definition.key },
@@ -258,6 +268,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
       case ToolsCustomFieldDefinitionTypeEnum.MULTISELECT: {
         if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
           throw new BadRequestException({
+            statusCode: 400,
             message: `Custom field "${definition.key}" expects an array of option ids (strings), received: ${typeof value}`,
             translation: 'tools.error.customFieldValueInvalidType',
             placeholders: { key: definition.key },
@@ -272,6 +283,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
 
       default:
         throw new BadRequestException({
+          statusCode: 400,
           message: `Custom field "${definition.key}" has an unsupported type: ${String(definition.type)}`,
           translation: 'tools.error.customFieldValueInvalidType',
           placeholders: { key: definition.key },
@@ -289,6 +301,7 @@ export class FixtureCustomFieldParentCustomFieldValueService {
     if (unknownOptionIds.length === 0) return;
 
     throw new BadRequestException({
+      statusCode: 400,
       message: `Custom field "${definition.key}" received option id(s) not in its active option catalog: ${unknownOptionIds.join(', ')}`,
       translation: 'tools.error.customFieldValueInvalidOption',
       placeholders: { key: definition.key, optionIds: unknownOptionIds.join(', ') },

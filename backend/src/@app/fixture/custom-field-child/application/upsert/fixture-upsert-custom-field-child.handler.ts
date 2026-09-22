@@ -30,6 +30,7 @@ export class FixtureUpsertCustomFieldChildHandler {
   ): Promise<FixtureCustomFieldChild> {
     if (Array.isArray(payload.customFieldValues) && payload.customFieldValues.length > 0) {
       throw new BadRequestException({
+        statusCode: 400,
         message:
           'Upsert does not accept custom field values — use the generated create/update instead',
         translation: 'tools.error.customFieldValueBulkNotAllowed',

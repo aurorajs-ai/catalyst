@@ -6,6 +6,7 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from './infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.js';
 export { fixtureCustomFieldParentCustomFieldValueTable } from './infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.schema.js';
 export { FixtureDrizzleCustomFieldParentI18nRepository } from './infrastructure/drizzle/fixture-drizzle-custom-field-parent-i18n.repository.js';
 export { fixtureCustomFieldParentI18nTable } from './infrastructure/drizzle/fixture-drizzle-custom-field-parent-i18n.schema.js';
@@ -17,6 +18,7 @@ import { FixtureCustomFieldParentCustomFieldEntityRegistrationProvider } from '.
 import { FixtureCountCustomFieldParentService } from './application/count/fixture-count-custom-field-parent.service.js';
 import { FixtureCreateCustomFieldParentService } from './application/create/fixture-create-custom-field-parent.service.js';
 import { FixtureCreateCustomFieldParentsService } from './application/create/fixture-create-custom-field-parents.service.js';
+import { FixtureCustomFieldParentCustomFieldValueService } from './application/custom-field-value/fixture-custom-field-parent-custom-field-value.service.js';
 import { FixtureDeleteCustomFieldParentByIdService } from './application/delete/fixture-delete-custom-field-parent-by-id.service.js';
 import { FixtureDeleteCustomFieldParentsService } from './application/delete/fixture-delete-custom-field-parents.service.js';
 import { FixtureFindCustomFieldParentByIdService } from './application/find/fixture-find-custom-field-parent-by-id.service.js';
@@ -52,6 +54,7 @@ export {
   FixtureCreateCustomFieldParentService,
   FixtureCreateCustomFieldParentsService,
   FixtureCustomFieldParentCustomFieldEntityRegistrationProvider,
+  FixtureCustomFieldParentCustomFieldValueService,
   FixtureDeleteCustomFieldParentByIdService,
   FixtureDeleteCustomFieldParentsService,
   FixtureFindCustomFieldParentByIdService,
@@ -117,5 +120,6 @@ export const FixtureCustomFieldParentServices = [
   FixtureUpdateAndIncrementCustomFieldParentsService,
   FixtureDeleteCustomFieldParentByIdService,
   FixtureDeleteCustomFieldParentsService,
+  FixtureCustomFieldParentCustomFieldValueService,
   FixtureCustomFieldParentCustomFieldEntityRegistrationProvider,
 ];

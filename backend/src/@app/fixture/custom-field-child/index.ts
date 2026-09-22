@@ -6,6 +6,7 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export { FixtureDrizzleCustomFieldChildCustomFieldValueRepository } from './infrastructure/drizzle/fixture-drizzle-custom-field-child-custom-field-value.repository.js';
 export { fixtureCustomFieldChildCustomFieldValueTable } from './infrastructure/drizzle/fixture-drizzle-custom-field-child-custom-field-value.schema.js';
 export { FixtureDrizzleCustomFieldChildRepository } from './infrastructure/drizzle/fixture-drizzle-custom-field-child.repository.js';
 export { fixtureCustomFieldChildTable } from './infrastructure/drizzle/fixture-drizzle-custom-field-child.schema.js';
@@ -15,6 +16,7 @@ import { FixtureCustomFieldChildCustomFieldEntityRegistrationProvider } from './
 import { FixtureCountCustomFieldChildService } from './application/count/fixture-count-custom-field-child.service.js';
 import { FixtureCreateCustomFieldChildService } from './application/create/fixture-create-custom-field-child.service.js';
 import { FixtureCreateCustomFieldChildrenService } from './application/create/fixture-create-custom-field-children.service.js';
+import { FixtureCustomFieldChildCustomFieldValueService } from './application/custom-field-value/fixture-custom-field-child-custom-field-value.service.js';
 import { FixtureDeleteCustomFieldChildByIdService } from './application/delete/fixture-delete-custom-field-child-by-id.service.js';
 import { FixtureDeleteCustomFieldChildrenService } from './application/delete/fixture-delete-custom-field-children.service.js';
 import { FixtureFindCustomFieldChildByIdService } from './application/find/fixture-find-custom-field-child-by-id.service.js';
@@ -52,6 +54,7 @@ export {
   FixtureCreateCustomFieldChildrenService,
   FixtureCreateCustomFieldChildService,
   FixtureCustomFieldChildCustomFieldEntityRegistrationProvider,
+  FixtureCustomFieldChildCustomFieldValueService,
   FixtureDeleteCustomFieldChildByIdService,
   FixtureDeleteCustomFieldChildrenService,
   FixtureFindCustomFieldChildByIdService,
@@ -121,5 +124,6 @@ export const FixtureCustomFieldChildServices = [
   FixtureUpsertCustomFieldChildService,
   FixtureDeleteCustomFieldChildByIdService,
   FixtureDeleteCustomFieldChildrenService,
+  FixtureCustomFieldChildCustomFieldValueService,
   FixtureCustomFieldChildCustomFieldEntityRegistrationProvider,
 ];
