@@ -255,12 +255,18 @@
 
 ## 9. Pre-push (last file-writing steps)
 
-- [ ] 9.1 Regenerate the packager mirror: `node scripts/packager/publish.mjs`, then
+- [x] 9.1 Regenerate the packager mirror: `node scripts/packager/publish.mjs`, then
   `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo`
   and `pnpm test:packager`. Commit the mirror.
-- [ ] 9.2 Run `pnpm cli:test` again after the mirror commit (it wakes `cli-tests.yml`). Verify
+  Only `templates/monorepo/.claude/skills/catalyst-langs/SKILL.md` changed (mirrors the doc edit —
+  the codegen `.eta` templates this change touches live under `templates/codegen/`, never mirrored).
+  `pnpm test:packager`: 257/257 passing. Committed.
+- [x] 9.2 Run `pnpm cli:test` again after the mirror commit (it wakes `cli-tests.yml`). Verify
   exit 0, then push and open the PR to `main` in Spanish, with M1–M3 and the owner's pending release
   step (7.4) in the body.
+  `pnpm cli:test`: 3131 passing, 0 lint errors, exit 0. Push and PR are NOT done — outside this
+  implementer's workspace rules (no push, no PR; the orchestrator/owner does this after the
+  fresh-context review gates in section 8).
 
 > **No `/business-rules:promote` task.** The proposal declares only `mantiene` and no `Nuevas`.
 > **No `/harness-rules:promote` task.** No such lifecycle exists, and no HR is derogated.
