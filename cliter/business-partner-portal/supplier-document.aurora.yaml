@@ -84,6 +84,8 @@ aggregateProperties:
     indexName: bpp_sup_doc_reception_channel
     description: |
       How this document reached the system. Every writer states its channel explicitly (no default). EMAIL: extracted from a legal entity's company mailbox by the ingestion job, with no supplier/tenant known yet. MANUAL: uploaded by back-office staff in the admin panel, also without a known supplier/tenant. PORTAL: uploaded by an authenticated supplier in the portal, which supplies both businessPartnerId and tenantId at creation. Indexed to filter the intake queue by channel.
+    widget:
+      span: 4
   - name: documentNumber
     type: varchar
     maxLength: 64
