@@ -139,13 +139,22 @@
 
 ## 5. Generator — frontend columns template
 
-- [ ] 5.1 RED → GREEN: render-and-assert tests for
+- [x] 5.1 RED → GREEN: render-and-assert tests for
   `codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta`. FK many-to-one and has-one
   branches over a target whose display field is `isTableI18nDisplayField` emit
   `id: '<rel>.<field>'` and `accessorFn: (row) => row.<rel>?.<field> ?? ''`, with no `sortable`,
   `searchable` or `filterable`, `exportable: true`, and the one-line reason comment (D9). Embedded and
   plain targets are byte-identical. Implement, then verify the tests pass.
-- [ ] 5.2 Run the full `pnpm cli:test` and `pnpm cli:build`. Verify both exit 0.
+  Strengthened the two pre-existing `iam/section-table` "control negative" tests in
+  `i18n-relation-columns.test.ts` into real D9 assertions (same accessor/id, no
+  sortable/searchable/filterable, `exportable: true`, reason comment present). Found and fixed a
+  collateral regression: `relation-column-search-eligibility.test.ts`'s Defect F fixture reused
+  `iam/section-table` as its generic "text target" complementary case; D9 now makes that target
+  display-only regardless of text-shapedness, so it no longer fits that pairing — swapped the
+  fixture's text target to `iam/tag` (plain varchar `name`, no i18n) and updated the 3 affected
+  column ids (`.label` → `.name`).
+- [x] 5.2 Run the full `pnpm cli:test` and `pnpm cli:build`. Verify both exit 0.
+  Both exit 0. `pnpm cli:test`: 3129 passing, 0 lint errors. `pnpm cli:build`: clean.
 
 ## 6. Regenerate the consumers
 

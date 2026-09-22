@@ -10,9 +10,15 @@
  *
  * Fixture: `iam/relation-search-eligibility` — declares an FK, a HasOne nav,
  * and an m2m relation to BOTH a non-text target (`iam/section-id-display`,
- * `displayField: id`) and a text target (`iam/section-table`, `displayField:
- * label`, `varchar`) so every assertion has its complementary case in the
- * SAME fixture.
+ * `displayField: id`) and a text target (`iam/tag`, `displayField: name`,
+ * `varchar`) so every assertion has its complementary case in the SAME
+ * fixture. The text target used to be `iam/section-table` — switched to
+ * `iam/tag` when i18n-table-through-relations (T-182, D9) made a relation
+ * into a `table`-i18n target display-only (no sortable/searchable/filterable)
+ * regardless of its display field's own text-shapedness: `section-table`
+ * stopped being a plain "text target" and became its own, differently-gated
+ * case (see `i18n-relation-columns.test.ts`), so it no longer fits the
+ * complementary pairing this suite tests.
  */
 
 import { expect } from 'chai';
@@ -105,7 +111,7 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
     });
 
     it('(b complementary) text target (varchar) — BOTH flags still present', () => {
-      const column = captureColumn(out, 'sectionTable.label');
+      const column = captureColumn(out, 'sectionTable.name');
 
       expect(column).to.include('searchable: true');
       expect(column).to.include('filterable: true');
@@ -123,7 +129,7 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
     });
 
     it('(b complementary) text target — BOTH flags still present', () => {
-      const column = captureColumn(out, 'sectionTableDetail.label');
+      const column = captureColumn(out, 'sectionTableDetail.name');
 
       expect(column).to.include('searchable: true');
       expect(column).to.include('filterable: true');
@@ -140,7 +146,7 @@ describe('frontend codegen — relation column search/filter eligibility (Defect
     });
 
     it('(b complementary) text target — BOTH flags still present', () => {
-      const column = captureColumn(out, 'sectionTables.label');
+      const column = captureColumn(out, 'sectionTables.name');
 
       expect(column).to.include('searchable: true');
       expect(column).to.include('filterable: true');
