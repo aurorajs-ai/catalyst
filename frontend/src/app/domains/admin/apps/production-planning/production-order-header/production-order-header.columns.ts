@@ -26,6 +26,23 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'status',
+      id: 'status',
+      size: 120,
+      label: () =>
+        translator?.translate('production-planning.production-order-header.Status') ?? 'Status',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () =>
+        flexRenderComponent(StatusBadgeCell, {
+          inputs: {
+            colors: PRODUCTION_ORDER_STATUS_COLORS,
+            prefix: 'production-planning.production-order-header.Status',
+          },
+        }),
+    },
+    {
       accessorFn: (row) => row.productionCenter?.name ?? '',
       id: 'productionCenter.name',
       size: 450,
@@ -52,23 +69,6 @@ export const getProductionOrderHeaderStandaloneColumns = (properties?: {
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'status',
-      id: 'status',
-      size: 120,
-      label: () =>
-        translator?.translate('production-planning.production-order-header.Status') ?? 'Status',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: () =>
-        flexRenderComponent(StatusBadgeCell, {
-          inputs: {
-            colors: PRODUCTION_ORDER_STATUS_COLORS,
-            prefix: 'production-planning.production-order-header.Status',
-          },
-        }),
     },
     {
       accessorFn: (row) => row.product?.name ?? '',
