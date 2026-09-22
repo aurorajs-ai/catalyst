@@ -68,16 +68,24 @@
 
 ## 3. Generator — domain helper
 
-- [ ] 3.1 RED: CLI tests for a new `getI18nTableRelations(schema, cwd)` in
+- [x] 3.1 RED: CLI tests for a new `getI18nTableRelations(schema, cwd)` in
   `packages/cli/src/generator/domain/cross-schema-resolver.ts` (D8). Cases: m2o into a `table` target
   → one entry `{ relationField, i18nRelationLabel, i18nFieldNames }` equal to the root helpers' names;
   one-to-one → entry; `embedded` target → none; target with no `isI18n` → none; one-to-many and
   many-to-many → none; two qualifying relations → two entries. Use fixtures under the CLI test fixture
   tree. Verify they fail.
-- [ ] 3.2 GREEN: implement the helper, expose it through `it.crossSchema`, and verify 3.1 passes.
-- [ ] 3.3 RED → GREEN: add `isTableI18nDisplayField` to `TargetDisplayFieldInfo`
+  RED confirmed (compile error: `getI18nTableRelations` not exported). Added a WITHOUT-field
+  one-to-one negative case beyond the task list (inverse HasOne nav has no owned FK column, matches
+  `isForeignKeyRelationshipProperty`, the existing predicate this helper reuses).
+- [x] 3.2 GREEN: implement the helper, expose it through `it.crossSchema`, and verify 3.1 passes.
+  16/16 `cross-schema-resolver.test.ts` tests pass; full `pnpm cli:test` exits 0 (3044 passing, 0 lint
+  errors).
+- [x] 3.3 RED → GREEN: add `isTableI18nDisplayField` to `TargetDisplayFieldInfo`
   (`getTargetDisplayFieldInfo`) (D9). Test: `common/country`-shaped target → `true`; embedded and
   plain targets → `false`, with the other fields unchanged. Verify it passes.
+  Used the fixture-tree equivalent of `common/country` (`iam/section-table`: `i18nStrategy: table`,
+  `displayField: label`, `label` is `isI18n`). Updated the three existing `getTargetDisplayFieldInfo`
+  tests' `deep.equal` expectations to include the new field (unchanged values otherwise).
 
 ## 4. Generator — backend templates
 

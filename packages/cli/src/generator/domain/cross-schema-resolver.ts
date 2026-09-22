@@ -6,11 +6,15 @@
 
 import type { ModuleDefinitionSchema } from './model.js';
 
+import { toCamelCase } from '../utils/string-utils.js';
 import {
   getDisplayFieldFirstIdentifier,
   getDisplayFieldTemplate,
 } from './display-field.js';
 import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
+import { getI18nTableRelationLabel } from './i18n-table.js';
+import { getI18nProperties, isForeignKeyRelationshipProperty } from './property-filters.js';
+import { getPropertyName } from './property-mappers.js';
 import { isTextShapedPropertyType, toNonTextSqlTypeNoun } from './relation-search-eligibility.js';
 import { loadSchema } from './schema-loader.js';
 
@@ -103,6 +107,15 @@ export interface TargetDisplayFieldInfo {
   /** `true` iff `name` is an `isI18n` property AND the target is NOT table-strategy. */
   isEmbeddedI18n: boolean;
   /**
+   * `true` iff `name` is an `isI18n` property AND the target IS table-strategy
+   * (i18n-table-through-relations, T-182, design.md D9) — the mirror image of
+   * `isEmbeddedI18n`. Drives the frontend relation column's display-only
+   * emission: the value is translated server-side through the relation and
+   * has no column of its own on the target's table, so the column must not
+   * declare `sortable`/`searchable`/`filterable`.
+   */
+  isTableI18nDisplayField: boolean;
+  /**
    * Defect F (harden-generator-emission-contract, design.md D12): `true` when
    * the resolved display-field is text-shaped (`varchar`/`text`/`char`, the
    * masked-on-read text clones, or embedded-i18n — always a derived text
@@ -160,16 +173,25 @@ export function getTargetDisplayFieldInfo(
   const name = getDisplayFieldFirstIdentifier(targetSchema);
   const property = targetSchema.aggregateProperties.find((p) => p.name === name);
   const embedded = isEmbeddedI18n(Boolean(property?.isI18n), targetSchema.i18nStrategy);
+  // Mirror image of `embedded`: the display field is translated through a
+  // relation, not embedded on the same row (i18n-table-through-relations,
+  // T-182, D9). Mutually exclusive with `embedded` — `isEmbeddedI18n` only
+  // ever turns true under a non-`'table'` strategy.
+  const isTableI18nDisplayField =
+    targetSchema.i18nStrategy === 'table' && Boolean(property?.isI18n);
 
   if (!embedded) {
     // An embedded-i18n target is always text (its search column is the
     // derived `<prop>SearchText`, text by construction) — only a non-embedded
     // target's raw declared type decides here (Defect F, design.md D12).
     const isTextDisplayField = isTextShapedPropertyType(property?.type);
-    if (isTextDisplayField) return { isEmbeddedI18n: false, isTextDisplayField, name };
+    if (isTextDisplayField) {
+      return { isEmbeddedI18n: false, isTableI18nDisplayField, isTextDisplayField, name };
+    }
 
     return {
       isEmbeddedI18n: false,
+      isTableI18nDisplayField,
       isTextDisplayField,
       name,
       nonTextSqlTypeNoun: toNonTextSqlTypeNoun(property?.type),
@@ -177,7 +199,14 @@ export function getTargetDisplayFieldInfo(
   }
 
   const { i18nName, searchTextName } = buildI18nEmbeddedColumns(name);
-  return { i18nName, isEmbeddedI18n: true, isTextDisplayField: true, name, searchTextName };
+  return {
+    i18nName,
+    isEmbeddedI18n: true,
+    isTableI18nDisplayField: false,
+    isTextDisplayField: true,
+    name,
+    searchTextName,
+  };
 }
 
 /**
@@ -210,4 +239,69 @@ export function getTargetDisplayFieldTemplate(
 
   const targetSchema = loadSchema(targetBc, targetMod, cwd);
   return getDisplayFieldTemplate(targetSchema);
+}
+
+/**
+ * One of `schema`'s cardinality-one relations whose TARGET declares
+ * `i18nStrategy: 'table'` with at least one `isI18n` field
+ * (i18n-table-through-relations, T-182, design.md D8).
+ */
+export interface I18nTableRelationInfo {
+  /** Camel-cased `isI18n` property names of the target, in YAML order (e.g. `['name', 'slug']`). */
+  i18nFieldNames: string[];
+  /** `getI18nTableRelationLabel(targetSchema)` — the target's OWN companion relation label (e.g. `'countryI18n'`). */
+  i18nRelationLabel: string;
+  /** The RQB relation accessor name on `schema` itself (e.g. `'country'`) — `relationship.field`, camel-cased. */
+  relationField: string;
+}
+
+/**
+ * Every cardinality-one relation of `schema` — many-to-one, or one-to-one
+ * WITH an owned FK column (BelongsTo; mirrors `isForeignKeyRelationshipProperty`,
+ * the same predicate the frontend columns template already uses to decide
+ * "does this relation need a `relations` node to load its target") — whose
+ * target aggregate is itself `table`-i18n with at least one `isI18n` field.
+ *
+ * An inverse one-to-one nav (no owned FK column, `relationship.field === ''`)
+ * is excluded: it has no physical column on THIS side, so it is not one of
+ * the relations the read handlers add a language-filtered companion load
+ * for (design.md D8, "non-goals"). To-many relations (one-to-many,
+ * many-to-many) are excluded for the same reason the proposal names them a
+ * non-goal — no consumer needs them and the flatten/guard shape assumes a
+ * single related row.
+ *
+ * Reuses {@link getI18nTableRelationLabel} and the same
+ * `getI18nProperties` + `getPropertyName` chain the root i18n-table
+ * templates use, so the root and nested relation names cannot drift apart.
+ *
+ * @param schema the consumer's OWN schema (already loaded — this helper
+ *               does not load it).
+ * @param cwd    working directory used to load each relation's TARGET
+ *               schema (defaults to `process.cwd()`).
+ */
+export function getI18nTableRelations(
+  schema: ModuleDefinitionSchema,
+  cwd: string = process.cwd(),
+): I18nTableRelationInfo[] {
+  const relations: I18nTableRelationInfo[] = [];
+
+  for (const property of schema.aggregateProperties ?? []) {
+    const { relationship } = property;
+    if (!relationship || !isForeignKeyRelationshipProperty(property)) continue;
+
+    const [targetBc, targetMod] = relationship.modulePath.split('/');
+    if (!targetBc || !targetMod) continue;
+
+    const targetSchema = loadSchema(targetBc, targetMod, cwd);
+    const i18nProperties = getI18nProperties(targetSchema.aggregateProperties ?? []);
+    if (targetSchema.i18nStrategy !== 'table' || i18nProperties.length === 0) continue;
+
+    relations.push({
+      i18nFieldNames: i18nProperties.map((p) => toCamelCase(getPropertyName(p))),
+      i18nRelationLabel: getI18nTableRelationLabel(targetSchema),
+      relationField: toCamelCase(relationship.field),
+    });
+  }
+
+  return relations;
 }
