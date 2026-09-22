@@ -164,6 +164,49 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
     expect(rendered).to.not.match(/[^?]value: unknown;/);
   });
 
+  // Found writing the fixture e2e (complete-custom-fields-capability, group 5, T-163):
+  // `applyWritePlan` stamped `createdAt`/`updatedAt` with `new Date().toISOString()`
+  // (a string), but the value satellite table's `createdAt`/`updatedAt` columns are
+  // typed FieldSchema `timestamp` — DRIZZLE_COLUMNS maps that to
+  // `bigint(..., { mode: 'number' })` (epoch millis as a JS number), NOT a Postgres
+  // timestamp column (see `custom-field-value.ts`'s `getCustomFieldValueProperties`
+  // and `property-mappers.ts`'s `DRIZZLE_COLUMNS.timestamp`). An ISO string upsert
+  // against a bigint column fails at the database with `invalid input syntax for
+  // type bigint` — measured live against `fixtureCreateCustomFieldParent`.
+  it('stamps createdAt/updatedAt with Date.now() (epoch millis, matching the bigint value columns) — never toISOString()', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    const applyWritePlanBody = rendered.split('async applyWritePlan(')[1];
+    expect(applyWritePlanBody).to.match(/const now = Date\.now\(\);/);
+    expect(applyWritePlanBody).to.not.contain('toISOString');
+  });
+
+  // Found writing the fixture e2e (complete-custom-fields-capability, group 5, T-163):
+  // over a REAL GraphQL round-trip, every one of these `BadRequestException({message,
+  // translation, placeholders})` calls came back as a generic 500
+  // (`extensions: { code: 'INTERNAL_SERVER_ERROR' }`, NO `extensions.originalError`) —
+  // never the 400 the spec (`custom-field-value-generation/spec.md`) requires. Root
+  // cause: `@nestjs/apollo`'s `createTransformHttpErrorFn` only recognizes an exception
+  // as an HttpException — and only then attaches `extensions.originalError` — when
+  // `exception.getResponse().statusCode` is truthy (`apollo-base.driver.js`). NestJS's
+  // own `HttpException.createBody` does NOT inject `statusCode` for an object-shaped
+  // response (only for a string/array/number one) — so a plain `{message, translation,
+  // placeholders}` object, with no `statusCode` key of its own, is silently masked.
+  // `tenant-scope.errors.ts` (the working precedent asserted by
+  // `partner-contact-tenant-scoping.e2e-spec.ts`) already includes `statusCode` in
+  // every one of its exception payloads — this template must match that convention.
+  it('every BadRequestException payload includes statusCode: 400 — required so @nestjs/apollo surfaces it as a GraphQL 400, not a masked 500', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    // Non-greedy, multi-line: stops at the FIRST outer `});`, correctly skipping past a
+    // nested `placeholders: { ... },` sub-object's own closing brace.
+    const payloads = [
+      ...rendered.matchAll(/throw new BadRequestException\(\{([\s\S]*?)\n\s*\}\);/g),
+    ];
+    expect(payloads).to.have.length(10); // every throw site in this template, counted by hand
+    for (const [, body] of payloads) {
+      expect(body).to.match(/statusCode:\s*400/);
+    }
+  });
+
   it('renders empty when hasCustomFields is absent', () => {
     const rendered = render(SERVICE_TEMPLATE, buildTemplateData(TAG_SCHEMA));
     expect(rendered.trim()).to.equal('');

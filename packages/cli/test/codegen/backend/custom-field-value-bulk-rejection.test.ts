@@ -80,6 +80,18 @@ describe('backend codegen — createBatch/upsert reject custom-field values (has
       expect(rendered).to.match(/tools\.error\.customFieldValueBulkNotAllowed/);
     });
 
+    // Found writing the fixture e2e (T-163, group 5) — same root cause and fix as the
+    // custom-field-value SERVICE template: `@nestjs/apollo` only attaches
+    // `extensions.originalError` (and a real 400 `code`) when
+    // `exception.getResponse().statusCode` is set. Without it this throw was silently
+    // masked to a generic 500 over GraphQL.
+    it('includes statusCode: 400 in the BadRequestException payload', () => {
+      const rendered = render(CREATE_BATCH_HANDLER, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const [, body] =
+        rendered.match(/throw new BadRequestException\(\{([\s\S]*?)\n\s*\}\);/) ?? [];
+      expect(body).to.match(/statusCode:\s*400/);
+    });
+
     it('strips an empty or absent customFieldValues before the parent service runs, no required check', () => {
       const rendered = render(CREATE_BATCH_HANDLER, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
       expect(rendered).to.match(/\{ customFieldValues, \.\.\.item \}/);
@@ -100,6 +112,15 @@ describe('backend codegen — createBatch/upsert reject custom-field values (has
       expect(rendered).to.contain('BadRequestException');
       expect(rendered).to.match(/customFieldValues.*length > 0/s);
       expect(rendered).to.match(/tools\.error\.customFieldValueBulkNotAllowed/);
+    });
+
+    // Found writing the fixture e2e (T-163, group 5) — see the identical note on the
+    // createBatch handler test above.
+    it('includes statusCode: 400 in the BadRequestException payload', () => {
+      const rendered = render(UPSERT_HANDLER, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      const [, body] =
+        rendered.match(/throw new BadRequestException\(\{([\s\S]*?)\n\s*\}\);/) ?? [];
+      expect(body).to.match(/statusCode:\s*400/);
     });
 
     it('strips an empty or absent customFieldValues before the parent service runs, no required check', () => {
