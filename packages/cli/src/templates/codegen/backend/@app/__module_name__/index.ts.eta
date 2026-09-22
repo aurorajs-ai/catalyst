@@ -10,6 +10,7 @@ export { <%= it.fmt.toCamelCase(it.schema.boundedContextName) %><%= it.fmt.toPas
 export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Drizzle<%= it.fmt.toPascalCase(it.schema.moduleName) %>Repository } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.repository.js';
 <% if (it.schema.hasCustomFields) { -%>
 export { <%= it.customFieldValue.getCustomFieldValueTableSymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-value.schema.js';
+export { <%= it.customFieldValue.getCustomFieldValueRepositorySymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-value.repository.js';
 <% } -%>
 <% if (it.schema.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? [])) { -%>
 export { <%= it.i18nTable.getI18nTableTableSymbol(it.schema) %> } from './infrastructure/drizzle/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-drizzle-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-i18n.schema.js';
@@ -31,6 +32,14 @@ export type { <%= it.readonlyPayload.getCreatePayloadTypeName(it.schema) %>, <%=
      the BC seeder. */
   const customFieldEntityRegistrationProviderSymbol = it.schema.hasCustomFields
     ? it.customFieldValue.getCustomFieldValueRegistrationProviderSymbol(it.schema)
+    : null;
+  /* the value SERVICE the generated create/update-by-id handlers inject
+     (design.md D1/D2) — spread through THIS module's Services array exactly
+     like every other service, so <Bc>Services (and the module's providers)
+     carry it. Missing this wiring is a silent DI failure at boot, not a
+     compile error (bug found while writing the fixture e2e, T-163). */
+  const customFieldValueServiceSymbol = it.schema.hasCustomFields
+    ? it.customFieldValue.getCustomFieldValueServiceSymbol(it.schema)
     : null;
 _%>
 <% if (customFieldEntityRegistrationProviderSymbol) { -%>
@@ -88,6 +97,9 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fm
 <% } -%>
 <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
 import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service } from './application/delete/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-delete-<%= it.fmt.toKebabCase(it.schema.moduleNames) %>.service.js';
+<% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+import { <%= it.customFieldValue.getCustomFieldValueServiceSymbol(it.schema) %> } from './application/custom-field-value/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-value.service.js';
 <% } -%>
 
 // 4 - import handlers
@@ -200,6 +212,9 @@ export {
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
   <% } -%>
+<%_ if (customFieldValueServiceSymbol) { -%>
+  <%= customFieldValueServiceSymbol %>,
+<% } -%>
 <%_ if (customFieldEntityRegistrationProviderSymbol) { -%>
   <%= customFieldEntityRegistrationProviderSymbol %>,
 <% } -%>
@@ -374,6 +389,9 @@ export const <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.
   <% if (it.filters.isAllowPath(it.schema, 'delete', 'src', it.config.APP_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'application', 'delete', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-delete-${it.fmt.toKebabCase(it.schema.moduleNames)}.service.ts`)) { -%>
   <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Delete<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
   <% } -%>
+<%_ if (customFieldValueServiceSymbol) { -%>
+  <%= customFieldValueServiceSymbol %>,
+<% } -%>
 <%_ if (customFieldEntityRegistrationProviderSymbol) { -%>
   <%= customFieldEntityRegistrationProviderSymbol %>,
 <% } -%>
