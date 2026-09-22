@@ -222,7 +222,7 @@ describe('CoreAddI18nConstraintService', () => {
       });
     });
 
-    test('a root key with no dot is byte-identical to the pre-existing behaviour', async () => {
+    test('a root key with no dot adds the companion relation at the root', async () => {
       expect(await service.add({}, 'countryI18n', 'en')).toEqual({
         relations: {
           countryI18n: { where: { langId: { eq: '7c4754e7-3363-48ca-af99-632522226b51' } } },

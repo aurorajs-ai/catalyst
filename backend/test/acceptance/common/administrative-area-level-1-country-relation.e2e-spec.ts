@@ -2,12 +2,9 @@
  * E2E — country relation on `common/administrative-area-level-1`.
  *
  * `commonCountry` has no `name` column: the translated name lives in the `commonCountryI18n`
- * companion table. Before this change, only country's OWN read path merged it in — a generic
- * eager-loaded relation like `administrativeAreaLevel1.country` returned the bare `common_country`
- * row, `name` always `null`. This change makes the read handlers of any module with a
- * cardinality-one relation into a `table`-i18n target request that target's language-filtered
- * companion row too, and flatten it onto the related sub-record, WHEN the client already requested
- * the relation.
+ * companion table. The read handlers of a module with a cardinality-one relation into a
+ * `table`-i18n target request that target's language-filtered companion row and flatten it onto
+ * the related sub-record, but only when the client already requested the relation.
  *
  * This test proves the target contract through a REAL fully-booted `AppModule` and REAL GraphQL
  * resolvers (never a mock of the relation-loading pipeline). It seeds one country with TWO
@@ -17,6 +14,9 @@
  * (b) no header → `country.name` is the `es` (fallback) translation.
  * (c) `country.iso3166Alpha2` (a real column of `common_country`) always resolves.
  * (d) `commonFindCountryById` positive control — the country's own read path already translates.
+ * (e) a `Content-Language` with no translation row → `country.name` is `null`.
+ * (f) `country` not requested → the relation is not loaded.
+ * (g) a `countryId` that matches no country → `country` is `null` and the request succeeds.
  *
  * Covers `commonGetAdministrativeAreasLevel1`, `commonPaginateAdministrativeAreasLevel1`, and
  * `commonFindAdministrativeAreaLevel1ById` (via `constraint.relations.country`).
@@ -308,8 +308,8 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
   });
 
   it('commonPaginateAdministrativeAreasLevel1: country NOT requested in relations is not loaded', async () => {
-    // Would fail if broken: an unconditional eager-load (the alternative D5 rejects) would
-    // populate `country` here even though the client never asked for the relation.
+    // Would fail if broken: an unconditional eager-load would populate `country` here even
+    // though the client never asked for the relation.
     const QUERY = `query ($query: QueryStatementInput) {
       commonPaginateAdministrativeAreasLevel1(query: $query) {
         rows
