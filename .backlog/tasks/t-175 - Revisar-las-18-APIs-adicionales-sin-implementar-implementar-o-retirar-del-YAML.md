@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-20 14:54'
-updated_date: '2026-09-21 18:03'
+updated_date: '2026-09-22 10:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,4 +70,6 @@ Medido en este repositorio (rama task/T-175, sin cambios de código): las 18 exi
 Consecuencia: el criterio pnpm back:lint con código 0 no se puede cumplir retirando APIs; solo se cumple cuando las 18 tengan cuerpo. La tarea vuelve a To Do sin cambios de código.
 
 Criterio 5 recibido de T-128 el 2026-09-21 por decisión del propietario. En T-128 no se podía probar: las dos lecturas -tenant son andamios que devuelven siempre una lista vacía, y un e2e sobre ellas pasa con el fallo presente o sin él. T-128 hace opcionales tenantId y businessPartnerId, así que la implementación de estas lecturas debe excluir las filas sin tenant.
+
+Hallazgo de security-review de T-128 (2026-09-22), para decidir al implementar los endpoints -tenant de supplier-document o al configurar el rol del portal: la subida del proveedor (upload-files-tenant) exige businessPartnerPortal.supplierDocument.update, el mismo permiso que el update-by-id de administración, que no filtra por tenant. Un rol de portal con ese permiso podría editar cualquier documento cuyo id conozca, incluidos los que no tienen tenant; con la guarda de escritura única de ocrData (BR-BPP-SUPPLIER-DOCUMENT-005), una primera escritura hostil quedaría fija. Medido hoy en la base de datos de desarrollo: solo Administrator tiene permisos de supplier-document. Anterior a T-128 (commit 8b7857011).
 <!-- SECTION:NOTES:END -->
