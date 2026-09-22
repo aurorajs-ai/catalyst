@@ -30,7 +30,7 @@ export const fixtureCustomFieldParentCustomFieldValueTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).notNull().generatedByDefaultAsIdentity(),
     customFieldParentId: uuid('custom_field_parent_id')
       .notNull()
-      .references(() => fixtureCustomFieldParentTable.id),
+      .references(() => fixtureCustomFieldParentTable.id, { onDelete: 'cascade' }),
     definitionId: uuid('definition_id').notNull(),
     valueText: text('value_text'),
     valueNumber: numeric('value_number'),

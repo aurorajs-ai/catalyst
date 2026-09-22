@@ -38,6 +38,7 @@ export const customFieldParentNewResolver: ResolveFn<FixtureCustomFieldParent | 
     const { queryObject, objectKey } = CUSTOM_FIELD_PARENT_DETAIL_CONFIG;
     return queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
+      constraint: { relations: { customFieldValues: true } },
     }).pipe(map((item) => (item ?? null) as FixtureCustomFieldParent | null));
   }
   return true;

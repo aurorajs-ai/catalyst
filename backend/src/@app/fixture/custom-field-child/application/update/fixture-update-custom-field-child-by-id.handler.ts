@@ -38,17 +38,17 @@ export class FixtureUpdateCustomFieldChildByIdHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<FixtureCustomFieldChild> {
     const { customFieldValues, ...basePayload } = payload;
-    const writePlan = await this.customFieldValueService.buildWritePlan(
-      customFieldValues,
-      'update',
-      payload.id,
-    );
-
     const customFieldChild = await this.findByIdService.main(payload.id, constraint, handlerMeta);
 
     if (!customFieldChild) {
       throw new NotFoundException(`FixtureCustomFieldChild with id: ${payload.id}, not found`);
     }
+
+    const writePlan = await this.customFieldValueService.buildWritePlan(
+      customFieldValues,
+      'update',
+      payload.id,
+    );
 
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed

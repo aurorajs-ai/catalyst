@@ -16,7 +16,7 @@ import {
   QueryStatement,
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { FixtureCustomFieldParentCustomFieldValueService } from '../custom-field-value/fixture-custom-field-parent-custom-field-value.service.js';
 
@@ -41,6 +41,12 @@ export class FixtureUpdateCustomFieldParentByIdHandler {
     handlerMeta?: HandlerMeta,
   ): Promise<FixtureCustomFieldParent> {
     const { customFieldValues, ...basePayload } = payload;
+    const customFieldParent = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!customFieldParent) {
+      throw new NotFoundException(`FixtureCustomFieldParent with id: ${payload.id}, not found`);
+    }
+
     const writePlan = await this.customFieldValueService.buildWritePlan(
       customFieldValues,
       'update',
