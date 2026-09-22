@@ -2,10 +2,10 @@
  * File-tree emission gate for the `hasCustomFields` satellite templates
  * (add-custom-fields change, group 1, task 1.7 follow-up).
  *
- * The render-string regression in `custom-fields-non-breaking-regression.test.ts`
- * only proves templates that EXISTED before this change render byte-identical
- * output when the flag is absent/false. It does NOT prove the NEW satellite
- * templates (`*-custom-field-value.schema.ts.eta`,
+ * The per-template flag-absent assertions scattered across
+ * `custom-field-value-*.test.ts` only prove that a render without
+ * `hasCustomFields` produces a near-empty string. They do NOT prove the NEW
+ * satellite templates (`*-custom-field-value.schema.ts.eta`,
  * `*-custom-field-value.resolver.ts.eta`) are actually ABSENT from the
  * generated file tree for modules that do not opt in — `file-manager.ts`'s
  * `generateContents()` walks every file under a template directory and
