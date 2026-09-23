@@ -161,6 +161,18 @@ Each clause is `{ field: string, dir: 'asc' | 'desc' }` — never a Sequelize-st
 
 - **Top-level `order` accepts a single dot-path** (`{ field: 'role.name', dir: 'asc' }`) to sort
   the parent by a to-one relation's column.
+- **A top-level dot-path may also end in a to-many relation, scoped to one row per parent by that
+  relation's OWN node in `relations`.** At most one to-one hop, then exactly one to-many hop, then
+  a column (`{ field: 'country.countryI18n.name', dir: 'asc' }`). The scoping node is the SAME
+  `relations` node that shapes what loads for that relation — a to-many order with no such node, or
+  with a node that carries no `where`, is REJECTED with an error naming the field: there is no
+  single row to sort by. Two to-many hops, or a to-one hop after the to-many one, are REJECTED the
+  same way. Once an `order` list carries a to-many clause like this, every OTHER to-one clause in
+  the SAME list is capped at ONE relation hop. Independently of that, a many-to-many
+  (`through`/pivot) relation anywhere in an order dot-path is REJECTED outright, in any list:
+  neither compiled path can express the pivot join condition. This is not a general "order by any to-many relation" feature —
+  it is the shape a language-scoped companion needs; see the backend skill's core-builder fallback
+  section for the execution path.
 - **Inside a `relations` node's own `order`, a dot-path is REJECTED** at validation time — a
   relation node's `order` is scoped to that relation's own columns only.
 

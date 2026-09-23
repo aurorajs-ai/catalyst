@@ -81,6 +81,12 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 4.4.0 — i18n-table-search-and-sort. The generated `find`/`get`/`paginate` handlers of a
+  // `table`-i18n module, and of a module with a relation into one, call
+  // `CoreAddI18nConstraintService.rewriteI18nFieldReferences()`, and `DrizzleCriteria` compiles a
+  // scoped to-many order into a correlated subquery. On a core-back below 4.4.0 the method does not
+  // exist and the generated handlers do not compile. New public surface, hence the MINOR bump.
+  //
   // 4.3.0 — i18n-table-through-relations. `CoreAddI18nConstraintService.add()` accepts a dotted
   // relation path (`'country.countryI18n'`) and walks or creates the intermediate relation nodes.
   // The generated read handlers of a module with a relation into an `i18nStrategy: table` target
@@ -128,7 +134,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.3.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.4.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];

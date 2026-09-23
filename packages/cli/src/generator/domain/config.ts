@@ -219,7 +219,9 @@ export const UNACCENT_MAP: Record<string, boolean> = {
   float: false,
   id: false,
   int: false,
-  json: true,
+  // json has no Postgres `~~*`/iLike operator (42883); jsonb keeps `true`
+  // pending a separate measured incident — see T-183.
+  json: false,
   jsonb: true,
   manyToMany: false,
   password: false,

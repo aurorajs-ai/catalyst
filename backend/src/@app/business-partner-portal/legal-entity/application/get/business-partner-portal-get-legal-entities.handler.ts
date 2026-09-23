@@ -39,6 +39,20 @@ export class BusinessPartnerPortalGetLegalEntitiesHandler {
       );
     }
 
+    ({ queryStatement, constraint } =
+      await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+        { queryStatement, constraint },
+        'country.countryI18n',
+        [
+          'name',
+          'slug',
+          'administrativeAreaLevel1',
+          'administrativeAreaLevel2',
+          'administrativeAreaLevel3',
+        ],
+        contentLanguage,
+      ));
+
     return await this.getService.main(queryStatement, constraint, handlerMeta);
   }
 }

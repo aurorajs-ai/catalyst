@@ -1,0 +1,23 @@
+boundedContextName: iam
+moduleName: json-column-search-eligibility
+moduleNames: json-column-search-eligibilities
+aggregateName: IamJsonColumnSearchEligibility
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+front:
+  displayField: name
+  embedSupport: false
+  detailMode: view
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: name
+    type: varchar
+    nullable: false
+    length: 120
+  - name: administrativeAreas
+    type: json
+    nullable: true

@@ -1,10 +1,10 @@
 ---
 id: T-179
 title: Añadir el tipo ENCRYPTED a los campos personalizados
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-21 17:23'
-updated_date: '2026-09-23 10:52'
+updated_date: '2026-09-23 16:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
