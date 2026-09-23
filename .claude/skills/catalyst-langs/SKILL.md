@@ -203,13 +203,14 @@ Two failure modes are loud by design, not accidents to work around:
 
 - **`Content-Language: *` cannot sort** by a `table`-i18n field. Search still matches any
   translation (no `langId` added), but a sort has no single displayed value to order by, so
-  `DrizzleCriteria` rejects it with an error naming the field. No frontend list sends `*`.
+  `CoreAddI18nConstraintService.rewriteI18nFieldReferences` rejects it with an error naming the
+  field the client sent. No frontend list sends `*`.
 - **Sorting through a relation needs the relation requested.** Search resolves its own language
   and works with or without `relations.<rel>`. Sort reuses the SAME relation node `add()` writes
-  when the relation IS requested — without it, there is no scoped node to sort by, and the criteria
-  rejects the sort naming the field. The generated list columns always derive `relations` from the
-  same column definitions that make the column sortable, so this case does not happen from the
-  admin panel.
+  when the relation IS requested — without it, there is no scoped node to sort by, and
+  `rewriteI18nFieldReferences` rejects the sort naming the field the client sent. The generated
+  list columns always derive `relations` from the same column definitions that make the column
+  sortable, so this case does not happen from the admin panel.
 
 Because of this, the frontend list column over a `table`-i18n relation's display field is emitted
 exactly like any other text relation column — `sortable`, `searchable`, `filterable`, no
