@@ -1,36 +1,42 @@
+import { InternalServerErrorException } from '@nestjs/common';
 import dayjs from 'dayjs';
 // dayjs ships no `exports` map, so `nodenext` needs each plugin's real file extension.
 import timezone from 'dayjs/plugin/timezone.js';
 import utc from 'dayjs/plugin/utc.js';
 import {
+  aliasedTable,
+  and,
   asc,
   avg,
   count,
   desc,
   eq,
   getColumns,
+  getTableAsAliasSQL,
   max,
   min,
+  relationToSQL,
   relationsFilterToSQL,
+  sql,
   sum,
 } from 'drizzle-orm';
 // lodash has no named ESM exports — default import + property access (packages/core-back/CLAUDE.md).
 import lodash from 'lodash';
 import {
-  LOGICAL_OPERATOR,
-  WHERE_OPERATOR,
   AggregateFunction,
   AggregationBlock,
+  CQMetadata,
+  DateTime,
+  ICriteria,
+  LOGICAL_OPERATOR,
   OrderClause,
   QueryDslValidator,
   QueryStatement,
   RelationNode,
   RelationsBlock,
+  WHERE_OPERATOR,
   WhereClause,
   WhereLeaf,
-  CQMetadata,
-  DateTime,
-  ICriteria,
 } from '../../../domain/index.js';
 
 dayjs.extend(utc);
@@ -52,12 +58,28 @@ export type DrizzleRqbWith = Record<
     }
 >;
 
+/** The subset of RQB v2's `OrderByOperators` the scoped to-many order callback needs. */
+export interface DrizzleOrderByOperators {
+  asc: (column: unknown) => unknown;
+  desc: (column: unknown) => unknown;
+}
+
+/**
+ * RQB v2's `orderBy` callback form (`DBQueryConfigOrderByCallback`) — called with the ALIASED root
+ * table (`d0`) and returns one or more `asc`/`desc`-wrapped expressions, each either a plain column
+ * or a correlated scalar subquery `SQL` fragment (design D5).
+ */
+export type DrizzleOrderByCallback = (
+  table: DrizzleTableLike,
+  operators: DrizzleOrderByOperators,
+) => unknown[];
+
 /** Translation result served natively by Drizzle's RQB v2 `db.query.<table>.findMany`. */
 export interface DrizzleRqbTranslation {
   engine: 'rqb';
   where?: DrizzleRqbWhere;
   with?: DrizzleRqbWith;
-  orderBy?: Record<string, 'asc' | 'desc'>;
+  orderBy?: Record<string, 'asc' | 'desc'> | DrizzleOrderByCallback;
   limit?: number;
   offset?: number;
 }
@@ -176,6 +198,33 @@ const LOGICAL_OPERATOR_TO_RQB: Record<string, string> = {
 
 const WHERE_LEAF_OPERATOR_KEYS = new Set<string>(Object.values(WHERE_OPERATOR));
 
+/**
+ * Alias prefix for a scoped-to-many order's correlated subquery tables (design D5) — distinct from
+ * RQB v2's own `d<n>` (root) / `f<n>` (where-filter EXISTS subqueries) prefixes, so they never
+ * collide inside the same compiled query (design.md S3).
+ */
+const SUBQUERY_ALIAS_PREFIX = 'oi';
+
+/** One relation hop of a classified `order` dot-path (design D5). */
+interface OrderHopPlan {
+  name: string;
+  relation: DrizzleProcessedRelation;
+}
+
+/**
+ * The classification of a single `order` clause (design D5): `plain` reads a root column, `to-one`
+ * is left to today's core-builder fallback unchanged, `to-many` compiles to a correlated scalar
+ * subquery scoped by `scopeWhere` (the terminal to-many hop's relation-node `where`).
+ */
+interface OrderClausePlan {
+  clause: OrderClause;
+  kind: 'plain' | 'to-one' | 'to-many';
+  hops: OrderHopPlan[];
+  columnName: string;
+  scopeWhere?: DrizzleRqbWhere;
+  scopeTableRelations?: Record<string, DrizzleProcessedRelation>;
+}
+
 const AGGREGATE_FUNCTION_BUILDERS: Record<AggregateFunction, (column: unknown) => unknown> = {
   count: (column) => count(column as never),
   sum: (column) => sum(column as never),
@@ -195,12 +244,21 @@ const AGGREGATE_FUNCTION_BUILDERS: Record<AggregateFunction, (column: unknown) =
  * `QueryStatement` to bridge via structural assignability.
  */
 export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTranslation> {
+  /**
+   * `relationsContext` (design D5, task 3.3) is an optional THIRD argument, assignable in place of
+   * the `ICriteria` port's two-argument signature (an extra optional parameter never breaks a
+   * caller with fewer arguments). It is the relations registry `DrizzleRepositoryBase` already
+   * resolves (`resolveRelationsContext()`), needed only to classify a dot-path `order` clause that
+   * ends in a to-many relation — a caller with no relations context keeps today's behaviour
+   * unchanged (classification is skipped entirely, never a silent no-op that LOOKS like it ran).
+   */
   implements(
     queryStatement?: QueryStatement,
     cQMetadata?: CQMetadata,
+    relationsContext?: DrizzleRelationsContext,
   ): DrizzleQueryTranslation {
     const dsl: QueryStatement = QueryDslValidator.validate(queryStatement ?? {});
-    return this.translate(dsl, cQMetadata);
+    return this.translate(dsl, cQMetadata, relationsContext);
   }
 
   mergeQueryConstraintStatement(
@@ -235,12 +293,37 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   translate(
     queryStatement: QueryStatement,
     cQMetadata?: CQMetadata,
+    relationsContext?: DrizzleRelationsContext,
   ): DrizzleQueryTranslation {
     const requestTimezone = cQMetadata?.timezone;
     const where = this.translateWhereClause(queryStatement.where, requestTimezone);
     const withClause = this.translateRelationsBlock(queryStatement.relations, requestTimezone);
 
     const needsAggregationFallback = queryStatement.aggregation !== undefined;
+
+    // Design D5: classification only runs when a relations context is available AND the order
+    // has at least one dot-path clause — a bare/no-dot order list is never a to-many candidate.
+    // Aggregation always wins the routing decision, exactly as before this change (no test needs
+    // the combination, and D5 only widens the ORDER routing, never the aggregation one).
+    const scopedOrderPlans =
+      !needsAggregationFallback &&
+      relationsContext &&
+      this.hasRelationOrderColumn(queryStatement.order)
+        ? this.classifyOrderClauses(queryStatement.order!, relationsContext, withClause)
+        : undefined;
+    const needsScopedToManyOrder = (scopedOrderPlans ?? []).some((plan) => plan.kind === 'to-many');
+
+    if (needsScopedToManyOrder) {
+      return {
+        engine: 'rqb',
+        where,
+        with: withClause,
+        orderBy: this.buildScopedOrderByCallback(scopedOrderPlans!, relationsContext!),
+        limit: queryStatement.limit,
+        offset: queryStatement.offset,
+      };
+    }
+
     const needsOrderFallback = this.hasRelationOrderColumn(queryStatement.order);
 
     if (needsAggregationFallback || needsOrderFallback) {
@@ -417,10 +500,7 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
         translated.lte = high;
         continue;
       }
-      if (
-        operator === WHERE_OPERATOR.CONTAINS ||
-        operator === WHERE_OPERATOR.OVERLAP
-      ) {
+      if (operator === WHERE_OPERATOR.CONTAINS || operator === WHERE_OPERATOR.OVERLAP) {
         // Ergonomic DSL contract: "array contains/overlaps this value" accepts a
         // scalar RHS — but PG's `@>`/`&&` operators require an array operand on
         // both sides, so a scalar is normalized to a single-element array.
@@ -500,6 +580,189 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
       acc[clause.field] = clause.dir;
       return acc;
     }, {});
+  }
+
+  // ────────────────────────────────────────────────────────────────
+  // scoped to-many order (design D5) — classification + subquery builder
+  // ────────────────────────────────────────────────────────────────
+
+  private classifyOrderClauses(
+    order: OrderClause[],
+    relationsContext: DrizzleRelationsContext,
+    withClause: DrizzleRqbWith | undefined,
+  ): OrderClausePlan[] {
+    return order.map((clause) => this.classifyOrderClause(clause, relationsContext, withClause));
+  }
+
+  /**
+   * Walks a single `order` dot-path over the relations registry (design D5): a bare field stays
+   * `plain`; a to-one-only chain stays `to-one` (today's core-builder fallback, unchanged — an
+   * unknown relation name is left for that existing path to reject, not this classifier); a chain
+   * ending in EXACTLY one to-many hop, at index 0 or 1, becomes `to-many` — scoped by the `where`
+   * of the SAME relation node `add()`/`rewriteI18nFieldReferences` already write into the
+   * statement's `relations` (D4). Any other shape crossing a to-many hop (two to-many hops, or a
+   * to-one hop AFTER one) fails loudly, naming the field — these are new failures the design adds,
+   * never a change to the to-one-only path's existing behaviour.
+   */
+  private classifyOrderClause(
+    clause: OrderClause,
+    relationsContext: DrizzleRelationsContext,
+    withClause: DrizzleRqbWith | undefined,
+  ): OrderClausePlan {
+    const segments = clause.field.split('.');
+    if (segments.length === 1) {
+      return { clause, kind: 'plain', hops: [], columnName: segments[0] };
+    }
+
+    const relationSegments = segments.slice(0, -1);
+    const columnName = segments[segments.length - 1];
+    const hops: OrderHopPlan[] = [];
+    let currentTableRelations = relationsContext.tableRelations as
+      Record<string, DrizzleProcessedRelation> | undefined;
+    let manyHopIndex = -1;
+
+    for (let index = 0; index < relationSegments.length; index += 1) {
+      const segment = relationSegments[index];
+      const relation = currentTableRelations?.[segment];
+      if (!relation) {
+        // Unknown relation name — not this classifier's concern. Falls through as `to-one` so
+        // today's core-builder fallback (and its own "Unknown relation" error) still handles it,
+        // unchanged.
+        return { clause, kind: 'to-one', hops: [], columnName };
+      }
+      hops.push({ name: segment, relation });
+
+      if (relation.relationType === 'many') {
+        if (manyHopIndex !== -1) {
+          throw new InternalServerErrorException(
+            `Cannot order by "${clause.field}" — a dot-path may cross at most one to-many relation.`,
+          );
+        }
+        if (index > 1) {
+          throw new InternalServerErrorException(
+            `Cannot order by "${clause.field}" — at most one relation hop is accepted before the ` +
+              'to-many relation.',
+          );
+        }
+        manyHopIndex = index;
+      } else if (manyHopIndex !== -1) {
+        throw new InternalServerErrorException(
+          `Cannot order by "${clause.field}" — a to-one relation cannot follow a to-many relation.`,
+        );
+      }
+
+      currentTableRelations = (
+        relationsContext.tablesRelations as Record<
+          string,
+          { relations?: Record<string, DrizzleProcessedRelation> }
+        >
+      )[relation.targetTableName]?.relations;
+    }
+
+    if (manyHopIndex === -1) {
+      return { clause, kind: 'to-one', hops, columnName };
+    }
+
+    // The scoping node is the SAME one `add()`/`rewriteI18nFieldReferences` write into the
+    // statement's `relations` block (design D4) — walk the already-translated `with` tree down to
+    // the to-many hop's own node.
+    let node: DrizzleRqbWith[string] | undefined = withClause?.[relationSegments[0]];
+    for (let index = 1; index <= manyHopIndex; index += 1) {
+      node = node && node !== true ? node.with?.[relationSegments[index]] : undefined;
+    }
+
+    if (!node || node === true || node.where === undefined) {
+      throw new InternalServerErrorException(
+        `Cannot order by "${clause.field}" — its relation carries no scoping "where" that selects a ` +
+          'single row per parent (request the relation with the language constraint before sorting ' +
+          'by it).',
+      );
+    }
+
+    const scopeTableRelations = (
+      relationsContext.tablesRelations as Record<
+        string,
+        { relations?: Record<string, DrizzleProcessedRelation> }
+      >
+    )[hops[manyHopIndex].relation.targetTableName]?.relations;
+
+    return {
+      clause,
+      kind: 'to-many',
+      hops,
+      columnName,
+      scopeWhere: node.where,
+      scopeTableRelations,
+    };
+  }
+
+  /**
+   * Builds the RQB v2 `orderBy` callback for a list that contains at least one scoped to-many
+   * clause (design D5): the WHOLE list compiles inside ONE callback, called once with the ALIASED
+   * root table (`d0`, S3) — a `plain` clause reads its column directly off that table; a `to-one`
+   * or `to-many` clause compiles to a correlated scalar subquery, built hop by hop with
+   * `relationToSQL` (join conditions) and, for the terminal to-many hop only, `relationsFilterToSQL`
+   * (the scoping `where`, every value bound as a parameter — never interpolated). Subquery aliases
+   * use their own `oi<n>` prefix, never colliding with RQB's own `d<n>`/`f<n>` aliases.
+   */
+  private buildScopedOrderByCallback(
+    plans: OrderClausePlan[],
+    relationsContext: DrizzleRelationsContext,
+  ): DrizzleOrderByCallback {
+    return (table, operators) => {
+      let aliasIndex = 0;
+
+      return plans.map((plan) => {
+        const direction = plan.clause.dir === 'desc' ? operators.desc : operators.asc;
+
+        if (plan.hops.length === 0) {
+          return direction((table as Record<string, unknown>)[plan.columnName]);
+        }
+
+        const aliasedTargets: DrizzleTableLike[] = [];
+        let previousAlias: DrizzleTableLike = table;
+        const joinConditions: unknown[] = [];
+
+        for (const hop of plan.hops) {
+          const aliasedTarget = aliasedTable(
+            hop.relation.targetTable as never,
+            `${SUBQUERY_ALIAS_PREFIX}${aliasIndex}`,
+          ) as unknown as DrizzleTableLike;
+          aliasIndex += 1;
+
+          const { filter } = relationToSQL(
+            hop.relation as never,
+            previousAlias as never,
+            aliasedTarget as never,
+          );
+          joinConditions.push(filter);
+          aliasedTargets.push(aliasedTarget);
+          previousAlias = aliasedTarget;
+        }
+
+        const finalAlias = aliasedTargets[aliasedTargets.length - 1];
+
+        if (plan.scopeWhere) {
+          const scopeSql = relationsFilterToSQL(
+            finalAlias as never,
+            plan.scopeWhere as never,
+            (plan.scopeTableRelations ?? {}) as never,
+            relationsContext.tablesRelations as never,
+          );
+          joinConditions.push(scopeSql);
+        }
+
+        const fromSql = sql.join(
+          aliasedTargets.map((aliasedTarget) => getTableAsAliasSQL(aliasedTarget as never)),
+          sql`, `,
+        );
+        const whereSql = and(...(joinConditions as never[]));
+        const columnRef = (finalAlias as Record<string, unknown>)[plan.columnName];
+        const subquery = sql`(select ${columnRef} from ${fromSql} where ${whereSql} limit 1)`;
+
+        return direction(subquery);
+      });
+    };
   }
 
   // ────────────────────────────────────────────────────────────────

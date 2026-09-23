@@ -49,7 +49,7 @@
 
 ## 2. core-back — `rewriteI18nFieldReferences`
 
-- [ ] 2.1 RED: extend `packages/core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.spec.ts`
+- [x] 2.1 RED: extend `packages/core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.spec.ts`
   with one case per rule of design D3 and D4: root field → companion node with `langId`; two fields
   in one node → one companion node; inside `and` / `or` / `not`; a `where` under another relation key
   untouched; a client `countryI18n` key already present → combined under `and`; through path
@@ -60,14 +60,14 @@
   equality with today's output for root and dotted paths). Run
   `pnpm --filter @aurorajs.dev/core-back exec vitest run src/infrastructure/i18n/core-add-i18n-constraint.service.spec.ts`
   and verify the new cases fail.
-- [ ] 2.2 GREEN: implement the method (design D2-D4), extracting the language resolution into one
+- [x] 2.2 GREEN: implement the method (design D2-D4), extracting the language resolution into one
   private path shared with `add()`. Verify 2.1 passes, the `add()` regression stays green, and
   `pnpm --filter @aurorajs.dev/core-back build` and `pnpm --filter @aurorajs.dev/core-back lint`
   exit 0. Update the class TSDoc with the rewrite's WHY (one short paragraph).
 
 ## 3. core-back — scoped to-many order in `DrizzleCriteria`
 
-- [ ] 3.1 RED: in `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.spec.ts`
+- [x] 3.1 RED: in `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.spec.ts`
   add classification cases (design D5) with a relations context built from a real `defineRelations`
   schema (parent, to-one target, to-many companion): to-one dot-path only → `engine: 'core'`, output
   unchanged from today; `countryI18n.name` with a scoped node → `engine: 'rqb'` with an `orderBy`
@@ -75,17 +75,17 @@
   nested scoped node → `rqb`; node absent, `true`, or without `where` → error naming the field;
   two to-many hops, or a to-one hop after the to-many one → error naming the field; no relations
   context → today's behaviour. Run the scoped spec and verify the new cases fail.
-- [ ] 3.2 RED: add a SQL-level test with the real drizzle query builder over a lazy `Pool` (pattern of
+- [x] 3.2 RED: add a SQL-level test with the real drizzle query builder over a lazy `Pool` (pattern of
   `drizzle-base.repository.spec.ts:127-175`): `findMany(<translated config>).toSQL()` shows one
   correlated scalar subquery in `order by` for the root and for the through path, the language id in
   `params` and absent from the SQL text, no extra `join` on the root query, and `row_id desc` after
   the subquery. Run it and verify it fails.
-- [ ] 3.3 GREEN: implement the classification and the subquery builder in `drizzle.criteria.ts`
+- [x] 3.3 GREEN: implement the classification and the subquery builder in `drizzle.criteria.ts`
   (optional relations-context argument on `translate()` / `implements()`, `orderBy` type widened to
   the callback form), and pass `this.resolveRelationsContext()` from `translateStatement` in
   `repositories/drizzle-base.repository.ts`. Verify 3.1 and 3.2 pass, and the full core-back suite,
   build and lint exit 0 (`pnpm --filter @aurorajs.dev/core-back test`, `… build`, `… lint`).
-- [ ] 3.4 Correct the comment in `modules/type-handlers/masked-properties/masked-property-query.guard.ts`
+- [x] 3.4 Correct the comment in `modules/type-handlers/masked-properties/masked-property-query.guard.ts`
   that says the criteria layer resolves a dot-path with exactly one hop (design D9). No logic change.
   Verify `pnpm --filter @aurorajs.dev/core-back exec vitest run src/modules/type-handlers/masked-properties`
   stays green.
