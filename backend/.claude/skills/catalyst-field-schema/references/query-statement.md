@@ -125,8 +125,9 @@ to-many order with no such node, or a node with no `where`, fails loudly naming 
 there is no single row to sort by, and the classifier refuses to guess one. Two to-many hops, or a
 to-one hop after the to-many one, fail the same way. Once the `order` list has committed to this
 scoped path, every OTHER `to-one` clause in the SAME list is also capped at ONE relation hop —
-matching the core-builder fallback's own one-hop resolution — and a many-to-many (`through`/pivot)
-relation anywhere in the dot-path, `to-one` or `to-many`, is rejected outright: `relationToSQL`
+matching the core-builder fallback's own one-hop resolution. Independently of that, whenever the
+order is classified (a relations context is present and there is no aggregation), a many-to-many
+(`through`/pivot) relation anywhere in the dot-path is rejected outright: `relationToSQL`
 needs the pivot table as a fourth argument neither classification path supplies, so compiling one
 would silently drop the pivot join condition. This is the mechanism behind the query DSL's
 "order — dot-path rules" scoped to-many shape (`.claude/skills/catalyst-query-dsl/SKILL.md`); read

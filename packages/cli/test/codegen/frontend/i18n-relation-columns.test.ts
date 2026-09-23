@@ -108,9 +108,8 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
       expect(sectionBlockMatch![0]).to.include('sortable: true,');
     });
 
-    // design D10 (i18n-table-search-and-sort): the display-only branch is removed. `sectionTable`'s
-    // display field (`label`) is `isI18n` under `i18nStrategy: table`, but the backend now
-    // searches/sorts/filters it through the relation like any other text column — the accessor/id
+    // `sectionTable`'s display field (`label`) is `isI18n` under `i18nStrategy: table`, and the
+    // backend searches/sorts/filters it through the relation like any other text column — the accessor/id
     // stay the plain scalar shape, and the column is emitted EXACTLY like a relation column over a
     // plain text target: sortable, searchable, filterable, no explicit `header`, no reason comment.
     it('FK many-to-one to a TABLE-strategy target is sortable/searchable/filterable, no explicit header, no reason comment', () => {

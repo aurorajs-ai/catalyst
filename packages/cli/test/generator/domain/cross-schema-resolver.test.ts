@@ -175,8 +175,8 @@ describe('cross-schema-resolver', () => {
       });
     });
 
-    // design D10 (i18n-table-search-and-sort): `isTableI18nDisplayField` is removed —
-    // a table-strategy i18n displayField is no longer distinguished from a plain one here.
+    // A table-strategy i18n displayField gets the same info as a plain text one: the backend
+    // searches and sorts it through the relation.
     it('target with table-strategy i18n displayField reports the same shape as a plain text target', () => {
       const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section-table'));
 

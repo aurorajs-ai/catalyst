@@ -744,12 +744,10 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     const { repo, db } = createRepo({ builderResult: [] });
     Object.assign(db, { _: { relations: processedRelations } });
 
-    // Design D5 (openspec change `i18n-table-search-and-sort`) moved this rejection one layer up:
-    // `DrizzleCriteria` now classifies EVERY dot-path order against the relations context passed by
-    // `translateStatement`, and rejects an unscoped to-many hop itself — before it ever reaches the
-    // core-builder fallback's own `assertJoinableRelations` guard below. The guard stays in place
-    // (unchanged) for a to-many `groupBy`/aggregation field, which never reaches the criteria's order
-    // classification.
+    // `DrizzleCriteria` classifies every dot-path order against the relations context passed by
+    // `translateStatement` and rejects an unscoped to-many hop itself, so an order never reaches the
+    // core-builder fallback's `assertJoinableRelations`. That guard covers a to-many
+    // `groupBy`/aggregation field, which the order classification never sees.
     await expect(
       repo.get({
         queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
@@ -764,14 +762,11 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     // long-lived repository). Before the F4 round2 fix, `resolveRelationJoins`
     // short-circuited on the now-non-empty cache BEFORE `assertJoinableRelations`
     // ever ran, so this SECOND call fell through to the opaque core-fallback
-    // "Unknown relation" error instead of the descriptive one. Design D5
-    // (`i18n-table-search-and-sort`) moved the to-many-order rejection one
-    // layer up, into `DrizzleCriteria`'s own classification — this SECOND
-    // call now never reaches `resolveRelationJoins` at all, so the ORIGINAL
-    // round2 short-circuit is structurally impossible for this case. The test
-    // stays as a regression guard on the OBSERVABLE outcome (a warm cache
-    // still yields the descriptive, field-naming rejection, never the opaque
-    // one), regardless of which layer produces it.
+    // "Unknown relation" error instead of the descriptive one. `DrizzleCriteria`
+    // rejects the to-many order in its own classification, so this SECOND call
+    // never reaches `resolveRelationJoins`. The test guards the OBSERVABLE
+    // outcome: a warm cache yields the descriptive, field-naming rejection,
+    // never the opaque one, whichever layer produces it.
     const { repo, db } = createRepo({ builderResult: [{ id: UUID_A, name: 'Ana' }] });
     Object.assign(db, { _: { relations: processedRelations } });
 
@@ -820,12 +815,10 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     expect(joinsAfterSecondCall).toBe(joinsAfterFirstCall);
   });
 
-  // Design D5 moves the to-many ORDER rejection one layer up, into `DrizzleCriteria`'s own
-  // classification (see the two tests above): an order-by to-many dot-path no longer reaches
-  // `assertJoinableRelations` at all. `assertJoinableRelations` is still reachable through an
-  // AGGREGATION `groupBy` on a to-many relation (aggregation always routes to the core-builder
-  // fallback; D5's classification only widens the ORDER routing) — this test pins the guard's OWN
-  // message on that path.
+  // An order-by to-many dot-path is rejected by `DrizzleCriteria`'s classification (see the two
+  // tests above), so `assertJoinableRelations` is reached only through an AGGREGATION `groupBy` on a
+  // to-many relation: aggregation always routes to the core-builder fallback. This test pins the
+  // guard's OWN message on that path.
   it('assertJoinableRelations still rejects an aggregation groupBy on a to-MANY relation, with its own message', async () => {
     const { repo, db } = createRepo({ builderResult: [] });
     Object.assign(db, { _: { relations: processedRelations } });
