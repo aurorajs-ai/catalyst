@@ -744,21 +744,34 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     const { repo, db } = createRepo({ builderResult: [] });
     Object.assign(db, { _: { relations: processedRelations } });
 
+    // Design D5 (openspec change `i18n-table-search-and-sort`) moved this rejection one layer up:
+    // `DrizzleCriteria` now classifies EVERY dot-path order against the relations context passed by
+    // `translateStatement`, and rejects an unscoped to-many hop itself — before it ever reaches the
+    // core-builder fallback's own `assertJoinableRelations` guard below. The guard stays in place
+    // (unchanged) for a to-many `groupBy`/aggregation field, which never reaches the criteria's order
+    // classification.
     await expect(
       repo.get({
         queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
       }),
-    ).rejects.toThrow(/to-MANY relation.*historyEntries/);
+    ).rejects.toThrow(/historyEntries\.note/);
   });
 
   it('STILL rejects a to-MANY dot-path with the descriptive error on a WARM cache (F4 round2, ITEM 1 anti-theater)', async () => {
     // Same repo INSTANCE serves both queries — the first call (to-ONE order)
     // populates `relationJoins`, exactly reproducing production traffic
     // (order-by-role, then later order-by-historyEntries on the same
-    // long-lived repository). Before the fix, `resolveRelationJoins` short-
-    // circuited on the now-non-empty cache BEFORE `assertJoinableRelations`
+    // long-lived repository). Before the F4 round2 fix, `resolveRelationJoins`
+    // short-circuited on the now-non-empty cache BEFORE `assertJoinableRelations`
     // ever ran, so this SECOND call fell through to the opaque core-fallback
-    // "Unknown relation" error instead of the descriptive one.
+    // "Unknown relation" error instead of the descriptive one. Design D5
+    // (`i18n-table-search-and-sort`) moved the to-many-order rejection one
+    // layer up, into `DrizzleCriteria`'s own classification — this SECOND
+    // call now never reaches `resolveRelationJoins` at all, so the ORIGINAL
+    // round2 short-circuit is structurally impossible for this case. The test
+    // stays as a regression guard on the OBSERVABLE outcome (a warm cache
+    // still yields the descriptive, field-naming rejection, never the opaque
+    // one), regardless of which layer produces it.
     const { repo, db } = createRepo({ builderResult: [{ id: UUID_A, name: 'Ana' }] });
     Object.assign(db, { _: { relations: processedRelations } });
 
@@ -772,7 +785,7 @@ describe('order-by-relation dot-path resolves a join from the relations registry
       repo.get({
         queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
       }),
-    ).rejects.toThrow(/to-MANY relation.*historyEntries/);
+    ).rejects.toThrow(/historyEntries\.note/);
   });
 
   it('column-only order (no dot-path) still resolves via RQB without touching the relations registry', async () => {

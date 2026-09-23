@@ -230,4 +230,274 @@ describe('CoreAddI18nConstraintService', () => {
       });
     });
   });
+
+  // Design D2-D4 (openspec/changes/i18n-table-search-and-sort). Every case
+  // must fail if the rewrite logic breaks — no mock of the method itself.
+  describe('rewriteI18nFieldReferences', () => {
+    const EN_ID = '7c4754e7-3363-48ca-af99-632522226b51';
+    const ES_ID = '4470b5ab-9d57-4c9d-a68f-5bf8e32f543a';
+
+    test('root field becomes a companion node with the resolved langId', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        { queryStatement: { where: { name: { iLike: '%Germ%' } } } },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: { countryI18n: { name: { iLike: '%Germ%' }, langId: { eq: EN_ID } } },
+      });
+    });
+
+    test('two translated fields in the same node collapse into ONE companion node', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: {
+            where: { name: { iLike: '%Germ%' }, slug: { eq: 'de' } },
+          },
+        },
+        'countryI18n',
+        ['name', 'slug'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: {
+          countryI18n: {
+            name: { iLike: '%Germ%' },
+            slug: { eq: 'de' },
+            langId: { eq: EN_ID },
+          },
+        },
+      });
+    });
+
+    test('rewrites a translated field nested inside and / or / not', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: {
+            where: {
+              and: [
+                { or: [{ name: { iLike: '%Germ%' } }, { iso3166Alpha2: { eq: 'ZZ' } }] },
+                { not: { name: { eq: 'excluded' } } },
+              ],
+            },
+          },
+        },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: {
+          and: [
+            {
+              or: [
+                { countryI18n: { name: { iLike: '%Germ%' }, langId: { eq: EN_ID } } },
+                { iso3166Alpha2: { eq: 'ZZ' } },
+              ],
+            },
+            { not: { countryI18n: { name: { eq: 'excluded' }, langId: { eq: EN_ID } } } },
+          ],
+        },
+      });
+    });
+
+    test('a where subtree under another relation key is left untouched', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: {
+            where: { legalEntity: { name: { iLike: '%acme%' } } },
+          },
+        },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: { legalEntity: { name: { iLike: '%acme%' } } },
+      });
+    });
+
+    test('an existing client companion filter is combined under and, never overwritten', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: {
+            where: {
+              countryI18n: { slug: { eq: 'manual' } },
+              name: { iLike: '%Germ%' },
+            },
+          },
+        },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: {
+          and: [
+            { countryI18n: { slug: { eq: 'manual' } } },
+            { countryI18n: { name: { iLike: '%Germ%' }, langId: { eq: EN_ID } } },
+          ],
+        },
+      });
+    });
+
+    test('through path country.countryI18n rewrites only the country subtree', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: {
+            where: {
+              country: { name: { iLike: '%Germ%' } },
+              iso3166Alpha2: { eq: 'ZZ' },
+            },
+          },
+        },
+        'country.countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: {
+          country: { countryI18n: { name: { iLike: '%Germ%' }, langId: { eq: EN_ID } } },
+          iso3166Alpha2: { eq: 'ZZ' },
+        },
+      });
+    });
+
+    test('* rewrites the field but adds no langId', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        { queryStatement: { where: { name: { iLike: '%Germ%' } } } },
+        'countryI18n',
+        ['name'],
+        '*',
+      );
+
+      expect(queryStatement).toEqual({
+        where: { countryI18n: { name: { iLike: '%Germ%' } } },
+      });
+    });
+
+    test('an unknown Content-Language header falls back to the APP_FALLBACK_LANG id', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        { queryStatement: { where: { name: { iLike: '%Germ%' } } } },
+        'countryI18n',
+        ['name'],
+        'xx',
+      );
+
+      expect(queryStatement).toEqual({
+        where: { countryI18n: { name: { iLike: '%Germ%' }, langId: { eq: ES_ID } } },
+      });
+    });
+
+    test('order: root field name becomes countryI18n.name, other clauses untouched', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: {
+            order: [
+              { field: 'name', dir: 'asc' },
+              { field: 'rowId', dir: 'desc' },
+            ],
+          },
+        },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'rowId', dir: 'desc' },
+        ],
+      });
+    });
+
+    test('order: dotted country.name becomes country.countryI18n.name', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        { queryStatement: { order: [{ field: 'country.name', dir: 'asc' }] } },
+        'country.countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        order: [{ field: 'country.countryI18n.name', dir: 'asc' }],
+      });
+    });
+
+    test('the same rewrite runs on the constraint, independently of the query statement', async () => {
+      const { queryStatement, constraint } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: { where: { name: { iLike: '%Germ%' } } },
+          constraint: {
+            where: { name: { eq: 'Deutschland' } },
+            order: [{ field: 'name', dir: 'desc' }],
+          },
+        },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        where: { countryI18n: { name: { iLike: '%Germ%' }, langId: { eq: EN_ID } } },
+      });
+      expect(constraint).toEqual({
+        where: { countryI18n: { name: { eq: 'Deutschland' }, langId: { eq: EN_ID } } },
+        order: [{ field: 'countryI18n.name', dir: 'desc' }],
+      });
+    });
+
+    test('does not mutate its inputs', async () => {
+      const queryStatement: QueryStatement = {
+        where: { name: { iLike: '%Germ%' } },
+        order: [{ field: 'name', dir: 'asc' }],
+      };
+      const original = JSON.parse(JSON.stringify(queryStatement));
+
+      await service.rewriteI18nFieldReferences({ queryStatement }, 'countryI18n', ['name'], 'en');
+
+      expect(queryStatement).toEqual(original);
+    });
+
+    test('no translated field referenced — statements are deep-equal to the input', async () => {
+      const input: QueryStatement = {
+        where: { iso3166Alpha2: { eq: 'ZZ' } },
+        order: [{ field: 'rowId', dir: 'desc' }],
+      };
+
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        { queryStatement: input },
+        'countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual(input);
+    });
+
+    test('add() regression: the shared language resolution keeps add() output identical, root and dotted paths', async () => {
+      expect(await service.add({}, 'countryI18n', 'en')).toEqual({
+        relations: {
+          countryI18n: { where: { langId: { eq: EN_ID } } },
+        },
+      });
+      expect(await service.add({}, 'country.countryI18n', 'en')).toEqual({
+        relations: {
+          country: {
+            relations: {
+              countryI18n: { where: { langId: { eq: EN_ID } } },
+            },
+          },
+        },
+      });
+    });
+  });
 });

@@ -113,9 +113,24 @@ describe('common/administrative-area-level-1 — search and sort by country.name
     `);
 
     const countries = [
-      { id: COUNTRY_A_ID, alpha2: `U${SUFFIX.slice(0, 1)}`, alpha3: `U${SUFFIX.slice(0, 2)}`, numeric: '991' },
-      { id: COUNTRY_B_ID, alpha2: `V${SUFFIX.slice(0, 1)}`, alpha3: `V${SUFFIX.slice(0, 2)}`, numeric: '992' },
-      { id: COUNTRY_C_ID, alpha2: `W${SUFFIX.slice(0, 1)}`, alpha3: `W${SUFFIX.slice(0, 2)}`, numeric: '993' },
+      {
+        id: COUNTRY_A_ID,
+        alpha2: `U${SUFFIX.slice(0, 1)}`,
+        alpha3: `U${SUFFIX.slice(0, 2)}`,
+        numeric: '991',
+      },
+      {
+        id: COUNTRY_B_ID,
+        alpha2: `V${SUFFIX.slice(0, 1)}`,
+        alpha3: `V${SUFFIX.slice(0, 2)}`,
+        numeric: '992',
+      },
+      {
+        id: COUNTRY_C_ID,
+        alpha2: `W${SUFFIX.slice(0, 1)}`,
+        alpha3: `W${SUFFIX.slice(0, 2)}`,
+        numeric: '993',
+      },
     ];
     for (const country of countries) {
       await db.execute(sql`
@@ -265,13 +280,23 @@ describe('common/administrative-area-level-1 — search and sort by country.name
     expect(idsOf(pagination.rows)).toEqual(ES_AREA_ORDER);
   });
 
-  it('(e) sort by country.name with NO country in relations → error naming the order field (design D7)', async () => {
+  it('(e) sort by country.name with NO country in relations → the specific D7 loud-rejection error, not just any error', async () => {
     const res = await paginate(
       { where: { id: { in: AREA_IDS } }, order: [{ field: 'country.name', dir: 'asc' }] },
       'en',
     );
 
     expect(res.body.errors).toBeDefined();
-    expect(res.body.errors[0].message as string).toMatch(/country\.name|name/i);
+    // Design D7: the sort scope is the relation node `add()`/`rewriteI18nFieldReferences` write
+    // ONLY when `country` is requested (T-182 D5) — with no `country` in `relations`, that node is
+    // absent, and `DrizzleCriteria`'s scoped-to-many-order classification (design D5,
+    // `packages/core-back/.../drizzle.criteria.ts`'s `classifyOrderClause`) rejects the dot-path by
+    // name. This pins the SPECIFIC rejection reason, not a coincidental one: the M3(e) measurement
+    // recorded a DIFFERENT accidental cause (the core-builder fallback's dot-path resolution
+    // failing regardless of whether the relation was requested) that produced the same generic "an
+    // error naming the field" shape for the wrong reason.
+    const message = res.body.errors[0].message as string;
+    expect(message).toMatch(/country\.countryI18n\.name/);
+    expect(message).toMatch(/no scoping "where"/i);
   });
 });
