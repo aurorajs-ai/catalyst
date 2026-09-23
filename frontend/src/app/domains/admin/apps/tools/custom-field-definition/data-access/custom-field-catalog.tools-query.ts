@@ -54,6 +54,7 @@ const VALUE_TYPE_BY_ENUM: Record<ToolsCustomFieldDefinitionTypeEnum, CustomField
   [ToolsCustomFieldDefinitionTypeEnum.BOOLEAN]: 'boolean',
   [ToolsCustomFieldDefinitionTypeEnum.SELECT]: 'select',
   [ToolsCustomFieldDefinitionTypeEnum.MULTISELECT]: 'multiselect',
+  [ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED]: 'encrypted',
 };
 
 /**

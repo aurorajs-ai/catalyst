@@ -600,9 +600,14 @@ declare module '@aurora' {
   // migrate-custom-field-capture-to-signal-forms (design D1): the raw
   // captured value shape a customFieldValues record entry holds.
   export type CustomFieldCaptureValue = string | number | boolean | ReadonlyArray<string> | null;
-  // D1/D6: the applyEach entry schema — loose on the definitions param since
-  // the templates under test only ever forward it opaquely to applyEach.
-  export declare function customFieldCaptureEntrySchema(definitionsById: unknown): unknown;
+  // D1/D6: the applyEach entry schema — loose on both params since the
+  // templates under test only ever forward them opaquely to applyEach.
+  // add-encrypted-custom-field-type, design.md D6: second, required
+  // persistedDefinitionIds param.
+  export declare function customFieldCaptureEntrySchema(
+    definitionsById: unknown,
+    persistedDefinitionIds: unknown,
+  ): unknown;
   // D4: seeds the customFieldValues record from a definitions list and the
   // entity's persisted values.
   export declare function buildCustomFieldCaptureModel(
