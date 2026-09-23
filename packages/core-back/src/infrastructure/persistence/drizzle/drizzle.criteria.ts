@@ -757,8 +757,11 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
           sql`, `,
         );
         const whereSql = and(...(joinConditions as never[]));
+        // No `limit 1`: the companion's unique (country_id, lang_id) index makes this one row by
+        // construction (design D-D). A `limit 1` here would turn a genuine multi-row bug into a
+        // silent arbitrary pick instead of letting Postgres fail loudly (golden rule 2).
         const columnRef = (finalAlias as Record<string, unknown>)[plan.columnName];
-        const subquery = sql`(select ${columnRef} from ${fromSql} where ${whereSql} limit 1)`;
+        const subquery = sql`(select ${columnRef} from ${fromSql} where ${whereSql})`;
 
         return direction(subquery);
       });

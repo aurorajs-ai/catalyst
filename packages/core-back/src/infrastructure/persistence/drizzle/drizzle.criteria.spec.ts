@@ -818,6 +818,10 @@ describe('DrizzleCriteria', () => {
       expect(compiled.params).toContain(EN_LANG_ID);
       // `row_id desc` after the subquery clause.
       expect(compiled.sql).toMatch(/\).*asc.*"row_id" desc/);
+      // No duplicates by construction (the companion's unique (country_id, lang_id) index) — a
+      // `limit 1` would turn a genuine multi-row bug into a silent arbitrary pick instead of
+      // letting Postgres fail loudly (golden rule 2, design D-D).
+      expect(compiled.sql).not.toMatch(/limit/i);
     });
 
     it('through relation: correlated subquery joins country then the companion, language id bound', () => {
@@ -842,6 +846,8 @@ describe('DrizzleCriteria', () => {
       expect(compiled.sql).toMatch(/"common_country".*"common_country_i18n"/);
       expect(compiled.sql).not.toContain(EN_LANG_ID);
       expect(compiled.params).toContain(EN_LANG_ID);
+      // Same D-D guarantee through a relation: no `limit 1` safety net over a multi-row bug.
+      expect(compiled.sql).not.toMatch(/limit/i);
     });
   });
 });
