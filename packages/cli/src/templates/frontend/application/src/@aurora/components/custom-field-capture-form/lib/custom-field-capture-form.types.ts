@@ -47,10 +47,10 @@ export interface CustomFieldCaptureGroup {
 /** The raw, untyped value a single definition holds while being edited. */
 export type CustomFieldCaptureValue = string | number | boolean | ReadonlyArray<string> | null;
 
-/** The submission shape this component's edited model reduces to — matches
- * a consumer's `<Bc>CustomFieldValueSubmissionInput` GraphQL input 1:1
- * (`{ definitionId, value }`), so a host can pass `submissionValues()`
- * straight into its mutation payload. */
+/** The submission shape `buildCustomFieldSubmission` reduces the HOST's edited
+ * `customFieldValues` record to — matches a consumer's
+ * `<Bc>CustomFieldValueSubmissionInput` GraphQL input 1:1 (`{ definitionId,
+ * value }`), so a host can spread it straight into its mutation payload. */
 export interface CustomFieldValueSubmission {
   readonly definitionId: string;
   readonly value: CustomFieldCaptureValue;
