@@ -133,8 +133,8 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
     expect(rendered).to.match(/tools\.error\.customFieldValueInvalidOption/);
   });
 
-  // add-encrypted-custom-field-type, design.md D2: the ENCRYPTED case is the ONLY producer of
-  // valueEncrypted — every other case spreads the empty columns constant, where it is null.
+  // The ENCRYPTED case is the ONLY producer of valueEncrypted — every other case spreads the
+  // empty columns constant, where it is null.
   it('guards ENCRYPTED shape (a string), rejecting a non-string value', () => {
     const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
     expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.ENCRYPTED/);
@@ -249,8 +249,8 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
     const payloads = [
       ...rendered.matchAll(/throw new BadRequestException\(\{([\s\S]*?)\n\s*\}\);/g),
     ];
-    // every throw site in this template, counted by hand — 11 since
-    // add-encrypted-custom-field-type added the ENCRYPTED type-guard throw.
+    // every throw site in this template, counted by hand (one per type guard, plus the
+    // duplicated-definitionId and missing-required-value checks).
     expect(payloads).to.have.length(11);
     for (const [, body] of payloads) {
       expect(body).to.match(/statusCode:\s*400/);
