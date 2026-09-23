@@ -1,6 +1,5 @@
 /**
- * Generator domain — custom-field-value property list (add-encrypted-custom-field-type change,
- * group 2, task 2.1; design.md D1).
+ * Generator domain — custom-field-value property list (design.md D1).
  *
  * `getCustomFieldValueProperties` is the ONE list every consumer (Drizzle schema, GraphQL SDL,
  * satellite FieldSchema, the upsert's writable columns) derives from — see
