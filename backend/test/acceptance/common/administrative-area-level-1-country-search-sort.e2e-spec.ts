@@ -292,16 +292,15 @@ describe('common/administrative-area-level-1 — search and sort by country.name
     );
 
     expect(res.body.errors).toBeDefined();
-    // Design D7: the sort scope is the relation node `add()`/`rewriteI18nFieldReferences` write
-    // ONLY when `country` is requested (T-182 D5) — with no `country` in `relations`, that node is
-    // absent, and `DrizzleCriteria`'s scoped-to-many-order classification (design D5,
-    // `packages/core-back/.../drizzle.criteria.ts`'s `classifyOrderClause`) rejects the dot-path by
-    // name. This pins the SPECIFIC rejection reason, not a coincidental one: the M3(e) measurement
-    // recorded a DIFFERENT accidental cause (the core-builder fallback's dot-path resolution
-    // failing regardless of whether the relation was requested) that produced the same generic "an
-    // error naming the field" shape for the wrong reason.
+    // Design D7: the sort scope is the relation node `add()` writes ONLY when `country` is
+    // requested (T-182 D5) — with no `country` in `relations`,
+    // `CoreAddI18nConstraintService.rewriteI18nFieldReferences` rejects the matching `order` clause
+    // itself, before the statement ever reaches `DrizzleCriteria` — naming the field the CLIENT
+    // sent (`country.name`) and the missing relation, never the rewritten internal companion path
+    // (`country.countryI18n.name`).
     const message = res.body.errors[0].message as string;
-    expect(message).toMatch(/country\.countryI18n\.name/);
-    expect(message).toMatch(/no scoping "where"/i);
+    expect(message).toMatch(/"country\.name"/);
+    expect(message).toMatch(/"country" relation/);
+    expect(message).not.toMatch(/countryI18n/);
   });
 });
