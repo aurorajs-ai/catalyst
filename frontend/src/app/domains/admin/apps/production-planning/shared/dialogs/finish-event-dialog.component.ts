@@ -1,7 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { queryGet } from '@aurora';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCheckCircle2,
@@ -12,7 +12,7 @@ import {
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { ProductionPlanningProductionOrderPositionEventTypeStopEnum as TypeStop } from '@src/src/app/aurora.types';
 import { getQuery as getIssueTypesQuery } from '../../issue-type';
@@ -45,7 +45,7 @@ interface IssueTypeOption {
     NgIcon,
     HlmButtonImports,
     HlmDialogImports,
-    HlmNativeSelectImports,
+    HlmSelectImports,
     HlmTextareaImports,
   ],
   template: `
@@ -115,25 +115,31 @@ interface IssueTypeOption {
       </div>
 
       @if (visibility().showIssueTypeSelector) {
-        <select
-          class="h-11"
-          [ngModel]="selectedIssueTypeId()"
-          hlmNativeSelect
-          (ngModelChange)="selectIssueType($event)"
+        <hlm-select
+          [itemToString]="issueTypeLabel"
+          [value]="selectedIssueTypeId()"
+          (valueChange)="selectIssueType($any($event))"
         >
-          <option
-            value=""
-            disabled
-          >
-            {{ t('production-planning.shared.SelectIssueType') }}
-          </option>
-          @for (issueType of issueTypes(); track issueType.id) {
-            <option [value]="issueType.id">{{ issueType.name }}</option>
-          }
-          <option [value]="otherIssueTypeId">
-            {{ t('production-planning.shared.OtherReason') }}
-          </option>
-        </select>
+          <hlm-select-trigger class="w-full text-lg data-[size=default]:h-14">
+            <hlm-select-value placeholder="{{ t('production-planning.shared.SelectIssueType') }}" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            @for (issueType of issueTypes(); track issueType.id) {
+              <hlm-select-item
+                class="min-h-14 text-lg"
+                [value]="issueType.id"
+              >
+                {{ issueType.name }}
+              </hlm-select-item>
+            }
+            <hlm-select-item
+              class="min-h-14 text-lg"
+              [value]="otherIssueTypeId"
+            >
+              {{ t('production-planning.shared.OtherReason') }}
+            </hlm-select-item>
+          </hlm-select-content>
+        </hlm-select>
       }
 
       @if (visibility().showObservations) {
@@ -171,8 +177,9 @@ interface IssueTypeOption {
     </div>
   `,
 })
-export class FinishEventDialog implements OnInit {
+export class FinishEventDialog {
   private readonly dialogRef = inject(BrnDialogRef<FinishEventDialogResult | undefined>);
+  private readonly transloco = inject(TranslocoService);
 
   protected readonly typeStopEnum = TypeStop;
   protected readonly otherIssueTypeId = OTHER_ISSUE_TYPE_ID;
@@ -182,10 +189,17 @@ export class FinishEventDialog implements OnInit {
   protected readonly observations = signal('');
   protected readonly issueTypes = signal<IssueTypeOption[]>([]);
 
+  // itemToString feeds the trigger label, including the synthetic "other reason" option
+  protected readonly issueTypeLabel = (id: string | null): string =>
+    id === OTHER_ISSUE_TYPE_ID
+      ? this.transloco.translate('production-planning.shared.OtherReason')
+      : (this.issueTypes().find((issueType) => issueType.id === id)?.name ?? '');
+
   protected readonly visibility = () =>
     deriveFinishEventDialogVisibility(this.typeStop(), this.selectedIssueTypeId());
 
-  ngOnInit(): void {
+  constructor() {
+    // queryGet injects Apollo, so it must run in the injection context, not in ngOnInit
     queryGet(getIssueTypesQuery, 'objects').subscribe((issueTypes) =>
       this.issueTypes.set(issueTypes.filter((issueType) => issueType != null) as IssueTypeOption[]),
     );
