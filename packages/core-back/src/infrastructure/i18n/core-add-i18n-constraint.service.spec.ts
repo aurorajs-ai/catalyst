@@ -438,8 +438,8 @@ describe('CoreAddI18nConstraintService', () => {
       });
     });
 
-    // Design D6/D7 (issue 4): the loud rejection for these two shapes now fires HERE, naming the
-    // field the CLIENT sent — never the rewritten internal companion path.
+    // Design D6/D7: the rejection for these two shapes names the field the CLIENT sent, never the
+    // rewritten internal companion path — the client cannot act on an internal name it never wrote.
     test('order: Content-Language "*" on a translated field throws naming the CLIENT field, not the companion label', async () => {
       await expect(
         service.rewriteI18nFieldReferences(
@@ -564,9 +564,9 @@ describe('CoreAddI18nConstraintService', () => {
       });
     });
 
-    // Runs BEFORE `QueryDslValidator` — issue 3: a shape it does not recognise is left untouched
-    // (returned as-is), the same contract `masked-property-query.guard.ts` documents, so the
-    // validator produces its own `QueryDslError` for it later instead of an anonymous `TypeError`.
+    // Runs BEFORE `QueryDslValidator`: a shape it does not recognise is left untouched (returned
+    // as-is), the same contract `masked-property-query.guard.ts` documents, so the validator
+    // produces its own `QueryDslError` for it later instead of an anonymous `TypeError`.
     describe('malformed input is left untouched, never crashed', () => {
       test('and/or not an array is left as-is', async () => {
         const input = { where: { and: 'not-an-array', name: { iLike: '%x%' } } } as never;
@@ -645,19 +645,58 @@ describe('CoreAddI18nConstraintService', () => {
           'en',
         );
 
-        // Before the guard, `rewriteWhereTree('x', ...)` walked the string via `Object.entries`
-        // and produced `{ country: { 0: 'x' } }` — the string silently turned into an object.
+        // A non-object value under a relation key must round-trip unchanged: walking it with
+        // `Object.entries` would silently turn a string into an indexed object.
         expect(queryStatement).toEqual({ where: { country: 'x' } });
+      });
+
+      test('a root where that is an array is left as-is, never rebuilt into a plain object', async () => {
+        const input = { where: [{ name: { iLike: '%x%' } }] } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({ where: [{ name: { iLike: '%x%' } }] });
+      });
+
+      test('a `not` value that is an array is left as-is', async () => {
+        const input = { where: { not: [{ name: { iLike: '%x%' } }] } } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({ where: { not: [{ name: { iLike: '%x%' } }] } });
+      });
+
+      test('an array under a relation key on the through-relation path is left as-is', async () => {
+        const input = { where: { country: [{ name: { iLike: '%x%' } }] } } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'country.countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({ where: { country: [{ name: { iLike: '%x%' } }] } });
       });
     });
   });
 });
 
-// Issue 5: `rewriteI18nFieldReferences` resolves the request language lazily — only once a
-// translated field reference is actually found — so a statement that never references one never
-// reads the langs cache. A dedicated module wires a `CACHE_MANAGER` that THROWS, so any eager read
-// surfaces as a rejected promise.
-describe('CoreAddI18nConstraintService — lazy language resolution (issue 5)', () => {
+// `rewriteI18nFieldReferences` resolves the request language lazily — only once a translated field
+// reference is actually found — so a statement that never references one never reads the langs
+// cache. A dedicated module wires a `CACHE_MANAGER` that THROWS, so any eager read surfaces as a
+// rejected promise.
+describe('CoreAddI18nConstraintService — lazy language resolution', () => {
   let throwingCacheService: CoreAddI18nConstraintService;
 
   beforeAll(async () => {
@@ -708,5 +747,76 @@ describe('CoreAddI18nConstraintService — lazy language resolution (issue 5)', 
         'en',
       ),
     ).rejects.toThrow('the langs cache must not be read for this statement');
+  });
+});
+
+// Sibling `and`/`or` children are rewritten concurrently via `Promise.all` — the request language
+// must still resolve AT MOST once per `rewriteI18nFieldReferences` call, not once per child that
+// references a translated field.
+describe('CoreAddI18nConstraintService — language resolution is memoised across concurrent siblings', () => {
+  let countingCacheService: CoreAddI18nConstraintService;
+  let getCallCount: number;
+
+  beforeAll(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      imports: [CacheModule.register()],
+      providers: [
+        CoreAddI18nConstraintService,
+        {
+          provide: CACHE_MANAGER,
+          useValue: {
+            get: (key: string) => {
+              if (key === 'common/langs') getCallCount++;
+              return key === 'common/langs' ? langs : null;
+            },
+          },
+        },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) => (key === 'APP_FALLBACK_LANG' ? 'es' : ''),
+          },
+        },
+      ],
+    }).compile();
+
+    countingCacheService = module.get<CoreAddI18nConstraintService>(CoreAddI18nConstraintService);
+  });
+
+  beforeEach(() => {
+    getCallCount = 0;
+  });
+
+  test('and siblings that both reference a translated field resolve the language exactly once', async () => {
+    const { queryStatement } = await countingCacheService.rewriteI18nFieldReferences(
+      {
+        queryStatement: {
+          where: { and: [{ name: { iLike: '%x%' } }, { slug: { eq: 'y' } }] },
+        },
+      },
+      'countryI18n',
+      ['name', 'slug'],
+      'en',
+    );
+
+    expect(queryStatement).toEqual({
+      where: {
+        and: [
+          {
+            countryI18n: {
+              name: { iLike: '%x%' },
+              langId: { eq: '7c4754e7-3363-48ca-af99-632522226b51' },
+            },
+          },
+          {
+            countryI18n: {
+              slug: { eq: 'y' },
+              langId: { eq: '7c4754e7-3363-48ca-af99-632522226b51' },
+            },
+          },
+        ],
+      },
+    });
+    expect(getCallCount).toBe(1);
   });
 });

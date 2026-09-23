@@ -19,8 +19,7 @@ import { CoreSearchKeyLang } from '../../domain/types/index.js';
  * language at most once per call, only once a translated field reference is actually found.
  */
 interface LangIdBox {
-  resolved: boolean;
-  value: string | undefined;
+  promise?: Promise<string | undefined>;
 }
 
 /**
@@ -171,7 +170,7 @@ export class CoreAddI18nConstraintService {
   ): Promise<{ queryStatement?: QueryStatement; constraint?: QueryStatement }> {
     const fieldNames = new Set(i18nFieldNames);
     const allLanguages = contentLanguage === '*';
-    const langBox: LangIdBox = { resolved: false, value: undefined };
+    const langBox: LangIdBox = {};
 
     const segments = i18nRelationPath.split('.');
     const intermediateSegments = segments.slice(0, -1);
@@ -374,8 +373,8 @@ export class CoreAddI18nConstraintService {
    * cannot exist: under `Content-Language: *` (design D6 — `add()` writes the companion relation as
    * `true`, with no scoping `where` to select one row), or, through a relation, when that relation
    * was not requested (design D7 — the scope node `add()` writes only then). Both errors name the
-   * field the CLIENT sent, never the rewritten companion path — the generic `DrizzleCriteria`
-   * rejection this replaces named the internal path instead, which a client cannot act on.
+   * field the CLIENT sent, never the rewritten companion path, since a client cannot act on an
+   * internal name it never wrote.
    */
   private rewriteOrderClauses(
     order: OrderClause[],
@@ -413,9 +412,15 @@ export class CoreAddI18nConstraintService {
     });
   }
 
-  /** Narrows `unknown` to a walkable plain object — same seam as `masked-property-query.guard.ts`. */
+  /**
+   * Narrows `unknown` to a walkable PLAIN object — same seam as `masked-property-query.guard.ts`
+   * and `isPlainObject` in `query-dsl-validator.ts`. Excludes arrays: `and`/`or` are the only DSL
+   * shapes that are legitimately arrays, and they are handled by their own dedicated branch before
+   * this guard runs — everywhere else (a `where` root, `not`, a relation key), an array is not a
+   * shape `Object.entries` should walk, or it would silently rebuild into an indexed object.
+   */
   private isWalkableObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null;
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
   }
 
   /** Reads a string property off an otherwise-unknown-shaped value, or `undefined` if it is not one. */
@@ -440,17 +445,19 @@ export class CoreAddI18nConstraintService {
   /**
    * Resolves the request language AT MOST once per `rewriteI18nFieldReferences` call, and only the
    * first time a translated field reference is actually found — `langBox` is the mutable memo shared
-   * across every `rewriteWhereTree` recursion (and both statements) in that call.
+   * across every `rewriteWhereTree` recursion (and both statements) in that call. Memoises the
+   * IN-FLIGHT PROMISE, not just its resolved value: sibling `and`/`or` children are rewritten
+   * concurrently via `Promise.all`, and each runs synchronously up to this call before yielding, so
+   * a check-then-await-then-set on a resolved value would let every sibling see "not resolved yet"
+   * and each start its own `resolveLangId` call. Storing the promise on first call means every later
+   * caller in the same tick awaits the SAME promise instead.
    */
-  private async resolveLangIdLazily(
+  private resolveLangIdLazily(
     langBox: LangIdBox,
     contentLanguage: string,
   ): Promise<string | undefined> {
-    if (!langBox.resolved) {
-      langBox.value = await this.resolveLangId(contentLanguage);
-      langBox.resolved = true;
-    }
-    return langBox.value;
+    langBox.promise ??= this.resolveLangId(contentLanguage);
+    return langBox.promise;
   }
 
   /**
