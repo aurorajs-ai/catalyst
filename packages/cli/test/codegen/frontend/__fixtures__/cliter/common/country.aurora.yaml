@@ -1,0 +1,46 @@
+version: 0.0.1
+boundedContextName: common
+moduleName: country
+moduleNames: countries
+aggregateName: CommonCountry
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+i18nStrategy: table
+front:
+  displayField: name
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: iso3166Alpha2
+    type: varchar
+    maxLength: 2
+    nullable: false
+    index: unique
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    isI18n: true
+  - name: slug
+    type: varchar
+    maxLength: 160
+    nullable: true
+    isI18n: true
+  - name: administrativeAreaLevel1
+    type: varchar
+    maxLength: 64
+    nullable: true
+    isI18n: true
+  - name: administrativeAreaLevel2
+    type: varchar
+    maxLength: 64
+    nullable: true
+    isI18n: true
+  - name: administrativeAreaLevel3
+    type: varchar
+    maxLength: 64
+    nullable: true
+    isI18n: true

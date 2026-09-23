@@ -169,22 +169,19 @@ describe('cross-schema-resolver', () => {
       expect(info).to.deep.equal({
         i18nName: 'labelI18n',
         isEmbeddedI18n: true,
-        isTableI18nDisplayField: false,
         isTextDisplayField: true,
         name: 'label',
         searchTextName: 'labelI18nSearchText',
       });
     });
 
-    // Mirror image of the embedded case above — same fixture SHAPE (isI18n
-    // displayField), opposite strategy, so `isTableI18nDisplayField` is the
-    // one that flips.
-    it('target with table-strategy i18n displayField reports isTableI18nDisplayField: true, not embedded', () => {
+    // design D10 (i18n-table-search-and-sort): `isTableI18nDisplayField` is removed —
+    // a table-strategy i18n displayField is no longer distinguished from a plain one here.
+    it('target with table-strategy i18n displayField reports the same shape as a plain text target', () => {
       const info = withFixturesCwd(() => getTargetDisplayFieldInfo('iam/section-table'));
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
-        isTableI18nDisplayField: true,
         isTextDisplayField: true,
         name: 'label',
       });
@@ -197,7 +194,6 @@ describe('cross-schema-resolver', () => {
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
-        isTableI18nDisplayField: false,
         isTextDisplayField: true,
         name: 'name',
       });
@@ -211,7 +207,6 @@ describe('cross-schema-resolver', () => {
 
       expect(info).to.deep.equal({
         isEmbeddedI18n: false,
-        isTableI18nDisplayField: false,
         isTextDisplayField: false,
         name: 'id',
         nonTextSqlTypeNoun: 'uuid',
@@ -244,6 +239,7 @@ describe('cross-schema-resolver', () => {
         {
           i18nFieldNames: ['label'],
           i18nRelationLabel: 'sectionTableI18n',
+          queryableI18nFieldNames: ['label'],
           relationField: 'sectionTable',
         },
       ]);
@@ -271,6 +267,7 @@ describe('cross-schema-resolver', () => {
         {
           i18nFieldNames: ['label'],
           i18nRelationLabel: 'sectionTableI18n',
+          queryableI18nFieldNames: ['label'],
           relationField: 'primarySectionTable',
         },
       ]);
@@ -397,12 +394,87 @@ describe('cross-schema-resolver', () => {
         {
           i18nFieldNames: ['label'],
           i18nRelationLabel: 'sectionTableI18n',
+          queryableI18nFieldNames: ['label'],
           relationField: 'sectionTable',
         },
         {
           i18nFieldNames: ['label'],
           i18nRelationLabel: 'sectionTableI18n',
+          queryableI18nFieldNames: ['label'],
           relationField: 'primarySectionTable',
+        },
+      ]);
+    });
+
+    // design D11: a `common/country`-shaped target (mirrors the real aggregate's five isI18n
+    // fields) yields all five names in `queryableI18nFieldNames`, none of them masked.
+    it('a common/country-shaped target yields all five queryable i18n field names', () => {
+      const consumer = makeSchema('common', 'administrative-area-level-1', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'countryId',
+          relationship: {
+            aggregateName: 'CommonCountry',
+            avoidConstraint: false,
+            field: 'country',
+            modulePath: 'common/country',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      const relations = withFixturesCwd(() => getI18nTableRelations(consumer));
+
+      expect(relations).to.deep.equal([
+        {
+          i18nFieldNames: [
+            'name',
+            'slug',
+            'administrativeAreaLevel1',
+            'administrativeAreaLevel2',
+            'administrativeAreaLevel3',
+          ],
+          i18nRelationLabel: 'countryI18n',
+          queryableI18nFieldNames: [
+            'name',
+            'slug',
+            'administrativeAreaLevel1',
+            'administrativeAreaLevel2',
+            'administrativeAreaLevel3',
+          ],
+          relationField: 'country',
+        },
+      ]);
+    });
+
+    // design D9/D11: a table-i18n target that declares a masked-on-read (`password`) isI18n
+    // field keeps it in `i18nFieldNames` (the flatten copies every translated field) but excludes
+    // it from `queryableI18nFieldNames` (the list the rewrite call receives).
+    it('a masked-on-read isI18n field on the target is absent from queryableI18nFieldNames, present in i18nFieldNames', () => {
+      const consumer = makeSchema('iam', 'widget-with-i18n-relations', [
+        { name: 'id', type: 'id' },
+        {
+          name: 'i18nTableMaskedId',
+          relationship: {
+            aggregateName: 'IamI18nTableMasked',
+            avoidConstraint: false,
+            field: 'i18nTableMasked',
+            modulePath: 'iam/i18n-table-masked',
+            type: 'many-to-one',
+          },
+          type: 'id',
+        },
+      ]);
+
+      const relations = withFixturesCwd(() => getI18nTableRelations(consumer));
+
+      expect(relations).to.deep.equal([
+        {
+          i18nFieldNames: ['label', 'secretPhrase'],
+          i18nRelationLabel: 'i18NTableMaskedI18n',
+          queryableI18nFieldNames: ['label'],
+          relationField: 'i18NTableMasked',
         },
       ]);
     });
