@@ -23,12 +23,13 @@ function emptyValueFor(type: CustomFieldValueType): CustomFieldCaptureValue {
 }
 
 /**
- * Builds the editable model this component's Signal Forms `form()` is seeded
- * with: one entry per definition, keyed by `definitionId`, reusing
- * `pickCustomFieldValue` (the same typed-column reader `mergeCustomFieldColumns`
- * uses for cell rendering) so both the list and the capture form pick a
- * definition's ONE populated `value*` column identically. A `definitionId`
- * with no matching row (nothing persisted yet) gets its type's empty default.
+ * Builds the seed the HOST's `customFieldValues` record is initialized (and
+ * re-seeded, see `mergeCustomFieldCaptureModel`) from: one entry per
+ * definition, keyed by `definitionId`, reusing `pickCustomFieldValue` (the
+ * same typed-column reader `mergeCustomFieldColumns` uses for cell
+ * rendering) so both the list and the capture form pick a definition's ONE
+ * populated `value*` column identically. A `definitionId` with no matching
+ * row (nothing persisted yet) gets its type's empty default.
  */
 export function buildCustomFieldCaptureModel(
   definitions: ReadonlyArray<CustomFieldCaptureDefinition>,

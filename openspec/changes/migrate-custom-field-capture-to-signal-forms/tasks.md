@@ -43,7 +43,7 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 4. Presentational component (D1, D2, D6, D7; AC#1, AC#2, AC#6)
 
-- [ ] 4.1 RED: rewrite `custom-field-capture-form.component.spec.ts` around a minimal test host. The host owns `form()` with `applyEach` + `customFieldCaptureEntrySchema`, a `disabled()` rule driven by a signal, and binds `<au-custom-field-capture-form [fields]="signalForm.customFieldValues" [groups]="groups()">`. Assert through the HOST form and the DOM:
+- [x] 4.1 RED: rewrite `custom-field-capture-form.component.spec.ts` around a minimal test host. The host owns `form()` with `applyEach` + `customFieldCaptureEntrySchema`, a `disabled()` rule driven by a signal, and binds `<au-custom-field-capture-form [fields]="signalForm.customFieldValues" [groups]="groups()">`. Assert through the HOST form and the DOM:
   - one section per group;
   - a required field's error renders under its control;
   - typing into a text or number control updates the host model, and clearing a number writes `null`;
@@ -51,8 +51,8 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
   - with the subtree disabled, an empty required custom field leaves the host form valid and not dirty.
 
   Drop the old tests of `valid()`, `dirty()` and `submissionValues()` on the component; their behavior is now covered by 2.1, 3.x and this spec. Verify it fails against the current component.
-- [ ] 4.2 GREEN: make the component presentational. Its inputs are `fields` (the record's `FieldTree`) and `groups`, and the `values` input is removed. The internal model, `valid`, `dirty` and `submissionValues` are removed, and so are the typed readers and the `on*Input` handlers. Every control binds `[formField]` with a scoped cast per `@case`, and each field renders its own `errors()`. Keep `provideValidationMessages({ customFieldOption })`. Verify that 4.1 and all scoped tests are green.
-- [ ] 4.3 Rewrite the class JSDoc and `@example` per design D7:
+- [x] 4.2 GREEN: make the component presentational. Its inputs are `fields` (the record's `FieldTree`) and `groups`, and the `values` input is removed. The internal model, `valid`, `dirty` and `submissionValues` are removed, and so are the typed readers and the `on*Input` handlers. Every control binds `[formField]` with a scoped cast per `@case`, and each field renders its own `errors()`. Keep `provideValidationMessages({ customFieldOption })`. Verify that 4.1 and all scoped tests are green.
+- [x] 4.3 Rewrite the class JSDoc and `@example` per design D7:
   - describe the presentational contract and the host-owned record, schema, gate and submission;
   - state NG8118 as the real reason Signal Forms was not used before, and that `applyEach` avoids enumerating keys;
   - do not claim that a field for a missing key fails;
