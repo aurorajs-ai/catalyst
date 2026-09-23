@@ -175,10 +175,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
               <button
                 type="submit"
                 [disabled]="
-                  form.signalForm().invalid() ||
-                  !form.customFieldsValid() ||
-                  (!form.signalForm().dirty() && !form.customFieldsDirty()) ||
-                  shell.loading()
+                  form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
                 form="custom-field-child-form-embed"
                 hlmBtn
@@ -209,10 +206,7 @@ import { CustomFieldChildListActionsCell } from './custom-field-child-list-actio
               <button
                 type="submit"
                 [disabled]="
-                  form.signalForm().invalid() ||
-                  !form.customFieldsValid() ||
-                  (!form.signalForm().dirty() && !form.customFieldsDirty()) ||
-                  shell.loading()
+                  form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
                 "
                 form="custom-field-child-form"
                 hlmBtn
