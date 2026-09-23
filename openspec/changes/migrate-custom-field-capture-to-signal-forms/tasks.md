@@ -91,14 +91,14 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 - [x] 6.1 Run `pnpm cli:build`, then `node <worktree>/packages/cli/bin/run.js generate front module --name=fixture/custom-field-parent --force` and the same for `fixture/custom-field-child`. Reconcile every `.origin` pair per `.claude/skills/catalyst-cli/references/origin-conciliation.md`: relevance first, and do not adopt unrelated drift. Verify that `git status` shows no leftover `.origin` file and that the diff is limited to custom-field wiring and the Save gates.
 - [x] 6.2 Run `pnpm --filter aurora-front build`. Verify it exits 0 with no NG8118 or template type error in the fixture forms.
-- [ ] 6.3 Run the app (`pnpm dev`) and check each item on the fixture screens:
+- [x] 6.3 Run the app (`pnpm dev`) and check each item on the fixture screens:
   - (a) parent create: an empty required custom field disables Save, and filling it enables Save;
   - (b) parent edit: persisted values show after the catalog loads, and a static value typed before the catalog arrived survives;
   - (c) parent translation (non-base locale): the custom-field controls are disabled, including date, select, multiselect and switch, and Save enables after editing a translatable field even with an empty required custom field;
   - (d) child dialog and child embedded in the parent grid: create with a custom value persists it.
 
   For (c), check the controls with the `<fieldset>` temporarily removed from the generated parent form, then restore it. Verify with screenshots or a network capture of the payloads.
-- [ ] 6.4 If 6.3(c) showed that `disabled()` alone disables every control, remove the `<fieldset [disabled]>` wrapper. First change the generator test of 5.1 (red), then `__module_name__-form.component.ts.eta` (green), then rebuild and regenerate the parent. If any control ignored it, keep the wrapper and name the control in the PR description. Verify that `pnpm cli:test` is green and that 6.3(c) still holds.
+- [x] 6.4 If 6.3(c) showed that `disabled()` alone disables every control, remove the `<fieldset [disabled]>` wrapper. First change the generator test of 5.1 (red), then `__module_name__-form.component.ts.eta` (green), then rebuild and regenerate the parent. If any control ignored it, keep the wrapper and name the control in the PR description. Verify that `pnpm cli:test` is green and that 6.3(c) still holds.
 
 ## 7. Packager mirror
 
