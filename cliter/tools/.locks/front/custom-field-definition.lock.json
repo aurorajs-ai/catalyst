@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-detail.component.ts"
     },
     {
-      "integrity": "sha1:75c3bd8e7c21b862e4e168d3b1053311f308f9fb",
+      "integrity": "sha1:b665d2568f1d7a2096c4731c2a1da223f1f31a58",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts"
     },
     {

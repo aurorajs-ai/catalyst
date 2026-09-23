@@ -124,7 +124,7 @@ HR-CODEGEN-001 (regen with `--force`, per-file `.origin` reconciliation, relevan
 - [Worktrees share the dev database and migrate on boot] → the new migration reaches the shared dev DB as soon as this worktree boots the backend; the migration only adds a nullable column, so `main` keeps working against it.
 - [Rotating the RSA key pair makes every stored ENCRYPTED value unrecoverable] → inherited from the `encrypted` type (T-177) and documented there; no new mitigation.
 - [An operator marks an ENCRYPTED definition `searchable`/`filterable`] → the flags are ignored in the list (D4); the admin form still shows them. Accepted, like `searchable` on NUMBER.
-- [Changing a definition's `type` from TEXT to ENCRYPTED leaves its old rows in `valueText`] → pre-existing behavior for any type change, not introduced here; out of scope.
+- ~~[Changing a definition's `type` from TEXT to ENCRYPTED leaves its old rows in `valueText`]~~ → closed: `type` is declared `createOnly: true` in `custom-field-definition.aurora.yaml`. An update carrying `type` is rejected at the generated update-by-id/update-many input, and the stored type never changes.
 
 ## Migration Plan
 
