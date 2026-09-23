@@ -1,10 +1,10 @@
 ---
 id: T-184
 title: Migrar au-custom-field-capture-form a Signal Forms con applyEach
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-23 10:33'
-updated_date: '2026-09-23 14:45'
+updated_date: '2026-09-23 16:38'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -83,4 +83,24 @@ Verificación: conformidad con la spec en contexto limpio, judgment-day con dos 
 Datos de prueba en la base de desarrollo compartida (prefijo T184, pendientes de borrar): grupo dfba8255-5b00-473d-b467-ebb65740beec, 5 definiciones, 4 opciones, padre 99fc3fbd-9e12-47fb-9919-93cc89132adc, hijo 4c56be49-31c4-4cdb-bd4f-dab4269e0d0a.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/293
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; tier:complex con diseño abierto y prueba visual en la app
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, code-review
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra (login en el navegador, permisos fixture.* en el rol, fusión del PR)
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #293
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-23 16:38
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
