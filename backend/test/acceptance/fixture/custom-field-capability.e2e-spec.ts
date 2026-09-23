@@ -1823,12 +1823,19 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       );
       expectNoGraphqlErrors(paginateRes.body);
       const paginateRows = paginateRes.body.data.fixturePaginateCustomFieldParents.rows as {
-        customFieldValues: { definitionId: string; valueEncrypted: string | null }[];
+        customFieldValues: { definitionId: string; valueEncrypted?: string | null }[];
       }[];
-      expect(
-        paginateRows[0].customFieldValues.find((v) => v.definitionId === ENC_REQ_DEF_ID)
-          ?.valueEncrypted,
-      ).toBeNull();
+      const paginateEncRow = paginateRows[0].customFieldValues.find(
+        (v) => v.definitionId === ENC_REQ_DEF_ID,
+      );
+      expect(paginateEncRow).toBeDefined();
+      // `Pagination.rows` is a raw JSON scalar (Pagination.rows: [JSON]!), not a typed GraphQL
+      // field selection — `@Format` sets the masked value to `undefined`, and JSON serialization
+      // OMITS an undefined key entirely rather than coercing it to `null` the way a typed nullable
+      // SDL field does. Both "null" and "absent" satisfy the spec (`custom-field-value-generation`
+      // AC#2: "valueEncrypted is null or absent"), so this branch checks absence explicitly instead
+      // of reusing the strict `.toBeNull()` the typed find-by-id/get assertions above use.
+      expect(paginateEncRow!.valueEncrypted ?? null).toBeNull();
 
       const restFindRes = await request(app.getHttpServer())
         .post(`/fixture/custom-field-parent/find/${PARENT_ENCRYPTED_ID}`)
@@ -1872,7 +1879,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         `query ($query: QueryStatementInput) {
           fixturePaginateCustomFieldParents(query: $query) { total count rows }
         }`,
-        { query: { order: [{ field: 'customFieldValues.valueEncrypted', direction: 'ASC' }] } },
+        { query: { order: [{ field: 'customFieldValues.valueEncrypted', dir: 'asc' }] } },
       );
       expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
     });
