@@ -1,10 +1,10 @@
 ---
 id: T-182
 title: Mostrar el nombre traducido de una entidad i18n a través de una relación
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-22 21:11'
-updated_date: '2026-09-23 00:01'
+updated_date: '2026-09-23 07:13'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -94,5 +94,10 @@ Evidence per acceptance criterion:
 #6 left unticked — judgment-day + /code-review high run by the orchestrator in fresh context, not by this implementer.
 
 DoD: #1 pnpm cli:test green (3131 passing); pnpm --filter @aurorajs.dev/core-back test green (1051 passing); pnpm --filter aurora-back test green (2190 passing); e2e specs green. #2 prettier --check clean on all changed files; hr:lint-barrels passed on every commit (pre-commit hook). #3 all 6 AC ticked above with evidence. #4 intentionally left to the owner (workspace rule: this implementer does not push or open the PR).
+---
+
+created: 2026-09-23 07:13
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
