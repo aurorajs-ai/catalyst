@@ -5,6 +5,7 @@ import {
   type Provider,
 } from '@angular/core';
 import type { CanActivateFn } from '@angular/router';
+
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,

@@ -1,0 +1,9 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/custom-field-parent.aurora.yaml
+ */
+export { FixtureCreateCustomFieldParentDto } from './fixture-create-custom-field-parent.dto.js';
+export { FixtureCustomFieldParentCustomFieldValueInputDto } from './fixture-custom-field-parent-custom-field-value.dto.js';
+export { FixtureCustomFieldParentDto } from './fixture-custom-field-parent.dto.js';
+export { FixtureUpdateCustomFieldParentByIdDto } from './fixture-update-custom-field-parent-by-id.dto.js';
+export { FixtureUpdateCustomFieldParentsDto } from './fixture-update-custom-field-parents.dto.js';

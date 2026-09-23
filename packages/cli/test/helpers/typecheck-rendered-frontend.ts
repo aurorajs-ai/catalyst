@@ -49,6 +49,13 @@ export interface FrontendTypecheckFixtureSchema {
   aggregateProperties: Property[];
   boundedContextName: string;
   /**
+   * complete-custom-fields-capability, group 2: when set, the ambient
+   * aggregate interface gains a `customFieldValues` relation field — the
+   * shape the shared GraphQL fragment selects (task 2.1) and the generated
+   * form/form-embed/list templates read (`initial()?.customFieldValues`).
+   */
+  hasCustomFields?: boolean;
+  /**
    * Matches `schema.i18nStrategy ?? 'embedded'` everywhere else in the
    * generator (`handler-utils.ts::buildOptions`, etc.). Drives `fieldDecl`
    * below: EMBEDDED exposes only the per-locale map key on an `isI18n: true`
@@ -124,6 +131,7 @@ declare module '@src/src/app/aurora.types' {
   export interface ${schema.aggregateName} {
   ${fields}
   ${hasI18n ? 'translatedLocales?: string[] | null;' : ''}
+  ${schema.hasCustomFields ? 'customFieldValues?: Array<{ id: string; definitionId: string; valueText?: string | null; valueNumber?: number | null; valueDate?: string | null; valueBoolean?: boolean | null; valueOptionId?: string | null; valueOptionIds?: string[] | null } | null> | null;' : ''}
   }
 }
 `;
@@ -165,6 +173,20 @@ declare module '@angular/core' {
   }
   export declare function output<T = void>(): OutputEmitterRef<T>;
   export declare function viewChild<T>(locator: abstract new (...args: any[]) => T): Signal<T | undefined>;
+}
+`;
+
+/**
+ * Static ambient for `@angular/core/rxjs-interop` — the `toSignal` surface
+ * the generated form/form-embed templates use to bridge the catalog port's
+ * Observable into a signal (complete-custom-fields-capability, group 2).
+ */
+const RXJS_INTEROP_AMBIENT = `
+declare module '@angular/core/rxjs-interop' {
+  import type { Observable } from 'rxjs';
+  import type { Signal } from '@angular/core';
+
+  export declare function toSignal<T>(source: Observable<T>, options: { initialValue: T }): Signal<T>;
 }
 `;
 
@@ -508,6 +530,50 @@ declare module '@aurora' {
     activeLang: string | undefined,
     translatedLocales?: string[] | null,
   ): string;
+
+  // complete-custom-fields-capability, group 2 (design.md D7) — the
+  // framework catalog port + its local structural types, and the
+  // presentational capture-form component. Shaped so the generated
+  // form/form-embed/list templates need no explicit mapping: a
+  // CustomFieldCatalogGroup[] is already structurally assignable where
+  // CustomFieldCaptureGroup[] is expected (extra key/searchable/filterable
+  // fields on the definition are fine for a variable, not a literal).
+  export interface CustomFieldCatalogOption {
+    readonly id: string;
+    readonly label: string;
+  }
+  export interface CustomFieldCatalogDefinition {
+    readonly definitionId: string;
+    readonly key: string;
+    readonly type: 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect';
+    readonly label: string;
+    readonly required: boolean;
+    readonly searchable: boolean;
+    readonly filterable: boolean;
+    readonly scale?: number | null;
+    readonly options?: ReadonlyArray<CustomFieldCatalogOption>;
+  }
+  export interface CustomFieldCatalogGroup {
+    readonly groupId: string;
+    readonly label: string;
+    readonly sort?: number | null;
+    readonly definitions: ReadonlyArray<CustomFieldCatalogDefinition>;
+  }
+  export interface CustomFieldCatalog {
+    readonly groups: ReadonlyArray<CustomFieldCatalogGroup>;
+  }
+  export declare abstract class CustomFieldCatalogService {
+    abstract fetch(entityType: string): Observable<CustomFieldCatalog>;
+  }
+  export interface CustomFieldValueSubmission {
+    readonly definitionId: string;
+    readonly value: unknown;
+  }
+  export declare class CustomFieldCaptureForm {
+    valid(): boolean;
+    dirty(): boolean;
+    submissionValues(): ReadonlyArray<CustomFieldValueSubmission>;
+  }
 }
 `;
 
@@ -557,6 +623,7 @@ export function typecheckRenderedFrontend(
 
   const ambient = [
     ANGULAR_CORE_AMBIENT,
+    RXJS_INTEROP_AMBIENT,
     ANGULAR_ROUTER_AMBIENT,
     APOLLO_CLIENT_CORE_AMBIENT,
     GRAPHQL_TAG_AMBIENT,

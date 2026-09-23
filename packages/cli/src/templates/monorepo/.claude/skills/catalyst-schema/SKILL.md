@@ -8,7 +8,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.2'
+  version: '1.3'
   auto_invoke:
     'Analyzing or editing *.aurora.yaml files, schema validation, field
     semantics'
@@ -47,6 +47,10 @@ Every flag is a decision of the developer for THAT entity only — see the golde
 `CLAUDE.md` (Golden rules). When analyzing a schema, never propose a flag because a related entity
 has it (`hasTenant: true` on a parent says nothing about its children). Point out an apparent
 inconsistency and leave the decision to the developer.
+
+`hasCustomFields: true` opts a module into runtime-defined field capture (write path, required
+semantics, filtering, frontend wiring) — see `backend/.claude/skills/catalyst-tools/SKILL.md` for
+the full contract before setting it.
 
 ### Module Description (REQUIRED)
 

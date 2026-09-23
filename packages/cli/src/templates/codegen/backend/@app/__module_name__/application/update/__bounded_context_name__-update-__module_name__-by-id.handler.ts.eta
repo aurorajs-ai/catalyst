@@ -6,14 +6,31 @@
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   const isI18nEmbedded = it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []), it.i18nStrategy);
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  const customFieldValueServiceSymbol = it.customFieldValue.getCustomFieldValueServiceSymbol(it.schema);
   let importsArray = [
-    { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable', 'NotFoundException'], path: '@nestjs/common' },
     {
-      items: isI18nTable
-        ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta', 'QueryStatement']
-        : isI18nEmbedded
-          ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement']
-          : ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement'],
+      items: (() => {
+        let items = isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable', 'NotFoundException'];
+        if (hasCustomFields) {
+          items = [...items, 'Inject'];
+          // The i18n-table branch does not otherwise throw NotFoundException —
+          // the hasCustomFields existence check below needs it too.
+          if (isI18nTable) items = [...items, 'NotFoundException'];
+        }
+        return items;
+      })(),
+      path: '@nestjs/common',
+    },
+    {
+      items: (() => {
+        const items = isI18nTable
+          ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta', 'QueryStatement']
+          : isI18nEmbedded
+            ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement']
+            : ['ApplySchema', 'EmitEvent', 'HandlerMeta', 'Obj', 'QueryStatement'];
+        return hasCustomFields ? [...items, 'DRIZZLE_CONNECTION', 'type DrizzleDatabaseLike'] : items;
+      })(),
       path: it.config.AURORA_CORE_BACK,
     },
     { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`], path: '@api/graphql.js' },
@@ -38,6 +55,12 @@ _%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql.js' }); _%>
 <% } -%>
+<% if (hasCustomFields) { -%>
+<%_ importsArray.push({
+  items: [customFieldValueServiceSymbol],
+  path: `../custom-field-value/${it.fmt.toKebabCase(it.schema.boundedContextName)}-${it.fmt.toKebabCase(it.schema.moduleName)}-custom-field-value.service.js`,
+}); _%>
+<% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fmt.toPascalCase(it.schema.moduleName) %>ByIdHandler
@@ -53,6 +76,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
 <% if (isI18nEmbedded) { -%>
     private readonly i18nService: CoreI18nEmbeddedService,
 <% } -%>
+<% if (hasCustomFields) { -%>
+    private readonly customFieldValueService: <%= customFieldValueServiceSymbol %>,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
+<% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.updated')
@@ -66,34 +94,22 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
-<% if (isI18nTable) { -%>
-    // resolve the operation language from the Content-Language header (never the payload)
-    const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
+<% if (hasCustomFields) { -%>
+<%_ /* complete-custom-fields-capability, group 1, task 1.6 (design.md D1):
+      taken off BEFORE the parent service runs, validated (steps 1-5, D2)
+      BEFORE any transaction opens. Update mode reads the persisted rows
+      (D3, resulting state = persisted ⊕ submitted) — this omits nothing:
+      even an update that sends no customFieldValues still runs the
+      required check (D3 "Update without values"). */ _%>
+    const { customFieldValues, ...basePayload } = payload;
 
-    if (!lang)
-      throw new BadRequestException(
-        'The Content-Language header is required to update a <%= it.schema.aggregateName %> translation',
-      );
-
-    await this.updateByIdService.main(
-      payload,
-      lang,
-      constraint,
-      handlerMeta,
-    );
-
-    // re-add the i18n join so the just-written companion row comes back on the response
-    // (design.md D5) — an empty/untouched constraint would leave the translated fields undefined
-    constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', lang.iso6392);
-
-    return await this.findByIdService.main(
-      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
-      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
-      <% } -%>
-      constraint,
-      handlerMeta,
-    );
-<% } else { -%>
+<%_ /* Existence + constraint check runs BEFORE buildWritePlan: the value
+      service's own persisted-row read (repository.findByParentId) does NOT
+      apply `constraint`, so without this upfront check a missing or
+      out-of-scope id would surface as a 400 (buildWritePlan's required-value
+      rejection) instead of a 404, and the write plan would be built against
+      a row outside the caller's scope. Reused below (non-i18n branch) instead
+      of fetching the row twice. */ _%>
     const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
@@ -108,12 +124,80 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= i
       );
     }
 
+    const writePlan = await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id);
+
+<% } -%>
+<% if (isI18nTable) { -%>
+    // resolve the operation language from the Content-Language header (never the payload)
+    const lang = await this.coreGetContentLanguageObjectService.get(handlerMeta?.meta?.contentLanguage as string);
+
+    if (!lang)
+      throw new BadRequestException(
+        'The Content-Language header is required to update a <%= it.schema.aggregateName %> translation',
+      );
+
+<% if (hasCustomFields) { -%>
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = { ...handlerMeta, repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx } };
+      await this.updateByIdService.main(
+        basePayload,
+        lang,
+        constraint,
+        txHandlerMeta,
+      );
+      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+    });
+<% } else { -%>
+    await this.updateByIdService.main(
+      payload,
+      lang,
+      constraint,
+      handlerMeta,
+    );
+<% } -%>
+
+    // re-add the i18n join so the just-written companion row comes back on the response
+    // (design.md D5) — an empty/untouched constraint would leave the translated fields undefined
+    constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', lang.iso6392);
+
+    return await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
+<% } else { -%>
+<% if (!hasCustomFields) { -%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %> = await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      constraint,
+      handlerMeta,
+    );
+
+    if (!<%= it.fmt.toCamelCase(it.schema.moduleName) %>) {
+      throw new NotFoundException(
+        `<%= it.fmt.toPascalCase(it.schema.aggregateName) %> with <%= it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties).map(prop => `${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}: \${payload.${it.fmt.toCamelCase(it.mappers.getPropertyName(prop))}}`).join(', ') %>, not found`,
+      );
+    }
+<% } /* !hasCustomFields — the hasCustomFields prelude above already fetched
+      and null-checked this same row (existence check runs before
+      buildWritePlan), so reuse it here instead of fetching twice. */ -%>
+
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed
     // fragment, which then overwrites the whole column on persist (silent
     // data loss, reproduced twice in production) — see
     // cliter/harness-rules/persistence-integrity.md.
+<% if (hasCustomFields) { -%>
+    // basePayload (customFieldValues already stripped) — the relation is
+    // never a column the parent's own diff/update path should ever see.
+    const dataToUpdate = Obj.diffAtomic(basePayload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+<% } else { -%>
     const dataToUpdate = Obj.diffAtomic(payload, <%= it.fmt.toCamelCase(it.schema.moduleName) %>);
+<% } -%>
 <% if (isI18nEmbedded) { -%>
 <%_
   /* Obj.diffAtomic (atomic-update-payload-diff change) already emits a
@@ -128,6 +212,25 @@ _%>
 <%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeGuarded: true, i18nRecomputeSource: 'payload' }) -%>
 
 <% } -%>
+<% if (hasCustomFields) { -%>
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = { ...handlerMeta, repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx } };
+      await this.updateByIdService.main(
+        {
+          ...dataToUpdate,
+<% if (isI18nEmbedded) { -%>
+          ...i18nRecompute,
+<% } -%>
+          <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+          <%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>: payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+          <% } -%>
+        },
+        constraint,
+        txHandlerMeta,
+      );
+      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+    });
+<% } else { -%>
     await this.updateByIdService.main(
       {
         ...dataToUpdate,
@@ -141,6 +244,7 @@ _%>
       constraint,
       handlerMeta,
     );
+<% } -%>
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>

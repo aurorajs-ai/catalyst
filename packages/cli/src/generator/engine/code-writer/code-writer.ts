@@ -37,6 +37,10 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
 } from '../../domain/config.js';
 import { selectRelevantCrossBcCandidates } from '../../domain/cross-bc-relations-discovery.js';
+import {
+  getCustomFieldValueAggregateName,
+  getCustomFieldValueFieldSchemaSymbol,
+} from '../../domain/custom-field-value.js';
 import { isModuleGenerated } from '../../domain/module-resolution.js';
 import {
   getEnumProperties,
@@ -107,6 +111,8 @@ export interface CodeWriterOptions {
   excludedOperations?: string[];
   /** Defaults to the consumer project's Prettier (`prettier-engine.ts::formatCode`). */
   formatCode?: CodeFormatter;
+  /** `hasCustomFields: true` emits a companion `<Bc>Drizzle<Mod>CustomFieldValueRepository` that also needs BC-level registration (complete-custom-fields-capability, design.md D2). */
+  hasCustomFields?: boolean;
   hasI18n: boolean;
   /** Data-i18n strategy; `table` emits a companion repository that also needs BC-level registration. */
   i18nStrategy?: 'embedded' | 'table';
@@ -160,6 +166,7 @@ export class CodeWriter {
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
   public readonly excludedOperations: string[];
+  public readonly hasCustomFields: boolean;
   public readonly hasI18n: boolean;
   public readonly i18nStrategy?: 'embedded' | 'table';
   public readonly moduleName: string;
@@ -180,6 +187,7 @@ export class CodeWriter {
     this.detailMode = opts.detailMode;
     this.excludedOperations = opts.excludedOperations ?? [];
     this.formatCode = opts.formatCode ?? formatCode;
+    this.hasCustomFields = opts.hasCustomFields ?? false;
     this.hasI18n = opts.hasI18n;
     this.i18nStrategy = opts.i18nStrategy;
     this.logger = opts.logger ?? console;
@@ -696,6 +704,14 @@ export class CodeWriter {
     // (a runtime DI error tsc/compile-check cannot catch).
     const isI18nTable = this.hasI18n && this.i18nStrategy === 'table';
 
+    // Same shape for `hasCustomFields: true` (complete-custom-fields-capability,
+    // design.md D2): the module barrel exports a companion
+    // `<Bc>Drizzle<Mod>CustomFieldValueRepository` that
+    // `<Bc><Mod>CustomFieldValueService` injects — it must be registered
+    // here too, or the generated create/update-by-id handler (which injects
+    // that service) fails to resolve at boot.
+    const hasCustomFieldsRepository = this.hasCustomFields;
+
     const imports = [
       `${bcPascal}${modPascal}Handlers`,
       `${bcPascal}${modPascal}Services`,
@@ -703,6 +719,10 @@ export class CodeWriter {
     ];
     if (isI18nTable) {
       imports.push(`${bcPascal}Drizzle${modPascal}I18nRepository`);
+    }
+
+    if (hasCustomFieldsRepository) {
+      imports.push(`${bcPascal}Drizzle${modPascal}CustomFieldValueRepository`);
     }
 
     ImportDriver.createImportItems(sourceFile, `./${modKebab}/index.js`, imports);
@@ -729,6 +749,14 @@ export class CodeWriter {
       ArrayDriver.addArrayItem(
         sourceFile,
         `${bcPascal}Drizzle${modPascal}I18nRepository`,
+        `${bcPascal}Repositories`,
+      );
+    }
+
+    if (hasCustomFieldsRepository) {
+      ArrayDriver.addArrayItem(
+        sourceFile,
+        `${bcPascal}Drizzle${modPascal}CustomFieldValueRepository`,
         `${bcPascal}Repositories`,
       );
     }
@@ -1770,6 +1798,23 @@ export class CodeWriter {
    * did not write, and does NOT fix the scaffold's inherited registry
    * (declined item I — a `scripts/packager/` concern). Widening this method
    * to "fix" either would silently break a hand-curated registry.
+   *
+   * `hasCustomFields` satellite (T-163): when set, `<mod>.field-schema.ts.eta`
+   * ALSO exports `<AggregateName>CustomFieldValueFieldSchema` from the SAME
+   * file — the target of the parent's own `customFieldValues` relation entry
+   * (design.md D2, point 5, add-custom-fields change). That satellite has its
+   * OWN `this.aggregateName` on its generated repository
+   * (`<AggregateName>CustomFieldValue`) and is therefore a SEPARATE guard
+   * target: registering only the parent leaves the satellite's masked
+   * properties (if any) unguarded and fails
+   * `scripts/contracts/masked-property-guard.test.ts`. Both symbols are
+   * re-exported by the SAME domain barrel, so the satellite entry is
+   * registered from the SAME import path as the parent — no second import
+   * declaration. Checked independently of the parent's own presence, so a
+   * module whose parent was registered by an EARLIER generation (before
+   * `hasCustomFields` was set) still gets the satellite added on a later
+   * regen, instead of short-circuiting on the parent's property already
+   * existing.
    */
   async registerModuleInFieldSchemaRegistry(
     schema: ModuleDefinitionSchema,
@@ -1778,6 +1823,7 @@ export class CodeWriter {
     const modKebab = toKebabCase(schema.moduleName);
     const { aggregateName } = schema;
     const symbolName = `${aggregateName}FieldSchema`;
+    const importPath = `@app/${bcKebab}/${modKebab}/domain/index.js`;
 
     const registryPath = join(
       process.cwd(),
@@ -1800,22 +1846,38 @@ export class CodeWriter {
     );
     if (!registryObj) return;
 
-    if (registryObj.getProperty(aggregateName)) return;
+    const registeredEntries: string[] = [];
 
-    ImportDriver.createImportItems(sourceFile, `@app/${bcKebab}/${modKebab}/domain/index.js`, [
-      symbolName,
-    ]);
+    if (!registryObj.getProperty(aggregateName)) {
+      ImportDriver.createImportItems(sourceFile, importPath, [symbolName]);
+      registryObj.addPropertyAssignment({
+        initializer: symbolName,
+        name: aggregateName,
+      });
+      registeredEntries.push(`${aggregateName}: ${symbolName}`);
+    }
 
-    registryObj.addPropertyAssignment({
-      initializer: symbolName,
-      name: aggregateName,
-    });
+    if (schema.hasCustomFields) {
+      const cfvAggregateName = getCustomFieldValueAggregateName(schema);
+      const cfvSymbolName = getCustomFieldValueFieldSchemaSymbol(schema);
+
+      if (!registryObj.getProperty(cfvAggregateName)) {
+        ImportDriver.createImportItems(sourceFile, importPath, [cfvSymbolName]);
+        registryObj.addPropertyAssignment({
+          initializer: cfvSymbolName,
+          name: cfvAggregateName,
+        });
+        registeredEntries.push(`${cfvAggregateName}: ${cfvSymbolName}`);
+      }
+    }
+
+    if (registeredEntries.length === 0) return;
 
     await this.saveAndTrack(
       sourceFile,
       originalText,
       'registerModuleInFieldSchemaRegistry',
-      `the "${aggregateName}: ${symbolName}" registry entry`,
+      `the "${registeredEntries.join(', ')}" registry entry(ies)`,
     );
   }
 

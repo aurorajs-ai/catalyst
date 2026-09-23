@@ -6,8 +6,22 @@
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   const isI18nEmbedded = it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []), it.i18nStrategy);
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  const customFieldValueServiceSymbol = it.customFieldValue.getCustomFieldValueServiceSymbol(it.schema);
+  /* T-163 finding 7: the add-translation probe below (isI18nTable branch)
+     reads a possibly-PRE-EXISTING base row by id before any write. Without
+     tenant scoping, a hasTenant module would let it read (and validate the
+     write plan against) another tenant's persisted row. Gated to the exact
+     case the probe exists for and the risk applies to. */
+  const needsCreateProbeTenantConstraint = hasCustomFields && isI18nTable && Boolean(it.schema.hasTenant);
   let importsArray = [
-    { items: isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
+    {
+      items: (() => {
+        const items = isI18nTable ? ['BadRequestException', 'Injectable'] : ['Injectable'];
+        return hasCustomFields ? [...items, 'Inject'] : items;
+      })(),
+      path: '@nestjs/common',
+    },
     {
       items: [
         it.schema.aggregateName,
@@ -32,17 +46,27 @@
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/domain/index.js`,
     },
     {
-      items: isI18nTable
-        ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta']
-        : isI18nEmbedded
-          ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta']
-          : ['ApplySchema', 'EmitEvent', 'HandlerMeta'],
+      items: (() => {
+        let items = isI18nTable
+          ? ['ApplySchema', 'CoreAddI18nConstraintService', 'CoreGetContentLanguageObjectService', 'EmitEvent', 'HandlerMeta']
+          : isI18nEmbedded
+            ? ['ApplySchema', 'CoreI18nEmbeddedService', 'EmitEvent', 'HandlerMeta']
+            : ['ApplySchema', 'EmitEvent', 'HandlerMeta'];
+        if (hasCustomFields) items = [...items, 'DRIZZLE_CONNECTION', 'type DrizzleDatabaseLike'];
+        return needsCreateProbeTenantConstraint ? [...items, 'QueryStatement'] : items;
+      })(),
       path: it.config.AURORA_CORE_BACK,
     },
   ];
 _%>
 <% if (it.schema.hasTenant) { -%>
 <%_ importsArray.push({ items: 'IamAccount', path: '@api/graphql.js' }); _%>
+<% } -%>
+<% if (hasCustomFields) { -%>
+<%_ importsArray.push({
+  items: [customFieldValueServiceSymbol],
+  path: `../custom-field-value/${it.fmt.toKebabCase(it.schema.boundedContextName)}-${it.fmt.toKebabCase(it.schema.moduleName)}-custom-field-value.service.js`,
+}); _%>
 <% } -%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Injectable()
@@ -59,6 +83,11 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
 <% if (isI18nEmbedded) { -%>
     private readonly i18nService: CoreI18nEmbeddedService,
 <% } -%>
+<% if (hasCustomFields) { -%>
+    private readonly customFieldValueService: <%= customFieldValueServiceSymbol %>,
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
+<% } -%>
   ) {}
 
   @EmitEvent('<%= it.fmt.toCamelCase(it.schema.boundedContextName) %>.<%= it.fmt.toCamelCase(it.schema.moduleName) %>.created')
@@ -68,17 +97,64 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     <% if (it.schema.hasTenant) { -%>
     account: IamAccount,
     <% } -%>
+    <% if (needsCreateProbeTenantConstraint) { -%>
+    constraint?: QueryStatement,
+    <% } -%>
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
+<% if (hasCustomFields) { -%>
+<%_ /* complete-custom-fields-capability, group 1, task 1.6 (design.md D1):
+      taken off BEFORE the parent service runs (it maps the payload straight
+      to the aggregate and must not see this field), and validated (steps
+      1-5, design.md D2) BEFORE any transaction opens. */ _%>
+    const { customFieldValues, ...basePayload } = payload;
+<% if (isI18nTable) { -%>
+<%_ /* The create handler is ALSO the add-translation entry point for the
+      table i18n strategy (the create SERVICE below reuses the existing base
+      row when payload.id already exists). buildWritePlan must validate
+      against the RESULTING state (mode 'update', design.md D3) in that case
+      — 'create' mode ignores what is already persisted and would reject a
+      translation that sends no customFieldValues even though every required
+      value is already on the row. */ _%>
+    const <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase = await this.findByIdService.main(
+      <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
+      payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
+      <% } -%>
+      <% if (needsCreateProbeTenantConstraint) { -%>
+      constraint,
+      <% } else { -%>
+      {},
+      <% } -%>
+      handlerMeta,
+    );
+    const writePlan = <%= it.fmt.toCamelCase(it.schema.moduleName) %>ExistingBase
+      ? await this.customFieldValueService.buildWritePlan(customFieldValues, 'update', payload.id)
+      : await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
+<% } else { -%>
+    const writePlan = await this.customFieldValueService.buildWritePlan(customFieldValues, 'create');
+<% } -%>
+
+<% } -%>
 <% if (isI18nEmbedded) { -%>
 <%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'unconditional', i18nValidateSource: 'payload' }) -%>
 <%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: 'payload' }) -%>
 
+<% if (hasCustomFields) { -%>
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = { ...handlerMeta, repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx } };
+      await this.createService.main(
+        { ...basePayload, ...i18nRecompute },
+        txHandlerMeta,
+      );
+      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+    });
+<% } else { -%>
     await this.createService.main(
       { ...payload, ...i18nRecompute },
       handlerMeta,
     );
+<% } -%>
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
@@ -96,28 +172,61 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
         'The Content-Language header is required to create a <%= it.schema.aggregateName %> translation',
       );
 
+<% if (hasCustomFields) { -%>
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = { ...handlerMeta, repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx } };
+      await this.createService.main(
+        basePayload,
+        lang,
+        txHandlerMeta,
+      );
+      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+    });
+<% } else { -%>
     await this.createService.main(
       payload,
       lang,
       handlerMeta,
     );
+<% } -%>
 
+<% /* Named `i18nConstraint`, not `constraint` — when needsCreateProbeTenantConstraint the
+      add-translation probe above already declares a same-named method parameter (typed
+      QueryStatement, optional), so reusing that name here would redeclare it (a block-scoped
+      collision). This read-back always passes an EMPTY constraint, on both branches: it finds
+      by primary key the row THIS SAME REQUEST just wrote, so no caller-supplied filter is
+      needed. Threading the caller's `constraint` in here instead (T-163 round 4) let a
+      caller-supplied `where` make the read-back match nothing — the SDL returns a nullable
+      aggregate, so a successful write returned null — and a caller-supplied
+      `relations['<mod>I18n']` made CoreAddI18nConstraintService.add skip the langId filter and
+      return an arbitrary locale's companion row instead of the one just written. */ -%>
     // re-add the i18n join so the just-written companion row comes back on the response
     // (design.md D5) — an empty constraint would leave the translated fields undefined
-    const constraint = await this.coreAddI18nConstraintService.add({}, '<%= i18nRelationLabel %>', lang.iso6392);
+    const i18nConstraint = await this.coreAddI18nConstraintService.add({}, '<%= i18nRelationLabel %>', lang.iso6392);
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>
       payload.<%= it.fmt.toCamelCase(it.mappers.getPropertyName(prop)) %>,
       <% } -%>
-      constraint,
+      i18nConstraint,
       handlerMeta,
     );
+<% } else { -%>
+<% if (hasCustomFields) { -%>
+    await this.db.transaction(async (tx) => {
+      const txHandlerMeta: HandlerMeta = { ...handlerMeta, repositoryOptions: { ...handlerMeta?.repositoryOptions, transaction: tx } };
+      await this.createService.main(
+        basePayload,
+        txHandlerMeta,
+      );
+      await this.customFieldValueService.applyWritePlan(payload.id, writePlan, tx);
+    });
 <% } else { -%>
     await this.createService.main(
       payload,
       handlerMeta,
     );
+<% } -%>
 
     return await this.findByIdService.main(
       <% for (const prop of it.filters.getPrimaryKeyProperties(it.schema.aggregateProperties)) { -%>

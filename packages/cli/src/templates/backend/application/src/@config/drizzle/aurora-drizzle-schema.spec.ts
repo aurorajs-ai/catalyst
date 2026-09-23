@@ -29,6 +29,7 @@ import {
 } from '@app/business-partner-portal/business-partner-portal.relations.js';
 import { commonSchema } from '@app/common/common.relations.js';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
+import { fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { lacremSchema } from '@app/lacrem/lacrem.relations.js';
@@ -166,6 +167,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     partnerSchema,
     businessPartnerPortalSchema,
     productionPlanningSchema,
+    fixtureSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {

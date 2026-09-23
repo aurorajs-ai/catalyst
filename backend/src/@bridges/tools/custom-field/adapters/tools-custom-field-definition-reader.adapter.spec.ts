@@ -59,6 +59,27 @@ const associatedGroup = {
   deletedAt: null,
 };
 
+/**
+ * Found writing the fixture e2e (complete-custom-fields-capability, group 5, T-163): every
+ * `NotFoundException({message, translation, placeholders})` thrown by this adapter omitted
+ * `statusCode` from its payload object. `@nestjs/apollo`'s `createTransformHttpErrorFn` only
+ * attaches `extensions.originalError` (and the real 404 GraphQL error code) when
+ * `exception.getResponse().statusCode` is truthy — NestJS's own `HttpException.createBody`
+ * does NOT auto-inject `statusCode` for an object-shaped response. Both rejections were
+ * silently masked to a generic 500 `INTERNAL_SERVER_ERROR` over GraphQL. Same fix and
+ * convention as the custom-field-value service template (`statusCode: 400` there).
+ */
+async function expectNotFoundWithStatusCode(promise: Promise<unknown>): Promise<void> {
+  await expect(promise).rejects.toThrow(NotFoundException);
+  try {
+    await promise;
+    expect.fail('expected the promise to reject with NotFoundException');
+  } catch (error) {
+    expect(error).toBeInstanceOf(NotFoundException);
+    expect((error as NotFoundException).getResponse()).toMatchObject({ statusCode: 404 });
+  }
+}
+
 describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
   let adapter: ToolsCustomFieldDefinitionReaderAdapter;
 
@@ -115,12 +136,10 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       expect(findByIdService.main).toHaveBeenCalledWith(DEFINITION_ID);
     });
 
-    it('throws NotFoundException when the definition does not exist — never assumes a default', async () => {
+    it('throws NotFoundException with statusCode: 404 when the definition does not exist — never assumes a default', async () => {
       findByIdService.main.mockResolvedValue(null);
 
-      await expect(adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expectNotFoundWithStatusCode(adapter.resolveDefinition(DEFINITION_ID, ENTITY_TYPE));
       expect(findGroupService.main).not.toHaveBeenCalled();
     });
 
@@ -161,13 +180,13 @@ describe('ToolsCustomFieldDefinitionReaderAdapter', () => {
       expect(JSON.stringify(callArg)).not.toMatch(/isNull|IS NULL|\bor\b/i);
     });
 
-    it('rejects when the definition exists but its group is NOT associated with entityType (entityTypes does not contain it) — would pass silently if the association check were missing', async () => {
+    it('rejects with statusCode: 404 when the definition exists but its group is NOT associated with entityType (entityTypes does not contain it) — would pass silently if the association check were missing', async () => {
       findByIdService.main.mockResolvedValue(rawDefinition);
       findGroupService.main.mockResolvedValue(null);
 
-      await expect(
+      await expectNotFoundWithStatusCode(
         adapter.resolveDefinition(DEFINITION_ID, 'BusinessPartnerPortalBusinessPartner'),
-      ).rejects.toThrow(NotFoundException);
+      );
     });
 
     it('rejects when the associated group was soft-deleted — the base repository does NOT auto-exclude soft-deleted rows either, same gotcha as the definition itself', async () => {

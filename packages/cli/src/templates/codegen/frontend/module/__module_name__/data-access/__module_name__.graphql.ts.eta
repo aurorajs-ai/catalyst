@@ -167,6 +167,23 @@ _%>
       locales already have a translation. */ -%>
   translatedLocales
 <% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+<%_ /* complete-custom-fields-capability, group 2, task 2.1 (design.md D7):
+      the shared fragment selects every typed value column — the capture
+      form / list columns narrow to the ONE the definition's type populates
+      (design.md D2's typed-column routing, mirrored client-side by
+      pickCustomFieldValue in @aurora/components/data-table/lib). */ -%>
+  customFieldValues {
+    id
+    definitionId
+    valueText
+    valueNumber
+    valueDate
+    valueBoolean
+    valueOptionId
+    valueOptionIds
+  }
+<% } -%>
   }
 `;
 

@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/custom-field-parent.aurora.yaml
+ */
+export * from './custom-field-parent.detail-config';
+export * from './custom-field-parent.graphql';
+export * from './custom-field-parent.list-config';
+export * from './custom-field-parent.resolvers';

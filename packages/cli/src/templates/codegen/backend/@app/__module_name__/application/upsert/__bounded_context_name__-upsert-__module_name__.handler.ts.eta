@@ -4,9 +4,17 @@
 */
 <%_
   const isI18nEmbedded = it.i18nEmbedded.isEmbeddedI18n(it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []), it.i18nStrategy);
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
   let importsArray = [
-    { items: ['Injectable'], path: '@nestjs/common' },
-    { items: [it.schema.aggregateName, `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`], path: '@api/graphql.js' },
+    { items: hasCustomFields ? ['BadRequestException', 'Injectable'] : ['Injectable'], path: '@nestjs/common' },
+    {
+      items: [
+        it.schema.aggregateName,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`,
+        `${it.fmt.toPascalCase(it.schema.boundedContextName)}Update${it.fmt.toPascalCase(it.schema.moduleName)}ByIdInput`,
+      ],
+      path: '@api/graphql.js',
+    },
     {
       items: [`${it.fmt.toPascalCase(it.schema.boundedContextName)}Upsert${it.fmt.toPascalCase(it.schema.moduleName)}Service`],
       path: `${it.config.APP_CONTAINER}/${it.fmt.toKebabCase(it.schema.boundedContextName)}/${it.fmt.toKebabCase(it.schema.moduleName)}/application/upsert/${it.fmt.toKebabCase(it.schema.boundedContextName)}-upsert-${it.fmt.toKebabCase(it.schema.moduleName)}.service.js`,
@@ -57,17 +65,41 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Upsert<%= i
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>>
   {
+<% if (hasCustomFields) { -%>
+<%_ /* complete-custom-fields-capability, group 1, task 1.7 (design.md D4):
+      upsert rejects a non-empty customFieldValues instead of silently
+      dropping it, and runs NO required check (T-164, out of scope). An
+      empty/absent field is stripped so the parent service never sees it. */ _%>
+    if (Array.isArray(payload.customFieldValues) && payload.customFieldValues.length > 0) {
+      throw new BadRequestException({
+        statusCode: 400,
+        message: 'Upsert does not accept custom field values — use the generated create/update instead',
+        translation: 'tools.error.customFieldValueBulkNotAllowed',
+      });
+    }
+    const { customFieldValues, ...basePayload } = payload;
+
+<% } -%>
+<%_
+  /* The upsert handler's payload is typed as the UPDATE-by-id input (every
+     field but id optional, per the createOnly+upsert rule), but the
+     service's own parameter is the CREATE input (required fields) — upsert
+     can insert a new row. The cast bridges that structural gap; it is the
+     established pattern already committed for non-hasCustomFields modules
+     (partner-replica, sap-integration). */
+  const createInputType = it.fmt.toPascalCase(it.schema.boundedContextName) + 'Create' + it.fmt.toPascalCase(it.schema.moduleName) + 'Input';
+_%>
 <% if (isI18nEmbedded) { -%>
 <%~ include('/partials/i18n-validate', { ...it, i18nValidateMode: 'unconditional', i18nValidateSource: 'payload' }) -%>
 <%~ include('/partials/i18n-recompute', { ...it, i18nRecomputeSource: 'payload' }) -%>
 
     await this.upsertService.main(
-      { ...payload, ...i18nRecompute },
+      { ...<%= hasCustomFields ? 'basePayload' : 'payload' %>, ...i18nRecompute } as <%= createInputType %>,
       handlerMeta,
     );
 <% } else { -%>
     await this.upsertService.main(
-      payload,
+      <%= hasCustomFields ? 'basePayload' : 'payload' %> as <%= createInputType %>,
       handlerMeta,
     );
 <% } -%>

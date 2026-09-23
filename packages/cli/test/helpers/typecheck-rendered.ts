@@ -27,6 +27,7 @@
  * authoring time — see the design.md D3 refinement note for the source.
  */
 
+import path from 'node:path';
 import { Project, ts } from 'ts-morph';
 
 import type { Property } from '../../src/generator/domain/model.js';
@@ -47,6 +48,10 @@ export interface TypecheckFixtureSchema {
   aggregateName: string;
   aggregateProperties: Property[];
   boundedContextName: string;
+  /** Opt-in flag (complete-custom-fields-capability) — drives the `customFieldValues` create-input field and the value-service ambient module below. */
+  hasCustomFields?: boolean;
+  /** Drives the ambient `IamAccount` stub — the generated handler imports it from `@api/graphql.js` whenever the fixture opts into tenant scoping. */
+  hasTenant?: boolean;
   moduleName: string;
   moduleNames: string;
 }
@@ -118,9 +123,13 @@ export function buildApiGraphqlAmbient(
   // (design.md D6b: the INPUT is NOT relaxed — writing a translation still requires the
   // non-null fields). Mirrors the SDL create input block, where table+isI18n falls through
   // to the generic scalar branch using `<%= !prop.nullable ? '!' : '' %>`.
-  const createFields = props
-    .map((p) => fieldDecl(p, p.nullable !== true, i18nStrategy))
-    .join('\n  ');
+  // `hasCustomFields` additionally carries `customFieldValues` (the real `.graphql.eta` SDL
+  // adds `customFieldValues: [<Bc><Mod>CustomFieldValueInput!]`) — the create handler
+  // destructures it off `payload` before the parent service runs.
+  const createFields = [
+    ...props.map((p) => fieldDecl(p, p.nullable !== true, i18nStrategy)),
+    ...(schema.hasCustomFields ? ['customFieldValues: unknown[];'] : []),
+  ].join('\n  ');
 
   // update-by-id input: only the primary key is required, everything else optional
   const updateByIdFields = props
@@ -148,6 +157,15 @@ declare module '@api/graphql.js' {
 
   export interface ${bcPascal}Update${modNamesPascal}Input {
   ${updateFields}
+  }
+  ${
+    schema.hasTenant
+      ? `
+  export interface IamAccount {
+    id: string;
+  }
+`
+      : ''
   }
 }
 `;
@@ -461,6 +479,19 @@ declare module '@aurorajs.dev/core-back' {
     static validate(uuid: string): boolean;
   }
 
+  /**
+   * DI token + minimal execution surface for the Drizzle connection — mirrors
+   * \`infrastructure/persistence/drizzle/drizzle-config.module.ts\` (token) and
+   * \`infrastructure/persistence/drizzle/repositories/drizzle-base.repository.ts\`
+   * (\`DrizzleDatabaseLike\`). Only \`transaction\` is exercised by the
+   * \`hasCustomFields\` create/update handlers under test.
+   */
+  export declare const DRIZZLE_CONNECTION: string;
+
+  export interface DrizzleDatabaseLike {
+    transaction?: (callback: (tx: DrizzleDatabaseLike) => Promise<unknown>) => Promise<unknown>;
+  }
+
   export interface CoreLangObject {
     id: string;
     iso6392: string;
@@ -542,6 +573,7 @@ declare module '@aurorajs.dev/core-back' {
 const NESTJS_COMMON_AMBIENT = `
 declare module '@nestjs/common' {
   export declare function Injectable(): ClassDecorator;
+  export declare function Inject(token?: unknown): ParameterDecorator & PropertyDecorator;
   export declare class BadRequestException extends Error {
     constructor(...args: unknown[]);
   }
@@ -630,6 +662,34 @@ export function typecheckRendered(options: TypecheckOptions): ts.Diagnostic[] {
   ].join('\n');
 
   project.createSourceFile('/ambient.d.ts', ambient);
+
+  // The `hasCustomFields` create/update handlers import their per-module value service via a
+  // RELATIVE specifier (`../custom-field-value/<bc>-<mod>-custom-field-value.service.js`), not
+  // an aliased `@app/...` path — relative imports resolve to an actual file, they are never
+  // matched by a `declare module '<literal>'` block the way the aliased ambient modules above
+  // are. `/rendered-under-test.ts` stands in for the real file's location
+  // (`@app/<bc>/<mod>/application/create/...`), so the specifier resolves the same way `path`
+  // resolves it from a file at the in-memory project's root.
+  if (options.schema.hasCustomFields) {
+    const bcKebab = toKebabCase(options.schema.boundedContextName);
+    const modKebab = toKebabCase(options.schema.moduleName);
+    const bcPascal = toPascalCase(options.schema.boundedContextName);
+    const modPascal = toPascalCase(options.schema.moduleName);
+    const servicePath = path.resolve(
+      '/',
+      `../custom-field-value/${bcKebab}-${modKebab}-custom-field-value.service.ts`,
+    );
+
+    project.createSourceFile(
+      servicePath,
+      `export declare class ${bcPascal}${modPascal}CustomFieldValueService {
+  buildWritePlan(...args: unknown[]): Promise<unknown>;
+  applyWritePlan(...args: unknown[]): Promise<void>;
+}
+`,
+    );
+  }
+
   const targetFile = project.createSourceFile(
     '/rendered-under-test.ts',
     options.source,

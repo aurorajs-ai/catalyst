@@ -52,6 +52,20 @@
       needsColumns: p.widget.type === it.widgetType.GRID_SELECT_ELEMENT || p.widget.type === it.widgetType.GRID_SELECT_MULTIPLE_ELEMENTS,
       isAsync: ASYNC_SEARCH_SELECT_TYPES.has(p.widget?.type),
     }));
+
+  // complete-custom-fields-capability, group 2, task 2.2/2.3 (design.md D7):
+  // same Save-gating rationale as view-frame.eta — applies uniformly to every
+  // Save button in this partial (standalone form AND, when supportsEmbed,
+  // the embed-mode form-embed variant), since both generated form components
+  // expose the same customFieldsValid/customFieldsDirty contract. Same T-163
+  // finding 6 (translation lock-out) rationale as view-frame.eta applies here
+  // too — see that file for the full comment. `form.disableNotI18nFields()`
+  // is only ever true for a module that supports translation-specific
+  // editing; dialog mode never routes a `:langId`, so it stays `false` there
+  // and this branch is a no-op for dialog-only modules — kept for
+  // consistency with the other two frames and to cover a future dialog-mode
+  // translation flow without another regen-wide template change.
+  const dcHasCustomFields = Boolean(it.schema.hasCustomFields);
 _%>
       <hlm-dialog-content
         *hlmDialogPortal="let ctx"
@@ -84,7 +98,20 @@ _%>
             </button>
             <button
               type="submit"
+<%_
+  /* embed mode binds #form to <au-mod-form-embed>, which never wraps its
+     custom-field capture in a disableNotI18nFields fieldset (it only knows
+     isEmbeddedI18n — see __module_name__-form-embed.component.ts.eta) and
+     declares no disableNotI18nFields input at all. There is no lock-out
+     condition to gate on here, so this button keeps the round-1 expression
+     unconditionally — referencing form.disableNotI18nFields() would be a
+     compile error against form-embed's public surface. */
+_%>
+<% if (dcHasCustomFields) { -%>
+              [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
               [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
               form="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: true }) %>"
               hlmBtn
             >
@@ -126,7 +153,13 @@ _%>
             </button>
             <button
               type="submit"
+<% if (dcHasCustomFields && it.isI18n) { -%>
+              [disabled]="form.disableNotI18nFields() ? (form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()) : (form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading())"
+<% } else if (dcHasCustomFields) { -%>
+              [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
               [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
               form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
               hlmBtn
             >
@@ -169,7 +202,13 @@ _%>
           </button>
           <button
             type="submit"
+<% if (dcHasCustomFields && it.isI18n) { -%>
+            [disabled]="form.disableNotI18nFields() ? (form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()) : (form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading())"
+<% } else if (dcHasCustomFields) { -%>
+            [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
             [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
             form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"
             hlmBtn
           >

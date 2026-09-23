@@ -1,0 +1,97 @@
+version: 0.0.1
+boundedContextName: fixture
+moduleName: custom-field-parent
+moduleNames: custom-field-parents
+aggregateName: FixtureCustomFieldParent
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+hasCustomFields: true
+i18nStrategy: table
+front:
+  outlineIcon: lucidePuzzle
+  solidIcon: lucidePuzzle
+description: |
+  Fixture aggregate proving the `hasCustomFields` write/read/search path end to end on a
+  table-strategy i18n parent with a grid-embedded child. Exists only to exercise framework
+  capabilities (see cliter/fixture/CONTEXT.md); carries no business logic and nothing else in
+  the system depends on it.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the fixture parent record. UUID v4 format, generated automatically
+      on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Used for internal ordering and as a stable,
+      human-readable reference in the e2e suite.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    index: unique
+    widget:
+      group: identification
+      detailSort: 1
+      span: 6
+    description: |
+      Stable, non-translatable business identifier for the fixture record. The e2e suite asserts
+      on this field so its scenarios do not depend on which locale answered the request.
+  - name: name
+    isI18n: true
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: index
+    widget:
+      group: identification
+      detailSort: 2
+      span: 6
+    description: |
+      Translatable display name. Proves the `i18nStrategy: table` companion-row path (the
+      `common/country` module is the pilot this fixture mirrors) alongside `hasCustomFields` on
+      the same aggregate.
+  - name: children
+    description: |
+      One-to-many navigation to FixtureCustomFieldChild, rendered with the grid-elements-manager
+      widget so a hasCustomFields child can be created and edited from inside the parent's own
+      detail screen.
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: child
+      aggregateName: FixtureCustomFieldChild
+      modulePath: fixture/custom-field-child
+      key: parentId
+      avoidConstraint: true
+    widget:
+      type: grid-elements-manager
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the record was created. Automatically set on insertion. Part of the audit
+      trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update to the record. Automatically updated on modification. Part of
+      the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL indicates an active record. When set, the record is excluded
+      from normal queries but preserved for audit and recovery.
+excludedOperations:
+  - getRaw
+  - upsert

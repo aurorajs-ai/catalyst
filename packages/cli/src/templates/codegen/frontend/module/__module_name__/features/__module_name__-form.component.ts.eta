@@ -225,11 +225,28 @@
       };
     });
 
+  // complete-custom-fields-capability, group 2, task 2.2 (design.md D7): the
+  // capture-form section is entity-agnostic (no aggregateProperties driven
+  // dispatch), so it needs no per-field metadata — only the flag.
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  // T-163 finding 2: while a translator is editing a non-base locale
+  // (disableNotI18nFields()), custom-field values are untranslatable data —
+  // the capture form is rendered disabled (see the <fieldset> above) and the
+  // save payload must not carry customFieldValues at all.
+  const gateCustomFieldsOnI18n = hasCustomFields && Boolean(it.isI18n);
+  const customFieldValuesEmit = gateCustomFieldsOnI18n
+    ? '...(this.disableNotI18nFields() ? {} : { customFieldValues: this.customFields()?.submissionValues() ?? [] }),'
+    : 'customFieldValues: this.customFields()?.submissionValues() ?? [],';
+
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (useFormTabs) angularCoreItems.push('computed', 'signal');
+  if (hasCustomFields) {
+    angularCoreItems.push('inject', 'viewChild');
+    if (!useFormTabs) angularCoreItems.push('computed');
+  }
 
   // Signal Forms validators used across this form's controls (required,
   // maxLength, minLength) — added to the @angular/forms/signals import. Mirrors
@@ -302,6 +319,9 @@
   if (hasColorPickerField) auroraImports.push('ColorPickerImports');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
+  // complete-custom-fields-capability, group 2, task 2.2 (design.md D7): the
+  // port is injected via @aurora (never the tools domain — HR-PORTS-001).
+  if (hasCustomFields) auroraImports.push('CustomFieldCaptureForm', 'CustomFieldCatalogService');
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -317,6 +337,9 @@
     { items: ['provideTranslocoScope', 'TranslocoDirective'], path: '@jsverse/transloco' },
     { items: aggregateTypeItems, path: '@src/src/app/aurora.types' },
   ];
+  if (hasCustomFields) {
+    importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
+  }
 
   /* D3 (embedded): editLang defaults to the base language so a plain edit
      (no translation context) still resolves to a real locale slice. */
@@ -376,6 +399,7 @@
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
   }
+  if (hasCustomFields) componentImports.push('CustomFieldCaptureForm');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
 @Component({
@@ -389,6 +413,29 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', it) -%>
+<% if (hasCustomFields) { -%>
+<% if (it.isI18n) { -%>
+<%_ /* T-163 finding 2: a translator editing a non-base locale must not be
+      able to overwrite untranslatable custom-field data. The native
+      <fieldset [disabled]> cascades to every descendant form control inside
+      <au-custom-field-capture-form> (input/select/button — HTML disables
+      form-associated elements by DOM position, not by component boundary),
+      so no change to that component is needed. */ _%>
+      <fieldset [disabled]="disableNotI18nFields()">
+        <au-custom-field-capture-form
+          #customFields
+          [groups]="customFieldGroups()"
+          [values]="customFieldValuesInitial()"
+        />
+      </fieldset>
+<% } else { -%>
+      <au-custom-field-capture-form
+        #customFields
+        [groups]="customFieldGroups()"
+        [values]="customFieldValuesInitial()"
+      />
+<% } -%>
+<% } -%>
     </ng-container>
   `,
 })
@@ -496,6 +543,29 @@ export class <%= modPascal %>FormComponent {
   const hasEmbeddedI18nFields = embeddedI18nFields.length > 0;
   const embeddedI18nByName = new Map(embeddedI18nFields.map((f) => [f.name, f]));
 -%>
+<% if (hasCustomFields) { -%>
+
+  // custom fields (complete-custom-fields-capability, group 2, task 2.2)
+  private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
+    initialValue: { groups: [] },
+  });
+  protected readonly customFieldGroups = computed(() =>
+    [...this.customFieldCatalog().groups].sort((a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity)),
+  );
+  // The GraphQL-codegen'd read type for the nullable-list relation
+  // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
+  // may be null, not only the list itself — but `<au-custom-field-capture-
+  // form>`'s `values` input requires non-null elements.
+  protected readonly customFieldValuesInitial = computed(() =>
+    (this.initial()?.customFieldValues ?? []).filter((value): value is NonNullable<typeof value> => value != null),
+  );
+  private readonly customFields = viewChild(CustomFieldCaptureForm);
+  // Public: the generated detail shell (view-frame.eta / dialog-frame.eta)
+  // gates its Save button on these through an external `#form` viewChild.
+  readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
+  readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
+<% } -%>
 
   // form
   protected readonly model = linkedSignal<{
@@ -593,6 +663,9 @@ _%>
       const payload: Record<string, unknown> = {
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+<% if (hasCustomFields) { -%>
+        <%~ customFieldValuesEmit %>
+<% } -%>
       };
 <% for (const f of encryptedFields) { -%>
       if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
@@ -604,17 +677,29 @@ _%>
       this.save.emit({
         ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+<% if (hasCustomFields) { -%>
+        <%~ customFieldValuesEmit %>
+<% } -%>
       } as unknown as <%= aggregate %>);
 <% } -%>
 <% } else { -%>
 <% if (hasEncryptedFields) { -%>
       const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> };
+<% if (hasCustomFields) { -%>
+      Object.assign(payload, { <%~ customFieldValuesEmit %> });
+<% } -%>
 <% for (const f of encryptedFields) { -%>
       if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
       this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else if (hasCustomFields) { -%>
+      this.save.emit({
+        ...rest,
+        <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
+        <%~ customFieldValuesEmit %>
+      } as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit({ ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %> } as unknown as <%= aggregate %>);
 <% } -%>
@@ -623,25 +708,43 @@ _%>
 <% if (hasCreateOnlyFields) { -%>
       const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
 <% if (hasEncryptedFields) { -%>
-      const payload: Record<string, unknown> = { ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) };
+      const payload: Record<string, unknown> = {
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+<% if (hasCustomFields) { -%>
+        <%~ customFieldValuesEmit %>
+<% } -%>
+      };
 <% for (const f of encryptedFields) { -%>
       if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
       this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else if (hasCustomFields) { -%>
+      this.save.emit({
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+        <%~ customFieldValuesEmit %>
+      } as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit(((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) as unknown as <%= aggregate %>);
 <% } -%>
 <% } else { -%>
 <% if (hasEncryptedFields) { -%>
       const payload: Record<string, unknown> = { ...this.model() };
+<% if (hasCustomFields) { -%>
+      Object.assign(payload, { <%~ customFieldValuesEmit %> });
+<% } -%>
 <% for (const f of encryptedFields) { -%>
       if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
         delete payload['<%= f.name %>'];
       }
 <% } -%>
       this.save.emit(payload as unknown as <%= aggregate %>);
+<% } else if (hasCustomFields) { -%>
+      this.save.emit({
+        ...this.model(),
+        <%~ customFieldValuesEmit %>
+      } as unknown as <%= aggregate %>);
 <% } else { -%>
       this.save.emit(this.model() as unknown as <%= aggregate %>);
 <% } -%>

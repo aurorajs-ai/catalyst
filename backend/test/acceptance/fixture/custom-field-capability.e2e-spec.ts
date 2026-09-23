@@ -1,0 +1,1693 @@
+/**
+ * E2E acceptance test — the custom-fields capability, proven end to end on the fixture bounded
+ * context (`cliter/fixture/`), per `openspec/changes/complete-custom-fields-capability/design.md`
+ * D9.
+ *
+ * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive it over GraphQL with
+ * `supertest`, mirroring
+ * `business-partner-portal/partner-contact-tenant-scoping.e2e-spec.ts` — the only way to exercise
+ * the REAL generated write path (transaction, value service, boot registration) rather than a
+ * template assertion or a unit test over regenerable files (design.md D10: "generated output is
+ * verified by the e2e … never by unit tests over generated files").
+ *
+ * The custom-field catalog (one group associated with both `FixtureCustomFieldParent` and
+ * `FixtureCustomFieldChild`, one required TEXT, one NUMBER scale 2, one SELECT with two options,
+ * one MULTISELECT with two options) is seeded THROUGH the real `tools` GraphQL mutations, not by
+ * raw SQL — the whole point of this suite is to exercise
+ * `IToolsCustomFieldDefinitionReader`/`IToolsCustomFieldEntityRegistrar` for real (task 5.1's
+ * brief). `FixtureCustomFieldParent` uses `i18nStrategy: table`; its create/update requires a
+ * `Content-Language` header (`CoreGetContentLanguageObjectService`, boot-cached from
+ * `coreLangs` — `en`/`es` are the only active locales, see `lang.providers.ts`). The `tools`
+ * aggregates use the EMBEDDED i18n strategy (`labelI18n`), so they need no such header.
+ *
+ * Cleanup: every row THIS suite creates (fixture parent/child/value/i18n rows, and the tools
+ * group/definitions/options it seeds) is deleted in `afterAll`, keyed to this run's own
+ * `randomUUID()`s — the dev database is shared with other concurrently-running worktrees/sessions
+ * (documented, accepted environment fact — `catalyst-schema-migrations` skill). The
+ * `tools_custom_field_entity` rows the boot registration providers write for
+ * `FixtureCustomFieldParent`/`FixtureCustomFieldChild` are NOT cleaned up: they are permanent,
+ * idempotent framework state (like a migration), not a fixture this suite owns — the same boot
+ * providers re-register them (no-op) on every future AppModule boot in this repo.
+ *
+ * Ordering note: the LAST describe block ("a required definition added after creation") makes a
+ * definition associated with both entity types required AFTER the rest of the suite already ran.
+ * From that point on every create/update of `FixtureCustomFieldParent`/`FixtureCustomFieldChild`
+ * must supply it — so that block is deliberately the final one in the file (Vitest runs `describe`
+ * blocks in declaration order within a file).
+ */
+
+// Sub-barrel import, not the '@aurora/modules' root barrel — see the tenant-scoping precedent
+// for why (`AuthenticationModule` must stay a leaf, HR-MODGRAPH-001).
+import { FixtureDrizzleCustomFieldChildCustomFieldValueRepository } from '@app/fixture/custom-field-child/infrastructure/drizzle/fixture-drizzle-custom-field-child-custom-field-value.repository.js';
+import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/fixture/custom-field-parent/infrastructure/drizzle/fixture-drizzle-custom-field-parent-custom-field-value.repository.js';
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+  type LiteralObject,
+} from '@aurorajs.dev/core-back';
+import { INestApplication, Inject, Injectable } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { sql, type SQL } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { AppModule } from '../../../src/app.module.js';
+
+// ── Permissions ──────────────────────────────────────────────────────────────────────────────
+const PARENT_GET = 'fixture.customFieldParent.get';
+const PARENT_CREATE = 'fixture.customFieldParent.create';
+const PARENT_UPDATE = 'fixture.customFieldParent.update';
+const PARENT_DELETE = 'fixture.customFieldParent.delete';
+const CHILD_GET = 'fixture.customFieldChild.get';
+const CHILD_CREATE = 'fixture.customFieldChild.create';
+const CHILD_UPDATE = 'fixture.customFieldChild.update';
+const CHILD_UPSERT = 'fixture.customFieldChild.upsert';
+const CHILD_DELETE = 'fixture.customFieldChild.delete';
+const TOOLS_GROUP_CREATE = 'tools.customFieldGroup.create';
+const TOOLS_DEFINITION_CREATE = 'tools.customFieldDefinition.create';
+const TOOLS_DEFINITION_UPDATE = 'tools.customFieldDefinition.update';
+const TOOLS_OPTION_CREATE = 'tools.customFieldOption.create';
+
+const RUN_KEY = randomUUID().slice(0, 8);
+
+// ── Custom-field catalog (seeded in beforeAll through the real tools GraphQL API) ──────────────
+const GROUP_ID = randomUUID();
+const REQ_TEXT_DEF_ID = randomUUID(); // TEXT, required: true
+const NUMBER_DEF_ID = randomUUID(); // NUMBER, scale: 2
+const SELECT_DEF_ID = randomUUID(); // SELECT, two options
+const MULTI_DEF_ID = randomUUID(); // MULTISELECT, two options
+const LATE_REQUIRED_DEF_ID = randomUUID(); // created not-required; flipped to required in the LAST describe block
+const OPTION_A_ID = randomUUID(); // SELECT_DEF option
+const OPTION_B_ID = randomUUID(); // SELECT_DEF option
+const MULTI_OPTION_A_ID = randomUUID(); // MULTI_DEF option
+const MULTI_OPTION_B_ID = randomUUID(); // MULTI_DEF option
+
+const UNASSOCIATED_GROUP_ID = randomUUID(); // entityTypes: ['SomeOtherEntity'] — never matches fixture
+const UNASSOCIATED_DEF_ID = randomUUID();
+
+// ── FixtureCustomFieldParent rows ────────────────────────────────────────────────────────────
+const PARENT_RW_ID = randomUUID();
+const CHILD_HOST_PARENT_ID = randomUUID(); // hosts every FixtureCustomFieldChild row below
+const PARENT_CLEARED_REQUIRED_ID = randomUUID();
+const PARENT_MISSING_REQUIRED_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_REQUIRED_NULL_ID = randomUUID(); // required def sent as value: null — must NEVER persist
+const PARENT_REQUIRED_EMPTY_ARRAY_ID = randomUUID(); // required def sent as value: [] — must NEVER persist
+const PARENT_TEXT_OBJECT_ID = randomUUID(); // TEXT def receives an object — must NEVER persist
+const PARENT_UNKNOWN_DEF_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_UNASSOCIATED_DEF_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_WRONG_TYPE_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_FOREIGN_OPTION_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_DUPLICATE_DEF_ID = randomUUID(); // create rejected — must NEVER persist
+const PARENT_BULK_VALID_ID = randomUUID(); // batch item WITHOUT values — must NEVER persist (whole batch rejected)
+const PARENT_BULK_INVALID_ID = randomUUID(); // batch item WITH values — must NEVER persist
+const PARENT_BULK_NO_VALUES_ID = randomUUID(); // createBatch item with NO customFieldValues key — MUST persist despite a required def existing
+const PARENT_TX_ROLLBACK_ID = randomUUID(); // create rejected — must NEVER persist (base or i18n)
+const PARENT_TX_ROLLBACK_INSIDE_TX_ID = randomUUID(); // create rejected INSIDE the transaction — must NEVER persist (base, i18n or value)
+const PARENT_FILTER_A_ID = randomUUID(); // SELECT_DEF = OPTION_A, valueText contains 'Alpha'
+const PARENT_FILTER_B_ID = randomUUID(); // SELECT_DEF = OPTION_B, valueText contains 'Beta'
+const PARENT_FILTER_C_ID = randomUUID(); // SELECT_DEF = OPTION_A, valueText contains 'Alpha' too
+const PARENT_LATE_ID = randomUUID();
+const PARENT_DELETE_ID = randomUUID(); // deleted by id — value rows must cascade (T-163 fix 1)
+
+// ── FixtureCustomFieldChild rows ─────────────────────────────────────────────────────────────
+const CHILD_RW_ID = randomUUID();
+const CHILD_CLEARED_REQUIRED_ID = randomUUID();
+const CHILD_MISSING_REQUIRED_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_BULK_NO_VALUES_ID = randomUUID(); // createBatch item with NO customFieldValues key — MUST persist despite a required def existing
+const CHILD_UNKNOWN_DEF_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_UNASSOCIATED_DEF_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_WRONG_TYPE_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_FOREIGN_OPTION_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_DUPLICATE_DEF_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_BULK_VALID_ID = randomUUID(); // batch item WITHOUT values — must NEVER persist
+const CHILD_BULK_INVALID_ID = randomUUID(); // batch item WITH values — must NEVER persist
+const CHILD_UPSERT_REJECTED_ID = randomUUID(); // upsert with values rejected — must NEVER persist
+const CHILD_TX_ROLLBACK_ID = randomUUID(); // create rejected — must NEVER persist
+const CHILD_TX_ROLLBACK_INSIDE_TX_ID = randomUUID(); // create rejected INSIDE the transaction — must NEVER persist
+const CHILD_FILTER_A_ID = randomUUID();
+const CHILD_FILTER_B_ID = randomUUID();
+const CHILD_LATE_ID = randomUUID();
+const CHILD_DELETE_ID = randomUUID(); // deleted by id — value rows must cascade (T-163 fix 1)
+
+const ACCOUNT_ID = randomUUID();
+
+// ── T-163 fix 5: repository overrides that fail INSIDE the transaction ─────────────────────────
+//
+// The generated write path (design.md D1/D2) validates everything BEFORE `db.transaction` opens
+// — `buildWritePlan` runs steps 1-5 (duplicate check, definition resolution, type routing, option
+// membership, required check) with NO side effects, and only `applyWritePlan` writes, already
+// inside `tx`. Every value-row column is either unconstrained at the DB level (`text`, unbounded
+// `numeric`, `boolean`) or a SOFT reference (`definitionId` carries no FK) — by design, there is
+// no realistic client-supplied payload that passes `buildWritePlan`'s validation and then still
+// violates a DB constraint on the value INSERT. That makes a genuine "DB constraint violation
+// after the parent row is written" unreachable from the outside, so this suite takes the
+// documented fallback: override the value repository's `upsert` with a subclass that throws for
+// ONE sentinel parent/child id, delegating to the real implementation (`super.upsert(...)`) for
+// every other id — including every other test in this file, which is why sharing the ONE `app`
+// booted in `beforeAll` below is safe. The thrown error surfaces exactly like a real mid-write DB
+// failure would: uncaught, inside the open transaction, after the parent (and — for the
+// table-i18n parent — its companion) row was already inserted by the SAME transaction.
+@Injectable()
+class FailingParentCustomFieldValueRepository extends FixtureDrizzleCustomFieldParentCustomFieldValueRepository {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
+    criteria: DrizzleCriteria,
+    auditingRunner: AuditingRunner,
+  ) {
+    super(db, criteria, auditingRunner);
+  }
+
+  override async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
+    if (
+      (data as { customFieldParentId?: string }).customFieldParentId ===
+      PARENT_TX_ROLLBACK_INSIDE_TX_ID
+    ) {
+      throw new Error(
+        'T-163 fix 5: simulated DB failure on the value INSERT, inside the open transaction',
+      );
+    }
+    return super.upsert(data, repositoryOptions);
+  }
+}
+
+@Injectable()
+class FailingChildCustomFieldValueRepository extends FixtureDrizzleCustomFieldChildCustomFieldValueRepository {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION) db: DrizzleDatabaseLike,
+    criteria: DrizzleCriteria,
+    auditingRunner: AuditingRunner,
+  ) {
+    super(db, criteria, auditingRunner);
+  }
+
+  override async upsert(data: LiteralObject, repositoryOptions?: LiteralObject): Promise<void> {
+    if (
+      (data as { customFieldChildId?: string }).customFieldChildId ===
+      CHILD_TX_ROLLBACK_INSIDE_TX_ID
+    ) {
+      throw new Error(
+        'T-163 fix 5: simulated DB failure on the value INSERT, inside the open transaction',
+      );
+    }
+    return super.upsert(data, repositoryOptions);
+  }
+}
+
+type Row = Record<string, unknown>;
+
+async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
+  const { rows } = await db.execute<Row>(query);
+  return rows;
+}
+
+/** `sql.join` takes SQL chunks, not raw values — this parameterizes each id and joins them for
+ * a safe `IN (...)` clause. */
+function sqlIdList(ids: string[]): SQL {
+  return sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+}
+
+/** Asserts the GraphQL error shape thrown by the generated write path (never "some error came back"). */
+function expectGraphqlRejection(
+  body: { errors?: { extensions?: { originalError?: Record<string, unknown> } }[] },
+  statusCode: number,
+  translation?: string,
+): void {
+  const originalError = body.errors?.[0]?.extensions?.originalError;
+  expect(originalError).toBeDefined();
+  expect(originalError?.statusCode).toBe(statusCode);
+  if (translation) expect(originalError?.translation).toBe(translation);
+}
+
+describe('fixture — custom-field capability end to end (e2e)', () => {
+  let app: INestApplication<App>;
+  let db: NodePgDatabase;
+  let jwtSigner: IJwtSigner;
+  let tmpKeysDir: string;
+  let token: string;
+
+  beforeAll(async () => {
+    process.env.OAUTH_STRATEGY = 'local-provider';
+
+    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-e2e-custom-field-keys-'));
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
+    const publicKeyPath = join(tmpKeysDir, 'oauth-public.key');
+    writeFileSync(privateKeyPath, privateKey);
+    writeFileSync(publicKeyPath, publicKey);
+    process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
+    process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
+
+    const moduleRef: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      // T-163 fix 5 — see the class comments above for why this override is inert for every id
+      // other than the two dedicated sentinels below.
+      .overrideProvider(FixtureDrizzleCustomFieldParentCustomFieldValueRepository)
+      .useClass(FailingParentCustomFieldValueRepository)
+      .overrideProvider(FixtureDrizzleCustomFieldChildCustomFieldValueRepository)
+      .useClass(FailingChildCustomFieldValueRepository)
+      .compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
+    jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
+
+    const dPermissions = JSON.stringify({
+      all: [
+        PARENT_GET,
+        PARENT_CREATE,
+        PARENT_UPDATE,
+        PARENT_DELETE,
+        CHILD_GET,
+        CHILD_CREATE,
+        CHILD_UPDATE,
+        CHILD_UPSERT,
+        CHILD_DELETE,
+        TOOLS_GROUP_CREATE,
+        TOOLS_DEFINITION_CREATE,
+        TOOLS_DEFINITION_UPDATE,
+        TOOLS_OPTION_CREATE,
+      ],
+    });
+    await db.execute(sql`
+      INSERT INTO iam_account
+        (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
+      VALUES (
+        ${ACCOUNT_ID}, 'USER', ${`e2e-custom-field-${RUN_KEY}@test.local`}, ${`e2e-custom-field-${RUN_KEY}`},
+        true, ${randomUUID()}, ARRAY[]::varchar[], ${dPermissions}::jsonb,
+        ARRAY[]::uuid[], NOW()
+      )
+    `);
+
+    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+
+    // ── Seed the custom-field catalog through the REAL tools GraphQL API ────────────────────
+    await toolsRequest(
+      `mutation ($payload: ToolsCreateCustomFieldGroupInput!) {
+        toolsCreateCustomFieldGroup(payload: $payload) { id }
+      }`,
+      {
+        payload: {
+          id: GROUP_ID,
+          code: `e2eFixtureGroup${RUN_KEY}`,
+          labelI18n: { en: 'E2E Fixture Group' },
+          entityTypes: ['FixtureCustomFieldParent', 'FixtureCustomFieldChild'],
+        },
+      },
+    ).expect((res) => expectNoGraphqlErrors(res.body));
+
+    await toolsRequest(
+      `mutation ($payload: ToolsCreateCustomFieldGroupInput!) {
+        toolsCreateCustomFieldGroup(payload: $payload) { id }
+      }`,
+      {
+        payload: {
+          id: UNASSOCIATED_GROUP_ID,
+          code: `e2eUnassocGroup${RUN_KEY}`,
+          labelI18n: { en: 'E2E Unassociated Group' },
+          entityTypes: ['SomeOtherEntityNeverFixture'],
+        },
+      },
+    ).expect((res) => expectNoGraphqlErrors(res.body));
+
+    const createDefinition = async (payload: {
+      id: string;
+      key: string;
+      groupId: string;
+      type: string;
+      scale?: number;
+      required: boolean;
+    }) => {
+      await toolsRequest(
+        `mutation ($payload: ToolsCreateCustomFieldDefinitionInput!) {
+          toolsCreateCustomFieldDefinition(payload: $payload) { id }
+        }`,
+        {
+          payload: {
+            ...payload,
+            labelI18n: { en: payload.key },
+            searchable: false,
+            filterable: false,
+          },
+        },
+      ).expect((res) => expectNoGraphqlErrors(res.body));
+    };
+
+    await createDefinition({
+      id: REQ_TEXT_DEF_ID,
+      key: `e2eReqText${RUN_KEY}`,
+      groupId: GROUP_ID,
+      type: 'TEXT',
+      required: true,
+    });
+    await createDefinition({
+      id: NUMBER_DEF_ID,
+      key: `e2eNumber${RUN_KEY}`,
+      groupId: GROUP_ID,
+      type: 'NUMBER',
+      scale: 2,
+      required: false,
+    });
+    await createDefinition({
+      id: SELECT_DEF_ID,
+      key: `e2eSelect${RUN_KEY}`,
+      groupId: GROUP_ID,
+      type: 'SELECT',
+      required: false,
+    });
+    await createDefinition({
+      id: MULTI_DEF_ID,
+      key: `e2eMulti${RUN_KEY}`,
+      groupId: GROUP_ID,
+      type: 'MULTISELECT',
+      required: false,
+    });
+    // Not required YET — flipped to required: true in the LAST describe block below.
+    await createDefinition({
+      id: LATE_REQUIRED_DEF_ID,
+      key: `e2eLateRequired${RUN_KEY}`,
+      groupId: GROUP_ID,
+      type: 'TEXT',
+      required: false,
+    });
+    await createDefinition({
+      id: UNASSOCIATED_DEF_ID,
+      key: `e2eUnassocDef${RUN_KEY}`,
+      groupId: UNASSOCIATED_GROUP_ID,
+      type: 'TEXT',
+      required: false,
+    });
+
+    const createOption = async (id: string, definitionId: string, code: string) => {
+      await toolsRequest(
+        `mutation ($payload: ToolsCreateCustomFieldOptionInput!) {
+          toolsCreateCustomFieldOption(payload: $payload) { id }
+        }`,
+        { payload: { id, definitionId, code, labelI18n: { en: code } } },
+      ).expect((res) => expectNoGraphqlErrors(res.body));
+    };
+
+    await createOption(OPTION_A_ID, SELECT_DEF_ID, `optA${RUN_KEY}`);
+    await createOption(OPTION_B_ID, SELECT_DEF_ID, `optB${RUN_KEY}`);
+    await createOption(MULTI_OPTION_A_ID, MULTI_DEF_ID, `moptA${RUN_KEY}`);
+    await createOption(MULTI_OPTION_B_ID, MULTI_DEF_ID, `moptB${RUN_KEY}`);
+
+    // A parent every FixtureCustomFieldChild row below can reference via parentId (satisfies
+    // the required TEXT definition — the parent's own custom-field write path is atomic too).
+    await createParent(CHILD_HOST_PARENT_ID, `hostParent${RUN_KEY}`, 'Child host parent', [
+      { definitionId: REQ_TEXT_DEF_ID, value: 'host-required' },
+    ]).expect((res) => expectNoGraphqlErrors(res.body));
+  }, 60_000);
+
+  /** COMPLETE-ON-FAILURE cleanup (mirrors the tenant-scoping precedent) — every delete is
+   * attempted even if an earlier one fails, so a single unexpected leftover row never hides the
+   * rest, and `app.close()` always runs. FK order: value rows → child rows → parent i18n rows →
+   * parent rows → tools options → tools definitions → tools groups → the account. */
+  afterAll(async () => {
+    const failures: string[] = [];
+    const allParentIds = [
+      PARENT_RW_ID,
+      CHILD_HOST_PARENT_ID,
+      PARENT_CLEARED_REQUIRED_ID,
+      PARENT_MISSING_REQUIRED_ID,
+      PARENT_REQUIRED_NULL_ID,
+      PARENT_REQUIRED_EMPTY_ARRAY_ID,
+      PARENT_TEXT_OBJECT_ID,
+      PARENT_UNKNOWN_DEF_ID,
+      PARENT_UNASSOCIATED_DEF_ID,
+      PARENT_WRONG_TYPE_ID,
+      PARENT_FOREIGN_OPTION_ID,
+      PARENT_DUPLICATE_DEF_ID,
+      PARENT_BULK_VALID_ID,
+      PARENT_BULK_INVALID_ID,
+      PARENT_BULK_NO_VALUES_ID,
+      PARENT_TX_ROLLBACK_ID,
+      PARENT_TX_ROLLBACK_INSIDE_TX_ID,
+      PARENT_FILTER_A_ID,
+      PARENT_FILTER_B_ID,
+      PARENT_FILTER_C_ID,
+      PARENT_LATE_ID,
+      PARENT_DELETE_ID,
+    ];
+    const allChildIds = [
+      CHILD_RW_ID,
+      CHILD_CLEARED_REQUIRED_ID,
+      CHILD_MISSING_REQUIRED_ID,
+      CHILD_BULK_NO_VALUES_ID,
+      CHILD_UNKNOWN_DEF_ID,
+      CHILD_UNASSOCIATED_DEF_ID,
+      CHILD_WRONG_TYPE_ID,
+      CHILD_FOREIGN_OPTION_ID,
+      CHILD_DUPLICATE_DEF_ID,
+      CHILD_BULK_VALID_ID,
+      CHILD_BULK_INVALID_ID,
+      CHILD_UPSERT_REJECTED_ID,
+      CHILD_TX_ROLLBACK_ID,
+      CHILD_TX_ROLLBACK_INSIDE_TX_ID,
+      CHILD_FILTER_A_ID,
+      CHILD_FILTER_B_ID,
+      CHILD_LATE_ID,
+      CHILD_DELETE_ID,
+    ];
+
+    if (db) {
+      const statements: SQL[] = [
+        sql`DELETE FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id IN (${sqlIdList(allChildIds)})`,
+        sql`DELETE FROM fixture_custom_field_child WHERE id IN (${sqlIdList(allChildIds)})`,
+        sql`DELETE FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id IN (${sqlIdList(allParentIds)})`,
+        sql`DELETE FROM fixture_custom_field_parent_i18n WHERE custom_field_parent_id IN (${sqlIdList(allParentIds)})`,
+        sql`DELETE FROM fixture_custom_field_parent WHERE id IN (${sqlIdList(allParentIds)})`,
+        sql`DELETE FROM tools_custom_field_option WHERE id IN (${OPTION_A_ID}, ${OPTION_B_ID}, ${MULTI_OPTION_A_ID}, ${MULTI_OPTION_B_ID})`,
+        sql`DELETE FROM tools_custom_field_definition WHERE id IN (${REQ_TEXT_DEF_ID}, ${NUMBER_DEF_ID}, ${SELECT_DEF_ID}, ${MULTI_DEF_ID}, ${LATE_REQUIRED_DEF_ID}, ${UNASSOCIATED_DEF_ID})`,
+        sql`DELETE FROM tools_custom_field_group WHERE id IN (${GROUP_ID}, ${UNASSOCIATED_GROUP_ID})`,
+        sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`,
+      ];
+      for (const statement of statements) {
+        try {
+          await db.execute(statement);
+        } catch (error) {
+          failures.push(error instanceof Error ? error.message : String(error));
+        }
+      }
+    }
+
+    delete process.env.OAUTH_STRATEGY;
+    delete process.env.OAUTH_PRIVATE_KEY_PATH;
+    delete process.env.OAUTH_PUBLIC_KEY_PATH;
+    rmSync(tmpKeysDir, { recursive: true, force: true });
+    await app?.close();
+
+    if (failures.length > 0) {
+      throw new Error(`e2e cleanup left rows behind:\n- ${failures.join('\n- ')}`);
+    }
+  }, 30_000);
+
+  // ── Request builders ─────────────────────────────────────────────────────────────────────
+  function toolsRequest(query: string, variables?: Record<string, unknown>) {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', 'application/json')
+      .send({ query, variables });
+  }
+
+  // Parent create/update need `Content-Language` (i18nStrategy: table) — the child and the tools
+  // aggregates ignore the header, so reusing it everywhere is harmless.
+  function parentRequest(query: string, variables?: Record<string, unknown>) {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', 'en')
+      .send({ query, variables });
+  }
+
+  // The child aggregate carries no i18n at all — no `Content-Language` header needed. Reuses
+  // the same request shape as `toolsRequest`.
+  const childRequest = toolsRequest;
+
+  function expectNoGraphqlErrors(body: { errors?: unknown[] }): void {
+    expect(body.errors).toBeUndefined();
+  }
+
+  function createParent(
+    id: string,
+    code: string,
+    name: string,
+    customFieldValues?: { definitionId: string; value: unknown }[],
+  ) {
+    return parentRequest(
+      `mutation ($payload: FixtureCreateCustomFieldParentInput!) {
+        fixtureCreateCustomFieldParent(payload: $payload) {
+          id code name
+          customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+        }
+      }`,
+      { payload: { id, code, name, customFieldValues } },
+    );
+  }
+
+  function updateParentById(payload: Record<string, unknown>) {
+    return parentRequest(
+      `mutation ($payload: FixtureUpdateCustomFieldParentByIdInput!) {
+        fixtureUpdateCustomFieldParentById(payload: $payload) {
+          id code name
+          customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+        }
+      }`,
+      { payload },
+    );
+  }
+
+  function findParentById(id: string, withCustomFieldValues = true) {
+    return parentRequest(
+      `query ($id: ID, $constraint: QueryStatementInput) {
+        fixtureFindCustomFieldParentById(id: $id, constraint: $constraint) {
+          id code name
+          customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+        }
+      }`,
+      {
+        id,
+        constraint: withCustomFieldValues ? { relations: { customFieldValues: true } } : {},
+      },
+    );
+  }
+
+  function createChild(
+    id: string,
+    parentId: string,
+    code: string,
+    name: string,
+    customFieldValues?: { definitionId: string; value: unknown }[],
+  ) {
+    return childRequest(
+      `mutation ($payload: FixtureCreateCustomFieldChildInput!) {
+        fixtureCreateCustomFieldChild(payload: $payload) {
+          id code name
+          customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+        }
+      }`,
+      { payload: { id, parentId, code, name, customFieldValues } },
+    );
+  }
+
+  function updateChildById(payload: Record<string, unknown>) {
+    return childRequest(
+      `mutation ($payload: FixtureUpdateCustomFieldChildByIdInput!) {
+        fixtureUpdateCustomFieldChildById(payload: $payload) {
+          id code name
+          customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+        }
+      }`,
+      { payload },
+    );
+  }
+
+  function findChildById(id: string) {
+    return childRequest(
+      `query ($id: ID, $constraint: QueryStatementInput) {
+        fixtureFindCustomFieldChildById(id: $id, constraint: $constraint) {
+          id code name
+          customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+        }
+      }`,
+      { id, constraint: { relations: { customFieldValues: true } } },
+    );
+  }
+
+  // Deleting via the FALLBACK language (APP_FALLBACK_LANG=es, backend/.env) is what deletes the
+  // whole aggregate — base row + every i18n companion (design.md D7, see the handler's own
+  // `isFallbackLang` branch). `parentRequest` pins 'en', which is NOT the fallback here, and
+  // would only delete that one translation's companion row.
+  function deleteParentById(id: string) {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', 'es')
+      .send({
+        query: `mutation ($id: ID!) {
+          fixtureDeleteCustomFieldParentById(id: $id) { id }
+        }`,
+        variables: { id },
+      });
+  }
+
+  function deleteChildById(id: string) {
+    return childRequest(
+      `mutation ($id: ID!) {
+        fixtureDeleteCustomFieldChildById(id: $id) { id }
+      }`,
+      { id },
+    );
+  }
+
+  // T-163 fix 2: the CREATE mutation is ALSO the add-translation entry point for the table i18n
+  // strategy (the create SERVICE reuses the existing base row when `id` already exists) — `code`
+  // is ignored by the service on that branch but still required by the SDL input, so any value
+  // is fine here.
+  function createParentTranslation(
+    id: string,
+    langHeader: string,
+    name: string,
+    customFieldValues?: { definitionId: string; value: unknown }[],
+  ) {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', 'application/json')
+      .set('Content-Language', langHeader)
+      .send({
+        query: `mutation ($payload: FixtureCreateCustomFieldParentInput!) {
+          fixtureCreateCustomFieldParent(payload: $payload) {
+            id code name
+            customFieldValues { id definitionId valueText valueNumber valueOptionId valueOptionIds }
+          }
+        }`,
+        variables: { payload: { id, code: 'ignored-on-translation', name, customFieldValues } },
+      });
+  }
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.2 — write / read
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('write and read — create persists parent + values, update upserts/nulls/leaves-untouched', () => {
+    it('FixtureCustomFieldParent: create with values, then find-by-id returns typed rows (NUMBER rounded)', async () => {
+      const createRes = await createParent(PARENT_RW_ID, `rw-parent-${RUN_KEY}`, 'RW Parent', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'Alpha original' },
+        { definitionId: NUMBER_DEF_ID, value: 33.3333 },
+        { definitionId: SELECT_DEF_ID, value: OPTION_A_ID },
+        { definitionId: MULTI_DEF_ID, value: [MULTI_OPTION_A_ID, MULTI_OPTION_B_ID] },
+      ]);
+      expectNoGraphqlErrors(createRes.body);
+      expect(createRes.body.data.fixtureCreateCustomFieldParent.id).toBe(PARENT_RW_ID);
+
+      const findRes = await findParentById(PARENT_RW_ID);
+      expectNoGraphqlErrors(findRes.body);
+      const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+        // `GraphQLFloat` in this codebase's SDL is a custom PASSTHROUGH scalar (same
+        // convention as `GraphQLISODateTime`) — it does not coerce a Postgres `numeric`
+        // string to a JS number, so the wire value stays a string.
+        valueNumber: string | null;
+        valueOptionId: string | null;
+        valueOptionIds: string[] | null;
+      }[];
+      expect(values).toHaveLength(4);
+
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Alpha original');
+      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe('33.33'); // rounded to scale: 2
+      expect(byDef[SELECT_DEF_ID].valueOptionId).toBe(OPTION_A_ID);
+      expect(new Set(byDef[MULTI_DEF_ID].valueOptionIds)).toEqual(
+        new Set([MULTI_OPTION_A_ID, MULTI_OPTION_B_ID]),
+      );
+
+      const dbRows = await selectRows(
+        db,
+        sql`SELECT count(*)::int AS n FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_RW_ID}`,
+      );
+      expect(dbRows[0]['n']).toBe(4);
+    });
+
+    it('FixtureCustomFieldParent: update upserts a resubmitted value, nulls delete, unsubmitted stays untouched', async () => {
+      const updateRes = await updateParentById({
+        id: PARENT_RW_ID,
+        customFieldValues: [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'Alpha updated' }, // upsert
+          { definitionId: SELECT_DEF_ID, value: OPTION_B_ID }, // upsert
+          { definitionId: MULTI_DEF_ID, value: null }, // delete
+          // NUMBER_DEF_ID is not submitted — must stay untouched
+        ],
+      });
+      expectNoGraphqlErrors(updateRes.body);
+
+      const findRes = await findParentById(PARENT_RW_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+        valueNumber: string | null; // passthrough scalar — see the create test above
+        valueOptionId: string | null;
+      }[];
+      expect(values).toHaveLength(3); // MULTI_DEF_ID row deleted
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Alpha updated');
+      expect(byDef[SELECT_DEF_ID].valueOptionId).toBe(OPTION_B_ID);
+      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe('33.33'); // untouched
+      expect(byDef[MULTI_DEF_ID]).toBeUndefined();
+
+      // The resubmitted REQ_TEXT_DEF_ID value updated its OWN row — no duplicate.
+      const reqTextRows = await selectRows(
+        db,
+        sql`SELECT count(*)::int AS n FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_RW_ID} AND definition_id = ${REQ_TEXT_DEF_ID}`,
+      );
+      expect(reqTextRows[0]['n']).toBe(1);
+    });
+
+    it('FixtureCustomFieldChild: create with values, then find-by-id returns typed rows (NUMBER rounded)', async () => {
+      const createRes = await createChild(
+        CHILD_RW_ID,
+        CHILD_HOST_PARENT_ID,
+        `rw-child-${RUN_KEY}`,
+        'RW Child',
+        [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'Child Alpha original' },
+          { definitionId: NUMBER_DEF_ID, value: 15.678 },
+          { definitionId: SELECT_DEF_ID, value: OPTION_A_ID },
+          { definitionId: MULTI_DEF_ID, value: [MULTI_OPTION_A_ID] },
+        ],
+      );
+      expectNoGraphqlErrors(createRes.body);
+      expect(createRes.body.data.fixtureCreateCustomFieldChild.id).toBe(CHILD_RW_ID);
+
+      const findRes = await findChildById(CHILD_RW_ID);
+      expectNoGraphqlErrors(findRes.body);
+      const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+        valueNumber: string | null; // passthrough scalar — see the parent create test above
+        valueOptionId: string | null;
+        valueOptionIds: string[] | null;
+      }[];
+      expect(values).toHaveLength(4);
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Child Alpha original');
+      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe('15.68'); // rounded to scale: 2
+      expect(byDef[SELECT_DEF_ID].valueOptionId).toBe(OPTION_A_ID);
+      expect(byDef[MULTI_DEF_ID].valueOptionIds).toEqual([MULTI_OPTION_A_ID]);
+    });
+
+    it('FixtureCustomFieldChild: update upserts a resubmitted value, nulls delete, unsubmitted stays untouched', async () => {
+      const updateRes = await updateChildById({
+        id: CHILD_RW_ID,
+        customFieldValues: [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'Child Alpha updated' },
+          { definitionId: SELECT_DEF_ID, value: null }, // delete (SELECT_DEF not required)
+          // NUMBER_DEF_ID and MULTI_DEF_ID not submitted — untouched
+        ],
+      });
+      expectNoGraphqlErrors(updateRes.body);
+
+      const findRes = await findChildById(CHILD_RW_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+        valueOptionId: string | null;
+        valueOptionIds: string[] | null;
+      }[];
+      expect(values).toHaveLength(3); // SELECT_DEF_ID row deleted
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Child Alpha updated');
+      expect(byDef[SELECT_DEF_ID]).toBeUndefined();
+      expect(byDef[MULTI_DEF_ID].valueOptionIds).toEqual([MULTI_OPTION_A_ID]); // untouched
+    });
+
+    it('FixtureCustomFieldParent: an update touching only a static field, with NO customFieldValues, succeeds when the required value is already persisted (T-163 fix 6b)', async () => {
+      const res = await updateParentById({ id: PARENT_RW_ID, name: 'RW Parent renamed' });
+      expectNoGraphqlErrors(res.body);
+      expect(res.body.data.fixtureUpdateCustomFieldParentById.name).toBe('RW Parent renamed');
+
+      // The required value, persisted by an earlier test in this block, is untouched.
+      const findRes = await findParentById(PARENT_RW_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+      }[];
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Alpha updated');
+    });
+
+    it('FixtureCustomFieldChild: an update touching only a static field, with NO customFieldValues, succeeds when the required value is already persisted (T-163 fix 6b)', async () => {
+      const res = await updateChildById({ id: CHILD_RW_ID, name: 'RW Child renamed' });
+      expectNoGraphqlErrors(res.body);
+      expect(res.body.data.fixtureUpdateCustomFieldChildById.name).toBe('RW Child renamed');
+
+      const findRes = await findChildById(CHILD_RW_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+      }[];
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Child Alpha updated');
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.2b — delete by id cascades to the custom-field value rows (T-163 fix 1)
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('delete by id cascades to custom field values (T-163 fix 1)', () => {
+    it('FixtureCustomFieldParent: delete by id succeeds (200) and leaves 0 value rows (ON DELETE CASCADE)', async () => {
+      const createRes = await createParent(
+        PARENT_DELETE_ID,
+        `delete-parent-${RUN_KEY}`,
+        'Delete me',
+        [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'about to be deleted' },
+          { definitionId: NUMBER_DEF_ID, value: 1 },
+        ],
+      );
+      expectNoGraphqlErrors(createRes.body);
+
+      const beforeRows = await selectRows(
+        db,
+        sql`SELECT count(*)::int AS n FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_DELETE_ID}`,
+      );
+      expect(beforeRows[0]['n']).toBe(2);
+
+      const deleteRes = await deleteParentById(PARENT_DELETE_ID);
+      expect(deleteRes.status).toBe(200);
+      expectNoGraphqlErrors(deleteRes.body);
+      expect(deleteRes.body.data.fixtureDeleteCustomFieldParentById.id).toBe(PARENT_DELETE_ID);
+
+      const afterValueRows = await selectRows(
+        db,
+        sql`SELECT count(*)::int AS n FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_DELETE_ID}`,
+      );
+      expect(afterValueRows[0]['n']).toBe(0);
+
+      const afterParentRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_DELETE_ID}`,
+      );
+      expect(afterParentRows).toHaveLength(0);
+    });
+
+    it('FixtureCustomFieldChild: delete by id succeeds (200) and leaves 0 value rows (ON DELETE CASCADE)', async () => {
+      const createRes = await createChild(
+        CHILD_DELETE_ID,
+        CHILD_HOST_PARENT_ID,
+        `delete-child-${RUN_KEY}`,
+        'Delete me too',
+        [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'about to be deleted' },
+          { definitionId: NUMBER_DEF_ID, value: 2 },
+        ],
+      );
+      expectNoGraphqlErrors(createRes.body);
+
+      const beforeRows = await selectRows(
+        db,
+        sql`SELECT count(*)::int AS n FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_DELETE_ID}`,
+      );
+      expect(beforeRows[0]['n']).toBe(2);
+
+      const deleteRes = await deleteChildById(CHILD_DELETE_ID);
+      expect(deleteRes.status).toBe(200);
+      expectNoGraphqlErrors(deleteRes.body);
+      expect(deleteRes.body.data.fixtureDeleteCustomFieldChildById.id).toBe(CHILD_DELETE_ID);
+
+      const afterValueRows = await selectRows(
+        db,
+        sql`SELECT count(*)::int AS n FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_DELETE_ID}`,
+      );
+      expect(afterValueRows[0]['n']).toBe(0);
+
+      const afterChildRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_DELETE_ID}`,
+      );
+      expect(afterChildRows).toHaveLength(0);
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.2c — add-translation resulting-state semantics (T-163 fix 2)
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('add-translation to an existing table-i18n hasCustomFields record (T-163 fix 2)', () => {
+    it('add a translation (es) to PARENT_RW_ID, which already holds its required value, without customFieldValues — succeeds, values unchanged', async () => {
+      const beforeRes = await findParentById(PARENT_RW_ID);
+      expectNoGraphqlErrors(beforeRes.body);
+      const beforeValues = beforeRes.body.data.fixtureFindCustomFieldParentById.customFieldValues;
+      expect(beforeValues.length).toBeGreaterThan(0);
+
+      // Before the fix: the create handler always ran buildWritePlan(..., 'create'), which
+      // ignores persisted values and rejects (400) because no customFieldValues were submitted
+      // to satisfy the required definition — even though it is already on the row.
+      const translationRes = await createParentTranslation(PARENT_RW_ID, 'es', 'RW Parent (es)');
+      expectNoGraphqlErrors(translationRes.body);
+      expect(translationRes.body.data.fixtureCreateCustomFieldParent.id).toBe(PARENT_RW_ID);
+
+      const afterRes = await findParentById(PARENT_RW_ID);
+      const afterValues = afterRes.body.data.fixtureFindCustomFieldParentById.customFieldValues;
+      expect(afterValues).toEqual(beforeValues);
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.3 — rejections (each must leave nothing written)
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('rejections leave nothing written', () => {
+    describe('FixtureCustomFieldParent', () => {
+      it('create: missing required value is rejected (400), nothing persisted', async () => {
+        const res = await createParent(PARENT_MISSING_REQUIRED_ID, `missing-req-${RUN_KEY}`, 'X', [
+          { definitionId: NUMBER_DEF_ID, value: 1 },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_MISSING_REQUIRED_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a required definition explicitly sent as value: null is rejected (400), nothing persisted (T-163 fix 6a)', async () => {
+        const res = await createParent(PARENT_REQUIRED_NULL_ID, `req-null-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: null },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_REQUIRED_NULL_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a required definition explicitly sent as value: [] is rejected (400), nothing persisted (T-163 fix 6a)', async () => {
+        // `isEmpty` in buildWritePlan treats a non-null EMPTY ARRAY as missing regardless of the
+        // definition's own type — exercised here against the catalog's only required definition
+        // (TEXT), the same generic check a required MULTISELECT would hit.
+        const res = await createParent(
+          PARENT_REQUIRED_EMPTY_ARRAY_ID,
+          `req-empty-arr-${RUN_KEY}`,
+          'X',
+          [{ definitionId: REQ_TEXT_DEF_ID, value: [] }],
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_REQUIRED_EMPTY_ARRAY_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('update: clearing the persisted required value is rejected (400), row unchanged', async () => {
+        const createRes = await createParent(
+          PARENT_CLEARED_REQUIRED_ID,
+          `cleared-req-${RUN_KEY}`,
+          'X',
+          [{ definitionId: REQ_TEXT_DEF_ID, value: 'keep me' }],
+        );
+        expectNoGraphqlErrors(createRes.body);
+
+        const updateRes = await updateParentById({
+          id: PARENT_CLEARED_REQUIRED_ID,
+          customFieldValues: [{ definitionId: REQ_TEXT_DEF_ID, value: null }],
+        });
+        expectGraphqlRejection(updateRes.body, 400, 'tools.error.customFieldValueRequired');
+
+        const rows = await selectRows(
+          db,
+          sql`SELECT value_text FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_CLEARED_REQUIRED_ID} AND definition_id = ${REQ_TEXT_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(1);
+        expect(rows[0]['value_text']).toBe('keep me');
+      });
+
+      it('update: a non-existent id, with customFieldValues satisfying a required definition, is rejected 404 — not 400 (T-163 fix 4)', async () => {
+        // Before the fix: buildWritePlan ran BEFORE the existence check, so a missing id
+        // surfaced whatever buildWritePlan decided (400 if the payload happened to fail
+        // validation, or worse — a write plan built and applied against a row that isn't there).
+        // The existence check must win regardless of whether the payload itself is valid.
+        const res = await updateParentById({
+          id: randomUUID(),
+          customFieldValues: [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'irrelevant, id does not exist' },
+          ],
+        });
+        expectGraphqlRejection(res.body, 404);
+      });
+
+      it('create: an unknown definitionId is rejected (404), nothing persisted', async () => {
+        const res = await createParent(PARENT_UNKNOWN_DEF_ID, `unknown-def-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+          { definitionId: randomUUID(), value: 'ghost' },
+        ]);
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_UNKNOWN_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a definition from a group not associated with the entity is rejected (404), nothing persisted', async () => {
+        const res = await createParent(PARENT_UNASSOCIATED_DEF_ID, `unassoc-def-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+          { definitionId: UNASSOCIATED_DEF_ID, value: 'not for me' },
+        ]);
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotAssociated');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_UNASSOCIATED_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a NUMBER value of the wrong type is rejected (400), nothing persisted', async () => {
+        const res = await createParent(PARENT_WRONG_TYPE_ID, `wrong-type-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+          { definitionId: NUMBER_DEF_ID, value: 'not-a-number' },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidType');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_WRONG_TYPE_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a TEXT definition receiving an object is rejected (400), nothing persisted (T-163 fix 6d)', async () => {
+        const res = await createParent(PARENT_TEXT_OBJECT_ID, `text-object-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: { a: 1 } },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidType');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_TEXT_OBJECT_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: an option id belonging to a DIFFERENT definition is rejected (400), nothing persisted', async () => {
+        const res = await createParent(PARENT_FOREIGN_OPTION_ID, `foreign-option-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+          // OPTION_A_ID belongs to SELECT_DEF_ID, not MULTI_DEF_ID
+          { definitionId: MULTI_DEF_ID, value: [OPTION_A_ID] },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidOption');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_FOREIGN_OPTION_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a duplicated definitionId in the payload is rejected (400), nothing persisted', async () => {
+        const res = await createParent(PARENT_DUPLICATE_DEF_ID, `dup-def-${RUN_KEY}`, 'X', [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+          { definitionId: NUMBER_DEF_ID, value: 1 },
+          { definitionId: NUMBER_DEF_ID, value: 2 },
+        ]);
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueDuplicateDefinition');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_DUPLICATE_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('createBatch: an item carrying non-empty customFieldValues rejects the WHOLE batch (400), nothing persisted', async () => {
+        const res = await parentRequest(
+          `mutation ($payload: [FixtureCreateCustomFieldParentInput]!) {
+            fixtureCreateCustomFieldParents(payload: $payload)
+          }`,
+          {
+            payload: [
+              { id: PARENT_BULK_VALID_ID, code: `bulk-valid-${RUN_KEY}`, name: 'X' },
+              {
+                id: PARENT_BULK_INVALID_ID,
+                code: `bulk-invalid-${RUN_KEY}`,
+                name: 'X',
+                customFieldValues: [{ definitionId: REQ_TEXT_DEF_ID, value: 'nope' }],
+              },
+            ],
+          },
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueBulkNotAllowed');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id IN (${PARENT_BULK_VALID_ID}, ${PARENT_BULK_INVALID_ID})`,
+        );
+        expect(rows).toHaveLength(0); // neither batch item was written
+      });
+
+      it('createBatch: an item WITHOUT customFieldValues succeeds even though a required definition exists (T-163 fix 6c)', async () => {
+        // FixtureCustomFieldParent is i18nStrategy: table — parentRequest already carries
+        // Content-Language: en, which the createBatch resolver now forwards as
+        // meta: { contentLanguage } (T-163 fix B; previously dropped, unconditionally breaking
+        // createBatch for any table-i18n module).
+        const res = await parentRequest(
+          `mutation ($payload: [FixtureCreateCustomFieldParentInput]!) {
+            fixtureCreateCustomFieldParents(payload: $payload)
+          }`,
+          {
+            payload: [
+              { id: PARENT_BULK_NO_VALUES_ID, code: `bulk-no-values-${RUN_KEY}`, name: 'X' },
+            ],
+          },
+        );
+        expectNoGraphqlErrors(res.body);
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_BULK_NO_VALUES_ID}`,
+        );
+        expect(rows).toHaveLength(1); // written despite REQ_TEXT_DEF_ID being required — createBatch runs no required check
+      });
+    });
+
+    describe('FixtureCustomFieldChild', () => {
+      it('create: missing required value is rejected (400), nothing persisted', async () => {
+        const res = await createChild(
+          CHILD_MISSING_REQUIRED_ID,
+          CHILD_HOST_PARENT_ID,
+          `missing-req-${RUN_KEY}`,
+          'X',
+          [{ definitionId: NUMBER_DEF_ID, value: 1 }],
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_MISSING_REQUIRED_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('update: clearing the persisted required value is rejected (400), row unchanged', async () => {
+        const createRes = await createChild(
+          CHILD_CLEARED_REQUIRED_ID,
+          CHILD_HOST_PARENT_ID,
+          `cleared-req-${RUN_KEY}`,
+          'X',
+          [{ definitionId: REQ_TEXT_DEF_ID, value: 'keep me' }],
+        );
+        expectNoGraphqlErrors(createRes.body);
+
+        const updateRes = await updateChildById({
+          id: CHILD_CLEARED_REQUIRED_ID,
+          customFieldValues: [{ definitionId: REQ_TEXT_DEF_ID, value: null }],
+        });
+        expectGraphqlRejection(updateRes.body, 400, 'tools.error.customFieldValueRequired');
+
+        const rows = await selectRows(
+          db,
+          sql`SELECT value_text FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_CLEARED_REQUIRED_ID} AND definition_id = ${REQ_TEXT_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(1);
+        expect(rows[0]['value_text']).toBe('keep me');
+      });
+
+      it('update: a non-existent id, with customFieldValues satisfying a required definition, is rejected 404 — not 400 (T-163 fix 4)', async () => {
+        const res = await updateChildById({
+          id: randomUUID(),
+          customFieldValues: [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'irrelevant, id does not exist' },
+          ],
+        });
+        expectGraphqlRejection(res.body, 404);
+      });
+
+      it('create: an unknown definitionId is rejected (404), nothing persisted', async () => {
+        const res = await createChild(
+          CHILD_UNKNOWN_DEF_ID,
+          CHILD_HOST_PARENT_ID,
+          `unknown-def-${RUN_KEY}`,
+          'X',
+          [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+            { definitionId: randomUUID(), value: 'ghost' },
+          ],
+        );
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_UNKNOWN_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a definition from a group not associated with the entity is rejected (404), nothing persisted', async () => {
+        const res = await createChild(
+          CHILD_UNASSOCIATED_DEF_ID,
+          CHILD_HOST_PARENT_ID,
+          `unassoc-def-${RUN_KEY}`,
+          'X',
+          [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+            { definitionId: UNASSOCIATED_DEF_ID, value: 'not for me' },
+          ],
+        );
+        expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotAssociated');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_UNASSOCIATED_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a NUMBER value of the wrong type is rejected (400), nothing persisted', async () => {
+        const res = await createChild(
+          CHILD_WRONG_TYPE_ID,
+          CHILD_HOST_PARENT_ID,
+          `wrong-type-${RUN_KEY}`,
+          'X',
+          [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+            { definitionId: NUMBER_DEF_ID, value: 'not-a-number' },
+          ],
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidType');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_WRONG_TYPE_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: an option id belonging to a DIFFERENT definition is rejected (400), nothing persisted', async () => {
+        const res = await createChild(
+          CHILD_FOREIGN_OPTION_ID,
+          CHILD_HOST_PARENT_ID,
+          `foreign-option-${RUN_KEY}`,
+          'X',
+          [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+            { definitionId: MULTI_DEF_ID, value: [OPTION_A_ID] },
+          ],
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidOption');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_FOREIGN_OPTION_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('create: a duplicated definitionId in the payload is rejected (400), nothing persisted', async () => {
+        const res = await createChild(
+          CHILD_DUPLICATE_DEF_ID,
+          CHILD_HOST_PARENT_ID,
+          `dup-def-${RUN_KEY}`,
+          'X',
+          [
+            { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+            { definitionId: NUMBER_DEF_ID, value: 1 },
+            { definitionId: NUMBER_DEF_ID, value: 2 },
+          ],
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueDuplicateDefinition');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_DUPLICATE_DEF_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('createBatch: an item carrying non-empty customFieldValues rejects the WHOLE batch (400), nothing persisted', async () => {
+        const res = await childRequest(
+          `mutation ($payload: [FixtureCreateCustomFieldChildInput]!) {
+            fixtureCreateCustomFieldChildren(payload: $payload)
+          }`,
+          {
+            payload: [
+              {
+                id: CHILD_BULK_VALID_ID,
+                parentId: CHILD_HOST_PARENT_ID,
+                code: `bulk-valid-${RUN_KEY}`,
+                name: 'X',
+              },
+              {
+                id: CHILD_BULK_INVALID_ID,
+                parentId: CHILD_HOST_PARENT_ID,
+                code: `bulk-invalid-${RUN_KEY}`,
+                name: 'X',
+                customFieldValues: [{ definitionId: REQ_TEXT_DEF_ID, value: 'nope' }],
+              },
+            ],
+          },
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueBulkNotAllowed');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id IN (${CHILD_BULK_VALID_ID}, ${CHILD_BULK_INVALID_ID})`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+
+      it('createBatch: an item WITHOUT customFieldValues succeeds even though a required definition exists (T-163 fix 6c)', async () => {
+        const res = await childRequest(
+          `mutation ($payload: [FixtureCreateCustomFieldChildInput]!) {
+            fixtureCreateCustomFieldChildren(payload: $payload)
+          }`,
+          {
+            payload: [
+              {
+                id: CHILD_BULK_NO_VALUES_ID,
+                parentId: CHILD_HOST_PARENT_ID,
+                code: `bulk-no-values-${RUN_KEY}`,
+                name: 'X',
+              },
+            ],
+          },
+        );
+        expectNoGraphqlErrors(res.body);
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_BULK_NO_VALUES_ID}`,
+        );
+        expect(rows).toHaveLength(1); // written despite REQ_TEXT_DEF_ID being required — createBatch runs no required check
+      });
+
+      it('upsert: non-empty customFieldValues is rejected (400), nothing persisted — design.md D8 (no upsert on the parent)', async () => {
+        const res = await childRequest(
+          `mutation ($payload: FixtureUpdateCustomFieldChildByIdInput!) {
+            fixtureUpsertCustomFieldChild(payload: $payload) { id }
+          }`,
+          {
+            payload: {
+              id: CHILD_UPSERT_REJECTED_ID,
+              parentId: CHILD_HOST_PARENT_ID,
+              code: `upsert-reject-${RUN_KEY}`,
+              name: 'X',
+              customFieldValues: [{ definitionId: REQ_TEXT_DEF_ID, value: 'nope' }],
+            },
+          },
+        );
+        expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueBulkNotAllowed');
+        const rows = await selectRows(
+          db,
+          sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_UPSERT_REJECTED_ID}`,
+        );
+        expect(rows).toHaveLength(0);
+      });
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.4 — transaction: a rejected custom-field value leaves neither the base row nor (for the
+  // table-i18n parent) its companion translation row.
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('transactional rollback on a rejected custom-field value', () => {
+    it('FixtureCustomFieldParent (i18nStrategy: table): neither the base row nor the i18n companion row exists', async () => {
+      const res = await createParent(PARENT_TX_ROLLBACK_ID, `tx-rollback-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'valid' },
+        { definitionId: randomUUID(), value: 'this one fails' },
+      ]);
+      expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
+
+      const baseRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_TX_ROLLBACK_ID}`,
+      );
+      expect(baseRows).toHaveLength(0);
+
+      const i18nRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent_i18n WHERE custom_field_parent_id = ${PARENT_TX_ROLLBACK_ID}`,
+      );
+      expect(i18nRows).toHaveLength(0);
+
+      const valueRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_TX_ROLLBACK_ID}`,
+      );
+      expect(valueRows).toHaveLength(0);
+    });
+
+    it('FixtureCustomFieldChild: no row is persisted at all', async () => {
+      const res = await createChild(
+        CHILD_TX_ROLLBACK_ID,
+        CHILD_HOST_PARENT_ID,
+        `tx-rollback-${RUN_KEY}`,
+        'X',
+        [
+          { definitionId: REQ_TEXT_DEF_ID, value: 'valid' },
+          { definitionId: randomUUID(), value: 'this one fails' },
+        ],
+      );
+      expectGraphqlRejection(res.body, 404, 'tools.error.customFieldDefinitionNotFound');
+
+      const baseRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_TX_ROLLBACK_ID}`,
+      );
+      expect(baseRows).toHaveLength(0);
+
+      const valueRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_TX_ROLLBACK_ID}`,
+      );
+      expect(valueRows).toHaveLength(0);
+    });
+
+    // T-163 fix 5: the two cases above fail inside `buildWritePlan`, BEFORE `db.transaction` ever
+    // opens — they prove nothing is written when validation rejects up front, not that the
+    // transaction itself rolls back a failure that happens INSIDE it. These two cases use the
+    // `FailingParentCustomFieldValueRepository`/`FailingChildCustomFieldValueRepository`
+    // overrides (see the class comments near the top of this file) to fail during
+    // `applyWritePlan`'s value INSERT — after `buildWritePlan` already validated everything, and
+    // after the SAME transaction already wrote the parent base row (and, for the table-i18n
+    // parent, its companion translation row).
+    it('FixtureCustomFieldParent (i18nStrategy: table): a failure DURING the value write (inside the open transaction) leaves neither the base row nor the i18n companion row', async () => {
+      const res = await createParent(
+        PARENT_TX_ROLLBACK_INSIDE_TX_ID,
+        `tx-rollback-inside-${RUN_KEY}`,
+        'X',
+        [{ definitionId: REQ_TEXT_DEF_ID, value: 'passes validation, fails on write' }],
+      );
+      // An uncaught error from inside the transaction is not a generated BadRequestException —
+      // no specific statusCode/translation is asserted here, only that the mutation failed.
+      expect(res.body.errors).toBeDefined();
+
+      const baseRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(baseRows).toHaveLength(0);
+
+      const i18nRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent_i18n WHERE custom_field_parent_id = ${PARENT_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(i18nRows).toHaveLength(0);
+
+      const valueRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent_custom_field_value WHERE custom_field_parent_id = ${PARENT_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(valueRows).toHaveLength(0);
+    });
+
+    it('FixtureCustomFieldChild: a failure DURING the value write (inside the open transaction) leaves no row at all', async () => {
+      const res = await createChild(
+        CHILD_TX_ROLLBACK_INSIDE_TX_ID,
+        CHILD_HOST_PARENT_ID,
+        `tx-rollback-inside-${RUN_KEY}`,
+        'X',
+        [{ definitionId: REQ_TEXT_DEF_ID, value: 'passes validation, fails on write' }],
+      );
+      expect(res.body.errors).toBeDefined();
+
+      const baseRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child WHERE id = ${CHILD_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(baseRows).toHaveLength(0);
+
+      const valueRows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_child_custom_field_value WHERE custom_field_child_id = ${CHILD_TX_ROLLBACK_INSIDE_TX_ID}`,
+      );
+      expect(valueRows).toHaveLength(0);
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.5 — filtering (rows AND count) + boot registration
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('filtering by a nested customFieldValues predicate returns the right rows and count', () => {
+    beforeAll(async () => {
+      await createParent(PARENT_FILTER_A_ID, `filter-a-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'Alpha filter text' },
+        { definitionId: SELECT_DEF_ID, value: OPTION_A_ID },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+      await createParent(PARENT_FILTER_B_ID, `filter-b-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'Beta filter text' },
+        { definitionId: SELECT_DEF_ID, value: OPTION_B_ID },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+      await createParent(PARENT_FILTER_C_ID, `filter-c-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'Alpha filter text too' },
+        { definitionId: SELECT_DEF_ID, value: OPTION_A_ID },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+
+      await createChild(CHILD_FILTER_A_ID, CHILD_HOST_PARENT_ID, `filter-a-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'child alpha' },
+        { definitionId: SELECT_DEF_ID, value: OPTION_A_ID },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+      await createChild(CHILD_FILTER_B_ID, CHILD_HOST_PARENT_ID, `filter-b-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'child beta' },
+        { definitionId: SELECT_DEF_ID, value: OPTION_B_ID },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+    });
+
+    it('FixtureCustomFieldParent: nesting definitionId + valueOptionId eq under customFieldValues narrows rows AND count', async () => {
+      const scopeIds = [PARENT_FILTER_A_ID, PARENT_FILTER_B_ID, PARENT_FILTER_C_ID];
+      const res = await parentRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            where: {
+              and: [
+                { id: { in: scopeIds } },
+                {
+                  customFieldValues: {
+                    and: [
+                      { definitionId: { eq: SELECT_DEF_ID } },
+                      { valueOptionId: { eq: OPTION_A_ID } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      );
+      expectNoGraphqlErrors(res.body);
+      const pagination = res.body.data.fixturePaginateCustomFieldParents;
+      expect(pagination.count).toBe(2);
+      const rowIds = (pagination.rows as { id: string }[]).map((r) => r.id).sort();
+      expect(rowIds).toEqual([PARENT_FILTER_A_ID, PARENT_FILTER_C_ID].sort());
+    });
+
+    it('FixtureCustomFieldParent: nesting definitionId + valueText iLike under customFieldValues narrows rows AND count', async () => {
+      const scopeIds = [PARENT_FILTER_A_ID, PARENT_FILTER_B_ID, PARENT_FILTER_C_ID];
+      const res = await parentRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            where: {
+              and: [
+                { id: { in: scopeIds } },
+                {
+                  customFieldValues: {
+                    and: [
+                      { definitionId: { eq: REQ_TEXT_DEF_ID } },
+                      { valueText: { iLike: '%Beta%' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      );
+      expectNoGraphqlErrors(res.body);
+      const pagination = res.body.data.fixturePaginateCustomFieldParents;
+      expect(pagination.count).toBe(1);
+      expect((pagination.rows as { id: string }[])[0].id).toBe(PARENT_FILTER_B_ID);
+    });
+
+    it('FixtureCustomFieldChild: the same filter shape narrows rows AND count', async () => {
+      const scopeIds = [CHILD_FILTER_A_ID, CHILD_FILTER_B_ID];
+      const res = await childRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldChildren(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            where: {
+              and: [
+                { id: { in: scopeIds } },
+                {
+                  customFieldValues: {
+                    and: [
+                      { definitionId: { eq: SELECT_DEF_ID } },
+                      { valueOptionId: { eq: OPTION_B_ID } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      );
+      expectNoGraphqlErrors(res.body);
+      const pagination = res.body.data.fixturePaginateCustomFieldChildren;
+      expect(pagination.count).toBe(1);
+      expect((pagination.rows as { id: string }[])[0].id).toBe(CHILD_FILTER_B_ID);
+    });
+
+    it('boot registration: both FixtureCustomFieldParent and FixtureCustomFieldChild are active entity types in the tools registry', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT entity_type, is_active, label FROM tools_custom_field_entity WHERE entity_type IN ('FixtureCustomFieldParent', 'FixtureCustomFieldChild')`,
+      );
+      expect(rows).toHaveLength(2);
+      const byType = Object.fromEntries(rows.map((r) => [r['entity_type'], r]));
+      expect(byType['FixtureCustomFieldParent']['is_active']).toBe(true);
+      expect(byType['FixtureCustomFieldChild']['is_active']).toBe(true);
+      expect(byType['FixtureCustomFieldParent']['label']).toBe('Custom Field Parent');
+      expect(byType['FixtureCustomFieldChild']['label']).toBe('Custom Field Child');
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // 5.3 (continued) — a required definition created AFTER a record blocks its updates until
+  // filled. DELIBERATELY LAST: from here on, every FixtureCustomFieldParent/Child create or
+  // update in this file must supply LATE_REQUIRED_DEF_ID.
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('a required definition created after the record blocks its updates until filled', () => {
+    beforeAll(async () => {
+      // Both rows are created BEFORE the definition becomes required — legal at the time.
+      await createParent(PARENT_LATE_ID, `late-required-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+      await createChild(CHILD_LATE_ID, CHILD_HOST_PARENT_ID, `late-required-${RUN_KEY}`, 'X', [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+      ]).then((res) => expectNoGraphqlErrors(res.body));
+
+      // Flip LATE_REQUIRED_DEF_ID to required: true — associated with BOTH entity types via GROUP_ID.
+      const res = await toolsRequest(
+        `mutation ($payload: ToolsUpdateCustomFieldDefinitionByIdInput!) {
+          toolsUpdateCustomFieldDefinitionById(payload: $payload) { id required }
+        }`,
+        { payload: { id: LATE_REQUIRED_DEF_ID, required: true } },
+      );
+      expectNoGraphqlErrors(res.body);
+      expect(res.body.data.toolsUpdateCustomFieldDefinitionById.required).toBe(true);
+    });
+
+    it('FixtureCustomFieldParent: an update with no customFieldValues is rejected (400) — required check runs anyway', async () => {
+      const res = await updateParentById({ id: PARENT_LATE_ID, name: 'renamed but still blocked' });
+      expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+    });
+
+    it('FixtureCustomFieldParent: the same update succeeds once it includes the new required definition', async () => {
+      const res = await updateParentById({
+        id: PARENT_LATE_ID,
+        customFieldValues: [{ definitionId: LATE_REQUIRED_DEF_ID, value: 'now filled' }],
+      });
+      expectNoGraphqlErrors(res.body);
+
+      const findRes = await findParentById(PARENT_LATE_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+      }[];
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[LATE_REQUIRED_DEF_ID].valueText).toBe('now filled');
+    });
+
+    it('FixtureCustomFieldChild: an update with no customFieldValues is rejected (400) — required check runs anyway', async () => {
+      const res = await updateChildById({ id: CHILD_LATE_ID, name: 'renamed but still blocked' });
+      expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueRequired');
+    });
+
+    it('FixtureCustomFieldChild: the same update succeeds once it includes the new required definition', async () => {
+      const res = await updateChildById({
+        id: CHILD_LATE_ID,
+        customFieldValues: [{ definitionId: LATE_REQUIRED_DEF_ID, value: 'now filled' }],
+      });
+      expectNoGraphqlErrors(res.body);
+
+      const findRes = await findChildById(CHILD_LATE_ID);
+      const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+        valueText: string | null;
+      }[];
+      const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
+      expect(byDef[LATE_REQUIRED_DEF_ID].valueText).toBe('now filled');
+    });
+  });
+});
