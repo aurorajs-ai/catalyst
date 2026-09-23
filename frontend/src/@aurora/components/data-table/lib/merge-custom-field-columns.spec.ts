@@ -112,10 +112,9 @@ describe('mergeCustomFieldColumns', () => {
     expect(byId['customField.d-multi'].searchable).toBe(true);
   });
 
-  // add-encrypted-custom-field-type, design.md D4 as committed (owner override): NO synthetic
-  // column at all for an ENCRYPTED definition — the API never returns the value, so a column
-  // would always render an empty cell. mergeCustomFieldColumns filters it out before mapping,
-  // regardless of its searchable/filterable flags.
+  // No synthetic column at all for an ENCRYPTED definition — the API never returns the value,
+  // so a column would always render an empty cell. mergeCustomFieldColumns filters it out
+  // before mapping, regardless of its searchable/filterable flags.
   it('produces NO synthetic column for an encrypted definition, even with searchable/filterable true', () => {
     const merged = mergeCustomFieldColumns(
       staticColumns,

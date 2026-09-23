@@ -1705,13 +1705,12 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
   });
 
   // ════════════════════════════════════════════════════════════════════════════════════════
-  // 5.6 — ENCRYPTED custom fields (add-encrypted-custom-field-type, T-179 AC#4): stored as
-  // ciphertext, masked on every read (GraphQL and REST), recovered server-side through the
-  // value repository, and rejected as a where/order/aggregation target by the masked-property
-  // query guard. DELIBERATELY LAST: LATE_REQUIRED_DEF_ID is already required for both entity
-  // types from the previous block, so every create/update below supplies it too, alongside the
-  // new required ENCRYPTED definition created in THIS block's own beforeAll — nothing before
-  // this point needs to know about it.
+  // ENCRYPTED custom fields: stored as ciphertext, masked on every read (GraphQL and REST),
+  // recovered server-side through the value repository, and rejected as a
+  // where/order/aggregation target by the masked-property query guard. DELIBERATELY LAST:
+  // LATE_REQUIRED_DEF_ID is already required for both entity types from the previous block, so
+  // every create/update below supplies it too, alongside the new required ENCRYPTED definition
+  // created in THIS block's own beforeAll — nothing before this point needs to know about it.
   // ════════════════════════════════════════════════════════════════════════════════════════
   describe('encrypted custom fields — ciphertext storage, masked reads, server-side recovery', () => {
     let parentValueRepository: FixtureDrizzleCustomFieldParentCustomFieldValueRepository;
