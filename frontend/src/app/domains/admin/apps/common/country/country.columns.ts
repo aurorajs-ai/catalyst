@@ -113,7 +113,6 @@ export const getCountryStandaloneColumns = (properties?: {
       label: () =>
         translator?.translate('common.country.AdministrativeAreas') ?? 'AdministrativeAreas',
       sortable: true,
-      searchable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
