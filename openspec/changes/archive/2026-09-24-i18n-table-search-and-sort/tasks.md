@@ -303,11 +303,14 @@
 
 - [x] 11.1 Push and open the PR to `main` in Spanish, with M1-M5, the owner's review point on design
   D7, and the pending release step below in the body.
-- [ ] 11.2 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR
+- [x] 11.2 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR
   (4.3.0 → 4.4.0), because `CoreAddI18nConstraintService` gains a public method and `DrizzleCriteria`
   accepts a new order shape. After the release, raise the scaffold floor in
   `packages/cli/src/templates/backend/application/package.json:33` to `^4.4.0` through the packager
   mechanism. Record both in the PR body as pending owner steps.
+  Done: the owner released 4.4.0 (commit `127633bae`, tag `core-back-v4.4.0`, npm `latest` = 4.4.0).
+  The floor is raised at its source, `scripts/packager/backend/application.mjs`, and mirrored by
+  `node scripts/packager/publish.mjs` into the scaffold `package.json`.
 
 > **No `/business-rules:promote` task.** The proposal declares only `mantiene` and no `Nuevas`.
 > **No `/harness-rules:promote` task.** No such lifecycle exists, and no HR is derogated.
