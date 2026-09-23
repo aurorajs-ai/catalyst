@@ -85,14 +85,25 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
     overrides: {},
     expected: [],
   },
-  // add-encrypted-custom-field-type, design.md D5: buildCustomFieldSubmission is NOT changed —
-  // the existing seed-diff rule already gives ENCRYPTED write-only, kept-on-empty semantics for
-  // free, since the seed is always '' (no row ever carries a value to seed from).
   {
     name: 'an encrypted input left empty on edit is not sent — the stored value is kept',
     definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
     rows: [{ definitionId: 'enc-1' }],
     overrides: {},
+    expected: [],
+  },
+  {
+    name: 'an optional encrypted input typed as whitespace-only on edit is not sent — a blank never deletes the stored value',
+    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
+    rows: [{ definitionId: 'enc-1' }],
+    overrides: { 'enc-1': '   ' },
+    expected: [],
+  },
+  {
+    name: 'a required encrypted input typed as whitespace-only on edit is not sent — a blank never deletes the stored value',
+    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }],
+    rows: [{ definitionId: 'enc-1' }],
+    overrides: { 'enc-1': '   ' },
     expected: [],
   },
   {
