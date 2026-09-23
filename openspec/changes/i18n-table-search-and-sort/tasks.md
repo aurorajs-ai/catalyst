@@ -301,7 +301,7 @@
 
 ## 11. Release
 
-- [ ] 11.1 Push and open the PR to `main` in Spanish, with M1-M5, the owner's review point on design
+- [x] 11.1 Push and open the PR to `main` in Spanish, with M1-M5, the owner's review point on design
   D7, and the pending release step below in the body.
 - [ ] 11.2 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR
   (4.3.0 → 4.4.0), because `CoreAddI18nConstraintService` gains a public method and `DrizzleCriteria`
