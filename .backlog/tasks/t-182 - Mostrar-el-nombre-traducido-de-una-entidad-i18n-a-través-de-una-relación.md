@@ -4,7 +4,7 @@ title: Mostrar el nombre traducido de una entidad i18n a través de una relació
 status: Done
 assignee: []
 created_date: '2026-09-22 21:11'
-updated_date: '2026-09-23 07:13'
+updated_date: '2026-09-23 09:45'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -77,6 +77,8 @@ Criterio 6 (2026-09-23): conformidad de especificación, security-review sin hal
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #287
+
+Pendiente tras el merge de la PR 287 y la publicación de core-back 4.3.0 (2026-09-23, verificado en el dist del paquete): subir la versión mínima de core-back del molde del CLI a ^4.3.0 (tarea 7.4 del cambio; el valor vive en scripts/packager, no en el espejo) y archivar el cambio de OpenSpec i18n-table-through-relations. Revisión visual de la columna País en el panel (tarea 6.5) a cargo del propietario.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
