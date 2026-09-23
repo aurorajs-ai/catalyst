@@ -154,6 +154,14 @@ declare module '@angular/core' {
   export declare function signal<T>(initialValue: T): WritableSignal<T>;
   export declare function computed<T>(fn: () => T): Signal<T>;
   export declare function linkedSignal<T>(fn: () => T): WritableSignal<T>;
+  // migrate-custom-field-capture-to-signal-forms (design D4): the
+  // {source, computation} overload — real signature, real @angular/core
+  // 22.1.5 (core.d.ts) — used by a hasCustomFields host so the catalog
+  // arriving late merges instead of wiping static fields.
+  export declare function linkedSignal<S, D>(options: {
+    source: () => S;
+    computation: (source: S, previous?: { source: S; value: D }) => D;
+  }): WritableSignal<D>;
 
   export interface InputSignal<T> {
     (): T;
@@ -255,10 +263,21 @@ declare module '@angular/forms/signals' {
     touched(): boolean;
     dirty(): boolean;
   }
-  export interface FieldNode {
+  /*
+   * migrate-custom-field-capture-to-signal-forms: unified with the old
+   * FieldNode — every root/child field (including a Record-typed field like
+   * \`customFieldValues\`) resolves to a FieldTree, so \`signalForm.
+   * customFieldValues\` types as FieldTree<Record<string,
+   * CustomFieldCaptureValue>>, the exact type CustomFieldCaptureForm.fields
+   * declares — a swapped binding would be caught by this typecheck. The
+   * phantom property only carries the generic for nominal distinction; it
+   * is never read.
+   */
+  export interface FieldTree<T> {
     (): FieldState;
+    readonly __fieldTreeOf?: T;
   }
-  export type SignalFormRoot<T> = { [K in keyof T]: FieldNode } & (() => { invalid(): boolean; dirty(): boolean });
+  export type SignalFormRoot<T> = { [K in keyof T]: FieldTree<T[K]> } & (() => { invalid(): boolean; dirty(): boolean });
 
   export declare class FormField {}
 
@@ -271,6 +290,14 @@ declare module '@angular/forms/signals' {
   export declare function maxLength<T>(path: SchemaPath<T>, n: number): void;
   export declare function minLength<T>(path: SchemaPath<T>, n: number): void;
   export declare function disabled<T>(path: SchemaPath<T>, config?: { when?: () => boolean | string }): void;
+  // migrate-custom-field-capture-to-signal-forms: applyEach applies one
+  // schema to every entry of a Record-typed path (design D1); validate is
+  // the primitive customFieldCaptureEntrySchema builds its rules from
+  // (@aurora ambient below). Both are loose here on purpose — the templates
+  // under test never construct a schema inline, they pass the pre-built
+  // \`customFieldCaptureEntrySchema(...)\` result straight through.
+  export declare function applyEach<T>(path: SchemaPath<T>, schema: unknown): void;
+  export declare function validate<T>(path: SchemaPath<T>, logic: unknown): void;
 }
 `;
 
@@ -569,11 +596,37 @@ declare module '@aurora' {
     readonly definitionId: string;
     readonly value: unknown;
   }
-  export declare class CustomFieldCaptureForm {
-    valid(): boolean;
-    dirty(): boolean;
-    submissionValues(): ReadonlyArray<CustomFieldValueSubmission>;
-  }
+  // migrate-custom-field-capture-to-signal-forms (design D1): the raw
+  // captured value shape a customFieldValues record entry holds.
+  export type CustomFieldCaptureValue = string | number | boolean | ReadonlyArray<string> | null;
+  // D1/D6: the applyEach entry schema — loose on the definitions param since
+  // the templates under test only ever forward it opaquely to applyEach.
+  export declare function customFieldCaptureEntrySchema(definitionsById: unknown): unknown;
+  // D4: seeds the customFieldValues record from a definitions list and the
+  // entity's persisted values.
+  export declare function buildCustomFieldCaptureModel(
+    definitions: unknown,
+    values: unknown,
+  ): Record<string, CustomFieldCaptureValue>;
+  // D3: reduces the edited record to the submission set, byte-for-byte the
+  // pre-migration submissionValues() rules.
+  export declare function buildCustomFieldSubmission(
+    definitions: unknown,
+    value: Record<string, CustomFieldCaptureValue>,
+    seed: Record<string, CustomFieldCaptureValue>,
+  ): ReadonlyArray<CustomFieldValueSubmission>;
+  // D4: merges the model when only the catalog/definitions changed, keeping
+  // values the user already typed for surviving keys.
+  export declare function mergeCustomFieldCaptureModel(
+    previous: Record<string, CustomFieldCaptureValue>,
+    seed: Record<string, CustomFieldCaptureValue>,
+  ): Record<string, CustomFieldCaptureValue>;
+  // D1: presentational — no valid()/dirty()/submissionValues() left. Nothing
+  // in a generated host's CLASS body reads CustomFieldCaptureForm's instance
+  // members any more (only its selector/inputs appear inside the template
+  // string, which this harness does not AOT-typecheck — see the file doc
+  // comment).
+  export declare class CustomFieldCaptureForm {}
 }
 `;
 

@@ -62,7 +62,7 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 5. Generator templates (D1–D4, D8; AC#3, AC#5, AC#7)
 
-- [ ] 5.1 RED: update `packages/cli/test/helpers/typecheck-rendered-frontend.ts` ambients:
+- [x] 5.1 RED: update `packages/cli/test/helpers/typecheck-rendered-frontend.ts` ambients:
   - `@angular/forms/signals` gains `applyEach`, `validate` and a `FieldTree`-typed record child;
   - `@aurora` gains `customFieldCaptureEntrySchema`, `buildCustomFieldSubmission`, `mergeCustomFieldCaptureModel`, `buildCustomFieldCaptureModel` and `CustomFieldCaptureValue`;
   - `CustomFieldCaptureForm` loses `valid`, `dirty` and `submissionValues`.
@@ -76,7 +76,7 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
   - no payload spreads a value that still contains the raw record (D8).
 
   For the form with `isI18n`, assert `disabled(path.customFieldValues, { when: () => this.disableNotI18nFields() })` and that the payload still omits `customFieldValues` while translating. For view-frame, view-frame-tabbed and all 3 dialog-frame buttons, assert that the Save gate of a `hasCustomFields` module (with and without `isI18n`) equals the non-custom-field gate. Keep the three real-`ts.Program` typecheck tests. Verify that `pnpm cli:test` fails on exactly these tests.
-- [ ] 5.2 GREEN: update `__module_name__-form.component.ts.eta`:
+- [x] 5.2 GREEN: update `__module_name__-form.component.ts.eta`:
   - model type and `linkedSignal({ source, computation })`, where `source` carries `initial()`, `editLang()` when embedded-i18n, and the definitions (design D4);
   - `customFieldDefinitionsById`, `customFieldSeed` and the schema's `applyEach`, plus `disabled()` when `isI18n`;
   - the imports (`applyEach` and `disabled` from `@angular/forms/signals`; the new `@aurora` exports; drop `viewChild`);
@@ -84,8 +84,8 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
   - the section is bound with `[fields]`.
 
   Keep the `<fieldset [disabled]>` wrapper for now; task 6.4 decides whether it goes. Follow `eta-templating` whitespace rules. Verify the form-side tests of 5.1 are green.
-- [ ] 5.3 GREEN: apply the same changes to `__module_name__-form-embed.component.ts.eta`, all 10 `customFieldValues` sites (no `disabled()`: the embed has no `disableNotI18nFields`). Verify the embed-side tests of 5.1 are green.
-- [ ] 5.4 GREEN: collapse the Save gate in `partials/form/view-frame.eta`, `view-frame-tabbed.eta` and `dialog-frame.eta` (3 buttons) to the single non-custom-field expression. Delete the `ccHasCustomFields`/`dcHasCustomFields` variables and their obsolete comments. Verify that `pnpm cli:test` is fully green.
+- [x] 5.3 GREEN: apply the same changes to `__module_name__-form-embed.component.ts.eta`, all 10 `customFieldValues` sites (no `disabled()`: the embed has no `disableNotI18nFields`). Verify the embed-side tests of 5.1 are green.
+- [x] 5.4 GREEN: collapse the Save gate in `partials/form/view-frame.eta`, `view-frame-tabbed.eta` and `dialog-frame.eta` (3 buttons) to the single non-custom-field expression. Delete the `ccHasCustomFields`/`dcHasCustomFields` variables and their obsolete comments. Verify that `pnpm cli:test` is fully green.
 
 ## 6. Regenerate fixtures and verify in the app
 

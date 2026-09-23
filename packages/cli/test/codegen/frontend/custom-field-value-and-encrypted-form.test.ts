@@ -105,6 +105,9 @@ describe('frontend codegen — hasCustomFields + encrypted composed together (T-
         expect(submitIndex, 'expected a submit() method').to.be.greaterThan(-1);
         const submitBody = rendered.slice(submitIndex);
 
+        // D8: customFieldValues is destructured out of the model FIRST.
+        expect(submitBody).to.match(/const \{ customFieldValues, \.\.\.modelRest \} = this\.model\(\);/);
+
         // customFieldValues is captured via `Object.assign(payload, { customFieldValues: … })`
         // (form) or `payload.customFieldValues = …` (form-embed) INSIDE the
         // hasEncryptedFields arm — never the plain object-literal shape used
@@ -112,7 +115,7 @@ describe('frontend codegen — hasCustomFields + encrypted composed together (T-
         // custom-field-value-form.test.ts and is a DIFFERENT arm of the
         // composed if/else if).
         const customFieldValuesCapture =
-          /(?:Object\.assign\(payload,\s*\{\s*customFieldValues:|payload\.customFieldValues\s*=)\s*this\.customFields\(\)\?\.submissionValues\(\)\s*\?\?\s*\[\]/;
+          /(?:Object\.assign\(payload,\s*\{\s*customFieldValues:|payload\.customFieldValues\s*=)\s*buildCustomFieldSubmission\(this\.customFieldDefinitions\(\), customFieldValues, this\.customFieldSeed\(\)\)/;
         expect(submitBody).to.match(customFieldValuesCapture);
 
         const deleteOnEmptyGuard =
