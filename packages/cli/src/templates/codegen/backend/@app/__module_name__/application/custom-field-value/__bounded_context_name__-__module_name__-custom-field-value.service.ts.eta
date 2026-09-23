@@ -43,7 +43,7 @@
       ],
       path: '@bridges/tools/custom-field/index.js',
     },
-    { items: ['Uuid'], path: it.config.AURORA_CORE_BACK },
+    { items: ['Crypt', 'Uuid'], path: it.config.AURORA_CORE_BACK },
     {
       items: [repositorySymbol],
       path: `../../infrastructure/drizzle/${bcKebab}-drizzle-${modKebab}-custom-field-value.repository.js`,
@@ -69,6 +69,7 @@ interface <%= columnsTypeName %>
   valueBoolean: boolean | null;
   valueOptionId: string | null;
   valueOptionIds: string[] | null;
+  valueEncrypted: string | null;
 }
 
 const EMPTY_<%= it.fmt.toSnakeCase(aggregateName).toUpperCase() %>_CUSTOM_FIELD_VALUE_COLUMNS: <%= columnsTypeName %> = {
@@ -78,6 +79,7 @@ const EMPTY_<%= it.fmt.toSnakeCase(aggregateName).toUpperCase() %>_CUSTOM_FIELD_
   valueBoolean: null,
   valueOptionId: null,
   valueOptionIds: null,
+  valueEncrypted: null,
 };
 
 export interface <%= writePlanTypeName %>
@@ -284,6 +286,23 @@ export class <%= serviceSymbol %>
         }
         await this.assertKnownOptionIds(definition, value as string[]);
         return { ...EMPTY_<%= it.fmt.toSnakeCase(aggregateName).toUpperCase() %>_CUSTOM_FIELD_VALUE_COLUMNS, valueOptionIds: value as string[] };
+      }
+
+      case ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED: {
+        if (typeof value !== 'string') {
+          throw new BadRequestException({
+            statusCode: 400,
+            message: `Custom field "${definition.key}" expects a string value, received: ${typeof value}`,
+            translation: 'tools.error.customFieldValueInvalidType',
+            placeholders: { key: definition.key },
+          });
+        }
+        // The ONLY place plaintext turns into ciphertext (design.md D2): the satellite row
+        // never passes through sanitizeRecord, so no FieldSchema handler runs on this write.
+        return {
+          ...EMPTY_<%= it.fmt.toSnakeCase(aggregateName).toUpperCase() %>_CUSTOM_FIELD_VALUE_COLUMNS,
+          valueEncrypted: Crypt.encryptWithAuroraPublicKey(value),
+        };
       }
 
       default:
