@@ -169,6 +169,10 @@ None.
 
 ## Impact
 
+- `packages/cli/src/generator/domain/config.ts` (`UNACCENT_MAP.json`): a `type: json` scalar column
+  is not unaccent-searchable — Postgres has no `iLike`/`~~*` operator for `json` (42883). Fixed
+  for `common/country.administrativeAreas`, which blocked AC #1's country list search. `jsonb`
+  keeps `UNACCENT_MAP.jsonb: true`, unchanged, out of this scope addition.
 - `packages/core-back/src/infrastructure/i18n/core-add-i18n-constraint.service.ts` (+ spec).
 - `packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts` (+ spec) and
   `repositories/drizzle-base.repository.ts` (passes the relations context to the translation).

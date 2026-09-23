@@ -189,6 +189,23 @@
   per-column filter and sort by the country name work, and that switching the panel language changes
   both the displayed name and the sort order. If no browser is available, say so in the task and
   leave the visual check to the owner.
+- [x] 7.6 Owner-approved scope addition: `common/country.administrativeAreas` (`type: json`) was
+  emitted `searchable: true` — `UNACCENT_MAP.json` was `true`, and its only consumer
+  (`isUnaccentProperty`, `packages/cli/src/generator/domain/property-predicates.ts:78,143`) gates
+  the `searchable` flag in `__module_name__.columns.ts.eta:330`. The country list search box then
+  sent `{ administrativeAreas: { iLike } }`, and Postgres rejected it (42883, no `iLike` operator
+  for `json`) — a second blocker for AC #1, independent of the `table`-i18n `name` fix. TDD:
+  RED — `isUnaccentProperty` unit tests (`json` → false, `varchar` → true, both failing) and a
+  columns-template render test (`administrativeAreas` not `searchable`, `name` still `searchable`)
+  in `packages/cli/test/generator/domain/property-predicates.test.ts` and the new
+  `packages/cli/test/codegen/frontend/json-column-search-eligibility.test.ts`. GREEN — set
+  `UNACCENT_MAP.json: false` in `packages/cli/src/generator/domain/config.ts` (`jsonb` unchanged).
+  Commit `b2e62bf7f`. Regenerated `common/country`'s frontend
+  (`node packages/cli/bin/run.js generate front module --name=common/country --force --no-review`):
+  the only diff is `searchable: true` removed from `administrativeAreas` in
+  `frontend/src/app/domains/admin/apps/common/country/country.columns.ts` plus its lock file; no
+  `.origin` produced. Commit `33aa89152`. `pnpm cli:test` (3340 passing, 0 failing) and
+  `pnpm --filter aurora-front build` both exit 0.
 
 ## 8. Documentation
 
