@@ -4392,24 +4392,26 @@ The model TYPE block (`linkedSignal<{ <name>: <valueType>; ... }>`) SHALL stay i
 - **THEN** the mutation carries the UTC ISO timestamp the picker's `commit()` produces
 - **AND** the persisted instant is the one the user picked, read back in the viewer's timezone as that same wall-clock time
 
-### Requirement: Relation list column over a table-i18n display field is display-only
+### Requirement: Relation list column over a table-i18n display field is sortable, searchable and filterable
 
-When the display field of a many-to-one or one-to-one relation's TARGET aggregate is an `isI18n`
-field under `i18nStrategy: table`, the generated list column for that relation SHALL show that field
-(`id: '<relation>.<field>'`, value read from the related record). It SHALL NOT be sortable,
-searchable or filterable, because the value is translated server-side and has no column on the
-target's table. The column SHALL stay exportable and SHALL carry a one-line comment that states this
-reason. Relation columns over any other display field SHALL be identical to the output before this
-change.
+When the display field of a many-to-one relation, or of a one-to-one relation with an owned foreign
+key column, targets an `isI18n` field under the target's `i18nStrategy: table`, the generated list
+column for that relation SHALL show that field (`id: '<relation>.<field>'`, value read from the
+related record) and SHALL be emitted like a relation column over a plain text display field:
+sortable, and searchable and filterable when the field is text-shaped. The backend resolves the
+dot-path against the target's translation in the request language. The column SHALL NOT carry the
+display-only reason comment or an explicit `header`. Relation columns over any other display field
+SHALL be identical to the output before this change.
 
-#### Scenario: country column restored as display-only
+#### Scenario: country column is sortable and searchable again
 
 - **WHEN** the frontend of `common/administrative-area-level-1` is generated, and its `country`
   relation targets `common/country` (`i18nStrategy: table`, display field `name`)
-- **THEN** the list column has `id: 'country.name'`, reads `row.country?.name`, and declares none of
-  `sortable`, `searchable` or `filterable`
+- **THEN** the list column has `id: 'country.name'`, reads `row.country?.name`, and declares
+  `sortable`, `searchable` and `filterable`
 
-#### Scenario: non table-i18n target unchanged
+#### Scenario: same shape as a plain text target
 
-- **WHEN** a relation's target display field is a plain column or an embedded-i18n field
-- **THEN** the emitted column is byte-identical to the output before this change
+- **WHEN** a relation's target display field is a plain `varchar` column
+- **THEN** the emitted column has the same capability flags as the `table`-i18n case, and is
+  byte-identical to the output before this change
