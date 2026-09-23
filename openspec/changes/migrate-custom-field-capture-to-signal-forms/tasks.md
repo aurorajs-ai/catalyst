@@ -102,7 +102,7 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 7. Packager mirror
 
-- [ ] 7.1 Run `node scripts/packager/publish.mjs` and commit the regenerated `packages/cli/src/templates/frontend/application/src/@aurora/components/custom-field-capture-form/**` without hand edits. Verify the packager drift tests (`scripts/packager/*.test.mjs`) pass.
+- [x] 7.1 Run `node scripts/packager/publish.mjs` and commit the regenerated `packages/cli/src/templates/frontend/application/src/@aurora/components/custom-field-capture-form/**` without hand edits. Verify the packager drift tests (`scripts/packager/*.test.mjs`) pass.
 
 ## 8. Verification and close
 
