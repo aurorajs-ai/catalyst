@@ -33,6 +33,7 @@ import { AppModule } from '../../../src/app.module.js';
 const LEGAL_ENTITY_GET_PERMISSION = 'businessPartnerPortal.legalEntity.get';
 
 const EN_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'en')!.id;
+const FALLBACK_LANG_ID = coreLangs.find((lang) => lang.iso6392 === 'es')!.id;
 
 describe('business-partner-portal/legal-entity — search and sort by country.name (e2e, M4, cross-BC)', () => {
   let app: INestApplication<App>;
@@ -44,13 +45,21 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
   const SUFFIX = randomUUID().slice(0, 8);
 
   // Two countries so the sort case has something to reorder: en-ascending puts ALPHA_COUNTRY
-  // before BETA_COUNTRY.
+  // before BETA_COUNTRY. A second (fallback) language is seeded with DIFFERENT names whose
+  // ascending order is REVERSED vs. the en names — a rewrite that ignores `Content-Language` (or
+  // picks the wrong translation row) flips the order or the displayed name, so the combined
+  // request below is not tautological (T-183 spec-conformity finding 5).
   const ALPHA_COUNTRY_ID = randomUUID();
   const BETA_COUNTRY_ID = randomUUID();
   const ALPHA_I18N_ID = randomUUID();
   const BETA_I18N_ID = randomUUID();
+  const ALPHA_I18N_ID_ES = randomUUID();
+  const BETA_I18N_ID_ES = randomUUID();
   const ALPHA_COUNTRY_NAME_EN = `Alpha_${SUFFIX}`;
   const BETA_COUNTRY_NAME_EN = `Beta_${SUFFIX}`;
+  // 'Zulu' > 'Yankee' alphabetically — ES ascending order is BETA then ALPHA, reversed vs. EN.
+  const ALPHA_COUNTRY_NAME_ES = `Zulu_${SUFFIX}`;
+  const BETA_COUNTRY_NAME_ES = `Yankee_${SUFFIX}`;
 
   const LEGAL_ENTITY_ALPHA_ID = randomUUID();
   const LEGAL_ENTITY_BETA_ID = randomUUID();
@@ -113,6 +122,14 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
       INSERT INTO common_country_i18n (id, country_id, lang_id, name, slug, created_at)
       VALUES (${BETA_I18N_ID}, ${BETA_COUNTRY_ID}, ${EN_LANG_ID}, ${BETA_COUNTRY_NAME_EN}, ${`e2e-legal-country-beta-en-${SUFFIX}`}, NOW())
     `);
+    await db.execute(sql`
+      INSERT INTO common_country_i18n (id, country_id, lang_id, name, slug, created_at)
+      VALUES (${ALPHA_I18N_ID_ES}, ${ALPHA_COUNTRY_ID}, ${FALLBACK_LANG_ID}, ${ALPHA_COUNTRY_NAME_ES}, ${`e2e-legal-country-alpha-es-${SUFFIX}`}, NOW())
+    `);
+    await db.execute(sql`
+      INSERT INTO common_country_i18n (id, country_id, lang_id, name, slug, created_at)
+      VALUES (${BETA_I18N_ID_ES}, ${BETA_COUNTRY_ID}, ${FALLBACK_LANG_ID}, ${BETA_COUNTRY_NAME_ES}, ${`e2e-legal-country-beta-es-${SUFFIX}`}, NOW())
+    `);
 
     // `mailboxCredentials` persisted on both rows — BR-BPP-LEGAL-ENTITY-002 says it must never come
     // back on a read, search/sort-by-relation or not.
@@ -143,6 +160,8 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
       }
       await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${ALPHA_I18N_ID}`);
       await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${BETA_I18N_ID}`);
+      await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${ALPHA_I18N_ID_ES}`);
+      await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${BETA_I18N_ID_ES}`);
       await db.execute(sql`DELETE FROM common_country WHERE id = ${ALPHA_COUNTRY_ID}`);
       await db.execute(sql`DELETE FROM common_country WHERE id = ${BETA_COUNTRY_ID}`);
       await db.execute(sql`DELETE FROM iam_account WHERE id = ${READER_ID}`);
@@ -175,7 +194,9 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
   it('search: where country.name iLike the Beta marker, Content-Language: en → only the Beta legal entity, mailboxCredentials masked', async () => {
     const res = await paginate(
       {
-        where: { and: [{ id: { in: LEGAL_ENTITY_IDS } }, { country: { name: { iLike: '%Beta%' } } }] },
+        where: {
+          and: [{ id: { in: LEGAL_ENTITY_IDS } }, { country: { name: { iLike: '%Beta%' } } }],
+        },
       },
       'en',
     );
@@ -207,6 +228,40 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
     expect(pagination.count).toBe(2);
     const rows = pagination.rows as Array<{ id: string; mailboxCredentials: unknown }>;
     expect(idsOf(rows)).toEqual(EN_ORDER);
+    for (const row of rows) {
+      expect(row.mailboxCredentials == null).toBe(true);
+    }
+  });
+
+  it('combined: where + order + relations in ONE request, Content-Language: en → language-correct match, order and displayed name, mailboxCredentials masked', async () => {
+    // The `where` marker (SUFFIX) appears in BOTH languages' names, so a language-ignoring rewrite
+    // would still match both rows — the ES decoy names (reversed alphabetical order vs. EN) is what
+    // catches a wrong-language bug: it would flip the order or the displayed `country.name`.
+    const res = await paginate(
+      {
+        where: {
+          and: [{ id: { in: LEGAL_ENTITY_IDS } }, { country: { name: { iLike: `%${SUFFIX}%` } } }],
+        },
+        relations: { country: true },
+        order: [
+          { field: 'country.name', dir: 'asc' },
+          { field: 'rowId', dir: 'desc' },
+        ],
+      },
+      'en',
+    );
+
+    expect(res.body.errors).toBeUndefined();
+    const pagination = res.body.data.businessPartnerPortalPaginateLegalEntities;
+    expect(pagination.count).toBe(2);
+    const rows = pagination.rows as Array<{
+      id: string;
+      mailboxCredentials: unknown;
+      country: { name: unknown };
+    }>;
+    expect(idsOf(rows)).toEqual(EN_ORDER);
+    expect(rows[0].country?.name).toBe(ALPHA_COUNTRY_NAME_EN);
+    expect(rows[1].country?.name).toBe(BETA_COUNTRY_NAME_EN);
     for (const row of rows) {
       expect(row.mailboxCredentials == null).toBe(true);
     }

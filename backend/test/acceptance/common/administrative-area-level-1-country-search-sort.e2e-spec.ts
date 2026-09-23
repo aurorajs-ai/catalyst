@@ -218,9 +218,12 @@ describe('common/administrative-area-level-1 — search and sort by country.name
 
   const idsOf = (rows: unknown) => (rows as Array<{ id: string }>).map((row) => row.id);
 
-  it('(a) search: where country.name iLike the en-only marker of B, Content-Language: en → only area B', async () => {
+  it('(a) search: where country.name iLike the en-only marker of B, Content-Language: en, TOGETHER WITH relations: { country: true } (the exact shape the generated list sends) → only area B, country.name translated in the request language', async () => {
     const res = await paginate(
-      { where: { and: [{ id: { in: AREA_IDS } }, { country: { name: { iLike: '%Mbeta%' } } }] } },
+      {
+        where: { and: [{ id: { in: AREA_IDS } }, { country: { name: { iLike: '%Mbeta%' } } }] },
+        relations: { country: true },
+      },
       'en',
     );
 
@@ -228,6 +231,8 @@ describe('common/administrative-area-level-1 — search and sort by country.name
     const pagination = res.body.data.commonPaginateAdministrativeAreasLevel1;
     expect(pagination.count).toBe(1);
     expect(idsOf(pagination.rows)).toEqual([AREA_B_ID]);
+    const [row] = pagination.rows as Array<{ country: { name: unknown } }>;
+    expect(row.country?.name).toBe(NAMES.bEn);
   });
 
   it('(b) the same search with NO country in relations → same rows, country not loaded', async () => {
