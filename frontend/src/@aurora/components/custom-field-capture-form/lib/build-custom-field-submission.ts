@@ -24,7 +24,7 @@ import { isCustomFieldValueMissing } from './validate-custom-field-capture-value
  *
  * NOT derived from Signal Forms `dirty()`/`touched()` (design D3): a wrong
  * `null` deletes a persisted row (BR-TOOLS-CUSTOM-FIELD-006), so this stays
- * a content diff against `seed`, exactly as before the migration.
+ * a content diff against `seed`.
  */
 export function buildCustomFieldSubmission(
   definitions: ReadonlyArray<CustomFieldCaptureDefinition>,
