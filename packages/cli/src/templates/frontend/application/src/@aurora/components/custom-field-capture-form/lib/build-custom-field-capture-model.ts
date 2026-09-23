@@ -19,6 +19,10 @@ function emptyValueFor(type: CustomFieldValueType): CustomFieldCaptureValue {
     case 'date':
     case 'select':
       return null;
+    // add-encrypted-custom-field-type, design.md D5: the API never returns the stored value, so
+    // there is nothing to seed the write-only input with — always empty, in create AND edit.
+    case 'encrypted':
+      return '';
   }
 }
 

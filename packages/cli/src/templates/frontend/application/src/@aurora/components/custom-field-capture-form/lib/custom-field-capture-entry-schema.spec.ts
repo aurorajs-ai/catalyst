@@ -14,15 +14,22 @@ interface HostModel {
 
 /** Mounts a real Signal Forms `form()` with `applyEach` wired to the entry
  * schema under test — `form()` calls `inject()` internally, so it must run
- * inside an injection context (mirrors password-input.component.spec.ts). */
+ * inside an injection context (mirrors password-input.component.spec.ts).
+ * `persistedDefinitionIds` defaults to an empty set — every existing test
+ * in this file exercises the ordinary (non-ENCRYPTED) required rule, which
+ * that empty set leaves unaffected (design.md D6). */
 function mountForm(
   definitionsById: WritableSignal<ReadonlyMap<string, CustomFieldCaptureDefinition>>,
   initial: Record<string, CustomFieldCaptureValue>,
+  persistedDefinitionIds: WritableSignal<ReadonlySet<string>> = signal(new Set()),
 ) {
   const model = signal<HostModel>({ customFieldValues: initial });
   const signalForm = TestBed.runInInjectionContext(() =>
     form(model, (path) => {
-      applyEach(path.customFieldValues, customFieldCaptureEntrySchema(definitionsById));
+      applyEach(
+        path.customFieldValues,
+        customFieldCaptureEntrySchema(definitionsById, persistedDefinitionIds),
+      );
     }),
   );
   return { model, signalForm };
@@ -170,5 +177,76 @@ describe('customFieldCaptureEntrySchema', () => {
     model.set({ customFieldValues: {} });
 
     expect(signalForm().invalid()).toBe(false);
+  });
+
+  // add-encrypted-custom-field-type, design.md D6: a required ENCRYPTED definition is answered
+  // when the entity being edited already has a persisted value row for it (the persisted rows
+  // still arrive for ENCRYPTED — only the value column is masked, id/definitionId are not).
+  describe('encrypted required rule reads persistedDefinitionIds (design.md D6)', () => {
+    it('a required encrypted definition with its id in the persisted set and an empty value has no error', () => {
+      const definitionsById = signal(
+        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+      );
+      const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set(['enc-1']));
+      const { signalForm } = mountForm(definitionsById, { 'enc-1': '' }, persistedDefinitionIds);
+
+      expect(signalForm.customFieldValues['enc-1']().errors()).toEqual([]);
+    });
+
+    it('the same definition NOT in the persisted set has the required error', () => {
+      const definitionsById = signal(
+        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+      );
+      const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
+      const { signalForm } = mountForm(definitionsById, { 'enc-1': '' }, persistedDefinitionIds);
+
+      expect(
+        signalForm.customFieldValues['enc-1']()
+          .errors()
+          .some((e) => e.kind === 'required'),
+      ).toBe(true);
+    });
+
+    it('a typed value clears the required error even when the id is not in the persisted set', () => {
+      const definitionsById = signal(
+        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+      );
+      const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
+      const { signalForm } = mountForm(definitionsById, { 'enc-1': 's3cr3t' }, persistedDefinitionIds);
+
+      expect(signalForm.customFieldValues['enc-1']().errors()).toEqual([]);
+    });
+
+    it('a required TEXT definition in the persisted set with an empty value still has the error — the persisted-row exception is ENCRYPTED-only', () => {
+      const definitionsById = signal(
+        definitionsMap({ definitionId: 'txt-1', type: 'text', label: 'Nickname', required: true }),
+      );
+      const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set(['txt-1']));
+      const { signalForm } = mountForm(definitionsById, { 'txt-1': '' }, persistedDefinitionIds);
+
+      expect(
+        signalForm.customFieldValues['txt-1']()
+          .errors()
+          .some((e) => e.kind === 'required'),
+      ).toBe(true);
+    });
+
+    it('changing the persisted-set signal re-evaluates the rule without rebuilding the form', () => {
+      const definitionsById = signal(
+        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+      );
+      const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
+      const { signalForm } = mountForm(definitionsById, { 'enc-1': '' }, persistedDefinitionIds);
+
+      expect(
+        signalForm.customFieldValues['enc-1']()
+          .errors()
+          .some((e) => e.kind === 'required'),
+      ).toBe(true);
+
+      persistedDefinitionIds.set(new Set(['enc-1']));
+
+      expect(signalForm.customFieldValues['enc-1']().errors()).toEqual([]);
+    });
   });
 });

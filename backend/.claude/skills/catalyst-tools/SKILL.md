@@ -248,7 +248,7 @@ ALTER TABLE "users" DROP COLUMN "phone";
 ## custom-fields — runtime-defined fields on a consuming aggregate
 
 **What it is.** Lets an operator add fields to an entity (text, number, date, boolean, select,
-multiselect) from the admin UI, with no YAML edit, no regeneration, no redeploy. Four aggregates
+multiselect, encrypted) from the admin UI, with no YAML edit, no regeneration, no redeploy. Four aggregates
 carry the admin side: `custom-field-group` (the visual section and reuse unit - a group associates
 to N entities via its own `entityTypes` array-contains), `custom-field-definition` (one typed field
 per group), `custom-field-option` (the SELECT/MULTISELECT option catalog) and `custom-field-entity`
@@ -278,8 +278,32 @@ fail-closed, through `IToolsCustomFieldDefinitionReader` (`@bridges/tools/custom
 token `TOOLS_CUSTOM_FIELD_DEFINITION_READER`), scoped to the module's `aggregateName` as
 `entityType`: an unknown, soft-deleted or unassociated `definitionId` is rejected, and each value
 is routed to its typed column (NUMBER rounded to `scale`; SELECT/MULTISELECT checked against
-`listActiveOptionIds`). Errors are 400s under the `tools.error.customFieldValue*` i18n keys
-(`backend/src/i18n/{en,es}/tools.json`).
+`listActiveOptionIds`; ENCRYPTED — a string — stored as ciphertext under the framework's RSA key
+pair, encrypted exactly once with `Crypt.encryptWithAuroraPublicKey`). Errors are 400s under the
+`tools.error.customFieldValue*` i18n keys (`backend/src/i18n/{en,es}/tools.json`).
+
+### ENCRYPTED — write-only, masked on every read
+
+An `ENCRYPTED` definition's value is stored in its own `value_encrypted` column, typed
+`encrypted` — the same masked-property type `secret`/`password` use. No API read ever returns it:
+the FieldSchema's `encrypted` type handler masks it on every `@Format` pass (including
+`customFieldValues` loaded as a relation), and the masked-property query guard rejects any
+`where`/`order`/`aggregation` dot-path that names `valueEncrypted`. Server-side code recovers the
+plaintext explicitly, at the point of use: read the row through the module's value repository (no
+`@Format` there) and call `Crypt.decryptWithAuroraPrivateKey` on the stored column — the same call
+`ToolsKeyValueConfigService` makes for a SECRET. There is no decrypting read API, port, or GraphQL
+field; a consumer that needs the plaintext writes that call itself.
+
+On the frontend, `au-custom-field-capture-form` renders an ENCRYPTED definition as a write-only
+`<aurora-password-input>` (masked, reveal toggle, no generate button). The input is never seeded
+— the API never returns the stored value, so create and edit both start empty — and leaving it
+empty on edit keeps the stored value; there is no way to clear a stored ENCRYPTED value from the
+form (accepted consequence, YAGNI). A required ENCRYPTED definition still counts as answered on
+edit when the entity already holds a persisted row for it (the row's `id`/`definitionId` still
+arrive; only the value column is masked), mirroring the backend's resulting-state rule. The
+generated list never creates a column for an ENCRYPTED definition — no read ever returns the
+value, so a column would always render empty — which means it is never searched, filtered or
+sorted, whatever its `searchable`/`filterable` flags say.
 
 ### Required semantics - the resulting-state rule
 
