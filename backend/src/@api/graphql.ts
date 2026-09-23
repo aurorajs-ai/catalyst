@@ -2394,7 +2394,6 @@ export interface ToolsUpdateCustomFieldDefinitionByIdInput {
     key?: Nullable<GraphQLString>;
     groupId?: Nullable<string>;
     labelI18n?: Nullable<JSON>;
-    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
     scale?: Nullable<GraphQLInt>;
     required?: Nullable<GraphQLBoolean>;
     searchable?: Nullable<GraphQLBoolean>;
@@ -2406,7 +2405,6 @@ export interface ToolsUpdateCustomFieldDefinitionsInput {
     key?: Nullable<GraphQLString>;
     groupId?: Nullable<string>;
     labelI18n?: Nullable<JSON>;
-    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
     scale?: Nullable<GraphQLInt>;
     required?: Nullable<GraphQLBoolean>;
     searchable?: Nullable<GraphQLBoolean>;

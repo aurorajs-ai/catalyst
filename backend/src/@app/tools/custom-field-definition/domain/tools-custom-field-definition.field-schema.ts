@@ -45,6 +45,7 @@ export const ToolsCustomFieldDefinitionFieldSchema: FieldSchema[] = [
     type: 'enum',
     nullable: false,
     enumOptions: ['TEXT', 'NUMBER', 'DATE', 'BOOLEAN', 'SELECT', 'MULTISELECT', 'ENCRYPTED'],
+    createOnly: true,
   },
   {
     name: 'scale',

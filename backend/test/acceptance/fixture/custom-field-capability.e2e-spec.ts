@@ -1865,6 +1865,26 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       expect(res.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
     });
 
+    it('a definition update carrying type is rejected — type is fixed at creation, the stored type is unchanged', async () => {
+      const res = await toolsRequest(
+        `mutation ($payload: ToolsUpdateCustomFieldDefinitionByIdInput!) {
+          toolsUpdateCustomFieldDefinitionById(payload: $payload) { id }
+        }`,
+        { payload: { id: ENC_REQ_DEF_ID, type: 'TEXT' } },
+      );
+      expect(res.body.errors).toBeDefined();
+      expect(res.body.data).toBeUndefined();
+
+      const readRes = await toolsRequest(
+        `query ($id: ID) {
+          toolsFindCustomFieldDefinitionById(id: $id) { id type }
+        }`,
+        { id: ENC_REQ_DEF_ID },
+      );
+      expectNoGraphqlErrors(readRes.body);
+      expect(readRes.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
+    });
+
     it('parent: an object value for an ENCRYPTED definition is rejected (400), nothing written', async () => {
       const objectValueId = randomUUID();
       const res = await createParent(

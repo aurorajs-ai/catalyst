@@ -251,7 +251,9 @@ ALTER TABLE "users" DROP COLUMN "phone";
 multiselect, encrypted) from the admin UI, with no YAML edit, no regeneration, no redeploy. Four aggregates
 carry the admin side: `custom-field-group` (the visual section and reuse unit - a group associates
 to N entities via its own `entityTypes` array-contains), `custom-field-definition` (one typed field
-per group), `custom-field-option` (the SELECT/MULTISELECT option catalog) and `custom-field-entity`
+per group — `type` is `createOnly`: fixed at creation, an update carrying it is rejected and the
+stored type never changes, since existing value rows would be left in the old typed column,
+unreadable under a new one), `custom-field-option` (the SELECT/MULTISELECT option catalog) and `custom-field-entity`
 (the self-registered inventory of aggregates enabled for association). Value CAPTURE, by contrast,
 is a code-level, design-time decision: an aggregate opts in with `hasCustomFields: true` on its own
 YAML, and the generator does the rest.

@@ -2,7 +2,6 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ToolsUpdateCustomFieldDefinitionsDto {
@@ -34,14 +33,6 @@ export class ToolsUpdateCustomFieldDefinitionsDto {
       'Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key\'s job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler.',
   })
   labelI18n?: any;
-
-  @ApiProperty({
-    enum: ToolsCustomFieldDefinitionTypeEnum,
-    description:
-      "Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side. A type outside this set is rejected by the generated FieldSchema enum validation.",
-    example: ToolsCustomFieldDefinitionTypeEnum.TEXT,
-  })
-  type?: ToolsCustomFieldDefinitionTypeEnum;
 
   @ApiProperty({
     type: Number,
