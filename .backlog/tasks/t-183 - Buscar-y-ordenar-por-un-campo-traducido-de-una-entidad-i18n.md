@@ -1,10 +1,10 @@
 ---
 id: T-183
 title: Buscar y ordenar por un campo traducido de una entidad i18n
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-23 09:43'
-updated_date: '2026-09-23 22:26'
+updated_date: '2026-09-23 22:38'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -74,4 +74,24 @@ Evidencia de los criterios de aceptación (rama task/T-183, change openspec i18n
 Definition of Done: pnpm --filter @aurorajs.dev/core-back test pasa 1101/1101; prettier limpio en los 31 ficheros TypeScript del diff (commit 4104b514b formatea el único que fallaba); pnpm hr:lint-barrels no marca ningún fichero de la rama (los 55 avisos son de otros módulos).
 
 PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/294. Pendiente del propietario: publicar core-back 4.4.0 (tarea 11.2).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #294
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-23 22:38
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
