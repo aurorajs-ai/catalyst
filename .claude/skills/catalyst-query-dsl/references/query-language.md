@@ -177,6 +177,25 @@ this shape through a different internal execution path to support the join — s
 result shape, different execution path under the hood; the backend-specific mechanics (and its
 narrower fallback constraints) live in the backend skill.
 
+A top-level dot-path may also end in a to-many relation, scoped to one row per parent by that
+relation's own node in `relations` — at most one to-one hop, then exactly one to-many hop, then a
+column:
+
+```typescript
+relations: { country: { relations: { countryI18n: { where: { langId: { eq: langId } } } } } },
+order: [{ field: 'country.countryI18n.name', dir: 'asc' }]
+```
+
+This is not a general "order by any to-many relation" capability: the accepted shape is exactly
+the one a language-scoped companion table needs. A to-many order with no scoping node, a node with
+no `where`, two to-many hops, or a to-one hop after the to-many one are all REJECTED with an error
+naming the field — there is no single row to sort by. Once an `order` list carries a clause like
+this, every OTHER to-one clause in the SAME list is capped at ONE relation hop. Independently of
+that, a many-to-many (`through`/pivot) relation anywhere in an order dot-path is REJECTED outright,
+in any list: neither compiled path can express the pivot join condition. The backend skill's "Core-builder
+fallback" section explains which shape routes through the core-builder join and which through this
+scoped subquery path.
+
 **Inside a `relations` node's own `order`, a dot-path is REJECTED** at validation time
 (`allowRelationPath: false`) — there is no fallback there; a relation node's own `order` is scoped
 to that relation's columns only.

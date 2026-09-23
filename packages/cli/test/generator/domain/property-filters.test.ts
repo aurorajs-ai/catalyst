@@ -11,6 +11,7 @@ import {
   getI18nProperties,
   getIndexesProperties,
   getManyToManyRelationshipProperties,
+  getQueryableI18nFieldNames,
   getTabsFromProperties,
   getValueObjectsProperties,
   getWithRelationshipManyToOneProperties,
@@ -116,6 +117,45 @@ describe('property-filters', () => {
       const result = getI18nProperties(fixtureProperties);
       expect(result).to.have.length(1);
       expect(result[0].name).to.equal('description');
+    });
+  });
+
+  // design D11 (i18n-table-search-and-sort): the queryable translated field list a `table`-i18n
+  // read handler passes to `rewriteI18nFieldReferences` — `getI18nProperties` minus masked-on-read
+  // types. `getI18nTableRelations` calls this SAME helper for a relation's target, so the two lists
+  // (root and relation) cannot drift apart.
+  describe('getQueryableI18nFieldNames', () => {
+    it('returns the camel-cased names of every isI18n property', () => {
+      const props: Property[] = [
+        makeProperty({ isI18n: true, name: 'name', type: 'varchar' }),
+        makeProperty({ isI18n: true, name: 'slug', type: 'varchar' }),
+        makeProperty({ name: 'iso3166Alpha2', type: 'varchar' }),
+      ];
+
+      expect(getQueryableI18nFieldNames(props)).to.deep.equal(['name', 'slug']);
+    });
+
+    it('excludes a masked-on-read isI18n property (password) but keeps a plain one', () => {
+      const props: Property[] = [
+        makeProperty({ isI18n: true, name: 'label', type: 'varchar' }),
+        makeProperty({ isI18n: true, name: 'secretPhrase', type: 'password' }),
+      ];
+
+      expect(getQueryableI18nFieldNames(props)).to.deep.equal(['label']);
+    });
+
+    it('excludes masked-on-read isI18n properties of type secret and encrypted too', () => {
+      const props: Property[] = [
+        makeProperty({ isI18n: true, name: 'apiKey', type: 'secret' }),
+        makeProperty({ isI18n: true, name: 'cipherText', type: 'encrypted' }),
+      ];
+
+      expect(getQueryableI18nFieldNames(props)).to.deep.equal([]);
+    });
+
+    it('returns an empty array when there are no isI18n properties', () => {
+      const props: Property[] = [makeProperty({ name: 'name', type: 'varchar' })];
+      expect(getQueryableI18nFieldNames(props)).to.deep.equal([]);
     });
   });
 

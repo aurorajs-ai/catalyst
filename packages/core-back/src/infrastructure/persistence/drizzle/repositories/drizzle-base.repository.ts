@@ -140,7 +140,9 @@ export abstract class DrizzleRepositoryBase {
     // No cast: `DrizzleCriteria` implements the generic
     // `ICriteria<QueryStatement, DrizzleQueryTranslation>` port, so
     // `implements()` returns the rich translation descriptor directly.
-    return this.criteria.implements(queryStatement, cQMetadata);
+    // The relations context (design D5) lets the criteria classify a scoped to-many `order`
+    // dot-path; a connection with no relations registry passes `undefined` through unchanged.
+    return this.criteria.implements(queryStatement, cQMetadata, this.resolveRelationsContext());
   }
 
   protected compileWhereSql(translation: DrizzleQueryTranslation): unknown {

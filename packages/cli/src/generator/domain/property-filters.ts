@@ -12,7 +12,7 @@ import type { AdditionalApi, Property } from './model.js';
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
-import { isAllowProperty } from './property-mappers.js';
+import { getPropertyName, isAllowProperty } from './property-mappers.js';
 import {
   isCreateOnly,
   isDrizzleColumn,
@@ -20,6 +20,7 @@ import {
   isDrizzleManyToManyRelation,
   isDrizzleOneRelationInverse,
   isDrizzleOneRelationOwner,
+  isMaskedReadProperty,
   isPivot,
   isReadOnly,
   isSecretProperty,
@@ -185,6 +186,20 @@ export const hasDrizzleOneRelationOwnerProperties = (
 
 export const getI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => p.isI18n);
+
+/**
+ * `getI18nProperties` minus masked-on-read types (`password`/`secret`/`encrypted`) — the queryable
+ * translated field list a `table`-i18n read handler passes to `rewriteI18nFieldReferences`
+ * (i18n-table-search-and-sort, design D9/D11). `i18nFieldNames` (the flatten's own list, see
+ * `getI18nTableRelations`) keeps every translated field regardless of masking — masking happens
+ * later, in `@Format` — so this is a DIFFERENT list, not a narrower alias of it. The root case
+ * (this helper) and the relation case (`getI18nTableRelations`) both call it, so the two lists
+ * cannot drift apart.
+ */
+export const getQueryableI18nFieldNames = (props: Property[]): string[] =>
+  getI18nProperties(props)
+    .filter((p) => !isMaskedReadProperty(p))
+    .map((p) => toCamelCase(getPropertyName(p)));
 
 export const getNotI18nProperties = (props: Property[]): Property[] =>
   props?.filter((p) => !p.isI18n);

@@ -1,9 +1,12 @@
 import { defineRelations } from 'drizzle-orm';
-import { numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { integer, numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { Pool } from 'pg';
 import { QueryDslError, QueryStatement } from '../../../domain/persistence/query-dsl/index.js';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
+  DrizzleRelationsContext,
   DrizzleRqbTranslation,
 } from './drizzle.criteria.js';
 
@@ -30,6 +33,75 @@ const products = pgTable('products', {
   id: uuid('id').primaryKey(),
   tags: text('tags').array(),
 });
+
+// ────────────────────────────────────────────────────────────────────
+// design D5 fixture — the companion shape the scoped to-many order compiles
+// against: a parent (`country`), its to-many companion (`countryI18n`), and a
+// second parent (`administrativeAreaLevel1`) reaching the SAME companion
+// through a to-one hop (`country`). A live (unconnected) `drizzle()` handle
+// harvests the REAL processed `TablesRelationalConfig` — mirrors
+// `drizzle-base.repository.spec.ts`'s pattern: a `Pool` pointed at a dead
+// port never connects, construction is lazy, no live Postgres involved.
+// ────────────────────────────────────────────────────────────────────
+const country = pgTable('common_country', {
+  id: uuid('id').primaryKey(),
+  name: text('name'),
+  rowId: integer('row_id'),
+});
+const countryI18n = pgTable('common_country_i18n', {
+  id: uuid('id').primaryKey(),
+  countryId: uuid('country_id'),
+  langId: uuid('lang_id'),
+  name: text('name'),
+});
+const administrativeAreaLevel1 = pgTable('common_administrative_area_level_1', {
+  id: uuid('id').primaryKey(),
+  countryId: uuid('country_id'),
+  rowId: integer('row_id'),
+});
+
+const i18nRelationsDef = defineRelations(
+  { country, countryI18n, administrativeAreaLevel1 },
+  (r) => ({
+    country: { countryI18n: r.many.countryI18n() },
+    countryI18n: { country: r.one.country({ from: r.countryI18n.countryId, to: r.country.id }) },
+    administrativeAreaLevel1: {
+      country: r.one.country({ from: r.administrativeAreaLevel1.countryId, to: r.country.id }),
+    },
+  }),
+);
+
+const i18nHarvestDb = drizzle({
+  client: new Pool({ host: 'localhost', port: 1 }),
+  schema: { country, countryI18n, administrativeAreaLevel1 },
+  relations: i18nRelationsDef,
+} as never);
+
+/** Narrow structural view of the harvested handle's `.query.<table>.findMany(...).toSQL()` seam. */
+interface I18nHarvestDbQuery {
+  query: Record<
+    string,
+    {
+      findMany: (config: Record<string, unknown>) => {
+        toSQL: () => { sql: string; params: unknown[] };
+      };
+    }
+  >;
+}
+const i18nQuery = (i18nHarvestDb as unknown as I18nHarvestDbQuery).query;
+
+const i18nProcessedRelations = (
+  i18nHarvestDb as unknown as { _: { relations: Record<string, { relations: unknown }> } }
+)._.relations;
+
+function relationsContextFor(queryKey: string): DrizzleRelationsContext {
+  return {
+    tableRelations: i18nProcessedRelations[queryKey].relations as Record<string, unknown>,
+    tablesRelations: i18nProcessedRelations as unknown as Record<string, unknown>,
+  };
+}
+
+const EN_LANG_ID = '7c4754e7-3363-48ca-af99-632522226b51';
 
 /** Narrows a drizzle Column-shaped chunk down to just its identity (table + name). */
 function toColumnRef(chunk: unknown): { table: unknown; name: string } | undefined {
@@ -575,6 +647,367 @@ describe('DrizzleCriteria', () => {
       );
 
       expect(calls.where).toHaveLength(0);
+    });
+  });
+
+  // Design D5 — classification. Every case must fail if the classification
+  // logic breaks: no mock of `translate()` itself.
+  describe('scoped to-many order — classification (design D5)', () => {
+    it('a to-one dot-path over a REAL relation only stays on the core engine, unchanged from today', () => {
+      // `administrativeAreaLevel1.country` is a genuine to-one relation in the fixture registry —
+      // exercises `classifyOrderClause`'s RESOLVED `to-one` branch (`hops.length === 1`), not the
+      // unknown-relation branch (see the dedicated case right below for that one).
+      const dsl: QueryStatement = { order: [{ field: 'country.name', dir: 'asc' }] };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('administrativeAreaLevel1'),
+      );
+      expect(translated.engine).toBe('core');
+    });
+
+    it('a dot-path naming an UNKNOWN relation, alone (no to-many clause in the list), also stays on the core engine', () => {
+      // `country` has no `role` relation in the fixture registry — exercises
+      // `classifyOrderClause`'s unknown-relation branch (`kind: 'to-one'`, `hops: []`). Distinct
+      // from the mixed-list case below: here the list has NO to-many clause at all, so the plan is
+      // computed but discarded — routing never touches `assertScopedOrderPlansAreSafe`.
+      const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
+      const translated = criteria.translate(dsl, undefined, relationsContextFor('country'));
+      expect(translated.engine).toBe('core');
+    });
+
+    it('a scoped to-many dot-path routes to rqb with an orderBy function', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [{ field: 'countryI18n.name', dir: 'asc' }],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+      expect(translated.engine).toBe('rqb');
+      expect(typeof translated.orderBy).toBe('function');
+    });
+
+    it('a mixed list [countryI18n.name, rowId] compiles as ONE callback', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'rowId', dir: 'desc' },
+        ],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+      expect(translated.engine).toBe('rqb');
+      expect(typeof translated.orderBy).toBe('function');
+    });
+
+    it('a nested through-relation path (country.countryI18n.name) routes to rqb', () => {
+      const dsl: QueryStatement = {
+        relations: {
+          country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
+        },
+        order: [{ field: 'country.countryI18n.name', dir: 'asc' }],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('administrativeAreaLevel1'),
+      ) as DrizzleRqbTranslation;
+      expect(translated.engine).toBe('rqb');
+      expect(typeof translated.orderBy).toBe('function');
+    });
+
+    it('rejects an order-by to-many relation whose node is absent from relations', () => {
+      const dsl: QueryStatement = { order: [{ field: 'countryI18n.name', dir: 'asc' }] };
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /countryI18n\.name/,
+      );
+    });
+
+    it('rejects an order-by to-many relation whose node is `true` (no scoping where)', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: true },
+        order: [{ field: 'countryI18n.name', dir: 'asc' }],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /countryI18n\.name/,
+      );
+    });
+
+    it('rejects an order-by to-many relation whose node has no `where`', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: {} },
+        order: [{ field: 'countryI18n.name', dir: 'asc' }],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /countryI18n\.name/,
+      );
+    });
+
+    it('rejects a through-relation order-by sort with no scoping relation node at all', () => {
+      const dsl: QueryStatement = { order: [{ field: 'country.countryI18n.name', dir: 'asc' }] };
+      expect(() =>
+        criteria.translate(dsl, undefined, relationsContextFor('administrativeAreaLevel1')),
+      ).toThrow(/country\.countryI18n\.name/);
+    });
+
+    it('rejects two to-many hops in the same dot-path', () => {
+      // administrativeAreaLevel1 has no such shape in the real fixture — build a synthetic
+      // two-to-many registry inline to exercise the guard.
+      const level2 = pgTable('common_administrative_area_level_2', {
+        id: uuid('id').primaryKey(),
+      });
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: {
+          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+        },
+        tablesRelations: {
+          countryI18n: {
+            relations: { level2Many: { relationType: 'many', targetTableName: 'level2' } as never },
+          },
+          level2: { relations: {} },
+        },
+      };
+      void level2;
+      const dsl: QueryStatement = { order: [{ field: 'countryI18n.level2Many.name', dir: 'asc' }] };
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(
+        /countryI18n\.level2Many\.name/,
+      );
+    });
+
+    it('rejects a to-one hop AFTER a to-many hop', () => {
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: {
+          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+        },
+        tablesRelations: {
+          countryI18n: {
+            relations: { country: { relationType: 'one', targetTableName: 'country' } as never },
+          },
+          country: { relations: {} },
+        },
+      };
+      const dsl: QueryStatement = { order: [{ field: 'countryI18n.country.name', dir: 'asc' }] };
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(
+        /countryI18n\.country\.name/,
+      );
+    });
+
+    it("no relations context — today's behaviour (routes to core, no classification)", () => {
+      const dsl: QueryStatement = { order: [{ field: 'countryI18n.name', dir: 'asc' }] };
+      const translated = criteria.translate(dsl);
+      expect(translated.engine).toBe('core');
+    });
+
+    // A MIXED list (a real scoped to-many clause alongside a dot-path naming an UNKNOWN relation)
+    // must reject the unknown relation by name: `classifyOrderClause`'s unknown-relation branch
+    // returns `{ kind: 'to-one', hops: [] }`, indistinguishable from a genuinely PLAIN column once
+    // inside `buildScopedOrderByCallback` — `assertScopedOrderPlansAreSafe` closes that gap. A
+    // to-one-only list (no to-many clause at all) still routes to the core-builder fallback, whose
+    // OWN "Unknown relation" error already names the field (see the `order-by-relation dot-path`
+    // repository spec).
+    it('rejects an unknown relation in a dot-path when the list also contains a scoped to-many clause', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'bogusRel.id', dir: 'asc' },
+        ],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /bogusRel\.id/,
+      );
+    });
+
+    // A to-one chain longer than one relation hop, sharing an `order` list with a genuine scoped
+    // to-many clause, must be rejected by name instead of compiling into
+    // `buildScopedOrderByCallback`'s unbounded hop loop (masked-property exposure via an unbounded
+    // correlated join, e.g. a cycle in the relations registry). A single-hop to-one clause in the
+    // SAME list must still compile — the cap is "more than one hop", not "any hop at all".
+    it('rejects a to-one dot-path longer than one relation hop when the list also contains a scoped to-many clause', () => {
+      // A two-hop cycle: `oneA` and `oneB` point at each other, so the dot-path can be made
+      // arbitrarily long — the cap must reject it by LENGTH, not by detecting the cycle.
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: {
+          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+          oneA: { relationType: 'one', targetTableName: 'a' } as never,
+        },
+        tablesRelations: {
+          countryI18n: { relations: {} },
+          a: { relations: { oneB: { relationType: 'one', targetTableName: 'b' } as never } },
+          b: { relations: { oneA: { relationType: 'one', targetTableName: 'a' } as never } },
+        },
+      };
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'oneA.oneB.oneA.oneB.secret', dir: 'asc' },
+        ],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(
+        /oneA\.oneB\.oneA\.oneB\.secret/,
+      );
+    });
+
+    it('keeps a single-hop to-one clause in a mixed list on the scoped path (the cap is "more than one hop")', () => {
+      const dsl: QueryStatement = {
+        relations: {
+          country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
+        },
+        order: [
+          { field: 'country.countryI18n.name', dir: 'asc' },
+          { field: 'country.rowId', dir: 'asc' },
+        ],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('administrativeAreaLevel1'),
+      ) as DrizzleRqbTranslation;
+      expect(translated.engine).toBe('rqb');
+      expect(typeof translated.orderBy).toBe('function');
+    });
+
+    it('rejects a dot-path crossing a many-to-many ("through"/pivot) relation', () => {
+      // `tags` carries its OWN scoping `where` (unlike the "no scoping where" cases above), so a
+      // registry lacking the `throughTable` check would classify it as an ordinary `to-many` plan
+      // and let `translate()` return successfully — the throw below proves the rejection is the
+      // `throughTable` guard, not a coincidental "no scoping where" match on the same field name.
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: {
+          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+          tags: {
+            relationType: 'many',
+            targetTableName: 'tags',
+            throughTable: {} as never,
+          } as never,
+        },
+        tablesRelations: {
+          countryI18n: { relations: {} },
+          tags: { relations: {} },
+        },
+      };
+      const dsl: QueryStatement = {
+        relations: {
+          countryI18n: { where: { langId: { eq: EN_LANG_ID } } },
+          tags: { where: { id: { eq: 'x' } } },
+        },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'tags.name', dir: 'asc' },
+        ],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(/tags\.name/);
+    });
+  });
+
+  // Design D5 — SQL-level proof: the real drizzle query builder over a lazy
+  // `Pool` (pattern of `drizzle-base.repository.spec.ts:127-175`). No live
+  // Postgres — `.toSQL()` compiles without connecting.
+  describe('scoped to-many order — SQL compilation (design D5)', () => {
+    it('own list: one correlated scalar subquery in order by, langId bound as a parameter, no extra join', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'rowId', dir: 'desc' },
+        ],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+
+      const compiled = i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL();
+
+      expect(compiled.sql).toContain('order by');
+      // One correlated scalar subquery, no extra JOIN on the root query itself.
+      expect(compiled.sql).not.toMatch(/^select .* join /i);
+      expect(compiled.sql).toMatch(/\(select .*from "common_country_i18n"/);
+      // The language id travels as a bound parameter, never inlined into the SQL text.
+      expect(compiled.sql).not.toContain(EN_LANG_ID);
+      expect(compiled.params).toContain(EN_LANG_ID);
+      // `row_id desc` after the subquery clause.
+      expect(compiled.sql).toMatch(/\).*asc.*"row_id" desc/);
+      // No duplicates by construction (the companion's unique (country_id, lang_id) index) — a
+      // `limit 1` would turn a genuine multi-row bug into a silent arbitrary pick instead of
+      // letting Postgres fail loudly (golden rule 2, design D-D).
+      expect(compiled.sql).not.toMatch(/limit/i);
+    });
+
+    it('through relation: correlated subquery joins country then the companion, language id bound', () => {
+      const dsl: QueryStatement = {
+        relations: {
+          country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
+        },
+        order: [{ field: 'country.countryI18n.name', dir: 'asc' }],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('administrativeAreaLevel1'),
+      ) as DrizzleRqbTranslation;
+
+      const compiled = i18nQuery.administrativeAreaLevel1
+        .findMany({ orderBy: translated.orderBy as never })
+        .toSQL();
+
+      expect(compiled.sql).toContain('order by');
+      expect(compiled.sql).not.toMatch(/^select .* join /i);
+      expect(compiled.sql).toMatch(/"common_country".*"common_country_i18n"/);
+      expect(compiled.sql).not.toContain(EN_LANG_ID);
+      expect(compiled.params).toContain(EN_LANG_ID);
+      // Same D-D guarantee through a relation: no `limit 1` safety net over a multi-row bug.
+      expect(compiled.sql).not.toMatch(/limit/i);
+    });
+  });
+
+  // An unknown column at the end of a scoped path, or an unknown plain root column in a mixed
+  // list, must throw BEFORE any SQL reaches the database — naming the field — rather than compile
+  // into a syntactically-broken (companion case, Postgres 42601) or column-less (root case, empty
+  // identifier) `order by`.
+  describe('scoped to-many order — unknown column is rejected before SQL is built (design D5)', () => {
+    it('rejects an unknown column at the end of a scoped to-many path', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [{ field: 'countryI18n.bogusColumn', dir: 'asc' }],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+
+      expect(() =>
+        i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL(),
+      ).toThrow(/bogusColumn/);
+    });
+
+    it('rejects an unknown plain root column in a mixed list', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'bogusColumn', dir: 'desc' },
+        ],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+
+      expect(() =>
+        i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL(),
+      ).toThrow(/bogusColumn/);
     });
   });
 });
