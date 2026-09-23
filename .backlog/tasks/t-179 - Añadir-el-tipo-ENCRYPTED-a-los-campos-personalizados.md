@@ -4,7 +4,7 @@ title: Añadir el tipo ENCRYPTED a los campos personalizados
 status: To Do
 assignee: []
 created_date: '2026-09-21 17:23'
-updated_date: '2026-09-21 17:23'
+updated_date: '2026-09-23 10:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -14,6 +14,7 @@ labels:
 milestone: m-23
 dependencies:
   - T-163
+  - T-184
 references:
   - T-177
   - T-168
