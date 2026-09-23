@@ -3,6 +3,7 @@ import type { ComponentRef, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { CustomFieldCaptureForm } from './custom-field-capture-form.component';
+import { CUSTOM_FIELD_SUBMISSION_CASES } from './lib/build-custom-field-submission.fixtures';
 import type {
   CustomFieldCaptureGroup,
   CustomFieldCaptureValue,
@@ -344,5 +345,28 @@ describe('CustomFieldCaptureForm', () => {
     ).map((el) => el.textContent?.trim());
 
     expect(sectionHeadings).toEqual(['Shipping details']);
+  });
+
+  // Task 2.1 (design.md D3, AC#4) — characterization of submissionValues()
+  // against the shared case table BEFORE the migration. Temporary: this
+  // block proves today's behavior matches the table; the table itself moves
+  // on to drive `buildCustomFieldSubmission()` (task 3.1) and stays green
+  // across the whole migration. This describe block is retired once this
+  // spec file is rewritten around the presentational component (task 4.1).
+  describe('submission set characterization (design D3, AC#4)', () => {
+    for (const testCase of CUSTOM_FIELD_SUBMISSION_CASES) {
+      it(`matches the pre-migration submissionValues() for: ${testCase.name}`, () => {
+        const groups: CustomFieldCaptureGroup[] = [
+          { groupId: 'g1', label: 'General', definitions: testCase.definitions },
+        ];
+        setGroups(groups, [...testCase.rows]);
+        for (const [definitionId, value] of Object.entries(testCase.overrides)) {
+          setFieldValue(component, definitionId, value);
+        }
+        fixture.detectChanges();
+
+        expect(component.submissionValues()).toEqual(testCase.expected);
+      });
+    }
   });
 });
