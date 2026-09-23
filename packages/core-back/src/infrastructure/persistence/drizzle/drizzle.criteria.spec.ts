@@ -787,6 +787,26 @@ describe('DrizzleCriteria', () => {
       const translated = criteria.translate(dsl);
       expect(translated.engine).toBe('core');
     });
+
+    // Spec-conformity finding 1: a MIXED list (a real scoped to-many clause alongside a dot-path
+    // naming an UNKNOWN relation) used to fall through `classifyOrderClause`'s unknown-relation
+    // branch as `{ kind: 'to-one', hops: [] }` — indistinguishable, once inside
+    // `buildScopedOrderByCallback`, from a genuinely PLAIN column, so it silently ordered by the
+    // ROOT table's own `id` column instead of failing. A to-one-only list (no to-many clause at
+    // all) is UNCHANGED: it still routes to the core-builder fallback, whose OWN "Unknown relation"
+    // error already names the field (see the `order-by-relation dot-path` repository spec).
+    it('rejects an unknown relation in a dot-path when the list also contains a scoped to-many clause', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'bogusRel.id', dir: 'asc' },
+        ],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
+        /bogusRel\.id/,
+      );
+    });
   });
 
   // Design D5 — SQL-level proof: the real drizzle query builder over a lazy
@@ -848,6 +868,47 @@ describe('DrizzleCriteria', () => {
       expect(compiled.params).toContain(EN_LANG_ID);
       // Same D-D guarantee through a relation: no `limit 1` safety net over a multi-row bug.
       expect(compiled.sql).not.toMatch(/limit/i);
+    });
+  });
+
+  // Spec-conformity finding 2: before the fix, an unknown column silently compiled into a
+  // syntactically-broken (own-companion) or column-less (root) `order by`, instead of failing
+  // loudly and naming the field — Postgres 42601 for the companion case, an empty identifier for
+  // the root case. Both must now throw BEFORE any SQL reaches the database.
+  describe('scoped to-many order — unknown column is rejected before SQL is built (design D5)', () => {
+    it('rejects an unknown column at the end of a scoped to-many path', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [{ field: 'countryI18n.bogusColumn', dir: 'asc' }],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+
+      expect(() =>
+        i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL(),
+      ).toThrow(/bogusColumn/);
+    });
+
+    it('rejects an unknown plain root column in a mixed list', () => {
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'bogusColumn', dir: 'desc' },
+        ],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('country'),
+      ) as DrizzleRqbTranslation;
+
+      expect(() =>
+        i18nQuery.country.findMany({ orderBy: translated.orderBy as never }).toSQL(),
+      ).toThrow(/bogusColumn/);
     });
   });
 });
