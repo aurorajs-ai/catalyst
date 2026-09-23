@@ -185,10 +185,18 @@
   (`common-{find,get,paginate}-*`, `business-partner-portal-{find,get,paginate}-legal-entities`) and
   in the four new e2e spec files beyond the pre-existing `supertest/types` one. Frontend
   `tsc --noEmit -p tsconfig.json` exits 0 with no errors at all.
-- [ ] 7.5 Run the app (`pnpm dev`) and open the country list and the four consumer lists. Verify search,
+- [x] 7.5 Run the app (`pnpm dev`) and open the country list and the four consumer lists. Verify search,
   per-column filter and sort by the country name work, and that switching the panel language changes
   both the displayed name and the sort order. If no browser is available, say so in the task and
   leave the visual check to the owner.
+  Done by the owner on 2026-09-24 against `pnpm dev` from this worktree: search on the country list,
+  sort by name asc/desc, and search + sort by the country column on the administrative-area lists
+  and on legal-entity all work. The panel-language premise of this task does not hold: the list
+  resolvers send no `Content-Language` (only the translation form does,
+  `frontend/src/app/domains/admin/apps/common/country/data-access/country.resolvers.ts:35,47`), so
+  the backend resolves `APP_FALLBACK_LANG` and the result does not change with the panel language —
+  confirmed by the owner. The two-language behaviour is covered by the e2e files of group 1. The
+  check also exposed the `json` searchable defect fixed in 7.6.
 - [x] 7.6 Owner-approved scope addition: `common/country.administrativeAreas` (`type: json`) was
   emitted `searchable: true` — `UNACCENT_MAP.json` was `true`, and its only consumer
   (`isUnaccentProperty`, `packages/cli/src/generator/domain/property-predicates.ts:78,143`) gates
@@ -228,8 +236,9 @@
   frontmatter close); `query-statement.md` is a `references/` file, not scanned by the registry at
   all. No REGISTRY.md row changes needed. Verified no drift: the Step 1 scan finds 40 `SKILL.md`
   files (18 monorepo, 10 backend, 11 frontend, 1 CLI) and REGISTRY.md carries 40 entries.
-- [ ] 8.3 Tick every acceptance criterion of Backlog task T-183 with its evidence (`file:line` plus
+- [x] 8.3 Tick every acceptance criterion of Backlog task T-183 with its evidence (`file:line` plus
   the covering test) BEFORE opening the PR. AC #5 (the gates) is ticked only after section 10.
+  Done after section 10: AC #1-#5 ticked on the board with their evidence in the task notes.
 
 ## 9. Pre-push — last file-writing steps
 
