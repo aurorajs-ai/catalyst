@@ -77,6 +77,19 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
   };
 }
 
+// Strips the values that legitimately differ between two rendered relation column blocks
+// (relation name, field name, PascalCase label) so the remaining KEY/FLAG shape — same keys,
+// same order, same capability flags — can be compared directly.
+function shapeOf(block: string): string {
+  return block
+    .replaceAll('sectionTable', '<REL>')
+    .replaceAll(/\blabel\b/g, '<FIELD>')
+    .replaceAll(/\btag\b/g, '<REL>')
+    .replaceAll(/\bname\b/g, '<FIELD>')
+    .replaceAll('SectionTable', '<PASCAL>')
+    .replaceAll('Tag', '<PASCAL>');
+}
+
 describe('frontend codegen — relation columns to an embedded-i18n target', () => {
   describe('display resolution across FK/HasOne/m2m branches', () => {
     const schema = withFixturesCwd(() => loadSchema('iam', 'widget-with-i18n-relations'));
@@ -95,14 +108,12 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
       expect(sectionBlockMatch![0]).to.include('sortable: true,');
     });
 
-    // `sectionTable`'s display field (`label`) is `isI18n` under
-    // `i18nStrategy: table` — the accessor/id stay the plain scalar shape, but
-    // the column is display-only (no sortable/searchable/filterable): the
-    // value is translated server-side through the relation and has no column
-    // of its own on the target's table. `header` is EXPLICIT here because
-    // `applySortHeaders` only synthesizes a header for `sortable` columns —
-    // without it, TanStack falls back to the raw column id as the header text.
-    it('FK many-to-one to a TABLE-strategy target is display-only: same accessor/id, no sortable/searchable/filterable, explicit header', () => {
+    // design D10 (i18n-table-search-and-sort): the display-only branch is removed. `sectionTable`'s
+    // display field (`label`) is `isI18n` under `i18nStrategy: table`, but the backend now
+    // searches/sorts/filters it through the relation like any other text column — the accessor/id
+    // stay the plain scalar shape, and the column is emitted EXACTLY like a relation column over a
+    // plain text target: sortable, searchable, filterable, no explicit `header`, no reason comment.
+    it('FK many-to-one to a TABLE-strategy target is sortable/searchable/filterable, no explicit header, no reason comment', () => {
       const out = withFixturesCwd(() => render(TEMPLATE_COLUMNS, buildTemplateData(schema)));
 
       expect(out).to.include("accessorFn: (row) => row.sectionTable?.label ?? '',");
@@ -112,19 +123,63 @@ describe('frontend codegen — relation columns to an embedded-i18n target', () 
 
       const sectionTableBlockMatch = out.match(/accessorFn: \(row\) => row\.sectionTable\?\.label[\s\S]*?\n {4}\},/);
       expect(sectionTableBlockMatch, 'sectionTable column block must be present').to.not.equal(null);
-      // `.not.include('sortable')` would also match the explanatory comment
-      // ("Not sortable/searchable/filterable: ...") — assert the absence of
-      // the actual KEY, not the substring.
-      expect(sectionTableBlockMatch![0]).to.not.match(/^\s*sortable:/m);
-      expect(sectionTableBlockMatch![0]).to.not.match(/^\s*searchable:/m);
-      expect(sectionTableBlockMatch![0]).to.not.match(/^\s*filterable:/m);
+      expect(sectionTableBlockMatch![0]).to.match(/^\s*sortable: true,$/m);
+      expect(sectionTableBlockMatch![0]).to.match(/^\s*searchable: true,$/m);
+      expect(sectionTableBlockMatch![0]).to.match(/^\s*filterable: true,$/m);
       expect(sectionTableBlockMatch![0]).to.include('exportable: true,');
-      expect(sectionTableBlockMatch![0]).to.include('translated server-side');
-      // `toKebabCase` splits the digit boundary in `i18n` (`i-18-n`), so the module's own
-      // kebab segment reflects that — not the assertion's own concern, just the real emit.
-      expect(sectionTableBlockMatch![0]).to.match(
-        /header: \(\) => translator\?\.translate\('iam\.widget-with-i-18-n-relations\.SectionTable'\) \?\? 'SectionTable',/,
-      );
+      expect(sectionTableBlockMatch![0]).to.not.include('translated server-side');
+      expect(sectionTableBlockMatch![0]).to.not.match(/^\s*header:/m);
+    });
+
+    // The FK branch over a table-i18n display field must render BYTE-IDENTICAL (modulo the
+    // substituted relation/field names) to the same branch over a plain text target — the same
+    // template code path, no distinct case for table-i18n any more.
+    it('FK many-to-one to a TABLE-strategy target renders the SAME shape as the same branch over a plain text target', () => {
+      const comparisonSchema: ModuleDefinitionSchema = {
+        aggregateName: 'IamI18nTableColumnCompare',
+        aggregateProperties: [
+          { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+          {
+            name: 'sectionTableId',
+            nullable: true,
+            relationship: {
+              aggregateName: 'IamSectionTable',
+              avoidConstraint: false,
+              field: 'sectionTable',
+              modulePath: 'iam/section-table',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+          {
+            name: 'tagId',
+            nullable: true,
+            relationship: {
+              aggregateName: 'IamTag',
+              avoidConstraint: false,
+              field: 'tag',
+              modulePath: 'iam/tag',
+              type: 'many-to-one',
+            },
+            type: 'id',
+          },
+        ],
+        boundedContextName: 'iam',
+        hasAuditing: false,
+        hasOAuth: false,
+        hasTenant: false,
+        moduleName: 'i18n-table-column-compare',
+        moduleNames: 'i18n-table-column-compares',
+      };
+
+      const out = withFixturesCwd(() => render(TEMPLATE_COLUMNS, buildTemplateData(comparisonSchema)));
+
+      const tableI18nBlock = out.match(/accessorFn: \(row\) => row\.sectionTable\?\.label[\s\S]*?\n {4}\},/);
+      const plainTextBlock = out.match(/accessorFn: \(row\) => row\.tag\?\.name[\s\S]*?\n {4}\},/);
+      expect(tableI18nBlock, 'sectionTable column block must be present').to.not.equal(null);
+      expect(plainTextBlock, 'tag column block must be present').to.not.equal(null);
+
+      expect(shapeOf(tableI18nBlock![0])).to.equal(shapeOf(plainTextBlock![0]));
     });
 
     it('HasOne nav to an EMBEDDED-i18n target resolves via resolveI18nValue and points id at the search-text column (finding 3)', () => {
