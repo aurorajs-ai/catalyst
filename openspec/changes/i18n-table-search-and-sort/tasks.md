@@ -92,41 +92,41 @@
 
 ## 4. Generator — domain helper
 
-- [ ] 4.1 RED: CLI tests in `packages/cli/test/generator/domain/cross-schema-resolver.test.ts` for
+- [x] 4.1 RED: CLI tests in `packages/cli/test/generator/domain/cross-schema-resolver.test.ts` for
   `queryableI18nFieldNames` on `getI18nTableRelations` and for the root helper (design D11): a
   `common/country`-shaped target → all five names; a fixture with a `table`-i18n `password` field →
   that field absent from `queryableI18nFieldNames` and present in `i18nFieldNames`. Remove the
   `isTableI18nDisplayField` expectations from the `getTargetDisplayFieldInfo` tests. Run `pnpm cli:test`
   and verify the new cases fail.
-- [ ] 4.2 GREEN: implement the helper and the root list, expose them to templates through the existing
+- [x] 4.2 GREEN: implement the helper and the root list, expose them to templates through the existing
   `it.crossSchema` / `it.filters` namespaces, and remove `isTableI18nDisplayField` from
   `TargetDisplayFieldInfo`. Verify `pnpm cli:test` passes (the columns template still reads the flag
   until 6.2, so run 4.2 and 6.2 in the same session or keep the template compiling).
 
 ## 5. Generator — backend handler templates
 
-- [ ] 5.1 RED: render-and-assert tests (extend `packages/cli/test/codegen/backend/i18n-table-through-relations.test.ts`
+- [x] 5.1 RED: render-and-assert tests (extend `packages/cli/test/codegen/backend/i18n-table-through-relations.test.ts`
   or a sibling suite) for the `find`, `get` and `paginate` handler templates: a `table`-i18n module
   emits one `rewriteI18nFieldReferences(..., '<label>', [<queryable names>], contentLanguage)` after
   its `add()`; a consumer with an m2o into a `table` target emits one unconditional call with
   `'<relation>.<label>'`; a module that is both emits both and shares one `contentLanguage`; the
   masked fixture field is absent from the emitted list; `find-by-id` is byte-identical to today; a
   module with neither is byte-identical to today. Run `pnpm cli:test` and verify they fail.
-- [ ] 5.2 GREEN: implement 5.1 in the three handler templates (eta-templating rules: slurp tags, no
+- [x] 5.2 GREEN: implement 5.1 in the three handler templates (eta-templating rules: slurp tags, no
   blank lines). Verify 5.1 passes and the existing suites `i18n-table-read.test.ts` and
   `i18n-table-through-relations.test.ts` stay green.
-- [ ] 5.3 Type-check the rendered handlers with the existing harness
+- [x] 5.3 Type-check the rendered handlers with the existing harness
   (`packages/cli/test/helpers/typecheck-rendered.ts`, as `i18n-relation-typecheck.test.ts` does),
   with the core-back ambient declaring the new method. Verify zero diagnostics.
 
 ## 6. Generator — frontend columns template
 
-- [ ] 6.1 RED: in `packages/cli/test/codegen/frontend/i18n-relation-columns.test.ts`, turn the D9
+- [x] 6.1 RED: in `packages/cli/test/codegen/frontend/i18n-relation-columns.test.ts`, turn the D9
   display-only assertions of T-182 into the new contract: the FK branch over `iam/section-table`
   (a `table`-i18n display field) emits `sortable`, `searchable`, `filterable`, no explicit `header`, no
   reason comment, and is identical to the same branch over a plain text target. The has-one
   counterpart keeps its current assertions. Run `pnpm cli:test` and verify they fail.
-- [ ] 6.2 GREEN: remove the `isTableI18nDisplayField` sub-branch from
+- [x] 6.2 GREEN: remove the `isTableI18nDisplayField` sub-branch from
   `packages/cli/src/templates/codegen/frontend/module/__module_name__/__module_name__.columns.ts.eta`
   (design D10). Verify 6.1 passes, then run the full `pnpm cli:test` and `pnpm cli:build`; both exit 0.
 
