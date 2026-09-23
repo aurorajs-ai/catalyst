@@ -3649,6 +3649,7 @@ export interface FixtureCustomFieldChildCustomFieldValue {
     valueBoolean?: Nullable<GraphQLBoolean>;
     valueOptionId?: Nullable<string>;
     valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
 }
@@ -3677,6 +3678,7 @@ export interface FixtureCustomFieldParentCustomFieldValue {
     valueBoolean?: Nullable<GraphQLBoolean>;
     valueOptionId?: Nullable<string>;
     valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
 }

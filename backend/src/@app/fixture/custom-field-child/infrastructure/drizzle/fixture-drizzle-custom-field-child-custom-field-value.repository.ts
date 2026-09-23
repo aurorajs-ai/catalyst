@@ -62,6 +62,7 @@ export class FixtureDrizzleCustomFieldChildCustomFieldValueRepository extends Dr
         'valueBoolean',
         'valueOptionId',
         'valueOptionIds',
+        'valueEncrypted',
         'updatedAt',
       ],
     });

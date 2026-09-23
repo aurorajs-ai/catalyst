@@ -5,7 +5,7 @@
 import { FixtureCustomFieldChildDto } from '@api/fixture/custom-field-child/index.js';
 import { FixtureFindCustomFieldChildByIdHandler } from '@app/fixture/custom-field-child/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -26,9 +26,11 @@ export class FixtureFindCustomFieldChildByIdController {
     @Param('id') id: string,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
   ) {
     return await this.handler.main(id, constraint, {
       timezone,
+      meta: { contentLanguage },
     });
   }
 }

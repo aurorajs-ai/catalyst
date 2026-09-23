@@ -202,7 +202,10 @@ export class CustomFieldChildFormEmbedComponent {
     maxLength(path.name, 128);
     applyEach(
       path.customFieldValues,
-      customFieldCaptureEntrySchema(this.customFieldDefinitionsById, this.customFieldPersistedDefinitionIds),
+      customFieldCaptureEntrySchema(
+        this.customFieldDefinitionsById,
+        this.customFieldPersistedDefinitionIds,
+      ),
     );
   });
 
