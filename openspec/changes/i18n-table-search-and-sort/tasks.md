@@ -192,7 +192,7 @@
 
 ## 8. Documentation
 
-- [ ] 8.1 Update `.claude/skills/catalyst-query-dsl/SKILL.md` (`order` — dot-path rules) and
+- [x] 8.1 Update `.claude/skills/catalyst-query-dsl/SKILL.md` (`order` — dot-path rules) and
   `references/query-language.md` with the scoped to-many order (shape, scope node, loud failures).
   Update `backend/.claude/skills/catalyst-field-schema/references/query-statement.md` ("Core-builder
   fallback — when and what it can't do": to-one only, the scoped to-many order stays on RQB).
@@ -202,9 +202,15 @@
   unrequested-relation sort fail loudly; the `isNull` caveat. Present state only, no before/after
   narrative. Verify each edited file renders and no removed claim remains (`rg -n "display-only"`
   over the edited skills returns nothing stale).
-- [ ] 8.2 Invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` and verify `REGISTRY.md`
+- [x] 8.2 Invoke `.claude/skills/catalyst-update-skill-registry/SKILL.md` and verify `REGISTRY.md`
   reflects the edited skills (body-only edits leave the frontmatter-derived rows unchanged; state
   which case applied).
+  Done. All four skill edits (task 8.1) are body-only: `name`/`description`/`triggers` frontmatter
+  unchanged in `catalyst-query-dsl/SKILL.md`, `catalyst-langs/SKILL.md`,
+  `catalyst-data-table-management/SKILL.md` (verified with `git diff`, all hunks land below the
+  frontmatter close); `query-statement.md` is a `references/` file, not scanned by the registry at
+  all. No REGISTRY.md row changes needed. Verified no drift: the Step 1 scan finds 40 `SKILL.md`
+  files (18 monorepo, 10 backend, 11 frontend, 1 CLI) and REGISTRY.md carries 40 entries.
 - [ ] 8.3 Tick every acceptance criterion of Backlog task T-183 with its evidence (`file:line` plus
   the covering test) BEFORE opening the PR. AC #5 (the gates) is ticked only after section 10.
 
