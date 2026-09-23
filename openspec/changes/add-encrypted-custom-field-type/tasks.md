@@ -4,9 +4,9 @@
 
 ## 1. tools — ENCRYPTED in the definition type enum
 
-- [ ] 1.1 Add `ENCRYPTED` to the `type` `enumOptions` of `cliter/tools/custom-field-definition.aurora.yaml` and extend its `description` with "ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side". Verify: `git diff` shows only those two edits.
-- [ ] 1.2 `pnpm cli:build`, then regenerate `tools/custom-field-definition` back and front with `node <worktree>/packages/cli/bin/run.js generate back module --name=tools/custom-field-definition --force` (and `front`), following `.claude/skills/catalyst-cli/SKILL.md`: reconcile every `.origin` one file at a time, relevance first; revert BC-scope files (`tools.seed.ts`, navigation, icons) unless the hunk belongs to this change. Run `pnpm back:graphql:types` and `pnpm front:graphql:types`. Verify: `ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED` exists in `backend/src/@api/graphql.ts` and in the frontend types, the field-schema `enumOptions` include it, and `catalyst origin list` is empty.
-- [ ] 1.3 Add `Type.ENCRYPTED` to `frontend/public/i18n/tools/{en,es}.json` if the regen did not. Verify: the admin definition form offers ENCRYPTED with a translated label in both languages.
+- [x] 1.1 Add `ENCRYPTED` to the `type` `enumOptions` of `cliter/tools/custom-field-definition.aurora.yaml` and extend its `description` with "ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side". Verify: `git diff` shows only those two edits.
+- [x] 1.2 `pnpm cli:build`, then regenerate `tools/custom-field-definition` back and front with `node <worktree>/packages/cli/bin/run.js generate back module --name=tools/custom-field-definition --force` (and `front`), following `.claude/skills/catalyst-cli/SKILL.md`: reconcile every `.origin` one file at a time, relevance first; revert BC-scope files (`tools.seed.ts`, navigation, icons) unless the hunk belongs to this change. Run `pnpm back:graphql:types` and `pnpm front:graphql:types`. Verify: `ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED` exists in `backend/src/@api/graphql.ts` and in the frontend types, the field-schema `enumOptions` include it, and `catalyst origin list` is empty.
+- [x] 1.3 Add `Type.ENCRYPTED` to `frontend/public/i18n/tools/{en,es}.json` if the regen did not. Verify: the admin definition form offers ENCRYPTED with a translated label in both languages.
 
 ## 2. CLI — backend generation of `valueEncrypted` (TDD)
 

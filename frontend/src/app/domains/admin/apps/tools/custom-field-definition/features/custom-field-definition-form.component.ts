@@ -143,6 +143,9 @@ import { environment } from 'environments/environment';
               <hlm-select-item value="MULTISELECT">
                 {{ t('tools.custom-field-definition.Type.MULTISELECT') }}
               </hlm-select-item>
+              <hlm-select-item value="ENCRYPTED">
+                {{ t('tools.custom-field-definition.Type.ENCRYPTED') }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.type().errors(); track error.kind) {
