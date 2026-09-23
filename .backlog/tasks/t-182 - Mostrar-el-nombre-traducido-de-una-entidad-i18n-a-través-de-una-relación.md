@@ -4,7 +4,7 @@ title: Mostrar el nombre traducido de una entidad i18n a través de una relació
 status: In Progress
 assignee: []
 created_date: '2026-09-22 21:11'
-updated_date: '2026-09-22 22:49'
+updated_date: '2026-09-23 00:01'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -51,7 +51,7 @@ Files to touch:
 - [x] #3 Los resolvers de lectura de ese módulo reciben Content-Language
 - [x] #4 Los listados de áreas administrativas y de legal-entity vuelven a mostrar el nombre del país en lugar del código ISO
 - [x] #5 Está medido y registrado si buscar un país por nombre en su propio listado falla hoy
-- [ ] #6 judgment-day con dos jueces y /code-review high en contexto fresco, hallazgos confirmados corregidos
+- [x] #6 judgment-day con dos jueces y /code-review high en contexto fresco, hallazgos confirmados corregidos
 <!-- AC:END -->
 
 ## Definition of Done
@@ -59,8 +59,25 @@ Files to touch:
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Criterio 6 (2026-09-23): conformidad de especificación, security-review sin hallazgos, judgment-day con dos jueces y /code-review high en contexto fresco. Hallazgos verificados y corregidos: cabecera traducida explícita en la columna de relación solo de lectura; comentarios emitidos sin referencias a la tarea ni al diseño; test de orden de parámetros con tenant que puede fallar; tres escenarios e2e nuevos (idioma sin traducción, relación no pedida, país inexistente); alcance acotado a relaciones con clave foránea propia. Refutado: que falte el YAML de destino rompa la generación, porque generate ya exige que exista. Re-juicio de un juez: resuelto. M3 medido: buscar y ordenar países por nombre en su propio listado falla hoy en main (Unknown relational filter field name y error 42703); es el alcance B, fuera de este cambio.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca packages/core-back y las plantillas del CLI, cambio SDD en modo automático
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 3 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #287
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
