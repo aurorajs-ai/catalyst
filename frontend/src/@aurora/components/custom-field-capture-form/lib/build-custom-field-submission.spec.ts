@@ -4,7 +4,7 @@ import { CUSTOM_FIELD_SUBMISSION_CASES } from './build-custom-field-submission.f
 
 describe('buildCustomFieldSubmission', () => {
   for (const testCase of CUSTOM_FIELD_SUBMISSION_CASES) {
-    it(`matches the pre-migration submissionValues() for: ${testCase.name}`, () => {
+    it(`emits the expected submission set for: ${testCase.name}`, () => {
       const seed = buildCustomFieldCaptureModel(testCase.definitions, testCase.rows);
       const value = { ...seed, ...testCase.overrides };
 
