@@ -39,6 +39,20 @@ export class BusinessPartnerPortalFindLegalEntityHandler {
       );
     }
 
+    ({ queryStatement, constraint } =
+      await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+        { queryStatement, constraint },
+        'country.countryI18n',
+        [
+          'name',
+          'slug',
+          'administrativeAreaLevel1',
+          'administrativeAreaLevel2',
+          'administrativeAreaLevel3',
+        ],
+        contentLanguage,
+      ));
+
     const legalEntity = await this.findService.main(queryStatement, constraint, handlerMeta);
 
     if (!legalEntity) {

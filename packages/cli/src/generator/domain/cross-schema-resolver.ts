@@ -13,7 +13,11 @@ import {
 } from './display-field.js';
 import { buildI18nEmbeddedColumns, isEmbeddedI18n } from './i18n-embedded.js';
 import { getI18nTableRelationLabel } from './i18n-table.js';
-import { getI18nProperties, isForeignKeyRelationshipProperty } from './property-filters.js';
+import {
+  getI18nProperties,
+  getQueryableI18nFieldNames,
+  isForeignKeyRelationshipProperty,
+} from './property-filters.js';
 import { getPropertyName } from './property-mappers.js';
 import { isTextShapedPropertyType, toNonTextSqlTypeNoun } from './relation-search-eligibility.js';
 import { loadSchema } from './schema-loader.js';
@@ -107,15 +111,6 @@ export interface TargetDisplayFieldInfo {
   /** `true` iff `name` is an `isI18n` property AND the target is NOT table-strategy. */
   isEmbeddedI18n: boolean;
   /**
-   * `true` iff `name` is an `isI18n` property AND the target IS table-strategy
-   * — the mirror image of `isEmbeddedI18n`. Drives the frontend relation
-   * column's display-only emission (FK/BelongsTo branch only — the owned-FK
-   * side the backend actually translates through the relation): the value is
-   * translated server-side and has no column of its own on the target's
-   * table, so the column must not declare `sortable`/`searchable`/`filterable`.
-   */
-  isTableI18nDisplayField: boolean;
-  /**
    * Defect F (harden-generator-emission-contract, design.md D12): `true` when
    * the resolved display-field is text-shaped (`varchar`/`text`/`char`, the
    * masked-on-read text clones, or embedded-i18n — always a derived text
@@ -173,25 +168,21 @@ export function getTargetDisplayFieldInfo(
   const name = getDisplayFieldFirstIdentifier(targetSchema);
   const property = targetSchema.aggregateProperties.find((p) => p.name === name);
   const embedded = isEmbeddedI18n(Boolean(property?.isI18n), targetSchema.i18nStrategy);
-  // Mirror image of `embedded`: the display field is translated through a
-  // relation, not embedded on the same row. Mutually exclusive with
-  // `embedded` — `isEmbeddedI18n` only ever turns true under a non-`'table'`
-  // strategy.
-  const isTableI18nDisplayField =
-    targetSchema.i18nStrategy === 'table' && Boolean(property?.isI18n);
 
   if (!embedded) {
     // An embedded-i18n target is always text (its search column is the
     // derived `<prop>SearchText`, text by construction) — only a non-embedded
     // target's raw declared type decides here (Defect F, design.md D12).
+    // A table-strategy i18n display field is reported exactly like a plain
+    // text one: the backend searches/sorts/filters it through the relation
+    // like any other text column, so the caller needs no distinct flag.
     const isTextDisplayField = isTextShapedPropertyType(property?.type);
     if (isTextDisplayField) {
-      return { isEmbeddedI18n: false, isTableI18nDisplayField, isTextDisplayField, name };
+      return { isEmbeddedI18n: false, isTextDisplayField, name };
     }
 
     return {
       isEmbeddedI18n: false,
-      isTableI18nDisplayField,
       isTextDisplayField,
       name,
       nonTextSqlTypeNoun: toNonTextSqlTypeNoun(property?.type),
@@ -202,7 +193,6 @@ export function getTargetDisplayFieldInfo(
   return {
     i18nName,
     isEmbeddedI18n: true,
-    isTableI18nDisplayField: false,
     isTextDisplayField: true,
     name,
     searchTextName,
@@ -250,6 +240,13 @@ export interface I18nTableRelationInfo {
   i18nFieldNames: string[];
   /** `getI18nTableRelationLabel(targetSchema)` — the target's OWN companion relation label (e.g. `'countryI18n'`). */
   i18nRelationLabel: string;
+  /**
+   * `i18nFieldNames` minus masked-on-read types (`password`/`secret`/`encrypted`) — the list a
+   * generated read handler passes to `rewriteI18nFieldReferences` (i18n-table-search-and-sort,
+   * design D9/D11). Computed by the SAME helper (`getQueryableI18nFieldNames`) the root case uses,
+   * so the root and relation lists cannot drift apart.
+   */
+  queryableI18nFieldNames: string[];
   /** The RQB relation accessor name on `schema` itself (e.g. `'country'`) — `relationship.field`, camel-cased. */
   relationField: string;
 }
@@ -297,6 +294,7 @@ export function getI18nTableRelations(
     relations.push({
       i18nFieldNames: i18nProperties.map((p) => toCamelCase(getPropertyName(p))),
       i18nRelationLabel: getI18nTableRelationLabel(targetSchema),
+      queryableI18nFieldNames: getQueryableI18nFieldNames(targetSchema.aggregateProperties ?? []),
       relationField: toCamelCase(relationship.field),
     });
   }

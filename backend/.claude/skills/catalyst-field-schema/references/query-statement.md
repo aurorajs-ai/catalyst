@@ -97,11 +97,41 @@ know before you rely on this path:
 
 - **Dot-path order/aggregation addressing is to-one only, via a single-column FK join.** The core
   builder resolves `role.name` by joining on the FK column pair declared for that relation. It
-  cannot address a to-many relation's column this way, and it cannot join on a composite key.
+  cannot address a to-many relation's column this way, and it cannot join on a composite key. A
+  dot-path `order` whose chain ends in a to-many relation never reaches this fallback: `DrizzleCriteria`
+  classifies it before routing (see "Scoped to-many order" below) and either compiles it as a
+  correlated subquery on the RQB path or rejects it — the core-builder fallback still sees only
+  to-one chains, unchanged.
 - **You cannot order by an aggregate's `as` alias.** The core-builder fallback only accepts
   `OrderClause[]` referencing real columns, not synthesized aggregate aliases — if you need to
   sort by a computed aggregate value, that is a report-engine cube concern, not a handler-local
   `aggregation` block.
+
+### Scoped to-many order — a correlated subquery on the RQB path
+
+A top-level `order` dot-path whose relation chain is at most one to-one hop then exactly one
+to-many hop then a column (e.g. `country.countryI18n.name`) does NOT route to the core-builder
+fallback above. `DrizzleCriteria.classifyOrderClause` walks the chain over the relations registry
+and, for this shape, compiles the WHOLE `order` list into one RQB v2 `orderBy` callback: a plain
+field reads the aliased root column directly, and the to-many clause becomes a correlated scalar
+subquery built hop by hop with `relationToSQL` (join conditions) and `relationsFilterToSQL` (the
+scoping filter, every value bound as a parameter, never interpolated) — no extra `join` on the
+root query, no `limit` on the subquery (`drizzle.criteria.ts`, `buildScopedOrderByCallback`).
+
+The subquery is scoped by the `where` of the SAME relation node the caller already wrote into
+`relations` to select the displayed row (the node `CoreAddI18nConstraintService.add()` or
+`rewriteI18nFieldReferences()` writes for a `table`-i18n companion). That is not incidental: a
+to-many order with no such node, or a node with no `where`, fails loudly naming the field —
+there is no single row to sort by, and the classifier refuses to guess one. Two to-many hops, or a
+to-one hop after the to-many one, fail the same way. Once the `order` list has committed to this
+scoped path, every OTHER `to-one` clause in the SAME list is also capped at ONE relation hop —
+matching the core-builder fallback's own one-hop resolution. Independently of that, whenever the
+order is classified (a relations context is present and there is no aggregation), a many-to-many
+(`through`/pivot) relation anywhere in the dot-path is rejected outright: `relationToSQL`
+needs the pivot table as a fourth argument neither classification path supplies, so compiling one
+would silently drop the pivot join condition. This is the mechanism behind the query DSL's
+"order — dot-path rules" scoped to-many shape (`.claude/skills/catalyst-query-dsl/SKILL.md`); read
+it first for the wire-level contract, this section only adds the execution path.
 
 ## Relation formatting — recursive pipeline (requires core-back@>=1.1.0)
 

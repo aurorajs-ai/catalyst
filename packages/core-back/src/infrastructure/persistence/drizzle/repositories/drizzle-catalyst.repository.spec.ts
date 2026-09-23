@@ -744,21 +744,29 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     const { repo, db } = createRepo({ builderResult: [] });
     Object.assign(db, { _: { relations: processedRelations } });
 
+    // `DrizzleCriteria` classifies every dot-path order against the relations context passed by
+    // `translateStatement` and rejects an unscoped to-many hop itself, so an order never reaches the
+    // core-builder fallback's `assertJoinableRelations`. That guard covers a to-many
+    // `groupBy`/aggregation field, which the order classification never sees.
     await expect(
       repo.get({
         queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
       }),
-    ).rejects.toThrow(/to-MANY relation.*historyEntries/);
+    ).rejects.toThrow(/historyEntries\.note/);
   });
 
   it('STILL rejects a to-MANY dot-path with the descriptive error on a WARM cache (F4 round2, ITEM 1 anti-theater)', async () => {
     // Same repo INSTANCE serves both queries — the first call (to-ONE order)
     // populates `relationJoins`, exactly reproducing production traffic
     // (order-by-role, then later order-by-historyEntries on the same
-    // long-lived repository). Before the fix, `resolveRelationJoins` short-
-    // circuited on the now-non-empty cache BEFORE `assertJoinableRelations`
+    // long-lived repository). Before the F4 round2 fix, `resolveRelationJoins`
+    // short-circuited on the now-non-empty cache BEFORE `assertJoinableRelations`
     // ever ran, so this SECOND call fell through to the opaque core-fallback
-    // "Unknown relation" error instead of the descriptive one.
+    // "Unknown relation" error instead of the descriptive one. `DrizzleCriteria`
+    // rejects the to-many order in its own classification, so this SECOND call
+    // never reaches `resolveRelationJoins`. The test guards the OBSERVABLE
+    // outcome: a warm cache yields the descriptive, field-naming rejection,
+    // never the opaque one, whichever layer produces it.
     const { repo, db } = createRepo({ builderResult: [{ id: UUID_A, name: 'Ana' }] });
     Object.assign(db, { _: { relations: processedRelations } });
 
@@ -772,7 +780,7 @@ describe('order-by-relation dot-path resolves a join from the relations registry
       repo.get({
         queryStatement: { order: [{ field: 'historyEntries.note', dir: 'asc' }] },
       }),
-    ).rejects.toThrow(/to-MANY relation.*historyEntries/);
+    ).rejects.toThrow(/historyEntries\.note/);
   });
 
   it('column-only order (no dot-path) still resolves via RQB without touching the relations registry', async () => {
@@ -805,6 +813,23 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     // map from `db._.relations` on every query. Reference identity proves the
     // SECOND call reused the cached map instead of re-deriving it.
     expect(joinsAfterSecondCall).toBe(joinsAfterFirstCall);
+  });
+
+  // An order-by to-many dot-path is rejected by `DrizzleCriteria`'s classification (see the two
+  // tests above), so `assertJoinableRelations` is reached only through an AGGREGATION `groupBy` on a
+  // to-many relation: aggregation always routes to the core-builder fallback. This test pins the
+  // guard's OWN message on that path.
+  it('assertJoinableRelations still rejects an aggregation groupBy on a to-MANY relation, with its own message', async () => {
+    const { repo, db } = createRepo({ builderResult: [] });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    await expect(
+      repo.get({
+        queryStatement: {
+          aggregation: { fields: [{ fn: 'count', field: 'id' }], groupBy: ['historyEntries.note'] },
+        },
+      }),
+    ).rejects.toThrow(/to-MANY relation/);
   });
 });
 

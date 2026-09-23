@@ -374,6 +374,13 @@ result straight through (no length/emptiness checks needed).
   reach as deep as the `where`/`order` dot-path references.
 - Sorting by a to-MANY relation column is rejected by the backend with a descriptive error (it would
   duplicate parent rows per child) — only to-ONE relation columns are safe to mark `sortable: true`.
+  This is why the generated m2m column (`relation: { association: '<rel>' }` over a many-to-many
+  property) never carries `sortable`, regardless of the target's display field.
+- A relation column whose target aggregate is `table`-i18n (companion table, e.g. `country.name`)
+  IS safe to mark `sortable`/`searchable`/`filterable`: the column's own `relation` chain is still a
+  to-ONE hop (the FK into the target), and the backend resolves the translated field through the
+  target's companion internally — the generator emits it exactly like any other text relation
+  column (`__module_name__.columns.ts.eta`, the FK branch has no `table`-i18n special case).
 
 ---
 

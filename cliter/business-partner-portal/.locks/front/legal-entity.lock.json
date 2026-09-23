@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:b452d68fb77a55e2b896efab4296b6cf7b8bce76",
+      "integrity": "sha1:4e0c9c720cddbd48cb4ce602dcd5179f85b81844",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/legal-entity.columns.ts"
     },
     {
