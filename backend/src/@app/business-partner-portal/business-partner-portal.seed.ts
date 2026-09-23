@@ -8,7 +8,7 @@ import { ToolsKeyValueTypeEnum } from '@api/graphql.js';
 export const boundedContexts = [
   {
     id: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    name: 'BusinessPartnerPortal',
+    name: 'Business Partner Portal',
     root: 'business-partner-portal',
     sort: 0,
     isActive: true,
