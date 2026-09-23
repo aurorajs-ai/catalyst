@@ -434,3 +434,18 @@ Runtime, filled during apply (task group 1):
 
 **No STOP triggered (task 1.5).** Both the M5 probe (own list) and the M4 cross-BC probe are GREEN
 on `main`. D-C (EXISTS on the companion, own list and cross-BC) holds; the design is not revisited.
+
+GREEN, measured after regenerating the consumers (task 7.3, `pnpm --filter aurora-back exec vitest
+run --config ./vitest.config.e2e.ts <file>`):
+
+- **M1** `country-i18n-search.e2e-spec.ts` — 6/6 GREEN, including the M5 probe.
+- **M2** `country-i18n-sort.e2e-spec.ts` — 6/6 GREEN. Case (f) (`Content-Language: *`) now asserts
+  the D6 loud rejection (an explicit error naming `name`), no longer today's `42703` missing-column
+  accident.
+- **M3** `administrative-area-level-1-country-search-sort.e2e-spec.ts` — 5/5 GREEN. Case (e) (sort
+  by `country.name` with no `country` in `relations`) now asserts the D7 loud rejection (the relation
+  node has no scoping `where`), no longer today's unresolved-column `42601` syntax error.
+- **M4** `legal-entity-country-search-sort.e2e-spec.ts` — 3/3 GREEN, including the cross-BC EXISTS
+  probe.
+- Regression, T-182: `administrative-area-level-1-country-relation.e2e-spec.ts` and
+  `legal-entity-country-relation.e2e-spec.ts` — 9/9 GREEN, unaffected by the rewrite.
