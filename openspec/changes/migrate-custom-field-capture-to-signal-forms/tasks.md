@@ -114,9 +114,11 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 - [x] 8.1 Run Prettier on the changed files of `frontend/` and `packages/cli/`, then `pnpm hr:lint-barrels`. Verify both are clean.
 - [x] 8.2 Run the scoped frontend tests and `pnpm cli:test` once more. Verify both are green.
-- [ ] 8.3 SPEC CONFORMITY, in fresh context, with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests only). Walk every requirement and scenario of `specs/custom-field-value-frontend/spec.md` and classify each as implemented, partial or missing, with file:line and the covering test. Checked boxes here do not count as evidence. Any partial or missing item goes back to implementation before 8.4.
-- [ ] 8.4 `judgment-day` (Complex): two blind judges over the change's diff, the orchestrator verifies every severe finding, fixes are applied, then one scoped re-judge. Each judge checks test quality: would each new test FAIL if the logic it covers broke? Add `/code-review high` only if the session runs in Framework mode. Verify the final verdict is recorded.
-- [ ] 8.5 Tick T-184's 7 acceptance criteria with evidence (file:line or test name):
+- [x] 8.3 SPEC CONFORMITY, in fresh context, with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests only). Walk every requirement and scenario of `specs/custom-field-value-frontend/spec.md` and classify each as implemented, partial or missing, with file:line and the covering test. Checked boxes here do not count as evidence. Any partial or missing item goes back to implementation before 8.4.
+  Evidence: fresh read-only verifier: 30 items, 0 missing; its 4 partial items (untested host linkedSignal, sticky dirty, stale JSDoc, AC#4 pre-migration run) were fixed in 4439754ec, bec750a4e, efa64ab94 and c53903a14.
+- [x] 8.4 `judgment-day` (Complex): two blind judges over the change's diff, the orchestrator verifies every severe finding, fixes are applied, then one scoped re-judge. Each judge checks test quality: would each new test FAIL if the logic it covers broke? Add `/code-review high` only if the session runs in Framework mode. Verify the final verdict is recorded.
+  Evidence: two blind judges (round 1: 2 verified real warnings, 3 verified suggestions, 0 critical), fixes applied, scoped re-judge: all 5 ledger items resolved. `/code-review high`: 10 candidates, 4 verified (test assertion, false helper comment, comment provenance) and fixed in cc99b5bf3, re-judged clean. JUDGMENT: APPROVED.
+- [x] 8.5 Tick T-184's 7 acceptance criteria with evidence (file:line or test name):
   - AC#1 → 3.5/3.6 and 5.2 (`form()` + `applyEach` over the record, no keys enumerated);
   - AC#2 → 3.5/3.6 (rules read the definition via `ctx.key()` from the catalog signal);
   - AC#3 → 5.1/5.4 (one gate, the host `signalForm` only);
