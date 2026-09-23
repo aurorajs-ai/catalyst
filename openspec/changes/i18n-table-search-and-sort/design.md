@@ -392,9 +392,45 @@ Static, measured while writing this design:
 
 Runtime, filled during apply (task group 1):
 
-- **M1** Own list search, two languages — pending.
-- **M2** Own list sort, two languages, no duplicates, `*` — pending.
-- **M3** Through-relation search and sort (`administrative-area-level-1`) — pending.
-- **M4** Cross-BC through-relation search and sort (`legal-entity`) — pending.
+- **M1** Own list search, two languages — RED, measured on `main`
+  (`backend/test/acceptance/common/country-i18n-search.e2e-spec.ts`, cases (a)-(e)). All five fail
+  with the same GraphQL error, thrown before translation reaches SQL:
+  `DrizzleError: Unknown relational filter field: "name"` (`code: INTERNAL_SERVER_ERROR`, raised by
+  `relationsFilterToSQL`, `drizzle-orm/relations.js:625`, via `DrizzleCriteria.whereToSql`,
+  `drizzle.criteria.ts:351`). Matches S1 exactly.
+- **M2** Own list sort, two languages, no duplicates, `*` — RED, measured on `main`
+  (`backend/test/acceptance/common/country-i18n-sort.e2e-spec.ts`, cases (a)-(e)). All five fail with
+  Postgres `42703`: `column d0.name does not exist` (`errorMissingColumn`), wrapped as
+  `DrizzleQueryError: Failed query: ... order by "d0"."name" asc ...`. Matches S1 exactly. Case (f)
+  (`Content-Language: *`) is GREEN today, for the SAME underlying reason (no rewrite exists yet, so
+  ordering by `name` always hits the missing column regardless of language) — the assertion (an
+  error whose message names `name`) holds both before and after this change, for different reasons
+  (today: missing column; after D6: an explicit loud rejection).
+- **M3** Through-relation search and sort (`administrative-area-level-1`) — RED, measured on `main`
+  (`backend/test/acceptance/common/administrative-area-level-1-country-search-sort.e2e-spec.ts`).
+  Search cases (a)-(b) fail with the same `Unknown relational filter field: "name"` as M1 (the `where`
+  under `country` reaches the same `relationsFilterToSQL` call). Sort cases (c)-(d) fail differently
+  from M2's own-list sort: the core-builder fallback (`buildCoreFallbackSelect`) resolves the
+  `country.name` dot-path, fails to find a `name` column on `common_country`, and emits an EMPTY
+  identifier into the `ORDER BY` clause — Postgres `42601` (`syntax_error`, `scanner_yyerror`):
+  `syntax error at or near "asc"` (`order by  asc, "common_administrative_area_level_1"."row_id" desc`,
+  note the blank between `order by` and `asc`). Case (e) (sort with no `country` in relations) is
+  GREEN today: the same dot-path resolution failure fires whether or not the relation was requested,
+  so the assertion (an error naming the field) already holds — for a different reason than the final
+  D7 rejection (today: unresolved column; after: an explicit "relation node has no scoping `where`"
+  check).
+- **M4** Cross-BC through-relation search and sort (`legal-entity`) — RED, measured on `main`
+  (`backend/test/acceptance/business-partner-portal/legal-entity-country-search-sort.e2e-spec.ts`).
+  The search case fails with `Unknown relational filter field: "name"` (same as M1/M3, cross-BC
+  makes no difference to this error). The sort case fails with the SAME Postgres `42601` syntax error
+  as M3's sort cases (`syntax error at or near "asc"`, empty identifier from the unresolved
+  `country.name` core-builder fallback). The cross-BC probe (hand-written
+  `where: { country: { countryI18n: { name, langId } } }`) is GREEN: 200, no errors, exactly one row
+  (the seeded row matching the `en` marker).
 - **M5** D-C premise: a hand-written companion EXISTS (`where: { countryI18n: { name, langId } }`)
-  executes on the RQB rows query and on `$count` — pending. STOP if it fails.
+  executes on the RQB rows query and on `$count` — GREEN, measured on `main`
+  (`backend/test/acceptance/common/country-i18n-search.e2e-spec.ts`, "M5 probe"): 200, no errors,
+  `count: 1`, one row, matching the D-C premise exactly.
+
+**No STOP triggered (task 1.5).** Both the M5 probe (own list) and the M4 cross-BC probe are GREEN
+on `main`. D-C (EXISTS on the companion, own list and cross-BC) holds; the design is not revisited.

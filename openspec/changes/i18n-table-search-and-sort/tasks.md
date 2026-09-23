@@ -9,7 +9,7 @@
 
 ## 1. Measurements — RED e2e before any code
 
-- [ ] 1.1 M1 + M5: add `backend/test/acceptance/common/country-i18n-search.e2e-spec.ts`, modelled on
+- [x] 1.1 M1 + M5: add `backend/test/acceptance/common/country-i18n-search.e2e-spec.ts`, modelled on
   `administrative-area-level-1-country-relation.e2e-spec.ts` (booted `AppModule`, raw-SQL seed,
   `common.country.get` permission). Seed three countries, each with an `es` (`APP_FALLBACK_LANG`) and
   an `en` `common_country_i18n` row, names unique per run (suffix). Scope every assert to the seeded
@@ -20,14 +20,14 @@
   by hand as `where: { countryI18n: { name: { iLike }, langId: { eq: <en id> } } }` → found, `count` = 1.
   Run it. Expected: (a)-(e) RED with `Unknown relational filter field: "name"`; the probe GREEN.
   Record the observed output in `design.md` § Measurements M1 and M5.
-- [ ] 1.2 M2: add `backend/test/acceptance/common/country-i18n-sort.e2e-spec.ts` with the same fixture,
+- [x] 1.2 M2: add `backend/test/acceptance/common/country-i18n-sort.e2e-spec.ts` with the same fixture,
   names chosen so the `es` order is A, B, C and the `en` order is C, B, A. Through
   `commonPaginateCountries` (scoped to the seeded ids) assert: (a) `order: [{ field: 'name', dir: 'asc' }]`
   with `es` → A, B, C; (b) with `en` → C, B, A; (c) `desc` with `en` → A, B, C; (d) each country once
   and `count` = 3 with two languages loaded; (e) `[{ field: 'name' }, { field: 'rowId', dir: 'desc' }]`
   (the `buildSortOrder` shape) → no error; (f) `*` → an error that names `name`. Run it. Expected RED:
   Postgres 42703 `column d0.name does not exist` on (a)-(e). Record in § Measurements M2.
-- [ ] 1.3 M3: add `backend/test/acceptance/common/administrative-area-level-1-country-search-sort.e2e-spec.ts`:
+- [x] 1.3 M3: add `backend/test/acceptance/common/administrative-area-level-1-country-search-sort.e2e-spec.ts`:
   one area per seeded country (two languages each). Through `commonPaginateAdministrativeAreasLevel1`
   assert: (a) `where: { country: { name: { iLike } } }` with `en` → only the matching area; (b) the same
   with NO `country` in relations → same rows, and `country` absent from the response; (c) with
@@ -35,16 +35,17 @@
   → areas ordered by the `en` country name, each once; (d) the same `es` → the `es` order; (e) the sort
   with no `country` in relations → an error that names `country.name` (design D7). Run it and record
   the RED output in § Measurements M3.
-- [ ] 1.4 M4: add `backend/test/acceptance/business-partner-portal/legal-entity-country-search-sort.e2e-spec.ts`
+- [x] 1.4 M4: add `backend/test/acceptance/business-partner-portal/legal-entity-country-search-sort.e2e-spec.ts`
   beside `legal-entity-country-relation.e2e-spec.ts`, same fixture shape: search and sort by
   `country.name` in `en` through `businessPartnerPortalPaginateLegalEntities`, and
   `mailboxCredentials` absent on a row that has it persisted (BR-BPP-LEGAL-ENTITY-002). Add a
   cross-BC probe: the hand-written `where: { country: { countryI18n: { name: { iLike }, langId: { eq } } } }`
   must execute (200, no errors). Run it; record the RED output and the probe result in
   § Measurements M4.
-- [ ] 1.5 STOP gate on D-C: if the M5 probe (1.1) or the cross-BC probe (1.4) is not GREEN on `main`,
+- [x] 1.5 STOP gate on D-C: if the M5 probe (1.1) or the cross-BC probe (1.4) is not GREEN on `main`,
   STOP and report to the owner with the observed error. Both invalidate D-C (EXISTS on the companion)
-  and the design must be revisited before any code. Record "no STOP triggered" otherwise.
+  and the design must be revisited before any code. Record "no STOP triggered" otherwise. Both probes
+  are GREEN on `main` — no STOP triggered, recorded in `design.md` § Measurements.
 
 ## 2. core-back — `rewriteI18nFieldReferences`
 
