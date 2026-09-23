@@ -16,6 +16,8 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
   Verify that it passes on today's code. It is a characterization test, so green-on-current is the expected first state. Record the command output.
 
+  Evidence: re-run against the PRE-migration commit (`e7d37d07c`, via a temporary detached worktree) — `pnpm --filter aurora-front test --include 'src/@aurora/components/custom-field-capture-form/**/*.spec.ts'`: `Test Files 5 passed (5)`, `Tests 42 passed (42)`.
+
 ## 3. Pure `lib/` functions
 
 - [x] 3.1 RED: add `lib/build-custom-field-submission.spec.ts`, driven by the 2.1 table, calling `buildCustomFieldSubmission(definitions, value, seed)`. Verify it fails (function missing).
@@ -98,7 +100,11 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
   - (d) child dialog and child embedded in the parent grid: create with a custom value persists it.
 
   For (c), check the controls with the `<fieldset>` temporarily removed from the generated parent form, then restore it. Verify with screenshots or a network capture of the payloads.
+
+  Evidence: screenshots — `6.3a-1-create-empty-disabled.png`, `6.3a-2-create-filled-enabled.png`, `6.3a-3-create-forbidden-toast.png`, `6.3a-4-list-after-create.png`, `6.3b-1-edit-static-value-survives-catalog.png`, `6.3c-1-translation-all-disabled-empty-required.png`, `6.3c-2-translation-save-enabled-despite-empty-required.png`, `6.3c-3-translation-disabled-without-fieldset.png`, `6.3d-1-child-dialog-create.png`, `6.3d-2-child-embedded-create.png`. Captured network payloads: parent create — `{"code":"T184-P1","name":"T184 Parent One","customFieldValues":[{"definitionId":"e0c1838e-…","value":"hello"}]}`; child create via the embedded grid — `customFieldValues:[{definitionId:"e0c1838e-…",value:"child-hello"}]`; the translation save omitted `customFieldValues` entirely.
 - [x] 6.4 If 6.3(c) showed that `disabled()` alone disables every control, remove the `<fieldset [disabled]>` wrapper. First change the generator test of 5.1 (red), then `__module_name__-form.component.ts.eta` (green), then rebuild and regenerate the parent. If any control ignored it, keep the wrapper and name the control in the PR description. Verify that `pnpm cli:test` is green and that 6.3(c) still holds.
+
+  Evidence: screenshot — `6.4-post-regen-translation-disabled-no-fieldset.png` (translation-mode controls stay disabled after the `<fieldset>` wrapper was removed and the parent module regenerated).
 
 ## 7. Packager mirror
 
