@@ -178,13 +178,20 @@ export default class RoleDetailComponent {
   //     manager widget consumes (linked / candidates / membership / link / unlink).
   protected readonly permissionLinkedColumns: DataTableColumnDef<IamPermission>[] =
     getPermissionStandaloneColumns({ translator: this.transloco });
+  // The assignment dialog only needs to identify each permission, so it hides
+  // rowId and roles (the other factory consumers keep them).
   protected readonly permissionCandidatesColumns: DataTableColumnDef<IamPermission>[] =
-    getPermissionStandaloneColumns({ translator: this.transloco });
-  // Linked + candidates share the same target columns factory, so the FK
-  // relations node and searchable column ids are identical for both tables.
-  // Computed once and reused.
+    getPermissionStandaloneColumns({ translator: this.transloco }).filter(
+      (c) => c.id !== 'rowId' && c.id !== 'roles.name',
+    );
+  // The linked columns are a superset of the candidates columns, so their FK
+  // relations node serves both tables. Search ids stay per table: a search must
+  // not match a column the dialog does not show.
   private readonly permissionRelations = getRelationsNode(this.permissionLinkedColumns);
   private readonly permissionSearchColumns = getSearchableColumnIds(this.permissionLinkedColumns);
+  private readonly permissionCandidatesSearchColumns = getSearchableColumnIds(
+    this.permissionCandidatesColumns,
+  );
   private readonly permissionList = useGraphqlList<IamPermission>(PERMISSION_LIST_CONFIG);
   private readonly permissionMembership = usePivotMembership<IamPermissionRole>({
     pivotConfig: {
@@ -215,7 +222,7 @@ export default class RoleDetailComponent {
   private readonly permissionCandidatesTable = usePaginatedDataTable<IamPermission>({
     paginate: (input) => this.permissionList.paginate(input),
     columns: this.permissionCandidatesColumns,
-    searchableColumnIds: this.permissionSearchColumns,
+    searchableColumnIds: this.permissionCandidatesSearchColumns,
     relations: () => this.permissionRelations,
   });
   protected readonly permissionPivot = {
