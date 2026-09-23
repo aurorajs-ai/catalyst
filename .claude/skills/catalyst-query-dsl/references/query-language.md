@@ -189,9 +189,12 @@ order: [{ field: 'country.countryI18n.name', dir: 'asc' }]
 This is not a general "order by any to-many relation" capability: the accepted shape is exactly
 the one a language-scoped companion table needs. A to-many order with no scoping node, a node with
 no `where`, two to-many hops, or a to-one hop after the to-many one are all REJECTED with an error
-naming the field — there is no single row to sort by. The backend skill's "Core-builder fallback"
-section explains which shape routes through the core-builder join and which through this scoped
-subquery path.
+naming the field — there is no single row to sort by. Once an `order` list carries a clause like
+this, every OTHER to-one clause in the SAME list is capped at ONE relation hop, and a many-to-many
+(`through`/pivot) relation anywhere in a dot-path — `to-one` or `to-many` — is REJECTED outright:
+neither compiled path can express the pivot join condition. The backend skill's "Core-builder
+fallback" section explains which shape routes through the core-builder join and which through this
+scoped subquery path.
 
 **Inside a `relations` node's own `order`, a dot-path is REJECTED** at validation time
 (`allowRelationPath: false`) — there is no fallback there; a relation node's own `order` is scoped
