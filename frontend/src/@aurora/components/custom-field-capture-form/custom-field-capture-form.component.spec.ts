@@ -210,6 +210,14 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
     ]);
     expect(host.signalForm().invalid()).toBe(true);
 
+    // Type first, so the host form is genuinely dirty from real interaction before it is
+    // disabled — otherwise "not dirty" would hold trivially (the form starts non-dirty).
+    const input = (fixture.nativeElement as HTMLElement).querySelector('input') as HTMLInputElement;
+    input.value = 'Alice';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(host.signalForm().dirty()).toBe(true);
+
     host.disabledSignal.set(true);
     fixture.detectChanges();
 
