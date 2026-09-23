@@ -12,6 +12,7 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { businessPartnerPortalIcons } from '../../apps/business-partner-portal/business-partner-portal-icons.providers';
 import { commonIcons } from '../../apps/common/common-icons.providers';
+import { fixtureIcons } from '../../apps/fixture/fixture-icons.providers';
 import { hubIcons } from '../../apps/hub/hub-icons.providers';
 import { iamIcons } from '../../apps/iam/iam-icons.providers';
 import { northwindIcons } from '../../apps/northwind/northwind-icons.providers';
@@ -57,6 +58,7 @@ import type { NavItem } from './types';
       ...businessPartnerPortalIcons,
       ...productionPlanningIcons,
       ...commonIcons,
+      ...fixtureIcons,
     }),
   ],
   template: `

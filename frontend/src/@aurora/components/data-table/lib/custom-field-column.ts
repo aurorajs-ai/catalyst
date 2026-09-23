@@ -22,12 +22,7 @@ export const CUSTOM_FIELD_COLUMN_PREFIX = 'customField.';
  * translation never matches against the real property.
  */
 export type CustomFieldValueColumn =
-  | 'valueText'
-  | 'valueNumber'
-  | 'valueDate'
-  | 'valueBoolean'
-  | 'valueOptionId'
-  | 'valueOptionIds';
+  'valueText' | 'valueNumber' | 'valueDate' | 'valueBoolean' | 'valueOptionId' | 'valueOptionIds';
 
 /**
  * One row of a consumer's `<entity>CustomFieldValues` relation (e.g.
@@ -41,7 +36,13 @@ export type CustomFieldValueColumn =
 export interface CustomFieldValueRow {
   readonly definitionId: string;
   readonly valueText?: string | null;
-  readonly valueNumber?: number | null;
+  /**
+   * `GraphQLFloat` is a passthrough scalar over the Postgres `numeric`
+   * column (`valueNumber`) — the driver returns `numeric` as a STRING to
+   * avoid float precision loss, and the resolver forwards it unconverted.
+   * The wire value is a numeric string (e.g. `'33.33'`), not a JS number.
+   */
+  readonly valueNumber?: number | string | null;
   readonly valueDate?: string | null;
   readonly valueBoolean?: boolean | null;
   readonly valueOptionId?: string | null;

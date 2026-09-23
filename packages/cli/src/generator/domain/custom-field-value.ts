@@ -44,6 +44,77 @@ export function getCustomFieldValueFieldSchemaSymbol(schema: ModuleDefinitionSch
   return `${getCustomFieldValueAggregateName(schema)}FieldSchema`;
 }
 
+/**
+ * `<Bc><Module>CustomFieldValueInput` — the GraphQL/REST write-side input type for one submitted
+ * value (`{ definitionId: ID!, value: JSON }`), emitted only when `hasCustomFields` is set
+ * (write path, group 1 of the complete-custom-fields-capability change).
+ */
+export function getCustomFieldValueInputTypeSymbol(schema: ModuleDefinitionSchema): string {
+  return `${toPascalCase(schema.boundedContextName)}${toPascalCase(schema.moduleName)}CustomFieldValueInput`;
+}
+
+/**
+ * RQB v2 registry key (`db.query.<key>`) for the value table — the SAME string
+ * `relations-builder.ts`'s `customFieldValueSchemaMapKey` uses as the Drizzle-relations schema-map
+ * key (`r.many.<key>({...})`), since `defineRelations`'s schema-map key and the RQB query-registry
+ * key are the same identifier. Parent's own `schemaMapKey` (`${camelCase(bc)}${Pascal(mod)}`) with
+ * the `CustomFieldValue` suffix, e.g. `iamTagCustomFieldValue`.
+ */
+export function getCustomFieldValueQueryKey(schema: ModuleDefinitionSchema): string {
+  return `${toCamelCase(schema.boundedContextName)}${toPascalCase(schema.moduleName)}CustomFieldValue`;
+}
+
+/** `<Bc>Drizzle<Module>CustomFieldValueRepository` — the per-module value repository class. */
+export function getCustomFieldValueRepositorySymbol(schema: ModuleDefinitionSchema): string {
+  return `${toPascalCase(schema.boundedContextName)}Drizzle${toPascalCase(schema.moduleName)}CustomFieldValueRepository`;
+}
+
+/** `<Bc><Module>CustomFieldValueService` — the per-module validation+write-plan service class. */
+export function getCustomFieldValueServiceSymbol(schema: ModuleDefinitionSchema): string {
+  return `${toPascalCase(schema.boundedContextName)}${toPascalCase(schema.moduleName)}CustomFieldValueService`;
+}
+
+/**
+ * `<Bc><Module>CustomFieldEntityRegistrationProvider` — the per-module `OnApplicationBootstrap`
+ * provider that registers the module's `aggregateName` in `tools`' custom-field entity registry
+ * (design.md D6).
+ */
+export function getCustomFieldValueRegistrationProviderSymbol(schema: ModuleDefinitionSchema): string {
+  return `${toPascalCase(schema.boundedContextName)}${toPascalCase(schema.moduleName)}CustomFieldEntityRegistrationProvider`;
+}
+
+/**
+ * The value-column names eligible for the upsert's `ON CONFLICT DO UPDATE SET` payload — every
+ * scalar column of {@link getCustomFieldValueProperties} EXCEPT the row identity (`id`, `rowId`),
+ * the parent FK, `definitionId` (the conflict target itself, never rewritten), and `createdAt`
+ * (never rewritten on conflict — `DrizzleRepositoryBase.executeUpsert`'s own conflict-update-set
+ * builder already excludes it, this list mirrors that exclusion explicitly so the emitted
+ * `conflictUpdateFields` array documents intent at the call site).
+ */
+export function getCustomFieldValueWritableColumnNames(schema: ModuleDefinitionSchema): string[] {
+  const fkName = getCustomFieldValueForeignKeyName(schema);
+  const excluded = new Set(['createdAt', 'definitionId', fkName, 'id', 'rowId']);
+
+  return getCustomFieldValueProperties(schema)
+    .map((prop) => prop.name)
+    .filter((name) => !excluded.has(name));
+}
+
+/**
+ * Human-readable label for the boot registration provider (design.md D6) — the module's own
+ * `moduleName` (singular, e.g. `custom-fields-sample`), Title Cased. No schema field carries a
+ * dedicated admin-facing label today; an operator can rename it later through the entity
+ * registry's own admin screen (the registrar's `register` contract never overwrites a
+ * subsequently edited label — only "ensures existence").
+ */
+export function getCustomFieldValueRegistrationLabel(schema: ModuleDefinitionSchema): string {
+  return toKebabCase(schema.moduleName)
+    .split('-')
+    .filter(Boolean)
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(' ');
+}
+
 /** Relative import specifier (same directory) for the parent module's own Drizzle schema file. */
 export function getParentSchemaImportSpecifier(schema: ModuleDefinitionSchema): string {
   return `./${toKebabCase(schema.boundedContextName)}-drizzle-${toKebabCase(schema.moduleName)}.schema.js`;
@@ -70,6 +141,12 @@ export function getParentTableSymbol(schema: ModuleDefinitionSchema): string {
  * plus each template's own `<% if (it.schema.hasCustomFields) %>` guard).
  *
  * Returns an empty array when the module HAS opted in (nothing to exclude).
+ *
+ * The stub resolver entry was REMOVED (design.md D5, group 1 task 1.3): the resolver-stub
+ * template itself is deleted, `customFieldValues` is now an ordinary eager-loaded relation with no
+ * dedicated field resolver — nothing left to exclude for it. Three new write-path templates joined
+ * the list instead (task 1.4/1.5/1.8): the value repository, the value service, and the boot
+ * registration provider.
  */
 export function getCustomFieldValueExcludedFiles(schema: ModuleDefinitionSchema): string[] {
   if (schema.hasCustomFields) return [];
@@ -79,7 +156,10 @@ export function getCustomFieldValueExcludedFiles(schema: ModuleDefinitionSchema)
 
   return [
     `${bcKebab}-drizzle-${modKebab}-custom-field-value.schema.ts`,
-    `${bcKebab}-${modKebab}-custom-field-value.resolver.ts`,
+    `${bcKebab}-drizzle-${modKebab}-custom-field-value.repository.ts`,
+    `${bcKebab}-${modKebab}-custom-field-value.service.ts`,
+    `${bcKebab}-${modKebab}-custom-field-value.dto.ts`,
+    `${bcKebab}-${modKebab}-custom-field-entity-registration.provider.ts`,
   ];
 }
 
@@ -159,7 +239,11 @@ export function buildCustomFieldValueColumns(schema: ModuleDefinitionSchema): Cu
 
       default: {
         if (prop.name === fkName) {
-          expression += `.notNull().references(() => ${parentTableSymbol}.id)`;
+          // ON DELETE CASCADE: the parent row must stay deletable even when
+          // it has custom-field values — without it Postgres rejects the
+          // delete with 23503 (foreign key violation) and the request
+          // surfaces as a 500.
+          expression += `.notNull().references(() => ${parentTableSymbol}.id, { onDelete: 'cascade' })`;
         }
       }
     }
@@ -228,12 +312,12 @@ export function getCustomFieldValueFieldSchemaEntries(
  * exists to prevent. Guarded by
  * `test/generator/domain/custom-field-value-index-parity.test.ts`.
  *
- * KNOWN LIMIT: `tableName` embeds the module name and the FK field
- * (`<module>Id`) embeds it again, so a long module name can push the
- * composite-unique default past Postgres' 63-char cap — `indexesManager` then
- * truncates with a warning, and throws if two names collapse. That budget
- * allows module names up to ~11 snake_case chars; longer names need shorter
- * modules or a future per-consumer escape hatch.
+ * `tableName` embeds the module name and the FK field (`<module>Id`) embeds
+ * it again, so a long module name can push the composite-unique default past
+ * Postgres' 63-char cap — `indexesManager`'s own `shortenIdentifier` handles
+ * that automatically (a deterministic hash-suffixed shortening of the FULL
+ * name, no author action needed), so no per-consumer override exists or is
+ * needed here (owner decision, T-163 addendum — see `code-gen.ts`).
  */
 export function buildCustomFieldValueIndexProperties(schema: ModuleDefinitionSchema): Property[] {
   const fkName = getCustomFieldValueForeignKeyName(schema);

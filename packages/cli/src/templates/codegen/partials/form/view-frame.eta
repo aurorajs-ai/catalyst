@@ -84,6 +84,22 @@
   const ccHasDeleteTranslation =
     (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
     (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
+
+  // complete-custom-fields-capability, group 2, task 2.2 (design.md D7): Save
+  // is gated on the static form AND the custom-field section BOTH being
+  // valid (form().valid() && customFields.valid()), plus either section
+  // being dirty (a custom-field-only edit must still be savable — spec
+  // `custom-field-value-frontend`, "Clearing a value sends null").
+  //
+  /* T-163 finding 6 (translation lock-out): while disableNotI18nFields() is
+     true, the form own fieldset [disabled] disables every custom-field
+     control, so customFieldsValid()/customFieldsDirty() can never turn true
+     for that screen; a required definition added after the row creation
+     would block Save forever. The gate reads form.disableNotI18nFields()
+     (the form own public input, same value the fieldset disables on) so it
+     ignores the custom-field half exactly while it is non-editable, and
+     falls back to the unconditional gate everywhere else. */
+  const ccHasCustomFields = Boolean(it.schema.hasCustomFields);
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">
@@ -122,7 +138,13 @@ _%>
 <% } -%>
         <button
           type="submit"
+<% if (ccHasCustomFields && it.isI18n) { -%>
+          [disabled]="form.disableNotI18nFields() ? (form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()) : (form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading())"
+<% } else if (ccHasCustomFields) { -%>
+          [disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"
+<% } else { -%>
           [disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"
+<% } -%>
           hlmBtn
           size="sm"
           form="<%= it.filters.getFormHtmlId(it.schema.moduleName) %>"

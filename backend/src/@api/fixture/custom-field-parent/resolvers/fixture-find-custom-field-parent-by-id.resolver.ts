@@ -1,0 +1,28 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/custom-field-parent.aurora.yaml
+ */
+import { FixtureCustomFieldParent } from '@api/graphql.js';
+import { FixtureFindCustomFieldParentByIdHandler } from '@app/fixture/custom-field-parent/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { ContentLanguage, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('fixture.customFieldParent.get')
+export class FixtureFindCustomFieldParentByIdResolver {
+  constructor(private readonly handler: FixtureFindCustomFieldParentByIdHandler) {}
+
+  @Query('fixtureFindCustomFieldParentById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+    @ContentLanguage() contentLanguage?: string,
+  ): Promise<FixtureCustomFieldParent> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+      meta: { contentLanguage },
+    });
+  }
+}

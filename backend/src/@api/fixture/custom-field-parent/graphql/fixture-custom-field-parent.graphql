@@ -1,0 +1,148 @@
+# @aurora-catalyst-generated
+# @source cliter/fixture/custom-field-parent.aurora.yaml
+
+type FixtureCustomFieldParent {
+  """
+  Unique identifier for the fixture parent record. UUID v4 format, generated automaticallyon creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier. Used for internal ordering and as a stable,human-readable reference in the e2e suite.
+  """
+  rowId: GraphQLInt!
+  """
+  Stable, non-translatable business identifier for the fixture record. The e2e suite assertson this field so its scenarios do not depend on which locale answered the request.
+  """
+  code: GraphQLString!
+  """
+  Translatable display name. Proves the `i18nStrategy: table` companion-row path (the`common/country` module is the pilot this fixture mirrors) alongside `hasCustomFields` onthe same aggregate.
+  """
+  name: GraphQLString
+  """
+  One-to-many navigation to FixtureCustomFieldChild, rendered with the grid-elements-managerwidget so a hasCustomFields child can be created and edited from inside the parent's owndetail screen.
+  """
+  children: [FixtureCustomFieldChild]
+  """
+  Timestamp when the record was created. Automatically set on insertion. Part of the audittrail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update to the record. Automatically updated on modification. Part ofthe audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery.
+  """
+  deletedAt: GraphQLISODateTime
+  translatedLocales: [GraphQLString!]
+  customFieldValues: [FixtureCustomFieldParentCustomFieldValue]
+}
+
+type FixtureCustomFieldParentCustomFieldValue {
+  id: ID!
+  rowId: GraphQLInt!
+  customFieldParentId: ID!
+  definitionId: ID!
+  valueText: GraphQLString
+  valueNumber: GraphQLFloat
+  valueDate: GraphQLISODateTime
+  valueBoolean: GraphQLBoolean
+  valueOptionId: ID
+  valueOptionIds: [ID!]
+  createdAt: GraphQLTimestamp
+  updatedAt: GraphQLTimestamp
+}
+input FixtureCustomFieldParentCustomFieldValueInput {
+  definitionId: ID!
+  value: JSON
+}
+
+input FixtureCreateCustomFieldParentInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  customFieldValues: [FixtureCustomFieldParentCustomFieldValueInput!]
+}
+
+input FixtureUpdateCustomFieldParentByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  customFieldValues: [FixtureCustomFieldParentCustomFieldValueInput!]
+}
+
+input FixtureUpdateCustomFieldParentsInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+}
+type Query {
+  fixtureFindCustomFieldParent(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): FixtureCustomFieldParent
+
+  fixtureFindCustomFieldParentById(
+    id: ID
+    constraint: QueryStatementInput
+  ): FixtureCustomFieldParent
+
+  fixtureGetCustomFieldParents(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureCustomFieldParent]!
+
+  fixturePaginateCustomFieldParents(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  fixtureCountCustomFieldParent(query: QueryStatementInput, constraint: QueryStatementInput): Int
+
+  fixtureSumCustomFieldParent(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  fixtureMaxCustomFieldParent(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  fixtureMinCustomFieldParent(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+}
+
+type Mutation {
+  fixtureCreateCustomFieldParent(
+    payload: FixtureCreateCustomFieldParentInput!
+  ): FixtureCustomFieldParent
+
+  fixtureCreateCustomFieldParents(payload: [FixtureCreateCustomFieldParentInput]!): Boolean!
+
+  fixtureUpdateCustomFieldParentById(
+    payload: FixtureUpdateCustomFieldParentByIdInput!
+    constraint: QueryStatementInput
+  ): FixtureCustomFieldParent
+
+  fixtureUpdateCustomFieldParents(
+    payload: FixtureUpdateCustomFieldParentsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureCustomFieldParent]!
+
+  fixtureDeleteCustomFieldParentById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): FixtureCustomFieldParent
+
+  fixtureDeleteCustomFieldParents(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureCustomFieldParent]!
+}

@@ -110,6 +110,39 @@ const TABLE_SCHEMA: ModuleDefinitionSchema = {
   moduleNames: 'countries',
 };
 
+/**
+ * table strategy + hasCustomFields + hasTenant — the exact combination finding 9 (T-163 round 3)
+ * flagged: `needsCreateProbeTenantConstraint` (hasCustomFields && isI18nTable && hasTenant) makes
+ * the create handler emit a `constraint?: QueryStatement` method parameter AND (separately, in
+ * the isI18nTable branch) a `const constraint = await this.coreAddI18nConstraintService.add(...)`
+ * — a TS2451 block-scoped redeclaration no other fixture in this file exercises, since none
+ * combines all three flags. This fixture compiles the create handler specifically to catch that
+ * regression (and, per finding 10, was RED against the pre-fix template).
+ */
+const TABLE_CUSTOM_FIELDS_TENANT_SCHEMA: ModuleDefinitionSchema = {
+  aggregateName: 'IamCustomFieldsTenantSample',
+  aggregateProperties: [
+    { name: 'id', nullable: false, primaryKey: true, type: 'id' },
+    { maxLength: 64, name: 'code', nullable: false, type: 'varchar' },
+    {
+      isI18n: true,
+      maxLength: 255,
+      name: 'label',
+      nullable: false,
+      type: 'varchar',
+    },
+    { name: 'tenantId', nullable: false, type: 'id' },
+  ],
+  boundedContextName: 'iam',
+  hasAuditing: false,
+  hasCustomFields: true,
+  hasOAuth: false,
+  hasTenant: true,
+  i18nStrategy: 'table',
+  moduleName: 'custom-fields-tenant-sample',
+  moduleNames: 'custom-fields-tenant-samples',
+};
+
 /** embedded strategy — non-regression fixture. */
 const EMBEDDED_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamRole',
@@ -314,8 +347,12 @@ describe('backend codegen — i18n table-strategy compile-check (judgment-day)',
       expect(source).to.match(
         /this\.coreAddI18nConstraintService\.add\(\s*\{\},\s*'countryI18n',\s*lang\.iso6392\s*\)/,
       );
+      // the create handler's local is `i18nConstraint`, never bare `constraint` — see
+      // finding 9/T-163 round 3: a `hasCustomFields && hasTenant` module already declares
+      // `constraint?: QueryStatement` as a method parameter (the add-translation probe),
+      // so redeclaring `constraint` here was a TS2451 block-scoped collision.
       expect(source).to.match(
-        /this\.findByIdService\.main\(\s*payload\.id,\s*constraint,/s,
+        /this\.findByIdService\.main\(\s*payload\.id,\s*i18nConstraint,/s,
       );
     });
 
@@ -334,6 +371,11 @@ describe('backend codegen — i18n table-strategy compile-check (judgment-day)',
 
     it('create handler still compiles for the embedded fixture (non-regression)', () => {
       const diagnostics = check(T.createHandler, EMBEDDED_SCHEMA);
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('create handler compiles clean for table + hasCustomFields + hasTenant (finding 9: constraint redeclare, TS2451)', () => {
+      const diagnostics = check(T.createHandler, TABLE_CUSTOM_FIELDS_TENANT_SCHEMA);
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
   });

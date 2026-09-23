@@ -33,6 +33,7 @@ import {
 } from '@app/business-partner-portal/business-partner-portal.relations.js';
 import { commonRelations, commonSchema } from '@app/common/common.relations.js';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
+import { fixtureRelations, fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { northwindRelations, northwindSchema } from '@app/northwind/northwind.relations.js';
@@ -63,6 +64,7 @@ export const auroraDrizzleSchema = {
   ...partnerSchema,
   ...businessPartnerPortalSchema,
   ...productionPlanningSchema,
+  ...fixtureSchema,
 };
 
 /**
@@ -257,13 +259,7 @@ export const auroraDrizzleRelations = {
   ...partnerRelations,
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
-  businessPartnerPortalLegalEntity: {
-    ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
-    relations: {
-      ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity.relations,
-      ...crossBcRelations.businessPartnerPortalLegalEntity.relations,
-    },
-  },
+  ...fixtureRelations,
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {
@@ -313,6 +309,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...reportingRelations.reportingReportFavorite.relations,
       ...crossBcRelations.reportingReportFavorite.relations,
+    },
+  },
+  businessPartnerPortalLegalEntity: {
+    ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalLegalEntity.relations,
+      ...crossBcRelations.businessPartnerPortalLegalEntity.relations,
     },
   },
   businessPartnerPortalBusinessPartner: {

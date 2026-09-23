@@ -4,10 +4,16 @@
 */
 <%_
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  /* T-163 finding 7 — see the create handler template for the full rationale.
+     Gated to the exact case the add-translation probe exists for AND the
+     tenant-leak risk applies to. */
+  const needsCreateProbeTenantConstraint = Boolean(it.schema.hasCustomFields) && isI18nTable && Boolean(it.schema.hasTenant);
+  let coreBackItems = isI18nTable ? ['ContentLanguage', 'Timezone'] : ['Timezone'];
+  if (needsCreateProbeTenantConstraint) coreBackItems = [...coreBackItems, 'QueryStatement', 'TenantConstraint'];
   let importsArray = [
     { items: ['Body', 'Controller', 'Post'], path: '@nestjs/common' },
     { items: ['ApiTags', 'ApiCreatedResponse', 'ApiOperation'], path: '@nestjs/swagger' },
-    { items: isI18nTable ? ['ContentLanguage', 'Timezone'] : ['Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: coreBackItems, path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.schema.aggregateName}Dto`,
@@ -54,10 +60,18 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
   <% if (it.schema.hasTenant) { -%>
   @TenantPolicy({ payloadIndex: 0, accountIndex: 1, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %> })
   <% } -%>
+  <% if (needsCreateProbeTenantConstraint) { -%>
+  <%_ /* T-163 finding 7 — see the create resolver sibling for the full
+       nullable-passthrough rationale (this is a READ, not a write target). */ _%>
+  @TenantConstraint({ accountIndex: 1, constraintIndex: 2, targetProperty: '<%= tenantProperty.name %>', isArray: <%= tenantProperty.isArray %>, nullable: <%= tenantProperty.nullable %> })
+  <% } -%>
   async main(
     @Body() payload: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto,
     <% if (it.schema.hasTenant) { -%>
     @CurrentAccount() account: IamAccount,
+    <% } -%>
+    <% if (needsCreateProbeTenantConstraint) { -%>
+    @Body('constraint') constraint?: QueryStatement,
     <% } -%>
     @Timezone() timezone?: string,
     <% if (isI18nTable) { -%>
@@ -71,6 +85,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       payload,
       <% if (it.schema.hasTenant) { -%>
       account,
+      <% } -%>
+      <% if (needsCreateProbeTenantConstraint) { -%>
+      constraint,
       <% } -%>
       {
       timezone,

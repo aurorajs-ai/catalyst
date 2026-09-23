@@ -1,0 +1,26 @@
+{
+  "custom-field-parent": {
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "Name": "Nombre",
+    "Children": "Hijos",
+    "Title": "Padres de campos personalizados",
+    "CustomFieldParent": "Padre de campo personalizado",
+    "CustomFieldParentDetails": "Detalles del padre de campo personalizado",
+    "CustomFieldParentDetailsDescription": "Introduce la información del padre de campo personalizado.",
+    "NoCustomFieldParentsFound": "No se encontraron padres de campos personalizados.",
+    "Identification": "Identificación"
+  },
+  "custom-field-child": {
+    "RowId": "ID de fila",
+    "ParentId": "Padre",
+    "Code": "Código",
+    "Name": "Nombre",
+    "Title": "Hijos de campos personalizados",
+    "CustomFieldChild": "Hijo de campo personalizado",
+    "CustomFieldChildDetails": "Detalles del hijo de campo personalizado",
+    "CustomFieldChildDetailsDescription": "Introduce la información del hijo de campo personalizado.",
+    "NoCustomFieldChildrenFound": "No se encontraron hijos de campos personalizados.",
+    "Identification": "Identificación"
+  }
+}

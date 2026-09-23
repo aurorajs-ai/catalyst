@@ -13,6 +13,54 @@ Developer and operations tooling for database management, configuration, and int
 | webhook | Outbound webhook configuration. Defines endpoints, events to trigger, HMAC secrets for signature verification, and service-specific metadata. |
 | webhook-log | Append-only audit log for incoming webhook requests. Records URL, headers, and body of each webhook invocation for debugging and compliance. |
 | key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
+| custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array (aggregateName strings, array-contains resolution). |
+| custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
+| custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries an immutable machine `code` plus a translatable label. |
+| custom-field-entity | Registry of aggregates enabled for custom-field association, self-registered at boot by each consuming BC through `IToolsCustomFieldEntityRegistrar`. Populates the `custom-field-group` form's `entityTypes` selector. |
+
+## Custom fields capability
+
+`hasCustomFields: true` on a consuming module's YAML (outside `tools`) opts that aggregate into
+value capture. The generator then emits, per module: a satellite table
+`<bc>_<module>_custom_field_value` (typed columns), a value repository and value service, a
+`customFieldValues` GraphQL relation and input, and a boot registration provider — no hand-written
+seeder.
+
+- **Write path.** The generated `create` and `updateById` take `customFieldValues:
+  [{ definitionId, value }]` in the same payload as the parent entity, and persist the parent plus
+  every value in ONE database transaction. Each value is validated, fail-closed, through
+  `IToolsCustomFieldDefinitionReader` before any write: an unknown or unassociated `definitionId`
+  is rejected, and each value is type-checked against its definition (NUMBER rounded to `scale`;
+  SELECT/MULTISELECT option ids checked against `listActiveOptionIds`).
+- **Required semantics.** `create` rejects a missing required definition. `updateById` evaluates
+  the RESULTING state — persisted values merged with submitted ones, where a submitted `null`
+  deletes and an unsubmitted definition is left untouched — even when the update sends no
+  `customFieldValues` at all. Consequence: once a new required definition is associated with an
+  entity type, existing records cannot be updated until that field is filled.
+- **Bulk operations.** The generated `createBatch` and `upsert` reject with 400 any item carrying
+  a non-empty `customFieldValues`; they run no required check. The programmatic bulk write path is
+  a separate, not-yet-built capability.
+- **Read and filtering.** `customFieldValues` is read like any other eager-loaded relation (via
+  the query's `relations` block), and filtered the same way: a predicate nested under the
+  `customFieldValues` relation key in `where` compiles to an EXISTS, including the paginated
+  `count`. No custom-field-specific backend filter code exists.
+- **Registration.** Each opted-in module's boot provider registers its `aggregateName` in
+  `custom-field-entity` through `IToolsCustomFieldEntityRegistrar`, so it appears in the group
+  form's `entityTypes` selector with no manual seeding.
+- **Frontend.** The generated form, its form-embed variant (a child edited inside its parent's
+  grid) and the generated list reach the catalog through the abstract `CustomFieldCatalogService`
+  port (`@aurora/components/custom-field-capture-form/`), never by importing the `tools` domain.
+  The concrete adapter lives in the `tools` domain and is bound in `app/aurora.provider.ts`; an
+  application that installs `tools` must add that binding, because the packager strips it from the
+  scaffold.
+- **Live example.** `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
+  `custom-field-child`, no i18n) exercises the whole capability end to end, covered by
+  `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
+- **Required role permissions.** Any role that uses an entity with `hasCustomFields: true` must
+  also be granted `tools.customFieldGroup.get`, `tools.customFieldDefinition.get` and
+  `tools.customFieldOption.get` — the generated list/form calls the catalog adapter, which reads
+  through these three. Permission-to-role assignment is manual (seeds ship `roleIds: []`); a role
+  missing them breaks the list/form for that entity with no generator-side guard against it.
 
 ## Key Business Rules
 

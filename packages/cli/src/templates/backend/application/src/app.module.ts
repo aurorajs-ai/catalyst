@@ -45,7 +45,7 @@ import { AppService } from './app.service.js';
     BusinessPartnerPortalModule,
     StorageAccountModule,
     ProductionPlanningModule,
-    CommonModule,
+    CommonModule
   ],
   controllers: [AppController],
   providers: [AppService],

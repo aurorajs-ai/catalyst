@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { getRelationsNode } from '@aurora';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum,
+  BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
   type BusinessPartnerPortalSupplierDocument,
@@ -28,6 +29,7 @@ function makeSupplierDocument(
     tenantId: 'tenant-1',
     isArchived: false,
     retryCount: 0,
+    receptionChannel: BusinessPartnerPortalSupplierDocumentReceptionChannelEnum.MANUAL,
     status: BusinessPartnerPortalSupplierDocumentStatusEnum.LINKED,
     documentNumber: 'SDOC-2024-000001',
     file: null,

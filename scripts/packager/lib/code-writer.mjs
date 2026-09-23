@@ -91,6 +91,41 @@ export function removeImport(sourceFile, importPath) {
   someModuleImport.remove();
 }
 
+/**
+ * Same contract as {@link removeImport}, but also deletes any standalone `//` comment block
+ * immediately preceding the import (its leading trivia). Plain `.remove()` on an
+ * `ImportDeclaration` does NOT drop a preceding `//` comment — it survives as an orphan floating
+ * above whatever import happens to follow, still explaining a symbol the file no longer imports
+ * (measured in `frontend/src/app/aurora.provider.ts`'s scaffold mirror,
+ * complete-custom-fields-capability follow-up). Use this variant whenever the import being
+ * stripped owns an explanatory comment that would otherwise dangle; prefer plain
+ * {@link removeImport} when the import has no leading comment of its own, or when that comment
+ * documents something else that must survive the strip.
+ *
+ * @param {import('ts-morph').SourceFile} sourceFile - File to mutate.
+ * @param {string} importPath - Exact module specifier to remove, e.g. `'@app/iam/index.js'`.
+ * @throws {Error} When no import declaration carries that exact specifier.
+ */
+export function removeImportWithLeadingComment(sourceFile, importPath) {
+  const someModuleImport = sourceFile.getImportDeclaration(importPath);
+  if (!someModuleImport) {
+    throw new Error(
+      `removeImportWithLeadingComment: no import declaration for '${importPath}' in ${sourceFile.getFilePath()}`,
+    );
+  }
+  const leadingRanges = someModuleImport.getLeadingCommentRanges();
+  const commentRange =
+    leadingRanges.length > 0
+      ? { pos: leadingRanges[0].getPos(), end: leadingRanges[leadingRanges.length - 1].getEnd() }
+      : null;
+  someModuleImport.remove();
+  if (commentRange) {
+    // The import (and its own line break) is already gone; the comment's original absolute
+    // positions are still valid because they sit strictly BEFORE the removed range.
+    sourceFile.removeText(commentRange.pos, commentRange.end);
+  }
+}
+
 /** Matches an `apps/` path SEGMENT (bounded by `/` or start/end-of-string) in a module
  * specifier — `'./apps/iam'`, `'../../apps/hub/hub-icons.providers'`,
  * `'./domains/admin/apps/iam/account'`, and a bare barrel `'./apps'` all match; `'./my-apps/thing'`

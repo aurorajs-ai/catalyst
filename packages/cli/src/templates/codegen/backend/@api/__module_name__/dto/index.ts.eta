@@ -14,4 +14,7 @@ export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Update<%= it.fm
 <% if (it.filters.isAllowPath(it.schema, 'get', 'src', it.config.API_CONTAINER, it.fmt.toKebabCase(it.schema.boundedContextName), it.fmt.toKebabCase(it.schema.moduleName), 'dto', `${it.fmt.toKebabCase(it.schema.boundedContextName)}-${it.fmt.toKebabCase(it.schema.moduleName)}.dto.ts`)) { -%>
 export { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>Dto } from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>.dto.js';
 <% } -%>
+<% if (it.schema.hasCustomFields) { -%>
+export { <%= it.customFieldValue.getCustomFieldValueInputTypeSymbol(it.schema) %>Dto } from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>-<%= it.fmt.toKebabCase(it.schema.moduleName) %>-custom-field-value.dto.js';
+<% } -%>
 

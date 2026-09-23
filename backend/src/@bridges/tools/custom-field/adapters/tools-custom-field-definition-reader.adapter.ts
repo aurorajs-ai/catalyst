@@ -65,6 +65,7 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFiel
     // reader raises not-found/inactive, so they stop surfacing").
     if (!definition || definition.deletedAt) {
       throw new NotFoundException({
+        statusCode: 404,
         message: `ToolsCustomFieldDefinition with id: ${definitionId}, not found`,
         translation: 'tools.error.customFieldDefinitionNotFound',
         placeholders: { id: definitionId },
@@ -89,6 +90,7 @@ export class ToolsCustomFieldDefinitionReaderAdapter implements IToolsCustomFiel
     // repository unless deletedAt is checked explicitly.
     if (!group || group.deletedAt) {
       throw new NotFoundException({
+        statusCode: 404,
         message: `ToolsCustomFieldDefinition with id: ${definitionId}, not associated with entityType: ${entityType}`,
         translation: 'tools.error.customFieldDefinitionNotAssociated',
         placeholders: { id: definitionId, entityType },

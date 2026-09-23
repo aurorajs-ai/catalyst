@@ -39,9 +39,18 @@ export function buildCustomFieldCaptureModel(
   for (const definition of definitions) {
     const row = values.find((value) => value.definitionId === definition.definitionId);
     const picked = pickCustomFieldValue(row, definition.type);
+    if (picked === undefined || picked === null) {
+      model[definition.definitionId] = emptyValueFor(definition.type);
+      continue;
+    }
+    // T-163 fix 2: GraphQLFloat is a passthrough scalar over a Postgres
+    // `numeric` column, so `valueNumber` arrives on the wire as a numeric
+    // STRING (e.g. '33.33'), not a JS number. Seed the model with a real
+    // number so `numberValueOf`'s `number | null` cast is honest and
+    // `areCustomFieldCaptureValuesEqual` compares like with like.
     model[definition.definitionId] =
-      picked === undefined || picked === null
-        ? emptyValueFor(definition.type)
+      definition.type === 'number' && typeof picked === 'string'
+        ? Number(picked)
         : (picked as CustomFieldCaptureValue);
   }
 

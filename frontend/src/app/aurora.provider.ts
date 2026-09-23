@@ -5,6 +5,13 @@ import {
   type Provider,
 } from '@angular/core';
 import type { CanActivateFn } from '@angular/router';
+// File-level alias (HR-BARRELS-004 case 9 — a declared alias table entry, not a bare deep-path),
+// NOT the folder's `custom-field-capture-form` barrel: this file is eager (loaded at bootstrap),
+// and that barrel ALSO `export *`s the `CustomFieldCaptureForm` Angular component (and
+// transitively its Spartan combobox/date-picker/calendar deps, ~150 KB) — esbuild cannot
+// tree-shake a co-exported component out of a barrel (its `ɵcmp` definition is a non-pure call),
+// so importing only the class NAME still pulled the whole component in. Measured.
+import { CustomFieldCatalogService } from '@aurora/components/custom-field-capture-form/custom-field-catalog.service';
 import {
   AUTH_GUARD,
   AuthenticationAuroraAdapterService,
@@ -22,6 +29,7 @@ import { environment } from 'environments/environment';
 import { AUTH_STRATEGY, type AuthStrategy } from '../environments/environment.type';
 import { auroraWidgetProviders } from './aurora-widget.providers';
 import { CurrentAccountIamAdapter } from './domains/admin/apps/iam/account/adapters';
+import { CustomFieldCatalogToolsAdapter } from './domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter';
 
 /**
  * Returns the correct authentication guard for the given deploy-time strategy.
@@ -46,6 +54,10 @@ export const provideAurora = (): Array<Provider | EnvironmentProviders> => [
   ...provideApollo(),
   { provide: AuthenticationService, useClass: AuthenticationAuroraAdapterService },
   { provide: CurrentAccountService, useClass: CurrentAccountIamAdapter },
+  // complete-custom-fields-capability (D7): the scaffold this application was generated from
+  // ships with NO binding for this port — the packager strips it (task 3.5), since a scaffold
+  // has no `tools` bounded context to adapt against.
+  { provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter },
   // Register every BC's Aurora widgets into the widget multi-token with one spread. The per-BC
   // `provideWidget(...)` arrays are aggregated in `aurora-widget.providers.ts`, so adding a BC's
   // widgets never touches this composition root. Consumers read them via

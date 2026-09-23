@@ -1888,6 +1888,136 @@ export type DashboardUpdateLayoutsInput = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type FixtureCreateCustomFieldChildInput = {
+  code: Scalars['GraphQLString']['input'];
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldChildCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  parentId: Scalars['ID']['input'];
+};
+
+export type FixtureCreateCustomFieldParentInput = {
+  code: Scalars['GraphQLString']['input'];
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldParentCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type FixtureCustomFieldChild = {
+  __typename?: 'FixtureCustomFieldChild';
+  /** Stable business identifier for the fixture child record. The e2e suite asserts on thisfield so its scenarios do not depend on which locale answered the request. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of the audittrail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  customFieldValues?: Maybe<Array<Maybe<FixtureCustomFieldChildCustomFieldValue>>>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the fixture child record. UUID v4 format, generated automatically oncreation. */
+  id: Scalars['ID']['output'];
+  /** Plain, non-translatable display name. Proves `hasCustomFields` on an aggregate thatdeclares no i18n strategy at all, the counterpart to the parent's table-strategy `name`. */
+  name: Scalars['GraphQLString']['output'];
+  /** Fixture parent this child belongs to */
+  parent?: Maybe<FixtureCustomFieldParent>;
+  /** Reference to the parent fixture record. Links this child to its parent so thegrid-elements-manager embedded form (and the transactional-create e2e scenario) can provethe relation. */
+  parentId: Scalars['ID']['output'];
+  /** Auto-incrementing sequential identifier. Used for internal ordering and as a stable,human-readable reference in the e2e suite. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part ofthe audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureCustomFieldChildCustomFieldValue = {
+  __typename?: 'FixtureCustomFieldChildCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  customFieldChildId: Scalars['ID']['output'];
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type FixtureCustomFieldChildCustomFieldValueInput = {
+  definitionId: Scalars['ID']['input'];
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type FixtureCustomFieldParent = {
+  __typename?: 'FixtureCustomFieldParent';
+  /** One-to-many navigation to FixtureCustomFieldChild, rendered with the grid-elements-managerwidget so a hasCustomFields child can be created and edited from inside the parent's owndetail screen. */
+  children?: Maybe<Array<Maybe<FixtureCustomFieldChild>>>;
+  /** Stable, non-translatable business identifier for the fixture record. The e2e suite assertson this field so its scenarios do not depend on which locale answered the request. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the record was created. Automatically set on insertion. Part of the audittrail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  customFieldValues?: Maybe<Array<Maybe<FixtureCustomFieldParentCustomFieldValue>>>;
+  /** Soft delete timestamp. NULL indicates an active record. When set, the record is excludedfrom normal queries but preserved for audit and recovery. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the fixture parent record. UUID v4 format, generated automaticallyon creation. */
+  id: Scalars['ID']['output'];
+  /** Translatable display name. Proves the `i18nStrategy: table` companion-row path (the`common/country` module is the pilot this fixture mirrors) alongside `hasCustomFields` onthe same aggregate. */
+  name?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Auto-incrementing sequential identifier. Used for internal ordering and as a stable,human-readable reference in the e2e suite. */
+  rowId: Scalars['GraphQLInt']['output'];
+  translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
+  /** Timestamp of the last update to the record. Automatically updated on modification. Part ofthe audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FixtureCustomFieldParentCustomFieldValue = {
+  __typename?: 'FixtureCustomFieldParentCustomFieldValue';
+  createdAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  customFieldParentId: Scalars['ID']['output'];
+  definitionId: Scalars['ID']['output'];
+  id: Scalars['ID']['output'];
+  rowId: Scalars['GraphQLInt']['output'];
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
+  valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
+  valueOptionId?: Maybe<Scalars['ID']['output']>;
+  valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
+  valueText?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
+export type FixtureCustomFieldParentCustomFieldValueInput = {
+  definitionId: Scalars['ID']['input'];
+  value?: InputMaybe<Scalars['JSON']['input']>;
+};
+
+export type FixtureUpdateCustomFieldChildByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldChildCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  parentId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateCustomFieldChildrenInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  parentId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FixtureUpdateCustomFieldParentByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  customFieldValues?: InputMaybe<Array<FixtureCustomFieldParentCustomFieldValueInput>>;
+  id: Scalars['ID']['input'];
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FixtureUpdateCustomFieldParentsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
 export type HubApp = {
   __typename?: 'HubApp';
   /**
@@ -2732,6 +2862,19 @@ export type Mutation = {
   commonUpdateCountryById?: Maybe<CommonCountry>;
   commonUpdateLangById?: Maybe<CommonLang>;
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
+  fixtureCreateCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
+  fixtureCreateCustomFieldChildren: Scalars['Boolean']['output'];
+  fixtureCreateCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
+  fixtureCreateCustomFieldParents: Scalars['Boolean']['output'];
+  fixtureDeleteCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
+  fixtureDeleteCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
+  fixtureDeleteCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureDeleteCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureUpdateCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
+  fixtureUpdateCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
+  fixtureUpdateCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureUpdateCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureUpsertCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   hubCreateApp?: Maybe<HubApp>;
   hubCreateAppAccount?: Maybe<HubAppAccount>;
   hubCreateAppsAccounts: Scalars['Boolean']['output'];
@@ -3378,6 +3521,81 @@ export type MutationCommonUpdateLangByIdArgs = {
 
 export type MutationDashboardSaveMyLayoutLayoutArgs = {
   payload: DashboardSaveMyLayoutInput;
+};
+
+
+export type MutationFixtureCreateCustomFieldChildArgs = {
+  payload: FixtureCreateCustomFieldChildInput;
+};
+
+
+export type MutationFixtureCreateCustomFieldChildrenArgs = {
+  payload: Array<InputMaybe<FixtureCreateCustomFieldChildInput>>;
+};
+
+
+export type MutationFixtureCreateCustomFieldParentArgs = {
+  payload: FixtureCreateCustomFieldParentInput;
+};
+
+
+export type MutationFixtureCreateCustomFieldParentsArgs = {
+  payload: Array<InputMaybe<FixtureCreateCustomFieldParentInput>>;
+};
+
+
+export type MutationFixtureDeleteCustomFieldChildByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationFixtureDeleteCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFixtureDeleteCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationFixtureDeleteCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFixtureUpdateCustomFieldChildByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldChildByIdInput;
+};
+
+
+export type MutationFixtureUpdateCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldChildrenInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFixtureUpdateCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldParentByIdInput;
+};
+
+
+export type MutationFixtureUpdateCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FixtureUpdateCustomFieldParentsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFixtureUpsertCustomFieldChildArgs = {
+  payload: FixtureUpdateCustomFieldChildByIdInput;
 };
 
 
@@ -5993,6 +6211,22 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
+  fixtureCountCustomFieldChild?: Maybe<Scalars['Int']['output']>;
+  fixtureCountCustomFieldParent?: Maybe<Scalars['Int']['output']>;
+  fixtureFindCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
+  fixtureFindCustomFieldChildById?: Maybe<FixtureCustomFieldChild>;
+  fixtureFindCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
+  fixtureFindCustomFieldParentById?: Maybe<FixtureCustomFieldParent>;
+  fixtureGetCustomFieldChildren: Array<Maybe<FixtureCustomFieldChild>>;
+  fixtureGetCustomFieldParents: Array<Maybe<FixtureCustomFieldParent>>;
+  fixtureMaxCustomFieldChild?: Maybe<Scalars['Float']['output']>;
+  fixtureMaxCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixtureMinCustomFieldChild?: Maybe<Scalars['Float']['output']>;
+  fixtureMinCustomFieldParent?: Maybe<Scalars['Float']['output']>;
+  fixturePaginateCustomFieldChildren: Pagination;
+  fixturePaginateCustomFieldParents: Pagination;
+  fixtureSumCustomFieldChild?: Maybe<Scalars['Float']['output']>;
+  fixtureSumCustomFieldParent?: Maybe<Scalars['Float']['output']>;
   hello?: Maybe<Scalars['String']['output']>;
   hubFindApp?: Maybe<HubApp>;
   hubFindAppAccount?: Maybe<HubAppAccount>;
@@ -6625,6 +6859,108 @@ export type QueryCommonPaginateLangsArgs = {
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
+};
+
+
+export type QueryFixtureCountCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureCountCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureFindCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureFindCustomFieldChildByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryFixtureFindCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureFindCustomFieldParentByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryFixtureGetCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureGetCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureMaxCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureMaxCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureMinCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureMinCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixturePaginateCustomFieldChildrenArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixturePaginateCustomFieldParentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureSumCustomFieldChildArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFixtureSumCustomFieldParentArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  field: Scalars['String']['input'];
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -10365,6 +10701,168 @@ export type DashboardSaveMyLayoutMutationVariables = Exact<{
 
 
 export type DashboardSaveMyLayoutMutation = { __typename?: 'Mutation', saved: boolean };
+
+export type FixtureCustomFieldChildFieldsFragment = { __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null };
+
+export type FixturePaginateCustomFieldChildrenQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixturePaginateCustomFieldChildrenQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type FixtureGetCustomFieldChildrenQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureGetCustomFieldChildrenQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FixtureCustomFieldChild', id: string, rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
+
+export type FixtureFindCustomFieldChildByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureFindCustomFieldChildByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureCustomFieldChild', id: string, rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureFindCustomFieldChildQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureFindCustomFieldChildQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureCustomFieldChild', id: string, rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureCreateCustomFieldChildMutationVariables = Exact<{
+  payload: FixtureCreateCustomFieldChildInput;
+}>;
+
+
+export type FixtureCreateCustomFieldChildMutation = { __typename?: 'Mutation', fixtureCreateCustomFieldChild?: { __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureCreateCustomFieldChildrenMutationVariables = Exact<{
+  payload: Array<InputMaybe<FixtureCreateCustomFieldChildInput>> | InputMaybe<FixtureCreateCustomFieldChildInput>;
+}>;
+
+
+export type FixtureCreateCustomFieldChildrenMutation = { __typename?: 'Mutation', fixtureCreateCustomFieldChildren: boolean };
+
+export type FixtureUpdateCustomFieldChildByIdMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldChildByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureUpdateCustomFieldChildByIdMutation = { __typename?: 'Mutation', fixtureUpdateCustomFieldChildById?: { __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureUpdateCustomFieldChildrenMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldChildrenInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureUpdateCustomFieldChildrenMutation = { __typename?: 'Mutation', fixtureUpdateCustomFieldChildren: Array<{ __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
+
+export type FixtureDeleteCustomFieldChildByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureDeleteCustomFieldChildByIdMutation = { __typename?: 'Mutation', fixtureDeleteCustomFieldChildById?: { __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureDeleteCustomFieldChildrenMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureDeleteCustomFieldChildrenMutation = { __typename?: 'Mutation', fixtureDeleteCustomFieldChildren: Array<{ __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
+
+export type FixtureCustomFieldParentFieldsFragment = { __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null };
+
+export type FixturePaginateCustomFieldParentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixturePaginateCustomFieldParentsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type FixtureGetCustomFieldParentsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureGetCustomFieldParentsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
+
+export type FixtureFindCustomFieldParentByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureFindCustomFieldParentByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureFindCustomFieldParentQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureFindCustomFieldParentQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureCreateCustomFieldParentMutationVariables = Exact<{
+  payload: FixtureCreateCustomFieldParentInput;
+}>;
+
+
+export type FixtureCreateCustomFieldParentMutation = { __typename?: 'Mutation', fixtureCreateCustomFieldParent?: { __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureCreateCustomFieldParentsMutationVariables = Exact<{
+  payload: Array<InputMaybe<FixtureCreateCustomFieldParentInput>> | InputMaybe<FixtureCreateCustomFieldParentInput>;
+}>;
+
+
+export type FixtureCreateCustomFieldParentsMutation = { __typename?: 'Mutation', fixtureCreateCustomFieldParents: boolean };
+
+export type FixtureUpdateCustomFieldParentByIdMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldParentByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureUpdateCustomFieldParentByIdMutation = { __typename?: 'Mutation', fixtureUpdateCustomFieldParentById?: { __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureUpdateCustomFieldParentsMutationVariables = Exact<{
+  payload: FixtureUpdateCustomFieldParentsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureUpdateCustomFieldParentsMutation = { __typename?: 'Mutation', fixtureUpdateCustomFieldParents: Array<{ __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
+
+export type FixtureDeleteCustomFieldParentByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureDeleteCustomFieldParentByIdMutation = { __typename?: 'Mutation', fixtureDeleteCustomFieldParentById?: { __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null };
+
+export type FixtureDeleteCustomFieldParentsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FixtureDeleteCustomFieldParentsMutation = { __typename?: 'Mutation', fixtureDeleteCustomFieldParents: Array<{ __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
 
 export type HubAppFieldsFragment = { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 

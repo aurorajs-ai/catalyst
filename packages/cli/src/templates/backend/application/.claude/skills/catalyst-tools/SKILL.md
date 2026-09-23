@@ -1,40 +1,46 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — three reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — four reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
-  encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs), and
-  migrations (DDL/DML schema evolution with activation + rollback). Trigger: whenever a design needs
-  to STORE OR READ configuration at runtime, persist a feature flag, keep an encrypted credential,
-  SEED a BC's configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function /
-  trigger, or EVOLVE THE DATABASE SCHEMA / run a one-shot data migration — EVEN IF the user does not
-  name the `tools` BC. Also fires when you see `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`,
-  `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`, files under `database/migrations/` or
-  `database/procedures/`, or `run-scripts` endpoints. Does NOT cover the webhook module (not yet
-  implemented) and does NOT replace `catalyst-cross-bounded-context-ports` for the wiring mechanics —
-  it points there.
+  encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
+  migrations (DDL/DML schema evolution with activation + rollback), and custom-fields (runtime-defined
+  fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
+  required-field enforcement and filtering). Trigger: whenever a design needs to STORE OR READ
+  configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
+  configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
+  THE DATABASE SCHEMA / run a one-shot data migration, or let an ENTITY CAPTURE RUNTIME-DEFINED FIELDS
+  without a schema change — EVEN IF the user does not name the `tools` BC. Also fires when you see
+  `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
+  files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
+  `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
+  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, or `CustomFieldCatalogService`. Does NOT cover the webhook
+  module (not yet implemented) and does NOT replace `catalyst-cross-bounded-context-ports` for the
+  wiring mechanics — it points there.
 license: MIT
 metadata:
   author: aurora
-  version: '1.0'
+  version: '1.1'
 ---
 
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides three battle-tested capabilities. Ask yourself, while shaping any feature:
+provides four battle-tested capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
 - "Does this change the schema, or backfill/transform existing data?" → **migrations**
+- "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
-| Need                                                                     | Tool           | Nature                         | How you consume it                                                                 |
-| ------------------------------------------------------------------------ | -------------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| Config modifiable without redeploy, feature flag, encrypted credential   | **key-value**  | **Runtime** (you call it)      | Inject the port `TOOLS_KEY_VALUE_CONFIG` and call `getKeyValue` / `setKeyValue`    |
-| Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER              | **procedures** | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
-| Add/alter a column, create a table, one-shot data migration             | **migrations** | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
+| Need                                                                     | Tool               | Nature                         | How you consume it                                                                 |
+| ------------------------------------------------------------------------ | ------------------ | ------------------------------ | ---------------------------------------------------------------------------------- |
+| Config modifiable without redeploy, feature flag, encrypted credential   | **key-value**      | **Runtime** (you call it)      | Inject the port `TOOLS_KEY_VALUE_CONFIG` and call `getKeyValue` / `setKeyValue`    |
+| Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER              | **procedures**     | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
+| Add/alter a column, create a table, one-shot data migration             | **migrations**      | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
+| Runtime-defined fields on YOUR aggregate, no schema change per field      | **custom-fields**   | **Declarative (YAML) + generated code** | Set `hasCustomFields: true` on your module's YAML and regenerate         |
 
 `tools` is a pure infrastructure provider: it depends on no other BC and is consumed by all of them.
 Its only cross-BC surface is the key-value port (see [Critical: cross-BC access](#critical-cross-bc-access)).
@@ -239,6 +245,121 @@ ALTER TABLE "users" DROP COLUMN "phone";
 
 ---
 
+## custom-fields — runtime-defined fields on a consuming aggregate
+
+**What it is.** Lets an operator add fields to an entity (text, number, date, boolean, select,
+multiselect) from the admin UI, with no YAML edit, no regeneration, no redeploy. Four aggregates
+carry the admin side: `custom-field-group` (the visual section and reuse unit - a group associates
+to N entities via its own `entityTypes` array-contains), `custom-field-definition` (one typed field
+per group), `custom-field-option` (the SELECT/MULTISELECT option catalog) and `custom-field-entity`
+(the self-registered inventory of aggregates enabled for association). Value CAPTURE, by contrast,
+is a code-level, design-time decision: an aggregate opts in with `hasCustomFields: true` on its own
+YAML, and the generator does the rest.
+
+**When to choose it.** A consuming entity needs fields whose SET changes per installation or per
+tenant, decided by an operator rather than a developer - a product's custom attributes, a case's
+intake form, anything you would otherwise keep re-running `catalyst generate` to add one column at
+a time. If the field set is fixed at build time, add a normal YAML property instead: custom fields
+cost a satellite table, a validation round-trip and a form section that a static column does not.
+
+### The generated write path
+
+`hasCustomFields: true` on `<bc>/<module>.aurora.yaml` (outside `tools`) makes the generator emit,
+per module: the satellite table `<bc>_<module>_custom_field_value` (typed columns, `UNIQUE
+(parentId, definitionId)`), a value repository and value service, the `customFieldValues` GraphQL
+relation and `<Bc><Module>CustomFieldValueInput` type, and a boot registration provider. Nothing is
+emitted for a module without the flag.
+
+The generated `create` and `updateById` accept `customFieldValues: [{ definitionId, value }]` in
+the SAME payload as the parent, and persist the parent row plus every value row in ONE database
+transaction - any rejection (validation, a missing required value, a database error) leaves
+neither the parent nor any value written. Before that transaction opens, every value is validated,
+fail-closed, through `IToolsCustomFieldDefinitionReader` (`@bridges/tools/custom-field/ports`,
+token `TOOLS_CUSTOM_FIELD_DEFINITION_READER`), scoped to the module's `aggregateName` as
+`entityType`: an unknown, soft-deleted or unassociated `definitionId` is rejected, and each value
+is routed to its typed column (NUMBER rounded to `scale`; SELECT/MULTISELECT checked against
+`listActiveOptionIds`). Errors are 400s under the `tools.error.customFieldValue*` i18n keys
+(`backend/src/i18n/{en,es}/tools.json`).
+
+### Required semantics - the resulting-state rule
+
+`create` rejects any `customFieldValues` payload that omits a `required: true` definition (or
+sends it `null`/`[]`). `updateById` evaluates the RESULTING state - persisted values merged with
+submitted ones, where a submitted `null` deletes and an unsubmitted definition keeps its persisted
+value - even when the update sends no `customFieldValues` at all.
+
+**Consequence an operator will hit:** once a new `required: true` definition is associated with an
+entity type, every existing record of that type is blocked from `updateById` until someone submits
+a value for it. This is accepted, not a bug to work around - crystallized in the `tools/custom-field`
+business rule (`cliter/tools/business-rules/custom-field.md`).
+
+### Bulk operations reject values
+
+The generated `createBatch` and `upsert` share the same input types (they carry `customFieldValues`
+because the type is reused), but they reject any item whose `customFieldValues` is non-empty with a
+400 (`tools.error.customFieldValueBulkNotAllowed`) - never a silent drop. They run no required
+check, so a seeder that sends no values still works. The programmatic bulk-write path is a separate,
+not-yet-built capability.
+
+### Read and filtering - no dedicated backend code
+
+`customFieldValues` is an ordinary eager-loaded relation: it resolves when the query's `relations`
+block requests it (`{ relations: { customFieldValues: true } }`), and the GraphQL output type is
+the nullable `[<Aggregate>CustomFieldValue]`. Filtering reuses the existing relation-key-in-`where`
+translation - a predicate nested under `customFieldValues` (e.g. `{ definitionId: { eq }, valueOptionId:
+{ eq } }`) compiles to an EXISTS, including the paginated `count`. No custom-field-specific filter
+code exists anywhere in the generator or the Drizzle criteria builder.
+
+### Registration - a per-module boot provider, not a seeder
+
+Each opted-in module's generated boot provider calls
+`IToolsCustomFieldEntityRegistrar.register(<aggregateName>, <label>)`
+(`@bridges/tools/custom-field-entity/ports`, token `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`),
+idempotently, without ever overwriting an operator's `isActive=false`. It lives outside the BC's
+`<bc>.seeder.ts`/`<bc>.seed.ts` on purpose: those files are rewritten from one module's partial
+view on every regen, with no `.origin` protection, while the per-module registration file is
+lock-protected like the rest of the generated write path.
+
+### Frontend - a port, never the `tools` domain
+
+The generated form, its form-embed variant (a child edited inside its parent's
+`grid-elements-manager`) and the generated list all reach the catalog through the abstract
+`CustomFieldCatalogService` port (`frontend/src/@aurora/components/custom-field-capture-form/`) -
+never by importing the `tools` domain (HR-PORTS-001). Save is gated on both the static form's
+validity and the custom-field section's validity. The concrete adapter queries the `tools` admin
+GraphQL API and lives in
+`frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/`, bound with
+`{ provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter }` in
+`frontend/src/app/aurora.provider.ts`. The packager strips that binding from the scaffold along
+with the `tools` bounded context, so **an application that installs `tools` into a fresh scaffold
+must add the binding by hand** - nothing regenerates it.
+
+### Live example
+
+`cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`; `custom-field-child`, no i18n)
+exercises the whole capability end to end - write, read, required rejection, a definition added
+after creation blocking updates, filtering, and bulk rejection - in
+`backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`. Read it before wiring a real
+consumer; it is the reference implementation the generator produces.
+
+### Gotchas
+
+- **Sorting by a custom field is rejected** - only static columns are sortable.
+- **`createBatch`/`upsert` never write values** - see Bulk operations above.
+- **The required check runs even on an update that never touches custom fields** - see the
+  resulting-state rule above; this is the change most likely to surprise a consumer BC.
+- **The port belongs to `@aurora`, the adapter to the `tools` domain** - do not move the fetch
+  logic into `@aurora` to "simplify" it; that breaks HR-PORTS-001 and does not compile in a
+  scaffold that never ships `tools`.
+- **A role using a `hasCustomFields` entity also needs the `tools` read permissions** - the
+  generated list/form calls the catalog adapter, which queries `tools.customFieldGroup.get`,
+  `tools.customFieldDefinition.get` and `tools.customFieldOption.get`. Permission-to-role
+  assignment is manual (seeds ship `roleIds: []` - see `project_permission_role_assignment_manual`
+  in the project memory); a role missing these three breaks the list/form for every
+  `hasCustomFields` entity it can otherwise see, with no generator-side guard against it.
+
+---
+
 ## Decision summary
 
 | You need…                                                | Use            | Authored where                              | Triggered how                          |
@@ -246,6 +367,7 @@ ALTER TABLE "users" DROP COLUMN "phone";
 | A runtime config value / flag / secret                   | **key-value**  | n/a (data in DB)                            | Inject port, call get/set              |
 | A Postgres function / procedure / trigger                | **procedures** | `database/procedures/<name>/<N>.sql`        | Boot seed → activate → `run-scripts`   |
 | A schema change or one-shot data migration               | **migrations** | `database/migrations/<NNN>_<slug>.sql`      | Boot seed → activate → `run-scripts`   |
+| Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.aurora.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
 
 ## Commands
 
@@ -262,5 +384,9 @@ POST /tools/migration/down-script     # rollback one migration
 
 - **Cross-BC wiring**: `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` — the
   port/adapter mechanics behind `TOOLS_KEY_VALUE_CONFIG`.
-- **Domain doc**: `cliter/tools/CONTEXT.md` — business overview of the `tools` BC.
+- **Domain doc**: `cliter/tools/CONTEXT.md` — business overview of the `tools` BC, including the
+  custom-field modules and capability.
 - **Schemas**: `cliter/tools/*.aurora.yaml` — source of truth for each aggregate.
+- **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
+  `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
+- **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.

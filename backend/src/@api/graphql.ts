@@ -1191,6 +1191,59 @@ export interface DashboardSaveMyLayoutInput {
     items: DashboardSaveMyLayoutItemInput[];
 }
 
+export interface FixtureCustomFieldChildCustomFieldValueInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
+export interface FixtureCreateCustomFieldChildInput {
+    id: string;
+    parentId: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    customFieldValues?: Nullable<FixtureCustomFieldChildCustomFieldValueInput[]>;
+}
+
+export interface FixtureUpdateCustomFieldChildByIdInput {
+    id: string;
+    parentId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    customFieldValues?: Nullable<FixtureCustomFieldChildCustomFieldValueInput[]>;
+}
+
+export interface FixtureUpdateCustomFieldChildrenInput {
+    id?: Nullable<string>;
+    parentId?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+}
+
+export interface FixtureCustomFieldParentCustomFieldValueInput {
+    definitionId: string;
+    value?: Nullable<JSON>;
+}
+
+export interface FixtureCreateCustomFieldParentInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    customFieldValues?: Nullable<FixtureCustomFieldParentCustomFieldValueInput[]>;
+}
+
+export interface FixtureUpdateCustomFieldParentByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    customFieldValues?: Nullable<FixtureCustomFieldParentCustomFieldValueInput[]>;
+}
+
+export interface FixtureUpdateCustomFieldParentsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+}
+
 export interface HubCreateAppAccountInput {
     appId: string;
     accountId: string;
@@ -2628,6 +2681,22 @@ export interface IQuery {
     commonGetLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang>[] | Promise<Nullable<CommonLang>[]>;
     commonPaginateLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     dashboardMyLayoutLayout(): Nullable<DashboardLayout> | Promise<Nullable<DashboardLayout>>;
+    fixtureFindCustomFieldChild(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
+    fixtureFindCustomFieldChildById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
+    fixtureGetCustomFieldChildren(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild>[] | Promise<Nullable<FixtureCustomFieldChild>[]>;
+    fixturePaginateCustomFieldChildren(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fixtureCountCustomFieldChild(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureSumCustomFieldChild(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMaxCustomFieldChild(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMinCustomFieldChild(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureFindCustomFieldParent(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
+    fixtureFindCustomFieldParentById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
+    fixtureGetCustomFieldParents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
+    fixturePaginateCustomFieldParents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fixtureCountCustomFieldParent(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureSumCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMaxCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureMinCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     hubFindAppAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubGetAppsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
@@ -2916,6 +2985,19 @@ export interface IMutation {
     commonUpdateLangById(payload: CommonUpdateLangByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonDeleteLangById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     dashboardSaveMyLayoutLayout(payload: DashboardSaveMyLayoutInput): boolean | Promise<boolean>;
+    fixtureCreateCustomFieldChild(payload: FixtureCreateCustomFieldChildInput): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
+    fixtureCreateCustomFieldChildren(payload: Nullable<FixtureCreateCustomFieldChildInput>[]): boolean | Promise<boolean>;
+    fixtureUpdateCustomFieldChildById(payload: FixtureUpdateCustomFieldChildByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
+    fixtureUpdateCustomFieldChildren(payload: FixtureUpdateCustomFieldChildrenInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild>[] | Promise<Nullable<FixtureCustomFieldChild>[]>;
+    fixtureUpsertCustomFieldChild(payload: FixtureUpdateCustomFieldChildByIdInput): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
+    fixtureDeleteCustomFieldChildById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
+    fixtureDeleteCustomFieldChildren(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild>[] | Promise<Nullable<FixtureCustomFieldChild>[]>;
+    fixtureCreateCustomFieldParent(payload: FixtureCreateCustomFieldParentInput): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
+    fixtureCreateCustomFieldParents(payload: Nullable<FixtureCreateCustomFieldParentInput>[]): boolean | Promise<boolean>;
+    fixtureUpdateCustomFieldParentById(payload: FixtureUpdateCustomFieldParentByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
+    fixtureUpdateCustomFieldParents(payload: FixtureUpdateCustomFieldParentsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
+    fixtureDeleteCustomFieldParentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
+    fixtureDeleteCustomFieldParents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
     hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
     hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
@@ -3540,6 +3622,62 @@ export interface DashboardLayout {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FixtureCustomFieldChild {
+    id: string;
+    rowId: GraphQLInt;
+    parentId: string;
+    parent?: Nullable<FixtureCustomFieldParent>;
+    code: GraphQLString;
+    name: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+    customFieldValues?: Nullable<Nullable<FixtureCustomFieldChildCustomFieldValue>[]>;
+}
+
+export interface FixtureCustomFieldChildCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    customFieldChildId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
+}
+
+export interface FixtureCustomFieldParent {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name?: Nullable<GraphQLString>;
+    children?: Nullable<Nullable<FixtureCustomFieldChild>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+    translatedLocales?: Nullable<GraphQLString[]>;
+    customFieldValues?: Nullable<Nullable<FixtureCustomFieldParentCustomFieldValue>[]>;
+}
+
+export interface FixtureCustomFieldParentCustomFieldValue {
+    id: string;
+    rowId: GraphQLInt;
+    customFieldParentId: string;
+    definitionId: string;
+    valueText?: Nullable<GraphQLString>;
+    valueNumber?: Nullable<GraphQLFloat>;
+    valueDate?: Nullable<GraphQLISODateTime>;
+    valueBoolean?: Nullable<GraphQLBoolean>;
+    valueOptionId?: Nullable<string>;
+    valueOptionIds?: Nullable<string[]>;
+    createdAt?: Nullable<GraphQLTimestamp>;
+    updatedAt?: Nullable<GraphQLTimestamp>;
 }
 
 export interface HubAppAccount {

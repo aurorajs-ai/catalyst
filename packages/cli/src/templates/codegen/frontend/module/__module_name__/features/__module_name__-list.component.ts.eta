@@ -21,6 +21,12 @@
   // rendering for use as a child widget inside another module's detail shell.
   const supportsEmbed = it.schema.front?.embedSupport === true;
 
+  // complete-custom-fields-capability, group 2, task 2.4 (design.md D7): the
+  // catalog is fetched once (entity-scoped), and its definitions/groups feed
+  // mergeCustomFieldColumns (table columns), resolveCustomFieldFilter (the
+  // generic filter UI), and CustomFieldSearchColumn (general search).
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+
   // Gate for excludedOperations: 'delete' — when true, all delete-related UI
   // (confirmation dialog, viewChild, signal, handlers, and their imports) is
   // suppressed so the component compiles cleanly under Angular strict mode.
@@ -113,6 +119,15 @@
     .map(p => `${it.fmt.toCamelCase(p.name)}: true`);
   const hasM2mInclude = m2mRelationEntries.length > 0;
 
+  // T-163 fix 1: the parent list's usePaginatedDataTable must also request
+  // customFieldValues on every paginate()/refetch() call — otherwise
+  // mergeCustomFieldColumns' synthetic columns render no data. Merged with
+  // whatever m2m entries already exist; independent of hasForeignKey/hasM2mInclude.
+  const listRelationEntries = hasCustomFields
+    ? [...m2mRelationEntries, 'customFieldValues: true']
+    : m2mRelationEntries;
+  const hasListRelationEntries = listRelationEntries.length > 0;
+
   // @angular/core imports — conditional to avoid dead imports under strict mode:
   //   `signal`   — needed by <mod>ToDelete (!deleteByIdExcluded) OR dialog state signals (dialogEmitted)
   //   `viewChild` — needed ONLY by deleteDialog (!deleteByIdExcluded)
@@ -126,6 +141,9 @@
   }
   if (supportsEmbed) {
     angularCoreItems.push('computed', 'input', 'type OnInit');
+  }
+  if (hasCustomFields && !supportsEmbed) {
+    angularCoreItems.push('computed');
   }
 
   // @aurora barrel: drop pre-composable helpers (buildSortOrder/Search/Filter,
@@ -153,6 +171,9 @@
   if (dialogNeedsAsyncSearch) auroraItems.push('useAsyncSearchList');
   if (hasForeignKey) auroraItems.push('getRelationsNode');
   auroraItems.push('type DataTableColumnDef', 'type DataTableData');
+  if (hasCustomFields) {
+    auroraItems.push('CustomFieldCatalogService', 'mergeCustomFieldColumns', 'resolveCustomFieldFilter');
+  }
 
   const importsArray = [
     { items: angularCoreItems, path: '@angular/core' },
@@ -192,6 +213,9 @@
     },
     { items: [modPascal + 'ListActionsCell'], path: './' + modKebab + '-list-actions-cell.component' },
   ];
+  if (hasCustomFields) {
+    importsArray.push({ items: ['toSignal'], path: '@angular/core/rxjs-interop' });
+  }
 
   if (it.isI18n) {
     importsArray.push({ items: [modPascal + 'ListTranslationsCell'], path: './' + modKebab + '-list-translations-cell.component' });
@@ -533,13 +557,133 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } else { -%>
   private readonly baseColumns = get<%= modPascal %>StandaloneColumns({ translator: this.transloco });
 <% } -%>
+<% if (hasCustomFields) { -%>
+
+  // custom fields (complete-custom-fields-capability, group 2, task 2.4):
+  // catalog fetched once, entity-scoped — every group it returns is already
+  // associated with this entity type (the port itself does the scoping), so
+  // associatedGroupIds is simply every group id the catalog returned.
+  private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
+  private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
+    initialValue: { groups: [] },
+  });
+  private readonly customFieldDefinitions = computed(() =>
+    this.customFieldCatalog().groups.flatMap((group) =>
+      group.definitions.map((definition) => ({
+        definitionId: definition.definitionId,
+        groupId: group.groupId,
+        key: definition.key,
+        type: definition.type,
+        label: definition.label,
+        searchable: definition.searchable,
+        filterable: definition.filterable,
+        resolveOptionIds:
+          definition.type === 'select' || definition.type === 'multiselect'
+            ? (term: string) =>
+                (definition.options ?? [])
+                  .filter((option) => option.label.toLowerCase().includes(term.toLowerCase()))
+                  .map((option) => option.id)
+            : undefined,
+        resolveOptionLabel:
+          definition.type === 'select' || definition.type === 'multiselect'
+            ? (optionId: string) => (definition.options ?? []).find((option) => option.id === optionId)?.label ?? optionId
+            : undefined,
+      })),
+    ),
+  );
+  private readonly customFieldAssociatedGroupIds = computed(() =>
+    this.customFieldCatalog().groups.map((group) => group.groupId),
+  );
+  // baseColumns + one synthetic column per associated definition (never sortable — mergeCustomFieldColumns' own contract).
+  private readonly customFieldColumns = computed(() =>
+    mergeCustomFieldColumns(this.baseColumns, this.customFieldDefinitions(), this.customFieldAssociatedGroupIds()),
+  );
+  private readonly customFieldFilterMeta = computed(
+    () =>
+      new Map(
+        this.customFieldDefinitions().map((definition) => [
+          definition.definitionId,
+          { type: definition.type, resolveOptionIds: definition.resolveOptionIds },
+        ]),
+      ),
+  );
+  private readonly customFieldSearchColumns = computed(() =>
+    this.customFieldDefinitions()
+      .filter(
+        (definition) =>
+          definition.searchable &&
+          (definition.type === 'text' || definition.type === 'select' || definition.type === 'multiselect'),
+      )
+      .map((definition) =>
+        definition.type === 'text'
+          ? { kind: 'customField' as const, definitionId: definition.definitionId, type: 'text' as const }
+          : {
+              kind: 'customField' as const,
+              definitionId: definition.definitionId,
+              type: definition.type as 'select' | 'multiselect',
+              resolveOptionIds: definition.resolveOptionIds!,
+            },
+      ),
+  );
+<% } -%>
+<% if (hasCustomFields) { -%>
+  protected readonly filterableColumns = () => getFilterableColumns(this.customFieldColumns());
+  protected readonly exportableColumns = () => getExportableColumns(this.customFieldColumns());
+  protected readonly toggleableColumns = () => getToggleableColumns(this.customFieldColumns());
+  private readonly searchColumns = () => [...getSearchableColumnIds(this.baseColumns), ...this.customFieldSearchColumns()];
+<% } else { -%>
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
   private readonly searchColumns = getSearchableColumnIds(this.baseColumns);
+<% } -%>
 <% if (hasForeignKey) { -%>
   private readonly relations = getRelationsNode(this.baseColumns);
 <% } -%>
+<% if (hasCustomFields) { -%>
+  protected readonly columns = (): DataTableColumnDef<<%= aggregate %>>[] => [
+    {
+      id: 'actions',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () =>
+        flexRenderComponent(<%= modPascal %>ListActionsCell, {
+          inputs: {
+<% if (!updateByIdExcluded) { -%>
+            onRequestEdit: (<%= modCamel %>: <%= aggregate %>) => this.onEdit(<%= modCamel %>),
+<% } -%>
+<% if (!deleteByIdExcluded) { -%>
+            onRequestDelete: (<%= modCamel %>: <%= aggregate %>) => this.onDelete(<%= modCamel %>),
+<% } -%>
+          },
+        }),
+    },
+<% if (it.isI18n) { -%>
+    {
+      id: 'translations',
+      sticky: 'left',
+      size: 50,
+      enableHiding: false,
+      enableSorting: false,
+      header: '',
+      cell: () => flexRenderComponent(<%= modPascal %>ListTranslationsCell),
+    },
+<% } -%>
+    {
+      id: 'select',
+      sticky: 'left',
+      size: 40,
+      enableHiding: false,
+      enableSorting: false,
+      header: () => flexRenderComponent(HeadSelection),
+      cell: () => flexRenderComponent(RowSelection),
+    },
+    ...this.customFieldColumns(),
+  ];
+<% } else { -%>
   protected readonly columns: DataTableColumnDef<<%= aggregate %>>[] = [
     {
       id: 'actions',
@@ -582,6 +726,7 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     },
     ...this.baseColumns,
   ];
+<% } -%>
 
   // composables
   private readonly breadcrumb = useBreadcrumbs([{ translation: 'navigation.<%= modNamesPascal %>' }]);
@@ -598,6 +743,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
+<% if (hasCustomFields) { -%>
+    resolveFilter: (filter) => resolveCustomFieldFilter(filter, this.customFieldFilterMeta()),
+<% } -%>
 <% if (supportsEmbed) { -%>
     constraint: () => {
       const pf = this.parentFilter();
@@ -606,12 +754,12 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
       return pf ? { [pf.field]: { eq: pf.value } } : null;
     },
 <% } -%>
-<% if (hasForeignKey && hasM2mInclude) { -%>
-    relations: () => ({ ...this.relations, <%= m2mRelationEntries.join(', ') %> }),
+<% if (hasForeignKey && hasListRelationEntries) { -%>
+    relations: () => ({ ...this.relations, <%= listRelationEntries.join(', ') %> }),
 <% } else if (hasForeignKey) { -%>
     relations: () => this.relations,
-<% } else if (hasM2mInclude) { -%>
-    relations: () => ({ <%= m2mRelationEntries.join(', ') %> }),
+<% } else if (hasListRelationEntries) { -%>
+    relations: () => ({ <%= listRelationEntries.join(', ') %> }),
 <% } -%>
   });
 
@@ -653,9 +801,9 @@ export default class <%= modPascal %>ListComponent<% if (supportsEmbed) { %> imp
 <% } -%>
 <% if (!updateByIdExcluded) { -%>
   async onEdit(<%= modCamel %>: <%= aggregate %>) {
-<% if (hasM2mInclude) { -%>
+<% if (hasListRelationEntries) { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id, {
-      constraint: { relations: { <%= m2mRelationEntries.join(', ') %> } },
+      constraint: { relations: { <%= listRelationEntries.join(', ') %> } },
     });
 <% } else { -%>
     const obj = await this.shell.fetchForEdit(<%= modCamel %>.id);

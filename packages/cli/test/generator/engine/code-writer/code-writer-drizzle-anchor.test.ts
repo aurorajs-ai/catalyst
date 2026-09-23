@@ -109,6 +109,26 @@ function makeI18nCodeWriter(
   });
 }
 
+/** Writer for a `hasCustomFields` aggregate — emits a companion value repository. */
+function makeCustomFieldValueCodeWriter(
+  srcDir: string,
+  hasCustomFields: boolean,
+  moduleName = 'tag',
+  moduleNames = 'tags',
+): CodeWriter {
+  return new CodeWriter({
+    aggregateName: `Iam${moduleName[0].toUpperCase()}${moduleName.slice(1)}`,
+    apiDirectory: '@api',
+    appDirectory: '@app',
+    boundedContextName: 'iam',
+    hasCustomFields,
+    hasI18n: false,
+    moduleName,
+    moduleNames,
+    srcDirectory: path.relative(process.cwd(), srcDir),
+  });
+}
+
 /** Realistic i18n-table property shape: base column + isI18n columns (name/slug). */
 const I18N_TABLE_PROPERTIES: Property[] = [
   { name: 'id', nullable: false, primaryKey: true, type: 'id' },
@@ -569,6 +589,58 @@ describe('code-writer — Drizzle AST anchor (retarget §8)', () => {
       const once = fs.readFileSync(barrelPath, 'utf8');
 
       await writer.generateBackAppBoundedContextReferences(I18N_TABLE_PROPERTIES);
+      const twice = fs.readFileSync(barrelPath, 'utf8');
+
+      expect(twice).to.equal(once);
+    });
+  });
+
+  // A NestJS boot resolves providers at instantiation time — tsc/compile-check
+  // can't catch a missing provider. The generated
+  // `<Bc><Mod>CustomFieldValueService` (design.md D2 of
+  // complete-custom-fields-capability) injects
+  // `<Bc>Drizzle<Mod>CustomFieldValueRepository`, so it MUST be registered in
+  // `<Bc>Repositories` (which the module spreads into `providers`), or the
+  // real boot fails with "can't resolve dependencies of
+  // <Bc>Create<Mod>Handler ... <Bc><Mod>CustomFieldValueService at index [N]
+  // is available in the <Bc>Module module" — measured on the fixture BC
+  // (T-163) before this fix.
+  describe('generateBackAppBoundedContextReferences — custom-field-value companion repository', () => {
+    it('registers the companion <Bc>Drizzle<Mod>CustomFieldValueRepository for a hasCustomFields module', async () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCustomFieldValueCodeWriter(sandbox.srcDir, true);
+
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      // both the base and the companion repo registered in the array
+      expect(written).to.match(/IamRepositories = \[[^\]]*IamDrizzleTagRepository/s);
+      expect(written).to.match(
+        /IamRepositories = \[[^\]]*IamDrizzleTagCustomFieldValueRepository/s,
+      );
+      // imported from the module barrel
+      expect(written).to.contain('IamDrizzleTagCustomFieldValueRepository');
+    });
+
+    it('does NOT register a companion repo when hasCustomFields is absent', async () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCustomFieldValueCodeWriter(sandbox.srcDir, false);
+
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+
+      const written = fs.readFileSync(barrelPath, 'utf8');
+      expect(written).to.contain('IamDrizzleTagRepository');
+      expect(written).to.not.contain('CustomFieldValueRepository');
+    });
+
+    it('is idempotent for a hasCustomFields module — running twice yields identical content', async () => {
+      const barrelPath = writeAppBarrel(sandbox.srcDir);
+      const writer = makeCustomFieldValueCodeWriter(sandbox.srcDir, true);
+
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
+      const once = fs.readFileSync(barrelPath, 'utf8');
+
+      await writer.generateBackAppBoundedContextReferences(USER_PROPERTIES);
       const twice = fs.readFileSync(barrelPath, 'utf8');
 
       expect(twice).to.equal(once);

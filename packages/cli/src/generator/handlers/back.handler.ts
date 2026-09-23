@@ -883,6 +883,7 @@ async function addReferences(
     apiDirectory: API_CONTAINER,
     appDirectory: join(APP_CONTAINER),
     boundedContextName: schema.boundedContextName.toLowerCase(),
+    hasCustomFields: schema.hasCustomFields ?? false,
     hasI18n: hasI18nProperties(schema.aggregateProperties),
     i18nStrategy: schema.i18nStrategy ?? 'embedded',
     logger,

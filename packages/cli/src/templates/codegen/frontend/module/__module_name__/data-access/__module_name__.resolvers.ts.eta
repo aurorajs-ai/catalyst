@@ -219,10 +219,28 @@ _%>
   }
 _%>
 <%_
-  // The m2m relations-node literal — passed via constraint.relations on every
-  // read (list paginate AND detail findById) when at least one m2m relation
-  // has a declared widget. Empty when no m2m widgets exist.
-  const m2mRelationsLiteral = '{ ' + m2mRelationEntries.join(', ') + ' }';
+  // complete-custom-fields-capability, group 2, task 2.1 (design.md D7): the
+  // detail resolver's constraint.relations ALSO carries customFieldValues
+  // when the module opted in — independent of m2m/i18n, so a module with
+  // NEITHER still gets the relation requested (it previously called
+  // queryFindById with no constraint at all).
+  const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  const detailRelationEntries = hasCustomFields
+    ? [...m2mRelationEntries, 'customFieldValues: true']
+    : m2mRelationEntries;
+  const detailRelationsLiteral = '{ ' + detailRelationEntries.join(', ') + ' }';
+  const needsDetailRelations = hasM2mInclude || hasCustomFields;
+  const needsDetailConstraintBlock = it.isI18n || needsDetailRelations;
+
+  // T-163 fix 1: the ListResolver's route-preloaded first page must ALSO
+  // request customFieldValues — otherwise the initial render (seeded from the
+  // route resolver, before any refetch) shows empty custom-field columns.
+  // Same entries as the detail resolver; independent of hasM2mInclude.
+  const listRelationEntries = hasCustomFields
+    ? [...m2mRelationEntries, 'customFieldValues: true']
+    : m2mRelationEntries;
+  const listRelationsLiteral = '{ ' + listRelationEntries.join(', ') + ' }';
+  const needsListRelations = hasM2mInclude || hasCustomFields;
 _%>
 <% if (hasRelational) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
@@ -242,8 +260,8 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
       relations,
 <% } -%>
     },
-<% if (hasM2mInclude) { -%>
-    constraint: { relations: <%= m2mRelationsLiteral %> },
+<% if (needsListRelations) { -%>
+    constraint: { relations: <%= listRelationsLiteral %> },
 <% } -%>
   });
 <%~ emitOptionLoaders('  ') -%>
@@ -262,6 +280,9 @@ export const <%= modCamel %>NewResolver: ResolveFn<{
     const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
     const item$ = queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
+<% if (needsDetailRelations) { -%>
+      constraint: { relations: <%= detailRelationsLiteral %> },
+<% } -%>
     }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
     return forkJoin({ item: item$, <%= emitOptionsForkJoinFields() %> });
   }
@@ -289,13 +310,13 @@ export const <%= modCamel %>DetailResolver: ResolveFn<{
   const langId = route.paramMap.get('langId');
 <% } -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
-<% if (it.isI18n || hasM2mInclude) { -%>
+<% if (needsDetailConstraintBlock) { -%>
   const item$ = queryFindById(queryObject, objectKey, id, {
 <% if (it.isI18n) { -%>
     headers: langId ? { 'Content-Language': langId } : undefined,
 <% } -%>
-<% if (hasM2mInclude) { -%>
-    constraint: { relations: <%= m2mRelationsLiteral %> },
+<% if (needsDetailRelations) { -%>
+    constraint: { relations: <%= detailRelationsLiteral %> },
 <% } -%>
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
 <% } else { -%>
@@ -321,6 +342,9 @@ export const <%= modCamel %>ListResolver: ResolveFn<DataTableData<<%= aggregate 
       relations,
 <% } -%>
     },
+<% if (needsListRelations) { -%>
+    constraint: { relations: <%= listRelationsLiteral %> },
+<% } -%>
   });
 };
 
@@ -332,6 +356,9 @@ export const <%= modCamel %>NewResolver: ResolveFn<<%= aggregate %> | null | boo
     const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
     return queryFindById(queryObject, objectKey, id, {
       headers: { 'Content-Language': environment.lang.base },
+<% if (needsDetailRelations) { -%>
+      constraint: { relations: <%= detailRelationsLiteral %> },
+<% } -%>
     }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
   }
   return true;
@@ -352,6 +379,14 @@ export const <%= modCamel %>DetailResolver: ResolveFn<<%= aggregate %> | null> =
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
   return queryFindById(queryObject, objectKey, id, {
     headers: langId ? { 'Content-Language': langId } : undefined,
+<% if (needsDetailRelations) { -%>
+    constraint: { relations: <%= detailRelationsLiteral %> },
+<% } -%>
+  }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
+<% } else if (needsDetailRelations) { -%>
+  const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;
+  return queryFindById(queryObject, objectKey, id, {
+    constraint: { relations: <%= detailRelationsLiteral %> },
   }).pipe(map((item) => (item ?? null) as <%= aggregate %> | null));
 <% } else { -%>
   const { queryObject, objectKey } = <%= modUpperSnake %>_DETAIL_CONFIG;

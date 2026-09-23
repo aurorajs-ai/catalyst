@@ -3,9 +3,14 @@
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.moduleName) %>.aurora.yaml
 */
 <%_
+  // T-163 fix B: the batch handler reads handlerMeta.meta.contentLanguage the SAME way the
+  // single-create handler does (both require it for a table-i18n module) — mirror the single
+  // create resolver's isI18nTable gate so createBatch is not unconditionally broken for any
+  // table-i18n module.
+  const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   let importsArray = [
     { items: ['Resolver', 'Args', 'Mutation'], path: '@nestjs/graphql' },
-    { items: ['Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: isI18nTable ? ['ContentLanguage', 'Timezone'] : ['Timezone'], path: it.config.AURORA_CORE_BACK },
     { items: `${it.fmt.toPascalCase(it.schema.boundedContextName)}Create${it.fmt.toPascalCase(it.schema.moduleName)}Input`, path: '@api/graphql.js' },
     {
       items: [
@@ -49,6 +54,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
     @CurrentAccount() account: IamAccount,
     <% } -%>
     @Timezone() timezone?: string,
+    <% if (isI18nTable) { -%>
+    @ContentLanguage() contentLanguage?: string,
+    <% } -%>
     <% if (it.schema.hasAuditing) { -%>
     @Auditing() auditing?: AuditingMeta,
     <% } -%>
@@ -61,6 +69,9 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Create<%= i
       <% } -%>
       {
         timezone,
+        <% if (isI18nTable) { -%>
+        meta: { contentLanguage },
+        <% } -%>
         <% if (it.schema.hasAuditing) { -%>
         repositoryOptions: { auditing },
         <% } -%>

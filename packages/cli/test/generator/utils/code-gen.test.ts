@@ -311,38 +311,58 @@ describe('code-gen', () => {
       });
     });
 
-    describe('Postgres 63-char identifier limit', () => {
-      it('truncates a qualified name deterministically to 63 chars and warns', () => {
+    describe('Postgres 63-char identifier limit — deterministic shortening (owner decision, T-163 addendum)', () => {
+      // A resolved name of EXACTLY 63 chars (the boundary) must pass through
+      // byte-identical — shortenIdentifier is a strict no-op at and below the
+      // limit, never touching the vast majority of names that already fit.
+      it('leaves an explicit indexName of exactly 63 chars untouched (boundary, no shortening)', () => {
+        const exactly63 = 'x'.repeat(63);
+        expect(exactly63.length).to.equal(63);
         const props: Property[] = [
-          { index: 'index', name: 'veryLongPropertyName', type: 'varchar' },
+          { index: 'index', indexName: exactly63, name: 'email', type: 'varchar' },
         ];
+        const result = indexesManager({ indexProperties: props, tableName: 'iam_user' });
+        expect(result).to.equal(`index('${exactly63}').on(table.email)`);
+      });
+
+      it('emits no warning at all — the YAML knob and the console.warn escape hatch are both gone', () => {
         const originalWarn = console.warn;
         const warnings: unknown[][] = [];
         console.warn = (...args: unknown[]) => warnings.push(args);
 
-        let result: string;
         try {
-          result = indexesManager({
-            indexProperties: props,
+          indexesManager({
+            indexProperties: [{ index: 'index', name: 'veryLongPropertyName', type: 'varchar' }],
             tableName: 'tools_custom_field_group_extended_configuration_definitions',
           });
         } finally {
           console.warn = originalWarn;
         }
 
-        const expectedTruncatedName =
-          'tools_custom_field_group_extended_configuration_definitions_ver';
-        expect(expectedTruncatedName.length).to.equal(63);
-        expect(result).to.equal(
-          `index('${expectedTruncatedName}').on(table.veryLongPropertyName)`,
-        );
-        expect(warnings).to.have.lengthOf(1);
-        expect(String(warnings[0][0])).to.match(/exceeds/i);
-        expect(String(warnings[0][0])).to.match(/indexName/);
+        expect(warnings).to.have.lengthOf(0);
       });
 
-      it('truncates an EXPLICIT indexName over 63 chars deterministically and warns recommending to shorten it', () => {
-        const explicitName = `custom_${'x'.repeat(70)}`;
+      it('shortens a qualified default name over 63 chars to <readable 52-char prefix>_<10-hex-char sha256 of the FULL name>', () => {
+        const props: Property[] = [
+          { index: 'index', name: 'veryLongPropertyName', type: 'varchar' },
+        ];
+        const result = indexesManager({
+          indexProperties: props,
+          tableName: 'tools_custom_field_group_extended_configuration_definitions',
+        });
+
+        // Full pre-shortening name: 'tools_custom_field_group_extended_configuration_definitions_very_long_property_name' (83 chars).
+        // Independently computed (node crypto, not this codebase's own function):
+        //   sha256('tools_custom_field_group_extended_configuration_definitions_very_long_property_name')
+        //     .slice(0, 10) === 'c062e6f011'
+        const expectedName =
+          'tools_custom_field_group_extended_configuration_defi_c062e6f011';
+        expect(expectedName.length).to.equal(63);
+        expect(result).to.equal(`index('${expectedName}').on(table.veryLongPropertyName)`);
+      });
+
+      it('shortens an EXPLICIT indexName over 63 chars the same way, still no warning', () => {
+        const explicitName = `custom_${'x'.repeat(70)}`; // 77 chars
         const props: Property[] = [
           { index: 'index', indexName: explicitName, name: 'email', type: 'varchar' },
         ];
@@ -357,29 +377,78 @@ describe('code-gen', () => {
           console.warn = originalWarn;
         }
 
-        const expectedTruncatedName = explicitName.slice(0, 63);
-        expect(expectedTruncatedName.length).to.equal(63);
-        expect(result).to.equal(`index('${expectedTruncatedName}').on(table.email)`);
-        expect(warnings).to.have.lengthOf(1);
-        expect(String(warnings[0][0])).to.match(/exceeds/i);
-        expect(String(warnings[0][0])).to.match(/indexName/);
+        // Independently computed: sha256('custom_' + 'x'.repeat(70)).slice(0, 10) === '766bffa53d'
+        const expectedName =
+          'custom_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx_766bffa53d';
+        expect(expectedName.length).to.equal(63);
+        expect(result).to.equal(`index('${expectedName}').on(table.email)`);
+        expect(warnings).to.have.lengthOf(0);
       });
 
-      it('throws a generation error when truncation collapses two index names to the same value on the same table', () => {
-        const longTableName = 'tools_custom_field_group_extended_configuration_definitions';
+      it('is deterministic: shortening the same full name twice yields the same result', () => {
         const props: Property[] = [
+          { index: 'index', name: 'veryLongPropertyName', type: 'varchar' },
+        ];
+        const tableName = 'tools_custom_field_group_extended_configuration_definitions';
+        const first = indexesManager({ indexProperties: props, tableName });
+        const second = indexesManager({ indexProperties: props, tableName });
+        expect(first).to.equal(second);
+      });
+
+      // Owner addendum: plain slice(0, 63) truncation made two full names that
+      // share their first 63 characters and differ only past that point
+      // collapse onto the SAME truncated string — the exact incident this
+      // fix replaces. Hashing the FULL name (never the truncated prefix)
+      // must keep them apart.
+      it('shortens two full names sharing the same first 63 chars (differing only past position 63) to two DIFFERENT names, both ≤ 63', () => {
+        const longTableName = 'tools_custom_field_group_extended_configuration_definitions';
+        const propsA: Property[] = [
           { index: 'index', name: 'veryLongPropertyNameA', type: 'varchar' },
+        ];
+        const propsB: Property[] = [
           { index: 'index', name: 'veryLongPropertyNameB', type: 'varchar' },
         ];
-        const originalWarn = console.warn;
-        console.warn = () => {};
-        try {
-          expect(() => indexesManager({ indexProperties: props, tableName: longTableName })).to.throw(
-            /duplicate/i,
-          );
-        } finally {
-          console.warn = originalWarn;
-        }
+
+        // Sanity on the fixture: both full (pre-shortening) names really do
+        // share their first 63 characters — this is the exact scenario a
+        // naive slice(0, 63) collapses.
+        const fullA = `${longTableName}_very_long_property_name_a`;
+        const fullB = `${longTableName}_very_long_property_name_b`;
+        expect(fullA.length).to.be.greaterThan(63);
+        expect(fullA.slice(0, 63)).to.equal(fullB.slice(0, 63));
+
+        const resultA = indexesManager({ indexProperties: propsA, tableName: longTableName });
+        const resultB = indexesManager({ indexProperties: propsB, tableName: longTableName });
+
+        // Independently computed: sha256(fullA).slice(0,10) === '8eb2cc84a1', sha256(fullB).slice(0,10) === '4b8d52b6c1'
+        expect(resultA).to.equal(
+          "index('tools_custom_field_group_extended_configuration_defi_8eb2cc84a1').on(table.veryLongPropertyNameA)",
+        );
+        expect(resultB).to.equal(
+          "index('tools_custom_field_group_extended_configuration_defi_4b8d52b6c1').on(table.veryLongPropertyNameB)",
+        );
+        expect(resultA).to.not.equal(resultB);
+
+        // Extracted names stay within the Postgres limit.
+        const nameA = resultA.match(/index\('([^']+)'\)/)![1];
+        const nameB = resultB.match(/index\('([^']+)'\)/)![1];
+        expect(nameA.length).to.be.at.most(63);
+        expect(nameB.length).to.be.at.most(63);
+      });
+
+      it('still throws a generation error in the astronomically unlikely case two DIFFERENT shortened names collide (explicit indexName)', () => {
+        // Force an actual collision by giving two properties the SAME
+        // over-limit explicit indexName — shortenIdentifier is deterministic,
+        // so identical full input always produces identical output; this is
+        // the one collision case that must still be guarded.
+        const explicitName = `custom_${'x'.repeat(70)}`;
+        const props: Property[] = [
+          { index: 'unique', indexName: explicitName, name: 'email', type: 'varchar' },
+          { index: 'index', indexName: explicitName, name: 'status', type: 'enum' },
+        ];
+        expect(() => indexesManager({ indexProperties: props, tableName: 'iam_user' })).to.throw(
+          /duplicate/i,
+        );
       });
     });
 
@@ -399,11 +468,12 @@ describe('code-gen', () => {
           expect.fail('expected indexesManager to throw');
         } catch (error) {
           const { message } = error as Error;
-          // The message must enumerate the real causes — not assume truncation.
+          // The message must enumerate the real causes — collision is no
+          // longer plausibly a truncation artifact, since shortening now
+          // hashes the FULL name.
           expect(message).to.match(/same field set indexed twice/i);
           expect(message).to.match(/same explicit 'indexName'/i);
-          expect(message).to.match(/truncation/i);
-          expect(message).to.not.match(/likely truncation/i);
+          expect(message).to.not.match(/truncation/i);
         }
       });
     });
