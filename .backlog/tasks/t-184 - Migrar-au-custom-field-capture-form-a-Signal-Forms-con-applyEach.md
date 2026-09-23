@@ -1,9 +1,10 @@
 ---
 id: T-184
 title: Migrar au-custom-field-capture-form a Signal Forms con applyEach
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-23 10:33'
+updated_date: '2026-09-23 10:52'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
