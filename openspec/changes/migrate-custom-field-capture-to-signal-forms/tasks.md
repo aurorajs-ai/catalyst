@@ -106,8 +106,8 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 8. Verification and close
 
-- [ ] 8.1 Run Prettier on the changed files of `frontend/` and `packages/cli/`, then `pnpm hr:lint-barrels`. Verify both are clean.
-- [ ] 8.2 Run the scoped frontend tests and `pnpm cli:test` once more. Verify both are green.
+- [x] 8.1 Run Prettier on the changed files of `frontend/` and `packages/cli/`, then `pnpm hr:lint-barrels`. Verify both are clean.
+- [x] 8.2 Run the scoped frontend tests and `pnpm cli:test` once more. Verify both are green.
 - [ ] 8.3 SPEC CONFORMITY, in fresh context, with a read-only verifier (Read/Grep/Glob plus Bash for scoped tests only). Walk every requirement and scenario of `specs/custom-field-value-frontend/spec.md` and classify each as implemented, partial or missing, with file:line and the covering test. Checked boxes here do not count as evidence. Any partial or missing item goes back to implementation before 8.4.
 - [ ] 8.4 `judgment-day` (Complex): two blind judges over the change's diff, the orchestrator verifies every severe finding, fixes are applied, then one scoped re-judge. Each judge checks test quality: would each new test FAIL if the logic it covers broke? Add `/code-review high` only if the session runs in Framework mode. Verify the final verdict is recorded.
 - [ ] 8.5 Tick T-184's 7 acceptance criteria with evidence (file:line or test name):

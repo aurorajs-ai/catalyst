@@ -32,7 +32,9 @@ export function buildCustomFieldSubmission(
   seed: Readonly<Record<string, CustomFieldCaptureValue>>,
 ): ReadonlyArray<CustomFieldValueSubmission> {
   const requiredIds = new Set(
-    definitions.filter((definition) => definition.required).map((definition) => definition.definitionId),
+    definitions
+      .filter((definition) => definition.required)
+      .map((definition) => definition.definitionId),
   );
 
   return Object.entries(value)

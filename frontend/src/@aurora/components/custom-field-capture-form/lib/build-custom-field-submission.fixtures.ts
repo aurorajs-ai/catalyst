@@ -81,7 +81,9 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'an untouched optional boolean on create is not sent',
-    definitions: [{ definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false }],
+    definitions: [
+      { definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false },
+    ],
     rows: [],
     overrides: {},
     expected: [],

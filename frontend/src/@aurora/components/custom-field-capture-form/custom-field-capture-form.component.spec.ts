@@ -51,7 +51,12 @@ class TestHostComponent {
   readonly model = signal<HostModel>({ customFieldValues: {} });
 
   private readonly definitionsById = computed<ReadonlyMap<string, CustomFieldCaptureDefinition>>(
-    () => new Map(this.groups().flatMap((group) => group.definitions).map((d) => [d.definitionId, d])),
+    () =>
+      new Map(
+        this.groups()
+          .flatMap((group) => group.definitions)
+          .map((d) => [d.definitionId, d]),
+      ),
   );
 
   readonly signalForm = form(this.model, (path) => {
@@ -147,7 +152,7 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
           definitions: [{ definitionId: 'd1', type: 'number', label: 'Amount', required: false }],
         },
       ],
-      { 'd1': 5 },
+      { d1: 5 },
     );
 
     const input = (fixture.nativeElement as HTMLElement).querySelector(
@@ -189,7 +194,7 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
           ],
         },
       ],
-      { 'd1': 'opt-9' },
+      { d1: 'opt-9' },
     );
 
     expect(host.signalForm().invalid()).toBe(true);
