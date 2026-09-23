@@ -419,9 +419,73 @@ describe('CoreAddI18nConstraintService', () => {
       });
     });
 
-    test('order: dotted country.name becomes country.countryI18n.name', async () => {
+    test('order: dotted country.name becomes country.countryI18n.name when the relation is requested', async () => {
       const { queryStatement } = await service.rewriteI18nFieldReferences(
-        { queryStatement: { order: [{ field: 'country.name', dir: 'asc' }] } },
+        {
+          queryStatement: {
+            relations: { country: true },
+            order: [{ field: 'country.name', dir: 'asc' }],
+          },
+        },
+        'country.countryI18n',
+        ['name'],
+        'en',
+      );
+
+      expect(queryStatement).toEqual({
+        relations: { country: true },
+        order: [{ field: 'country.countryI18n.name', dir: 'asc' }],
+      });
+    });
+
+    // Design D6/D7 (issue 4): the loud rejection for these two shapes now fires HERE, naming the
+    // field the CLIENT sent — never the rewritten internal companion path.
+    test('order: Content-Language "*" on a translated field throws naming the CLIENT field, not the companion label', async () => {
+      await expect(
+        service.rewriteI18nFieldReferences(
+          { queryStatement: { order: [{ field: 'name', dir: 'asc' }] } },
+          'countryI18n',
+          ['name'],
+          '*',
+        ),
+      ).rejects.toThrow(/"name"/);
+
+      await expect(
+        service.rewriteI18nFieldReferences(
+          { queryStatement: { order: [{ field: 'name', dir: 'asc' }] } },
+          'countryI18n',
+          ['name'],
+          '*',
+        ),
+      ).rejects.not.toThrow(/countryI18n/);
+    });
+
+    test('order: sorting through a relation that was not requested throws naming the CLIENT field and the relation', async () => {
+      await expect(
+        service.rewriteI18nFieldReferences(
+          { queryStatement: { order: [{ field: 'country.name', dir: 'asc' }] } },
+          'country.countryI18n',
+          ['name'],
+          'en',
+        ),
+      ).rejects.toThrow(/"country\.name"/);
+
+      await expect(
+        service.rewriteI18nFieldReferences(
+          { queryStatement: { order: [{ field: 'country.name', dir: 'asc' }] } },
+          'country.countryI18n',
+          ['name'],
+          'en',
+        ),
+      ).rejects.toThrow(/"country" relation/);
+    });
+
+    test('order: the relation requested on the CONSTRAINT (not the query statement) also satisfies D7', async () => {
+      const { queryStatement } = await service.rewriteI18nFieldReferences(
+        {
+          queryStatement: { order: [{ field: 'country.name', dir: 'asc' }] },
+          constraint: { relations: { country: true } },
+        },
         'country.countryI18n',
         ['name'],
         'en',
@@ -499,5 +563,150 @@ describe('CoreAddI18nConstraintService', () => {
         },
       });
     });
+
+    // Runs BEFORE `QueryDslValidator` — issue 3: a shape it does not recognise is left untouched
+    // (returned as-is), the same contract `masked-property-query.guard.ts` documents, so the
+    // validator produces its own `QueryDslError` for it later instead of an anonymous `TypeError`.
+    describe('malformed input is left untouched, never crashed', () => {
+      test('and/or not an array is left as-is', async () => {
+        const input = { where: { and: 'not-an-array', name: { iLike: '%x%' } } } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect((queryStatement!.where as Record<string, unknown>).and).toBe('not-an-array');
+      });
+
+      test('not not an object is left as-is', async () => {
+        const input = { where: { not: 'not-an-object' } } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({ where: { not: 'not-an-object' } });
+      });
+
+      test('order not an array is left as-is', async () => {
+        const input = { order: 'not-an-array' } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({ order: 'not-an-array' });
+      });
+
+      test('an order clause that is null is left as-is', async () => {
+        const input = { order: [null, { field: 'rowId', dir: 'desc' }] } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({
+          order: [null, { field: 'rowId', dir: 'desc' }],
+        });
+      });
+
+      test('an order clause with a non-string field is left as-is', async () => {
+        const input = { order: [{ field: 123, dir: 'asc' }] } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'countryI18n',
+          ['name'],
+          'en',
+        );
+
+        expect(queryStatement).toEqual({ order: [{ field: 123, dir: 'asc' }] });
+      });
+
+      test('a non-object value under a relation key being rewritten is left as-is, never corrupted into an indexed object', async () => {
+        const input = { where: { country: 'x' } } as never;
+
+        const { queryStatement } = await service.rewriteI18nFieldReferences(
+          { queryStatement: input },
+          'country.countryI18n',
+          ['name'],
+          'en',
+        );
+
+        // Before the guard, `rewriteWhereTree('x', ...)` walked the string via `Object.entries`
+        // and produced `{ country: { 0: 'x' } }` — the string silently turned into an object.
+        expect(queryStatement).toEqual({ where: { country: 'x' } });
+      });
+    });
+  });
+});
+
+// Issue 5: `rewriteI18nFieldReferences` resolves the request language lazily — only once a
+// translated field reference is actually found — so a statement that never references one never
+// reads the langs cache. A dedicated module wires a `CACHE_MANAGER` that THROWS, so any eager read
+// surfaces as a rejected promise.
+describe('CoreAddI18nConstraintService — lazy language resolution (issue 5)', () => {
+  let throwingCacheService: CoreAddI18nConstraintService;
+
+  beforeAll(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      imports: [CacheModule.register()],
+      providers: [
+        CoreAddI18nConstraintService,
+        {
+          provide: CACHE_MANAGER,
+          useValue: {
+            get: () => {
+              throw new Error('the langs cache must not be read for this statement');
+            },
+          },
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: () => '' },
+        },
+      ],
+    }).compile();
+
+    throwingCacheService = module.get<CoreAddI18nConstraintService>(CoreAddI18nConstraintService);
+  });
+
+  test('a statement referencing no translated field never resolves the language', async () => {
+    const input: QueryStatement = {
+      where: { iso3166Alpha2: { eq: 'ZZ' } },
+      order: [{ field: 'rowId', dir: 'desc' }],
+    };
+
+    await expect(
+      throwingCacheService.rewriteI18nFieldReferences(
+        { queryStatement: input },
+        'countryI18n',
+        ['name'],
+        'en',
+      ),
+    ).resolves.toEqual({ queryStatement: input });
+  });
+
+  test('a statement that DOES reference a translated field still resolves the language (surfacing the cache failure)', async () => {
+    await expect(
+      throwingCacheService.rewriteI18nFieldReferences(
+        { queryStatement: { where: { name: { iLike: '%x%' } } } },
+        'countryI18n',
+        ['name'],
+        'en',
+      ),
+    ).rejects.toThrow('the langs cache must not be read for this statement');
   });
 });
