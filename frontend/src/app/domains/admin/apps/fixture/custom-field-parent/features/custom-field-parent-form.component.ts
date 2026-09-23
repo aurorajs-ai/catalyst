@@ -148,6 +148,12 @@ export class CustomFieldParentFormComponent {
       (value): value is NonNullable<typeof value> => value != null,
     ),
   );
+  /* add-encrypted-custom-field-type, design.md D6: the persisted rows still arrive for an
+     ENCRYPTED definition (only the value column is masked) — a required ENCRYPTED with an
+     already-persisted row counts as answered without re-typing it. */
+  protected readonly customFieldPersistedDefinitionIds = computed(
+    () => new Set(this.customFieldValuesInitial().map((value) => value.definitionId)),
+  );
   /* D1: the entry schema (applyEach, below) and D3's buildCustomFieldSubmission
      both read the current catalog off signals — a late-arriving or changed
      catalog re-evaluates without rebuilding the form (AC#2). */
@@ -213,7 +219,7 @@ export class CustomFieldParentFormComponent {
     disabled(path.code, { when: () => this.disableNotI18nFields() });
     applyEach(
       path.customFieldValues,
-      customFieldCaptureEntrySchema(this.customFieldDefinitionsById),
+      customFieldCaptureEntrySchema(this.customFieldDefinitionsById, this.customFieldPersistedDefinitionIds),
     );
     disabled(path.customFieldValues, { when: () => this.disableNotI18nFields() });
   });

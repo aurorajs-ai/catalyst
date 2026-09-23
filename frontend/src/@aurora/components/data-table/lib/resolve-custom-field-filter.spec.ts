@@ -115,6 +115,22 @@ describe('resolveCustomFieldFilter', () => {
     });
   });
 
+  // add-encrypted-custom-field-type, design.md D4: no synthetic column ever exists for an
+  // encrypted definition (mergeCustomFieldColumns filters it out), so this path is unreachable
+  // in production — a defensive throw is the fail-closed guard against a caller that
+  // constructs the lookup by hand anyway, rather than silently returning a bogus filter.
+  it('throws for an encrypted meta — no synthetic column exists for it, so this is an unreachable-by-design caller error', () => {
+    const filter: ColumnFilter = {
+      column: 'customField.def-enc',
+      columnLabel: 'API token',
+      operator: 'contains',
+      value: 'x',
+    };
+    expect(() =>
+      resolveCustomFieldFilter(filter, lookup({ 'def-enc': { type: 'encrypted' } })),
+    ).toThrow();
+  });
+
   it('coerces a number filter value and maps greaterThan/lessThan to gt/lt, never iLike', () => {
     const gt = resolveCustomFieldFilter(
       { column: 'customField.def-5', columnLabel: 'Score', operator: 'greaterThan', value: '10' },
