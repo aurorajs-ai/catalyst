@@ -3,7 +3,9 @@
 ## Purpose
 
 This capability defines the contract between aggregate YAML schemas (`front.detailMode`) and the Angular feature templates emitted by the frontend module generator: which files are emitted (form / detail / list), their shape, and how the form component is shared across view-mode and dialog-mode shells via a stable contract.
+
 ## Requirements
+
 ### Requirement: Schema — `front.detailMode` field
 
 The system SHALL accept an optional `front.detailMode` field in the aggregate
@@ -4255,7 +4257,6 @@ The generated list-column file (`<module>.columns.ts`) MUST NOT emit a column fo
 - **AND** only `secret` and `password` properties SHALL be omitted from columns
 - **AND** only `secret` properties SHALL be omitted from the form
 
-
 ### Requirement: A template partial never emits a character that terminates the literal it renders into
 
 No emission template or partial SHALL output a character sequence that terminates the host literal its output lands inside — in particular, a partial rendered into an Angular component's `template: \`…\`` SHALL NOT emit a bare backtick, a `${` interpolation opener, or an unescaped backslash, in generated code OR in a comment. `boolean-field.eta` currently emits an HTML comment containing two literal backticks; the first one closes the component's template literal, so the emitted `*-form.component.ts` is a `SyntaxError` and generation aborts with exit 1 mid-run, leaving everything queued after the crash point silently un-regenerated. Measured on 2026-09-02: `catalyst generate front module --force` failed for both `o-auth/access-token` and `o-auth/refresh-token`, each of which declares a `boolean` property, and their form components had to be written by hand.
@@ -4390,3 +4391,25 @@ The model TYPE block (`linkedSignal<{ <name>: <valueType>; ... }>`) SHALL stay i
 - **WHEN** the user edits the datetime control of such a form and submits
 - **THEN** the mutation carries the UTC ISO timestamp the picker's `commit()` produces
 - **AND** the persisted instant is the one the user picked, read back in the viewer's timezone as that same wall-clock time
+
+### Requirement: Relation list column over a table-i18n display field is display-only
+
+When the display field of a many-to-one or one-to-one relation's TARGET aggregate is an `isI18n`
+field under `i18nStrategy: table`, the generated list column for that relation SHALL show that field
+(`id: '<relation>.<field>'`, value read from the related record). It SHALL NOT be sortable,
+searchable or filterable, because the value is translated server-side and has no column on the
+target's table. The column SHALL stay exportable and SHALL carry a one-line comment that states this
+reason. Relation columns over any other display field SHALL be identical to the output before this
+change.
+
+#### Scenario: country column restored as display-only
+
+- **WHEN** the frontend of `common/administrative-area-level-1` is generated, and its `country`
+  relation targets `common/country` (`i18nStrategy: table`, display field `name`)
+- **THEN** the list column has `id: 'country.name'`, reads `row.country?.name`, and declares none of
+  `sortable`, `searchable` or `filterable`
+
+#### Scenario: non table-i18n target unchanged
+
+- **WHEN** a relation's target display field is a plain column or an embedded-i18n field
+- **THEN** the emitted column is byte-identical to the output before this change
