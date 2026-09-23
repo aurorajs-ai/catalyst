@@ -26,6 +26,7 @@ import {
   useBreadcrumbs,
   useGraphqlList,
   usePaginatedDataTable,
+  type CustomFieldFilterMeta,
   type DataTableColumnDef,
   type DataTableData,
 } from '@aurora';
@@ -219,15 +220,17 @@ export default class CustomFieldParentListComponent {
       this.customFieldAssociatedGroupIds(),
     ),
   );
-  private readonly customFieldFilterMeta = computed(
-    () =>
-      new Map(
-        this.customFieldDefinitions().map((definition) => [
-          definition.definitionId,
-          { type: definition.type, resolveOptionIds: definition.resolveOptionIds },
-        ]),
-      ),
-  );
+  private readonly customFieldFilterMeta = computed(() => {
+    const entries: [string, CustomFieldFilterMeta][] = [];
+    for (const definition of this.customFieldDefinitions()) {
+      if (definition.type === 'encrypted') continue;
+      entries.push([
+        definition.definitionId,
+        { type: definition.type, resolveOptionIds: definition.resolveOptionIds },
+      ]);
+    }
+    return new Map(entries);
+  });
   private readonly customFieldSearchColumns = computed(() =>
     this.customFieldDefinitions()
       .filter(
