@@ -229,6 +229,23 @@
   requirement and scenario of the four delta specs and classifies each as implemented, partial or
   missing, with `file:line` and the covering test. Checked boxes do not count as evidence. Any partial
   or missing item goes back to implementation before 10.2.
+  - Fixed (5 orchestrator-verified findings, TDD, fresh worktree `task/T-183`):
+    1. `classifyOrderClause` misread an unknown-relation dot-path (mixed list) as a plain root
+       column — `DrizzleCriteria.assertNoUnresolvedOrderPlan` now rejects it, naming the field
+       (`drizzle.criteria.ts`, test in `drizzle.criteria.spec.ts`).
+    2. An unknown column at the end of a scoped to-many path, or an unknown plain root column in a
+       mixed list, compiled to broken/empty SQL — `buildScopedOrderByCallback` now rejects both
+       before building SQL (`drizzle.criteria.ts`, tests in `drizzle.criteria.spec.ts`).
+    3. `assertJoinableRelations` lost its only covering tests when D5 moved the order-by-to-many
+       rejection into the criteria — added a test reaching it via an aggregation `groupBy` on a
+       to-many relation (`drizzle-catalyst.repository.spec.ts`).
+    4. `administrative-area-level-1-country-search-sort.e2e-spec.ts` cases (a)/(b) sent identical
+       requests — (a) now matches the generated list's shape (`where` + `relations: { country:
+       true }`) and asserts the translated `country.name`.
+    5. `legal-entity-country-search-sort.e2e-spec.ts` seeded only `en` — added an `es`
+       (`APP_FALLBACK_LANG`) translation with a reversed-order name per country, plus a combined
+       `where` + `order` + `relations` request asserting language-correct match, order and
+       displayed name.
 - [ ] 10.2 SECURITY REVIEW: `/security-review` over the change's diff. Surface: `DrizzleCriteria` now
   builds SQL subqueries from a client-supplied order path and relation-node `where`, and the rewrite
   renames client `where`/`order` keys before the masked-property guard runs. Confirm that every value
