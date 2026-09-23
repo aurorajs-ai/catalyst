@@ -150,7 +150,14 @@ describe('common/country — search by a table-i18n field (e2e, M1 + M5)', () =>
 
   afterAll(async () => {
     if (db) {
-      for (const id of [TARGET_I18N_ES_ID, TARGET_I18N_EN_ID, OTHER_B_I18N_ES_ID, OTHER_B_I18N_EN_ID, OTHER_C_I18N_ES_ID, OTHER_C_I18N_EN_ID]) {
+      for (const id of [
+        TARGET_I18N_ES_ID,
+        TARGET_I18N_EN_ID,
+        OTHER_B_I18N_ES_ID,
+        OTHER_B_I18N_EN_ID,
+        OTHER_C_I18N_ES_ID,
+        OTHER_C_I18N_EN_ID,
+      ]) {
         await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${id}`);
       }
       for (const id of SEEDED_IDS) {
@@ -183,7 +190,11 @@ describe('common/country — search by a table-i18n field (e2e, M1 + M5)', () =>
 
   it('(a) M1: iLike on the en name, Content-Language: en → found, count = 1', async () => {
     const res = await paginate(
-      { where: { and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_EN.slice(4)}%` } }] } },
+      {
+        where: {
+          and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_EN.slice(4)}%` } }],
+        },
+      },
       'en',
     );
 
@@ -196,7 +207,11 @@ describe('common/country — search by a table-i18n field (e2e, M1 + M5)', () =>
 
   it('(b) M1: the same en-only marker under Content-Language: es → not found', async () => {
     const res = await paginate(
-      { where: { and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_EN.slice(4)}%` } }] } },
+      {
+        where: {
+          and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_EN.slice(4)}%` } }],
+        },
+      },
       'es',
     );
 
@@ -208,7 +223,9 @@ describe('common/country — search by a table-i18n field (e2e, M1 + M5)', () =>
 
   it('(c) M1: no Content-Language header, an es-only marker → found through APP_FALLBACK_LANG', async () => {
     const res = await paginate({
-      where: { and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_ES.slice(4)}%` } }] },
+      where: {
+        and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_ES.slice(4)}%` } }],
+      },
     });
 
     expect(res.body.errors).toBeUndefined();
@@ -219,7 +236,11 @@ describe('common/country — search by a table-i18n field (e2e, M1 + M5)', () =>
 
   it('(d) M1: Content-Language: * → found once, whichever translation matched', async () => {
     const res = await paginate(
-      { where: { and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_EN.slice(4)}%` } }] } },
+      {
+        where: {
+          and: [{ id: { in: SEEDED_IDS } }, { name: { iLike: `%${TARGET_NAME_EN.slice(4)}%` } }],
+        },
+      },
       '*',
     );
 
