@@ -137,9 +137,9 @@ describe('CustomFieldParentFormComponent — customFieldValues linkedSignal (Sig
     const payload = emitted[0] as unknown as {
       customFieldValues?: ReadonlyArray<{ definitionId: string }>;
     };
-    expect(payload.customFieldValues ?? []).not.toContainEqual(
-      expect.objectContaining({ definitionId: 'text-1' }),
-    );
+    // An empty array, not an absent key: the host still sends the section, it just has no
+    // changed value in it.
+    expect(payload.customFieldValues).toEqual([]);
   });
 
   it('(c) a new `initial` (different entity) triggers a full reseed of static and custom values', () => {
@@ -239,8 +239,8 @@ describe('CustomFieldParentFormComponent — customFieldValues linkedSignal (Sig
     const payload = emitted[0] as unknown as {
       customFieldValues?: ReadonlyArray<{ definitionId: string }>;
     };
-    expect(payload.customFieldValues ?? []).not.toContainEqual(
-      expect.objectContaining({ definitionId: 'text-1' }),
-    );
+    // An empty array, not an absent key: the host still sends the section, it just has no
+    // changed value in it.
+    expect(payload.customFieldValues).toEqual([]);
   });
 });

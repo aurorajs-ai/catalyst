@@ -86,11 +86,10 @@
     (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
 
   /* migrate-custom-field-capture-to-signal-forms: the custom-field record is
-     now part of the HOST's own Signal Form (design D1-D2), so a
-     `hasCustomFields` module gets the SAME Save gate as any other module —
-     no second validity/dirty source to combine, no translation lock-out
-     branch (the schema's `disabled()` rule keeps the host form valid/not
-     dirty from that subtree while translating). */
+     part of the HOST's own Signal Form (design D1-D2), so a
+     `hasCustomFields` module gets the SAME Save gate as any other module.
+     While translating, the schema's `disabled()` rule keeps that subtree
+     out of the form validity and dirty state. */
 _%>
       <!-- Header -->
       <div class="mb-2 flex items-center justify-between">

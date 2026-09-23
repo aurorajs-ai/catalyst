@@ -231,8 +231,7 @@
      own Signal Form now OWNS the customFieldValues record (D1) — the
      component is a presentational leaf. */
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
-  /* T-163 finding 2 (still applies under D1): while a translator is editing
-     a non-base locale (disableNotI18nFields()), custom-field values are
+  /* While a translator is editing a non-base locale (disableNotI18nFields()), custom-field values are
      untranslatable data — the section is disabled via the schema's
      disabled() rule (D2) and the save payload must not carry
      customFieldValues at all. */
@@ -443,14 +442,12 @@ _%>
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', it) -%>
 <% if (hasCustomFields) { -%>
-<%_ /* T-163 finding 2, resolved under D1-D2 (task 6.4): a translator editing a
-      non-base locale must not be able to overwrite untranslatable
-      custom-field data. The schema's disabled(path.customFieldValues, { when })
-      rule already disables every descendant CONTROL — verified in the
-      browser against all 5 field types (text/date/select/multiselect/
-      boolean), including Aurora's own components (au-date-picker,
-      au-search-select, au-multiple-search-select, hlm-switch) — so a
-      wrapping <fieldset [disabled]> here would be redundant. */ _%>
+<%_ /* A translator editing a non-base locale must not overwrite
+      untranslatable custom-field data. The schema rule
+      disabled(path.customFieldValues, { when }) disables every descendant
+      control of the five field types, the Aurora ones included
+      (au-date-picker, au-search-select, au-multiple-search-select,
+      hlm-switch), so the section needs no wrapping fieldset. */ _%>
       <au-custom-field-capture-form
         [fields]="signalForm.customFieldValues"
         [groups]="customFieldGroups()"

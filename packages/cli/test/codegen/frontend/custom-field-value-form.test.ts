@@ -262,7 +262,7 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       );
     });
 
-    it('does not wrap the capture section in a redundant <fieldset [disabled]> (task 6.4: disabled() on path.customFieldValues already disables every control, verified in the browser against all 5 field types)', () => {
+    it('does not wrap the capture section in a redundant <fieldset [disabled]> (disabled() on path.customFieldValues already disables every control)', () => {
       expect(rendered).to.not.include('<fieldset [disabled]="disableNotI18nFields()">');
       expect(rendered).to.not.include('</fieldset>');
       expect(rendered).to.include('<au-custom-field-capture-form');

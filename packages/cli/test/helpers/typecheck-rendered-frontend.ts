@@ -264,14 +264,15 @@ declare module '@angular/forms/signals' {
     dirty(): boolean;
   }
   /*
-   * migrate-custom-field-capture-to-signal-forms: unified with the old
-   * FieldNode — every root/child field (including a Record-typed field like
-   * \`customFieldValues\`) resolves to a FieldTree, so \`signalForm.
-   * customFieldValues\` types as FieldTree<Record<string,
-   * CustomFieldCaptureValue>>, the exact type CustomFieldCaptureForm.fields
-   * declares — a swapped binding would be caught by this typecheck. The
-   * phantom property only carries the generic for nominal distinction; it
-   * is never read.
+   * migrate-custom-field-capture-to-signal-forms: every root/child field
+   * (including a Record-typed field like \`customFieldValues\`) resolves to
+   * a FieldTree, so class-body code that reads \`signalForm.
+   * customFieldValues\` typechecks as FieldTree<Record<string,
+   * CustomFieldCaptureValue>>. The \`[fields]\`/\`[groups]\` bindings live in
+   * the template string, which this harness does not AOT-typecheck: a
+   * swapped binding is caught by the real Angular build of a generated
+   * module, not here. The phantom property only carries the generic for
+   * nominal distinction; it is never read.
    */
   export interface FieldTree<T> {
     (): FieldState;
