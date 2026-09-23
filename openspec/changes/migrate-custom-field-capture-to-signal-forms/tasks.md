@@ -18,16 +18,16 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 3. Pure `lib/` functions
 
-- [ ] 3.1 RED: add `lib/build-custom-field-submission.spec.ts`, driven by the 2.1 table, calling `buildCustomFieldSubmission(definitions, value, seed)`. Verify it fails (function missing).
-- [ ] 3.2 GREEN: implement `lib/build-custom-field-submission.ts` with exactly the current rules: content-diff against the seed via `areCustomFieldCaptureValuesEqual`, OR required-and-present, and blank string → `null`. Verify that 3.1 and 2.1 are both green.
-- [ ] 3.3 RED: add `lib/merge-custom-field-capture-model.spec.ts` with 3 cases:
+- [x] 3.1 RED: add `lib/build-custom-field-submission.spec.ts`, driven by the 2.1 table, calling `buildCustomFieldSubmission(definitions, value, seed)`. Verify it fails (function missing).
+- [x] 3.2 GREEN: implement `lib/build-custom-field-submission.ts` with exactly the current rules: content-diff against the seed via `areCustomFieldCaptureValuesEqual`, OR required-and-present, and blank string → `null`. Verify that 3.1 and 2.1 are both green.
+- [x] 3.3 RED: add `lib/merge-custom-field-capture-model.spec.ts` with 3 cases:
   - the previous value is kept for a surviving key;
   - a new key takes its SEED value, including a persisted value (not the empty default);
   - a vanished key is dropped.
 
   Verify it fails.
-- [ ] 3.4 GREEN: implement `lib/merge-custom-field-capture-model.ts` (result keys = seed keys; previous value when present, else seed value). Verify 3.3 is green.
-- [ ] 3.5 RED: add `lib/custom-field-capture-entry-schema.spec.ts`. It mounts a `form()` over `{ customFieldValues: Record<…> }` in an injection context, with `applyEach(path.customFieldValues, customFieldCaptureEntrySchema(definitionsById))`, and asserts:
+- [x] 3.4 GREEN: implement `lib/merge-custom-field-capture-model.ts` (result keys = seed keys; previous value when present, else seed value). Verify 3.3 is green.
+- [x] 3.5 RED: add `lib/custom-field-capture-entry-schema.spec.ts`. It mounts a `form()` over `{ customFieldValues: Record<…> }` in an injection context, with `applyEach(path.customFieldValues, customFieldCaptureEntrySchema(definitionsById))`, and asserts:
   - required text empty or whitespace → `required` error;
   - required multiselect `[]` → `required` error;
   - required boolean `false` and number `0` → no error;
@@ -38,8 +38,8 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
   - a removed key leaves the form valid.
 
   Verify it fails.
-- [ ] 3.6 GREEN: implement `lib/custom-field-capture-entry-schema.ts`. Both rules are custom `validate()` rules that read the definition via `ctx.key()`: `required` reuses `isCustomFieldValueMissing`, and `customFieldOption` reuses `isOptionMember`. The built-in `required()` is NOT used (design D6). Verify 3.5 is green.
-- [ ] 3.7 Export the three new functions from `index.ts` and remove nothing still used. Verify with `pnpm hr:lint-barrels` and a green scoped test run.
+- [x] 3.6 GREEN: implement `lib/custom-field-capture-entry-schema.ts`. Both rules are custom `validate()` rules that read the definition via `ctx.key()`: `required` reuses `isCustomFieldValueMissing`, and `customFieldOption` reuses `isOptionMember`. The built-in `required()` is NOT used (design D6). Verify 3.5 is green.
+- [x] 3.7 Export the three new functions from `index.ts` and remove nothing still used. Verify with `pnpm hr:lint-barrels` and a green scoped test run.
 
 ## 4. Presentational component (D1, D2, D6, D7; AC#1, AC#2, AC#6)
 
