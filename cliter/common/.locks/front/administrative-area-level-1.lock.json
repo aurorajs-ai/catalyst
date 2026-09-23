@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:bc65111d48d67849fbd585555fb18f7c57e89b71",
+      "integrity": "sha1:fb282477aed38dbc6ee6350153dd2ef08aefae41",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-1/administrative-area-level-1.columns.ts"
     },
     {

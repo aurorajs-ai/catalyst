@@ -1,9 +1,6 @@
 import { defineRelations } from 'drizzle-orm';
 import { numeric, pgTable, text, uuid } from 'drizzle-orm/pg-core';
-import {
-  QueryDslError,
-  QueryStatement,
-} from '../../../domain/persistence/query-dsl/index.js';
+import { QueryDslError, QueryStatement } from '../../../domain/persistence/query-dsl/index.js';
 import {
   DrizzleCoreFallbackTranslation,
   DrizzleCriteria,
@@ -209,10 +206,7 @@ describe('DrizzleCriteria', () => {
       const query: QueryStatement = { where: { name: { eq: 'x' } }, limit: 10 };
       const constraint: QueryStatement = { where: { tenantId: { eq: 't1' } } };
 
-      const merged = criteria.mergeQueryConstraintStatement(
-        query,
-        constraint,
-      ) as QueryStatement;
+      const merged = criteria.mergeQueryConstraintStatement(query, constraint) as QueryStatement;
 
       expect(merged.where).toEqual({
         and: [{ name: { eq: 'x' } }, { tenantId: { eq: 't1' } }],
@@ -224,10 +218,7 @@ describe('DrizzleCriteria', () => {
       const query: QueryStatement = { where: { name: { eq: 'x' } } };
       const constraint: QueryStatement = {};
 
-      const merged = criteria.mergeQueryConstraintStatement(
-        query,
-        constraint,
-      ) as QueryStatement;
+      const merged = criteria.mergeQueryConstraintStatement(query, constraint) as QueryStatement;
 
       expect(merged.where).toEqual({ name: { eq: 'x' } });
     });
@@ -236,10 +227,7 @@ describe('DrizzleCriteria', () => {
       const query: QueryStatement = { relations: { role: true } };
       const constraint: QueryStatement = { relations: { tags: true } };
 
-      const merged = criteria.mergeQueryConstraintStatement(
-        query,
-        constraint,
-      ) as QueryStatement;
+      const merged = criteria.mergeQueryConstraintStatement(query, constraint) as QueryStatement;
 
       // A shallow `{ ...query, ...constraint }` spread would drop `role`
       // entirely (constraint.relations wholesale-replaces query.relations).
@@ -250,14 +238,31 @@ describe('DrizzleCriteria', () => {
       const query: QueryStatement = { where: {} };
       const constraint: QueryStatement = { where: { name: { eq: 'x' } } };
 
-      const merged = criteria.mergeQueryConstraintStatement(
-        query,
-        constraint,
-      ) as QueryStatement;
+      const merged = criteria.mergeQueryConstraintStatement(query, constraint) as QueryStatement;
 
       // `{}` is truthy in JS — a naive `query.where && constraint.where` gate
       // would still AND-wrap, emitting the nonsensical `{ and: [{}, x] }`.
       expect(merged.where).toEqual({ name: { eq: 'x' } });
+    });
+
+    it('turns a client relation "true" into the object node the constraint adds', () => {
+      // The list client sends `relations: { country: true }`; the generated
+      // read handler's nested `add()` writes an object node with a filtered
+      // `countryI18n` companion under the SAME relation name. The merge must
+      // keep the load (not drop `country`) and must not let the client's
+      // `true` win over the server's object.
+      const query: QueryStatement = { relations: { country: true } };
+      const constraint: QueryStatement = {
+        relations: {
+          country: { relations: { countryI18n: { where: { langId: { eq: 'en-id' } } } } },
+        },
+      };
+
+      const merged = criteria.mergeQueryConstraintStatement(query, constraint) as QueryStatement;
+
+      expect(merged.relations).toEqual({
+        country: { relations: { countryI18n: { where: { langId: { eq: 'en-id' } } } } },
+      });
     });
   });
 

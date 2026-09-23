@@ -4,10 +4,12 @@
 */
 <%_
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
+  const i18nTableRelations = it.crossSchema.getI18nTableRelations(it.schema);
+  const needsContentLanguage = isI18nTable || i18nTableRelations.length > 0;
   let importsArray = [
     { items: ['Body', 'Controller', 'HttpCode', 'Param', 'Post'], path: '@nestjs/common' },
     { items: ['ApiOkResponse', 'ApiOperation', 'ApiTags'], path: '@nestjs/swagger' },
-    { items: isI18nTable ? ['ContentLanguage', 'QueryStatement', 'Timezone'] : ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
+    { items: needsContentLanguage ? ['ContentLanguage', 'QueryStatement', 'Timezone'] : ['QueryStatement', 'Timezone'], path: it.config.AURORA_CORE_BACK },
     {
       items: [
         `${it.schema.aggregateName}Dto`,
@@ -60,7 +62,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
     <% } -%>
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
-    <% if (isI18nTable) { -%>
+    <% if (needsContentLanguage) { -%>
     @ContentLanguage() contentLanguage?: string,
     <% } -%>
   )
@@ -75,7 +77,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Find<%= it.
       constraint,
       {
         timezone,
-        <% if (isI18nTable) { -%>
+        <% if (needsContentLanguage) { -%>
         meta: { contentLanguage },
         <% } -%>
       },
