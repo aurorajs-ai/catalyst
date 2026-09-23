@@ -90,6 +90,60 @@ const CUSTOM_FIELDS_I18N_SCHEMA: ModuleDefinitionSchema = {
   i18nStrategy: 'table',
 };
 
+// isI18n + hasCustomFields, EMBEDDED strategy (AC#7 gap): unlike the table
+// strategy above, embedded i18n adds `editLang` to the linkedSignal's own
+// `source`/merge guard (D4) — a code path the table-strategy fixture never
+// exercises, since it reads `this.editLang()` inline instead of through
+// `source`.
+const CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    { isI18n: true, maxLength: 128, name: 'label', nullable: false, type: 'varchar' },
+  ],
+  i18nStrategy: 'embedded',
+};
+
+const CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.aggregateProperties,
+    {
+      name: 'parentId',
+      nullable: false,
+      relationship: { aggregateName: 'IamCustomFieldsParent', avoidConstraint: false, field: 'parent', modulePath: 'iam/custom-fields-parent', type: 'many-to-one' },
+      type: 'id',
+    },
+  ],
+};
+
+// createOnly + hasCustomFields (AC#7 gap): D8 destructures the raw
+// `customFieldValues` record out of the model before `rest`/`createOnlyRest`
+// are ever computed — this schema exercises the `hasCreateOnlyFields &&
+// hasCustomFields` branch specifically, which none of the schemas above (no
+// createOnly property) or `create-only-field-form.test.ts` (no
+// hasCustomFields) cover together.
+const CUSTOM_FIELDS_CREATE_ONLY_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    { createOnly: true, maxLength: 64, name: 'externalRef', nullable: false, type: 'varchar' },
+  ],
+};
+
+const CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_CREATE_ONLY_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.aggregateProperties,
+    {
+      name: 'parentId',
+      nullable: false,
+      relationship: { aggregateName: 'IamCustomFieldsParent', avoidConstraint: false, field: 'parent', modulePath: 'iam/custom-fields-parent', type: 'many-to-one' },
+      type: 'id',
+    },
+  ],
+};
+
 const PLAIN_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamTag',
   aggregateProperties: [
@@ -226,6 +280,60 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
     });
   });
 
+  describe('embedded i18n + hasCustomFields (isI18n: true, i18nStrategy: embedded)', () => {
+    for (const [label, template, schema] of [
+      ['form', FORM_TEMPLATE, CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA],
+      ['form-embed', FORM_EMBED_TEMPLATE, CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA],
+    ] as const) {
+      describe(label, () => {
+        const rendered = render(template, buildTemplateData(schema));
+
+        it('declares editLang in the linkedSignal source AND the merge guard (D4)', () => {
+          expect(rendered).to.match(/editLang:\s*string;/);
+          expect(rendered).to.match(/editLang:\s*this\.editLang\(\),/);
+          expect(rendered).to.match(/previous\.source\.editLang === source\.editLang/);
+        });
+
+        it('destructures customFieldValues out of the model BEFORE rest (D8) — no payload spreads the raw record', () => {
+          expect(rendered).to.match(/const \{ customFieldValues, \.\.\.modelRest \} = this\.model\(\);/);
+          expect(rendered).to.match(/const \{ label, \.\.\.rest \} = modelRest;/);
+          expect(rendered).to.not.match(/this\.save\.emit\(\s*\{?\s*\.\.\.this\.model\(\)/);
+          expect(rendered).to.not.match(/\.\.\.this\.model\(\),/);
+        });
+      });
+    }
+  });
+
+  describe('createOnly + hasCustomFields', () => {
+    for (const [label, template, schema] of [
+      ['form', FORM_TEMPLATE, CUSTOM_FIELDS_CREATE_ONLY_SCHEMA],
+      ['form-embed', FORM_EMBED_TEMPLATE, CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA],
+    ] as const) {
+      describe(label, () => {
+        const rendered = render(template, buildTemplateData(schema));
+
+        it('destructures customFieldValues out of the model BEFORE createOnlyRest (D8) — no payload spreads the raw record', () => {
+          expect(rendered).to.match(/const \{ customFieldValues, \.\.\.modelRest \} = this\.model\(\);/);
+          expect(rendered).to.match(/const \{ externalRef, \.\.\.createOnlyRest \} = modelRest;/);
+          expect(rendered).to.not.match(/this\.save\.emit\(\s*\{?\s*\.\.\.this\.model\(\)/);
+          expect(rendered).to.not.match(/\.\.\.this\.model\(\),/);
+        });
+
+        it('locks externalRef in edit mode and every save.emit(...) still carries customFieldValues', () => {
+          expect(rendered).to.match(
+            /disabled\(path\.externalRef,\s*\{\s*when:\s*\(\)\s*=>\s*\(this\.transportMode\(\)\s*\?\?\s*this\.mode\(\)\)\s*===\s*'edit'\s*\}\)/,
+          );
+          const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
+          const customFieldEmits = rendered.match(
+            /customFieldValues:\s*buildCustomFieldSubmission\(this\.customFieldDefinitions\(\), customFieldValues, this\.customFieldSeed\(\)\)/g,
+          ) ?? [];
+          expect(emitCalls.length).to.be.greaterThan(0);
+          expect(customFieldEmits.length).to.equal(emitCalls.length);
+        });
+      });
+    }
+  });
+
   describe('a module without hasCustomFields', () => {
     it('does not touch the form template', () => {
       const rendered = render(FORM_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
@@ -302,6 +410,74 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
           hasCustomFields: true,
           i18nStrategy: 'table',
           moduleName: CUSTOM_FIELDS_I18N_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form (embedded i18n + hasCustomFields): the editLang-gated model typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form-embed (embedded i18n + hasCustomFields): the editLang-gated model typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_EMBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form-embed.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form (createOnly + hasCustomFields): the createOnlyRest-gated save payload typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_CREATE_ONLY_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form-embed (createOnly + hasCustomFields): the createOnlyRest-gated save payload typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_EMBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form-embed.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.moduleName,
         },
         source: rendered,
       });
