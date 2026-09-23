@@ -1,15 +1,17 @@
 /**
  * Frontend codegen — custom-field capture wiring in the generated form and
- * form-embed components (complete-custom-fields-capability change, group 2,
- * tasks 2.2/2.3; design.md D7, spec `custom-field-value-frontend`).
+ * form-embed components (migrate-custom-field-capture-to-signal-forms
+ * change, group 5; design.md D1-D4, D8; spec `custom-field-value-frontend`).
  *
  * For a `hasCustomFields: true` module, both the standalone form and the
  * form-embed (used by `grid-elements-manager`) inject the framework
  * `CustomFieldCatalogService` port (never a `tools`-domain import — HR-
- * PORTS-001), render `<au-custom-field-capture-form #customFields>` as a
- * sibling section after the static field grid, gate Save on both the
- * static form AND the custom-field section being valid, and add
- * `customFieldValues` to the emitted save payload.
+ * PORTS-001), render `<au-custom-field-capture-form [fields]=… [groups]=…>`
+ * as a sibling section after the static field grid, apply ONE `applyEach`
+ * schema to the host's own `customFieldValues` record (D1), and add
+ * `customFieldValues` to the emitted save payload via
+ * `buildCustomFieldSubmission` (D3). The host is the ONLY validity/dirty
+ * source — there is no second `#customFields` viewChild any more.
  */
 
 import { expect } from 'chai';
@@ -76,9 +78,9 @@ const CUSTOM_FIELDS_EMBED_SCHEMA: ModuleDefinitionSchema = {
 
 // isI18n + hasCustomFields together (table-strategy add-translation scenario,
 // T-163 finding 2): disableNotI18nFields()/true must disable the capture
-// form and drop customFieldValues from the save payload — a translator
-// touching only the translated field must never overwrite untranslatable
-// custom-field data.
+// form (via the schema's disabled() rule, D2) and drop customFieldValues
+// from the save payload — a translator touching only the translated field
+// must never overwrite untranslatable custom-field data.
 const CUSTOM_FIELDS_I18N_SCHEMA: ModuleDefinitionSchema = {
   ...CUSTOM_FIELDS_SCHEMA,
   aggregateProperties: [
@@ -86,6 +88,60 @@ const CUSTOM_FIELDS_I18N_SCHEMA: ModuleDefinitionSchema = {
     { isI18n: true, maxLength: 128, name: 'label', nullable: false, type: 'varchar' },
   ],
   i18nStrategy: 'table',
+};
+
+// isI18n + hasCustomFields, EMBEDDED strategy (AC#7 gap): unlike the table
+// strategy above, embedded i18n adds `editLang` to the linkedSignal's own
+// `source`/merge guard (D4) — a code path the table-strategy fixture never
+// exercises, since it reads `this.editLang()` inline instead of through
+// `source`.
+const CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    { isI18n: true, maxLength: 128, name: 'label', nullable: false, type: 'varchar' },
+  ],
+  i18nStrategy: 'embedded',
+};
+
+const CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.aggregateProperties,
+    {
+      name: 'parentId',
+      nullable: false,
+      relationship: { aggregateName: 'IamCustomFieldsParent', avoidConstraint: false, field: 'parent', modulePath: 'iam/custom-fields-parent', type: 'many-to-one' },
+      type: 'id',
+    },
+  ],
+};
+
+// createOnly + hasCustomFields (AC#7 gap): D8 destructures the raw
+// `customFieldValues` record out of the model before `rest`/`createOnlyRest`
+// are ever computed — this schema exercises the `hasCreateOnlyFields &&
+// hasCustomFields` branch specifically, which none of the schemas above (no
+// createOnly property) or `create-only-field-form.test.ts` (no
+// hasCustomFields) cover together.
+const CUSTOM_FIELDS_CREATE_ONLY_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_SCHEMA.aggregateProperties,
+    { createOnly: true, maxLength: 64, name: 'externalRef', nullable: false, type: 'varchar' },
+  ],
+};
+
+const CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA: ModuleDefinitionSchema = {
+  ...CUSTOM_FIELDS_CREATE_ONLY_SCHEMA,
+  aggregateProperties: [
+    ...CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.aggregateProperties,
+    {
+      name: 'parentId',
+      nullable: false,
+      relationship: { aggregateName: 'IamCustomFieldsParent', avoidConstraint: false, field: 'parent', modulePath: 'iam/custom-fields-parent', type: 'many-to-one' },
+      type: 'id',
+    },
+  ],
 };
 
 const PLAIN_SCHEMA: ModuleDefinitionSchema = {
@@ -117,14 +173,22 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
         expect(rendered).to.not.match(/from ['"].*tools.*['"]/);
       });
 
+      it('imports the pure lib/ functions from @aurora (D1/D3/D4)', () => {
+        expect(rendered).to.contain('customFieldCaptureEntrySchema');
+        expect(rendered).to.contain('buildCustomFieldCaptureModel');
+        expect(rendered).to.contain('buildCustomFieldSubmission');
+        expect(rendered).to.contain('mergeCustomFieldCaptureModel');
+      });
+
       it("fetches the catalog scoped to the module's aggregateName", () => {
         expect(rendered).to.match(/customFieldCatalogService\.fetch\(\s*'IamCustomFieldsSample'\s*\)/);
       });
 
-      it('renders <au-custom-field-capture-form #customFields> after the static grid', () => {
-        expect(rendered).to.match(/<au-custom-field-capture-form[\s\S]*#customFields/);
+      it('renders <au-custom-field-capture-form [fields]=… [groups]=…> after the static grid, without #customFields or [values]', () => {
+        expect(rendered).to.contain('[fields]="signalForm.customFieldValues"');
         expect(rendered).to.contain('[groups]="customFieldGroups()"');
-        expect(rendered).to.contain('[values]="customFieldValuesInitial()"');
+        expect(rendered).to.not.match(/#customFields/);
+        expect(rendered).to.not.match(/\[values\]="customFieldValuesInitial\(\)"/);
         // sibling section, not nested inside the static <form>: the capture
         // form tag must appear AFTER the static form's closing </form>.
         const formCloseIndex = rendered.indexOf('</form>');
@@ -133,10 +197,24 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
         expect(captureIndex).to.be.greaterThan(formCloseIndex);
       });
 
-      it('exposes customFieldsValid/customFieldsDirty computed from the capture-form viewChild', () => {
-        expect(rendered).to.match(/viewChild\(CustomFieldCaptureForm\)/);
-        expect(rendered).to.match(/customFieldsValid\s*=\s*computed\(/);
-        expect(rendered).to.match(/customFieldsDirty\s*=\s*computed\(/);
+      it('declares customFieldValues on the model and applies ONE applyEach schema to it (D1) — no key enumerated', () => {
+        expect(rendered).to.match(/customFieldValues:\s*Record<string,\s*CustomFieldCaptureValue>/);
+        expect(rendered).to.match(
+          /applyEach\(path\.customFieldValues,\s*customFieldCaptureEntrySchema\(this\.customFieldDefinitionsById\)\)/,
+        );
+      });
+
+      it('seeds the model with linkedSignal({ source, computation }) that merges on a definitions-only change (D4)', () => {
+        expect(rendered).to.match(/linkedSignal<\s*\{/);
+        expect(rendered).to.contain('source: () => ({');
+        expect(rendered).to.contain('computation: (source, previous) => {');
+        expect(rendered).to.match(/mergeCustomFieldCaptureModel\(previous\.value\.customFieldValues,\s*source\.customFieldSeed\)/);
+      });
+
+      it('no viewChild(CustomFieldCaptureForm), no customFieldsValid/customFieldsDirty', () => {
+        expect(rendered).to.not.match(/viewChild\(CustomFieldCaptureForm\)/);
+        expect(rendered).to.not.match(/customFieldsValid/);
+        expect(rendered).to.not.match(/customFieldsDirty/);
       });
 
       // Found implementing the fixture bounded context (T-163, group 4): `ng
@@ -144,66 +222,116 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       // type 'readonly CustomFieldValueRow[]'" — the GraphQL-codegen'd read
       // type for a nullable list (`[<Aggregate>CustomFieldValue]`, design.md
       // D5) is `Maybe<T>[]` (individual elements may ALSO be null, not just
-      // the list itself), but the `<au-custom-field-capture-form>`'s `values`
-      // input requires non-null elements. `initial()?.customFieldValues ??
-      // []` handled a null/undefined LIST but not a null ELEMENT inside it.
-      // Plain `tsc --noEmit` never catches this: Angular template bindings
-      // (inside the `template:` backtick string) are invisible to it — only
-      // `ng build`'s AOT compiler parses and type-checks them.
-      it('filters null elements out of customFieldValues before binding [values] (Maybe<T>[] read type)', () => {
+      // the list itself), which `buildCustomFieldCaptureModel`'s `values`
+      // parameter requires non-null elements for. `initial()?.customFieldValues
+      // ?? []` handles a null/undefined LIST but not a null ELEMENT inside it.
+      it('filters null elements out of customFieldValues before it feeds buildCustomFieldCaptureModel (Maybe<T>[] read type)', () => {
         expect(rendered).to.match(/customFieldValuesInitial\s*=\s*computed\(/);
         expect(rendered).to.match(/\.filter\(\s*\([^)]*\)\s*(?::[^=]*=>|=>)\s*[^)]*!=\s*null\s*\)/);
       });
 
-      // Found implementing the fixture bounded context (T-163, group 4): `ng
-      // build` (real Angular AOT template type-checking, which plain `tsc
-      // --noEmit` does NOT perform for template bindings) failed with
-      // "TS2445: Property 'customFieldsValid' is protected" — the generated
-      // detail/list shells (view-frame.eta / dialog-frame.eta) read
-      // `form.customFieldsValid()` / `form.customFieldsDirty()` through an
-      // EXTERNAL `#form` viewChild reference (confirmed above by the "Save
-      // gating" describe block below), so both members must be public. No
-      // isolated single-file typecheck (below) catches this, because nothing
-      // in that check accesses the property from outside the class.
-      it('customFieldsValid/customFieldsDirty are PUBLIC — view-frame/dialog-frame read them through an external #form viewChild', () => {
-        expect(rendered).to.not.match(/protected readonly customFieldsValid/);
-        expect(rendered).to.not.match(/protected readonly customFieldsDirty/);
-        expect(rendered).to.match(/(?<!protected )\breadonly customFieldsValid = computed\(/);
-        expect(rendered).to.match(/(?<!protected )\breadonly customFieldsDirty = computed\(/);
-      });
-
-      it('includes customFieldValues in the emitted save payload', () => {
-        expect(rendered).to.match(/customFieldValues:\s*this\.customFields\(\)\?\.submissionValues\(\)\s*\?\?\s*\[\]/);
+      it('every save.emit(...) payload carries customFieldValues: buildCustomFieldSubmission(...)', () => {
+        expect(rendered).to.match(
+          /customFieldValues:\s*buildCustomFieldSubmission\(this\.customFieldDefinitions\(\),\s*customFieldValues,\s*this\.customFieldSeed\(\)\)/,
+        );
         // every save.emit(...) call must carry it — not just one branch
         const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
-        const customFieldEmits = rendered.match(/customFieldValues: this\.customFields\(\)\?\.submissionValues\(\) \?\? \[\]/g) ?? [];
+        const customFieldEmits = rendered.match(
+          /customFieldValues:\s*buildCustomFieldSubmission\(this\.customFieldDefinitions\(\), customFieldValues, this\.customFieldSeed\(\)\)/g,
+        ) ?? [];
         expect(customFieldEmits.length).to.equal(emitCalls.length);
+      });
+
+      it('no save.emit(...) payload spreads a value that still contains the raw customFieldValues record (D8)', () => {
+        // The record is destructured out FIRST — every spread source is
+        // `modelRest` or `rest`/`createOnlyRest` derived from it, never
+        // `this.model()` itself once hasCustomFields is true.
+        expect(rendered).to.match(/const \{ customFieldValues, \.\.\.modelRest \} = this\.model\(\);/);
+        expect(rendered).to.not.match(/this\.save\.emit\(\s*\{?\s*\.\.\.this\.model\(\)/);
+        expect(rendered).to.not.match(/\.\.\.this\.model\(\),/);
       });
     });
   }
 
-  describe('translator disabled state (isI18n + hasCustomFields, T-163 finding 2)', () => {
+  describe('translation mode (isI18n + hasCustomFields, table strategy)', () => {
     const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
 
-    it('wraps <au-custom-field-capture-form> in a native <fieldset [disabled]="disableNotI18nFields()">', () => {
-      const fieldsetIndex = rendered.indexOf('<fieldset [disabled]="disableNotI18nFields()">');
-      const captureIndex = rendered.indexOf('<au-custom-field-capture-form');
-      const fieldsetCloseIndex = rendered.indexOf('</fieldset>');
-      expect(fieldsetIndex, 'expected a disabled fieldset wrapper').to.be.greaterThan(-1);
-      expect(captureIndex).to.be.greaterThan(fieldsetIndex);
-      expect(fieldsetCloseIndex).to.be.greaterThan(captureIndex);
+    it("adds disabled(path.customFieldValues, { when: () => this.disableNotI18nFields() }) to the schema (D2)", () => {
+      expect(rendered).to.match(
+        /disabled\(path\.customFieldValues,\s*\{\s*when:\s*\(\)\s*=>\s*this\.disableNotI18nFields\(\)\s*\}\)/,
+      );
+    });
+
+    it('does not wrap the capture section in a redundant <fieldset [disabled]> (disabled() on path.customFieldValues already disables every control)', () => {
+      expect(rendered).to.not.include('<fieldset [disabled]="disableNotI18nFields()">');
+      expect(rendered).to.not.include('</fieldset>');
+      expect(rendered).to.include('<au-custom-field-capture-form');
     });
 
     it('omits customFieldValues from the save payload while disableNotI18nFields() is true', () => {
       const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
       const guardedEmits = rendered.match(
-        /\.\.\.\(this\.disableNotI18nFields\(\) \? \{\} : \{ customFieldValues: this\.customFields\(\)\?\.submissionValues\(\) \?\? \[\] \}\)/g,
+        /\.\.\.\(this\.disableNotI18nFields\(\) \? \{\} : \{ customFieldValues: buildCustomFieldSubmission\(this\.customFieldDefinitions\(\), customFieldValues, this\.customFieldSeed\(\)\) \}\)/g,
       ) ?? [];
       expect(emitCalls.length).to.be.greaterThan(0);
       expect(guardedEmits.length).to.equal(emitCalls.length);
       // never the unconditional form (that would still send it while disabled)
-      expect(rendered).to.not.match(/\n\s*customFieldValues: this\.customFields\(\)\?\.submissionValues\(\) \?\? \[\],\n/);
+      expect(rendered).to.not.match(/\n\s*customFieldValues: buildCustomFieldSubmission\([^)]*\),\n/);
     });
+  });
+
+  describe('embedded i18n + hasCustomFields (isI18n: true, i18nStrategy: embedded)', () => {
+    for (const [label, template, schema] of [
+      ['form', FORM_TEMPLATE, CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA],
+      ['form-embed', FORM_EMBED_TEMPLATE, CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA],
+    ] as const) {
+      describe(label, () => {
+        const rendered = render(template, buildTemplateData(schema));
+
+        it('declares editLang in the linkedSignal source AND the merge guard (D4)', () => {
+          expect(rendered).to.match(/editLang:\s*string;/);
+          expect(rendered).to.match(/editLang:\s*this\.editLang\(\),/);
+          expect(rendered).to.match(/previous\.source\.editLang === source\.editLang/);
+        });
+
+        it('destructures customFieldValues out of the model BEFORE rest (D8) — no payload spreads the raw record', () => {
+          expect(rendered).to.match(/const \{ customFieldValues, \.\.\.modelRest \} = this\.model\(\);/);
+          expect(rendered).to.match(/const \{ label, \.\.\.rest \} = modelRest;/);
+          expect(rendered).to.not.match(/this\.save\.emit\(\s*\{?\s*\.\.\.this\.model\(\)/);
+          expect(rendered).to.not.match(/\.\.\.this\.model\(\),/);
+        });
+      });
+    }
+  });
+
+  describe('createOnly + hasCustomFields', () => {
+    for (const [label, template, schema] of [
+      ['form', FORM_TEMPLATE, CUSTOM_FIELDS_CREATE_ONLY_SCHEMA],
+      ['form-embed', FORM_EMBED_TEMPLATE, CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA],
+    ] as const) {
+      describe(label, () => {
+        const rendered = render(template, buildTemplateData(schema));
+
+        it('destructures customFieldValues out of the model BEFORE createOnlyRest (D8) — no payload spreads the raw record', () => {
+          expect(rendered).to.match(/const \{ customFieldValues, \.\.\.modelRest \} = this\.model\(\);/);
+          expect(rendered).to.match(/const \{ externalRef, \.\.\.createOnlyRest \} = modelRest;/);
+          expect(rendered).to.not.match(/this\.save\.emit\(\s*\{?\s*\.\.\.this\.model\(\)/);
+          expect(rendered).to.not.match(/\.\.\.this\.model\(\),/);
+        });
+
+        it('locks externalRef in edit mode and every save.emit(...) still carries customFieldValues', () => {
+          expect(rendered).to.match(
+            /disabled\(path\.externalRef,\s*\{\s*when:\s*\(\)\s*=>\s*\(this\.transportMode\(\)\s*\?\?\s*this\.mode\(\)\)\s*===\s*'edit'\s*\}\)/,
+          );
+          const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
+          const customFieldEmits = rendered.match(
+            /customFieldValues:\s*buildCustomFieldSubmission\(this\.customFieldDefinitions\(\), customFieldValues, this\.customFieldSeed\(\)\)/g,
+          ) ?? [];
+          expect(emitCalls.length).to.be.greaterThan(0);
+          expect(customFieldEmits.length).to.equal(emitCalls.length);
+        });
+      });
+    }
   });
 
   describe('a module without hasCustomFields', () => {
@@ -212,6 +340,7 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       expect(rendered).to.not.contain('CustomFieldCatalogService');
       expect(rendered).to.not.contain('customFieldValues');
       expect(rendered).to.not.contain('au-custom-field-capture-form');
+      expect(rendered).to.not.contain('applyEach');
     });
 
     it('does not touch the form-embed template', () => {
@@ -231,6 +360,7 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       expect(rendered).to.not.contain('CustomFieldCatalogService');
       expect(rendered).to.not.contain('customFieldValues');
       expect(rendered).to.not.contain('au-custom-field-capture-form');
+      expect(rendered).to.not.contain('applyEach');
     });
   });
 
@@ -285,99 +415,113 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       });
       expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
     });
+
+    it('form (embedded i18n + hasCustomFields): the editLang-gated model typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_EMBEDDED_I18N_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form-embed (embedded i18n + hasCustomFields): the editLang-gated model typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_EMBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form-embed.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_EMBEDDED_I18N_EMBED_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form (createOnly + hasCustomFields): the createOnlyRest-gated save payload typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_CREATE_ONLY_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_CREATE_ONLY_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
+
+    it('form-embed (createOnly + hasCustomFields): the createOnlyRest-gated save payload typechecks with zero diagnostics', () => {
+      const rendered = render(FORM_EMBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA));
+      const diagnostics = typecheckRenderedFrontend({
+        fileName: '/features/custom-fields-sample-form-embed.component.ts',
+        schema: {
+          aggregateName: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.aggregateName,
+          aggregateProperties: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.aggregateProperties,
+          boundedContextName: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.boundedContextName,
+          hasCustomFields: true,
+          i18nStrategy: 'embedded',
+          moduleName: CUSTOM_FIELDS_CREATE_ONLY_EMBED_SCHEMA.moduleName,
+        },
+        source: rendered,
+      });
+      expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+    });
   });
 
-  describe('Save gating (view-frame.eta / dialog-frame.eta partials)', () => {
-    it('view-frame adds !form.customFieldsValid() to the Save [disabled] gate only when hasCustomFields', () => {
-      const withCustomFields = render(VIEW_FRAME_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
-      const withoutCustomFields = render(VIEW_FRAME_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
-      expect(withCustomFields).to.contain('form.customFieldsValid()');
-      expect(withoutCustomFields).to.not.contain('customFieldsValid');
-    });
-
-    it('dialog-frame adds !form.customFieldsValid() to the Save [disabled] gate only when hasCustomFields', () => {
-      const withCustomFields = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
-      const withoutCustomFields = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
-      expect(withCustomFields).to.contain('form.customFieldsValid()');
-      expect(withoutCustomFields).to.not.contain('customFieldsValid');
-    });
-
-    // view-frame-tabbed.eta is the tabbed variant of view-frame.eta (used
-    // when any property declares widget.tab) and must gate Save the same
-    // way — otherwise a tabbed hasCustomFields form lets Save go through
-    // while the custom-field section is still invalid/dirty.
-    it('view-frame-tabbed adds the same hasCustomFields gate as view-frame.eta (invalid or dirty custom-field section)', () => {
-      const withCustomFields = render(VIEW_FRAME_TABBED_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
-      const withoutCustomFields = render(VIEW_FRAME_TABBED_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
-      expect(withCustomFields).to.contain(
-        "[disabled]=\"form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()\"",
-      );
-      expect(withoutCustomFields).to.not.contain('customFieldsValid');
-      expect(withoutCustomFields).to.contain(
-        "[disabled]=\"form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()\"",
-      );
-    });
-
-    // T-163 round-2 finding 6 (translation lock-out): round-1's <fieldset
-    // [disabled]="disableNotI18nFields()"> disables the capture controls
-    // while a translator edits a non-base locale, but if a required
-    // definition has no persisted value, customFieldsValid() stays false
-    // forever for that screen — Save can never be pressed. The gate must
-    // ignore customFieldsValid()/customFieldsDirty() while the capture
-    // section itself is disabled, and stay byte-identical to the round-1
-    // gate everywhere else (non-i18n hasCustomFields, and the
-    // hasCustomFields:false case already covered above).
-    const GATED_DISABLED_EXPR =
-      '[disabled]="form.disableNotI18nFields() ? (form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()) : (form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading())"';
-    const UNGATED_DISABLED_EXPR =
-      '[disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"';
+  describe('Save gating (view-frame.eta / view-frame-tabbed.eta / dialog-frame.eta partials)', () => {
+    const UNIFORM_GATE =
+      '[disabled]="form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()"';
 
     for (const [label, template] of [
       ['view-frame', VIEW_FRAME_TEMPLATE],
       ['view-frame-tabbed', VIEW_FRAME_TABBED_TEMPLATE],
       ['dialog-frame', DIALOG_FRAME_TEMPLATE],
     ] as const) {
-      it(`${label} ignores customFieldsValid()/customFieldsDirty() while disableNotI18nFields() is true (isI18n + hasCustomFields)`, () => {
-        const rendered = render(template, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
-        expect(rendered).to.contain(GATED_DISABLED_EXPR);
+      it(`${label}: the Save gate of a hasCustomFields module equals the non-custom-field gate`, () => {
+        const withCustomFields = render(template, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+        const withoutCustomFields = render(template, buildTemplateData(PLAIN_SCHEMA));
+        expect(withCustomFields).to.contain(UNIFORM_GATE);
+        expect(withoutCustomFields).to.contain(UNIFORM_GATE);
+        expect(withCustomFields).to.not.match(/customFieldsValid|customFieldsDirty/);
       });
 
-      it(`${label} keeps the round-1 gate unchanged for hasCustomFields without isI18n`, () => {
-        const rendered = render(template, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
-        expect(rendered).to.contain(UNGATED_DISABLED_EXPR);
-        expect(rendered).to.not.contain('form.disableNotI18nFields()');
+      it(`${label}: the Save gate of a hasCustomFields + isI18n module is ALSO the uniform gate (no disableNotI18nFields branch)`, () => {
+        const rendered = render(template, buildTemplateData(CUSTOM_FIELDS_I18N_SCHEMA));
+        expect(rendered).to.contain(UNIFORM_GATE);
+        expect(rendered).to.not.match(/form\.disableNotI18nFields\(\)/);
       });
     }
 
-    // dialog-frame's embed-mode Save button binds #form to
-    // <au-mod-form-embed>, which exposes no disableNotI18nFields input (it
-    // only ever renders isEmbeddedI18n handling — see
-    // __module_name__-form-embed.component.ts.eta). It must keep the
-    // round-1 gate even for an isI18n + hasCustomFields module that also
-    // supports embed, while the module's OWN standalone dialog form (bound
-    // to the regular <au-mod-form>, same file) gets the gated expression.
-    it('dialog-frame keeps the embed-mode button ungated (no disableNotI18nFields on form-embed) while gating the standalone-form button', () => {
+    it('dialog-frame: the embed-mode button and the standalone-form button both use the uniform gate', () => {
       const embedSchema: ModuleDefinitionSchema = {
         ...CUSTOM_FIELDS_I18N_SCHEMA,
         front: { embedSupport: true },
       };
       const rendered = render(DIALOG_FRAME_TEMPLATE, buildTemplateData(embedSchema));
-      const gatedCount = (rendered.match(/form\.disableNotI18nFields\(\)/g) ?? []).length;
-      const ungatedCount = (rendered.match(
-        /\[disabled\]="form\.signalForm\(\)\.invalid\(\) \|\| !form\.customFieldsValid\(\) \|\| \(!form\.signalForm\(\)\.dirty\(\) && !form\.customFieldsDirty\(\)\) \|\| shell\.loading\(\)"/g,
+      const uniformGateCount = (rendered.match(
+        /\[disabled\]="form\.signalForm\(\)\.invalid\(\) \|\| !form\.signalForm\(\)\.dirty\(\) \|\| shell\.loading\(\)"/g,
       ) ?? []).length;
-      // exactly one gated Save button (the standalone-form branch) and
-      // exactly one ungated Save button (the embed-mode branch).
-      expect(gatedCount).to.equal(1);
-      expect(ungatedCount).to.equal(1);
+      // one Save button in the embed-mode branch, one in the standalone-form branch.
+      expect(uniformGateCount).to.equal(2);
       const embedFormIndex = rendered.indexOf('-form-embed');
-      const embedButtonIndex = rendered.indexOf(
-        '[disabled]="form.signalForm().invalid() || !form.customFieldsValid() || (!form.signalForm().dirty() && !form.customFieldsDirty()) || shell.loading()"',
-      );
-      const gatedButtonIndex = rendered.indexOf('form.disableNotI18nFields()');
       expect(embedFormIndex).to.be.greaterThan(-1);
-      expect(embedButtonIndex).to.be.greaterThan(embedFormIndex);
-      expect(gatedButtonIndex).to.be.greaterThan(embedButtonIndex);
     });
   });
 });

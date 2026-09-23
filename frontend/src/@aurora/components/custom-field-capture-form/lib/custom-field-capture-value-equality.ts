@@ -1,14 +1,14 @@
 import type { CustomFieldCaptureValue } from './custom-field-capture-form.types';
 
 /**
- * Value equality for ONE captured field, across every `CustomFieldCaptureValue` shape this
- * component's model can hold (`string | number | boolean | ReadonlyArray<string> | null`).
- * `setValue`/`onTextInput`/`onNumberInput` always write a NEW array reference for a multiselect
- * pick (even when the picked ids end up unchanged), so array comparison must be by CONTENT, not
- * identity — `a === b` alone would report "dirty" on a no-op multiselect re-pick.
+ * Value equality for ONE captured field, across every `CustomFieldCaptureValue` shape a
+ * `customFieldValues` record entry can hold (`string | number | boolean | ReadonlyArray<string> |
+ * null`). A native `[formField]`-bound multiselect control writes a NEW array reference on every
+ * re-pick (even when the picked ids end up unchanged), so array comparison must be by CONTENT, not
+ * identity — `a === b` alone would report a change on a no-op multiselect re-pick.
  *
- * Extracted so `dirty()` (fix for code-review finding #10) can compare per-key without two full
- * `JSON.stringify` calls on every keystroke.
+ * Used by `buildCustomFieldSubmission` to compare the edited value against its seed per key,
+ * without two full `JSON.stringify` calls.
  */
 export function areCustomFieldCaptureValuesEqual(
   a: CustomFieldCaptureValue,
