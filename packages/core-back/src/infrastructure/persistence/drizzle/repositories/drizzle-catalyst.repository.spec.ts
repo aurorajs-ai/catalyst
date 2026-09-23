@@ -819,6 +819,25 @@ describe('order-by-relation dot-path resolves a join from the relations registry
     // SECOND call reused the cached map instead of re-deriving it.
     expect(joinsAfterSecondCall).toBe(joinsAfterFirstCall);
   });
+
+  // Spec-conformity finding 3: design D5 moved the to-many ORDER rejection one layer up, into
+  // `DrizzleCriteria`'s own classification (see the two tests above) — an order-by to-many
+  // dot-path no longer reaches `assertJoinableRelations` at all, so those two tests stopped
+  // covering it. `assertJoinableRelations` is still reachable through an AGGREGATION `groupBy` on
+  // a to-many relation (aggregation always routes to the core-builder fallback, D5's classification
+  // only widens the ORDER routing) — this test pins the guard's OWN message on that path.
+  it('assertJoinableRelations still rejects an aggregation groupBy on a to-MANY relation, with its own message', async () => {
+    const { repo, db } = createRepo({ builderResult: [] });
+    Object.assign(db, { _: { relations: processedRelations } });
+
+    await expect(
+      repo.get({
+        queryStatement: {
+          aggregation: { fields: [{ fn: 'count', field: 'id' }], groupBy: ['historyEntries.note'] },
+        },
+      }),
+    ).rejects.toThrow(/to-MANY relation/);
+  });
 });
 
 // ────────────────────────────────────────────────────────────────────
