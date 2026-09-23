@@ -2,7 +2,7 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cache } from 'cache-manager';
-import { QueryStatement } from '../../domain/index.js';
+import { QueryStatement, RelationNode, RelationsBlock } from '../../domain/index.js';
 import { CoreSearchKeyLang } from '../../domain/types/index.js';
 
 /**
@@ -11,16 +11,21 @@ import { CoreSearchKeyLang } from '../../domain/types/index.js';
  * `QueryStatement` (`relations: Record<string, true | RelationNode>`).
  * This is NOT a mechanical type-rename: `QueryStatement` carries no
  * `include` key at all (design.md: "Carries no ORM-specific keys"), so the
- * body is ported to the `relations` shape. Confirmed UNUSED today (no
- * `.add(...)` call site in the consumer backend — only registered as a
- * provider in `shared.module.ts`) — zero blast radius for the one semantic
- * gap this port cannot close: Sequelize's `required: true` forced an INNER
- * JOIN (excluding parent rows with no matching translation); RQB v2's
- * `with`-shaping has no equivalent — a relation named in `relations` is
+ * body is ported to the `relations` shape. Zero semantic gap remains today
+ * except one, unchanged since the port: Sequelize's `required: true` forced
+ * an INNER JOIN (excluding parent rows with no matching translation); RQB
+ * v2's `with`-shaping has no equivalent — a relation named in `relations` is
  * always LEFT JOIN LATERAL (present-but-null when no match), never a row
  * filter. A future consumer needing "only rows WITH a translation" must
  * express that as a `where` EXISTS-on-parent filter instead, not this
  * relation-shaping helper.
+ *
+ * `i18nRelationPath` (the second argument) is a relation PATH, dotted when
+ * it reaches through an intermediate relation to a sub-record's own
+ * companion table (e.g. `'country.countryI18n'`). Every segment before the
+ * last is walked and, if missing, created as an object relation node; the
+ * last segment gets the language filter. A path with no dot targets the
+ * aggregate's own companion relation.
  */
 @Injectable()
 export class CoreAddI18nConstraintService {
@@ -32,7 +37,7 @@ export class CoreAddI18nConstraintService {
   // method that adds the constraint of i18n to the query
   public async add(
     constraint: QueryStatement,
-    i18NRelation: string,
+    i18nRelationPath: string,
     contentLanguage: string,
     {
       searchKeyLang = CoreSearchKeyLang.ISO6392,
@@ -43,15 +48,32 @@ export class CoreAddI18nConstraintService {
     } = {},
   ): Promise<QueryStatement> {
     if (!constraint) constraint = {};
+    constraint.relations = constraint.relations ?? {};
 
-    const relations = constraint.relations ?? {};
+    const segments = i18nRelationPath.split('.');
+    const companionRelation = segments[segments.length - 1];
+    const intermediateSegments = segments.slice(0, -1);
+
+    // An explicit client node is extended, never replaced, so a client
+    // `where` on an intermediate relation keeps narrowing what it loads.
+    let parentRelations: RelationsBlock = constraint.relations;
+    for (const segment of intermediateSegments) {
+      const existingNode = parentRelations[segment];
+      // missing → create `{}`; `true` → replace with `{}` (same meaning,
+      // "load it", now able to carry `relations`); object → keep every key
+      // it already has.
+      const node: RelationNode = existingNode && existingNode !== true ? existingNode : {};
+      node.relations = node.relations ?? {};
+      parentRelations[segment] = node;
+      parentRelations = node.relations;
+    }
 
     // if contentLanguage is *, return all languages records
     // value from content-language header
     if (contentLanguage === '*') {
-      // if i18n relation is already present, don't overwrite it
-      if (!(i18NRelation in relations)) {
-        constraint.relations = { ...relations, [i18NRelation]: true };
+      // if the companion relation is already present, don't overwrite it
+      if (!(companionRelation in parentRelations)) {
+        parentRelations[companionRelation] = true;
       }
 
       return constraint;
@@ -86,12 +108,9 @@ export class CoreAddI18nConstraintService {
       );
     }
 
-    if (!(i18NRelation in relations)) {
+    if (!(companionRelation in parentRelations)) {
       // add lang constraint if defined, to only shape this lang's translation row
-      constraint.relations = {
-        ...relations,
-        [i18NRelation]: lang ? { where: { langId: { eq: lang.id } } } : true,
-      };
+      parentRelations[companionRelation] = lang ? { where: { langId: { eq: lang.id } } } : true;
     }
 
     return constraint;

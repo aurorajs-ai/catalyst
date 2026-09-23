@@ -5,10 +5,12 @@
 <%_
   const isI18nTable = it.i18nStrategy === 'table' && it.filters.hasI18nProperties(it.schema.aggregateProperties ?? []);
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
+  const i18nTableRelations = it.crossSchema.getI18nTableRelations(it.schema);
+  const needsContentLanguage = isI18nTable || i18nTableRelations.length > 0;
   let importsArray = [
     { items: 'Injectable', path: '@nestjs/common' },
     {
-      items: isI18nTable
+      items: needsContentLanguage
         ? ['CoreAddI18nConstraintService', 'Format', 'HandlerMeta', 'QueryStatement']
         : ['Format', 'HandlerMeta', 'QueryStatement'],
       path: it.config.AURORA_CORE_BACK,
@@ -33,7 +35,7 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
 {
   constructor(
     private readonly getService: <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.fmt.toPascalCase(it.schema.moduleNames) %>Service,
-<% if (isI18nTable) { -%>
+<% if (needsContentLanguage) { -%>
     private readonly coreAddI18nConstraintService: CoreAddI18nConstraintService,
 <% } -%>
   ) {}
@@ -48,13 +50,21 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     handlerMeta?: HandlerMeta,
   ): Promise<<%= it.fmt.toPascalCase(it.schema.boundedContextName) %><%= it.fmt.toPascalCase(it.schema.moduleName) %>[]>
   {
-<% if (isI18nTable) { -%>
+<% if (needsContentLanguage) { -%>
     // read locale: no header required — an absent/unknown Content-Language falls
     // back server-side to APP_FALLBACK_LANG inside coreAddI18nConstraintService.add()
     // (and '*' selects every translation); an explicit header overrides the default.
     const contentLanguage = handlerMeta?.meta?.contentLanguage as string;
 
+<% } -%>
+<% if (isI18nTable) { -%>
     constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= i18nRelationLabel %>', contentLanguage);
+
+<% } -%>
+<% for (const relation of i18nTableRelations) { -%>
+    if (queryStatement?.relations?.<%= relation.relationField %> || constraint?.relations?.<%= relation.relationField %>) {
+      constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= relation.relationField %>.<%= relation.i18nRelationLabel %>', contentLanguage);
+    }
 
 <% } -%>
     return await this.getService.main(
