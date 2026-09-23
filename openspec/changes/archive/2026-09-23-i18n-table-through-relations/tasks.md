@@ -237,7 +237,7 @@
   AC #1-5 and DoD #1-3 ticked via `mcp__backlog__task_edit`, with an evidence comment. AC #6 (judgment
   -day + code-review) and DoD #4 (PR) intentionally left unticked — orchestrator/owner steps, not the
   implementer's.
-- [ ] 7.4 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR (4.2.0 →
+- [x] 7.4 Owner release step (not the implementer's): `pnpm release:core-back` as a MINOR (4.2.0 →
   4.3.0 — corrected from the original 4.1.0 → 4.2.0: the owner already published 4.2.0 from
   `origin/main` for an unrelated change, T-177's `encrypted` type; this change's release is the NEXT
   minor), because `add` gains the path semantics. After release, check how the packager sets the
