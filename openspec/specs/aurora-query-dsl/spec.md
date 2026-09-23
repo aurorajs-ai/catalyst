@@ -77,6 +77,18 @@ that crosses a to-many relation SHALL be rejected. The wire shape of `order` doe
   the to-many one
 - **THEN** the request fails with an error that names the order field
 
+#### Scenario: A to-one clause beside a scoped to-many clause accepts one hop
+
+- **WHEN** an `order` list carries a scoped to-many clause and another clause whose dot-path crosses
+  more than one to-one relation (for example a to-one cycle `accessToken.refreshToken.accessToken…`)
+- **THEN** the request fails, before any SQL is built, with an error that names that order field,
+  so no column beyond the first to-one hop can drive the row order
+
+#### Scenario: A many-to-many relation in an order dot-path is rejected
+
+- **WHEN** a query orders by a dot-path that crosses a many-to-many (`through`/pivot) relation
+- **THEN** the request fails with an error that names the order field
+
 ### Requirement: Aggregation block routes to the core select builder
 
 The aggregation block SHALL support count/sum/max/min/avg/group, and MUST be routed to Drizzle's core select builder because RQB does not support aggregations. The DSL exposes aggregation as Aurora-owned keys, never as raw SQL.
