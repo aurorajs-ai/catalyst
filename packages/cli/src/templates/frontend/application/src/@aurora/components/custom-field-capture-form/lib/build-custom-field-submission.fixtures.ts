@@ -103,6 +103,13 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
     expected: [{ definitionId: 'enc-1', value: 's3cr3t-Pa55' }],
   },
   {
+    name: 'with a persisted row already on the entity, typing a new encrypted value on edit sends it',
+    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
+    rows: [{ definitionId: 'enc-1' }],
+    overrides: { 'enc-1': 'r0tated-Secret' },
+    expected: [{ definitionId: 'enc-1', value: 'r0tated-Secret' }],
+  },
+  {
     name: 'a required encrypted left empty is missing, not sent (unlike a required boolean false)',
     definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }],
     rows: [],

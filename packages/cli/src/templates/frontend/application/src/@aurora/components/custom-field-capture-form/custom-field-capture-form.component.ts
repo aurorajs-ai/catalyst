@@ -10,10 +10,7 @@ import {
 } from '../../pipes/validation-message.pipe';
 import { DatePicker } from '../date-picker';
 import { MultipleSearchSelect } from '../multiple-search-select';
-// Leaf import (NOT the `password-input` barrel would be fine too — this repo's
-// barrels are acyclic here — but every OTHER control in this template already reaches its
-// sibling component by leaf path, so this keeps the import style uniform, per HR-BARRELS-004.
-import { AuroraPasswordInput } from '../password-input/password-input.component';
+import { AuroraPasswordInput } from '../password-input';
 import { SearchSelect } from '../search-select';
 import type { Option } from '../types';
 import type {
