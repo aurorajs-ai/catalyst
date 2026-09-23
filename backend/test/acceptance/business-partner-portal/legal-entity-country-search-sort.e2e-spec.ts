@@ -48,7 +48,7 @@ describe('business-partner-portal/legal-entity — search and sort by country.na
   // before BETA_COUNTRY. A second (fallback) language is seeded with DIFFERENT names whose
   // ascending order is REVERSED vs. the en names — a rewrite that ignores `Content-Language` (or
   // picks the wrong translation row) flips the order or the displayed name, so the combined
-  // request below is not tautological (T-183 spec-conformity finding 5).
+  // request below is not tautological.
   const ALPHA_COUNTRY_ID = randomUUID();
   const BETA_COUNTRY_ID = randomUUID();
   const ALPHA_I18N_ID = randomUUID();
