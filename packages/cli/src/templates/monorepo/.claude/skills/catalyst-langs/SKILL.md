@@ -182,11 +182,47 @@ language-filtered companion load — but ONLY when the client's `query`/`constra
 that relation (`CoreAddI18nConstraintService.add(constraint, '<relation>.<companionLabel>',
 contentLanguage)`, a dotted relation path). The matching service flattens the companion row onto
 the related sub-record before `@Format` runs, so the target's own field-schema (masking included)
-still applies. The frontend list column over that relation's display field is emitted DISPLAY-ONLY:
-no `sortable`/`searchable`/`filterable`, because the value has no column of its own on the target's
-table (searching/sorting by a translated field is out of scope). An inverse one-to-one (HasOne, no
-owned FK column) into a `table`-i18n target is NOT covered — it has no physical column on this side
-to key the load from, so its list column keeps ordinary sortable/searchable/filterable behaviour.
+still applies. An inverse one-to-one (HasOne, no owned FK column) into a `table`-i18n target is NOT
+covered — it has no physical column on this side to key the load from, so its list column keeps
+ordinary sortable/searchable/filterable behaviour, same as any plain text relation column.
+
+**A `table`-i18n field is searchable and sortable in the request language, on the aggregate's own
+list and through a cardinality-one relation into it.** The client keeps using the name it reads
+after the flatten — `name` on the aggregate's own list, `country.name` through a relation — it
+never learns the companion table exists. `CoreAddI18nConstraintService.rewriteI18nFieldReferences`
+(the companion operation to `add()`; same file) rewrites that reference into the companion
+(`countryI18n.name` / `country.countryI18n.name`) in the SAME request language `add()` resolves,
+before the statement reaches `DrizzleCriteria`. It runs on both `where` (own list and any relation
+prefix, walking nested `and`/`or`/`not`) and top-level `order` (see the query DSL skill's "order —
+dot-path rules" for the scoped to-many shape this produces, and the backend field-schema skill's
+"Scoped to-many order" for the correlated-subquery execution path). The generated `find`/`get`/
+`paginate` read handlers emit one call per case: the aggregate's own companion, and one per
+covered relation into a `table`-i18n target.
+
+Two failure modes are loud by design, not accidents to work around:
+
+- **`Content-Language: *` cannot sort** by a `table`-i18n field. Search still matches any
+  translation (no `langId` added), but a sort has no single displayed value to order by, so
+  `CoreAddI18nConstraintService.rewriteI18nFieldReferences` rejects it with an error naming the
+  field the client sent. No frontend list sends `*`.
+- **Sorting through a relation needs the relation requested.** Search resolves its own language
+  and works with or without `relations.<rel>`. Sort reuses the SAME relation node `add()` writes
+  when the relation IS requested — without it, there is no scoped node to sort by, and
+  `rewriteI18nFieldReferences` rejects the sort naming the field the client sent. The generated
+  list columns always derive `relations` from the same column definitions that make the column
+  sortable, so this case does not happen from the admin panel.
+
+Because of this, the frontend list column over a `table`-i18n relation's display field is emitted
+exactly like any other text relation column — `sortable`, `searchable`, `filterable`, no
+display-only special case — since the value is reachable through the rewrite even though it has no
+column of its own on the target's table.
+
+**Caveat: `isNull` on a translated field matches a translation row whose value is null, not "no
+translation in this language".** The flatten shows `null` for both cases, but `where: { name: {
+isNull: true } }` rewrites to `countryI18n: { name: { isNull: true }, langId: { eq } } }`, which is
+an EXISTS over rows that HAVE a translation row with a null value — a country with no `en`
+translation row at all does not match. Accepted: no frontend builder emits `isNull` for a search or
+filter box, only `iLike`.
 
 Naming for `embedded` is generator-controlled, never a mechanical `snakeCase()` of the field name —
 a lodash-style transform produces the bug `label_i_18_n` instead of `label_i18n`. This is a NAMING

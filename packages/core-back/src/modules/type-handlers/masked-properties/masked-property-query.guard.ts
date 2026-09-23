@@ -144,11 +144,15 @@ function assertPropertyNotMasked(
  * ("SHALL stay bounded by the recursion maximum, not by the length of the path") would be a claim
  * the code did not honour. At most `DEFAULT_MAX_DEPTH + 1` segments are ever read.
  *
- * The cap is not a fail-open: the criteria layer resolves a dot-path with exactly ONE hop
+ * The cap is not a fail-open: the criteria layer resolves a dot-path order clause of at most TWO
+ * relation hops. The core-builder fallback still resolves exactly ONE to-one hop
  * (`relationNameFromField` takes everything before the FIRST dot as the relation name and
- * `resolveColumn` treats the remainder as a bare column on the joined table), so a path deeper than
- * one relation cannot be translated to SQL at all. Everything past the first hop is defence in
- * depth over a shape the translator cannot execute.
+ * `resolveColumn` treats the remainder as a bare column on the joined table); `DrizzleCriteria`'s
+ * scoped to-many order path (design `i18n-table-search-and-sort` D5) additionally accepts the shape
+ * "at most one to-one hop, then one to-many hop, then a column" — e.g. `country.countryI18n.name` —
+ * compiled as a correlated subquery, never a join, so it still never duplicates parent rows. A path
+ * deeper than two relation hops cannot be translated to SQL by either path. Everything past that
+ * cannot-execute point is defence in depth over a shape no translator accepts.
  */
 function assertDotPathSafe(
   dotPath: string,
@@ -287,6 +291,12 @@ function assertRelationsBlockSafe(
         }
       }
     }
-    assertRelationsBlockSafe(node.relations, targetSchema, targetAggregateName, exemption, depth + 1);
+    assertRelationsBlockSafe(
+      node.relations,
+      targetSchema,
+      targetAggregateName,
+      exemption,
+      depth + 1,
+    );
   }
 }

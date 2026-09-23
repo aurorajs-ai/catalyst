@@ -7,6 +7,7 @@
   const i18nRelationLabel = it.i18nTable.getI18nTableRelationLabel(it.schema);
   const i18nTableRelations = it.crossSchema.getI18nTableRelations(it.schema);
   const needsContentLanguage = isI18nTable || i18nTableRelations.length > 0;
+  const queryableI18nFieldNames = isI18nTable ? it.filters.getQueryableI18nFieldNames(it.schema.aggregateProperties ?? []) : [];
   let importsArray = [
     { items: 'Injectable', path: '@nestjs/common' },
     {
@@ -65,6 +66,24 @@ export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Get<%= it.f
     if (queryStatement?.relations?.<%= relation.relationField %> || constraint?.relations?.<%= relation.relationField %>) {
       constraint = await this.coreAddI18nConstraintService.add(constraint, '<%= relation.relationField %>.<%= relation.i18nRelationLabel %>', contentLanguage);
     }
+
+<% } -%>
+<% if (isI18nTable) { -%>
+    ({ queryStatement, constraint } = await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+      { queryStatement, constraint },
+      '<%= i18nRelationLabel %>',
+      [<%= queryableI18nFieldNames.map((name) => `'${name}'`).join(', ') %>],
+      contentLanguage,
+    ));
+
+<% } -%>
+<% for (const relation of i18nTableRelations) { -%>
+    ({ queryStatement, constraint } = await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+      { queryStatement, constraint },
+      '<%= relation.relationField %>.<%= relation.i18nRelationLabel %>',
+      [<%= relation.queryableI18nFieldNames.map((name) => `'${name}'`).join(', ') %>],
+      contentLanguage,
+    ));
 
 <% } -%>
     return await this.getService.main(
