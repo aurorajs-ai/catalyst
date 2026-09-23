@@ -95,12 +95,10 @@ import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
           }
         </hlm-field>
       </form>
-      <fieldset [disabled]="disableNotI18nFields()">
-        <au-custom-field-capture-form
-          [fields]="signalForm.customFieldValues"
-          [groups]="customFieldGroups()"
-        />
-      </fieldset>
+      <au-custom-field-capture-form
+        [fields]="signalForm.customFieldValues"
+        [groups]="customFieldGroups()"
+      />
     </ng-container>
   `,
 })

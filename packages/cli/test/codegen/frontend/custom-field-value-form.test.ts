@@ -208,13 +208,10 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       );
     });
 
-    it('keeps the <fieldset [disabled]="disableNotI18nFields()"> wrapper around the capture section (task 6.4 decides removal)', () => {
-      const fieldsetIndex = rendered.indexOf('<fieldset [disabled]="disableNotI18nFields()">');
-      const captureIndex = rendered.indexOf('<au-custom-field-capture-form');
-      const fieldsetCloseIndex = rendered.indexOf('</fieldset>');
-      expect(fieldsetIndex, 'expected a disabled fieldset wrapper').to.be.greaterThan(-1);
-      expect(captureIndex).to.be.greaterThan(fieldsetIndex);
-      expect(fieldsetCloseIndex).to.be.greaterThan(captureIndex);
+    it('does not wrap the capture section in a redundant <fieldset [disabled]> (task 6.4: disabled() on path.customFieldValues already disables every control, verified in the browser against all 5 field types)', () => {
+      expect(rendered).to.not.include('<fieldset [disabled]="disableNotI18nFields()">');
+      expect(rendered).to.not.include('</fieldset>');
+      expect(rendered).to.include('<au-custom-field-capture-form');
     });
 
     it('omits customFieldValues from the save payload while disableNotI18nFields() is true', () => {

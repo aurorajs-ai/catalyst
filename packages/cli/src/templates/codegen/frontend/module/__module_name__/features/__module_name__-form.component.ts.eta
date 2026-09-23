@@ -443,26 +443,18 @@ _%>
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', it) -%>
 <% if (hasCustomFields) { -%>
-<% if (it.isI18n) { -%>
-<%_ /* T-163 finding 2, still relevant under D1-D2: a translator editing a
+<%_ /* T-163 finding 2, resolved under D1-D2 (task 6.4): a translator editing a
       non-base locale must not be able to overwrite untranslatable
-      custom-field data. The schema's disabled() rule (below) already keeps
-      the host form valid/not-dirty from this subtree — this <fieldset>
-      wrapper additionally disables every descendant CONTROL visually
-      (task 6.4 decides whether it stays, once every control's own
-      [disabled] reflection is verified against the schema rule alone). */ _%>
-      <fieldset [disabled]="disableNotI18nFields()">
-        <au-custom-field-capture-form
-          [fields]="signalForm.customFieldValues"
-          [groups]="customFieldGroups()"
-        />
-      </fieldset>
-<% } else { -%>
+      custom-field data. The schema's disabled(path.customFieldValues, { when })
+      rule already disables every descendant CONTROL — verified in the
+      browser against all 5 field types (text/date/select/multiselect/
+      boolean), including Aurora's own components (au-date-picker,
+      au-search-select, au-multiple-search-select, hlm-switch) — so a
+      wrapping <fieldset [disabled]> here would be redundant. */ _%>
       <au-custom-field-capture-form
         [fields]="signalForm.customFieldValues"
         [groups]="customFieldGroups()"
       />
-<% } -%>
 <% } -%>
     </ng-container>
   `,
