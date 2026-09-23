@@ -3,7 +3,7 @@ import { Component, computed, effect, input, output, signal, type OnDestroy } fr
 import { StatusBadge } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideClipboardList, lucideOctagonX, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideCircleCheck, lucideClipboardList, lucideTrash2 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   formatSecondsAsHms,
@@ -16,7 +16,10 @@ import {
   computeLiveCounters,
   sortDashboardEvents,
 } from '../data-access/production-dashboard.derive';
-import type { DashboardPositionEvent } from '../data-access/production-dashboard.types';
+import type {
+  DashboardPosition,
+  DashboardPositionEvent,
+} from '../data-access/production-dashboard.types';
 
 /**
  * Events of the selected batch: live (`IN_PROGRESS`) cards first with a
@@ -27,7 +30,7 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
   selector: 'production-planning-event-list',
   providers: [
     provideTranslocoScope('production-planning'),
-    provideIcons({ lucideClipboardList, lucideOctagonX, lucideTrash2 }),
+    provideIcons({ lucideClipboardList, lucideCircleCheck, lucideTrash2 }),
   ],
   imports: [
     DatePipe,
@@ -49,11 +52,16 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
           @if (event.status === 'IN_PROGRESS') {
             <!-- Live event card -->
             <div
-              class="border-primary bg-card flex flex-col gap-3 rounded-xl border-2 p-5 shadow-sm"
+              class="border-primary/40 bg-card flex flex-col gap-3 rounded-xl border-2 p-5 shadow-sm"
             >
               <div class="flex items-start justify-between gap-2 border-b pb-2">
                 <div class="flex min-w-0 flex-col">
-                  <span class="text-lg font-bold">{{ event.process?.name }}</span>
+                  <span class="text-lg font-bold">
+                    {{ event.process?.name }}
+                    @if (titleContext()) {
+                      <span class="text-muted-foreground font-normal">{{ titleContext() }}</span>
+                    }
+                  </span>
                   @if (event.room) {
                     <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
@@ -62,6 +70,11 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                   @if (event.equipment) {
                     <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
+                    </span>
+                  }
+                  @if (batch()?.batch; as lot) {
+                    <span class="text-muted-foreground text-sm">
+                      {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
                   }
                 </div>
@@ -80,22 +93,25 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                 <button
                   class="h-14 flex-1 text-lg"
                   hlmBtn
-                  variant="destructive"
                   (click)="finishRequested.emit(event)"
                 >
                   <ng-icon
-                    name="lucideOctagonX"
+                    name="lucideCircleCheck"
                     class="mr-2"
                   />
                   {{ t('production-planning.dashboard.Finish') }}
                 </button>
                 <button
-                  class="h-14"
+                  class="h-14 px-6 text-lg"
                   hlmBtn
-                  variant="ghost"
+                  variant="destructive"
                   (click)="deleteRequested.emit(event)"
                 >
-                  <ng-icon name="lucideTrash2" />
+                  <ng-icon
+                    name="lucideTrash2"
+                    class="mr-2"
+                  />
+                  {{ t('Delete') }}
                 </button>
               </div>
             </div>
@@ -106,6 +122,9 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                 <div class="flex min-w-0 flex-col">
                   <span class="text-muted-foreground text-lg font-medium">
                     {{ event.process?.name }}
+                    @if (titleContext()) {
+                      <span class="text-muted-foreground font-normal">{{ titleContext() }}</span>
+                    }
                   </span>
                   @if (event.room) {
                     <span class="text-muted-foreground text-sm">
@@ -115,6 +134,11 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
                   @if (event.equipment) {
                     <span class="text-muted-foreground text-sm">
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
+                    </span>
+                  }
+                  @if (batch()?.batch; as lot) {
+                    <span class="text-muted-foreground text-sm">
+                      {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
                   }
                 </div>
@@ -177,6 +201,7 @@ import type { DashboardPositionEvent } from '../data-access/production-dashboard
 })
 export class EventListComponent implements OnDestroy {
   readonly events = input<DashboardPositionEvent[]>([]);
+  readonly batch = input<DashboardPosition | null>(null);
   readonly finishRequested = output<DashboardPositionEvent>();
   readonly deleteRequested = output<DashboardPositionEvent>();
 
@@ -184,6 +209,14 @@ export class EventListComponent implements OnDestroy {
   protected readonly typeStopColors = PRODUCTION_EVENT_TYPE_STOP_COLORS;
 
   protected readonly sortedEvents = computed(() => sortDashboardEvents(this.events()));
+
+  // product and batch code appended to the process name in every card title, e.g. " · SILISOL HD · 2026/0003/1"
+  protected readonly titleContext = computed(() =>
+    [this.batch()?.productionOrderHeader?.product?.name, this.batch()?.code]
+      .filter((part) => !!part)
+      .map((part) => ` · ${part}`)
+      .join(''),
+  );
 
   /** Map eventId -> HH:MM:SS, refreshed by ONE shared interval for all live events. */
   protected readonly counterDisplay = signal<Record<string, string>>({});

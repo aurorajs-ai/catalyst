@@ -230,7 +230,7 @@
   },
   "shared": {
     "WeightDialogTitle": "Produced weight",
-    "WeightDialogDescription": "Enter the processed weight (kg):",
+    "WeightDialogDescription": "Enter the weight in kilograms, not grams. Example: 12.5 kg.",
     "Continue": "Continue",
     "FinishEventDialogTitle": "Finish event",
     "SelectReason": "Select the reason for finishing:",
