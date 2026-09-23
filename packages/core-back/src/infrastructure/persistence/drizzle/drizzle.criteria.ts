@@ -314,6 +314,13 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     const needsScopedToManyOrder = (scopedOrderPlans ?? []).some((plan) => plan.kind === 'to-many');
 
     if (needsScopedToManyOrder) {
+      // Spec-conformity finding 1: a mixed list commits its WHOLE `order` to this RQB callback
+      // (D5) — an unresolved dot-path (unknown relation, classified `to-one` with `hops: []`,
+      // never possible for a genuine `to-one` match, see `classifyOrderClause`) would otherwise
+      // reach `buildScopedOrderByCallback` and be silently misread as a PLAIN root column. A
+      // to-one-only list (no to-many clause at all) never reaches here — it keeps routing to the
+      // core-builder fallback, whose own "Unknown relation" error already names the field.
+      this.assertNoUnresolvedOrderPlan(scopedOrderPlans!);
       return {
         engine: 'rqb',
         where,
@@ -697,6 +704,23 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   }
 
   /**
+   * Spec-conformity finding 1: rejects, naming the field, any plan `classifyOrderClause` could not
+   * resolve to a relation (`kind: 'to-one'` with `hops: []` — unambiguous, since a genuinely
+   * resolved `to-one` chain always pushes at least one hop before returning). Only called when the
+   * list has already committed to the RQB scoped-to-many path (D5): a to-one-only list never runs
+   * this check and keeps failing through the core-builder fallback's own "Unknown relation" error,
+   * unchanged.
+   */
+  private assertNoUnresolvedOrderPlan(plans: OrderClausePlan[]): void {
+    const unresolved = plans.find((plan) => plan.kind === 'to-one' && plan.hops.length === 0);
+    if (!unresolved) return;
+
+    throw new InternalServerErrorException(
+      `Cannot order by "${unresolved.clause.field}" — unknown relation in the order field.`,
+    );
+  }
+
+  /**
    * Builds the RQB v2 `orderBy` callback for a list that contains at least one scoped to-many
    * clause (design D5): the WHOLE list compiles inside ONE callback, called once with the ALIASED
    * root table (`d0`, S3) — a `plain` clause reads its column directly off that table; a `to-one`
@@ -715,8 +739,19 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
       return plans.map((plan) => {
         const direction = plan.clause.dir === 'desc' ? operators.desc : operators.asc;
 
-        if (plan.hops.length === 0) {
-          return direction((table as Record<string, unknown>)[plan.columnName]);
+        if (plan.kind === 'plain') {
+          // Spec-conformity finding 2: an unresolved-relation plan (`kind: 'to-one'`, `hops: []`)
+          // never reaches here — `assertNoUnresolvedOrderPlan` already rejected it — so a
+          // `hops.length === 0` plan at this point is genuinely plain, and its column must exist
+          // on the root table before it is handed to `asc`/`desc`; otherwise it compiles to an
+          // empty identifier (`order by  asc`) instead of failing loudly.
+          const column = (table as Record<string, unknown>)[plan.columnName];
+          if (column === undefined) {
+            throw new InternalServerErrorException(
+              `Cannot order by "${plan.clause.field}" — unknown column "${plan.columnName}".`,
+            );
+          }
+          return direction(column);
         }
 
         const aliasedTargets: DrizzleTableLike[] = [];
@@ -761,6 +796,14 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
         // construction (design D-D). A `limit 1` here would turn a genuine multi-row bug into a
         // silent arbitrary pick instead of letting Postgres fail loudly (golden rule 2).
         const columnRef = (finalAlias as Record<string, unknown>)[plan.columnName];
+        // Spec-conformity finding 2: an unknown column here used to compile to `select  from ...`
+        // (Postgres 42601) — fail loudly, naming the field, before any SQL is built.
+        if (columnRef === undefined) {
+          throw new InternalServerErrorException(
+            `Cannot order by "${plan.clause.field}" — unknown column "${plan.columnName}" on the ` +
+              'related table.',
+          );
+        }
         const subquery = sql`(select ${columnRef} from ${fromSql} where ${whereSql})`;
 
         return direction(subquery);
