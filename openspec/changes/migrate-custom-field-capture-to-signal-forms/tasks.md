@@ -2,11 +2,11 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 1. Setup
 
-- [ ] 1.1 From the worktree root run `bash scripts/worktree-link.sh`, `pnpm install` and `pnpm --dir packages/cli install`. Verify that `pnpm --filter aurora-front test -- src/@aurora/components/custom-field-capture-form` and `pnpm cli:test` both run green on the untouched branch; that green run is the baseline.
+- [x] 1.1 From the worktree root run `bash scripts/worktree-link.sh`, `pnpm install` and `pnpm --dir packages/cli install`. Verify that `pnpm --filter aurora-front test -- src/@aurora/components/custom-field-capture-form` and `pnpm cli:test` both run green on the untouched branch; that green run is the baseline.
 
 ## 2. Characterization of the submitted set (D3, AC#4) — FIRST
 
-- [ ] 2.1 Write the characterization case table and its spec against the CURRENT component's `submissionValues()`. Put the table in a shared fixture next to the spec, so task 3.1 reuses it unchanged. The table has these rows:
+- [x] 2.1 Write the characterization case table and its spec against the CURRENT component's `submissionValues()`. Put the table in a shared fixture next to the spec, so task 3.1 reuses it unchanged. The table has these rows:
   - no changes (no required definition);
   - partial change among several persisted values;
   - a persisted text cleared to `''` and to `'   '` (both sent as `null`);
