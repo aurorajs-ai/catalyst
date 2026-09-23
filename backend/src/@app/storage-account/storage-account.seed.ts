@@ -7,7 +7,7 @@
 export const boundedContexts = [
   {
     id: '789a1596-88d9-4e7b-b1fb-3d9733f89917',
-    name: 'StorageAccount',
+    name: 'Storage Account',
     root: 'storage-account',
     sort: 0,
     isActive: true,
