@@ -24,6 +24,7 @@ import {
   isRelationship,
   isSecretProperty,
   isTimezone,
+  isUnaccentProperty,
 } from '../../../src/generator/domain/property-predicates.js';
 
 function makeProperty(overrides: Partial<Property> = {}): Property {
@@ -357,6 +358,16 @@ describe('property-predicates', () => {
         type: 'id',
       });
       expect(isDrizzleManyRelation(prop)).to.be.false;
+    });
+  });
+
+  describe('isUnaccentProperty (a type: json scalar column has no Postgres iLike operator, T-183)', () => {
+    it('returns false for a json-typed property', () => {
+      expect(isUnaccentProperty(makeProperty({ type: 'json' }))).to.be.false;
+    });
+
+    it('returns true for a varchar-typed property', () => {
+      expect(isUnaccentProperty(makeProperty({ type: 'varchar' }))).to.be.true;
     });
   });
 
