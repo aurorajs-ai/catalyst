@@ -37,6 +37,20 @@ export class CommonFindCountryHandler {
       contentLanguage,
     );
 
+    ({ queryStatement, constraint } =
+      await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+        { queryStatement, constraint },
+        'countryI18n',
+        [
+          'name',
+          'slug',
+          'administrativeAreaLevel1',
+          'administrativeAreaLevel2',
+          'administrativeAreaLevel3',
+        ],
+        contentLanguage,
+      ));
+
     const country = await this.findService.main(queryStatement, constraint, handlerMeta);
 
     if (!country) {

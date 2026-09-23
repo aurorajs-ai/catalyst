@@ -39,6 +39,20 @@ export class CommonFindAdministrativeAreaLevel1Handler {
       );
     }
 
+    ({ queryStatement, constraint } =
+      await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+        { queryStatement, constraint },
+        'country.countryI18n',
+        [
+          'name',
+          'slug',
+          'administrativeAreaLevel1',
+          'administrativeAreaLevel2',
+          'administrativeAreaLevel3',
+        ],
+        contentLanguage,
+      ));
+
     const administrativeAreaLevel1 = await this.findService.main(
       queryStatement,
       constraint,
