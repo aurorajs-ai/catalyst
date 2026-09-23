@@ -14,6 +14,16 @@ import {
 import { CoreSearchKeyLang } from '../../domain/types/index.js';
 
 /**
+ * Mutable memo shared across every recursive `rewriteWhereTree` call (and both statements) inside
+ * ONE `rewriteI18nFieldReferences` invocation, so `resolveLangIdLazily` resolves the request
+ * language at most once per call, only once a translated field reference is actually found.
+ */
+interface LangIdBox {
+  resolved: boolean;
+  value: string | undefined;
+}
+
+/**
  * F5 D1 cascade (task 3.3) — retyped from the legacy `QueryStatement`
  * (Sequelize-shaped `include: [{association, required, where}]`) to the DSL
  * `QueryStatement` (`relations: Record<string, true | RelationNode>`).
@@ -129,13 +139,26 @@ export class CoreAddI18nConstraintService {
    * reached by the relation path; at that target node, every key in `i18nFieldNames` is removed and
    * collected into ONE companion node (several translated fields in the same node match the SAME
    * translation row); a `where` subtree under any OTHER relation key is left untouched; an existing
-   * client `<label>` key at the target node is combined under `and`, never overwritten.
+   * client `<label>` key at the target node is combined under `and`, never overwritten. The walk runs
+   * BEFORE `QueryDslValidator`, so a shape it does not recognise (`and`/`or` not an array, `not` not
+   * an object, a relation key holding a non-object value, …) is left untouched instead of crashing —
+   * the same contract `masked-property-query.guard.ts` documents — leaving the validator to produce
+   * its own error for it later.
    *
    * Order rewrite (design D4): a top-level `order` clause whose `field` equals the path (`name`, or
    * `country.name` through a relation) is rewritten to route through the companion
-   * (`countryI18n.name`, `country.countryI18n.name`); every other clause is left untouched. The
-   * clause carries no language of its own — `DrizzleCriteria` takes it from the SAME relation node
-   * this rewrite (or `add()`) writes into `relations`.
+   * (`countryI18n.name`, `country.countryI18n.name`); every other clause, and a malformed `order`
+   * block or clause, is left untouched. The clause carries no language of its own — `DrizzleCriteria`
+   * takes it from the SAME relation node this rewrite (or `add()`) writes into `relations` — so a
+   * matching clause is rejected HERE, naming the field the client sent, whenever that node cannot
+   * exist: under `Content-Language: *` (no single translation row to sort by, D6), or, through a
+   * relation, when the relation itself was not requested (the scope node `add()` writes only then,
+   * D7 — checked against `relations` on EITHER statement, the same presence check the generated
+   * handler runs before calling `add()`).
+   *
+   * The request language is resolved AT MOST once per call, and only once a translated field is
+   * actually found in either statement's `where` — a statement that never references one never reads
+   * the langs cache.
    */
   public async rewriteI18nFieldReferences(
     {
@@ -148,33 +171,45 @@ export class CoreAddI18nConstraintService {
   ): Promise<{ queryStatement?: QueryStatement; constraint?: QueryStatement }> {
     const fieldNames = new Set(i18nFieldNames);
     const allLanguages = contentLanguage === '*';
-    const langId = allLanguages ? undefined : await this.resolveLangId(contentLanguage);
+    const langBox: LangIdBox = { resolved: false, value: undefined };
 
-    return {
-      queryStatement: this.rewriteStatement(
-        queryStatement,
-        i18nRelationPath,
-        fieldNames,
-        langId,
-        allLanguages,
-      ),
-      constraint: this.rewriteStatement(
-        constraint,
-        i18nRelationPath,
-        fieldNames,
-        langId,
-        allLanguages,
-      ),
-    };
+    const segments = i18nRelationPath.split('.');
+    const intermediateSegments = segments.slice(0, -1);
+    const relationRequested =
+      intermediateSegments.length === 0 ||
+      this.isRelationRequested(intermediateSegments[0], queryStatement, constraint);
+
+    const rewrittenQueryStatement = await this.rewriteStatement(
+      queryStatement,
+      i18nRelationPath,
+      fieldNames,
+      langBox,
+      contentLanguage,
+      allLanguages,
+      relationRequested,
+    );
+    const rewrittenConstraint = await this.rewriteStatement(
+      constraint,
+      i18nRelationPath,
+      fieldNames,
+      langBox,
+      contentLanguage,
+      allLanguages,
+      relationRequested,
+    );
+
+    return { queryStatement: rewrittenQueryStatement, constraint: rewrittenConstraint };
   }
 
-  private rewriteStatement(
+  private async rewriteStatement(
     statement: QueryStatement | undefined,
     i18nRelationPath: string,
     fieldNames: Set<string>,
-    langId: string | undefined,
+    langBox: LangIdBox,
+    contentLanguage: string,
     allLanguages: boolean,
-  ): QueryStatement | undefined {
+    relationRequested: boolean,
+  ): Promise<QueryStatement | undefined> {
     if (!statement) return statement;
 
     const segments = i18nRelationPath.split('.');
@@ -183,22 +218,25 @@ export class CoreAddI18nConstraintService {
 
     const rewritten: QueryStatement = { ...statement };
     if (statement.where !== undefined) {
-      rewritten.where = this.rewriteWhereTree(
+      rewritten.where = await this.rewriteWhereTree(
         statement.where,
         intermediateSegments,
         companionRelation,
         fieldNames,
-        langId,
+        langBox,
+        contentLanguage,
         allLanguages,
         0,
       );
     }
-    if (statement.order !== undefined) {
+    if (Array.isArray(statement.order)) {
       rewritten.order = this.rewriteOrderClauses(
         statement.order,
         intermediateSegments,
         companionRelation,
         fieldNames,
+        allLanguages,
+        relationRequested,
       );
     }
 
@@ -212,46 +250,60 @@ export class CoreAddI18nConstraintService {
    * anywhere under a logical connector is still found. Depth-capped at {@link DEFAULT_MAX_DEPTH},
    * like the DSL validator and the masked-property guard: a node past the cap is returned
    * untouched rather than walked further.
+   *
+   * Runs BEFORE `QueryDslValidator`, on unvalidated client input (same seam as the masked-property
+   * guard): `isWalkableObject` gates every recursion, so a node whose TYPE diverges from what the
+   * DSL declares (not a plain object — a string, a number, an array in `not`'s place, …) is returned
+   * as-is instead of being walked, leaving the validator to reject it with its own path-annotated
+   * error later.
    */
-  private rewriteWhereTree(
+  private async rewriteWhereTree(
     node: WhereClause | undefined,
     pathSegments: string[],
     label: string,
     fieldNames: Set<string>,
-    langId: string | undefined,
+    langBox: LangIdBox,
+    contentLanguage: string,
     allLanguages: boolean,
     depth: number,
-  ): WhereClause | undefined {
+  ): Promise<WhereClause | undefined> {
     if (!node) return node;
     if (depth > DEFAULT_MAX_DEPTH) return node;
+    if (!this.isWalkableObject(node)) return node;
 
-    const source = node as Record<string, unknown>;
+    const source = node;
     const result: Record<string, unknown> = {};
     const collected: Record<string, unknown> = {};
     let hasCollected = false;
 
     for (const [key, value] of Object.entries(source)) {
       if (key === LOGICAL_OPERATOR.AND || key === LOGICAL_OPERATOR.OR) {
-        result[key] = (value as WhereClause[]).map((child) =>
-          this.rewriteWhereTree(
-            child,
-            pathSegments,
-            label,
-            fieldNames,
-            langId,
-            allLanguages,
-            depth + 1,
-          ),
-        );
+        result[key] = Array.isArray(value)
+          ? await Promise.all(
+              value.map((child) =>
+                this.rewriteWhereTree(
+                  child,
+                  pathSegments,
+                  label,
+                  fieldNames,
+                  langBox,
+                  contentLanguage,
+                  allLanguages,
+                  depth + 1,
+                ),
+              ),
+            )
+          : value;
         continue;
       }
       if (key === LOGICAL_OPERATOR.NOT) {
-        result[key] = this.rewriteWhereTree(
+        result[key] = await this.rewriteWhereTree(
           value as WhereClause,
           pathSegments,
           label,
           fieldNames,
-          langId,
+          langBox,
+          contentLanguage,
           allLanguages,
           depth + 1,
         );
@@ -263,12 +315,13 @@ export class CoreAddI18nConstraintService {
         // subtree under any other relation/field key belongs to another table (design D3 rule 2).
         result[key] =
           key === pathSegments[0]
-            ? this.rewriteWhereTree(
+            ? await this.rewriteWhereTree(
                 value as WhereClause,
                 pathSegments.slice(1),
                 label,
                 fieldNames,
-                langId,
+                langBox,
+                contentLanguage,
                 allLanguages,
                 depth + 1,
               )
@@ -287,8 +340,9 @@ export class CoreAddI18nConstraintService {
 
     if (pathSegments.length === 0 && hasCollected) {
       const companionLeaf: Record<string, unknown> = { ...collected };
-      if (!allLanguages && langId !== undefined) {
-        companionLeaf.langId = { eq: langId };
+      if (!allLanguages) {
+        const langId = await this.resolveLangIdLazily(langBox, contentLanguage);
+        if (langId !== undefined) companionLeaf.langId = { eq: langId };
       }
 
       if (label in result) {
@@ -312,26 +366,91 @@ export class CoreAddI18nConstraintService {
   /**
    * Design D4: a top-level `order` clause whose `field` matches the relation path (bare field name
    * at the root, or `<intermediate>.<field>` through a relation) is rewritten to route through the
-   * companion. Every other clause — including a field that merely shares a prefix — is untouched.
+   * companion. Every other clause — including a field that merely shares a prefix, or one whose
+   * shape diverges from `OrderClause` (not an object, a non-string `field`) — is left untouched, the
+   * same "unrecognised shape passes through" contract `rewriteWhereTree` follows.
+   *
+   * A matching clause is rejected instead of rewritten when the companion it would route through
+   * cannot exist: under `Content-Language: *` (design D6 — `add()` writes the companion relation as
+   * `true`, with no scoping `where` to select one row), or, through a relation, when that relation
+   * was not requested (design D7 — the scope node `add()` writes only then). Both errors name the
+   * field the CLIENT sent, never the rewritten companion path — the generic `DrizzleCriteria`
+   * rejection this replaces named the internal path instead, which a client cannot act on.
    */
   private rewriteOrderClauses(
     order: OrderClause[],
     intermediateSegments: string[],
     label: string,
     fieldNames: Set<string>,
+    allLanguages: boolean,
+    relationRequested: boolean,
   ): OrderClause[] {
     const matchPrefix = intermediateSegments.length > 0 ? `${intermediateSegments.join('.')}.` : '';
     const replacePrefix =
       intermediateSegments.length > 0 ? `${intermediateSegments.join('.')}.${label}.` : `${label}.`;
 
     return order.map((clause) => {
-      if (!clause.field.startsWith(matchPrefix)) return clause;
+      const field = this.readStringProperty(clause, 'field');
+      if (field === undefined || !field.startsWith(matchPrefix)) return clause;
 
-      const fieldName = clause.field.slice(matchPrefix.length);
+      const fieldName = field.slice(matchPrefix.length);
       if (fieldName.includes('.') || !fieldNames.has(fieldName)) return clause;
 
-      return { ...clause, field: `${replacePrefix}${fieldName}` };
+      if (allLanguages) {
+        throw new InternalServerErrorException(
+          `Cannot sort by "${field}" — a translated field cannot be sorted when every language is ` +
+            'requested (Content-Language: *).',
+        );
+      }
+      if (!relationRequested) {
+        throw new InternalServerErrorException(
+          `Cannot sort by "${field}" — sorting by it requires requesting the ` +
+            `"${intermediateSegments[0]}" relation.`,
+        );
+      }
+
+      return { ...(clause as OrderClause), field: `${replacePrefix}${fieldName}` };
     });
+  }
+
+  /** Narrows `unknown` to a walkable plain object — same seam as `masked-property-query.guard.ts`. */
+  private isWalkableObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
+  }
+
+  /** Reads a string property off an otherwise-unknown-shaped value, or `undefined` if it is not one. */
+  private readStringProperty(value: unknown, key: string): string | undefined {
+    if (!this.isWalkableObject(value)) return undefined;
+    const property = value[key];
+    return typeof property === 'string' ? property : undefined;
+  }
+
+  /** The same `relations` presence check the generated handler runs before calling `add()` — a
+   * relation requested on EITHER the client's `queryStatement` or the server's `constraint` counts. */
+  private isRelationRequested(
+    relationName: string,
+    queryStatement: QueryStatement | undefined,
+    constraint: QueryStatement | undefined,
+  ): boolean {
+    return Boolean(
+      queryStatement?.relations?.[relationName] || constraint?.relations?.[relationName],
+    );
+  }
+
+  /**
+   * Resolves the request language AT MOST once per `rewriteI18nFieldReferences` call, and only the
+   * first time a translated field reference is actually found — `langBox` is the mutable memo shared
+   * across every `rewriteWhereTree` recursion (and both statements) in that call.
+   */
+  private async resolveLangIdLazily(
+    langBox: LangIdBox,
+    contentLanguage: string,
+  ): Promise<string | undefined> {
+    if (!langBox.resolved) {
+      langBox.value = await this.resolveLangId(contentLanguage);
+      langBox.resolved = true;
+    }
+    return langBox.value;
   }
 
   /**
