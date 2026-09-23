@@ -247,15 +247,13 @@ describe('common/country — sort by a table-i18n field (e2e, M2)', () => {
     );
 
     expect(res.body.errors).toBeDefined();
-    // Design D6: under `*`, `add()`/`rewriteI18nFieldReferences` write the companion relation node
-    // as `true` (no scoping `where` — there is no single displayed translation to sort by), and
-    // `DrizzleCriteria`'s scoped-to-many-order classification (design D5,
-    // `packages/core-back/.../drizzle.criteria.ts`'s `classifyOrderClause`) rejects that shape by
-    // name. This pins the SPECIFIC rejection reason, not a coincidental one: the M2(f) measurement
-    // recorded a DIFFERENT accidental cause (the column not existing, `42703`) that produced the
-    // same generic "an error naming the field" shape for the wrong reason.
+    // Design D6: under `*` there is no single displayed translation to sort by, so
+    // `CoreAddI18nConstraintService.rewriteI18nFieldReferences` rejects a matching `order` clause
+    // itself, before the statement ever reaches `DrizzleCriteria` — naming the field the CLIENT
+    // sent (`name`), never the rewritten internal companion path (`countryI18n.name`), which the
+    // client never learns exists.
     const message = res.body.errors[0].message as string;
-    expect(message).toMatch(/countryI18n\.name/);
-    expect(message).toMatch(/no scoping "where"/i);
+    expect(message).toMatch(/"name"/);
+    expect(message).not.toMatch(/countryI18n/);
   });
 });
