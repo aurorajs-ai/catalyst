@@ -132,13 +132,18 @@
 
 ## 7. Regenerate the consumers
 
-- [ ] 7.1 Rebuild the CLI (`pnpm cli:build`), then regenerate with
+- [x] 7.1 Rebuild the CLI (`pnpm cli:build`), then regenerate with
   `node packages/cli/bin/run.js generate back module --name=<bc>/<module> --force --no-review` the
   backend of `common/country`, `common/administrative-area-level-1`, `-2`, `-3` and
   `business-partner-portal/legal-entity`, and with `generate front module` the frontend of the four
   consumers. Verify the regen log lists the `find`/`get`/`paginate` handlers and the four
   `*.columns.ts`.
-- [ ] 7.2 Reconcile every `.origin` one file at a time, relevance first, then authorship
+  Done. `pnpm cli:build` OK. Backend regen touched the 15 expected `find`/`get`/`paginate` handlers
+  (5 modules × 3) with one `rewriteI18nFieldReferences(...)` call each, plus lock files. Frontend
+  regen touched the 4 expected `*.columns.ts` (country's own list needed no change — D10, already
+  declared the flags). No BC-scope file (`*.seed.ts`, `*.navigation.ts`, `*-icons.providers.ts`)
+  changed.
+- [x] 7.2 Reconcile every `.origin` one file at a time, relevance first, then authorship
   (`.claude/skills/catalyst-cli/SKILL.md`, `references/origin-conciliation.md`, HR-CODEGEN-001). Accept
   only this change's hunks (the rewrite calls, the restored column flags). Reject drift, including the
   hunks T-182 already rejected (`*-form.component.ts`, `legal-entity-detail.component.ts`, the
@@ -146,6 +151,18 @@
   the regen rewrites with no `.origin` (`<bc>.seed.ts`, `<bc>.navigation.ts`, `<bc>-icons.providers.ts`)
   and revert them unless the change is this task's. Verify `catalyst origin list` is empty and
   `git status` shows only the expected files.
+  Done. 11 `.origin` files produced across backend+frontend regens, all rejected as unrelated drift
+  (verified hunk by hunk): backend — `common-create-country(ies).service.ts`,
+  `common-delete-country-by-id.service.ts`, `common-create-countries.{controller,resolver}.ts`
+  (prettier union-type reflow / unrelated `ContentLanguage` addition to a create path, out of this
+  change's scope per design.md non-goals), `business-partner-portal-{create,update-by-id}-legal-entity.handler.ts`
+  and `business-partner-portal.seeder.ts` (BR-BPP-LEGAL-ENTITY-001 hand-written logic and the
+  key-value seeder wiring — the same hunks T-182 already rejected). Frontend —
+  `administrative-area-level-{1,2,3}-form.component.ts` (the `itemLabelOf` nullable-name
+  customization) and `legal-entity-{detail,form}.component.ts` (the `#region customizations`
+  incomplete-configuration alert and the `itemLabelOf` coercion — genuine preservation regions, kept
+  intact). `catalyst origin list` is empty; `git status` shows only the 15 handlers, the 4
+  `*.columns.ts`, and the module lock files.
 - [ ] 7.3 Run the e2e files of 1.1-1.4. Verify all are GREEN (the `*` sort and the unrequested-relation
   sort fail with the expected messages), then update § Measurements M1-M4 with the green result. Also
   run `administrative-area-level-1-country-relation.e2e-spec.ts` and
