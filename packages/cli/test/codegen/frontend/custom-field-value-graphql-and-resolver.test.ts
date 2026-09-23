@@ -11,6 +11,7 @@
  */
 
 import { expect } from 'chai';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
@@ -92,6 +93,30 @@ describe('frontend codegen — GraphQL document + detail resolver (hasCustomFiel
     it('does NOT select customFieldValues for a module without hasCustomFields', () => {
       const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(PLAIN_SCHEMA));
       expect(rendered).to.not.contain('customFieldValues');
+    });
+
+    // add-encrypted-custom-field-type, design.md M2/D4: the fragment's customFieldValues block is
+    // a HARDCODED list, not built from getCustomFieldValueProperties — adding valueEncrypted to
+    // the property list must NOT select it. Proven non-tautological below: the same assertion
+    // fails once the template is mutated to add the field (design.md M2's own proof requirement).
+    it('does NOT select valueEncrypted, still selects id/definitionId (design.md M2/D4)', () => {
+      const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.contain('id\n');
+      expect(rendered).to.contain('definitionId\n');
+      expect(rendered).to.not.contain('valueEncrypted');
+    });
+
+    it('the assertion above is not tautological — it fails if the template selected valueEncrypted', () => {
+      const original = readFileSync(GRAPHQL_TEMPLATE, 'utf8');
+      const mutated = original.replace('    valueOptionIds\n', '    valueOptionIds\n    valueEncrypted\n');
+      expect(mutated).to.not.equal(original); // the replace actually matched something
+      writeFileSync(GRAPHQL_TEMPLATE, mutated);
+      try {
+        const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+        expect(rendered).to.contain('valueEncrypted');
+      } finally {
+        writeFileSync(GRAPHQL_TEMPLATE, original);
+      }
     });
   });
 

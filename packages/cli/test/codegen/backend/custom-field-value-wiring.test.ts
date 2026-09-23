@@ -98,6 +98,10 @@ describe('backend codegen — customFieldValues GraphQL/FieldSchema/resolver wir
       expect(rendered).to.contain('valueNumber: GraphQLFloat');
       expect(rendered).to.contain('valueBoolean: GraphQLBoolean');
       expect(rendered).to.contain('valueOptionIds: [ID!]');
+      // add-encrypted-custom-field-type, design.md D1: nullable, no `!` suffix — a client
+      // selecting it explicitly gets `null`, never the ciphertext (D4).
+      expect(rendered).to.contain('valueEncrypted: GraphQLString');
+      expect(rendered).to.not.contain('valueEncrypted: GraphQLString!');
     });
 
     it('does NOT emit customFieldValues or the value type when hasCustomFields is absent', () => {
@@ -131,6 +135,13 @@ describe('backend codegen — customFieldValues GraphQL/FieldSchema/resolver wir
       );
       expect(rendered).to.match(/name:\s*'valueText'/);
       expect(rendered).to.match(/name:\s*'valueNumber'/);
+    });
+
+    it('declares the valueEncrypted entry typed encrypted, nullable (design.md D1 — masked on every format pass)', () => {
+      const rendered = render(FIELD_SCHEMA_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(
+        /name:\s*'valueEncrypted',\s*\n\s*type:\s*'encrypted',\s*\n\s*nullable:\s*true,/,
+      );
     });
 
     it('does NOT emit a customFieldValues relation entry or target array when hasCustomFields is absent', () => {
