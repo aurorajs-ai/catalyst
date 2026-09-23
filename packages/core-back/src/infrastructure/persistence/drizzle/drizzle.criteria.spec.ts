@@ -653,7 +653,24 @@ describe('DrizzleCriteria', () => {
   // Design D5 — classification. Every case must fail if the classification
   // logic breaks: no mock of `translate()` itself.
   describe('scoped to-many order — classification (design D5)', () => {
-    it('a to-one dot-path only stays on the core engine, unchanged from today', () => {
+    it('a to-one dot-path over a REAL relation only stays on the core engine, unchanged from today', () => {
+      // `administrativeAreaLevel1.country` is a genuine to-one relation in the fixture registry —
+      // exercises `classifyOrderClause`'s RESOLVED `to-one` branch (`hops.length === 1`), not the
+      // unknown-relation branch (see the dedicated case right below for that one).
+      const dsl: QueryStatement = { order: [{ field: 'country.name', dir: 'asc' }] };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('administrativeAreaLevel1'),
+      );
+      expect(translated.engine).toBe('core');
+    });
+
+    it('a dot-path naming an UNKNOWN relation, alone (no to-many clause in the list), also stays on the core engine', () => {
+      // `country` has no `role` relation in the fixture registry — exercises
+      // `classifyOrderClause`'s unknown-relation branch (`kind: 'to-one'`, `hops: []`). Distinct
+      // from the mixed-list case below: here the list has NO to-many clause at all, so the plan is
+      // computed but discarded — routing never touches `assertScopedOrderPlansAreSafe`.
       const dsl: QueryStatement = { order: [{ field: 'role.name', dir: 'asc' }] };
       const translated = criteria.translate(dsl, undefined, relationsContextFor('country'));
       expect(translated.engine).toBe('core');
@@ -788,13 +805,13 @@ describe('DrizzleCriteria', () => {
       expect(translated.engine).toBe('core');
     });
 
-    // Spec-conformity finding 1: a MIXED list (a real scoped to-many clause alongside a dot-path
-    // naming an UNKNOWN relation) used to fall through `classifyOrderClause`'s unknown-relation
-    // branch as `{ kind: 'to-one', hops: [] }` — indistinguishable, once inside
-    // `buildScopedOrderByCallback`, from a genuinely PLAIN column, so it silently ordered by the
-    // ROOT table's own `id` column instead of failing. A to-one-only list (no to-many clause at
-    // all) is UNCHANGED: it still routes to the core-builder fallback, whose OWN "Unknown relation"
-    // error already names the field (see the `order-by-relation dot-path` repository spec).
+    // A MIXED list (a real scoped to-many clause alongside a dot-path naming an UNKNOWN relation)
+    // must reject the unknown relation by name: `classifyOrderClause`'s unknown-relation branch
+    // returns `{ kind: 'to-one', hops: [] }`, indistinguishable from a genuinely PLAIN column once
+    // inside `buildScopedOrderByCallback` — `assertScopedOrderPlansAreSafe` closes that gap. A
+    // to-one-only list (no to-many clause at all) still routes to the core-builder fallback, whose
+    // OWN "Unknown relation" error already names the field (see the `order-by-relation dot-path`
+    // repository spec).
     it('rejects an unknown relation in a dot-path when the list also contains a scoped to-many clause', () => {
       const dsl: QueryStatement = {
         relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
@@ -806,6 +823,88 @@ describe('DrizzleCriteria', () => {
       expect(() => criteria.translate(dsl, undefined, relationsContextFor('country'))).toThrow(
         /bogusRel\.id/,
       );
+    });
+
+    // A to-one chain longer than one relation hop, sharing an `order` list with a genuine scoped
+    // to-many clause, must be rejected by name instead of compiling into
+    // `buildScopedOrderByCallback`'s unbounded hop loop (masked-property exposure via an unbounded
+    // correlated join, e.g. a cycle in the relations registry). A single-hop to-one clause in the
+    // SAME list must still compile — the cap is "more than one hop", not "any hop at all".
+    it('rejects a to-one dot-path longer than one relation hop when the list also contains a scoped to-many clause', () => {
+      // A two-hop cycle: `oneA` and `oneB` point at each other, so the dot-path can be made
+      // arbitrarily long — the cap must reject it by LENGTH, not by detecting the cycle.
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: {
+          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+          oneA: { relationType: 'one', targetTableName: 'a' } as never,
+        },
+        tablesRelations: {
+          countryI18n: { relations: {} },
+          a: { relations: { oneB: { relationType: 'one', targetTableName: 'b' } as never } },
+          b: { relations: { oneA: { relationType: 'one', targetTableName: 'a' } as never } },
+        },
+      };
+      const dsl: QueryStatement = {
+        relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'oneA.oneB.oneA.oneB.secret', dir: 'asc' },
+        ],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(
+        /oneA\.oneB\.oneA\.oneB\.secret/,
+      );
+    });
+
+    it('keeps a single-hop to-one clause in a mixed list on the scoped path (the cap is "more than one hop")', () => {
+      const dsl: QueryStatement = {
+        relations: {
+          country: { relations: { countryI18n: { where: { langId: { eq: EN_LANG_ID } } } } },
+        },
+        order: [
+          { field: 'country.countryI18n.name', dir: 'asc' },
+          { field: 'country.rowId', dir: 'asc' },
+        ],
+      };
+      const translated = criteria.translate(
+        dsl,
+        undefined,
+        relationsContextFor('administrativeAreaLevel1'),
+      ) as DrizzleRqbTranslation;
+      expect(translated.engine).toBe('rqb');
+      expect(typeof translated.orderBy).toBe('function');
+    });
+
+    it('rejects a dot-path crossing a many-to-many ("through"/pivot) relation', () => {
+      // `tags` carries its OWN scoping `where` (unlike the "no scoping where" cases above), so a
+      // registry lacking the `throughTable` check would classify it as an ordinary `to-many` plan
+      // and let `translate()` return successfully — the throw below proves the rejection is the
+      // `throughTable` guard, not a coincidental "no scoping where" match on the same field name.
+      const relationsContext: DrizzleRelationsContext = {
+        tableRelations: {
+          countryI18n: { relationType: 'many', targetTableName: 'countryI18n' } as never,
+          tags: {
+            relationType: 'many',
+            targetTableName: 'tags',
+            throughTable: {} as never,
+          } as never,
+        },
+        tablesRelations: {
+          countryI18n: { relations: {} },
+          tags: { relations: {} },
+        },
+      };
+      const dsl: QueryStatement = {
+        relations: {
+          countryI18n: { where: { langId: { eq: EN_LANG_ID } } },
+          tags: { where: { id: { eq: 'x' } } },
+        },
+        order: [
+          { field: 'countryI18n.name', dir: 'asc' },
+          { field: 'tags.name', dir: 'asc' },
+        ],
+      };
+      expect(() => criteria.translate(dsl, undefined, relationsContext)).toThrow(/tags\.name/);
     });
   });
 
@@ -871,10 +970,10 @@ describe('DrizzleCriteria', () => {
     });
   });
 
-  // Spec-conformity finding 2: before the fix, an unknown column silently compiled into a
-  // syntactically-broken (own-companion) or column-less (root) `order by`, instead of failing
-  // loudly and naming the field — Postgres 42601 for the companion case, an empty identifier for
-  // the root case. Both must now throw BEFORE any SQL reaches the database.
+  // An unknown column at the end of a scoped path, or an unknown plain root column in a mixed
+  // list, must throw BEFORE any SQL reaches the database — naming the field — rather than compile
+  // into a syntactically-broken (companion case, Postgres 42601) or column-less (root case, empty
+  // identifier) `order by`.
   describe('scoped to-many order — unknown column is rejected before SQL is built (design D5)', () => {
     it('rejects an unknown column at the end of a scoped to-many path', () => {
       const dsl: QueryStatement = {
