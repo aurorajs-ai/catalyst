@@ -91,4 +91,28 @@ describe('buildCustomFieldCaptureModel', () => {
 
     expect(model['text-1']).toBe('');
   });
+
+  // add-encrypted-custom-field-type, design.md D5: the input always starts empty — the API
+  // never returns the stored value, so there is nothing to seed it with, whether or not a row
+  // exists for the definition.
+  it('seeds an encrypted definition with the empty string when no row matches', () => {
+    const definitions: CustomFieldCaptureDefinition[] = [
+      definition({ definitionId: 'enc-1', type: 'encrypted' }),
+    ];
+
+    const model = buildCustomFieldCaptureModel(definitions, []);
+
+    expect(model['enc-1']).toBe('');
+  });
+
+  it('seeds an encrypted definition with the empty string even when a persisted row exists for it', () => {
+    const definitions: CustomFieldCaptureDefinition[] = [
+      definition({ definitionId: 'enc-1', type: 'encrypted' }),
+    ];
+    const rows: CustomFieldValueRow[] = [{ definitionId: 'enc-1' }];
+
+    const model = buildCustomFieldCaptureModel(definitions, rows);
+
+    expect(model['enc-1']).toBe('');
+  });
 });

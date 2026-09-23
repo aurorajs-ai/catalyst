@@ -49,8 +49,8 @@ Runner: `pnpm --filter aurora-back test:e2e -- test/acceptance/fixture/custom-fi
 
 ## 7. Packager mirror and documentation
 
-- [ ] 7.1 Regenerate the scaffold mirror with `node scripts/packager/publish.mjs`; never hand-edit `packages/cli/src/templates/{frontend,backend,monorepo}`. Verify: `pnpm test:packager` passes and `git status --porcelain packages/cli/src/templates` shows only the mirrored `@aurora` data-table and capture-form files.
-- [ ] 7.2 Update the present-state docs of the capability: the custom-fields section of `backend/.claude/skills/catalyst-tools/SKILL.md` (type list, ENCRYPTED stored in `valueEncrypted` as ciphertext, masked on read, recovered with `findByParentId` + `Crypt.decryptWithAuroraPrivateKey`, write-only in the form, cannot be cleared from the form) and the `custom-field-definition` row of `cliter/tools/CONTEXT.md`. Then run `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify: both files list ENCRYPTED and `REGISTRY.md` is current.
+- [x] 7.1 Regenerate the scaffold mirror with `node scripts/packager/publish.mjs`; never hand-edit `packages/cli/src/templates/{frontend,backend,monorepo}`. Verify: `pnpm test:packager` passes and `git status --porcelain packages/cli/src/templates` shows only the mirrored `@aurora` data-table and capture-form files.
+- [x] 7.2 Update the present-state docs of the capability: the custom-fields section of `backend/.claude/skills/catalyst-tools/SKILL.md` (type list, ENCRYPTED stored in `valueEncrypted` as ciphertext, masked on read, recovered with `findByParentId` + `Crypt.decryptWithAuroraPrivateKey`, write-only in the form, cannot be cleared from the form) and the `custom-field-definition` row of `cliter/tools/CONTEXT.md`. Then run `.claude/skills/catalyst-update-skill-registry/SKILL.md`. Verify: both files list ENCRYPTED and `REGISTRY.md` is current.
 
 ## 8. Verification
 
