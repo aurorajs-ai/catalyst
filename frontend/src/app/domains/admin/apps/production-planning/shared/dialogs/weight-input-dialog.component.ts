@@ -20,8 +20,8 @@ import { KilogramsInputDirective } from '../directives/kilograms-input.directive
   imports: [
     FormsModule,
     TranslocoDirective,
-    NgIcon,
     HlmButtonImports,
+    NgIcon,
     HlmDialogImports,
     HlmInputImports,
     KilogramsInputDirective,
@@ -30,35 +30,44 @@ import { KilogramsInputDirective } from '../directives/kilograms-input.directive
     <div *transloco="let t; scope: 'production-planning'">
       <div hlmDialogHeader>
         <h3
-          class="text-lg font-semibold"
+          class="flex items-center gap-2 text-lg font-semibold"
           hlmDialogTitle
         >
+          <ng-icon
+            name="lucideScale"
+            aria-hidden="true"
+          />
           {{ t('production-planning.shared.WeightDialogTitle') }}
         </h3>
         <p hlmDialogDescription>{{ t('production-planning.shared.WeightDialogDescription') }}</p>
       </div>
 
-      <div class="relative py-2">
-        <input
-          class="h-14 pr-9 text-lg"
-          type="number"
-          min="0"
-          step="0.001"
-          [ngModel]="weightGrams()"
-          [placeholder]="'0,000'"
-          hlmInput
-          auKilogramsInput
-          (ngModelChange)="weightGrams.set($event)"
-        />
-        <ng-icon
-          name="lucideScale"
-          class="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2"
-        />
+      <div class="py-2">
+        <div class="relative">
+          <input
+            type="number"
+            class="h-14 pr-14 text-lg"
+            [attr.aria-label]="t('production-planning.shared.WeightDialogTitle')"
+            [ngModel]="weightGrams()"
+            [placeholder]="'0,000'"
+            min="0"
+            step="0.001"
+            hlmInput
+            auKilogramsInput
+            (ngModelChange)="weightGrams.set($event)"
+          />
+          <span
+            aria-hidden="true"
+            class="text-foreground pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-lg font-semibold"
+          >
+            kg
+          </span>
+        </div>
       </div>
 
       <div
-        hlmDialogFooter
         class="mt-2 flex gap-2"
+        hlmDialogFooter
       >
         <button
           class="h-12 flex-1"
@@ -70,8 +79,8 @@ import { KilogramsInputDirective } from '../directives/kilograms-input.directive
         </button>
         <button
           class="h-12 flex-1"
-          hlmBtn
           [disabled]="!isValid()"
+          hlmBtn
           (click)="confirm()"
         >
           {{ t('production-planning.shared.Continue') }}

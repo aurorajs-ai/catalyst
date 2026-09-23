@@ -22,6 +22,9 @@ export interface FinishableEvent {
  * (no `next`, no error) — callers should `subscribe()` without an error
  * handler expecting a thrown cancellation.
  */
+// explicit width: the overlay pane shrinks to content, so a max-width alone never widens it
+const FINISH_DIALOG_CLASS = 'w-[min(92vw,32rem)] sm:max-w-none';
+
 @Service()
 export class FinishEventFlowService {
   private readonly dialog = inject(HlmDialogService);
@@ -30,7 +33,10 @@ export class FinishEventFlowService {
 
   start(event: FinishableEvent): Observable<true> {
     const weight$: Observable<number | undefined> = requiresWeightDialog(event)
-      ? (this.dialog.open(WeightInputDialog).closed$ as Observable<number | undefined>).pipe(
+      ? (
+          this.dialog.open(WeightInputDialog, { contentClass: FINISH_DIALOG_CLASS })
+            .closed$ as Observable<number | undefined>
+        ).pipe(
           first(),
           filter((value): value is number => value != null && value > 0),
         )
@@ -39,9 +45,8 @@ export class FinishEventFlowService {
     return weight$.pipe(
       switchMap((weight) =>
         (
-          this.dialog.open(FinishEventDialog).closed$ as Observable<
-            FinishEventDialogResult | undefined
-          >
+          this.dialog.open(FinishEventDialog, { contentClass: FINISH_DIALOG_CLASS })
+            .closed$ as Observable<FinishEventDialogResult | undefined>
         ).pipe(
           first(),
           map((reason) => buildFinishProductionPayload(event.id, weight, reason)),

@@ -90,7 +90,7 @@ interface IssueTypeOption {
         </button>
         <button
           class="h-14 justify-start text-base"
-          [variant]="typeStop() === typeStopEnum.ISSUE ? 'destructive' : 'outline'"
+          [variant]="typeStop() === typeStopEnum.ISSUE ? 'default' : 'outline'"
           hlmBtn
           (click)="selectTypeStop(typeStopEnum.ISSUE)"
         >
@@ -102,7 +102,7 @@ interface IssueTypeOption {
         </button>
         <button
           class="h-14 justify-start text-base"
-          [variant]="typeStop() === typeStopEnum.OTHER ? 'secondary' : 'outline'"
+          [variant]="typeStop() === typeStopEnum.OTHER ? 'default' : 'outline'"
           hlmBtn
           (click)="selectTypeStop(typeStopEnum.OTHER)"
         >

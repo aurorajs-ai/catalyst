@@ -230,7 +230,7 @@
   },
   "shared": {
     "WeightDialogTitle": "Peso producido",
-    "WeightDialogDescription": "Introduce el peso de la materia procesada (kg):",
+    "WeightDialogDescription": "Escribe el peso en kilos, no en gramos. Ejemplo: 12,5 kg.",
     "Continue": "Continuar",
     "FinishEventDialogTitle": "Finalizar evento",
     "SelectReason": "Selecciona el motivo de finalización:",
