@@ -20,16 +20,14 @@ import {
  * `custom-field-column.ts`, and this module depends on both).
  */
 export interface CustomFieldFilterMeta {
-  readonly type: CustomFieldValueType;
+  // No synthetic column ever exists for an ENCRYPTED definition (mergeCustomFieldColumns filters
+  // it out before this map is built), so this excludes it — the compiler rejects an encrypted
+  // filter target at every call site instead of a runtime check catching it here.
+  readonly type: Exclude<CustomFieldValueType, 'encrypted'>;
   /** select/multiselect ONLY — client-side term→optionId(s) resolver. */
   readonly resolveOptionIds?: (term: string) => string[];
 }
 
-// add-encrypted-custom-field-type, design.md D4: keyed by Exclude<..., 'encrypted'> — no
-// synthetic column ever exists for an ENCRYPTED definition (mergeCustomFieldColumns filters it
-// out), so the compiler rejects an encrypted filter target here; the runtime guard right below
-// (`resolveCustomFieldFilter`'s encrypted branch) is the fail-closed net for a caller that
-// constructs the lookup by hand.
 const VALUE_COLUMN_BY_TYPE: Record<Exclude<CustomFieldValueType, 'encrypted'>, CustomFieldValueColumn> = {
   text: 'valueText',
   number: 'valueNumber',
@@ -97,17 +95,6 @@ export function resolveCustomFieldFilter(
       valueColumn: 'valueBoolean',
       condition: { eq: filter.value === 'true' },
     };
-  }
-
-  if (meta.type === 'encrypted') {
-    // Unreachable in production: no synthetic column ever exists for an ENCRYPTED definition
-    // (mergeCustomFieldColumns filters it out before this function's caller ever builds a
-    // lookup entry for it). Fail loudly rather than silently emit a filter with an undefined
-    // valueColumn — a predicate on the encrypted column would be an oracle over the stored
-    // value (spec `custom-field-search`).
-    throw new Error(
-      `resolveCustomFieldFilter: an ENCRYPTED definition is never filterable (definitionId=${definitionId})`,
-    );
   }
 
   const condition =
