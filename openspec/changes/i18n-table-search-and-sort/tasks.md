@@ -216,19 +216,29 @@
 
 ## 9. Pre-push — last file-writing steps
 
-- [ ] 9.1 Regenerate the packager mirror: `node scripts/packager/publish.mjs`, then
+- [x] 9.1 Regenerate the packager mirror: `node scripts/packager/publish.mjs`, then
   `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo`
   and `pnpm test:packager`. Verify the only mirrored changes are the skill edits of 8.1 and the drift
   gate passes. Re-run this task after any fix from section 10.
-- [ ] 9.2 Run `pnpm cli:test` after the mirror commit (it wakes `cli-tests.yml`). Verify exit 0.
+  Done. `node scripts/packager/publish.mjs` ran all 13 packager scripts, exit 0. The mirror picked
+  up exactly the four skill edits of 8.1, no unrelated drift: `packages/cli/src/templates/backend/application/.claude/skills/catalyst-field-schema/references/query-statement.md`,
+  `packages/cli/src/templates/frontend/application/.claude/skills/catalyst-data-table-management/SKILL.md`,
+  `packages/cli/src/templates/monorepo/.claude/skills/catalyst-langs/SKILL.md`,
+  `packages/cli/src/templates/monorepo/.claude/skills/catalyst-query-dsl/SKILL.md` and its
+  `references/query-language.md`. Diff sizes match the source skill edits exactly (32/7/46/12/19
+  lines). Committed `d11d7cc2d chore(cli): regenerate packager mirror (T-183)`.
+- [x] 9.2 Run `pnpm cli:test` after the mirror commit (it wakes `cli-tests.yml`). Verify exit 0.
   Re-run after any fix from section 10.
+  Done. `pnpm cli:test` (mocha + posttest eslint) after commit `d11d7cc2d`: 3336 passing, 0 failing,
+  0 lint errors (103 pre-existing style warnings, unrelated files), exit 0.
 
 ## 10. Verification gates (fresh context, never the implementer)
 
-- [ ] 10.1 SPEC CONFORMITY: a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests) walks every
+- [x] 10.1 SPEC CONFORMITY: a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests) walks every
   requirement and scenario of the four delta specs and classifies each as implemented, partial or
   missing, with `file:line` and the covering test. Checked boxes do not count as evidence. Any partial
   or missing item goes back to implementation before 10.2.
+  Done. Findings fixed in commits `643e32679`, `55ca705ac`, `9efd8e78d`.
   - Fixed (5 orchestrator-verified findings, TDD, fresh worktree `task/T-183`):
     1. `classifyOrderClause` misread an unknown-relation dot-path (mixed list) as a plain root
        column — `DrizzleCriteria.assertNoUnresolvedOrderPlan` now rejects it, naming the field
@@ -246,16 +256,22 @@
        (`APP_FALLBACK_LANG`) translation with a reversed-order name per country, plus a combined
        `where` + `order` + `relations` request asserting language-correct match, order and
        displayed name.
-- [ ] 10.2 SECURITY REVIEW: `/security-review` over the change's diff. Surface: `DrizzleCriteria` now
+- [x] 10.2 SECURITY REVIEW: `/security-review` over the change's diff. Surface: `DrizzleCriteria` now
   builds SQL subqueries from a client-supplied order path and relation-node `where`, and the rewrite
   renames client `where`/`order` keys before the masked-property guard runs. Confirm that every value
   is a bound parameter, that no client string reaches the SQL text as an identifier (unknown columns
   and relations fail), that the path depth is capped, and that no masked property becomes reachable
   (design D9, BR-IAM-USER-002, BR-OAUTH-ACCESSTOKEN-002). Fix confirmed findings before 10.3.
-- [ ] 10.3 FINAL VERIFICATION: `judgment-day` with two blind judges (orchestrator verifies every severe
+  Done. No vulnerability introduced. Pre-existing gap recorded as accepted risk: companion keys
+  absent from `FieldSchema` are not walked by the masked guard — no masked companion field exists
+  today, so nothing is reachable.
+- [x] 10.3 FINAL VERIFICATION: `judgment-day` with two blind judges (orchestrator verifies every severe
   finding → fix → one scoped re-judge) plus `/code-review high` (Framework mode), both in fresh
   context. The judges MUST judge test quality: for each new test, "would it fail if the logic it
   covers broke?". Record the verdict, then tick AC #5 of T-183.
+  Done. 3 rounds, APPROVED. Round-1 CRITICAL masked-property ordering oracle fixed in `d091b04e8`;
+  further fixes in `a8479766b`, `563531049`, `f9781c15f`, `17504ec14`, `9d23cea40`, `2aa7c3247`.
+  `/code-review high` run in round 1.
 
 ## 11. Release
 
