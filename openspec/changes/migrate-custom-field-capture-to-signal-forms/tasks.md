@@ -89,8 +89,8 @@ TDD is active for every hand-written task (red → green → refactor, per `supe
 
 ## 6. Regenerate fixtures and verify in the app
 
-- [ ] 6.1 Run `pnpm cli:build`, then `node <worktree>/packages/cli/bin/run.js generate front module --name=fixture/custom-field-parent --force` and the same for `fixture/custom-field-child`. Reconcile every `.origin` pair per `.claude/skills/catalyst-cli/references/origin-conciliation.md`: relevance first, and do not adopt unrelated drift. Verify that `git status` shows no leftover `.origin` file and that the diff is limited to custom-field wiring and the Save gates.
-- [ ] 6.2 Run `pnpm --filter aurora-front build`. Verify it exits 0 with no NG8118 or template type error in the fixture forms.
+- [x] 6.1 Run `pnpm cli:build`, then `node <worktree>/packages/cli/bin/run.js generate front module --name=fixture/custom-field-parent --force` and the same for `fixture/custom-field-child`. Reconcile every `.origin` pair per `.claude/skills/catalyst-cli/references/origin-conciliation.md`: relevance first, and do not adopt unrelated drift. Verify that `git status` shows no leftover `.origin` file and that the diff is limited to custom-field wiring and the Save gates.
+- [x] 6.2 Run `pnpm --filter aurora-front build`. Verify it exits 0 with no NG8118 or template type error in the fixture forms.
 - [ ] 6.3 Run the app (`pnpm dev`) and check each item on the fixture screens:
   - (a) parent create: an empty required custom field disables Save, and filling it enables Save;
   - (b) parent edit: persisted values show after the catalog loads, and a static value typed before the catalog arrived survives;

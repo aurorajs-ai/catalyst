@@ -2,10 +2,19 @@
  * @aurora-catalyst-generated
  * @source cliter/fixture/custom-field-child.aurora.yaml
  */
-import { Component, computed, inject, input, linkedSignal, output, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { CustomFieldCaptureForm, CustomFieldCatalogService, ValidationMessagePipe } from '@aurora';
+import { applyEach, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import {
+  buildCustomFieldCaptureModel,
+  buildCustomFieldSubmission,
+  customFieldCaptureEntrySchema,
+  CustomFieldCaptureForm,
+  CustomFieldCatalogService,
+  mergeCustomFieldCaptureModel,
+  ValidationMessagePipe,
+  type CustomFieldCaptureValue,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -79,9 +88,8 @@ import { type FixtureCustomFieldChild } from '@src/src/app/aurora.types';
         </hlm-field>
       </form>
       <au-custom-field-capture-form
-        #customFields
+        [fields]="signalForm.customFieldValues"
         [groups]="customFieldGroups()"
-        [values]="customFieldValuesInitial()"
       />
     </ng-container>
   `,
@@ -103,7 +111,7 @@ export class CustomFieldChildFormEmbedComponent {
   readonly save = output<FixtureCustomFieldChild>();
   readonly cancel = output<void>();
 
-  // custom fields (complete-custom-fields-capability, group 2, task 2.3)
+  // custom fields (migrate-custom-field-capture-to-signal-forms, D1-D4)
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
   private readonly customFieldCatalog = toSignal(
     this.customFieldCatalogService.fetch('FixtureCustomFieldChild'),
@@ -118,31 +126,67 @@ export class CustomFieldChildFormEmbedComponent {
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
-  // may be null, not only the list itself — but `<au-custom-field-capture-
-  // form>`'s `values` input requires non-null elements.
+  // may be null, not only the list itself — the value must be filtered
+  // before it feeds `buildCustomFieldCaptureModel`.
   protected readonly customFieldValuesInitial = computed(() =>
     (this.initial()?.customFieldValues ?? []).filter(
       (value): value is NonNullable<typeof value> => value != null,
     ),
   );
-  private readonly customFields = viewChild(CustomFieldCaptureForm);
-  // Public: the generated list shell's embedded-dialog gate (dialog-frame.eta)
-  // reads these through an external `#form` viewChild.
-  readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
-  readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
+  /* D1: the entry schema (applyEach, below) and D3's buildCustomFieldSubmission
+     both read the current catalog off signals — a late-arriving or changed
+     catalog re-evaluates without rebuilding the form (AC#2). */
+  private readonly customFieldDefinitions = computed(() =>
+    this.customFieldGroups().flatMap((group) => group.definitions),
+  );
+  private readonly customFieldDefinitionsById = computed(
+    () =>
+      new Map(
+        this.customFieldDefinitions().map((definition) => [definition.definitionId, definition]),
+      ),
+  );
+  /* D4: the value every `customFieldValues` field is seeded FROM for the
+     current catalog. Feeds both the model seed (below) and D3's
+     "differs from seed" comparison in buildCustomFieldSubmission. */
+  private readonly customFieldSeed = computed(() =>
+    buildCustomFieldCaptureModel(this.customFieldDefinitions(), this.customFieldValuesInitial()),
+  );
 
   // form
-  protected readonly model = linkedSignal<{
-    id: string | null;
-    code: string;
-    name: string;
-  }>(() => {
-    const init = this.initial();
-    return {
-      id: init?.id ?? null,
-      code: init?.code ?? '',
-      name: init?.name ?? '',
-    };
+  protected readonly model = linkedSignal<
+    {
+      initial: FixtureCustomFieldChild | null;
+      customFieldSeed: Record<string, CustomFieldCaptureValue>;
+    },
+    {
+      id: string | null;
+      code: string;
+      name: string;
+      customFieldValues: Record<string, CustomFieldCaptureValue>;
+    }
+  >({
+    source: () => ({
+      initial: this.initial(),
+      customFieldSeed: this.customFieldSeed(),
+    }),
+    computation: (source, previous) => {
+      if (previous && previous.source.initial === source.initial) {
+        return {
+          ...previous.value,
+          customFieldValues: mergeCustomFieldCaptureModel(
+            previous.value.customFieldValues,
+            source.customFieldSeed,
+          ),
+        };
+      }
+      const init = source.initial;
+      return {
+        id: init?.id ?? null,
+        code: init?.code ?? '',
+        name: init?.name ?? '',
+        customFieldValues: source.customFieldSeed,
+      };
+    },
   });
 
   readonly signalForm = form(this.model, (path) => {
@@ -150,6 +194,10 @@ export class CustomFieldChildFormEmbedComponent {
     maxLength(path.code, 64);
     required(path.name);
     maxLength(path.name, 128);
+    applyEach(
+      path.customFieldValues,
+      customFieldCaptureEntrySchema(this.customFieldDefinitionsById),
+    );
   });
 
   submit(): void {
@@ -157,10 +205,15 @@ export class CustomFieldChildFormEmbedComponent {
     // only when the form is valid. The parent FK is injected here because it is
     // not part of the embedded form model.
     submit(this.signalForm, async () => {
+      const { customFieldValues, ...modelRest } = this.model();
       const payload = {
-        ...this.model(),
+        ...modelRest,
         parentId: this.parentValue(),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: buildCustomFieldSubmission(
+          this.customFieldDefinitions(),
+          customFieldValues,
+          this.customFieldSeed(),
+        ),
       } as unknown as FixtureCustomFieldChild;
       this.save.emit(payload);
     });
