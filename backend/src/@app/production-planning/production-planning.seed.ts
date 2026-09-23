@@ -8,7 +8,7 @@ import { ProductionPlanningKeysEnum } from '@app/production-planning/shared/inde
 export const boundedContexts = [
   {
     id: '4a251839-daee-50c9-923c-9ac95e8a149c',
-    name: 'ProductionPlanning',
+    name: 'Production Planning',
     root: 'production-planning',
     sort: 0,
     isActive: true,
