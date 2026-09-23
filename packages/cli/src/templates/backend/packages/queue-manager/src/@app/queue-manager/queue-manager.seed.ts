@@ -10,7 +10,7 @@
 export const boundedContexts = [
   {
     id: 'c7c4c096-3701-5bf7-a3c8-98ea897be45e',
-    name: 'QueueManager',
+    name: 'Queue Manager',
     root: 'queue-manager',
     sort: 0,
     isActive: true,
