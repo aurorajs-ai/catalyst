@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 21:50'
+updated_date: '2026-09-23 14:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -35,6 +35,9 @@ Test command: pnpm --filter aurora-back test -- business-partner-portal
 Files to touch:
 - backend/src/@bridges/business-partner-portal/
 - backend/src/@app/business-partner-portal/shared/
+- backend/src/@bridges/bridges.module.ts
+- backend/src/@bridges/providers/business-partner-projector.bridge.ts
+- backend/src/@api/partner/, backend/src/@app/partner/, backend/src/@bridges/partner/, cliter/partner/ (removal)
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -49,6 +52,7 @@ Files to touch:
 - [ ] #8 Los datos sincronizados son editables en el portal bajo la responsabilidad del usuario: ningún campo se bloquea, y un cambio posterior de ese proveedor en SAP sobrescribe la edición local, con test que lo prueba
 - [ ] #9 Las direcciones de SAP se casan por externalId: una existente se actualiza, una nueva se crea, y una dirección creada a mano, sin externalId, nunca se toca ni se borra
 - [ ] #10 La sincronización actualiza el maestro y nunca los datos de proveedor copiados en las facturas
+- [ ] #11 Con SAP_EVENT_PROJECTOR_TOKEN ya resuelto por el proyector de business-partner-portal, se elimina el módulo Partner sin dejar rastro: @api/partner, @app/partner, @bridges/partner, cliter/partner, business-partner-projector.bridge.ts, sus entradas en graphql.ts, bridges.module.ts y aurora-drizzle-schema.spec.ts, sus tablas con una migración, y su bounded context y permisos en IAM; el backend arranca y la búsqueda de partner-replica no devuelve nada
 <!-- AC:END -->
 
 ## Definition of Done
