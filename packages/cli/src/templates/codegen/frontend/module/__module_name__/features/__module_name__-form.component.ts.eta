@@ -225,18 +225,35 @@
       };
     });
 
-  // complete-custom-fields-capability, group 2, task 2.2 (design.md D7): the
-  // capture-form section is entity-agnostic (no aggregateProperties driven
-  // dispatch), so it needs no per-field metadata — only the flag.
+  /* migrate-custom-field-capture-to-signal-forms (design D1-D4, D8): the
+     capture-form section is entity-agnostic (no aggregateProperties driven
+     dispatch), so it needs no per-field metadata — only the flag. The HOST
+     own Signal Form now OWNS the customFieldValues record (D1) — the
+     component is a presentational leaf. */
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
-  // T-163 finding 2: while a translator is editing a non-base locale
-  // (disableNotI18nFields()), custom-field values are untranslatable data —
-  // the capture form is rendered disabled (see the <fieldset> above) and the
-  // save payload must not carry customFieldValues at all.
+  /* T-163 finding 2 (still applies under D1): while a translator is editing
+     a non-base locale (disableNotI18nFields()), custom-field values are
+     untranslatable data — the section is disabled via the schema's
+     disabled() rule (D2) and the save payload must not carry
+     customFieldValues at all. */
   const gateCustomFieldsOnI18n = hasCustomFields && Boolean(it.isI18n);
+  // D8: submit() destructures the raw record out of the model ONCE, before
+  // any other destructuring, so no branch can ever spread it whole into the
+  // payload. `modelRef` is the SAME expression every other `this.model()`
+  // reference in submit() must use once that destructuring exists.
+  const modelRef = hasCustomFields ? 'modelRest' : 'this.model()';
+  const customFieldSubmissionExpr =
+    'buildCustomFieldSubmission(this.customFieldDefinitions(), customFieldValues, this.customFieldSeed())';
   const customFieldValuesEmit = gateCustomFieldsOnI18n
-    ? '...(this.disableNotI18nFields() ? {} : { customFieldValues: this.customFields()?.submissionValues() ?? [] }),'
-    : 'customFieldValues: this.customFields()?.submissionValues() ?? [],';
+    ? `...(this.disableNotI18nFields() ? {} : { customFieldValues: ${customFieldSubmissionExpr} }),`
+    : `customFieldValues: ${customFieldSubmissionExpr},`;
+  /* D4: inside `computation`, the seed editLang comes from `source` (never
+     a fresh `this.editLang()` read) — `computation` runs inside the
+     tracking context, so reading anything outside `source`/`previous` would
+     silently add an untracked-by-design dependency (measured, see
+     design.md Context). Non-custom-field modules keep reading
+     `this.editLang()` inline, unchanged. */
+  const editLangExpr = hasCustomFields ? 'source.editLang' : 'this.editLang()';
 
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
@@ -244,7 +261,7 @@
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (useFormTabs) angularCoreItems.push('computed', 'signal');
   if (hasCustomFields) {
-    angularCoreItems.push('inject', 'viewChild');
+    angularCoreItems.push('inject');
     if (!useFormTabs) angularCoreItems.push('computed');
   }
 
@@ -269,6 +286,7 @@
   // template-only directive — needed only when a control actually binds it.
   const signalsImports = ['form', 'submit', ...signalFormValidatorNames];
   if (hasAnyEmittedField) signalsImports.push('FormField');
+  if (hasCustomFields) signalsImports.push('applyEach');
 
   /* D3: non-translatable fields (getNotI18nProperties — existing helper, no new
      one invented) are disabled when editing a translation whose language is
@@ -319,9 +337,20 @@
   if (hasColorPickerField) auroraImports.push('ColorPickerImports');
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
-  // complete-custom-fields-capability, group 2, task 2.2 (design.md D7): the
-  // port is injected via @aurora (never the tools domain — HR-PORTS-001).
-  if (hasCustomFields) auroraImports.push('CustomFieldCaptureForm', 'CustomFieldCatalogService');
+  /* migrate-custom-field-capture-to-signal-forms (design D1-D4): the port is
+     injected via @aurora (never the tools domain — HR-PORTS-001), plus the
+     pure lib/ functions the HOST Signal Form now owns the record with. */
+  if (hasCustomFields) {
+    auroraImports.push(
+      'CustomFieldCaptureForm',
+      'CustomFieldCatalogService',
+      'type CustomFieldCaptureValue',
+      'customFieldCaptureEntrySchema',
+      'buildCustomFieldCaptureModel',
+      'buildCustomFieldSubmission',
+      'mergeCustomFieldCaptureModel',
+    );
+  }
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -415,24 +444,23 @@ _%>
 <%~ include('/partials/form/form-body', it) -%>
 <% if (hasCustomFields) { -%>
 <% if (it.isI18n) { -%>
-<%_ /* T-163 finding 2: a translator editing a non-base locale must not be
-      able to overwrite untranslatable custom-field data. The native
-      <fieldset [disabled]> cascades to every descendant form control inside
-      <au-custom-field-capture-form> (input/select/button — HTML disables
-      form-associated elements by DOM position, not by component boundary),
-      so no change to that component is needed. */ _%>
+<%_ /* T-163 finding 2, still relevant under D1-D2: a translator editing a
+      non-base locale must not be able to overwrite untranslatable
+      custom-field data. The schema's disabled() rule (below) already keeps
+      the host form valid/not-dirty from this subtree — this <fieldset>
+      wrapper additionally disables every descendant CONTROL visually
+      (task 6.4 decides whether it stays, once every control's own
+      [disabled] reflection is verified against the schema rule alone). */ _%>
       <fieldset [disabled]="disableNotI18nFields()">
         <au-custom-field-capture-form
-          #customFields
+          [fields]="signalForm.customFieldValues"
           [groups]="customFieldGroups()"
-          [values]="customFieldValuesInitial()"
         />
       </fieldset>
 <% } else { -%>
       <au-custom-field-capture-form
-        #customFields
+        [fields]="signalForm.customFieldValues"
         [groups]="customFieldGroups()"
-        [values]="customFieldValuesInitial()"
       />
 <% } -%>
 <% } -%>
@@ -545,7 +573,7 @@ export class <%= modPascal %>FormComponent {
 -%>
 <% if (hasCustomFields) { -%>
 
-  // custom fields (complete-custom-fields-capability, group 2, task 2.2)
+  // custom fields (migrate-custom-field-capture-to-signal-forms, D1-D4)
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
   private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
     initialValue: { groups: [] },
@@ -555,19 +583,89 @@ export class <%= modPascal %>FormComponent {
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
-  // may be null, not only the list itself — but `<au-custom-field-capture-
-  // form>`'s `values` input requires non-null elements.
+  // may be null, not only the list itself — the value must be filtered
+  // before it feeds `buildCustomFieldCaptureModel`.
   protected readonly customFieldValuesInitial = computed(() =>
     (this.initial()?.customFieldValues ?? []).filter((value): value is NonNullable<typeof value> => value != null),
   );
-  private readonly customFields = viewChild(CustomFieldCaptureForm);
-  // Public: the generated detail shell (view-frame.eta / dialog-frame.eta)
-  // gates its Save button on these through an external `#form` viewChild.
-  readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
-  readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
+  /* D1: the entry schema (applyEach, below) and D3's buildCustomFieldSubmission
+     both read the current catalog off signals — a late-arriving or changed
+     catalog re-evaluates without rebuilding the form (AC#2). */
+  private readonly customFieldDefinitions = computed(() =>
+    this.customFieldGroups().flatMap((group) => group.definitions),
+  );
+  private readonly customFieldDefinitionsById = computed(() =>
+    new Map(this.customFieldDefinitions().map((definition) => [definition.definitionId, definition])),
+  );
+  /* D4: the value every `customFieldValues` field is seeded FROM for the
+     current catalog. Feeds both the model seed (below) and D3's
+     "differs from seed" comparison in buildCustomFieldSubmission. */
+  private readonly customFieldSeed = computed(() =>
+    buildCustomFieldCaptureModel(this.customFieldDefinitions(), this.customFieldValuesInitial()),
+  );
 <% } -%>
 
   // form
+<% if (hasCustomFields) { -%>
+<%_ /* D4: the catalog arrives asynchronously and a naive linkedSignal(() =>
+      ...) that also read it would recompute the WHOLE model on every
+      catalog change, wiping static values the user already typed. The
+      {source, computation} form keeps `previous.value`'s static fields and
+      merges only `customFieldValues` when just the definitions changed. */ _%>
+  protected readonly model = linkedSignal<
+    {
+      initial: <%= aggregate %> | null;
+<% if (isEmbeddedI18n) { -%>
+      editLang: string;
+<% } -%>
+      customFieldSeed: Record<string, CustomFieldCaptureValue>;
+    },
+    {
+<% for (const f of emittedFields) { -%>
+      <%= f.name %>: <%= f.valueType %>;
+<% } -%>
+      customFieldValues: Record<string, CustomFieldCaptureValue>;
+    }
+  >({
+    source: () => ({
+      initial: this.initial(),
+<% if (isEmbeddedI18n) { -%>
+      editLang: this.editLang(),
+<% } -%>
+      customFieldSeed: this.customFieldSeed(),
+    }),
+    computation: (source, previous) => {
+      if (
+        previous &&
+        previous.source.initial === source.initial<% if (isEmbeddedI18n) { %> &&
+        previous.source.editLang === source.editLang<% } %>
+      ) {
+        return {
+          ...previous.value,
+          customFieldValues: mergeCustomFieldCaptureModel(previous.value.customFieldValues, source.customFieldSeed),
+        };
+      }
+      const init = source.initial;
+<% for (const f of embeddedI18nFields) { -%>
+      const <%= f.mapConst %> = (init?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>;
+<% } -%>
+      return {
+<% for (const f of emittedFields) { -%>
+<% if (embeddedI18nByName.has(f.name)) { -%>
+        <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[<%= editLangExpr %>] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
+<% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
+        <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
+<% } else if (f.property.relationship?.type === 'many-to-many') { -%>
+        <%= f.name %>: (init?.<%= it.fmt.toCamelCase(f.property.name) %> ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
+<% } else { -%>
+        <%= f.name %>: init?.<%= f.name %> ?? <%= f.default %>,
+<% } -%>
+<% } -%>
+        customFieldValues: source.customFieldSeed,
+      };
+    },
+  });
+<% } else { -%>
   protected readonly model = linkedSignal<{
 <% for (const f of emittedFields) { -%>
     <%= f.name %>: <%= f.valueType %>;
@@ -580,7 +678,7 @@ export class <%= modPascal %>FormComponent {
     return {
 <% for (const f of emittedFields) { -%>
 <% if (embeddedI18nByName.has(f.name)) { -%>
-      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
+      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[<%= editLangExpr %>] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
 <% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
 <% } else if (f.property.relationship?.type === 'many-to-many') { -%>
@@ -591,8 +689,9 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
     };
   });
+<% } -%>
 
-<% if (hasAnyValidator || it.isI18n || hasCreateOnlyFields) { -%>
+<% if (hasAnyValidator || it.isI18n || hasCreateOnlyFields || hasCustomFields) { -%>
   readonly signalForm = form(this.model, (path) => {
 <% for (const f of emittedFields) { -%>
 <% for (const validator of f.validators) { -%>
@@ -608,6 +707,12 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% for (const f of createOnlyFields) { -%>
     disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+<% } -%>
+<% if (hasCustomFields) { -%>
+    applyEach(path.customFieldValues, customFieldCaptureEntrySchema(this.customFieldDefinitionsById));
+<% if (it.isI18n) { -%>
+    disabled(path.customFieldValues, { when: () => this.disableNotI18nFields() });
+<% } -%>
 <% } -%>
   });
 <% } else { -%>
@@ -630,8 +735,18 @@ export class <%= modPascal %>FormComponent {
 
   submit(): void {
     submit(this.signalForm, async () => {
+<%
+  // D8: the raw customFieldValues record is destructured out of the model
+  // ONCE, before any other destructuring — every `this.model()` reference
+  // below this line uses `modelRef` (already resolved to `modelRest` or
+  // `this.model()`), so no branch can ever spread the raw record whole into
+  // the payload.
+-%>
+<% if (hasCustomFields) { -%>
+      const { customFieldValues, ...modelRest } = this.model();
+<% } -%>
 <% if (hasEmbeddedI18nFields) { -%>
-      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
+      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = <%= modelRef %>;
 <% for (const f of embeddedI18nFields) { -%>
       const <%= f.i18nName %> = { ...((this.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
 <% if (f.valueType === 'string') { -%>
@@ -706,10 +821,10 @@ _%>
 <% } -%>
 <% } else { -%>
 <% if (hasCreateOnlyFields) { -%>
-      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = <%= modelRef %>;
 <% if (hasEncryptedFields) { -%>
       const payload: Record<string, unknown> = {
-        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>),
 <% if (hasCustomFields) { -%>
         <%~ customFieldValuesEmit %>
 <% } -%>
@@ -722,15 +837,15 @@ _%>
       this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else if (hasCustomFields) { -%>
       this.save.emit({
-        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>),
         <%~ customFieldValuesEmit %>
       } as unknown as <%= aggregate %>);
 <% } else { -%>
-      this.save.emit(((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()) as unknown as <%= aggregate %>);
+      this.save.emit(((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>) as unknown as <%= aggregate %>);
 <% } -%>
 <% } else { -%>
 <% if (hasEncryptedFields) { -%>
-      const payload: Record<string, unknown> = { ...this.model() };
+      const payload: Record<string, unknown> = { ...<%= modelRef %> };
 <% if (hasCustomFields) { -%>
       Object.assign(payload, { <%~ customFieldValuesEmit %> });
 <% } -%>
@@ -742,11 +857,11 @@ _%>
       this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else if (hasCustomFields) { -%>
       this.save.emit({
-        ...this.model(),
+        ...modelRest,
         <%~ customFieldValuesEmit %>
       } as unknown as <%= aggregate %>);
 <% } else { -%>
-      this.save.emit(this.model() as unknown as <%= aggregate %>);
+      this.save.emit(<%= modelRef %> as unknown as <%= aggregate %>);
 <% } -%>
 <% } -%>
 <% } -%>

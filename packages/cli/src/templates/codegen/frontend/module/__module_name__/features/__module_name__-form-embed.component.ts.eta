@@ -236,10 +236,16 @@
       };
     });
 
-  // complete-custom-fields-capability, group 2, task 2.3 (design.md D7): the
+  // migrate-custom-field-capture-to-signal-forms (design D1-D4, D8): the
   // capture-form section is entity-agnostic, so it needs no per-field
   // metadata — only the flag. Same wiring as the standalone form template.
+  // The embed never wraps its section in a disableNotI18nFields fieldset —
+  // it declares no such input, matching the pre-migration contract.
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
+  const modelRef = hasCustomFields ? 'modelRest' : 'this.model()';
+  const customFieldSubmissionExpr =
+    'buildCustomFieldSubmission(this.customFieldDefinitions(), customFieldValues, this.customFieldSeed())';
+  const editLangExpr = hasCustomFields ? 'source.editLang' : 'this.editLang()';
 
   // ================================================================
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
@@ -247,7 +253,7 @@
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
   if (useFormTabs) angularCoreItems.push('computed', 'signal');
   if (hasCustomFields) {
-    angularCoreItems.push('inject', 'viewChild');
+    angularCoreItems.push('inject');
     if (!useFormTabs) angularCoreItems.push('computed');
   }
 
@@ -264,6 +270,7 @@
   // template-only directive — needed only when a control actually binds it.
   const signalsImports = ['form', 'submit', ...signalFormValidatorNames];
   if (hasAnyEmittedField) signalsImports.push('FormField');
+  if (hasCustomFields) signalsImports.push('applyEach');
   // createOnly (add-create-only-property-semantics): same rationale as the
   // standalone form — disable the control in edit mode via disabled(),
   // never a read-only marker. Checking the plain `formGroupFields` (not the
@@ -298,9 +305,20 @@
      not reintroduce a wrapper for date or dateTime. */
   if (needsDataTableColumnDef) auroraImports.push('type DataTableColumnDef');
   if (hasScalarArrayRelFields && !auroraImports.includes('Option')) auroraImports.push('Option');
-  // complete-custom-fields-capability, group 2, task 2.3 (design.md D7): the
-  // port is injected via @aurora (never the tools domain — HR-PORTS-001).
-  if (hasCustomFields) auroraImports.push('CustomFieldCaptureForm', 'CustomFieldCatalogService');
+  /* migrate-custom-field-capture-to-signal-forms (design D1-D4): the port is
+     injected via @aurora (never the tools domain — HR-PORTS-001), plus the
+     pure lib/ functions the HOST Signal Form now owns the record with. */
+  if (hasCustomFields) {
+    auroraImports.push(
+      'CustomFieldCaptureForm',
+      'CustomFieldCatalogService',
+      'type CustomFieldCaptureValue',
+      'customFieldCaptureEntrySchema',
+      'buildCustomFieldCaptureModel',
+      'buildCustomFieldSubmission',
+      'mergeCustomFieldCaptureModel',
+    );
+  }
 
   const aggregateTypeItems = ['type ' + aggregate];
   for (const meta of relMeta) {
@@ -393,9 +411,8 @@ _%>
 <%~ include('/partials/form/form-body', { ...it, schema: embedSchema, formIdEmbed: true }) -%>
 <% if (hasCustomFields) { -%>
       <au-custom-field-capture-form
-        #customFields
+        [fields]="signalForm.customFieldValues"
         [groups]="customFieldGroups()"
-        [values]="customFieldValuesInitial()"
       />
 <% } -%>
     </ng-container>
@@ -494,7 +511,7 @@ export class <%= modPascal %>FormEmbedComponent {
 -%>
 <% if (hasCustomFields) { -%>
 
-  // custom fields (complete-custom-fields-capability, group 2, task 2.3)
+  // custom fields (migrate-custom-field-capture-to-signal-forms, D1-D4)
   private readonly customFieldCatalogService = inject(CustomFieldCatalogService);
   private readonly customFieldCatalog = toSignal(this.customFieldCatalogService.fetch('<%= aggregate %>'), {
     initialValue: { groups: [] },
@@ -504,19 +521,87 @@ export class <%= modPascal %>FormEmbedComponent {
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
-  // may be null, not only the list itself — but `<au-custom-field-capture-
-  // form>`'s `values` input requires non-null elements.
+  // may be null, not only the list itself — the value must be filtered
+  // before it feeds `buildCustomFieldCaptureModel`.
   protected readonly customFieldValuesInitial = computed(() =>
     (this.initial()?.customFieldValues ?? []).filter((value): value is NonNullable<typeof value> => value != null),
   );
-  private readonly customFields = viewChild(CustomFieldCaptureForm);
-  // Public: the generated list shell's embedded-dialog gate (dialog-frame.eta)
-  // reads these through an external `#form` viewChild.
-  readonly customFieldsValid = computed(() => this.customFields()?.valid() ?? true);
-  readonly customFieldsDirty = computed(() => this.customFields()?.dirty() ?? false);
+  /* D1: the entry schema (applyEach, below) and D3's buildCustomFieldSubmission
+     both read the current catalog off signals — a late-arriving or changed
+     catalog re-evaluates without rebuilding the form (AC#2). */
+  private readonly customFieldDefinitions = computed(() =>
+    this.customFieldGroups().flatMap((group) => group.definitions),
+  );
+  private readonly customFieldDefinitionsById = computed(() =>
+    new Map(this.customFieldDefinitions().map((definition) => [definition.definitionId, definition])),
+  );
+  /* D4: the value every `customFieldValues` field is seeded FROM for the
+     current catalog. Feeds both the model seed (below) and D3's
+     "differs from seed" comparison in buildCustomFieldSubmission. */
+  private readonly customFieldSeed = computed(() =>
+    buildCustomFieldCaptureModel(this.customFieldDefinitions(), this.customFieldValuesInitial()),
+  );
 <% } -%>
 
   // form
+<% if (hasCustomFields) { -%>
+<%_ /* D4: the catalog arrives asynchronously and a naive linkedSignal(() =>
+      ...) that also read it would recompute the WHOLE model on every
+      catalog change, wiping static values the user already typed. The
+      {source, computation} form keeps `previous.value`'s static fields and
+      merges only `customFieldValues` when just the definitions changed. */ _%>
+  protected readonly model = linkedSignal<
+    {
+      initial: <%= aggregate %> | null;
+<% if (isEmbeddedI18n) { -%>
+      editLang: string;
+<% } -%>
+      customFieldSeed: Record<string, CustomFieldCaptureValue>;
+    },
+    {
+<% for (const f of emittedFields) { -%>
+      <%= f.name %>: <%= f.valueType %>;
+<% } -%>
+      customFieldValues: Record<string, CustomFieldCaptureValue>;
+    }
+  >({
+    source: () => ({
+      initial: this.initial(),
+<% if (isEmbeddedI18n) { -%>
+      editLang: this.editLang(),
+<% } -%>
+      customFieldSeed: this.customFieldSeed(),
+    }),
+    computation: (source, previous) => {
+      if (
+        previous &&
+        previous.source.initial === source.initial<% if (isEmbeddedI18n) { %> &&
+        previous.source.editLang === source.editLang<% } %>
+      ) {
+        return {
+          ...previous.value,
+          customFieldValues: mergeCustomFieldCaptureModel(previous.value.customFieldValues, source.customFieldSeed),
+        };
+      }
+      const init = source.initial;
+<% for (const f of embeddedI18nFields) { -%>
+      const <%= f.mapConst %> = (init?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>;
+<% } -%>
+      return {
+<% for (const f of emittedFields) { -%>
+<% if (embeddedI18nByName.has(f.name)) { -%>
+        <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[<%= editLangExpr %>] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
+<% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
+        <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
+<% } else { -%>
+        <%= f.name %>: init?.<%= f.name %> ?? <%= f.default %>,
+<% } -%>
+<% } -%>
+        customFieldValues: source.customFieldSeed,
+      };
+    },
+  });
+<% } else { -%>
   protected readonly model = linkedSignal<{
 <% for (const f of emittedFields) { -%>
     <%= f.name %>: <%= f.valueType %>;
@@ -529,7 +614,7 @@ export class <%= modPascal %>FormEmbedComponent {
     return {
 <% for (const f of emittedFields) { -%>
 <% if (embeddedI18nByName.has(f.name)) { -%>
-      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[this.editLang()] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
+      <%= f.name %>: <%= embeddedI18nByName.get(f.name).mapConst %>[<%= editLangExpr %>] ?? <%= embeddedI18nByName.get(f.name).mapConst %>[environment.lang.base] ?? <%= f.default %>,
 <% } else if (f.property.type === it.propertyType.ARRAY && !f.property.relationship && RELATIONAL_TYPES.has(f.property.widget?.type)) { -%>
       <%= f.name %>: (init?.<%= f.name %> ?? []).flatMap((v) => (v != null ? [v] : [])),
 <% } else { -%>
@@ -538,8 +623,9 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
     };
   });
+<% } -%>
 
-<% if (hasAnyValidator || hasCreateOnlyFields) { -%>
+<% if (hasAnyValidator || hasCreateOnlyFields || hasCustomFields) { -%>
   readonly signalForm = form(this.model, (path) => {
 <% for (const f of emittedFields) { -%>
 <% for (const validator of f.validators) { -%>
@@ -548,6 +634,9 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% for (const f of createOnlyFields) { -%>
     disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+<% } -%>
+<% if (hasCustomFields) { -%>
+    applyEach(path.customFieldValues, customFieldCaptureEntrySchema(this.customFieldDefinitionsById));
 <% } -%>
   });
 <% } else { -%>
@@ -573,8 +662,18 @@ export class <%= modPascal %>FormEmbedComponent {
     // only when the form is valid. The parent FK is injected here because it is
     // not part of the embedded form model.
     submit(this.signalForm, async () => {
+<%
+  // D8: the raw customFieldValues record is destructured out of the model
+  // ONCE, before any other destructuring — every `this.model()` reference
+  // below this line uses `modelRef` (already resolved to `modelRest` or
+  // `this.model()`), so no branch can ever spread the raw record whole into
+  // the payload.
+-%>
+<% if (hasCustomFields) { -%>
+      const { customFieldValues, ...modelRest } = this.model();
+<% } -%>
 <% if (hasEmbeddedI18nFields) { -%>
-      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = this.model();
+      const { <%= embeddedI18nFields.map((f) => f.name).join(', ') %>, ...rest } = <%= modelRef %>;
 <% for (const f of embeddedI18nFields) { -%>
       const <%= f.i18nName %> = { ...((this.initial()?.<%= f.i18nName %> ?? {}) as Record<string, <%= f.valueType %>>) };
 <% if (f.valueType === 'string') { -%>
@@ -612,7 +711,7 @@ _%>
         <%= embedFkField %>: this.parentValue(),
 <% } -%>
 <% if (hasCustomFields) { -%>
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       };
 <% for (const f of encryptedFields) { -%>
@@ -631,7 +730,7 @@ _%>
         <%= embedFkField %>: this.parentValue(),
 <% } -%>
 <% if (hasCustomFields) { -%>
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
@@ -644,7 +743,7 @@ _%>
       const payload: Record<string, unknown> = { ...rest, <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>, <%= embedFkField %>: this.parentValue() };
 <% } -%>
 <% if (hasCustomFields) { -%>
-      payload.customFieldValues = this.customFields()?.submissionValues() ?? [];
+      payload.customFieldValues = <%= customFieldSubmissionExpr %>;
 <% } -%>
 <% for (const f of encryptedFields) { -%>
       if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
@@ -658,14 +757,14 @@ _%>
         ...rest,
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
         ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
       } as unknown as <%= aggregate %>;
 <% } else { -%>
       const payload = {
         ...rest,
         <%= embeddedI18nFields.map((f) => f.i18nName).join(', ') %>,
         <%= embedFkField %>: this.parentValue(),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
       } as unknown as <%= aggregate %>;
 <% } -%>
       this.save.emit(payload);
@@ -680,17 +779,17 @@ _%>
 <% } -%>
 <% } else { -%>
 <% if (hasCreateOnlyFields) { -%>
-      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = this.model();
+      const { <%= createOnlyFields.map((f) => f.name).join(', ') %>, ...createOnlyRest } = <%= modelRef %>;
 <% if (hasEncryptedFields) { -%>
       const payload: Record<string, unknown> = {
-        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>),
 <% if (embedFkIsCreateOnly) { -%>
         ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
 <% } else { -%>
         <%= embedFkField %>: this.parentValue(),
 <% } -%>
 <% if (hasCustomFields) { -%>
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       };
 <% for (const f of encryptedFields) { -%>
@@ -701,14 +800,14 @@ _%>
       this.save.emit(payload as unknown as <%= aggregate %>);
 <% } else { -%>
       const payload = {
-        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : this.model()),
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : <%= modelRef %>),
 <% if (embedFkIsCreateOnly) { -%>
         ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
 <% } else { -%>
         <%= embedFkField %>: this.parentValue(),
 <% } -%>
 <% if (hasCustomFields) { -%>
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
 <% } -%>
       } as unknown as <%= aggregate %>;
       this.save.emit(payload);
@@ -716,12 +815,12 @@ _%>
 <% } else { -%>
 <% if (hasEncryptedFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
-      const payload: Record<string, unknown> = { ...this.model(), ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
+      const payload: Record<string, unknown> = { ...<%= modelRef %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) };
 <% } else { -%>
-      const payload: Record<string, unknown> = { ...this.model(), <%= embedFkField %>: this.parentValue() };
+      const payload: Record<string, unknown> = { ...<%= modelRef %>, <%= embedFkField %>: this.parentValue() };
 <% } -%>
 <% if (hasCustomFields) { -%>
-      payload.customFieldValues = this.customFields()?.submissionValues() ?? [];
+      payload.customFieldValues = <%= customFieldSubmissionExpr %>;
 <% } -%>
 <% for (const f of encryptedFields) { -%>
       if ((this.transportMode() ?? this.mode()) === 'edit' && !payload['<%= f.name %>']) {
@@ -732,23 +831,23 @@ _%>
 <% } else if (hasCustomFields) { -%>
 <% if (embedFkIsCreateOnly) { -%>
       const payload = {
-        ...this.model(),
+        ...<%= modelRef %>,
         ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
       } as unknown as <%= aggregate %>;
 <% } else { -%>
       const payload = {
-        ...this.model(),
+        ...<%= modelRef %>,
         <%= embedFkField %>: this.parentValue(),
-        customFieldValues: this.customFields()?.submissionValues() ?? [],
+        customFieldValues: <%= customFieldSubmissionExpr %>,
       } as unknown as <%= aggregate %>;
 <% } -%>
       this.save.emit(payload);
 <% } else { -%>
 <% if (embedFkIsCreateOnly) { -%>
-      const payload = { ...this.model(), ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) } as unknown as <%= aggregate %>;
+      const payload = { ...<%= modelRef %>, ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { <%= embedFkField %>: this.parentValue() }) } as unknown as <%= aggregate %>;
 <% } else { -%>
-      const payload = { ...this.model(), <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
+      const payload = { ...<%= modelRef %>, <%= embedFkField %>: this.parentValue() } as unknown as <%= aggregate %>;
 <% } -%>
       this.save.emit(payload);
 <% } -%>
