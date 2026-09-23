@@ -1,10 +1,9 @@
-import { Component, computed, effect, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlay } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmNativeSelectImports } from '@spartan-ng/helm/native-select';
+import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import {
   autoSelectedEquipmentId,
@@ -29,14 +28,7 @@ export interface NewEventSelection {
 @Component({
   selector: 'production-planning-event-form-sheet',
   providers: [provideTranslocoScope('production-planning'), provideIcons({ lucidePlay })],
-  imports: [
-    FormsModule,
-    TranslocoDirective,
-    NgIcon,
-    HlmButtonImports,
-    HlmNativeSelectImports,
-    HlmSheetImports,
-  ],
+  imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmSelectImports, HlmSheetImports],
   template: `
     <hlm-sheet
       [state]="open() ? 'open' : 'closed'"
@@ -57,77 +49,125 @@ export interface NewEventSelection {
 
           <div class="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-2">
             <!-- Process (required) -->
-            <label class="flex flex-col gap-2">
-              <span class="text-base font-medium">
-                {{ t('production-planning.dashboard.Process') }}
-              </span>
-              <select
-                class="h-14 text-lg"
-                [ngModel]="processId()"
-                hlmNativeSelect
-                (ngModelChange)="selectProcess($event)"
+            <div class="flex flex-col gap-2">
+              <label
+                class="text-base font-medium"
+                for="event-process"
               >
-                <option
-                  value=""
-                  disabled
+                {{ t('production-planning.dashboard.Process') }}
+              </label>
+              <hlm-select
+                [itemToString]="processLabel"
+                [value]="processId() || null"
+                (valueChange)="selectProcess($any($event) ?? '')"
+              >
+                <hlm-select-trigger
+                  class="w-full text-lg data-[size=default]:h-14"
+                  buttonId="event-process"
                 >
-                  {{ t('production-planning.dashboard.SelectProcess') }}
-                </option>
-                @for (process of processes(); track process.id) {
-                  <option [value]="process.id">{{ process.name }}</option>
-                }
-              </select>
-            </label>
+                  <hlm-select-value
+                    placeholder="{{ t('production-planning.dashboard.SelectProcess') }}"
+                  />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  @for (process of processes(); track process.id) {
+                    <hlm-select-item
+                      class="min-h-14 text-lg"
+                      [value]="process.id"
+                    >
+                      {{ process.name }}
+                    </hlm-select-item>
+                  }
+                </hlm-select-content>
+              </hlm-select>
+            </div>
 
             <!-- Room (optional) -->
-            <label class="flex flex-col gap-2">
-              <span class="text-base font-medium">
-                {{ t('production-planning.dashboard.Room') }}
-              </span>
-              <select
-                class="h-14 text-lg"
-                [ngModel]="roomId()"
-                hlmNativeSelect
-                (ngModelChange)="roomId.set($event || null)"
+            <div class="flex flex-col gap-2">
+              <label
+                class="text-base font-medium"
+                for="event-room"
               >
-                <option value="">{{ t('production-planning.dashboard.NoRoom') }}</option>
-                @for (room of rooms(); track room.id) {
-                  <option [value]="room.id">{{ room.name }}</option>
-                }
-              </select>
-            </label>
+                {{ t('production-planning.dashboard.Room') }}
+              </label>
+              <hlm-select
+                [itemToString]="roomLabel"
+                [value]="roomId() ?? ''"
+                (valueChange)="roomId.set($any($event) || null)"
+              >
+                <hlm-select-trigger
+                  class="w-full text-lg data-[size=default]:h-14"
+                  buttonId="event-room"
+                >
+                  <hlm-select-value placeholder="{{ t('production-planning.dashboard.NoRoom') }}" />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  <hlm-select-item
+                    class="min-h-14 text-lg"
+                    value=""
+                  >
+                    {{ t('production-planning.dashboard.NoRoom') }}
+                  </hlm-select-item>
+                  @for (room of rooms(); track room.id) {
+                    <hlm-select-item
+                      class="min-h-14 text-lg"
+                      [value]="room.id"
+                    >
+                      {{ room.name }}
+                    </hlm-select-item>
+                  }
+                </hlm-select-content>
+              </hlm-select>
+            </div>
 
             <!-- Equipment (only with compatible snapshot equipments) -->
             @if (showEquipmentSelector()) {
-              <label class="flex flex-col gap-2">
-                <span class="text-base font-medium">
-                  {{ t('production-planning.dashboard.Equipment') }}
-                </span>
-                <select
-                  class="h-14 text-lg"
-                  [ngModel]="equipmentId()"
-                  hlmNativeSelect
-                  (ngModelChange)="equipmentId.set($event || null)"
+              <div class="flex flex-col gap-2">
+                <label
+                  class="text-base font-medium"
+                  for="event-equipment"
                 >
-                  <option value="">
-                    {{ t('production-planning.dashboard.SelectEquipment') }}
-                  </option>
-                  @for (entry of filteredEquipments(); track entry.equipmentId) {
-                    <option [value]="entry.equipmentId">
-                      {{ entry.equipmentName
-                      }}{{ entry.equipmentFormatName ? ' — ' + entry.equipmentFormatName : '' }}
-                    </option>
-                  }
-                </select>
-              </label>
+                  {{ t('production-planning.dashboard.Equipment') }}
+                </label>
+                <hlm-select
+                  [itemToString]="equipmentLabel"
+                  [value]="equipmentId() ?? ''"
+                  (valueChange)="equipmentId.set($any($event) || null)"
+                >
+                  <hlm-select-trigger
+                    class="w-full text-lg data-[size=default]:h-14"
+                    buttonId="event-equipment"
+                  >
+                    <hlm-select-value
+                      placeholder="{{ t('production-planning.dashboard.SelectEquipment') }}"
+                    />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-item
+                      class="min-h-14 text-lg"
+                      value=""
+                    >
+                      {{ t('production-planning.dashboard.SelectEquipment') }}
+                    </hlm-select-item>
+                    @for (entry of filteredEquipments(); track entry.equipmentId) {
+                      <hlm-select-item
+                        class="min-h-14 text-lg"
+                        [value]="entry.equipmentId"
+                      >
+                        {{ equipmentLabel(entry.equipmentId) }}
+                      </hlm-select-item>
+                    }
+                  </hlm-select-content>
+                </hlm-select>
+              </div>
             }
           </div>
 
           <hlm-sheet-footer class="border-t px-4 py-4">
             <button
               class="h-16 w-full text-xl"
-              hlmBtn
               [disabled]="!processId()"
+              hlmBtn
               (click)="create()"
             >
               <ng-icon
@@ -143,6 +183,8 @@ export interface NewEventSelection {
   `,
 })
 export class EventFormSheetComponent {
+  private readonly transloco = inject(TranslocoService);
+
   readonly open = input(false);
   readonly batchId = input<string | null>(null);
   readonly processes = input<DashboardProcess[]>([]);
@@ -161,6 +203,24 @@ export class EventFormSheetComponent {
   );
 
   protected readonly showEquipmentSelector = computed(() => this.filteredEquipments().length > 0);
+
+  // itemToString feeds the trigger label; the empty value is the "no room" / "no equipment" option
+  protected readonly processLabel = (id: string | null): string =>
+    this.processes().find((process) => process.id === id)?.name ?? '';
+
+  protected readonly roomLabel = (id: string | null): string =>
+    id
+      ? (this.rooms().find((room) => room.id === id)?.name ?? '')
+      : this.transloco.translate('production-planning.dashboard.NoRoom');
+
+  protected readonly equipmentLabel = (id: string | null): string => {
+    const entry = this.filteredEquipments().find((item) => item.equipmentId === id);
+    if (!entry)
+      return id ? '' : this.transloco.translate('production-planning.dashboard.SelectEquipment');
+    return entry.equipmentFormatName
+      ? `${entry.equipmentName} — ${entry.equipmentFormatName}`
+      : entry.equipmentName;
+  };
 
   constructor() {
     // Reset the form whenever the target batch changes.
