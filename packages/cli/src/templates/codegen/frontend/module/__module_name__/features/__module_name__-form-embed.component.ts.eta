@@ -239,8 +239,8 @@
   // migrate-custom-field-capture-to-signal-forms (design D1-D4, D8): the
   // capture-form section is entity-agnostic, so it needs no per-field
   // metadata — only the flag. Same wiring as the standalone form template.
-  // The embed never wraps its section in a disableNotI18nFields fieldset —
-  // it declares no such input, matching the pre-migration contract.
+  // The embed declares no disableNotI18nFields input, so its section is
+  // never disabled.
   const hasCustomFields = Boolean(it.schema.hasCustomFields);
   const modelRef = hasCustomFields ? 'modelRest' : 'this.model()';
   const customFieldSubmissionExpr =

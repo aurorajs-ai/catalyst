@@ -608,8 +608,7 @@ declare module '@aurora' {
     definitions: unknown,
     values: unknown,
   ): Record<string, CustomFieldCaptureValue>;
-  // D3: reduces the edited record to the submission set, byte-for-byte the
-  // pre-migration submissionValues() rules.
+  // D3: reduces the edited record to the submission set (a seed diff).
   export declare function buildCustomFieldSubmission(
     definitions: unknown,
     value: Record<string, CustomFieldCaptureValue>,
@@ -621,7 +620,7 @@ declare module '@aurora' {
     previous: Record<string, CustomFieldCaptureValue>,
     seed: Record<string, CustomFieldCaptureValue>,
   ): Record<string, CustomFieldCaptureValue>;
-  // D1: presentational — no valid()/dirty()/submissionValues() left. Nothing
+  // D1: presentational — the component exposes no instance API. Nothing
   // in a generated host's CLASS body reads CustomFieldCaptureForm's instance
   // members any more (only its selector/inputs appear inside the template
   // string, which this harness does not AOT-typecheck — see the file doc

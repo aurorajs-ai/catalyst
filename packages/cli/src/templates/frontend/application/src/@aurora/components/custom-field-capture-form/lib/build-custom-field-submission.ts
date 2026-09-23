@@ -8,10 +8,10 @@ import { isCustomFieldValueMissing } from './validate-custom-field-capture-value
 
 /**
  * Reduces the HOST's edited `customFieldValues` record to the
- * `{definitionId, value}[]` shape a submission mutation expects — the exact
- * pre-migration rules of the component's own `submissionValues()` (design
- * D3), proven unchanged by the shared case table in
- * `build-custom-field-submission.fixtures.ts`.
+ * `{definitionId, value}[]` shape a submission mutation expects. The rules
+ * are pinned by the case table in `build-custom-field-submission.fixtures.ts`:
+ * a value sent as `null` deletes its row in the backend, so sending too much
+ * or too little loses data.
  *
  * A value is emitted when it either (a) DIFFERS from `seed` — the user
  * touched it — or (b) belongs to a REQUIRED definition and is present. Rule

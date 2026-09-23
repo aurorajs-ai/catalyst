@@ -23,8 +23,7 @@ import { isCustomFieldValueMissing, isOptionMember } from './validate-custom-fie
  * measured against `@angular/forms` 22.1.5, the built-in treats `false` as
  * empty and does not treat `[]`/whitespace as empty, which would wrongly
  * flag a required boolean left at `false`, or pass a required empty
- * multiselect. `isCustomFieldValueMissing`/`isOptionMember` are the same
- * pure predicates the pre-migration component validated with.
+ * multiselect. Both rules reuse `isCustomFieldValueMissing`/`isOptionMember`.
  */
 export function customFieldCaptureEntrySchema(
   definitionsById: Signal<ReadonlyMap<string, CustomFieldCaptureDefinition>>,
