@@ -192,6 +192,7 @@ import { EventListComponent } from './event-list.component';
         <div class="min-h-[60vh] flex-1 overflow-hidden">
           @if (selectedBatch()) {
             <production-planning-event-list
+              [batch]="selectedBatch()"
               [events]="events()"
               (finishRequested)="onFinishEvent($event)"
               (deleteRequested)="requestDeleteEvent($event)"
@@ -234,21 +235,26 @@ import { EventListComponent } from './event-list.component';
 
       <!-- Delete confirmation -->
       <hlm-alert-dialog>
-        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+        <hlm-alert-dialog-content
+          *hlmAlertDialogPortal="let ctx"
+          class="w-[min(92vw,32rem)] sm:max-w-none"
+        >
           <hlm-alert-dialog-header>
             <h3 hlmAlertDialogTitle>{{ t('production-planning.dashboard.DeleteEventTitle') }}</h3>
             <p hlmAlertDialogDescription>
               {{ t('production-planning.dashboard.DeleteEventMessage') }}
             </p>
           </hlm-alert-dialog-header>
-          <hlm-alert-dialog-footer>
+          <hlm-alert-dialog-footer class="mt-2 flex flex-row gap-2">
             <button
+              class="h-12 flex-1"
               hlmAlertDialogCancel
               (click)="eventPendingDelete.set(null); ctx.close()"
             >
               {{ t('Cancel') }}
             </button>
             <button
+              class="h-12 flex-1"
               hlmAlertDialogAction
               (click)="confirmDeleteEvent(); ctx.close()"
             >
