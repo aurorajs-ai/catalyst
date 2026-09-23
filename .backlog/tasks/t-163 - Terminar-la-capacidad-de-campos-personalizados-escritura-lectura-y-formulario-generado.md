@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-09-23 07:08'
+updated_date: '2026-09-23 09:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,20 +72,20 @@ Evidencia por criterio (rama task/T-163):
 
 7. Documentacion: cliter/tools/CONTEXT.md, backend/.claude/skills/catalyst-tools/SKILL.md (seccion nueva y triggers), puntero en catalyst-schema, REGISTRY.md regenerado (test:skills-index 21/21) y docs/AURORA-CATALYST-BRIEF.md actualizado.
 
-Verificacion: pnpm cli:test 3146, pnpm test:packager 264/264, backend compila, tsc del frontend limpio en las dos configuraciones, db:check sin deriva, espejos del packager sin diferencias.
+Verificacion final tras fusionar main: pnpm cli:test 3202, pnpm test:contracts 30/30, e2e del fixture 45/45 con 0 filas, pnpm test:packager 264/264, backend compila, tsc del frontend limpio en las dos configuraciones, db:check sin deriva, espejos del packager sin diferencias. Las 7 puertas de CI del PR #280 en verde.
 
-Puertas: conformidad de spec con verificador en contexto limpio (8 hallazgos corregidos), /security-review sin hallazgos, judgment-day en cuatro rondas (dos jueces ciegos mas /code-review high) cerrado como aprobado, y /business-rules:promote con BR-TOOLS-CUSTOM-FIELD-006 activa.
+Puertas: conformidad de spec con verificador en contexto limpio (8 hallazgos corregidos), /security-review sin hallazgos, judgment-day en cuatro rondas (dos jueces ciegos mas /code-review high) cerrado como aprobado, auditoria en contexto limpio de la fusion con main (encontro la bifurcacion de snapshots de migracion), y /business-rules:promote con BR-TOOLS-CUSTOM-FIELD-006 activa.
 
 Limite conocido: el build de produccion del frontend sigue fallando por el presupuesto de bundle de 1,3 MB, que ya fallaba en main antes de esta tarea (1,37 MB). No se toco.
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — tier:complex con SDD obligatorio, modo framework sobre packages/cli y consentimiento humano requerido para dos artefactos arquitectónicos (BC fixture y puerto CustomFieldCatalogService)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 6 — revisor: judgment-day (4 rondas, dos jueces ciegos) + code-review high + conformidad de spec en contexto limpio + auditoría de la fusión
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Intervenciones humanas:** 12 — tipo: decisiones de diseño en la exploración (forma de escritura, obligatorios, fixtures), consentimiento de artefactos arquitectónicos, retirada de customFieldValueIndexNames, aprobación de cada ronda de correcciones y del borrado de tablas del fixture en la base de desarrollo
+- **Fallos de entorno:** red — un sub-agente terminó antes de tiempo por ENOTFOUND y se reanudó sin pérdida
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #280
 <!-- SECTION:NOTES:END -->
@@ -106,5 +106,10 @@ PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/280 (rama task
 created: 2026-09-23 07:08
 ---
 PR mergeado: tarea completada.
+---
+
+created: 2026-09-23 09:18
+---
+PR #280 fusionado en main. Capacidad de campos personalizados completa: escritura validada fail-closed, obligatorios sobre el estado resultante (BR-TOOLS-CUSTOM-FIELD-006), lectura como relacion eager, filtro EXISTS, registro en el arranque, formulario y listado generados, BC fixture con e2e de 45 casos. Desbloquea T-164, T-165, T-168 y T-179.
 ---
 <!-- COMMENTS:END -->
