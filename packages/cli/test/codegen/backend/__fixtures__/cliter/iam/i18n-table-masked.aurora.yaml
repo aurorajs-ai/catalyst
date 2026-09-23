@@ -1,0 +1,26 @@
+version: 0.0.1
+boundedContextName: iam
+moduleName: i18n-table-masked
+moduleNames: i18n-table-maskeds
+aggregateName: IamI18nTableMasked
+hasOAuth: false
+hasTenant: false
+hasAuditing: false
+i18nStrategy: table
+front:
+  displayField: label
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+  - name: label
+    type: varchar
+    maxLength: 120
+    nullable: false
+    isI18n: true
+  - name: secretPhrase
+    type: password
+    maxLength: 255
+    nullable: true
+    isI18n: true

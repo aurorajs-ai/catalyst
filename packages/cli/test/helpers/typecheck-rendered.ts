@@ -264,6 +264,12 @@ declare module '@app/${bcKebab}/${modKebab}/index.js' {
   export declare class ${bcPascal}Find${modPascal}ByIdService {
     main(...args: unknown[]): Promise<${schema.aggregateName}>;
   }
+  export declare class ${bcPascal}Get${modNamesPascal}Service {
+    main(...args: unknown[]): Promise<${schema.aggregateName}[]>;
+  }
+  export declare class ${bcPascal}Paginate${modNamesPascal}Service {
+    main(...args: unknown[]): Promise<import('@aurorajs.dev/core-back').Pagination<${schema.aggregateName}>>;
+  }
 }
 
 declare module '@app/${bcKebab}/${modKebab}/domain/index.js' {
@@ -304,6 +310,12 @@ declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${m
 }
 declare module '@app/${bcKebab}/${modKebab}/application/find/${bcKebab}-find-${modKebab}-by-id.service.js' {
   export { ${bcPascal}Find${modPascal}ByIdService } from '@app/${bcKebab}/${modKebab}/index.js';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/get/${bcKebab}-get-${modNamesKebab}.service.js' {
+  export { ${bcPascal}Get${modNamesPascal}Service } from '@app/${bcKebab}/${modKebab}/index.js';
+}
+declare module '@app/${bcKebab}/${modKebab}/application/paginate/${bcKebab}-paginate-${modNamesKebab}.service.js' {
+  export { ${bcPascal}Paginate${modNamesPascal}Service } from '@app/${bcKebab}/${modKebab}/index.js';
 }
 `;
 }
@@ -514,6 +526,13 @@ declare module '@aurorajs.dev/core-back' {
       contentLanguage: string,
       options?: { searchKeyLang?: string; defineDefaultLanguage?: boolean },
     ): Promise<QueryStatement>;
+
+    rewriteI18nFieldReferences(
+      statements: { queryStatement?: QueryStatement; constraint?: QueryStatement },
+      i18nRelationPath: string,
+      i18nFieldNames: string[],
+      contentLanguage: string,
+    ): Promise<{ queryStatement?: QueryStatement; constraint?: QueryStatement }>;
   }
 
   /**
