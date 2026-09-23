@@ -3,10 +3,10 @@ id: T-163
 title: >-
   Terminar la capacidad de campos personalizados: escritura, lectura y
   formulario generado
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 21:12'
-updated_date: '2026-09-22 21:13'
+updated_date: '2026-09-23 07:08'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -77,6 +77,17 @@ Verificacion: pnpm cli:test 3146, pnpm test:packager 264/264, backend compila, t
 Puertas: conformidad de spec con verificador en contexto limpio (8 hallazgos corregidos), /security-review sin hallazgos, judgment-day en cuatro rondas (dos jueces ciegos mas /code-review high) cerrado como aprobado, y /business-rules:promote con BR-TOOLS-CUSTOM-FIELD-006 activa.
 
 Limite conocido: el build de produccion del frontend sigue fallando por el presupuesto de bundle de 1,3 MB, que ya fallaba en main antes de esta tarea (1,37 MB). No se toco.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #280
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -90,5 +101,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-09-22 21:13
 ---
 PR abierto a main: https://github.com/avvale/aurora-catalyst/pull/280 (rama task/T-163). El estado Blocked lo puso el vigilante de In Progress huerfanos mientras la sesion interactiva seguia viva; se devuelve a In Progress hasta el merge.
+---
+
+created: 2026-09-23 07:08
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
