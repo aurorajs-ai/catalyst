@@ -163,13 +163,28 @@
   incomplete-configuration alert and the `itemLabelOf` coercion — genuine preservation regions, kept
   intact). `catalyst origin list` is empty; `git status` shows only the 15 handlers, the 4
   `*.columns.ts`, and the module lock files.
-- [ ] 7.3 Run the e2e files of 1.1-1.4. Verify all are GREEN (the `*` sort and the unrequested-relation
+- [x] 7.3 Run the e2e files of 1.1-1.4. Verify all are GREEN (the `*` sort and the unrequested-relation
   sort fail with the expected messages), then update § Measurements M1-M4 with the green result. Also
   run `administrative-area-level-1-country-relation.e2e-spec.ts` and
   `legal-entity-country-relation.e2e-spec.ts` (T-182) and verify they stay green.
-- [ ] 7.4 Run `pnpm --filter aurora-back build`, `pnpm --filter aurora-back test`, the frontend build,
+  Done. 20/20 GREEN across the four new e2e files (M1-M4), including case (f) of M2 (`*` sort, D6
+  loud rejection) and case (e) of M3 (sort without the relation, D7 loud rejection), both asserting
+  the specific error message. The two T-182 regression files stay GREEN, 9/9. Recorded in
+  `design.md` § Measurements.
+- [x] 7.4 Run `pnpm --filter aurora-back build`, `pnpm --filter aurora-back test`, the frontend build,
   and `tsc --noEmit` on both apps. Verify all exit 0 and that no NEW `tsc` error appears in a touched
   file (a green exit alone is not proof: check that `tsc` saw the regenerated files).
+  Done. `pnpm --filter aurora-back build` (nest build) exit 0. `pnpm --filter aurora-back test`:
+  250/250 files, 2190/2190 tests GREEN (the ERROR/WARN log lines in the output are simulated-failure
+  fixtures of unrelated specs, not real failures). `pnpm --filter aurora-front build` (graphql
+  codegen + `ng build`) exit 0. Backend `tsc --noEmit -p tsconfig.json` exits 0 but reports
+  pre-existing errors in files this task never touched (`supertest/types` resolution across every
+  e2e spec, plus a handful of unrelated `.spec.ts` under o-auth/queue-manager/sap-integration/
+  authentication) — zero diff in those files in this task's commits, so the errors are identical to
+  what `tsc` already reported before the regen; confirmed zero errors in every touched handler
+  (`common-{find,get,paginate}-*`, `business-partner-portal-{find,get,paginate}-legal-entities`) and
+  in the four new e2e spec files beyond the pre-existing `supertest/types` one. Frontend
+  `tsc --noEmit -p tsconfig.json` exits 0 with no errors at all.
 - [ ] 7.5 Run the app (`pnpm dev`) and open the country list and the four consumer lists. Verify search,
   per-column filter and sort by the country name work, and that switching the panel language changes
   both the displayed name and the sort order. If no browser is available, say so in the task and
