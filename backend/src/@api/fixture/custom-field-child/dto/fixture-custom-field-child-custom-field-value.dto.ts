@@ -14,7 +14,7 @@ export class FixtureCustomFieldChildCustomFieldValueInputDto {
 
   @ApiProperty({
     description:
-      'Value to persist for the definition — shape depends on the definition type (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT). null deletes a persisted value on update.',
+      'Value to persist for the definition — shape depends on the definition type (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED). null deletes a persisted value on update.',
     required: false,
   })
   value?: unknown;

@@ -219,7 +219,10 @@ export class CustomFieldParentFormComponent {
     disabled(path.code, { when: () => this.disableNotI18nFields() });
     applyEach(
       path.customFieldValues,
-      customFieldCaptureEntrySchema(this.customFieldDefinitionsById, this.customFieldPersistedDefinitionIds),
+      customFieldCaptureEntrySchema(
+        this.customFieldDefinitionsById,
+        this.customFieldPersistedDefinitionIds,
+      ),
     );
     disabled(path.customFieldValues, { when: () => this.disableNotI18nFields() });
   });

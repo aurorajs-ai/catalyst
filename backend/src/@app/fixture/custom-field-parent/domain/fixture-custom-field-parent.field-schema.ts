@@ -117,6 +117,11 @@ export const FixtureCustomFieldParentCustomFieldValueFieldSchema: FieldSchema[] 
     nullable: true,
   },
   {
+    name: 'valueEncrypted',
+    type: 'encrypted',
+    nullable: true,
+  },
+  {
     name: 'createdAt',
     type: 'timestamp',
     nullable: true,

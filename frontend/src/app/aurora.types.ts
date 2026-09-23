@@ -1936,6 +1936,7 @@ export type FixtureCustomFieldChildCustomFieldValue = {
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
   valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueEncrypted?: Maybe<Scalars['GraphQLString']['output']>;
   valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
   valueOptionId?: Maybe<Scalars['ID']['output']>;
   valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
@@ -1979,6 +1980,7 @@ export type FixtureCustomFieldParentCustomFieldValue = {
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
   valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueEncrypted?: Maybe<Scalars['GraphQLString']['output']>;
   valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
   valueOptionId?: Maybe<Scalars['ID']['output']>;
   valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;

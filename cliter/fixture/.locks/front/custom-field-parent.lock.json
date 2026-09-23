@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-detail.component.ts"
     },
     {
-      "integrity": "sha1:603026bfd5ca4bf706e354693b49f8bdfe33f02f",
+      "integrity": "sha1:29d9225a560ebe285ca43a7298db687f930e6986",
       "path": "frontend/src/app/domains/admin/apps/fixture/custom-field-parent/features/custom-field-parent-form.component.ts"
     },
     {

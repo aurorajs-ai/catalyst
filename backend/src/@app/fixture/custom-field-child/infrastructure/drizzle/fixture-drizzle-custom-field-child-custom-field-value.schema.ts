@@ -38,6 +38,7 @@ export const fixtureCustomFieldChildCustomFieldValueTable = pgTable(
     valueBoolean: boolean('value_boolean'),
     valueOptionId: uuid('value_option_id'),
     valueOptionIds: uuid('value_option_ids').array(),
+    valueEncrypted: text('value_encrypted'),
     createdAt: bigint('created_at', { mode: 'number' }),
     updatedAt: bigint('updated_at', { mode: 'number' }),
   },

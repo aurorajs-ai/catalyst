@@ -21,7 +21,7 @@
  * caller's transaction (`tx`, threaded via `repositoryOptions.transaction`).
  */
 import { ToolsCustomFieldDefinitionTypeEnum } from '@api/graphql.js';
-import { Uuid } from '@aurorajs.dev/core-back';
+import { Crypt, Uuid } from '@aurorajs.dev/core-back';
 import {
   IToolsCustomFieldDefinitionReader,
   TOOLS_CUSTOM_FIELD_DEFINITION_READER,
@@ -46,6 +46,7 @@ interface FixtureCustomFieldParentCustomFieldValueColumns {
   valueBoolean: boolean | null;
   valueOptionId: string | null;
   valueOptionIds: string[] | null;
+  valueEncrypted: string | null;
 }
 
 const EMPTY_FIXTURE_CUSTOM_FIELD_PARENT_CUSTOM_FIELD_VALUE_COLUMNS: FixtureCustomFieldParentCustomFieldValueColumns =
@@ -56,6 +57,7 @@ const EMPTY_FIXTURE_CUSTOM_FIELD_PARENT_CUSTOM_FIELD_VALUE_COLUMNS: FixtureCusto
     valueBoolean: null,
     valueOptionId: null,
     valueOptionIds: null,
+    valueEncrypted: null,
   };
 
 export interface FixtureCustomFieldParentCustomFieldValueWritePlan {
@@ -278,6 +280,23 @@ export class FixtureCustomFieldParentCustomFieldValueService {
         return {
           ...EMPTY_FIXTURE_CUSTOM_FIELD_PARENT_CUSTOM_FIELD_VALUE_COLUMNS,
           valueOptionIds: value as string[],
+        };
+      }
+
+      case ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED: {
+        if (typeof value !== 'string') {
+          throw new BadRequestException({
+            statusCode: 400,
+            message: `Custom field "${definition.key}" expects a string value, received: ${typeof value}`,
+            translation: 'tools.error.customFieldValueInvalidType',
+            placeholders: { key: definition.key },
+          });
+        }
+        // The ONLY place plaintext turns into ciphertext (design.md D2): the satellite row
+        // never passes through sanitizeRecord, so no FieldSchema handler runs on this write.
+        return {
+          ...EMPTY_FIXTURE_CUSTOM_FIELD_PARENT_CUSTOM_FIELD_VALUE_COLUMNS,
+          valueEncrypted: Crypt.encryptWithAuroraPublicKey(value),
         };
       }
 
