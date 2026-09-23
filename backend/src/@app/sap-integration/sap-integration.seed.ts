@@ -5,7 +5,7 @@
 export const boundedContexts = [
   {
     id: '487b1e13-ca8c-5698-8a73-5222f78d2c50',
-    name: 'SapIntegration',
+    name: 'Sap Integration',
     root: 'sap-integration',
     sort: 0,
     isActive: true,

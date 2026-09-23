@@ -158,7 +158,11 @@ export default class RoleListComponent {
   readonly roleToDelete = signal<IamRole | null>(null);
 
   // columns
-  private readonly baseColumns = getRoleStandaloneColumns({ translator: this.transloco });
+  // The list hides the many-to-many permissions and accounts columns; the role
+  // detail manages both relations.
+  private readonly baseColumns = getRoleStandaloneColumns({ translator: this.transloco }).filter(
+    (c) => c.id !== 'permissions.name' && c.id !== 'accounts.email',
+  );
   protected readonly filterableColumns = () => getFilterableColumns(this.baseColumns);
   protected readonly exportableColumns = () => getExportableColumns(this.baseColumns);
   protected readonly toggleableColumns = () => getToggleableColumns(this.baseColumns);
