@@ -168,9 +168,9 @@ Each clause is `{ field: string, dir: 'asc' | 'desc' }` — never a Sequelize-st
   with a node that carries no `where`, is REJECTED with an error naming the field: there is no
   single row to sort by. Two to-many hops, or a to-one hop after the to-many one, are REJECTED the
   same way. Once an `order` list carries a to-many clause like this, every OTHER to-one clause in
-  the SAME list is capped at ONE relation hop, and a many-to-many (`through`/pivot) relation
-  anywhere in a dot-path — `to-one` or `to-many` — is REJECTED outright: neither compiled path can
-  express the pivot join condition. This is not a general "order by any to-many relation" feature —
+  the SAME list is capped at ONE relation hop. Independently of that, a many-to-many
+  (`through`/pivot) relation anywhere in an order dot-path is REJECTED outright, in any list:
+  neither compiled path can express the pivot join condition. This is not a general "order by any to-many relation" feature —
   it is the shape a language-scoped companion needs; see the backend skill's core-builder fallback
   section for the execution path.
 - **Inside a `relations` node's own `order`, a dot-path is REJECTED** at validation time — a

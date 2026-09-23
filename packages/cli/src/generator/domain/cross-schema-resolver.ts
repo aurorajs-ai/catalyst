@@ -174,9 +174,8 @@ export function getTargetDisplayFieldInfo(
     // derived `<prop>SearchText`, text by construction) — only a non-embedded
     // target's raw declared type decides here (Defect F, design.md D12).
     // A table-strategy i18n display field is reported exactly like a plain
-    // text one (design D10, i18n-table-search-and-sort): the backend now
-    // searches/sorts/filters it through the relation like any other text
-    // column, so the caller no longer needs a distinct flag for it.
+    // text one: the backend searches/sorts/filters it through the relation
+    // like any other text column, so the caller needs no distinct flag.
     const isTextDisplayField = isTextShapedPropertyType(property?.type);
     if (isTextDisplayField) {
       return { isEmbeddedI18n: false, isTextDisplayField, name };
