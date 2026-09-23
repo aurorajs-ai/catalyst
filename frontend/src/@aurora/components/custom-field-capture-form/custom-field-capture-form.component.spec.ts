@@ -6,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { of, type Observable } from 'rxjs';
 import { CustomFieldCaptureForm } from './custom-field-capture-form.component';
 import { buildCustomFieldCaptureModel } from './lib/build-custom-field-capture-model';
+import { buildCustomFieldSubmission } from './lib/build-custom-field-submission';
 import { customFieldCaptureEntrySchema } from './lib/custom-field-capture-entry-schema';
 import type {
   CustomFieldCaptureDefinition,
@@ -285,6 +286,29 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       fixture.detectChanges();
 
       expect(host.model().customFieldValues['enc-1']).toBe('s3cr3t-Pa55');
+    });
+
+    it('typing then clearing the encrypted control back to empty emits nothing in the submission', () => {
+      const definitions: CustomFieldCaptureDefinition[] = [
+        { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+      ];
+      setGroups([{ groupId: 'g1', label: 'General', definitions }]);
+      const seed = buildCustomFieldCaptureModel(definitions, []);
+
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        'aurora-password-input input',
+      ) as HTMLInputElement;
+      input.value = 's3cr3t-Pa55';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(host.model().customFieldValues['enc-1']).toBe('s3cr3t-Pa55');
+
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      const submission = buildCustomFieldSubmission(definitions, host.model().customFieldValues, seed);
+      expect(submission).toEqual([]);
     });
 
     it('a required encrypted definition with its id in the persisted set does not block the host form', () => {
