@@ -6,15 +6,12 @@ import type {
 } from './custom-field-capture-form.types';
 
 /**
- * The case table task 2.1 (design.md D3) proves against the PRE-MIGRATION
- * component's `submissionValues()`, and task 3.1 proves unchanged against
- * the post-migration `buildCustomFieldSubmission()` — the same table drives
- * both, so the migration cannot silently change the submitted set (AC#4).
+ * The case table `buildCustomFieldSubmission()` (design.md D3) is proven
+ * against.
  *
- * Both consumers derive the SEED from `definitions`/`rows` the same way the
- * component always did (`buildCustomFieldCaptureModel`), then apply
- * `overrides` on top to get the edited value — so one row exercises both
- * call shapes without drift.
+ * Each row derives the SEED from `definitions`/`rows` the same way
+ * `buildCustomFieldCaptureModel` does, then applies `overrides` on top to get
+ * the edited value.
  */
 export interface CustomFieldSubmissionCase {
   readonly name: string;
@@ -81,7 +78,9 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'an untouched optional boolean on create is not sent',
-    definitions: [{ definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false }],
+    definitions: [
+      { definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false },
+    ],
     rows: [],
     overrides: {},
     expected: [],

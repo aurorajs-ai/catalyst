@@ -43,11 +43,13 @@ describe('customFieldCaptureEntrySchema', () => {
     const definitionsById = signal(
       definitionsMap({ definitionId: 'd1', type: 'text', label: 'Nickname', required: true }),
     );
-    const { signalForm } = mountForm(definitionsById, { 'd1': '   ' });
+    const { signalForm } = mountForm(definitionsById, { d1: '   ' });
 
-    expect(signalForm.customFieldValues['d1']().errors().some((e) => e.kind === 'required')).toBe(
-      true,
-    );
+    expect(
+      signalForm.customFieldValues['d1']()
+        .errors()
+        .some((e) => e.kind === 'required'),
+    ).toBe(true);
   });
 
   it('reports a required error for a required multiselect left at []', () => {
@@ -60,11 +62,13 @@ describe('customFieldCaptureEntrySchema', () => {
         options: [{ id: 'opt-1', label: 'Urgent' }],
       }),
     );
-    const { signalForm } = mountForm(definitionsById, { 'd1': [] });
+    const { signalForm } = mountForm(definitionsById, { d1: [] });
 
-    expect(signalForm.customFieldValues['d1']().errors().some((e) => e.kind === 'required')).toBe(
-      true,
-    );
+    expect(
+      signalForm.customFieldValues['d1']()
+        .errors()
+        .some((e) => e.kind === 'required'),
+    ).toBe(true);
   });
 
   it('treats a required boolean false and a required number 0 as answered — no error', () => {
@@ -90,10 +94,12 @@ describe('customFieldCaptureEntrySchema', () => {
         options: [{ id: 'opt-1', label: 'Email' }],
       }),
     );
-    const { signalForm } = mountForm(definitionsById, { 'd1': 'opt-9' });
+    const { signalForm } = mountForm(definitionsById, { d1: 'opt-9' });
 
     expect(
-      signalForm.customFieldValues['d1']().errors().some((e) => e.kind === 'customFieldOption'),
+      signalForm.customFieldValues['d1']()
+        .errors()
+        .some((e) => e.kind === 'customFieldOption'),
     ).toBe(true);
   });
 
@@ -107,7 +113,7 @@ describe('customFieldCaptureEntrySchema', () => {
         scale: 2,
       }),
     );
-    const { signalForm } = mountForm(definitionsById, { 'd1': 1.239 });
+    const { signalForm } = mountForm(definitionsById, { d1: 1.239 });
 
     expect(signalForm.customFieldValues['d1']().errors()).toEqual([]);
   });
@@ -116,7 +122,7 @@ describe('customFieldCaptureEntrySchema', () => {
     const definitionsById = signal(
       definitionsMap({ definitionId: 'd1', type: 'text', label: 'Nickname', required: false }),
     );
-    const { signalForm } = mountForm(definitionsById, { 'd1': '' });
+    const { signalForm } = mountForm(definitionsById, { d1: '' });
 
     expect(signalForm.customFieldValues['d1']().errors()).toEqual([]);
 
@@ -124,16 +130,18 @@ describe('customFieldCaptureEntrySchema', () => {
       definitionsMap({ definitionId: 'd1', type: 'text', label: 'Nickname', required: true }),
     );
 
-    expect(signalForm.customFieldValues['d1']().errors().some((e) => e.kind === 'required')).toBe(
-      true,
-    );
+    expect(
+      signalForm.customFieldValues['d1']()
+        .errors()
+        .some((e) => e.kind === 'required'),
+    ).toBe(true);
   });
 
   it('applies its rules to a key added to the model late', () => {
     const definitionsById = signal(
       definitionsMap({ definitionId: 'd1', type: 'text', label: 'Nickname', required: true }),
     );
-    const { model, signalForm } = mountForm(definitionsById, { 'd1': 'Alice' });
+    const { model, signalForm } = mountForm(definitionsById, { d1: 'Alice' });
 
     definitionsById.set(
       definitionsMap(
@@ -141,18 +149,20 @@ describe('customFieldCaptureEntrySchema', () => {
         { definitionId: 'd2', type: 'text', label: 'Surname', required: true },
       ),
     );
-    model.set({ customFieldValues: { 'd1': 'Alice', 'd2': '' } });
+    model.set({ customFieldValues: { d1: 'Alice', d2: '' } });
 
-    expect(signalForm.customFieldValues['d2']().errors().some((e) => e.kind === 'required')).toBe(
-      true,
-    );
+    expect(
+      signalForm.customFieldValues['d2']()
+        .errors()
+        .some((e) => e.kind === 'required'),
+    ).toBe(true);
   });
 
   it('leaves the host form valid once a required key is removed from the model', () => {
     const definitionsById = signal(
       definitionsMap({ definitionId: 'd1', type: 'text', label: 'Nickname', required: true }),
     );
-    const { model, signalForm } = mountForm(definitionsById, { 'd1': '' });
+    const { model, signalForm } = mountForm(definitionsById, { d1: '' });
 
     expect(signalForm().invalid()).toBe(true);
 
