@@ -1,10 +1,10 @@
 ---
 id: T-183
 title: Buscar y ordenar por un campo traducido de una entidad i18n
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-23 09:43'
-updated_date: '2026-09-23 09:43'
+updated_date: '2026-09-23 11:00'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
