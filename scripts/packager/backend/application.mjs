@@ -81,6 +81,13 @@ async function editPackageJson() {
   // package, so this must name the first MINOR that carries every core-back symbol
   // the copied sources reference. Raised per feature, at its source.
   //
+  // 4.3.0 — i18n-table-through-relations. `CoreAddI18nConstraintService.add()` accepts a dotted
+  // relation path (`'country.countryI18n'`) and walks or creates the intermediate relation nodes.
+  // The generated read handlers of a module with a relation into an `i18nStrategy: table` target
+  // call it with that nested path; on a core-back below 4.3.0 the dotted string is written as a
+  // single root key, the companion relation is never loaded and the translated name reads null.
+  // Same signature, new meaning of the second argument, hence the MINOR bump.
+  //
   // 4.1.0 — add-encrypted-property-type. Registers the `encrypted` type handler (RSA/AES-GCM
   // hybrid encryption, masked on read, server-side decrypt via `Crypt.decryptWithAuroraPrivateKey`)
   // in `typeHandlers` and adds `'encrypted'` to `MASKED_PROPERTY_TYPES`. A scaffold pinned below
@@ -121,7 +128,7 @@ async function editPackageJson() {
   // 2.2.0 was the floor before that: the first release whose FieldSchema accepts `readonly`,
   // which every generated *.field-schema.ts emits. Still satisfied — a caret floor only moves
   // forward.)
-  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.1.0';
+  pkg.dependencies['@aurorajs.dev/core-back'] = '^4.3.0';
 
   // remove auth-related dependencies
   delete pkg.dependencies['@bull-board/api'];
