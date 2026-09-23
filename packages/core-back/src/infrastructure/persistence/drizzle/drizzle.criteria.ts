@@ -135,6 +135,13 @@ export interface DrizzleProcessedRelation {
   targetTable: DrizzleTableLike;
   /** Schema key of the target table — needed to walk NESTED relation validation one level down (`assertKnownRelations`). */
   targetTableName: string;
+  /**
+   * Present ONLY on a many-to-many relation compiled through a pivot table
+   * (`r.many.x().through(...)`). `relationToSQL` needs the pivot table as a fourth argument the
+   * scoped-order builder never supplies — `classifyOrderClause` rejects a dot-path that crosses one
+   * instead of compiling a join with a dropped pivot condition.
+   */
+  throughTable?: DrizzleTableLike;
 }
 
 /**
@@ -303,8 +310,8 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
 
     // Design D5: classification only runs when a relations context is available AND the order
     // has at least one dot-path clause — a bare/no-dot order list is never a to-many candidate.
-    // Aggregation always wins the routing decision, exactly as before this change (no test needs
-    // the combination, and D5 only widens the ORDER routing, never the aggregation one).
+    // Aggregation always wins the routing decision: D5 only widens the ORDER routing, never the
+    // aggregation one.
     const scopedOrderPlans =
       !needsAggregationFallback &&
       relationsContext &&
@@ -314,13 +321,16 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
     const needsScopedToManyOrder = (scopedOrderPlans ?? []).some((plan) => plan.kind === 'to-many');
 
     if (needsScopedToManyOrder) {
-      // Spec-conformity finding 1: a mixed list commits its WHOLE `order` to this RQB callback
-      // (D5) — an unresolved dot-path (unknown relation, classified `to-one` with `hops: []`,
-      // never possible for a genuine `to-one` match, see `classifyOrderClause`) would otherwise
-      // reach `buildScopedOrderByCallback` and be silently misread as a PLAIN root column. A
-      // to-one-only list (no to-many clause at all) never reaches here — it keeps routing to the
-      // core-builder fallback, whose own "Unknown relation" error already names the field.
-      this.assertNoUnresolvedOrderPlan(scopedOrderPlans!);
+      // A mixed list commits its WHOLE `order` to this RQB callback (D5): an unresolved dot-path
+      // (unknown relation, classified `to-one` with `hops: []` — never possible for a genuine
+      // `to-one` match, see `classifyOrderClause`) or a resolved `to-one` chain longer than one
+      // relation hop must be rejected here, before `buildScopedOrderByCallback` compiles any SQL —
+      // otherwise an unresolved plan is silently misread as a PLAIN root column, and an unbounded
+      // to-one chain (a cycle in the relations registry included) compiles an unbounded correlated
+      // join. A to-one-only list (no to-many clause at all) never reaches here — it keeps routing
+      // to the core-builder fallback, whose own "Unknown relation" error already names the field
+      // and whose `resolveColumn` only ever reads one relation hop.
+      this.assertScopedOrderPlansAreSafe(scopedOrderPlans!);
       return {
         engine: 'rqb',
         where,
@@ -604,12 +614,15 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   /**
    * Walks a single `order` dot-path over the relations registry (design D5): a bare field stays
    * `plain`; a to-one-only chain stays `to-one` (today's core-builder fallback, unchanged — an
-   * unknown relation name is left for that existing path to reject, not this classifier); a chain
-   * ending in EXACTLY one to-many hop, at index 0 or 1, becomes `to-many` — scoped by the `where`
-   * of the SAME relation node `add()`/`rewriteI18nFieldReferences` already write into the
-   * statement's `relations` (D4). Any other shape crossing a to-many hop (two to-many hops, or a
-   * to-one hop AFTER one) fails loudly, naming the field — these are new failures the design adds,
-   * never a change to the to-one-only path's existing behaviour.
+   * unknown relation name is left for that existing path to reject, not this classifier, and
+   * `assertScopedOrderPlansAreSafe` below caps a RESOLVED to-one chain at one relation hop once the
+   * list has committed to the scoped path); a chain ending in EXACTLY one to-many hop, at index 0 or
+   * 1, becomes `to-many` — scoped by the `where` of the SAME relation node
+   * `add()`/`rewriteI18nFieldReferences` already write into the statement's `relations` (D4). Any
+   * other shape crossing a to-many hop (two to-many hops, or a to-one hop AFTER one) fails loudly,
+   * naming the field. A hop through a many-to-many ("through"/pivot) relation always fails loudly
+   * too: `relationToSQL` needs the pivot table as a fourth argument this classifier's caller never
+   * supplies, so compiling one would silently drop the pivot join condition.
    */
   private classifyOrderClause(
     clause: OrderClause,
@@ -638,6 +651,13 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
         return { clause, kind: 'to-one', hops: [], columnName };
       }
       hops.push({ name: segment, relation });
+
+      if (relation.throughTable) {
+        throw new InternalServerErrorException(
+          `Cannot order by "${clause.field}" — ordering through a many-to-many ("through") ` +
+            'relation is not supported.',
+        );
+      }
 
       if (relation.relationType === 'many') {
         if (manyHopIndex !== -1) {
@@ -704,20 +724,36 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
   }
 
   /**
-   * Spec-conformity finding 1: rejects, naming the field, any plan `classifyOrderClause` could not
-   * resolve to a relation (`kind: 'to-one'` with `hops: []` — unambiguous, since a genuinely
-   * resolved `to-one` chain always pushes at least one hop before returning). Only called when the
-   * list has already committed to the RQB scoped-to-many path (D5): a to-one-only list never runs
-   * this check and keeps failing through the core-builder fallback's own "Unknown relation" error,
-   * unchanged.
+   * Rejects, naming the field, any `to-one` plan `buildScopedOrderByCallback` cannot safely
+   * compile: an unresolved dot-path (`kind: 'to-one'` with `hops: []` — unambiguous, since a
+   * genuinely resolved `to-one` chain always pushes at least one hop before returning), or a
+   * resolved `to-one` chain of MORE than one relation hop. The hop cap matches the core-builder
+   * fallback's own `to-one` resolution, which only ever reads ONE relation hop
+   * (`relationNameFromField` / `resolveColumn`) — without it, a `to-one` clause sharing an `order`
+   * list with a genuine scoped to-many clause would compile through
+   * `buildScopedOrderByCallback`'s unbounded hop loop, joining as many aliased subquery tables as
+   * the dot-path names (a cycle in the relations registry included), before any SQL is built. Only
+   * called when the list has already committed to the RQB scoped-to-many path (D5): a to-one-only
+   * list never runs this check and keeps failing through the core-builder fallback's own "Unknown
+   * relation" error.
    */
-  private assertNoUnresolvedOrderPlan(plans: OrderClausePlan[]): void {
-    const unresolved = plans.find((plan) => plan.kind === 'to-one' && plan.hops.length === 0);
-    if (!unresolved) return;
+  private assertScopedOrderPlansAreSafe(plans: OrderClausePlan[]): void {
+    for (const plan of plans) {
+      if (plan.kind !== 'to-one') continue;
 
-    throw new InternalServerErrorException(
-      `Cannot order by "${unresolved.clause.field}" — unknown relation in the order field.`,
-    );
+      if (plan.hops.length === 0) {
+        throw new InternalServerErrorException(
+          `Cannot order by "${plan.clause.field}" — unknown relation in the order field.`,
+        );
+      }
+
+      if (plan.hops.length > 1) {
+        throw new InternalServerErrorException(
+          `Cannot order by "${plan.clause.field}" — a to-one relation dot-path accepts at most one ` +
+            'relation hop.',
+        );
+      }
+    }
   }
 
   /**
@@ -740,11 +776,9 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
         const direction = plan.clause.dir === 'desc' ? operators.desc : operators.asc;
 
         if (plan.kind === 'plain') {
-          // Spec-conformity finding 2: an unresolved-relation plan (`kind: 'to-one'`, `hops: []`)
-          // never reaches here — `assertNoUnresolvedOrderPlan` already rejected it — so a
-          // `hops.length === 0` plan at this point is genuinely plain, and its column must exist
-          // on the root table before it is handed to `asc`/`desc`; otherwise it compiles to an
-          // empty identifier (`order by  asc`) instead of failing loudly.
+          // A `plain` plan's column must exist on the root table before it is handed to
+          // `asc`/`desc` — an unknown column would otherwise compile to an empty identifier
+          // (`order by  asc`) instead of failing loudly.
           const column = (table as Record<string, unknown>)[plan.columnName];
           if (column === undefined) {
             throw new InternalServerErrorException(
@@ -796,8 +830,8 @@ export class DrizzleCriteria implements ICriteria<QueryStatement, DrizzleQueryTr
         // construction (design D-D). A `limit 1` here would turn a genuine multi-row bug into a
         // silent arbitrary pick instead of letting Postgres fail loudly (golden rule 2).
         const columnRef = (finalAlias as Record<string, unknown>)[plan.columnName];
-        // Spec-conformity finding 2: an unknown column here used to compile to `select  from ...`
-        // (Postgres 42601) — fail loudly, naming the field, before any SQL is built.
+        // An unknown column compiles to `select  from ...` (Postgres 42601) unless rejected here,
+        // before any SQL is built — fail loudly, naming the field.
         if (columnRef === undefined) {
           throw new InternalServerErrorException(
             `Cannot order by "${plan.clause.field}" — unknown column "${plan.columnName}" on the ` +
