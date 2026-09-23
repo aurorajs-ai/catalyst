@@ -53,7 +53,7 @@ export class ToolsCustomFieldDefinitionDto {
   @ApiProperty({
     enum: ToolsCustomFieldDefinitionTypeEnum,
     description:
-      "Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set is rejected by the generated FieldSchema enum validation.",
+      "Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side. A type outside this set is rejected by the generated FieldSchema enum validation.",
     example: ToolsCustomFieldDefinitionTypeEnum.TEXT,
   })
   type: ToolsCustomFieldDefinitionTypeEnum;

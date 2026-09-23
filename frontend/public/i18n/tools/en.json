@@ -23,7 +23,8 @@
     "Type.MULTISELECT": "Multiple select",
     "Type.NUMBER": "Number",
     "Type.SELECT": "Select",
-    "Type.TEXT": "Text"
+    "Type.TEXT": "Text",
+    "Type.ENCRYPTED": "Encrypted"
   },
   "custom-field-entity": {
     "CustomFieldEntity": "Field entity",

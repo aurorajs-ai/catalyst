@@ -187,7 +187,8 @@ export enum ToolsCustomFieldDefinitionTypeEnum {
     DATE = "DATE",
     BOOLEAN = "BOOLEAN",
     SELECT = "SELECT",
-    MULTISELECT = "MULTISELECT"
+    MULTISELECT = "MULTISELECT",
+    ENCRYPTED = "ENCRYPTED"
 }
 
 export enum ToolsKeyValueTypeEnum {
