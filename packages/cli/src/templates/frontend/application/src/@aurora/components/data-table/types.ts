@@ -45,13 +45,7 @@ export type ColumnAlign = ValueOf<typeof ColumnAlign>;
  * it never reaches a synthetic list column, a filter or a search predicate.
  */
 export type CustomFieldValueType =
-  | 'text'
-  | 'number'
-  | 'date'
-  | 'boolean'
-  | 'select'
-  | 'multiselect'
-  | 'encrypted';
+  'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect' | 'encrypted';
 
 /**
  * Marks a column as SYNTHETIC — merged in at runtime from an active

@@ -307,7 +307,11 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       input.dispatchEvent(new Event('input'));
       fixture.detectChanges();
 
-      const submission = buildCustomFieldSubmission(definitions, host.model().customFieldValues, seed);
+      const submission = buildCustomFieldSubmission(
+        definitions,
+        host.model().customFieldValues,
+        seed,
+      );
       expect(submission).toEqual([]);
     });
 

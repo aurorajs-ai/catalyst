@@ -118,7 +118,14 @@ describe('mergeCustomFieldColumns', () => {
   it('produces NO synthetic column for an encrypted definition, even with searchable/filterable true', () => {
     const merged = mergeCustomFieldColumns(
       staticColumns,
-      [definition({ definitionId: 'd-enc', type: 'encrypted', searchable: true, filterable: true })],
+      [
+        definition({
+          definitionId: 'd-enc',
+          type: 'encrypted',
+          searchable: true,
+          filterable: true,
+        }),
+      ],
       ['group-1'],
     );
 
