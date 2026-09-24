@@ -12,6 +12,7 @@ import {
   CustomFieldCaptureForm,
   CustomFieldCatalogService,
   mergeCustomFieldCaptureModel,
+  orderCustomFieldGroups,
   ValidationMessagePipe,
   type CustomFieldCaptureValue,
 } from '@aurora';
@@ -120,9 +121,7 @@ export class CustomFieldChildFormEmbedComponent {
     },
   );
   protected readonly customFieldGroups = computed(() =>
-    [...this.customFieldCatalog().groups].sort(
-      (a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity),
-    ),
+    orderCustomFieldGroups(this.customFieldCatalog().groups),
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements

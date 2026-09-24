@@ -84,28 +84,14 @@ import { CustomFieldParentFormComponent } from './custom-field-parent-form.compo
           </button>
         </div>
 
-        <!-- Form card -->
-        <section
-          class="max-w-lg"
-          hlmCard
-        >
-          <div hlmCardHeader>
-            <h3 hlmCardTitle>{{ t('fixture.custom-field-parent.CustomFieldParentDetails') }}</h3>
-            <p hlmCardDescription>
-              {{ t('fixture.custom-field-parent.CustomFieldParentDetailsDescription') }}
-            </p>
-          </div>
-          <div hlmCardContent>
-            <au-custom-field-parent-form
-              #form
-              [initial]="shell.initial()"
-              [mode]="mode()"
-              [disableNotI18nFields]="disableNotI18nFields()"
-              (save)="onSave($event)"
-              (cancel)="onCancel()"
-            />
-          </div>
-        </section>
+        <au-custom-field-parent-form
+          #form
+          [initial]="shell.initial()"
+          [mode]="mode()"
+          [disableNotI18nFields]="disableNotI18nFields()"
+          (save)="onSave($event)"
+          (cancel)="onCancel()"
+        />
 
         @if (mode() === 'edit') {
           <section
