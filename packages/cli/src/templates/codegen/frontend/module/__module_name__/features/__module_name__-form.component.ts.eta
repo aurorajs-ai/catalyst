@@ -324,6 +324,15 @@
   // never excludes either of those — it has nothing left to filter out.
   const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
   if (it.isI18n || hasCreateOnlyFormFields) signalsImports.push('disabled');
+  // T-188 (fix-create-only-disabled-required-input-read): `effect` (plus
+  // `signal`, deduped against the hasAnyTabs push above) backs the
+  // createOnlyEditTransport signal declared below — see its own doc comment
+  // for why a plain `effect()`-synced signal replaces a direct read of the
+  // required `mode` input inside disabled()'s `when`.
+  if (hasCreateOnlyFormFields) {
+    if (!angularCoreItems.includes('signal')) angularCoreItems.push('signal');
+    angularCoreItems.push('effect');
+  }
 
   const auroraImports = [];
   if (hasAnyNonBooleanEmittedField) auroraImports.push('ValidationMessagePipe');
@@ -718,6 +727,37 @@ export class <%= modPascal %>FormComponent {
     };
   });
 <% } -%>
+<% if (hasCreateOnlyFields) { -%>
+
+  /* T-188 (fix-create-only-disabled-required-input-read): synced from
+     `(transportMode() ?? mode()) === 'edit'` via `effect()`, NOT read
+     directly inside disabled()'s `when` below. The detail/dialog shell's
+     Save button reads `form.signalForm().invalid()` via a `#form` template
+     reference BEFORE `<au-<mod>-form>`'s own inputs are bound (the button
+     precedes the form tag in view-frame.eta/dialog-frame.eta), forcing
+     `when` to run before the required `mode` input has a value — reading it
+     there throws NG0950. `effect()` defers its first run until AFTER Angular
+     has bound every input on this component (unlike a `computed()`/
+     `linkedSignal()` read, an effect never runs synchronously during
+     construction).
+     The signal below starts at its literal default (`false`, matching
+     neither mode), not yet the real value — but a stale read is never
+     observable: Angular's `detectChangesInViewWhileDirty` re-runs the WHOLE
+     view (`_debug_node-chunk.mjs`, `@angular/core` 22.1.5) in a synchronous
+     `while (requiresRefreshOrTraversal(lView))` loop whenever a `runEffectsInView`
+     call (itself inside that same per-pass `detectChangesInView`) leaves a
+     template-read signal dirty — so writing `createOnlyEditTransport` here
+     forces one more synchronous retry of THIS SAME change-detection pass,
+     re-evaluating disabled()'s `when` with the settled value, before that
+     pass — and therefore `ApplicationRef.tick()` — ever returns. There is no
+     tick, no paint, and no chance for the user to interact in between: this
+     is the exact mechanism Angular effects rely on everywhere a template
+     binding reads a signal an effect also writes. */
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+<% } -%>
 
 <% if (hasAnyValidator || it.isI18n || hasCreateOnlyFields || hasCustomFields) { -%>
   readonly signalForm = form(this.model, (path) => {
@@ -734,7 +774,7 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% } -%>
 <% for (const f of createOnlyFields) { -%>
-    disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+    disabled(path.<%= f.name %>, { when: () => this.createOnlyEditTransport() });
 <% } -%>
 <% if (hasCustomFields) { -%>
     applyEach(path.customFieldValues, customFieldCaptureEntrySchema(this.customFieldDefinitionsById, this.customFieldPersistedDefinitionIds));

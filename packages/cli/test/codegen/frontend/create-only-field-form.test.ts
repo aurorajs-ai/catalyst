@@ -8,6 +8,28 @@
  * Fixture: `__fixtures__/cliter/iam/create-only-widget.aurora.yaml` — `code`
  * (varchar, non-nullable, createOnly), plus a plain `name` control and a
  * many-to-one FK (required by the form-embed template, SPEC-15).
+ *
+ * T-188 (fix-create-only-disabled-required-input-read): the `disabled()`
+ * `when` guards on a plain `createOnlyEditTransport` signal, NOT a direct
+ * `mode()`/`transportMode()` read. The detail shell's Save button reads
+ * `form.signalForm().invalid()` before `<au-<mod>-form>`'s own inputs are
+ * bound (the button precedes the form tag in view-frame.eta/dialog-frame.eta),
+ * which forces this predicate to run before the required `mode` input has a
+ * value — reading it there throws NG0950 (`custom-field-definition`
+ * reproduction, T-187). An `effect()` syncs the plain signal from
+ * `(transportMode() ?? mode()) === 'edit'` — the EXACT prior condition,
+ * unchanged — but an effect's first run is always deferred past Angular's
+ * input-binding pass (never synchronous during construction, unlike a
+ * `computed()`/`linkedSignal()` read), so by the time it fires the inputs
+ * are safe to read; `submit()` still reads `transportMode() ?? mode()`
+ * directly and unchanged, since that only runs on user submit, long after
+ * every input is bound. (A first cut of this fix guarded on `this.initial()
+ * !== null` instead — refuted by judgment-day review: for an `i18nStrategy:
+ * 'table'` aggregate with a separate createOnly field, the `/new/:id/:langId`
+ * translation-guide route loads an existing row into `initial()` while the
+ * transport genuinely stays 'new' — `initial() !== null` doesn't hold for
+ * every schema shape the way `transportMode ?? mode` does; the effect-synced
+ * signal keeps the exact original condition instead of approximating it.)
  */
 
 import { expect } from 'chai';
@@ -34,6 +56,12 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
   return {
     gender: GENDER,
     genderKey: schema.front?.gender === GENDER.FEMININE ? 'F' : 'M',
+    // `isEmbeddedI18n` (i18n-embedded.ts) defaults an unset strategy to
+    // 'embedded' — every prior fixture here was either non-i18n or
+    // conceptually embedded, so this never needed forwarding until the
+    // table-strategy fixture below (i18n-embedded-form-locale-slice.test.ts
+    // forwards it the same way).
+    i18nStrategy: schema.i18nStrategy ?? 'embedded',
     isI18n: hasI18nProperties(schema.aggregateProperties),
     propertyType: PROPERTY_TYPE,
     relationshipType: RELATIONSHIP_TYPE,
@@ -110,13 +138,21 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
-    it('emits disabled() on the createOnly path, conditioned on the transport mode (falling back to route mode)', () => {
+    it('emits disabled() on the createOnly path, guarded on a plain signal (never the required mode input directly)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-widget');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         expect(out).to.include(
-          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
+        );
+        // The signal itself IS synced from the exact original condition —
+        // just deferred behind effect(), never read directly inside `when`.
+        expect(out).to.match(
+          /createOnlyEditTransport\.set\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit'\)/,
+        );
+        expect(out).to.not.match(
+          /disabled\(path\.code, \{ when: \(\) => \(this\.transportMode\(\) \?\? this\.mode\(\)\)/,
         );
       });
     });
@@ -127,6 +163,16 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         expect(out).to.match(/import\s*\{[^}]*\bdisabled\b[^}]*\}\s*from\s*'@angular\/forms\/signals'/);
+      });
+    });
+
+    it('imports signal and effect from @angular/core for the deferred createOnly guard', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-widget');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(out).to.match(/import\s*\{[^}]*\bsignal\b[^}]*\}\s*from\s*'@angular\/core'/);
+        expect(out).to.match(/import\s*\{[^}]*\beffect\b[^}]*\}\s*from\s*'@angular\/core'/);
       });
     });
 
@@ -164,7 +210,7 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
 
         expect(out).to.include(
-          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
         );
         expect(out).to.match(/const \{ code, \.\.\.\w+ \} = this\.model\(\);/);
         expect(out).to.match(
@@ -236,13 +282,21 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
-    it('gates both the disabled() call and the payload omission on transportMode, falling back to mode()', () => {
+    it('gates disabled() on the effect-synced signal, while the payload omission still falls back through transportMode to mode()', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-embedded-i18n');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
+        // disabled()'s `when` runs before Angular guarantees `mode`/
+        // `transportMode` are bound (T-188) — it reads the plain,
+        // effect-synced signal instead of touching those inputs directly.
+        // `submit()` below is unaffected: it only runs on user submit, long
+        // after every input is bound.
         expect(out).to.include(
-          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
+        );
+        expect(out).to.match(
+          /createOnlyEditTransport\.set\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit'\)/,
         );
         // The createOnly field is also NOT i18n itself, so its omission is
         // decided on the `hasEmbeddedI18nFields && hasCreateOnlyFields` branch
@@ -255,6 +309,48 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
 
         const diagnostics = typecheckRenderedFrontend({
           fileName: '/features/create-only-embedded-i18n-form.component.ts',
+          schema,
+          source: out,
+        });
+        expect(diagnostics, formatDiagnostics(diagnostics)).to.have.lengthOf(0);
+      });
+    });
+  });
+
+  describe('an isI18n TABLE-strategy aggregate with a SEPARATE createOnly property — no transportMode divergence, unlike embedded', () => {
+    // Fixture: `iam/create-only-table-i18n` — `i18nStrategy: table`, an
+    // isI18n `name` plus an unrelated non-i18n `createOnly` field (`code`).
+    // Regression guard for a gap judgment-day found in this fix's first cut:
+    // that cut guarded disabled() on `this.initial() !== null` as a proxy
+    // for "editing an existing row" — WRONG here, because the table
+    // strategy's OWN `/new/:id/:langId` translation-guide route
+    // (`__module_name__-detail.component.ts.eta`, gated on plain `it.isI18n`,
+    // not `isEmbeddedI18n`) loads an existing row into `shell.initial()` to
+    // seed default values while the transport stays a genuine 'new' create —
+    // `initial() !== null` would have disabled `code` even though the user
+    // is allowed to set it. The effect-synced signal below reads the EXACT
+    // original `(transportMode() ?? mode())` condition instead of
+    // approximating it, so it is correct for every i18n strategy uniformly:
+    // `transportMode` is declared on the form unconditionally but is only
+    // ever BOUND by the shell for the embedded strategy (view-frame.eta's
+    // `ccIsEmbeddedI18n` gate) — for table strategy it stays its own safe
+    // `undefined` default, so `transportMode() ?? mode()` here resolves to
+    // the real route `mode()`, unaffected by `initial()`.
+    it('gates disabled() on the SAME effect-synced signal as the embedded case, never on initial()', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-table-i18n');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(out).to.include(
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
+        );
+        expect(out).to.match(
+          /createOnlyEditTransport\.set\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit'\)/,
+        );
+        expect(out).to.not.include('this.initial() !== null');
+
+        const diagnostics = typecheckRenderedFrontend({
+          fileName: '/features/create-only-table-i18n-form.component.ts',
           schema,
           source: out,
         });

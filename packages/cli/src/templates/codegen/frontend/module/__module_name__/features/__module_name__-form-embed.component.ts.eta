@@ -281,6 +281,12 @@
   // gate never excludes either of those — it has nothing left to filter out.
   const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
   if (hasCreateOnlyFormFields) signalsImports.push('disabled');
+  // T-188 (fix-create-only-disabled-required-input-read): same rationale as
+  // the standalone form — see its own doc comment on createOnlyEditTransport.
+  if (hasCreateOnlyFormFields) {
+    if (!angularCoreItems.includes('signal')) angularCoreItems.push('signal');
+    angularCoreItems.push('effect');
+  }
 
   const auroraImports = [];
   if (hasAnyNonBooleanEmittedField) auroraImports.push('ValidationMessagePipe');
@@ -631,6 +637,20 @@ export class <%= modPascal %>FormEmbedComponent {
     };
   });
 <% } -%>
+<% if (hasCreateOnlyFields) { -%>
+
+  /* T-188 (fix-create-only-disabled-required-input-read): same rationale as
+     the standalone form (see __module_name__-form.component.ts.eta, including
+     why the signal's literal-default `false` window is never observable) —
+     synced from `(transportMode() ?? mode()) === 'edit'` via `effect()`,
+     which defers its first run until AFTER Angular has bound every input, so
+     disabled()'s `when` never has to read the required `mode` input directly
+     (the shell's Save button can force `when` to run before it is bound). */
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+<% } -%>
 
 <% if (hasAnyValidator || hasCreateOnlyFields || hasCustomFields) { -%>
   readonly signalForm = form(this.model, (path) => {
@@ -640,7 +660,7 @@ export class <%= modPascal %>FormEmbedComponent {
 <% } -%>
 <% } -%>
 <% for (const f of createOnlyFields) { -%>
-    disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+    disabled(path.<%= f.name %>, { when: () => this.createOnlyEditTransport() });
 <% } -%>
 <% if (hasCustomFields) { -%>
     applyEach(path.customFieldValues, customFieldCaptureEntrySchema(this.customFieldDefinitionsById, this.customFieldPersistedDefinitionIds));

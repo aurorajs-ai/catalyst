@@ -349,8 +349,15 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
         });
 
         it('locks externalRef in edit mode and every save.emit(...) still carries customFieldValues', () => {
+          // T-188: guarded on the effect-synced createOnlyEditTransport
+          // signal, never a direct read of the required mode/optional
+          // transportMode inputs — see create-only-field-form.test.ts for
+          // the full NG0950 rationale.
           expect(rendered).to.match(
-            /disabled\(path\.externalRef,\s*\{\s*when:\s*\(\)\s*=>\s*\(this\.transportMode\(\)\s*\?\?\s*this\.mode\(\)\)\s*===\s*'edit'\s*\}\)/,
+            /disabled\(path\.externalRef,\s*\{\s*when:\s*\(\)\s*=>\s*this\.createOnlyEditTransport\(\)\s*\}\)/,
+          );
+          expect(rendered).to.match(
+            /createOnlyEditTransport\.set\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit'\)/,
           );
           const emitCalls = rendered.match(/this\.save\.emit\(/g) ?? [];
           const customFieldEmits = rendered.match(
