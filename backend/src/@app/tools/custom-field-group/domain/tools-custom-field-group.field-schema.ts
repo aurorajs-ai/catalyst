@@ -36,7 +36,18 @@ export const ToolsCustomFieldGroupFieldSchema: FieldSchema[] = [
     name: 'icon',
     type: 'varchar',
     nullable: true,
-    maxLength: 64,
+    maxLength: 2046,
+  },
+  {
+    name: 'isTab',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
+    name: 'headerClasses',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 510,
   },
   {
     name: 'entityTypes',

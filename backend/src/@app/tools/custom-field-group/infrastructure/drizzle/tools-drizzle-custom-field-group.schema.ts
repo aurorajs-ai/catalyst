@@ -4,6 +4,7 @@
  */
 import {
   bigint,
+  boolean,
   index,
   jsonb,
   pgTable,
@@ -22,7 +23,9 @@ export const toolsCustomFieldGroupTable = pgTable(
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     code: varchar('code', { length: 64 }).notNull(),
     sort: smallint('sort'),
-    icon: varchar('icon', { length: 64 }),
+    icon: varchar('icon', { length: 2046 }),
+    isTab: boolean('is_tab').notNull().default(false),
+    headerClasses: varchar('header_classes', { length: 510 }),
     entityTypes: varchar('entity_types', { length: 255 }).array(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),

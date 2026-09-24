@@ -221,8 +221,7 @@ export default class CustomFieldGroupListComponent {
 
   constructor() {
     const seed = this.route.snapshot.data['pagination'] as
-      | DataTableData<ToolsCustomFieldGroup>
-      | undefined;
+      DataTableData<ToolsCustomFieldGroup> | undefined;
     if (seed) this.paginated.seed(seed);
   }
 

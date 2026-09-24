@@ -68,6 +68,17 @@ export const ToolsCustomFieldDefinitionFieldSchema: FieldSchema[] = [
     nullable: false,
   },
   {
+    name: 'sort',
+    type: 'smallint',
+    nullable: true,
+  },
+  {
+    name: 'classes',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 510,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,
