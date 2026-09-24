@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:161300f9772c630d239c46cd6422fb12b5b746ed",
+      "integrity": "sha1:f596fc0598f106f897d3522e0e9e27c75b42c3dc",
       "path": "frontend/src/app/domains/admin/apps/common/country/country.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.detail-config.ts"
     },
     {
-      "integrity": "sha1:30ab721e599816dc69786882d20121107764d3f5",
+      "integrity": "sha1:ddd1ffae5131d529b2c53ae2b3cdf57677e54d94",
       "path": "frontend/src/app/domains/admin/apps/common/country/data-access/country.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-detail.component.ts"
     },
     {
-      "integrity": "sha1:986f32a1b66132dbcfc67b828dfd7231af0462ab",
+      "integrity": "sha1:0385e4acd50532c1e1d74ad5c1022da5cf7f6423",
       "path": "frontend/src/app/domains/admin/apps/common/country/features/country-form.component.ts"
     },
     {

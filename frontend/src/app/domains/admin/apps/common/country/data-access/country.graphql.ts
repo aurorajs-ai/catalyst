@@ -36,7 +36,7 @@ export const commonCountryFields: TypedDocumentNode<CommonCountryFieldsFragment,
     iso3166Alpha2
     iso3166Alpha3
     iso3166Numeric
-    customCode
+    externalId
     prefix
     image
     sort

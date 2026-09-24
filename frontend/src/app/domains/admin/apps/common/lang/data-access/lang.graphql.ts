@@ -32,7 +32,7 @@ export const commonLangFields: TypedDocumentNode<CommonLangFieldsFragment, unkno
     iso6392
     iso6393
     ietf
-    customCode
+    externalId
     dir
     sort
     isActive

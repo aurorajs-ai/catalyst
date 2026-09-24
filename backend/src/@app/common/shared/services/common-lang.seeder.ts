@@ -66,7 +66,7 @@ export class CommonLangSeeder implements OnApplicationBootstrap {
         iso6392: lang.iso6392,
         iso6393: lang.iso6393,
         ietf: lang.ietf,
-        customCode: lang.customCode,
+        externalId: lang.externalId,
         dir: DIR_MAP[lang.dir],
         sort: lang.sort,
         isActive: lang.isActive,

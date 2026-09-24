@@ -106,14 +106,14 @@ import { type CommonCountry } from '@src/src/app/aurora.types';
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
-            {{ t('common.country.CustomCode') }}
+            {{ t('common.country.ExternalId') }}
           </label>
           <input
-            id="customCode"
-            [formField]="signalForm.customCode"
+            id="externalId"
+            [formField]="signalForm.externalId"
             hlmInput
           />
-          @for (error of signalForm.customCode().errors(); track error.kind) {
+          @for (error of signalForm.externalId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -379,7 +379,7 @@ export class CountryFormComponent {
     iso3166Alpha2: string;
     iso3166Alpha3: string;
     iso3166Numeric: string;
-    customCode: string;
+    externalId: string;
     prefix: string;
     image: string;
     sort: number | null;
@@ -400,7 +400,7 @@ export class CountryFormComponent {
       iso3166Alpha2: init?.iso3166Alpha2 ?? '',
       iso3166Alpha3: init?.iso3166Alpha3 ?? '',
       iso3166Numeric: init?.iso3166Numeric ?? '',
-      customCode: init?.customCode ?? '',
+      externalId: init?.externalId ?? '',
       prefix: init?.prefix ?? '',
       image: init?.image ?? '',
       sort: init?.sort ?? null,
@@ -427,7 +427,7 @@ export class CountryFormComponent {
     required(path.iso3166Numeric);
     minLength(path.iso3166Numeric, 3);
     maxLength(path.iso3166Numeric, 3);
-    maxLength(path.customCode, 64);
+    maxLength(path.externalId, 64);
     maxLength(path.prefix, 5);
     maxLength(path.image, 1022);
     required(path.name);
@@ -441,7 +441,7 @@ export class CountryFormComponent {
     disabled(path.iso3166Alpha2, { when: () => this.disableNotI18nFields() });
     disabled(path.iso3166Alpha3, { when: () => this.disableNotI18nFields() });
     disabled(path.iso3166Numeric, { when: () => this.disableNotI18nFields() });
-    disabled(path.customCode, { when: () => this.disableNotI18nFields() });
+    disabled(path.externalId, { when: () => this.disableNotI18nFields() });
     disabled(path.prefix, { when: () => this.disableNotI18nFields() });
     disabled(path.image, { when: () => this.disableNotI18nFields() });
     disabled(path.sort, { when: () => this.disableNotI18nFields() });

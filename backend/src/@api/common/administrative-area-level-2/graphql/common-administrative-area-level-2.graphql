@@ -31,9 +31,9 @@ type CommonAdministrativeAreaLevel2 {
   """
   code: GraphQLString!
   """
-  Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic.
+  External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.
   """
-  customCode: GraphQLString
+  externalId: GraphQLString
   """
   Full name of the administrative area (e.g., "Los Angeles County", "District of Columbia"). Indexed for efficient searching and sorting.
   """
@@ -77,7 +77,7 @@ input CommonCreateAdministrativeAreaLevel2Input {
   countryId: ID!
   administrativeAreaLevel1Id: ID!
   code: GraphQLString!
-  customCode: GraphQLString
+  externalId: GraphQLString
   name: GraphQLString!
   slug: GraphQLString!
   latitude: GraphQLFloat
@@ -91,7 +91,7 @@ input CommonUpdateAdministrativeAreaLevel2ByIdInput {
   countryId: ID
   administrativeAreaLevel1Id: ID
   code: GraphQLString
-  customCode: GraphQLString
+  externalId: GraphQLString
   name: GraphQLString
   slug: GraphQLString
   latitude: GraphQLFloat
@@ -105,7 +105,7 @@ input CommonUpdateAdministrativeAreasLevel2Input {
   countryId: ID
   administrativeAreaLevel1Id: ID
   code: GraphQLString
-  customCode: GraphQLString
+  externalId: GraphQLString
   name: GraphQLString
   slug: GraphQLString
   latitude: GraphQLFloat

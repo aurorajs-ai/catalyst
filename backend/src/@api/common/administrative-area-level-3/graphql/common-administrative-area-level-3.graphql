@@ -36,9 +36,9 @@ type CommonAdministrativeAreaLevel3 {
   """
   code: GraphQLString!
   """
-  Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic.
+  External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.
   """
-  customCode: GraphQLString
+  externalId: GraphQLString
   """
   Full name of the administrative area (e.g., "Los Angeles", "Manhattan", "Paris"). Indexed for efficient searching and sorting.
   """
@@ -83,7 +83,7 @@ input CommonCreateAdministrativeAreaLevel3Input {
   administrativeAreaLevel1Id: ID!
   administrativeAreaLevel2Id: ID!
   code: GraphQLString!
-  customCode: GraphQLString
+  externalId: GraphQLString
   name: GraphQLString!
   slug: GraphQLString!
   latitude: GraphQLFloat
@@ -98,7 +98,7 @@ input CommonUpdateAdministrativeAreaLevel3ByIdInput {
   administrativeAreaLevel1Id: ID
   administrativeAreaLevel2Id: ID
   code: GraphQLString
-  customCode: GraphQLString
+  externalId: GraphQLString
   name: GraphQLString
   slug: GraphQLString
   latitude: GraphQLFloat
@@ -113,7 +113,7 @@ input CommonUpdateAdministrativeAreasLevel3Input {
   administrativeAreaLevel1Id: ID
   administrativeAreaLevel2Id: ID
   code: GraphQLString
-  customCode: GraphQLString
+  externalId: GraphQLString
   name: GraphQLString
   slug: GraphQLString
   latitude: GraphQLFloat

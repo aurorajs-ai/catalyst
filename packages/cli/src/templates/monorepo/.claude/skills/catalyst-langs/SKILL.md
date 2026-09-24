@@ -61,7 +61,7 @@ translations — either **activates** a subset of it (`environment.lang`) or **d
 | `CommonGetLangsFromTableService` / `CommonGetFallbackLangFromTableService` | `backend/src/@app/common/lang/infrastructure/` | Drizzle-backed `CommonLang` table (generated BC `common`) |
 
 Both adapters serve the **exact same shape** (`CoreLang[]`: `id`, `name`, `iso6392`, `iso6393`,
-`ietf`, `customCode`, `dir`, `sort`, `isActive`) and cache under the **same key** (`common/langs`
+`ietf`, `externalId`, `dir`, `sort`, `isActive`) and cache under the **same key** (`common/langs`
 via `CACHE_MANAGER`) — a consumer of `coreGetLangs` cannot tell which adapter answered.
 
 **The swap is one file, edited explicitly** — `backend/src/@config/lang/lang.providers.ts`
