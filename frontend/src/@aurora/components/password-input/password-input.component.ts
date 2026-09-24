@@ -69,6 +69,7 @@ const GENERATOR_DEFAULTS: CreatePasswordOptions = {
         class="w-full"
         [attr.autocomplete]="autocomplete()"
         [attr.id]="inputId() || undefined"
+        [attr.aria-required]="ariaRequired()"
         [class.pr-16]="showGenerate()"
         [class.pr-8]="!showGenerate()"
         [type]="toggle.type()"
@@ -120,6 +121,9 @@ export class AuroraPasswordInput {
 
   /** Maps to the underlying `<input id>` attribute (for external `<label for>`). */
   readonly inputId = input<string>();
+
+  /** Forwarded to the `<input aria-required>` attribute — the host decides, this is a passthrough. */
+  readonly ariaRequired = input<boolean>(false);
 
   /** Forwarded to the `<input autocomplete>` attribute. */
   readonly autocomplete = input<string>('new-password');
