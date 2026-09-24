@@ -1,10 +1,10 @@
 ---
 id: T-192
 title: Pulido visual de app
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 18:54'
-updated_date: '2026-09-24 21:12'
+updated_date: '2026-09-24 21:32'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -61,3 +61,12 @@ Evidencia de cierre: los dos retoques aceptados tienen su línea con commit arri
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #315
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 21:32
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
