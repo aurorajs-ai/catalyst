@@ -1,9 +1,10 @@
 ---
 id: T-186
 title: Retirar el modo de desarrollo Framework/Solution del harness
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-24 14:56'
+updated_date: '2026-09-24 15:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
