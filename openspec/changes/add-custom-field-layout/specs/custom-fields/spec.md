@@ -4,7 +4,7 @@
 
 A `custom_field_group` SHALL declare:
 
-- `isTab`, a non-null boolean that defaults to `false`: when `true`, the group renders in its own tab of the consuming entity's form (placement is owned by `custom-field-value-frontend`);
+- `isTab`, a non-null boolean whose column default is `false`: when `true`, the group renders in its own tab of the consuming entity's form (placement is owned by `custom-field-value-frontend`). The YAML declares `nullable: false`, so the generated create input requires it explicitly (`isTab: GraphQLBoolean!`) — the column default only reaches a row created outside that input (a migrated pre-existing row, a direct insert);
 - `headerClasses`, a nullable string of CSS utility classes applied to the group's section header when the group is not a tab;
 - `icon`, a nullable image URL of up to 2046 characters, shown next to the group's label. It is no longer an icon-set name;
 - `sort`, whose NULL value places the group after every group with a `sort`, ties broken by `rowId`.
@@ -16,10 +16,10 @@ A `custom_field_definition` SHALL declare:
 
 All five attributes SHALL be editable from the admin screens of their aggregate and SHALL be returned by the admin read API. Existing rows SHALL keep working after the change: `isTab` is `false` and every other new attribute is NULL.
 
-#### Scenario: A new group is not a tab by default
+#### Scenario: isTab must be sent explicitly on create
 
-- **WHEN** an administrator creates a `custom_field_group` without sending `isTab`
-- **THEN** the persisted group has `isTab: false`
+- **WHEN** an administrator opens the admin create form for a new `custom_field_group`
+- **THEN** the `isTab` control starts unchecked (`false`), and submitting the form sends `isTab: false` explicitly — the generated create input declares `isTab: GraphQLBoolean!`, so a create call that omits `isTab` is rejected
 
 #### Scenario: A group icon accepts an image URL
 

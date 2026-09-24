@@ -122,7 +122,6 @@ import { environment } from 'environments/environment';
             {{ t('tools.custom-field-group.IsTab') }}
           </label>
         </hlm-field>
-
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('tools.custom-field-group.HeaderClasses') }}

@@ -77,6 +77,28 @@ describe('orderCustomFieldGroups', () => {
     expect(ordered.map((g) => g.groupId)).toEqual(['has-sort', 'null-low', 'null-high']);
   });
 
+  // Given in reverse rowId order: Array.prototype.sort is stable, so without the rowId tie-break
+  // the input order would survive and this case would fail.
+  it('breaks a tie between equal non-null sorts by rowId ascending', () => {
+    const groups = [
+      group({
+        groupId: 'late',
+        rowId: 9,
+        sort: 1,
+        definitions: [
+          definition({ definitionId: 'late', rowId: 8, sort: 3 }),
+          definition({ definitionId: 'early', rowId: 4, sort: 3 }),
+        ],
+      }),
+      group({ groupId: 'early', rowId: 2, sort: 1 }),
+    ];
+
+    const ordered = orderCustomFieldGroups(groups);
+
+    expect(ordered.map((g) => g.groupId)).toEqual(['early', 'late']);
+    expect(ordered[1]!.definitions.map((d) => d.definitionId)).toEqual(['early', 'late']);
+  });
+
   it('does not mutate the input array or its groups', () => {
     const original = [
       group({ groupId: 'b', rowId: 2, sort: 20 }),

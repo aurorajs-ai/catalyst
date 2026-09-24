@@ -154,8 +154,9 @@ _%>
   // own card(s) at runtime (flat or per-tab — form-body.eta, design D3/D4),
   // so this frame drops its outer <section hlmCard> and places the form tag
   // directly under the toolbar. Every other module keeps the card this
-  // frame has always emitted.
-  const dropsOuterCard = Boolean(it.schema.hasCustomFields);
+  // frame has always emitted. Same predicate as form-body.eta and the form
+  // component, so the three templates cannot disagree.
+  const dropsOuterCard = it.filters.hasCustomFieldGroupTabs(it.schema);
 -%>
 
 <% if (!dropsOuterCard) { -%>
