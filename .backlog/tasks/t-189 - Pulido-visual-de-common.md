@@ -1,10 +1,10 @@
 ---
 id: T-189
 title: Pulido visual de common
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 16:29'
-updated_date: '2026-09-24 16:39'
+updated_date: '2026-09-24 16:49'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -62,3 +62,12 @@ Evidencia de cierre: los dos retoques aceptados tienen su línea con commit arri
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #308
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 16:49
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
