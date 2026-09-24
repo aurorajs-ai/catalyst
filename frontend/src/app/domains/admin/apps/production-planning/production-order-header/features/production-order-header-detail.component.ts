@@ -154,17 +154,18 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
             </div>
             <div hlmCardContent>
               <!-- #region customizations — resource-assignment selectors need the campaign's
-              production center (design.md D5); close batch action (T-194) is blocked while the
-              header form is dirty — closing triggers onPositionClosed -> shell.fetchForEdit,
-              which resets the form's linkedSignal model and would discard unsaved edits,
-              mirroring the Provision button's own dirty guard above -->
+              production center (design.md D5); the four position actions (create, edit, delete,
+              close) are blocked while the header form differs from its loaded value
+              (form.hasChanges()) — any successful mutation triggers onPositionsChanged ->
+              shell.fetchForEdit, which resets the form's linkedSignal model and would discard
+              unsaved edits -->
               <au-production-order-position-list
                 [parentFilter]="{ field: 'productionOrderHeaderId', value: parentId() ?? '' }"
                 [productionCenterId]="campaign()?.productionCenterId ?? null"
-                [closeDisabled]="form.signalForm().dirty()"
+                [positionActionsDisabled]="form.hasChanges()"
                 mode="embed"
                 surface="card"
-                (positionClosed)="onPositionClosed()"
+                (positionsChanged)="onPositionsChanged()"
               />
               <!-- #endregion customizations -->
             </div>
@@ -285,9 +286,13 @@ export default class ProductionOrderHeaderDetailComponent {
     this.router.navigate(['/production-planning/production-order-header']);
   }
 
-  // #region customizations — close-batch cascade (T-194): closing a position may cascade the
-  // header to DONE, so re-fetch it the same way `onConfirmProvision` does below
-  async onPositionClosed(): Promise<void> {
+  // #region customizations — position mutation cascade: every successful position mutation
+  // re-fetches the header, because several header fields
+  // (`totalWeight`, `totalProcessedWeight`, `totalDuration`) are accumulated from position-level
+  // data (cliter/production-planning/production-order-header.aurora.yaml), and a close may
+  // additionally cascade the header status to DONE — re-fetch it the same way
+  // `onConfirmProvision` does below
+  async onPositionsChanged(): Promise<void> {
     const id = this.parentId();
     if (!id) return;
     await this.shell.fetchForEdit(id);

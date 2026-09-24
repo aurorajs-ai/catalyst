@@ -139,6 +139,8 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
         />
         <div class="flex items-center gap-2">
           <button
+            data-testid="new-position-button"
+            [disabled]="positionActionsDisabled()"
             hlmBtn
             size="sm"
             (click)="onNew()"
@@ -358,16 +360,23 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // #region AI customizations — production center propagation (design.md D5)
   readonly productionCenterId = input<string | null>(null);
   // #endregion
-  // #region AI customizations — close batch action (T-194): forwarded to the actions cell to
-  // disable "Close batch" while the embedding header form has unsaved edits (closing triggers
-  // a header refetch that would discard them). Default `false` (permissive) — the only current
-  // host (`production-order-header-detail.component.ts`) opts in explicitly.
-  readonly closeDisabled = input<boolean>(false);
+  // #region AI customizations — position actions disabled while unsaved header edits exist
+  // (T-194 close batch; generalized in T-197 to Edit, Delete and New): forwarded to the actions
+  // cell to disable Edit, Delete and Close, and applied locally to the "New position" toolbar
+  // button, because ANY successful mutation now refreshes the header (`positionsChanged` below),
+  // and that refresh resets the header form's `linkedSignal` model, which would discard unsaved
+  // edits. Default `false` (permissive) — the only current host
+  // (`production-order-header-detail.component.ts`) opts in explicitly.
+  readonly positionActionsDisabled = input<boolean>(false);
   // #endregion
 
-  // #region AI customizations — close batch action (T-194): tells the embedding campaign detail
-  // that a position closed, since it MAY have cascaded the header to DONE
-  readonly positionClosed = output<void>();
+  // #region AI customizations — tells the embedding campaign detail that a position was created,
+  // edited, deleted or closed (T-194 introduced this for close only; T-197 generalized it to every
+  // successful position mutation): several header fields (`totalWeight`, `totalProcessedWeight`,
+  // `totalDuration`) are accumulated from position-level data
+  // (cliter/production-planning/production-order-header.aurora.yaml), and a close may additionally
+  // cascade the header status to DONE
+  readonly positionsChanged = output<void>();
   // #endregion
 
   // injections
@@ -430,10 +439,10 @@ export default class ProductionOrderPositionListComponent implements OnInit {
             onRequestClose: (productionOrderPosition: ProductionPlanningProductionOrderPosition) =>
               this.onClose(productionOrderPosition),
             // Forwarded as a FUNCTION, not the boolean value itself — the cell reads this
-            // signal inside ITS OWN template (`isCloseDisabled()()`), so Angular's reactive
-            // graph marks it dirty directly when `closeDisabled` changes, independent of
-            // whether flexRender re-invokes this `cell()` factory.
-            isCloseDisabled: () => this.closeDisabled(),
+            // signal inside ITS OWN template (`isActionsDisabled()()`), so Angular's reactive
+            // graph marks it dirty directly when `positionActionsDisabled` changes, independent
+            // of whether flexRender re-invokes this `cell()` factory.
+            isActionsDisabled: () => this.positionActionsDisabled(),
             // #endregion
           },
         }),
@@ -623,6 +632,10 @@ export default class ProductionOrderPositionListComponent implements OnInit {
       );
       this.dialogOpen.set(false);
       await this.paginated.refetch();
+      // #region AI customizations — positionsChanged generalization (T-197): the header refreshes
+      // after every successful mutation, not only close (see the field doc comment above)
+      this.positionsChanged.emit();
+      // #endregion
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     }
@@ -643,6 +656,10 @@ export default class ProductionOrderPositionListComponent implements OnInit {
         `${this.transloco.translate('Deleted.M')} ${this.transloco.translate('Successfully')}`,
       );
       await this.paginated.refetch();
+      // #region AI customizations — positionsChanged generalization (T-197): the header refreshes
+      // after every successful mutation, not only close (see the field doc comment above)
+      this.positionsChanged.emit();
+      // #endregion
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {
@@ -668,7 +685,7 @@ export default class ProductionOrderPositionListComponent implements OnInit {
       );
       await this.paginated.refetch();
       // the header may have cascaded to DONE — tell the embedding campaign detail to refresh
-      this.positionClosed.emit();
+      this.positionsChanged.emit();
     } catch {
       // error displayed by GRAPHQL_ERROR_HANDLER
     } finally {

@@ -34,8 +34,9 @@ class ActionsCellTestHost {
   readonly onRequestEdit = vi.fn();
   readonly onRequestDelete = vi.fn();
   readonly onRequestClose = vi.fn();
-  // #region AI customizations — close batch action (T-194)
-  readonly closeDisabled = signal(false);
+  // #region AI customizations — position actions disabled (T-194 close batch; generalized in T-197
+  // to Edit and Delete)
+  readonly actionsDisabled = signal(false);
   // #endregion
 
   readonly context = (): CellContext<ProductionPlanningProductionOrderPosition, unknown> =>
@@ -52,11 +53,12 @@ class ActionsCellTestHost {
         onRequestEdit: this.onRequestEdit,
         onRequestDelete: this.onRequestDelete,
         onRequestClose: this.onRequestClose,
-        // #region AI customizations — close batch action (T-194): forwarded as a FUNCTION
-        // (mirrors `production-order-position-list.component.ts`'s own forwarding), so the
-        // cell reads `this.closeDisabled` inside ITS OWN template rather than depending on
-        // this factory being re-invoked.
-        isCloseDisabled: () => this.closeDisabled(),
+        // #region AI customizations — position actions disabled (T-194 close batch; generalized
+        // in T-197 to Edit and Delete): forwarded as a FUNCTION (mirrors
+        // `production-order-position-list.component.ts`'s own forwarding), so the cell reads
+        // `this.actionsDisabled` inside ITS OWN template rather than depending on this factory
+        // being re-invoked.
+        isActionsDisabled: () => this.actionsDisabled(),
         // #endregion
       },
     });
@@ -92,6 +94,14 @@ describe('ProductionOrderPositionListActionsCell — close batch action', () => 
 
   function closeItem(): HTMLElement | null {
     return document.querySelector('[data-testid="close-menu-item"]');
+  }
+
+  function editItem(): HTMLElement | null {
+    return document.querySelector('[data-testid="edit-menu-item"]');
+  }
+
+  function deleteItem(): HTMLElement | null {
+    return document.querySelector('[data-testid="delete-menu-item"]');
   }
 
   afterEach(() => {
@@ -164,12 +174,12 @@ describe('ProductionOrderPositionListActionsCell — close batch action', () => 
   });
   // #endregion
 
-  // #region AI customizations — close batch action (T-194): closing must not discard unsaved
-  // header edits, so the item stays visible (never hidden) but disabled while the embedding
-  // header form is dirty
-  it('renders the close action disabled when closeDisabled is true, and does not invoke onRequestClose on click', () => {
+  // #region AI customizations — position actions disabled (T-194 close batch; generalized in
+  // T-197 to Edit and Delete): a mutation must not discard unsaved header edits, so every item
+  // stays visible (never hidden) but disabled while the embedding header form is dirty
+  it('renders the close action disabled when isActionsDisabled is true, and does not invoke onRequestClose on click', () => {
     setup(Status.ON_HOLD);
-    fixture.componentInstance.closeDisabled.set(true);
+    fixture.componentInstance.actionsDisabled.set(true);
     openMenu();
 
     const item = closeItem() as HTMLButtonElement | null;
@@ -180,12 +190,40 @@ describe('ProductionOrderPositionListActionsCell — close batch action', () => 
     expect(fixture.componentInstance.onRequestClose).not.toHaveBeenCalled();
   });
 
-  it('renders the close action enabled when closeDisabled is false (default)', () => {
+  it('renders the close action enabled when isActionsDisabled is false (default)', () => {
     setup(Status.ON_HOLD);
     openMenu();
 
     const item = closeItem() as HTMLButtonElement | null;
     expect(item?.disabled).toBe(false);
+  });
+
+  it('renders Edit and Delete disabled when isActionsDisabled is true, and does not invoke their callbacks on click', () => {
+    setup(Status.ON_HOLD);
+    fixture.componentInstance.actionsDisabled.set(true);
+    openMenu();
+
+    const edit = editItem() as HTMLButtonElement | null;
+    const del = deleteItem() as HTMLButtonElement | null;
+    expect(edit).not.toBeNull();
+    expect(del).not.toBeNull();
+    expect(edit?.disabled).toBe(true);
+    expect(del?.disabled).toBe(true);
+
+    edit?.click();
+    del?.click();
+    expect(fixture.componentInstance.onRequestEdit).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.onRequestDelete).not.toHaveBeenCalled();
+  });
+
+  it('renders Edit and Delete enabled when isActionsDisabled is false (default)', () => {
+    setup(Status.ON_HOLD);
+    openMenu();
+
+    const edit = editItem() as HTMLButtonElement | null;
+    const del = deleteItem() as HTMLButtonElement | null;
+    expect(edit?.disabled).toBe(false);
+    expect(del?.disabled).toBe(false);
   });
   // #endregion
 });
