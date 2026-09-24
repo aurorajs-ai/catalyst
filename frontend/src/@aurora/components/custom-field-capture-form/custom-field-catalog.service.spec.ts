@@ -35,13 +35,17 @@ const SOURCE_FILES = [
   'index.ts',
   'custom-field-catalog.service.ts',
   'lib/custom-field-catalog.types.ts',
+  'lib/custom-field-capture-layout.ts',
 ];
 
 /** Minimal concrete subclass — proves the abstract signature is `fetch(entityType: string): Observable<CustomFieldCatalog>`. */
 class FakeCustomFieldCatalogService extends CustomFieldCatalogService {
   fetch(entityType: string): Observable<CustomFieldCatalog> {
     return of({
-      groups: entityType === 'Known' ? [{ groupId: 'g1', label: 'Group', definitions: [] }] : [],
+      groups:
+        entityType === 'Known'
+          ? [{ groupId: 'g1', rowId: 1, label: 'Group', definitions: [] }]
+          : [],
     });
   }
 }
@@ -58,7 +62,9 @@ describe('CustomFieldCatalogService (custom-field-value-frontend, task 3.1)', ()
 
     // Non-tautological: a wrong signature (extra required arg, different return shape) fails to
     // compile; a wrong runtime wiring leaves `result` undefined or mismatched.
-    expect(result).toEqual({ groups: [{ groupId: 'g1', label: 'Group', definitions: [] }] });
+    expect(result).toEqual({
+      groups: [{ groupId: 'g1', rowId: 1, label: 'Group', definitions: [] }],
+    });
   });
 
   it('no file in this folder imports the tools domain or a Tools* GraphQL type (HR-PORTS-001)', async () => {
