@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 26,
-  "totalRules": 92,
-  "activeRules": 81,
+  "totalRules": 94,
+  "activeRules": 83,
   "derogatedRules": 11,
   "proposedRules": 0,
   "byId": {
@@ -4862,6 +4862,76 @@
       "state": "active",
       "severity": "blocking",
       "last_updated": "2026-08-05"
+    },
+    "BR-TOOLS-CUSTOM-FIELD-009": {
+      "id": "BR-TOOLS-CUSTOM-FIELD-009",
+      "title": "Los grupos, las pestañas-grupo y los campos de un grupo se ordenan por `sort` ascendente, con los nulos al final y el empate resuelto por `rowId`",
+      "filePath": "cliter/tools/business-rules/custom-field.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/custom-field-definition",
+        "tools/custom-field-group",
+        "tools/custom-field-option"
+      ],
+      "paths": [
+        "cliter/tools/custom-field-definition.aurora.yaml",
+        "cliter/tools/custom-field-group.aurora.yaml",
+        "cliter/tools/custom-field-option.aurora.yaml",
+        "backend/src/@app/tools/custom-field-definition/**",
+        "backend/src/@app/tools/custom-field-group/**",
+        "backend/src/@app/tools/custom-field-option/**"
+      ],
+      "keywords": [
+        "campos personalizados",
+        "custom fields",
+        "custom_field_definition",
+        "custom_field_group",
+        "custom_field_option",
+        "key inmutable",
+        "immutable key",
+        "code inmutable",
+        "immutable code"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-08-05"
+    },
+    "BR-TOOLS-CUSTOM-FIELD-010": {
+      "id": "BR-TOOLS-CUSTOM-FIELD-010",
+      "title": "Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección",
+      "filePath": "cliter/tools/business-rules/custom-field.md",
+      "bounded_contexts": [
+        "tools"
+      ],
+      "aggregates": [
+        "tools/custom-field-definition",
+        "tools/custom-field-group",
+        "tools/custom-field-option"
+      ],
+      "paths": [
+        "cliter/tools/custom-field-definition.aurora.yaml",
+        "cliter/tools/custom-field-group.aurora.yaml",
+        "cliter/tools/custom-field-option.aurora.yaml",
+        "backend/src/@app/tools/custom-field-definition/**",
+        "backend/src/@app/tools/custom-field-group/**",
+        "backend/src/@app/tools/custom-field-option/**"
+      ],
+      "keywords": [
+        "campos personalizados",
+        "custom fields",
+        "custom_field_definition",
+        "custom_field_group",
+        "custom_field_option",
+        "key inmutable",
+        "immutable key",
+        "code inmutable",
+        "immutable code"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-08-05"
     }
   },
   "byBoundedContext": {
@@ -5019,7 +5089,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ]
   },
   "byAggregate": {
@@ -5301,7 +5373,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "tools/custom-field-group": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -5309,7 +5383,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "tools/custom-field-option": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -5317,7 +5393,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ]
   },
   "byKeyword": {
@@ -8221,7 +8299,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "custom fields": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8229,7 +8309,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "custom_field_definition": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8237,7 +8319,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "custom_field_group": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8245,7 +8329,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "custom_field_option": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8253,7 +8339,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "key inmutable": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8261,7 +8349,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "immutable key": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8269,7 +8359,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "code inmutable": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8277,7 +8369,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ],
     "immutable code": [
       "BR-TOOLS-CUSTOM-FIELD-001",
@@ -8285,7 +8379,9 @@
       "BR-TOOLS-CUSTOM-FIELD-005",
       "BR-TOOLS-CUSTOM-FIELD-006",
       "BR-TOOLS-CUSTOM-FIELD-007",
-      "BR-TOOLS-CUSTOM-FIELD-008"
+      "BR-TOOLS-CUSTOM-FIELD-008",
+      "BR-TOOLS-CUSTOM-FIELD-009",
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ]
   },
   "byPath": [
@@ -9928,7 +10024,9 @@
         "BR-TOOLS-CUSTOM-FIELD-005",
         "BR-TOOLS-CUSTOM-FIELD-006",
         "BR-TOOLS-CUSTOM-FIELD-007",
-        "BR-TOOLS-CUSTOM-FIELD-008"
+        "BR-TOOLS-CUSTOM-FIELD-008",
+        "BR-TOOLS-CUSTOM-FIELD-009",
+        "BR-TOOLS-CUSTOM-FIELD-010"
       ]
     },
     {
@@ -9939,7 +10037,9 @@
         "BR-TOOLS-CUSTOM-FIELD-005",
         "BR-TOOLS-CUSTOM-FIELD-006",
         "BR-TOOLS-CUSTOM-FIELD-007",
-        "BR-TOOLS-CUSTOM-FIELD-008"
+        "BR-TOOLS-CUSTOM-FIELD-008",
+        "BR-TOOLS-CUSTOM-FIELD-009",
+        "BR-TOOLS-CUSTOM-FIELD-010"
       ]
     },
     {
@@ -9950,7 +10050,9 @@
         "BR-TOOLS-CUSTOM-FIELD-005",
         "BR-TOOLS-CUSTOM-FIELD-006",
         "BR-TOOLS-CUSTOM-FIELD-007",
-        "BR-TOOLS-CUSTOM-FIELD-008"
+        "BR-TOOLS-CUSTOM-FIELD-008",
+        "BR-TOOLS-CUSTOM-FIELD-009",
+        "BR-TOOLS-CUSTOM-FIELD-010"
       ]
     },
     {
@@ -9961,7 +10063,9 @@
         "BR-TOOLS-CUSTOM-FIELD-005",
         "BR-TOOLS-CUSTOM-FIELD-006",
         "BR-TOOLS-CUSTOM-FIELD-007",
-        "BR-TOOLS-CUSTOM-FIELD-008"
+        "BR-TOOLS-CUSTOM-FIELD-008",
+        "BR-TOOLS-CUSTOM-FIELD-009",
+        "BR-TOOLS-CUSTOM-FIELD-010"
       ]
     },
     {
@@ -9972,7 +10076,9 @@
         "BR-TOOLS-CUSTOM-FIELD-005",
         "BR-TOOLS-CUSTOM-FIELD-006",
         "BR-TOOLS-CUSTOM-FIELD-007",
-        "BR-TOOLS-CUSTOM-FIELD-008"
+        "BR-TOOLS-CUSTOM-FIELD-008",
+        "BR-TOOLS-CUSTOM-FIELD-009",
+        "BR-TOOLS-CUSTOM-FIELD-010"
       ]
     },
     {
@@ -9983,7 +10089,9 @@
         "BR-TOOLS-CUSTOM-FIELD-005",
         "BR-TOOLS-CUSTOM-FIELD-006",
         "BR-TOOLS-CUSTOM-FIELD-007",
-        "BR-TOOLS-CUSTOM-FIELD-008"
+        "BR-TOOLS-CUSTOM-FIELD-008",
+        "BR-TOOLS-CUSTOM-FIELD-009",
+        "BR-TOOLS-CUSTOM-FIELD-010"
       ]
     }
   ]
