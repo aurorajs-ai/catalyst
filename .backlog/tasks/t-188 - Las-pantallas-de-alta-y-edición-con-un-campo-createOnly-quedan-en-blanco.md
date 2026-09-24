@@ -1,10 +1,10 @@
 ---
 id: T-188
 title: Las pantallas de alta y edición con un campo createOnly quedan en blanco
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 16:06'
-updated_date: '2026-09-24 17:45'
+updated_date: '2026-09-24 18:34'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,6 +67,17 @@ AC4: un MutationObserver registró disabled de Tipo desde su entrada en el DOM. 
 Alternativa medida y descartada: leer la validez desde el shell con viewChild() sigue dando NG0950, porque el botón va antes que el formulario en la plantilla.
 
 DoD: suite completa 3417 en verde, 0 fallos. Prettier correcto en el fichero del frontend; packages/cli queda fuera de PRETTIER_WORKSPACES. hr:lint-barrels sin violaciones.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Blocked (error_max_turns)
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-188/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -79,5 +90,10 @@ Rama: task/T-188
 Log: .backlog/.dispatch/T-188/intento-1/run.log
 Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta, packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta, packages/cli/test/codegen/frontend/create-only-field-form.test.ts, packages/cli/test/codegen/frontend/custom-field-value-form.test.ts, packages/cli/test/helpers/typecheck-rendered-frontend.ts, packages/cli/test/codegen/frontend/__fixtures__/cliter/iam/create-only-table-i18n.aurora.yaml
 Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+
+created: 2026-09-24 18:34
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
