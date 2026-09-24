@@ -153,12 +153,18 @@ import { ProductionOrderHeaderFormComponent } from './production-order-header-fo
               <h3 hlmCardTitle>{{ t('production-planning.production-order-position.Title') }}</h3>
             </div>
             <div hlmCardContent>
-              <!-- #region customizations — resource-assignment selectors need the campaign's production center (design.md D5) -->
+              <!-- #region customizations — resource-assignment selectors need the campaign's
+              production center (design.md D5); close batch action (T-194) is blocked while the
+              header form is dirty — closing triggers onPositionClosed -> shell.fetchForEdit,
+              which resets the form's linkedSignal model and would discard unsaved edits,
+              mirroring the Provision button's own dirty guard above -->
               <au-production-order-position-list
                 [parentFilter]="{ field: 'productionOrderHeaderId', value: parentId() ?? '' }"
                 [productionCenterId]="campaign()?.productionCenterId ?? null"
+                [closeDisabled]="form.signalForm().dirty()"
                 mode="embed"
                 surface="card"
+                (positionClosed)="onPositionClosed()"
               />
               <!-- #endregion customizations -->
             </div>
@@ -278,6 +284,15 @@ export default class ProductionOrderHeaderDetailComponent {
   onCancel(): void {
     this.router.navigate(['/production-planning/production-order-header']);
   }
+
+  // #region customizations — close-batch cascade (T-194): closing a position may cascade the
+  // header to DONE, so re-fetch it the same way `onConfirmProvision` does below
+  async onPositionClosed(): Promise<void> {
+    const id = this.parentId();
+    if (!id) return;
+    await this.shell.fetchForEdit(id);
+  }
+  // #endregion customizations
 
   // #region customizations — provision action (BR-PROD-HEADER-008); re-fetches instead of
   // navigating away since the operator stays on the campaign to see its new status
