@@ -166,6 +166,7 @@ function buildCatalog(
 
   const groups: CustomFieldCatalogGroup[] = rawGroups.map((group) => ({
     groupId: group.id,
+    rowId: group.rowId,
     label: resolveI18nValue(
       group.labelI18n as Record<string, string> | undefined,
       activeLang,
@@ -173,6 +174,8 @@ function buildCatalog(
     ),
     icon: group.icon,
     sort: group.sort,
+    isTab: group.isTab,
+    headerClasses: group.headerClasses,
     definitions: (definitionsByGroupId.get(group.id) ?? []).map((definition) =>
       mapDefinition(definition, optionsByDefinitionId, activeLang),
     ),
@@ -200,6 +203,7 @@ function mapDefinition(
 
   return {
     definitionId: definition.id,
+    rowId: definition.rowId,
     key: definition.key,
     type: VALUE_TYPE_BY_ENUM[definition.type],
     label: resolveI18nValue(
@@ -211,6 +215,8 @@ function mapDefinition(
     searchable: definition.searchable,
     filterable: definition.filterable,
     scale: definition.scale,
+    sort: definition.sort,
+    classes: definition.classes,
     options,
   };
 }
