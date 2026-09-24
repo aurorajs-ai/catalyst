@@ -173,6 +173,7 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
                   @case ('encrypted') {
                     <aurora-password-input
                       [inputId]="definition.definitionId"
+                      [ariaRequired]="definition.required"
                       [formField]="textFieldOf(definition.definitionId)"
                       [showGenerate]="false"
                       [showPasswordLabel]="'ShowPassword' | transloco"

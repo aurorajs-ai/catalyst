@@ -109,7 +109,19 @@ describe('buildCustomFieldCaptureModel', () => {
     const definitions: CustomFieldCaptureDefinition[] = [
       definition({ definitionId: 'enc-1', type: 'encrypted' }),
     ];
-    const rows: CustomFieldValueRow[] = [{ definitionId: 'enc-1' }];
+    // Every other typed column populated: a row with only `definitionId` set would pass even if
+    // the seed accidentally read one of these (all `undefined` too). This fails if it ever does.
+    const rows: CustomFieldValueRow[] = [
+      {
+        definitionId: 'enc-1',
+        valueText: 'leftover',
+        valueNumber: 42,
+        valueDate: '2026-01-01',
+        valueBoolean: true,
+        valueOptionId: 'opt-1',
+        valueOptionIds: ['opt-1', 'opt-2'],
+      },
+    ];
 
     const model = buildCustomFieldCaptureModel(definitions, rows);
 
