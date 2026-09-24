@@ -4,7 +4,7 @@ title: Renombrar customCode a externalId en los módulos de common
 status: In Progress
 assignee: []
 created_date: '2026-09-24 17:13'
-updated_date: '2026-09-24 17:20'
+updated_date: '2026-09-24 17:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,7 +54,7 @@ Files to touch:
 - [ ] #1 Los 5 YAML de cliter/common declaran externalId y ninguno declara customCode
 - [ ] #2 La migración renombra custom_code a external_id en las 5 tablas sin perder datos (RENAME COLUMN, no DROP + ADD)
 - [ ] #3 No queda ninguna referencia a customCode en backend/src ni en frontend/src
-- [ ] #4 coreLangs y CommonLangSeeder usan externalId y BR-COMMON-LANG-001 queda actualizada vía /business-rules:promote
+- [ ] #4 coreLangs y CommonLangSeeder usan externalId; BR-COMMON-LANG-001 no cambia porque no nombra el campo
 - [ ] #5 Las pantallas de common muestran la etiqueta traducida de externalId en es y en
 <!-- AC:END -->
 
