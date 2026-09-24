@@ -26,7 +26,7 @@ import {
   ReportingGetReportsFavoritesService,
 } from '@app/reporting/report-favorite/index.js';
 import {
-  ReportingFindReportService,
+  ReportingFindReportByIdService,
   ReportingGetReportsService,
   ReportingUpdateReportByIdService,
   ReportingUpdateReportExecutionCacheHandler,
@@ -118,14 +118,16 @@ import { ReportingSeeder } from './reporting.seeder.js';
       provide: 'UPDATE_REPORT_EXECUTION_CACHE_HANDLER',
       useExisting: ReportingUpdateReportExecutionCacheHandler,
     },
-    // UpdateExecutionCache token bindings
+    // ExecuteReport loads the stored report row by id (design D2) — execution by
+    // instance, never by a client-supplied definitionKey + selection.
+    {
+      provide: 'REPORTING_FIND_REPORT_BY_ID_SERVICE',
+      useClass: ReportingFindReportByIdService,
+    },
+    // UpdateExecutionCache token bindings — by id (D2), no tenant lookup needed.
     {
       provide: 'REPORTING_UPDATE_REPORT_BY_ID_SERVICE',
       useClass: ReportingUpdateReportByIdService,
-    },
-    {
-      provide: 'REPORTING_FIND_REPORT_SERVICE',
-      useClass: ReportingFindReportService,
     },
     ...ReportingReportCategoryApiResolvers,
   ],

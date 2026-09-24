@@ -165,6 +165,21 @@ export enum ProductionPlanningProductionOrderPositionStatusEnum {
     DONE = "DONE"
 }
 
+export enum ReportingReportFilterOperatorEnum {
+    eq = "eq",
+    gte = "gte",
+    within = "within"
+}
+
+export enum ReportingReportFilterWidgetEnum {
+    dateRange = "dateRange"
+}
+
+export enum ReportingReportResultModeEnum {
+    client = "client",
+    server = "server"
+}
+
 export enum SapIntegrationSapEventLogStatusEnum {
     RECEIVED = "RECEIVED",
     PROCESSED = "PROCESSED",
@@ -2250,13 +2265,35 @@ export interface ReportingUpdateReportsInput {
     favoriteIds?: Nullable<string[]>;
 }
 
+export interface ReportingReportFilterValueInput {
+    text?: Nullable<GraphQLString>;
+    number?: Nullable<GraphQLFloat>;
+    boolean?: Nullable<GraphQLBoolean>;
+    from?: Nullable<GraphQLISODateTime>;
+    to?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ReportingReportFilterInput {
+    id: GraphQLString;
+    operator: ReportingReportFilterOperatorEnum;
+    value: ReportingReportFilterValueInput;
+}
+
+export interface ReportingReportSortInput {
+    id: GraphQLString;
+    desc: GraphQLBoolean;
+}
+
+export interface ReportingReportPaginationInput {
+    page: GraphQLInt;
+    pageSize: GraphQLInt;
+}
+
 export interface ReportingExecuteReportInput {
-    definitionKey: GraphQLString;
-    selection: JSON;
-    params?: Nullable<JSON>;
-    pagination?: Nullable<JSON>;
-    sort?: Nullable<JSON>;
-    filters?: Nullable<JSON>;
+    reportId: string;
+    filters?: Nullable<ReportingReportFilterInput[]>;
+    sort?: Nullable<ReportingReportSortInput[]>;
+    pagination?: Nullable<ReportingReportPaginationInput>;
 }
 
 export interface SapIntegrationCreateSapEventLogInput {
