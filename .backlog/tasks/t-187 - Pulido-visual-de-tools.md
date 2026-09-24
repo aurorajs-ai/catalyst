@@ -4,6 +4,7 @@ title: Pulido visual de tools
 status: In Progress
 assignee: []
 created_date: '2026-09-24 15:44'
+updated_date: '2026-09-24 15:48'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -40,3 +41,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- 702afca4d — key-value: columna «Caché habilitada» de 100 a 150 px para que la cabecera quepa entera.
+<!-- SECTION:NOTES:END -->
