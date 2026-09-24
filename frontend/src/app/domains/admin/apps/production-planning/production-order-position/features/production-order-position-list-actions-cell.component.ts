@@ -45,7 +45,13 @@ import { isCloseableStatus } from '../data-access/production-order-position.deri
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-40">
+            <!-- #region AI customizations — position actions disabled (T-194 close batch;
+            generalized in T-197 to Edit and Delete), so this item stays visible (never hidden)
+            but disabled while the embedding header form has unsaved edits, since any mutation
+            triggers a header refetch that would discard them -->
             <button
+              data-testid="edit-menu-item"
+              [disabled]="isActionsDisabled()()"
               hlmDropdownMenuItem
               (click)="onEdit()"
             >
@@ -55,13 +61,14 @@ import { isCloseableStatus } from '../data-access/production-order-position.deri
               />
               {{ t('Edit') }}
             </button>
+            <!-- #endregion AI customizations -->
             <!-- #region AI customizations — close batch action (T-194), ON_HOLD only; disabled
             (not hidden) while the embedding header form has unsaved edits, since closing
             triggers a header refetch that would discard them -->
             @if (canClose) {
               <button
                 data-testid="close-menu-item"
-                [disabled]="isCloseDisabled()()"
+                [disabled]="isActionsDisabled()()"
                 hlmDropdownMenuItem
                 (click)="onClose()"
               >
@@ -73,8 +80,12 @@ import { isCloseableStatus } from '../data-access/production-order-position.deri
               </button>
             }
             <!-- #endregion AI customizations -->
+            <!-- #region AI customizations — position actions disabled (T-194 close batch;
+            generalized in T-197 to Edit and Delete) -->
             <button
+              data-testid="delete-menu-item"
               class="text-destructive"
+              [disabled]="isActionsDisabled()()"
               hlmDropdownMenuItem
               (click)="onDelete()"
             >
@@ -84,6 +95,7 @@ import { isCloseableStatus } from '../data-access/production-order-position.deri
               />
               {{ t('Delete') }}
             </button>
+            <!-- #endregion AI customizations -->
           </hlm-dropdown-menu>
         </ng-template>
       </div>
@@ -126,15 +138,18 @@ export class ProductionOrderPositionListActionsCell {
   // #region AI customizations — close batch action (T-194)
   readonly onRequestClose =
     input.required<(productionOrderPosition: ProductionPlanningProductionOrderPosition) => void>();
-  // Disables (never hides) the close item while the embedding header form has unsaved edits.
+  // #endregion
+  // #region AI customizations — position actions disabled (T-194 close batch; generalized in
+  // T-197 to Edit and Delete): disables (never hides) the Edit, Delete and Close items while the
+  // embedding header form has unsaved edits.
   //
   // A FUNCTION input, not a boolean. A boolean would only refresh when flexRender re-runs
   // `cell()`, which happens in the directive's `ngDoCheck` — i.e. only when the table's own
   // view is checked. Calling the function HERE, in this component's OWN template
-  // (`isCloseDisabled()()`), makes the host's signal a dependency of THIS view, so Angular
+  // (`isActionsDisabled()()`), makes the host's signal a dependency of THIS view, so Angular
   // marks it dirty when that signal changes, whether or not the table is checked. Default
   // permissive.
-  readonly isCloseDisabled = input<() => boolean>(() => false);
+  readonly isActionsDisabled = input<() => boolean>(() => false);
   // #endregion
 
   onEdit() {

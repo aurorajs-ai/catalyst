@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-header.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { DatePicker, DateTimePicker, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -15,6 +15,43 @@ import {
   type ProductionPlanningProductionOrderHeader,
 } from '@src/src/app/aurora.types';
 import { KilogramsInputDirective, ProductionResultsComponent } from '../../shared';
+
+// #region customizations — shape shared between the form model and the `hasChanges` comparison
+// below, so the two cannot drift
+interface ProductionOrderHeaderFormModel {
+  id: string | null;
+  productionCenterId: string | null;
+  productId: string | null;
+  estimatedStartDate: string | null;
+  estimatedEndDate: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  totalEstimatedWeight: number | null;
+}
+
+function toProductionOrderHeaderFormModel(
+  initial: ProductionPlanningProductionOrderHeader | null,
+): ProductionOrderHeaderFormModel {
+  return {
+    id: initial?.id ?? null,
+    productionCenterId: initial?.productionCenterId ?? null,
+    productId: initial?.productId ?? null,
+    estimatedStartDate: initial?.estimatedStartDate ?? null,
+    estimatedEndDate: initial?.estimatedEndDate ?? null,
+    startDate: initial?.startDate ?? null,
+    endDate: initial?.endDate ?? null,
+    totalEstimatedWeight: initial?.totalEstimatedWeight ?? null,
+  };
+}
+
+// The server can serve a timestamptz as raw Postgres text ('2026-01-01 08:00:00+00') while
+// au-datetime-picker writes toISOString(): the same instant in two spellings, so compare instants
+function isSameInstant(a: string | null, b: string | null): boolean {
+  if (a === b) return true;
+  if (a === null || b === null) return false;
+  return new Date(a).getTime() === new Date(b).getTime();
+}
+// #endregion customizations
 
 @Component({
   selector: 'au-production-order-header-form',
@@ -146,8 +183,8 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             </label>
             <au-datetime-picker
               [formField]="signalForm.startDate"
-              inputId="startDate"
               [hideTime]="true"
+              inputId="startDate"
             />
             @for (error of signalForm.startDate().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
@@ -162,8 +199,8 @@ import { KilogramsInputDirective, ProductionResultsComponent } from '../../share
             </label>
             <au-datetime-picker
               [formField]="signalForm.endDate"
-              inputId="endDate"
               [hideTime]="true"
+              inputId="endDate"
             />
             @for (error of signalForm.endDate().errors(); track error.kind) {
               <hlm-field-error [validator]="error.kind">
@@ -226,33 +263,32 @@ export class ProductionOrderHeaderFormComponent {
   protected readonly productItemToString = itemLabelOf(this.productOptions, '{name} ({reference})');
 
   // form
-  protected readonly model = linkedSignal<{
-    id: string | null;
-    productionCenterId: string | null;
-    productId: string | null;
-    estimatedStartDate: string | null;
-    estimatedEndDate: string | null;
-    startDate: string | null;
-    endDate: string | null;
-    totalEstimatedWeight: number | null;
-  }>(() => {
-    const init = this.initial();
-    return {
-      id: init?.id ?? null,
-      productionCenterId: init?.productionCenterId ?? null,
-      productId: init?.productId ?? null,
-      estimatedStartDate: init?.estimatedStartDate ?? null,
-      estimatedEndDate: init?.estimatedEndDate ?? null,
-      startDate: init?.startDate ?? null,
-      endDate: init?.endDate ?? null,
-      totalEstimatedWeight: init?.totalEstimatedWeight ?? null,
-    };
-  });
+  protected readonly model = linkedSignal<ProductionOrderHeaderFormModel>(() =>
+    toProductionOrderHeaderFormModel(this.initial()),
+  );
 
   readonly signalForm = form(this.model, (path) => {
     required(path.productionCenterId);
     required(path.productId);
   });
+
+  // #region customizations — true when the model differs from the value loaded via `initial()`.
+  // Signal Forms' `dirty()` does not fit: it latches on the first edit and stays true when the
+  // user reverts the field. `id` is excluded: it is never something the user edits.
+  readonly hasChanges = computed<boolean>(() => {
+    const loaded = toProductionOrderHeaderFormModel(this.initial());
+    const current = this.model();
+    return (
+      current.productionCenterId !== loaded.productionCenterId ||
+      current.productId !== loaded.productId ||
+      current.estimatedStartDate !== loaded.estimatedStartDate ||
+      current.estimatedEndDate !== loaded.estimatedEndDate ||
+      !isSameInstant(current.startDate, loaded.startDate) ||
+      !isSameInstant(current.endDate, loaded.endDate) ||
+      current.totalEstimatedWeight !== loaded.totalEstimatedWeight
+    );
+  });
+  // #endregion customizations
 
   submit(): void {
     submit(this.signalForm, async () => {
