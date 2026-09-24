@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -335,6 +335,35 @@ export class CustomFieldDefinitionFormComponent {
     };
   });
 
+  /* T-188 (fix-create-only-disabled-required-input-read): synced from
+     `(transportMode() ?? mode()) === 'edit'` via `effect()`, NOT read
+     directly inside disabled()'s `when` below. The detail shell's Save
+     button reads `form.signalForm().invalid()` via a `#form` template
+     reference BEFORE `<au-custom-field-definition-form>`'s own inputs are
+     bound (the button precedes the form tag in view-frame.eta), forcing
+     `when` to run before the required `mode` input has a value — reading it
+     there throws NG0950. `effect()` defers its first run until AFTER Angular
+     has bound every input on this component (unlike a `computed()`/
+     `linkedSignal()` read, an effect never runs synchronously during
+     construction).
+     The signal below starts at its literal default (`false`, matching
+     neither mode), not yet the real value — but a stale read is never
+     observable: Angular's `detectChangesInViewWhileDirty` re-runs the WHOLE
+     view (`_debug_node-chunk.mjs`, `@angular/core` 22.1.5) in a synchronous
+     `while (requiresRefreshOrTraversal(lView))` loop whenever a `runEffectsInView`
+     call (itself inside that same per-pass `detectChangesInView`) leaves a
+     template-read signal dirty — so writing `createOnlyEditTransport` here
+     forces one more synchronous retry of THIS SAME change-detection pass,
+     re-evaluating disabled()'s `when` with the settled value, before that
+     pass — and therefore `ApplicationRef.tick()` — ever returns. There is no
+     tick, no paint, and no chance for the user to interact in between: this
+     is the exact mechanism Angular effects rely on everywhere a template
+     binding reads a signal an effect also writes. */
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+
   readonly signalForm = form(this.model, (path) => {
     required(path.key);
     maxLength(path.key, 64);
@@ -352,7 +381,7 @@ export class CustomFieldDefinitionFormComponent {
     disabled(path.filterable, { when: () => this.disableNotI18nFields() });
     disabled(path.sort, { when: () => this.disableNotI18nFields() });
     disabled(path.classes, { when: () => this.disableNotI18nFields() });
-    disabled(path.type, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+    disabled(path.type, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {
