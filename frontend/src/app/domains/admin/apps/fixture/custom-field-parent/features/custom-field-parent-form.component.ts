@@ -2,7 +2,8 @@
  * @aurora-catalyst-generated
  * @source cliter/fixture/custom-field-parent.aurora.yaml
  */
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   applyEach,
@@ -19,13 +20,17 @@ import {
   customFieldCaptureEntrySchema,
   CustomFieldCaptureForm,
   CustomFieldCatalogService,
+  customFieldGroupHasErrors,
   mergeCustomFieldCaptureModel,
+  orderCustomFieldGroups,
   ValidationMessagePipe,
   type CustomFieldCaptureValue,
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmTabsImports } from '@spartan-ng/helm/tabs';
 import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
 
 @Component({
@@ -36,69 +41,177 @@ import { type FixtureCustomFieldParent } from '@src/src/app/aurora.types';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
+    HlmTabsImports,
+    HlmCardImports,
+    NgTemplateOutlet,
     CustomFieldCaptureForm,
   ],
   providers: [provideTranslocoScope('fixture')],
   template: `
     <ng-container *transloco="let t; scope: 'fixture'">
+      <ng-template #staticFields>
+        <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
+          <h4 class="col-span-full text-sm font-semibold">
+            {{ t('fixture.custom-field-parent.Identification') }}
+          </h4>
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label hlmFieldLabel>
+              {{ t('fixture.custom-field-parent.Code') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            </label>
+            <input
+              id="code"
+              aria-required="true"
+              [formField]="signalForm.code"
+              hlmInput
+            />
+            @for (error of signalForm.code().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+          <hlm-field class="col-span-12 md:col-span-6">
+            <label hlmFieldLabel>
+              {{ t('fixture.custom-field-parent.Name') }}
+              <span
+                aria-hidden="true"
+                class="text-muted-foreground/70 align-top text-xs"
+              >
+                *
+              </span>
+            </label>
+            <input
+              id="name"
+              aria-required="true"
+              [formField]="signalForm.name"
+              hlmInput
+            />
+            @for (error of signalForm.name().errors(); track error.kind) {
+              <hlm-field-error [validator]="error.kind">
+                {{ error | validationMessage }}
+              </hlm-field-error>
+            }
+          </hlm-field>
+        </div>
+      </ng-template>
       <form
         id="custom-field-parent-form"
-        class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12"
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <h4 class="col-span-full text-sm font-semibold">
-          {{ t('fixture.custom-field-parent.Identification') }}
-        </h4>
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmFieldLabel>
-            {{ t('fixture.custom-field-parent.Code') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="code"
-            aria-required="true"
-            [formField]="signalForm.code"
-            hlmInput
-          />
-          @for (error of signalForm.code().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
-          <label hlmFieldLabel>
-            {{ t('fixture.custom-field-parent.Name') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="name"
-            aria-required="true"
-            [formField]="signalForm.name"
-            hlmInput
-          />
-          @for (error of signalForm.name().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
+        @if (customFieldTabGroups().length > 0) {
+          <div
+            [tab]="activeTab()"
+            hlmTabs
+            (tabActivated)="activeTab.set($event)"
+          >
+            <hlm-tabs-list class="w-full">
+              <button
+                type="button"
+                hlmTabsTrigger="main"
+              >
+                {{ t('fixture.custom-field-parent.CustomFieldParent') }}
+                @if (mainHasErrors()) {
+                  <span class="text-destructive ml-1">!</span>
+                }
+              </button>
+              @for (group of customFieldTabGroups(); track group.groupId) {
+                <button
+                  type="button"
+                  [hlmTabsTrigger]="group.groupId"
+                >
+                  @if (group.icon) {
+                    <img
+                      alt=""
+                      class="mr-1 inline-block size-4 align-text-bottom"
+                      [src]="group.icon"
+                    />
+                  }
+                  {{ group.label }}
+                  @if (customFieldGroupTabIdsWithErrors().has(group.groupId)) {
+                    <span class="text-destructive ml-1">!</span>
+                  }
+                </button>
+              }
+            </hlm-tabs-list>
+            <div hlmTabsContent="main">
+              <section
+                class="max-w-lg"
+                hlmCard
+              >
+                <div hlmCardHeader>
+                  <h3 hlmCardTitle>
+                    {{ t('fixture.custom-field-parent.CustomFieldParentDetails') }}
+                  </h3>
+                  <p hlmCardDescription>
+                    {{ t('fixture.custom-field-parent.CustomFieldParentDetailsDescription') }}
+                  </p>
+                </div>
+                <div hlmCardContent>
+                  <ng-container *ngTemplateOutlet="staticFields" />
+                  <au-custom-field-capture-form
+                    [fields]="signalForm.customFieldValues"
+                    [groups]="customFieldSectionGroups()"
+                  />
+                </div>
+              </section>
+            </div>
+            @for (group of customFieldTabGroups(); track group.groupId) {
+              <div [hlmTabsContent]="group.groupId">
+                <section hlmCard>
+                  <div hlmCardHeader>
+                    <h3
+                      class="flex items-center gap-2"
+                      hlmCardTitle
+                    >
+                      @if (group.icon) {
+                        <img
+                          alt=""
+                          class="size-4"
+                          [src]="group.icon"
+                        />
+                      }
+                      {{ group.label }}
+                    </h3>
+                  </div>
+                  <div hlmCardContent>
+                    <au-custom-field-capture-form
+                      [fields]="signalForm.customFieldValues"
+                      [groups]="[group]"
+                      [showGroupHeader]="false"
+                    />
+                  </div>
+                </section>
+              </div>
+            }
+          </div>
+        } @else {
+          <section
+            class="max-w-lg"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>{{ t('fixture.custom-field-parent.CustomFieldParentDetails') }}</h3>
+              <p hlmCardDescription>
+                {{ t('fixture.custom-field-parent.CustomFieldParentDetailsDescription') }}
+              </p>
+            </div>
+            <div hlmCardContent>
+              <ng-container *ngTemplateOutlet="staticFields" />
+              <au-custom-field-capture-form
+                [fields]="signalForm.customFieldValues"
+                [groups]="customFieldSectionGroups()"
+              />
+            </div>
+          </section>
+        }
       </form>
-      <au-custom-field-capture-form
-        [fields]="signalForm.customFieldValues"
-        [groups]="customFieldGroups()"
-      />
     </ng-container>
   `,
 })
@@ -135,9 +248,7 @@ export class CustomFieldParentFormComponent {
     },
   );
   protected readonly customFieldGroups = computed(() =>
-    [...this.customFieldCatalog().groups].sort(
-      (a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity),
-    ),
+    orderCustomFieldGroups(this.customFieldCatalog().groups),
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
@@ -227,6 +338,36 @@ export class CustomFieldParentFormComponent {
     disabled(path.customFieldValues, { when: () => this.disableNotI18nFields() });
   });
 
+  readonly activeTab = signal<string>('main');
+
+  /* add-custom-field-layout (design D6): the runtime split of the ordered
+     groups between the "section" groups (rendered under the static fields —
+     the first YAML panel when useFormTabs, the "main" panel otherwise) and
+     the group-tab groups (each its own panel). */
+  protected readonly customFieldSectionGroups = computed(() =>
+    this.customFieldGroups().filter((group) => !group.isTab),
+  );
+  protected readonly customFieldTabGroups = computed(() =>
+    this.customFieldGroups().filter((group) => group.isTab === true),
+  );
+  protected readonly customFieldGroupTabIdsWithErrors = computed(() => {
+    const withErrors = this.customFieldTabGroups().filter((group) =>
+      customFieldGroupHasErrors(group, this.signalForm.customFieldValues),
+    );
+    return new Set(withErrors.map((group) => group.groupId));
+  });
+  /* design D3: with no YAML tabs, every emitted field belongs to the
+     synthetic "main" tab. */
+  protected readonly mainHasErrors = computed<boolean>(() => {
+    const states = [this.signalForm.code(), this.signalForm.name()];
+    return (
+      states.some((s) => s.invalid() && s.touched()) ||
+      this.customFieldSectionGroups().some((group) =>
+        customFieldGroupHasErrors(group, this.signalForm.customFieldValues),
+      )
+    );
+  });
+
   submit(): void {
     submit(this.signalForm, async () => {
       const { customFieldValues, ...modelRest } = this.model();
@@ -243,5 +384,15 @@ export class CustomFieldParentFormComponent {
             }),
       } as unknown as FixtureCustomFieldParent);
     });
+    const firstErroredTab = this.findFirstTabWithErrors();
+    if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
+  }
+
+  private findFirstTabWithErrors(): string | null {
+    const tabs: Array<[string, () => boolean]> = [['main', () => this.mainHasErrors()]];
+    for (const group of this.customFieldTabGroups()) {
+      tabs.push([group.groupId, () => this.customFieldGroupTabIdsWithErrors().has(group.groupId)]);
+    }
+    return tabs.find(([, has]) => has())?.[0] ?? null;
   }
 }

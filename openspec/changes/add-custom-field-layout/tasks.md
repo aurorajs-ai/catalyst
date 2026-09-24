@@ -51,8 +51,8 @@ Runner: `pnpm --filter aurora-front test -- --include 'src/@aurora/components/cu
 
 ## 8. Fixture regeneration (frontend)
 
-- [ ] 8.1 Regenerate the front of `fixture/custom-field-parent` and `fixture/custom-field-child` with `--force` after `pnpm cli:build`; reconcile every `.origin` one file at a time, relevance first; revert `fixture.navigation.ts` and `fixture-icons.providers.ts` unless a hunk belongs to this change. Verify: `catalyst origin list` is empty; the parent form has the runtime group-tab branches and no outer card in its detail frame; the child form and form-embed render every group as a section in `sort` order.
-- [ ] 8.2 Type-check and build the frontend: `pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json` and `pnpm --filter aurora-front build`. Verify: no error in any file this change touched or regenerated (errors that exist on `main` are listed, not fixed).
+- [x] 8.1 Regenerate the front of `fixture/custom-field-parent` and `fixture/custom-field-child` with `--force` after `pnpm cli:build`; reconcile every `.origin` one file at a time, relevance first; revert `fixture.navigation.ts` and `fixture-icons.providers.ts` unless a hunk belongs to this change. Verify: `catalyst origin list` is empty; the parent form has the runtime group-tab branches and no outer card in its detail frame; the child form and form-embed render every group as a section in `sort` order.
+- [x] 8.2 Type-check and build the frontend: `pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json` and `pnpm --filter aurora-front build`. Verify: no error in any file this change touched or regenerated (errors that exist on `main` are listed, not fixed).
 - [ ] 8.3 Check the fixture parent in the running app (`pnpm dev`): with no group-tab the form is flat inside one card; with a group set to `isTab` it shows the first tab named after the module plus the group-tab with its icon; a required empty field in the group-tab marks it with `!` after Save and Save switches to it; a definition with `classes: 'md:col-span-4'` renders at a third of the row. Verify: each observation recorded here as evidence (AC #1, #2, #7).
 
 ## 9. Verification
