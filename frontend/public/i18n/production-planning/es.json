@@ -91,6 +91,7 @@
   },
   "process": {
     "IsEquipmentRequired": "Requiere equipo",
+    "IsEquipmentRequiredHint": "Si está marcado, solo se ofrece si un equipo del lote lo cubre; si no, el proceso se ofrece siempre",
     "IsWeightRequired": "Requiere peso",
     "Name": "Nombre",
     "NoProcessesFound": "No se encontraron procesos.",
