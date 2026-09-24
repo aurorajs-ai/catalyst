@@ -1,10 +1,10 @@
 ---
 id: T-194
 title: Recuperar la acción «Cerrar lote» en el listado de lotes de la campaña
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 21:11'
-updated_date: '2026-09-24 21:55'
+updated_date: '2026-09-24 22:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,4 +67,24 @@ Evidencia de los criterios (rama task/T-194, commit 7a032330b):
 5. Si la mutation falla, no hay toast, ni refetch, ni emit (test); el error lo muestra GRAPHQL_ERROR_HANDLER.
 6. BatchClosed, CloseBatch y CloseBatchConfirmation en frontend/public/i18n/production-planning/es.json y en.json.
 Verificación: 74/74 tests del módulo, tsc --noEmit exit 0, judgment-day (1 juez + re-juicio: APROBADO), /code-review medium (1 hallazgo corregido). Sin probar en navegador: el ng serve del checkout principal no recompiló (ver sesión).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — decisión de producto y revisión visual en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #316
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 22:22
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
