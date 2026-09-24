@@ -253,9 +253,9 @@ describe('AuroraPasswordInput', () => {
       expect(input.getAttribute('aria-required')).toBe('true');
     });
 
-    it('should default aria-required to false when not set', () => {
+    it('should leave aria-required absent when not bound — a bound false is a real contract, not the same as unbound', () => {
       const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-      expect(input.getAttribute('aria-required')).toBe('false');
+      expect(input.getAttribute('aria-required')).toBeNull();
     });
   });
 
