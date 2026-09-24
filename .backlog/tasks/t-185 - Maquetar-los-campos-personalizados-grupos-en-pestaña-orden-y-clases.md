@@ -1,9 +1,10 @@
 ---
 id: T-185
 title: 'Maquetar los campos personalizados: grupos en pestaña, orden y clases'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-23 16:50'
+updated_date: '2026-09-24 07:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
