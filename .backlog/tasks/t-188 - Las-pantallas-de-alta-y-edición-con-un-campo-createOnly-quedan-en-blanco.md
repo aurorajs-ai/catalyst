@@ -1,10 +1,10 @@
 ---
 id: T-188
 title: Las pantallas de alta y edición con un campo createOnly quedan en blanco
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-24 16:06'
-updated_date: '2026-09-24 16:21'
+updated_date: '2026-09-24 16:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
