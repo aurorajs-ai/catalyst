@@ -1,10 +1,10 @@
 ---
 id: T-186
 title: Retirar el modo de desarrollo Framework/Solution del harness
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 14:56'
-updated_date: '2026-09-24 15:54'
+updated_date: '2026-09-24 16:04'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -105,3 +105,12 @@ Evidencia de los criterios (commit 77bd1cba2, rama task/T-186):
 
 AC6: node scripts/packager/publish.mjs regeneró el espejo, y en la PR #303 pasan todas las comprobaciones, incluida check (Check mirror <-> source drift).
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 16:04
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
