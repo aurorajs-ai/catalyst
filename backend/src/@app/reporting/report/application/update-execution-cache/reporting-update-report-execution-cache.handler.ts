@@ -2,26 +2,25 @@
  * UpdateReportExecutionCache — fire-and-forget background write.
  *
  * Called after a successful executeReport. Updates lastRunAt and lastRowCount
- * on the report row. MUST NOT be awaited in the call path — it runs in
- * background (fire-and-forget) so it never blocks the response.
+ * on the report row IDENTIFIED BY ID. MUST NOT be awaited in the call path — it
+ * runs in background (fire-and-forget) so it never blocks the response.
  *
  * Per spec: "These two fields MUST NOT block the response."
  *
- * Tenant scoping (BR-REPORT): `definitionKey` is user-settable and NOT unique —
- * two different tenants can register reports with the same key. The find below
- * MUST scope by the current account's tenants so it can NEVER match a report
- * row outside the account's tenants. Mirrors the visibility rule used by
- * GetReportingCatalog: tenantId IS NULL (global) OR tenantId IN account.dTenants.
- * If currentAccount is absent, the update is skipped (fire-and-forget — log only).
+ * Design D2: the caller (ReportingExecuteReportReportHandler) already resolved
+ * and visibility-checked the row before dispatching this update, so it updates
+ * BY ID directly — no `definitionKey` + tenant lookup. The old definitionKey-based
+ * find was itself a bug: `definitionKey` is user-settable and NOT unique, so two
+ * rows sharing a key (e.g. from different tenants) could receive EACH OTHER's
+ * cache update. Resolving by id removes that ambiguity entirely.
  */
-import { ReportingFindReportService } from '@app/reporting/report/application/find/reporting-find-report.service.js';
 import { ReportingUpdateReportByIdService } from '@app/reporting/report/application/update/reporting-update-report-by-id.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 export interface UpdateExecutionCacheInput {
-  /** The definitionKey of the report row to update. */
-  definitionKey: string;
+  /** The id of the report row to update (already resolved + visibility-checked). */
+  reportId: string;
   /** Number of rows returned by the last successful execution. */
   rowCount: number;
 }
@@ -33,66 +32,23 @@ export class ReportingUpdateReportExecutionCacheHandler {
   constructor(
     @Inject('REPORTING_UPDATE_REPORT_BY_ID_SERVICE')
     private readonly updateService: Pick<ReportingUpdateReportByIdService, 'main'>,
-    @Inject('REPORTING_FIND_REPORT_SERVICE')
-    private readonly findReportService: Pick<ReportingFindReportService, 'main'>,
   ) {}
 
-  async main(
-    input: UpdateExecutionCacheInput,
-    handlerMeta?: HandlerMeta & { currentAccount?: any },
-  ): Promise<void> {
-    // No authenticated account — nothing to scope the query with. Skip rather
-    // than fall back to an unscoped find (fire-and-forget: log + return, never throw).
-    if (!handlerMeta?.currentAccount) {
-      this.logger.warn(
-        `[ExecutionCache] No currentAccount in handlerMeta — skipping cache update for ` +
-          `definitionKey="${input.definitionKey}" (cannot scope the lookup safely).`,
-      );
-      return;
-    }
-
+  async main(input: UpdateExecutionCacheInput, handlerMeta?: HandlerMeta): Promise<void> {
     try {
-      const dTenants: string[] = handlerMeta.currentAccount.dTenants ?? [];
-
-      // Tenant scope: definitionKey is user-settable and NOT unique — two tenants
-      // can register a report with the same key. The predicate below can NEVER
-      // match a report row outside this account's tenants (global rows with
-      // tenantId = null remain visible, mirroring GetReportingCatalog's rule).
-      const report = await this.findReportService.main(
-        {
-          where: {
-            and: [
-              { definitionKey: { eq: input.definitionKey } },
-              {
-                or: [{ tenantId: { isNull: true } }, { tenantId: { in: dTenants } }],
-              },
-            ],
-          },
-        },
-        undefined,
-        handlerMeta,
-      );
-
-      if (!report?.id) {
-        this.logger.warn(
-          `[ExecutionCache] Report with definitionKey="${input.definitionKey}" not found — skipping cache update.`,
-        );
-        return;
-      }
-
       await this.updateService.main(
         {
-          id: report.id,
+          id: input.reportId,
           lastRunAt: new Date().toISOString(),
           lastRowCount: input.rowCount,
         },
-        { where: { id: { eq: report.id } } },
+        { where: { id: { eq: input.reportId } } },
         handlerMeta,
       );
     } catch (err) {
       // Fire-and-forget — log and swallow; must not propagate to caller
       this.logger.error(
-        `[ExecutionCache] Failed to update execution cache for "${input.definitionKey}": ${(err as Error).message}`,
+        `[ExecutionCache] Failed to update execution cache for report "${input.reportId}": ${(err as Error).message}`,
       );
     }
   }

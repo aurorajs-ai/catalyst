@@ -26,6 +26,7 @@
 import { ReportingReport } from '@api/graphql.js';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service.js';
+import { reportingIsReportVisible } from '@app/reporting/report/shared/index.js';
 import { ReportRegistry } from '@aurora/modules/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
@@ -85,15 +86,13 @@ export class ReportingGetReportingCatalogReportHandler {
       handlerMeta,
     );
 
-    // (b) Tenant scoping + (c) visibility filter. Returned FLAT — the catalog
-    // component groups by category and computes the favorites section client-side.
-    const visibleReports = allReports.filter((r: any) => {
-      // Tenant scope: include if tenantId is null (global) or matches dTenants
-      const tenantOk = r.tenantId == null || dTenants.includes(r.tenantId);
-      // Visibility: system reports visible to all; account-scoped only to owner
-      const visibilityOk = r.isSystem === true || r.accountId === account?.id;
-      return tenantOk && visibilityOk;
-    });
+    // (b) Tenant scoping + (c) visibility filter — the SAME row-visibility rule
+    // execute-by-id enforces (extracted to reportingIsReportVisible, design D2).
+    // Returned FLAT — the catalog component groups by category and computes the
+    // favorites section client-side.
+    const visibleReports = allReports.filter((r: any) =>
+      reportingIsReportVisible(r, { id: account?.id, dTenants }),
+    );
 
     // (e) Cube-level permission filter — discard reports whose cube declares
     //     requiredPermissions that the current account does not hold.

@@ -88,17 +88,19 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   // Test 2 — executeReport returns a result (rows or tooLarge)
   // ---------------------------------------------------------------------------
   it('executeReport returns data for the IAM cube', async () => {
+    const catalogHandler = app.get(ReportingGetReportingCatalogReportHandler);
     const executeHandler = app.get(ReportingExecuteReportReportHandler);
 
-    const input: ExecuteReportInput = {
-      definitionKey: 'reporting.iam.accounts-by-role',
-      selection: {
-        dimensions: ['role', 'is_active'],
-        measures: ['total_accounts'],
-      },
-    };
+    // Execution is BY REPORT INSTANCE (design D2) — resolve the seeded system
+    // report's id from the catalog first; there is no client-supplied
+    // definitionKey/selection anymore.
+    const reports = await catalogHandler.main({}, undefined, fakeHandlerMeta as any);
+    const iamReport = reports.find((r) => r.definitionKey === 'reporting.iam.accounts-by-role');
+    expect(iamReport).toBeDefined();
 
-    const result = await executeHandler.main(input, undefined, fakeHandlerMeta as any);
+    const input: ExecuteReportInput = { reportId: iamReport!.id };
+
+    const result = await executeHandler.main(input, fakeHandlerMeta as any);
 
     // Either a normal result with rows, or a tooLarge signal — both are valid
     expect(result).toBeDefined();
@@ -114,18 +116,17 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   //           (fire-and-forget handler has a short settling window)
   // ---------------------------------------------------------------------------
   it('system report row has lastRunAt and lastRowCount updated after executeReport', async () => {
+    const catalogHandler = app.get(ReportingGetReportingCatalogReportHandler);
     const executeHandler = app.get(ReportingExecuteReportReportHandler);
 
-    const input: ExecuteReportInput = {
-      definitionKey: 'reporting.iam.accounts-by-role',
-      selection: {
-        dimensions: ['role', 'is_active'],
-        measures: ['total_accounts'],
-      },
-    };
+    const reports = await catalogHandler.main({}, undefined, fakeHandlerMeta as any);
+    const iamReport = reports.find((r) => r.definitionKey === 'reporting.iam.accounts-by-role');
+    expect(iamReport).toBeDefined();
+
+    const input: ExecuteReportInput = { reportId: iamReport!.id };
 
     const before = new Date();
-    await executeHandler.main(input, undefined, fakeHandlerMeta as any);
+    await executeHandler.main(input, fakeHandlerMeta as any);
 
     // Give the fire-and-forget cache update time to settle (it is intentionally async)
     await new Promise((resolve) => setTimeout(resolve, 500));
