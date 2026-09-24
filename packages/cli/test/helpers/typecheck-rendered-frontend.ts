@@ -154,6 +154,10 @@ declare module '@angular/core' {
   export declare function signal<T>(initialValue: T): WritableSignal<T>;
   export declare function computed<T>(fn: () => T): Signal<T>;
   export declare function linkedSignal<T>(fn: () => T): WritableSignal<T>;
+  export interface EffectRef {
+    destroy(): void;
+  }
+  export declare function effect(fn: () => void): EffectRef;
   // migrate-custom-field-capture-to-signal-forms (design D4): the
   // {source, computation} overload — real signature, real @angular/core
   // 22.1.5 (core.d.ts) — used by a hasCustomFields host so the catalog
