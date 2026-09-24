@@ -2,7 +2,10 @@
 // file's content through claude-in-chrome's `javascript_tool` and reads the marks with
 // `window.__annotate.read()`.
 // It lives only in the tab: nothing here reaches the application code, and a reload removes it.
-(() => {
+// The function stores its own source in the origin's localStorage, which survives the reload, so
+// re-injecting costs one short line instead of re-sending this whole file.
+(function annotate() {
+  localStorage.setItem('annotate-src', `(${annotate})()`);
   // Listeners and the route poll are not removable from outside: inject once per page load.
   if (window.__annotate) return 'annotate overlay already active';
 
