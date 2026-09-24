@@ -2913,7 +2913,7 @@ export interface IQuery {
     reportingFindReportById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport> | Promise<Nullable<ReportingReport>>;
     reportingGetReports(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
     reportingPaginateReports(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    reportingGetReportingCatalogReport(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingReport>[] | Promise<Nullable<ReportingReport>[]>;
+    reportingGetReportingCatalogReport(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ReportingCatalogReport>[] | Promise<Nullable<ReportingCatalogReport>[]>;
     sapIntegrationFindSapEventLog(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationFindSapEventLogById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog> | Promise<Nullable<SapIntegrationSapEventLog>>;
     sapIntegrationGetSapEventLogs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<SapIntegrationSapEventLog>[] | Promise<Nullable<SapIntegrationSapEventLog>[]>;
@@ -4370,6 +4370,30 @@ export interface ReportingReport {
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
     favorites?: Nullable<Nullable<IamAccount>[]>;
+}
+
+export interface ReportingReportFilterDescriptor {
+    id: GraphQLString;
+    label: GraphQLString;
+    widget: ReportingReportFilterWidgetEnum;
+    operators: ReportingReportFilterOperatorEnum[];
+}
+
+export interface ReportingCatalogReport {
+    id: string;
+    definitionKey: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    category?: Nullable<ReportingReportCategory>;
+    owner?: Nullable<GraphQLString>;
+    updateFrequency?: Nullable<GraphQLString>;
+    lastRunAt?: Nullable<GraphQLISODateTime>;
+    lastRowCount?: Nullable<GraphQLInt>;
+    isSystem: GraphQLBoolean;
+    visibility?: Nullable<GraphQLString>;
+    favorites?: Nullable<Nullable<IamAccount>[]>;
+    resultMode: ReportingReportResultModeEnum;
+    filterDescriptors: ReportingReportFilterDescriptor[];
 }
 
 export interface ReportingColumnMeta {

@@ -81,6 +81,43 @@ type ReportingReport {
   favorites: [IamAccount]
 }
 
+"""
+One filter control for the catalog's filter bar, derived from a cube's
+declared CubeFilter (design D8). id resolves against the report's dimensions,
+measures, or declared filters at execution time.
+"""
+type ReportingReportFilterDescriptor {
+  id: GraphQLString!
+  label: GraphQLString!
+  widget: ReportingReportFilterWidgetEnum!
+  operators: [ReportingReportFilterOperatorEnum!]!
+}
+
+"""
+Catalog read-model row (design D8) — replaces ReportingReport on the catalog
+query so CRUD reads/writes keep the persisted shape (selection) while the
+catalog carries only what the viewer needs to execute and render: the cube's
+resultMode and its declared filterDescriptors. No cube-registration filter is
+applied: an orphan row (definitionKey with no registered cube) cannot survive
+a boot (see the system-report loader), so every listed row resolves its cube.
+"""
+type ReportingCatalogReport {
+  id: ID!
+  definitionKey: GraphQLString!
+  name: GraphQLString!
+  description: GraphQLString
+  category: ReportingReportCategory
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  isSystem: GraphQLBoolean!
+  visibility: GraphQLString
+  favorites: [IamAccount]
+  resultMode: ReportingReportResultModeEnum!
+  filterDescriptors: [ReportingReportFilterDescriptor!]!
+}
+
 input ReportingCreateReportInput {
   id: ID!
   definitionKey: GraphQLString!
@@ -313,7 +350,7 @@ type Query {
   reportingGetReportingCatalogReport(
     query: QueryStatementInput
     constraint: QueryStatementInput
-  ): [ReportingReport]!
+  ): [ReportingCatalogReport]!
 }
 
 type Mutation {
