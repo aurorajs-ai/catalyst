@@ -1885,6 +1885,31 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       expect(readRes.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
     });
 
+    // The GraphQL test above proves the SDL excludes `type` from the update input — GraphQL's own
+    // validation rejects the request before the handler ever runs, so it never exercises the
+    // runtime createOnly gate in `@ApplySchema`/sanitizeRecord. REST is the one path where nothing
+    // but that gate stands between a client and the field: `@Body() payload` is bound to a DTO
+    // with no whitelist/forbidNonWhitelisted validation, so an extra `type` key on the JSON body
+    // reaches the handler unstripped.
+    it('REST: an update-by-id body carrying type is rejected (400) — the stored type is unchanged', async () => {
+      const restRes = await request(app.getHttpServer())
+        .put('/tools/custom-field-definition/update')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({ id: ENC_REQ_DEF_ID, type: 'TEXT' });
+      expect(restRes.status).toBe(400);
+
+      const readRes = await toolsRequest(
+        `query ($id: ID) {
+          toolsFindCustomFieldDefinitionById(id: $id) { id type }
+        }`,
+        { id: ENC_REQ_DEF_ID },
+      );
+      expectNoGraphqlErrors(readRes.body);
+      expect(readRes.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
+    });
+
     it('parent: an object value for an ENCRYPTED definition is rejected (400), nothing written', async () => {
       const objectValueId = randomUUID();
       const res = await createParent(
