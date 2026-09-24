@@ -59,3 +59,6 @@ does not respond, continue the session without a browser.
      the task notes with the commit hash and what changed.
 - Stopping without closing leaves the task as any other interactive task: it is resumed with
   "continúa T-nn".
+- Closing the session: before `superpowers:finishing-a-development-branch`, run
+  `localStorage.removeItem('annotate-src')` through `javascript_tool` in the app tab. The overlay
+  source must not stay in the browser once the session ends.
