@@ -4,7 +4,7 @@ title: 'Maquetar los campos personalizados: grupos en pestaña, orden y clases'
 status: In Progress
 assignee: []
 created_date: '2026-09-23 16:50'
-updated_date: '2026-09-24 07:09'
+updated_date: '2026-09-24 13:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -54,14 +54,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un grupo con isTab true se pinta como pestaña propia con el label del grupo y el icono por URL, y sus campos no aparecen fuera de ella
-- [ ] #2 En un formulario sin pestañas en el YAML, un grupo-pestaña crea una primera pestaña con el nombre singular del módulo que contiene los campos estáticos y los grupos que no son pestaña
-- [ ] #3 En un formulario con pestañas en el YAML, las pestañas-grupo van después de las del YAML y los grupos que no son pestaña van dentro de la primera pestaña
-- [ ] #4 Los campos de un grupo y las pestañas-grupo siguen sort ascendente, con los nulos al final y el empate resuelto por rowId
-- [ ] #5 classes y headerClasses se fusionan con hlm() sobre las clases por defecto, y un test demuestra que md:col-span-4 sustituye al ancho md por defecto sin perder col-span-12
-- [ ] #6 Las clases de la lista segura de styles.css se generan en el build aunque no aparezcan en el código, y la lista está documentada
-- [ ] #7 Una pestaña-grupo con un campo inválido muestra la marca de error
-- [ ] #8 El formulario generado por el CLI sigue pasando sus tests y cada cambio de plantilla queda cubierto por un test del generador
+- [x] #1 Un grupo con isTab true se pinta como pestaña propia con el label del grupo y el icono por URL, y sus campos no aparecen fuera de ella
+- [x] #2 En un formulario sin pestañas en el YAML, un grupo-pestaña crea una primera pestaña con el nombre singular del módulo que contiene los campos estáticos y los grupos que no son pestaña
+- [x] #3 En un formulario con pestañas en el YAML, las pestañas-grupo van después de las del YAML y los grupos que no son pestaña van dentro de la primera pestaña
+- [x] #4 Los campos de un grupo y las pestañas-grupo siguen sort ascendente, con los nulos al final y el empate resuelto por rowId
+- [x] #5 classes y headerClasses se fusionan con hlm() sobre las clases por defecto, y un test demuestra que md:col-span-4 sustituye al ancho md por defecto sin perder col-span-12
+- [x] #6 Las clases de la lista segura de styles.css se generan en el build aunque no aparezcan en el código, y la lista está documentada
+- [x] #7 Una pestaña-grupo con un campo inválido muestra la marca de error
+- [x] #8 El formulario generado por el CLI sigue pasando sus tests y cada cambio de plantilla queda cubierto por un test del generador
 <!-- AC:END -->
 
 ## Definition of Done
@@ -71,3 +71,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-185, 2026-09-24).
+AC1 y AC2: comprobado en la app arrancada, fixture custom-field-parent: primera pestaña con el nombre singular del módulo, pestaña-grupo con icono img y sus campos solo en ella; tests del generador custom-field-layout-form.test.ts, rama sin pestañas YAML.
+AC3: tests del generador, rama con pestañas YAML: triggers y paneles de pestaña-grupo después de los del YAML, grupos de sección en el primer panel.
+AC4: custom-field-capture-layout.spec.ts, orden ascendente, nulos al final y empate por rowId con sort igual.
+AC5: custom-field-capture-layout.spec.ts, md:col-span-4 da col-span-12 md:col-span-4; en la app mide 0,31 de la fila.
+AC6: ng build con exit 0; lg:col-span-7, mt-28 y pb-28 no están en frontend/src y sí en el CSS emitido; contrato comentado en styles.css y en la skill catalyst-tools.
+AC7: en la app, con el campo obligatorio vacío la pestaña-grupo muestra la marca y submit cambia a ella; test de customFieldGroupHasErrors.
+AC8: pnpm cli:test con 3416 tests en verde; cada cambio de plantilla cubierto y probado con mutaciones.
+Verificación: conformidad con la spec, judgment-day con dos jueces APROBADO, code-review high con sus hallazgos verificados corregidos.
+<!-- SECTION:NOTES:END -->
