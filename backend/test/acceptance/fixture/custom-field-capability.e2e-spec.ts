@@ -127,6 +127,8 @@ const PARENT_ENCRYPTED_ID = randomUUID(); // encrypted write/read/decrypt round 
 const PARENT_ENCRYPTED_WRONG_TYPE_ID = randomUUID(); // create rejected — must NEVER persist
 const PARENT_ORDER_ALPHA_ID = randomUUID(); // name sorts before PARENT_ORDER_ZULU_ID's
 const PARENT_ORDER_ZULU_ID = randomUUID(); // name sorts after PARENT_ORDER_ALPHA_ID's
+const PARENT_SELF_ORDER_ALPHA_ID = randomUUID(); // parent's own list: name sorts before ZULU's
+const PARENT_SELF_ORDER_ZULU_ID = randomUUID(); // parent's own list: name sorts after ALPHA's
 
 // ── FixtureCustomFieldChild rows ─────────────────────────────────────────────────────────────
 const CHILD_RW_ID = randomUUID();
@@ -462,6 +464,10 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       PARENT_DELETE_ID,
       PARENT_ENCRYPTED_ID,
       PARENT_ENCRYPTED_WRONG_TYPE_ID,
+      PARENT_ORDER_ALPHA_ID,
+      PARENT_ORDER_ZULU_ID,
+      PARENT_SELF_ORDER_ALPHA_ID,
+      PARENT_SELF_ORDER_ZULU_ID,
     ];
     const allChildIds = [
       CHILD_RW_ID,
@@ -483,6 +489,8 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       CHILD_LATE_ID,
       CHILD_DELETE_ID,
       CHILD_ENCRYPTED_ID,
+      CHILD_ORDER_ALPHA_ID,
+      CHILD_ORDER_ZULU_ID,
     ];
 
     if (db) {
@@ -2270,26 +2278,22 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
 
     describe('child paginate: order and search target the parent\'s translated name', () => {
       beforeAll(async () => {
-        await createParent(
-          PARENT_ORDER_ALPHA_ID,
-          `order-alpha-${RUN_KEY}`,
-          `OrderProbeAlpha-${RUN_KEY}`,
-          requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'order-alpha-parent-secret' }]),
-        ).then((res) => expectNoGraphqlErrors(res.body));
+        // Zulu FIRST: if the order assertion passed merely because insertion order happens to
+        // equal name order, creating the alphabetically-later parent/child first breaks that
+        // coincidence — only a real ORDER BY on parent.name would still return Alpha first.
         await createParent(
           PARENT_ORDER_ZULU_ID,
           `order-zulu-${RUN_KEY}`,
           `OrderProbeZulu-${RUN_KEY}`,
           requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'order-zulu-parent-secret' }]),
         ).then((res) => expectNoGraphqlErrors(res.body));
-
-        await createChild(
-          CHILD_ORDER_ALPHA_ID,
+        await createParent(
           PARENT_ORDER_ALPHA_ID,
           `order-alpha-${RUN_KEY}`,
-          'X',
-          requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'order-alpha-secret' }]),
+          `OrderProbeAlpha-${RUN_KEY}`,
+          requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'order-alpha-parent-secret' }]),
         ).then((res) => expectNoGraphqlErrors(res.body));
+
         await createChild(
           CHILD_ORDER_ZULU_ID,
           PARENT_ORDER_ZULU_ID,
@@ -2297,12 +2301,21 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           'X',
           requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'order-zulu-secret' }]),
         ).then((res) => expectNoGraphqlErrors(res.body));
+        await createChild(
+          CHILD_ORDER_ALPHA_ID,
+          PARENT_ORDER_ALPHA_ID,
+          `order-alpha-${RUN_KEY}`,
+          'X',
+          requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'order-alpha-secret' }]),
+        ).then((res) => expectNoGraphqlErrors(res.body));
       });
 
-      // Matches the shape the generated list actually sends: getRelationsNode(baseColumns) over the
-      // parent.name FK column merges to { parent: true }, then the list adds customFieldValues: true
-      // itself — see custom-field-child-list.component.ts's `relations` computed.
-      function paginateChildrenOrderedByParentName(query: Record<string, unknown>) {
+      // Matches the shape use-paginated-data-table.ts's buildFetchInput() actually sends:
+      // query = { where, order, offset, limit, relations }, constraint = { where, relations } —
+      // the SAME where and relations go on both, because the constraint side is what drives the
+      // reported `total` (a separate count query), not just `rows`.
+      function paginateChildrenAsTheListWould(where: unknown, order?: unknown) {
+        const relations = { parent: true, customFieldValues: true };
         return request(app.getHttpServer())
           .post('/graphql')
           .set('Authorization', `Bearer ${token}`)
@@ -2313,34 +2326,136 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
               fixturePaginateCustomFieldChildren(query: $query, constraint: $constraint) { total count rows }
             }`,
             variables: {
-              query,
-              constraint: { relations: { parent: true, customFieldValues: true } },
+              query: { where, order, offset: 0, limit: 10, relations },
+              constraint: { where, relations },
             },
           });
       }
 
-      it('orders by the parent\'s translated name', async () => {
-        const res = await paginateChildrenOrderedByParentName({
-          where: { id: { in: [CHILD_ORDER_ALPHA_ID, CHILD_ORDER_ZULU_ID] } },
-          order: [{ field: 'parent.name', dir: 'asc' }],
-        });
-        expectNoGraphqlErrors(res.body);
-        const rows = res.body.data.fixturePaginateCustomFieldChildren.rows as { id: string }[];
-        expect(rows.map((row) => row.id)).toEqual([CHILD_ORDER_ALPHA_ID, CHILD_ORDER_ZULU_ID]);
+      it('orders by the parent\'s translated name, ascending and descending', async () => {
+        const where = { id: { in: [CHILD_ORDER_ALPHA_ID, CHILD_ORDER_ZULU_ID] } };
+
+        const ascRes = await paginateChildrenAsTheListWould(where, [
+          { field: 'parent.name', dir: 'asc' },
+        ]);
+        expectNoGraphqlErrors(ascRes.body);
+        const ascPagination = ascRes.body.data.fixturePaginateCustomFieldChildren;
+        expect(ascPagination.total).toBe(2);
+        expect((ascPagination.rows as { id: string }[]).map((row) => row.id)).toEqual([
+          CHILD_ORDER_ALPHA_ID,
+          CHILD_ORDER_ZULU_ID,
+        ]);
+
+        const descRes = await paginateChildrenAsTheListWould(where, [
+          { field: 'parent.name', dir: 'desc' },
+        ]);
+        expectNoGraphqlErrors(descRes.body);
+        const descPagination = descRes.body.data.fixturePaginateCustomFieldChildren;
+        expect(descPagination.total).toBe(2);
+        expect((descPagination.rows as { id: string }[]).map((row) => row.id)).toEqual([
+          CHILD_ORDER_ZULU_ID,
+          CHILD_ORDER_ALPHA_ID,
+        ]);
       });
 
       it('a where search on parent.name returns only the matching children', async () => {
-        const res = await paginateChildrenOrderedByParentName({
-          where: {
-            and: [
-              { id: { in: [CHILD_ORDER_ALPHA_ID, CHILD_ORDER_ZULU_ID] } },
-              { parent: { name: { iLike: `%OrderProbeAlpha-${RUN_KEY}%` } } },
-            ],
-          },
-        });
+        const where = {
+          and: [
+            { id: { in: [CHILD_ORDER_ALPHA_ID, CHILD_ORDER_ZULU_ID] } },
+            { parent: { name: { iLike: `%OrderProbeAlpha-${RUN_KEY}%` } } },
+          ],
+        };
+
+        const res = await paginateChildrenAsTheListWould(where);
         expectNoGraphqlErrors(res.body);
-        const rows = res.body.data.fixturePaginateCustomFieldChildren.rows as { id: string }[];
-        expect(rows.map((row) => row.id)).toEqual([CHILD_ORDER_ALPHA_ID]);
+        const pagination = res.body.data.fixturePaginateCustomFieldChildren;
+        expect(pagination.total).toBe(1);
+        expect((pagination.rows as { id: string }[]).map((row) => row.id)).toEqual([
+          CHILD_ORDER_ALPHA_ID,
+        ]);
+      });
+    });
+
+    describe('parent paginate: order and search target its own translated name', () => {
+      beforeAll(async () => {
+        // Zulu FIRST — same reasoning as the child block above: insertion order must NOT equal
+        // name order, or the order assertion passes for the wrong reason.
+        await createParent(
+          PARENT_SELF_ORDER_ZULU_ID,
+          `self-order-zulu-${RUN_KEY}`,
+          `SelfOrderProbeZulu-${RUN_KEY}`,
+          requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'self-order-zulu-secret' }]),
+        ).then((res) => expectNoGraphqlErrors(res.body));
+        await createParent(
+          PARENT_SELF_ORDER_ALPHA_ID,
+          `self-order-alpha-${RUN_KEY}`,
+          `SelfOrderProbeAlpha-${RUN_KEY}`,
+          requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'self-order-alpha-secret' }]),
+        ).then((res) => expectNoGraphqlErrors(res.body));
+      });
+
+      // Same request shape as the child block: query = { where, order, offset, limit, relations },
+      // constraint = { where, relations }. The parent's own list has no FK relation column, so its
+      // relations is just { customFieldValues: true } (custom-field-parent-list.component.ts).
+      function paginateParentsAsTheListWould(where: unknown, order?: unknown) {
+        const relations = { customFieldValues: true };
+        return request(app.getHttpServer())
+          .post('/graphql')
+          .set('Authorization', `Bearer ${token}`)
+          .set('Content-Type', 'application/json')
+          .set('Content-Language', 'en')
+          .send({
+            query: `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+              fixturePaginateCustomFieldParents(query: $query, constraint: $constraint) { total count rows }
+            }`,
+            variables: {
+              query: { where, order, offset: 0, limit: 10, relations },
+              constraint: { where, relations },
+            },
+          });
+      }
+
+      it('orders by its own translated name, ascending and descending', async () => {
+        const where = { id: { in: [PARENT_SELF_ORDER_ALPHA_ID, PARENT_SELF_ORDER_ZULU_ID] } };
+
+        const ascRes = await paginateParentsAsTheListWould(where, [
+          { field: 'name', dir: 'asc' },
+        ]);
+        expectNoGraphqlErrors(ascRes.body);
+        const ascPagination = ascRes.body.data.fixturePaginateCustomFieldParents;
+        expect(ascPagination.total).toBe(2);
+        expect((ascPagination.rows as { id: string }[]).map((row) => row.id)).toEqual([
+          PARENT_SELF_ORDER_ALPHA_ID,
+          PARENT_SELF_ORDER_ZULU_ID,
+        ]);
+
+        const descRes = await paginateParentsAsTheListWould(where, [
+          { field: 'name', dir: 'desc' },
+        ]);
+        expectNoGraphqlErrors(descRes.body);
+        const descPagination = descRes.body.data.fixturePaginateCustomFieldParents;
+        expect(descPagination.total).toBe(2);
+        expect((descPagination.rows as { id: string }[]).map((row) => row.id)).toEqual([
+          PARENT_SELF_ORDER_ZULU_ID,
+          PARENT_SELF_ORDER_ALPHA_ID,
+        ]);
+      });
+
+      it('a where search on name returns only the matching parents', async () => {
+        const where = {
+          and: [
+            { id: { in: [PARENT_SELF_ORDER_ALPHA_ID, PARENT_SELF_ORDER_ZULU_ID] } },
+            { name: { iLike: `%SelfOrderProbeAlpha-${RUN_KEY}%` } },
+          ],
+        };
+
+        const res = await paginateParentsAsTheListWould(where);
+        expectNoGraphqlErrors(res.body);
+        const pagination = res.body.data.fixturePaginateCustomFieldParents;
+        expect(pagination.total).toBe(1);
+        expect((pagination.rows as { id: string }[]).map((row) => row.id)).toEqual([
+          PARENT_SELF_ORDER_ALPHA_ID,
+        ]);
       });
     });
   });
