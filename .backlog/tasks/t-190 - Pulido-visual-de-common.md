@@ -1,10 +1,10 @@
 ---
 id: T-190
 title: Pulido visual de common
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 17:01'
-updated_date: '2026-09-24 17:17'
+updated_date: '2026-09-24 17:25'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -53,4 +53,24 @@ Files to touch:
 - Derivado a T-191: renombrar `customCode` → `externalId` en los 5 módulos de `common`, con migración de base de datos (Medium, vía OpenSpec). No es un retoque Minor.
 
 - Cierre: `pnpm --filter aurora-front test` en verde (168 ficheros, 1887 tests); prettier OK sobre `public/i18n/common/es.json`. Los dos retoques aceptados (85383237b, 3dc1d7995) están anotados arriba con su commit.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #310
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 17:25
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
