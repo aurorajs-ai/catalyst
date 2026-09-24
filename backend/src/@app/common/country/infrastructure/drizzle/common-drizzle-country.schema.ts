@@ -24,7 +24,7 @@ export const commonCountryTable = pgTable(
     iso3166Alpha2: char('iso_3166_alpha_2', { length: 2 }).notNull(),
     iso3166Alpha3: char('iso_3166_alpha_3', { length: 3 }).notNull(),
     iso3166Numeric: char('iso_3166_numeric', { length: 3 }).notNull(),
-    customCode: varchar('custom_code', { length: 64 }),
+    externalId: varchar('external_id', { length: 64 }),
     prefix: varchar('prefix', { length: 5 }),
     image: varchar('image', { length: 1022 }),
     sort: smallint('sort'),
@@ -43,6 +43,6 @@ export const commonCountryTable = pgTable(
     index('common_country_iso_3166_alpha_2').on(table.iso3166Alpha2),
     index('common_country_iso_3166_alpha_3').on(table.iso3166Alpha3),
     index('common_country_iso_3166_numeric').on(table.iso3166Numeric),
-    index('common_country_custom_code').on(table.customCode),
+    index('common_country_external_id').on(table.externalId),
   ],
 );

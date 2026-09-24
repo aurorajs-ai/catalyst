@@ -17,7 +17,7 @@ export const coreGetLangsQuery = gql`
       iso6392
       iso6393
       ietf
-      customCode
+      externalId
       dir
       sort
       isActive

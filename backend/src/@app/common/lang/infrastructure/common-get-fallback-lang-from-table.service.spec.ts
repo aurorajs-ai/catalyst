@@ -30,7 +30,7 @@ describe('CommonGetFallbackLangFromTableService', () => {
     iso6392: 'es',
     iso6393: 'spa',
     ietf: 'es',
-    customCode: null,
+    externalId: null,
     dir: CommonLangDirEnum.LTR,
     sort: 1,
     isActive: true,

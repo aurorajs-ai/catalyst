@@ -23,7 +23,7 @@ export const commonAdministrativeAreaLevel3Table = pgTable(
     administrativeAreaLevel1Id: uuid('administrative_area_level_1_id').notNull(),
     administrativeAreaLevel2Id: uuid('administrative_area_level_2_id').notNull(),
     code: varchar('code', { length: 8 }).notNull(),
-    customCode: varchar('custom_code', { length: 64 }),
+    externalId: varchar('external_id', { length: 64 }),
     name: varchar('name', { length: 128 }).notNull(),
     slug: varchar('slug', { length: 128 }).notNull(),
     latitude: numeric('latitude', { precision: 16, scale: 14 }),
@@ -37,7 +37,7 @@ export const commonAdministrativeAreaLevel3Table = pgTable(
   (table) => [
     uniqueIndex('common_administrative_area_level_3_row_id').on(table.rowId),
     uniqueIndex('common_administrative_area_level_3_code').on(table.code),
-    uniqueIndex('common_administrative_area_level_3_custom_code').on(table.customCode),
+    uniqueIndex('common_administrative_area_level_3_external_id').on(table.externalId),
     index('common_administrative_area_level_3_name').on(table.name),
     index('common_administrative_area_level_3_slug').on(table.slug),
   ],

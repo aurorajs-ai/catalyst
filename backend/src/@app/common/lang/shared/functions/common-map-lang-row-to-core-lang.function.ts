@@ -22,7 +22,7 @@ export function commonMapLangRowToCoreLang(row: CommonLang): CoreLang {
     iso6392: row.iso6392,
     iso6393: row.iso6393,
     ietf: row.ietf,
-    customCode: row.customCode,
+    externalId: row.externalId,
     dir: COMMON_LANG_DIR_TO_CORE_LANG_DIR[row.dir],
     sort: row.sort,
     isActive: row.isActive,

@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:aa277705fb8860fd961a2d82af483f861e880c75",
+      "integrity": "sha1:36f6406254bcbfdffca1fab12b2322914c5b9b1d",
       "path": "frontend/src/app/domains/admin/apps/common/lang/lang.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.detail-config.ts"
     },
     {
-      "integrity": "sha1:44577d9da409d2d46785809b87a0af9ef0bfb052",
+      "integrity": "sha1:654f24236a6e4884d3a7e91f6cf7f645add971e9",
       "path": "frontend/src/app/domains/admin/apps/common/lang/data-access/lang.graphql.ts"
     },
     {
@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-detail.component.ts"
     },
     {
-      "integrity": "sha1:9d7e9441c7e8a480f259495ee15d2d94819f93aa",
+      "integrity": "sha1:99112ed936c98344b0eeae2eeacb73951d261efa",
       "path": "frontend/src/app/domains/admin/apps/common/lang/features/lang-form.component.ts"
     },
     {

@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/common.types.ts"
     },
     {
-      "integrity": "sha1:1d794e9ccbf22c1b5cfc9d59a01f433a930cce4b",
+      "integrity": "sha1:1c67ae7f7fc6f85b4fe6b8622b658d7fbcdfd39e",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/administrative-area-level-3.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/data-access/administrative-area-level-3.detail-config.ts"
     },
     {
-      "integrity": "sha1:dc51980e472f1f2c11c123db7be23f7d2751891a",
+      "integrity": "sha1:dc5997fa80fa23f7e75ebf6fdb6f0d15b0ae43e7",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/data-access/administrative-area-level-3.graphql.ts"
     },
     {
@@ -49,7 +49,7 @@
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/features/administrative-area-level-3-detail.component.ts"
     },
     {
-      "integrity": "sha1:8097bc349c130619774d4e004c9a0b8c5d20a091",
+      "integrity": "sha1:3d2f1ad4aafc1413e7ae05dc85aa149ef3e3606d",
       "path": "frontend/src/app/domains/admin/apps/common/administrative-area-level-3/features/administrative-area-level-3-form.component.ts"
     },
     {

@@ -36,7 +36,7 @@ export const CommonAdministrativeAreaLevel1FieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
-    name: 'customCode',
+    name: 'externalId',
     type: 'varchar',
     nullable: true,
     maxLength: 64,
