@@ -19,9 +19,11 @@
   const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
   const moduleIcon = it.schema.front?.outlineIcon ?? '';
 
-  // Card max-width mirrors the pre-SPEC-08 sizing rule
+  // Card max-width mirrors the pre-SPEC-08 sizing rule, now centralized in
+  // getViewCardWidthClass (design D5, add-custom-field-layout) so this frame
+  // and the hasCustomFields form's own flat card (D3) apply the same rule.
   const formFieldCount = it.filters.getFormDetailFieldsProperties(it.schema.aggregateProperties).length;
-  const cardMaxWidth = formFieldCount <= 5 ? 'max-w-lg' : formFieldCount <= 10 ? 'max-w-3xl' : '';
+  const cardMaxWidth = it.filters.getViewCardWidthClass(formFieldCount);
 
   // Per-relation bindings to forward `<rel>Options`/`<rel>Columns` from shell to form.
   const RELATIONAL_TYPES = new Set([

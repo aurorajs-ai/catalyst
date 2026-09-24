@@ -28,8 +28,8 @@ Runner: `pnpm --filter aurora-front test -- --include 'src/@aurora/components/cu
 
 ## 5. Generator domain helpers (CLI, TDD)
 
-- [ ] 5.1 RED: add unit tests under `packages/cli/test/generator/domain/` for the two helpers of design D2 and D5: the group-tab predicate (true for a view-mode standalone `hasCustomFields` form; false in dialog mode, for the form-embed, and without `hasCustomFields`) and the view card width (≤5 visible fields → `max-w-lg`, ≤10 → `max-w-3xl`, more → none, same count rule `view-frame.eta` uses today). Verify: `pnpm cli:test` fails on the new tests.
-- [ ] 5.2 GREEN: add both helpers under `packages/cli/src/generator/domain/`, re-export them through `property-filters.ts` (like `getDialogWidthClass`), and switch `view-frame.eta` to the width helper. Verify: 5.1 passes and the existing view-frame tests stay green.
+- [x] 5.1 RED: add unit tests under `packages/cli/test/generator/domain/` for the two helpers of design D2 and D5: the group-tab predicate (true for a view-mode standalone `hasCustomFields` form; false in dialog mode, for the form-embed, and without `hasCustomFields`) and the view card width (≤5 visible fields → `max-w-lg`, ≤10 → `max-w-3xl`, more → none, same count rule `view-frame.eta` uses today). Verify: `pnpm cli:test` fails on the new tests.
+- [x] 5.2 GREEN: add both helpers under `packages/cli/src/generator/domain/`, re-export them through `property-filters.ts` (like `getDialogWidthClass`), and switch `view-frame.eta` to the width helper. Verify: 5.1 passes and the existing view-frame tests stay green.
 
 ## 6. Generator templates (CLI, TDD)
 

@@ -41,6 +41,11 @@ export {
 export { getDialogWidthClass } from './dialog-width.js';
 
 export {
+  getViewCardWidthClass,
+  hasCustomFieldGroupTabs,
+} from './custom-field-layout.js';
+
+export {
   getDisplayField,
   getDisplayFieldExpr,
   getDisplayFieldFirstIdentifier,
