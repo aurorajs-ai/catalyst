@@ -335,30 +335,9 @@ export class CustomFieldDefinitionFormComponent {
     };
   });
 
-  /* T-188 (fix-create-only-disabled-required-input-read): synced from
-     `(transportMode() ?? mode()) === 'edit'` via `effect()`, NOT read
-     directly inside disabled()'s `when` below. The detail shell's Save
-     button reads `form.signalForm().invalid()` via a `#form` template
-     reference BEFORE `<au-custom-field-definition-form>`'s own inputs are
-     bound (the button precedes the form tag in view-frame.eta), forcing
-     `when` to run before the required `mode` input has a value — reading it
-     there throws NG0950. `effect()` defers its first run until AFTER Angular
-     has bound every input on this component (unlike a `computed()`/
-     `linkedSignal()` read, an effect never runs synchronously during
-     construction).
-     The signal below starts at its literal default (`false`, matching
-     neither mode), not yet the real value — but a stale read is never
-     observable: Angular's `detectChangesInViewWhileDirty` re-runs the WHOLE
-     view (`_debug_node-chunk.mjs`, `@angular/core` 22.1.5) in a synchronous
-     `while (requiresRefreshOrTraversal(lView))` loop whenever a `runEffectsInView`
-     call (itself inside that same per-pass `detectChangesInView`) leaves a
-     template-read signal dirty — so writing `createOnlyEditTransport` here
-     forces one more synchronous retry of THIS SAME change-detection pass,
-     re-evaluating disabled()'s `when` with the settled value, before that
-     pass — and therefore `ApplicationRef.tick()` — ever returns. There is no
-     tick, no paint, and no chance for the user to interact in between: this
-     is the exact mechanism Angular effects rely on everywhere a template
-     binding reads a signal an effect also writes. */
+  // disabled()'s `when` must not read the required `mode` input: the shell's
+  // Save button reads `signalForm().invalid()` before this component's inputs
+  // are bound, and that read throws NG0950. An effect runs after the binding.
   private readonly createOnlyEditTransport = signal(false);
   private readonly syncCreateOnlyEditTransport = effect(() => {
     this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
