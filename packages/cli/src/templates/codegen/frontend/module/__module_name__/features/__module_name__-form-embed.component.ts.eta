@@ -317,6 +317,7 @@
       'buildCustomFieldCaptureModel',
       'buildCustomFieldSubmission',
       'mergeCustomFieldCaptureModel',
+      'orderCustomFieldGroups',
     );
   }
 
@@ -517,7 +518,7 @@ export class <%= modPascal %>FormEmbedComponent {
     initialValue: { groups: [] },
   });
   protected readonly customFieldGroups = computed(() =>
-    [...this.customFieldCatalog().groups].sort((a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity)),
+    orderCustomFieldGroups(this.customFieldCatalog().groups),
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements

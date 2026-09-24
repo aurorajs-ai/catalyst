@@ -184,18 +184,38 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
         expect(rendered).to.match(/customFieldCatalogService\.fetch\(\s*'IamCustomFieldsSample'\s*\)/);
       });
 
-      it('renders <au-custom-field-capture-form [fields]=… [groups]=…> after the static grid, without #customFields or [values]', () => {
-        expect(rendered).to.contain('[fields]="signalForm.customFieldValues"');
-        expect(rendered).to.contain('[groups]="customFieldGroups()"');
-        expect(rendered).to.not.match(/#customFields/);
-        expect(rendered).to.not.match(/\[values\]="customFieldValuesInitial\(\)"/);
-        // sibling section, not nested inside the static <form>: the capture
-        // form tag must appear AFTER the static form's closing </form>.
-        const formCloseIndex = rendered.indexOf('</form>');
-        const captureIndex = rendered.indexOf('<au-custom-field-capture-form');
-        expect(formCloseIndex).to.be.greaterThan(-1);
-        expect(captureIndex).to.be.greaterThan(formCloseIndex);
-      });
+      // add-custom-field-layout (design D2/D3): the standalone view-mode
+      // form (CUSTOM_FIELDS_SCHEMA — view mode, no YAML tabs) now qualifies
+      // for runtime group-tabs (it.filters.hasCustomFieldGroupTabs), so its
+      // capture form moves INSIDE <form>, fed customFieldSectionGroups()
+      // (form-body.eta owns the emission — design D3). The form-embed NEVER
+      // qualifies (design D2), so it keeps the pre-existing sibling
+      // placement fed every ordered group.
+      if (label === 'form') {
+        it('renders <au-custom-field-capture-form [fields]=… [groups]="customFieldSectionGroups()"> INSIDE <form> (design D3), without #customFields or [values]', () => {
+          expect(rendered).to.contain('[fields]="signalForm.customFieldValues"');
+          expect(rendered).to.contain('[groups]="customFieldSectionGroups()"');
+          expect(rendered).to.not.match(/#customFields/);
+          expect(rendered).to.not.match(/\[values\]="customFieldValuesInitial\(\)"/);
+          const formCloseIndex = rendered.lastIndexOf('</form>');
+          const captureIndex = rendered.indexOf('[groups]="customFieldSectionGroups()"');
+          expect(formCloseIndex).to.be.greaterThan(-1);
+          expect(captureIndex).to.be.lessThan(formCloseIndex);
+        });
+      } else {
+        it('renders <au-custom-field-capture-form [fields]=… [groups]=…> after the static grid, without #customFields or [values]', () => {
+          expect(rendered).to.contain('[fields]="signalForm.customFieldValues"');
+          expect(rendered).to.contain('[groups]="customFieldGroups()"');
+          expect(rendered).to.not.match(/#customFields/);
+          expect(rendered).to.not.match(/\[values\]="customFieldValuesInitial\(\)"/);
+          // sibling section, not nested inside the static <form>: the capture
+          // form tag must appear AFTER the static form's closing </form>.
+          const formCloseIndex = rendered.indexOf('</form>');
+          const captureIndex = rendered.indexOf('<au-custom-field-capture-form');
+          expect(formCloseIndex).to.be.greaterThan(-1);
+          expect(captureIndex).to.be.greaterThan(formCloseIndex);
+        });
+      }
 
       it('declares customFieldValues on the model and applies ONE applyEach schema to it (D1) — no key enumerated', () => {
         expect(rendered).to.match(/customFieldValues:\s*Record<string,\s*CustomFieldCaptureValue>/);

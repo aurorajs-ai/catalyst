@@ -216,7 +216,7 @@ import { environment } from 'environments/environment';
           </label>
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-9 md:col-span-9">
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -236,6 +236,39 @@ import { environment } from 'environments/environment';
             />
             {{ t('tools.custom-field-definition.Filterable') }}
           </label>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('tools.custom-field-definition.Sort') }}
+          </label>
+          <input
+            id="sort"
+            type="number"
+            [formField]="signalForm.sort"
+            step="1"
+            hlmInput
+          />
+          @for (error of signalForm.sort().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('tools.custom-field-definition.Classes') }}
+          </label>
+          <input
+            id="classes"
+            [formField]="signalForm.classes"
+            hlmInput
+          />
+          @for (error of signalForm.classes().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
         </hlm-field>
       </form>
     </ng-container>
@@ -282,6 +315,8 @@ export class CustomFieldDefinitionFormComponent {
     required: boolean;
     searchable: boolean;
     filterable: boolean;
+    sort: number | null;
+    classes: string;
   }>(() => {
     const init = this.initial();
     const labelMap = (init?.labelI18n ?? {}) as Record<string, string>;
@@ -295,6 +330,8 @@ export class CustomFieldDefinitionFormComponent {
       required: init?.required ?? false,
       searchable: init?.searchable ?? false,
       filterable: init?.filterable ?? false,
+      sort: init?.sort ?? null,
+      classes: init?.classes ?? '',
     };
   });
 
@@ -304,6 +341,7 @@ export class CustomFieldDefinitionFormComponent {
     required(path.groupId);
     maxLength(path.label, 128);
     required(path.type);
+    maxLength(path.classes, 510);
     disabled(path.id, { when: () => this.disableNotI18nFields() });
     disabled(path.key, { when: () => this.disableNotI18nFields() });
     disabled(path.groupId, { when: () => this.disableNotI18nFields() });
@@ -312,6 +350,8 @@ export class CustomFieldDefinitionFormComponent {
     disabled(path.required, { when: () => this.disableNotI18nFields() });
     disabled(path.searchable, { when: () => this.disableNotI18nFields() });
     disabled(path.filterable, { when: () => this.disableNotI18nFields() });
+    disabled(path.sort, { when: () => this.disableNotI18nFields() });
+    disabled(path.classes, { when: () => this.disableNotI18nFields() });
     disabled(path.type, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
   });
 

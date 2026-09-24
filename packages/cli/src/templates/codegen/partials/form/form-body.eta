@@ -9,6 +9,23 @@
   // expands the last field of an incomplete row to fill it. Auto-expand
   // applies per CONTAINER — each `widget.group`, or the whole form/tab
   // when no groups are declared.
+  //
+  // add-custom-field-layout (design D2-D5): a hasCustomFields module whose
+  // group-tabs are enabled (it.filters.hasCustomFieldGroupTabs) draws its
+  // static fields and its capture-form section INSIDE this partial's own
+  // <form>, in one of two shapes:
+  //   - useFormTabs true (YAML tabs, design D4): group-tab triggers/panels
+  //     are appended after the YAML ones, and the FIRST YAML panel gains a
+  //     capture form fed the non-tab groups, after its static grid.
+  //   - useFormTabs false (no YAML tabs, design D3): the static field grid
+  //     is emitted ONCE inside an <ng-template>, rendered via
+  //     NgTemplateOutlet from a runtime @if/@else that switches between a
+  //     tabbed shape (a synthetic "main" tab plus one tab per group-tab)
+  //     and today's flat single card, decided by customFieldTabGroups().
+  // Where group-tabs are NOT enabled (dialog, form-embed, or no
+  // hasCustomFields), this partial is UNCHANGED — the caller (the form
+  // component template) keeps emitting the capture form as a sibling after
+  // this partial's own <form>, fed every ordered group.
   // ================================================================
 
   // Enter-to-submit contract: the <form> carries an id (targeted by the
@@ -28,6 +45,13 @@
   const hasFormTabs = it.filters.hasFormTabsProperties(it.schema.aggregateProperties);
   const useFormTabs = hasFormTabs && !isDialog;
   const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
+
+  // add-custom-field-layout (design D2): the SAME predicate the form
+  // component template and view-frame.eta consult, so all three agree on
+  // whether this module draws runtime group-tabs. it.formIdEmbed marks the
+  // form-embed call site (always false per D2, regardless of the child
+  // module's own detailMode).
+  const hasGroupTabs = it.filters.hasCustomFieldGroupTabs(it.schema, { embed: Boolean(it.formIdEmbed) });
 
   // SPEC-14: single grid class for every form, group, and tab.
   const FORM_GRID_CLASS = 'grid grid-cols-1 md:grid-cols-12 gap-x-4 gap-y-5';
@@ -87,6 +111,11 @@
   // ── Short aliases ────────────────────────────────────────────────
   const bcKebab = it.fmt.toKebabCase(it.schema.boundedContextName);
   const modKebab = it.fmt.toKebabCase(it.schema.moduleName);
+  const modPascal = it.fmt.toPascalCase(it.schema.moduleName);
+
+  // add-custom-field-layout (design D3/D5): the flat/main card width, same
+  // rule view-frame.eta applies for a non-hasCustomFields module.
+  const cardMaxWidth = it.filters.getViewCardWidthClass(formFields.length);
 
   function fieldCtx(property, colSpan) {
     const propCamel = it.fmt.toCamelCase(it.mappers.getPropertyName(property));
@@ -110,6 +139,10 @@ _%>
   // landing them at column 18.
   const FIELD_INDENT_NO_TABS = 8;
   const FIELD_INDENT_TABBED = 18;
+  // add-custom-field-layout: the <ng-template #staticFields> block (design
+  // D3) opens at column 6 like <form>, so its own grid div sits at column 8
+  // and its fields at column 10.
+  const FIELD_INDENT_STATIC_TEMPLATE = 10;
 
   function dispatchField(property, colSpan) {
     const widgetType = property.widget?.type;
@@ -153,6 +186,90 @@ _%>
       return include('/partials/fields/datetime-field', fieldCtx(property, colSpan));
     return '';
   }
+
+  // add-custom-field-layout (design D3/D4): the runtime group-tab trigger
+  // strip (@for over customFieldTabGroups()), reused after the YAML
+  // triggers (D4) and after the synthetic "main" trigger (D3). Built at
+  // column 0 and placed through it.fmt.indent, like a field partial.
+  function groupTabTriggersBlock() {
+    return [
+      '@for (group of customFieldTabGroups(); track group.groupId) {',
+      '  <button [hlmTabsTrigger]="group.groupId" type="button">',
+      '    @if (group.icon) {',
+      '      <img',
+      '        alt=""',
+      '        class="mr-1 inline-block size-4 align-text-bottom"',
+      '        [src]="group.icon"',
+      '      />',
+      '    }',
+      '    {{ group.label }}',
+      '    @if (customFieldGroupTabIdsWithErrors().has(group.groupId)) {',
+      '      <span class="ml-1 text-destructive">!</span>',
+      '    }',
+      '  </button>',
+      '}',
+    ].join('\n');
+  }
+
+  // add-custom-field-layout (design D3/D4): one panel per group-tab, each
+  // its own card (mirrors a YAML tab panel) with showGroupHeader false --
+  // the card title already shows the group label (design D7).
+  function groupTabPanelsBlock() {
+    return [
+      '@for (group of customFieldTabGroups(); track group.groupId) {',
+      '  <div [hlmTabsContent]="group.groupId">',
+      '    <section hlmCard>',
+      '      <div hlmCardHeader>',
+      '        <h3 hlmCardTitle class="flex items-center gap-2">',
+      '          @if (group.icon) {',
+      '            <img',
+      '              alt=""',
+      '              class="size-4"',
+      '              [src]="group.icon"',
+      '            />',
+      '          }',
+      '          {{ group.label }}',
+      '        </h3>',
+      '      </div>',
+      '      <div hlmCardContent>',
+      '        <au-custom-field-capture-form',
+      '          [fields]="signalForm.customFieldValues"',
+      '          [groups]="[group]"',
+      '          [showGroupHeader]="false"',
+      '        />',
+      '      </div>',
+      '    </section>',
+      '  </div>',
+      '}',
+    ].join('\n');
+  }
+
+  // add-custom-field-layout (design D3): the "main"/flat card — same header
+  // keys and width class the frame used to emit for this module before this
+  // change, now owned by the form itself (design D5), holding the static
+  // fields (via NgTemplateOutlet) and the capture form fed the non-tab
+  // groups. Reused for the tabbed branch's "main" panel AND the flat
+  // branch, since both render the identical card.
+  function mainCardBlock() {
+    const lines = [];
+    lines.push('<section');
+    if (cardMaxWidth) lines.push('  class="' + cardMaxWidth + '"');
+    lines.push('  hlmCard');
+    lines.push('>');
+    lines.push('  <div hlmCardHeader>');
+    lines.push('    <h3 hlmCardTitle>{{ t(\'' + bcKebab + '.' + modKebab + '.' + modPascal + 'Details\') }}</h3>');
+    lines.push('    <p hlmCardDescription>{{ t(\'' + bcKebab + '.' + modKebab + '.' + modPascal + 'DetailsDescription\') }}</p>');
+    lines.push('  </div>');
+    lines.push('  <div hlmCardContent>');
+    lines.push('    <ng-container *ngTemplateOutlet="staticFields" />');
+    lines.push('    <au-custom-field-capture-form');
+    lines.push('      [fields]="signalForm.customFieldValues"');
+    lines.push('      [groups]="customFieldSectionGroups()"');
+    lines.push('    />');
+    lines.push('  </div>');
+    lines.push('</section>');
+    return lines.join('\n');
+  }
 _%>
 <% if (useFormTabs) { -%>
       <form
@@ -160,7 +277,7 @@ _%>
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+        <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
           <hlm-tabs-list class="w-full">
 <% for (const tab of tabsData) { -%>
             <button hlmTabsTrigger="<%= tab.id %>" type="button">
@@ -170,8 +287,11 @@ _%>
               }
             </button>
 <% } -%>
+<% if (hasGroupTabs) { -%>
+<%~ it.fmt.indent(groupTabTriggersBlock(), 12) %>
+<% } -%>
           </hlm-tabs-list>
-<% for (const tab of tabsData) { -%>
+<% for (const [tabIndex, tab] of tabsData.entries()) { -%>
           <div hlmTabsContent="<%= tab.id %>">
             <section hlmCard>
               <div hlmCardHeader>
@@ -194,11 +314,63 @@ _%>
 <% isFirstGroupInTab = false; -%>
 <% } -%>
                 </div>
+<% if (hasGroupTabs && tabIndex === 0) { -%>
+                <au-custom-field-capture-form
+                  [fields]="signalForm.customFieldValues"
+                  [groups]="customFieldSectionGroups()"
+                />
+<% } -%>
               </div>
             </section>
           </div>
 <% } -%>
+<% if (hasGroupTabs) { -%>
+<%~ it.fmt.indent(groupTabPanelsBlock(), 10) %>
+<% } -%>
         </div>
+      </form>
+<% } else if (hasGroupTabs) { -%>
+      <ng-template #staticFields>
+        <div class="<%= FORM_GRID_CLASS %>">
+<% let isFirstGroupStatic = true; -%>
+<% for (const [groupKey, fields] of groupedFields) { -%>
+<% if (hasGroups && groupKey !== NO_GROUP) { -%>
+<% if (!isFirstGroupStatic) { -%>
+          <hlm-field-separator class="col-span-full" />
+<% } -%>
+          <h4 class="col-span-full text-sm font-semibold">{{ t('<%= bcKebab %>.<%= modKebab %>.<%= it.fmt.toPascalCase(groupKey) %>') }}</h4>
+<% } -%>
+<% for (const entry of buildFieldEntries(fields)) { -%>
+<%~ it.fmt.indent(dispatchField(entry.property, entry.colSpan), FIELD_INDENT_STATIC_TEMPLATE) %>
+<% } -%>
+<% isFirstGroupStatic = false; -%>
+<% } -%>
+        </div>
+      </ng-template>
+      <form
+        id="<%= it.filters.getFormHtmlId(it.schema.moduleName, { embed: it.formIdEmbed }) %>"
+        novalidate
+        (submit)="$event.preventDefault(); submit()"
+      >
+        @if (customFieldTabGroups().length > 0) {
+          <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
+            <hlm-tabs-list class="w-full">
+              <button hlmTabsTrigger="main" type="button">
+                {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
+                @if (mainHasErrors()) {
+                  <span class="ml-1 text-destructive">!</span>
+                }
+              </button>
+<%~ it.fmt.indent(groupTabTriggersBlock(), 14) %>
+            </hlm-tabs-list>
+            <div hlmTabsContent="main">
+<%~ it.fmt.indent(mainCardBlock(), 14) %>
+            </div>
+<%~ it.fmt.indent(groupTabPanelsBlock(), 12) %>
+          </div>
+        } @else {
+<%~ it.fmt.indent(mainCardBlock(), 10) %>
+        }
       </form>
 <% } else { -%>
       <form

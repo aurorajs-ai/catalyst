@@ -136,7 +136,7 @@ everywhere else:
   <div
     [tab]="activeTab()"
     hlmTabs
-    (tabChange)="activeTab.set($event)"
+    (tabActivated)="activeTab.set($event)"
   >
     <hlm-tabs-list class="w-full">
       <button
@@ -558,7 +558,7 @@ non-tabbed view frame, Section 7).
 
 ```typescript
 template: `
-  <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+  <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
     <hlm-tabs-list class="w-full">
       <button hlmTabsTrigger="personal-data" type="button">Personal Data</button>
       <button hlmTabsTrigger="password-change" type="button">Password</button>

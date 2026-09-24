@@ -360,6 +360,39 @@ GraphQL API and lives in
 with the `tools` bounded context, so **an application that installs `tools` into a fresh scaffold
 must add the binding by hand** - nothing regenerates it.
 
+### Layout — ordering, group-tabs, admin classes
+
+Three admin attributes decide how a `hasCustomFields` form lays a group/definition out — all
+resolved at RUNTIME by pure functions in
+`frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.ts`
+(`orderCustomFieldGroups`, `customFieldGroupHasErrors`, `customFieldFieldClasses`,
+`customFieldGroupHeaderClasses`), never by the generator:
+
+- **Ordering** — `custom-field-group.sort` and `custom-field-definition.sort`: ascending, NULLs
+  last, ties broken by `rowId` (creation order). One comparator orders both; the generated
+  host never computes `sort ?? Infinity` any more.
+- **`isTab` placement** — a group with `isTab: true` renders as its own tab, after the YAML
+  `widget.tab` tabs, ONLY in the standalone view-mode form (`hasCustomFields && detailMode !==
+  'dialog' && !embed` — `it.filters.hasCustomFieldGroupTabs`,
+  `packages/cli/src/generator/domain/custom-field-layout.ts`). With no YAML tabs, the form switches
+  at runtime between flat (no group-tab) and a synthetic first tab named after the module. A
+  dialog-mode form or a form-embed never honors `isTab` — every group renders as an ordered
+  section, `isTab` included.
+- **Admin classes** — `custom-field-definition.classes` and `custom-field-group.headerClasses` are
+  Tailwind utility strings merged with `hlm()` (clsx + tailwind-merge) over the per-type default
+  width / the default header classes: the admin class wins only where it conflicts (`md:col-span-4`
+  replaces the `md:col-span-12` default, never the `col-span-12` base).
+
+**The safelist contract.** An admin class arrives from the database, so no source file spells it
+literally — Tailwind's scanner would never emit it. `frontend/src/styles.css` carries an
+`@source inline(...)` block that force-includes the grid-span classes (`col-span-1..12`, base/
+`md:`/`lg:`) and the margin/padding scale: these are GUARANTEED to work in every build. Anything
+else an administrator types (another breakpoint, an arbitrary color) has NO guaranteed effect —
+read the comment beside that directive before extending it; the requirement lives in
+`openspec/specs/custom-field-value-frontend/spec.md`. This is a conscious
+difference with YAML `widget.span`, which the generator writes literally into the emitted
+`.component.ts`, so Tailwind's scanner finds it with no safelist entry needed.
+
 ### Live example
 
 `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`; `custom-field-child`, no i18n)

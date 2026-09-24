@@ -83,7 +83,7 @@ import { CustomFieldGroupFormComponent } from './custom-field-group-form.compone
 
         <!-- Form card -->
         <section
-          class="max-w-lg"
+          class="max-w-3xl"
           hlmCard
         >
           <div hlmCardHeader>

@@ -36,6 +36,8 @@ export const toolsCustomFieldGroupFields: TypedDocumentNode<
     labelI18n
     sort
     icon
+    isTab
+    headerClasses
     entityTypes
     createdAt
     updatedAt

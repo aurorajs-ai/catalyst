@@ -53,12 +53,14 @@ interface HostModel {
     <au-custom-field-capture-form
       [fields]="signalForm.customFieldValues"
       [groups]="groups()"
+      [showGroupHeader]="showGroupHeader()"
     />
   `,
 })
 class TestHostComponent {
   readonly groups = signal<CustomFieldCaptureGroup[]>([]);
   readonly disabledSignal = signal(false);
+  readonly showGroupHeader = signal(true);
   readonly model = signal<HostModel>({ customFieldValues: {} });
 
   private readonly definitionsById = computed<ReadonlyMap<string, CustomFieldCaptureDefinition>>(
@@ -116,8 +118,11 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
     setGroups([
       {
         groupId: 'g1',
+        rowId: 1,
         label: 'Shipping details',
-        definitions: [{ definitionId: 'd1', type: 'text', label: 'Nickname', required: false }],
+        definitions: [
+          { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+        ],
       },
     ]);
 
@@ -128,12 +133,118 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
     expect(sectionHeadings).toEqual(['Shipping details']);
   });
 
+  // design D7: the component binds the D6 class resolvers instead of the literal default
+  // classes, renders a group's icon as an <img>, and gains showGroupHeader (default true).
+  describe('layout classes, icon and showGroupHeader (design D7)', () => {
+    it("merges a definition's classes into its field wrapper (md:col-span-4 replaces the md default, keeps col-span-12)", () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          rowId: 1,
+          label: 'General',
+          definitions: [
+            {
+              definitionId: 'd1',
+              rowId: 1,
+              type: 'text',
+              label: 'Nickname',
+              required: false,
+              classes: 'md:col-span-4',
+            },
+          ],
+        },
+      ]);
+
+      const field = (fixture.nativeElement as HTMLElement).querySelector('hlm-field');
+      expect(field?.className).toContain('md:col-span-4');
+      expect(field?.className).toContain('col-span-12');
+      expect(field?.className).not.toContain('md:col-span-12');
+    });
+
+    it("merges a group's headerClasses into its section header (text-base replaces the default text-sm)", () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          rowId: 1,
+          label: 'General',
+          headerClasses: 'text-base',
+          definitions: [
+            { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+          ],
+        },
+      ]);
+
+      const heading = (fixture.nativeElement as HTMLElement).querySelector('h3');
+      expect(heading?.className).toContain('text-base');
+      expect(heading?.className).not.toContain('text-sm');
+      expect(heading?.className).toContain('border-b');
+    });
+
+    it('a group with icon renders an <img> with that URL and empty alt before its label', () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          rowId: 1,
+          label: 'General',
+          icon: 'https://example.com/icon.svg',
+          definitions: [
+            { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+          ],
+        },
+      ]);
+
+      const heading = (fixture.nativeElement as HTMLElement).querySelector('h3');
+      const img = heading?.querySelector('img');
+      expect(img).not.toBeNull();
+      expect(img?.getAttribute('src')).toBe('https://example.com/icon.svg');
+      expect(img?.getAttribute('alt')).toBe('');
+      // the image precedes the label — first element child of the heading, not appended after.
+      expect(heading?.firstElementChild).toBe(img);
+    });
+
+    it('a group without icon renders no image', () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          rowId: 1,
+          label: 'General',
+          definitions: [
+            { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+          ],
+        },
+      ]);
+
+      const img = (fixture.nativeElement as HTMLElement).querySelector('h3 img');
+      expect(img).toBeNull();
+    });
+
+    it('showGroupHeader: false renders no section header', () => {
+      host.showGroupHeader.set(false);
+      setGroups([
+        {
+          groupId: 'g1',
+          rowId: 1,
+          label: 'General',
+          definitions: [
+            { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+          ],
+        },
+      ]);
+
+      const heading = (fixture.nativeElement as HTMLElement).querySelector('h3');
+      expect(heading).toBeNull();
+    });
+  });
+
   it("renders a required field's error under its control, and the host form is invalid", () => {
     setGroups([
       {
         groupId: 'g1',
+        rowId: 1,
         label: 'General',
-        definitions: [{ definitionId: 'd1', type: 'text', label: 'Nickname', required: true }],
+        definitions: [
+          { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: true },
+        ],
       },
     ]);
 
@@ -147,8 +258,11 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
     setGroups([
       {
         groupId: 'g1',
+        rowId: 1,
         label: 'General',
-        definitions: [{ definitionId: 'd1', type: 'text', label: 'Nickname', required: false }],
+        definitions: [
+          { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+        ],
       },
     ]);
     expect(host.signalForm().dirty()).toBe(false);
@@ -167,8 +281,11 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       [
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'General',
-          definitions: [{ definitionId: 'd1', type: 'number', label: 'Amount', required: false }],
+          definitions: [
+            { definitionId: 'd1', rowId: 1, type: 'number', label: 'Amount', required: false },
+          ],
         },
       ],
       { d1: 5 },
@@ -188,8 +305,11 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
     setGroups([
       {
         groupId: 'g1',
+        rowId: 1,
         label: 'General',
-        definitions: [{ definitionId: 'd1', type: 'boolean', label: 'Consent', required: true }],
+        definitions: [
+          { definitionId: 'd1', rowId: 1, type: 'boolean', label: 'Consent', required: true },
+        ],
       },
     ]);
 
@@ -201,10 +321,12 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       [
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'General',
           definitions: [
             {
               definitionId: 'd1',
+              rowId: 1,
               type: 'select',
               label: 'Channel',
               required: false,
@@ -223,8 +345,11 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
     setGroups([
       {
         groupId: 'g1',
+        rowId: 1,
         label: 'General',
-        definitions: [{ definitionId: 'd1', type: 'text', label: 'Nickname', required: true }],
+        definitions: [
+          { definitionId: 'd1', rowId: 1, type: 'text', label: 'Nickname', required: true },
+        ],
       },
     ]);
     expect(host.signalForm().invalid()).toBe(true);
@@ -251,9 +376,16 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       setGroups([
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'General',
           definitions: [
-            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+            {
+              definitionId: 'enc-1',
+              rowId: 1,
+              type: 'encrypted',
+              label: 'API token',
+              required: false,
+            },
           ],
         },
       ]);
@@ -271,9 +403,16 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       setGroups([
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'General',
           definitions: [
-            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+            {
+              definitionId: 'enc-1',
+              rowId: 1,
+              type: 'encrypted',
+              label: 'API token',
+              required: false,
+            },
           ],
         },
       ]);
@@ -290,9 +429,9 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
 
     it('typing then clearing the encrypted control back to empty emits nothing in the submission', () => {
       const definitions: CustomFieldCaptureDefinition[] = [
-        { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+        { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: false },
       ];
-      setGroups([{ groupId: 'g1', label: 'General', definitions }]);
+      setGroups([{ groupId: 'g1', rowId: 1, label: 'General', definitions }]);
       const seed = buildCustomFieldCaptureModel(definitions, []);
 
       const input = (fixture.nativeElement as HTMLElement).querySelector(
@@ -319,9 +458,16 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       const groups: CustomFieldCaptureGroup[] = [
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'General',
           definitions: [
-            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true },
+            {
+              definitionId: 'enc-1',
+              rowId: 1,
+              type: 'encrypted',
+              label: 'API token',
+              required: true,
+            },
           ],
         },
       ];
@@ -335,9 +481,16 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
       setGroups([
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'General',
           definitions: [
-            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true },
+            {
+              definitionId: 'enc-1',
+              rowId: 1,
+              type: 'encrypted',
+              label: 'API token',
+              required: true,
+            },
           ],
         },
       ]);

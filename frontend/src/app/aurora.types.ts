@@ -9137,6 +9137,7 @@ export type StorageAccountFileManagerFileUploadedInput = {
 };
 
 export type ToolsCreateCustomFieldDefinitionInput = {
+  classes?: InputMaybe<Scalars['GraphQLString']['input']>;
   filterable: Scalars['GraphQLBoolean']['input'];
   groupId: Scalars['ID']['input'];
   id: Scalars['ID']['input'];
@@ -9145,6 +9146,7 @@ export type ToolsCreateCustomFieldDefinitionInput = {
   required: Scalars['GraphQLBoolean']['input'];
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
   searchable: Scalars['GraphQLBoolean']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
   type: ToolsCustomFieldDefinitionTypeEnum;
 };
 
@@ -9158,8 +9160,10 @@ export type ToolsCreateCustomFieldEntityInput = {
 export type ToolsCreateCustomFieldGroupInput = {
   code: Scalars['GraphQLString']['input'];
   entityTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  headerClasses?: InputMaybe<Scalars['GraphQLString']['input']>;
   icon?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
+  isTab: Scalars['GraphQLBoolean']['input'];
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
@@ -9206,6 +9210,8 @@ export type ToolsCreateProcedureInput = {
 
 export type ToolsCustomFieldDefinition = {
   __typename?: 'ToolsCustomFieldDefinition';
+  /** CSS utility classes merged over the definition type's default width classes on the consuming entity's form (the merge, owned by custom-field-value-frontend, lets an administrator class win only where it conflicts with the default, e.g. md:col-span-4 replaces the default md width without losing col-span-12). NULL keeps the default width classes unchanged. */
+  classes?: Maybe<Scalars['GraphQLString']['output']>;
   /** Timestamp when the record was created. Automatically set by the system. Part of the audit trail. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL indicates an active definition. Soft-deleting a definition with live values never destroys them: the definition is marked inactive so the reader raises not-found/inactive and consumers stop surfacing it, while its already-persisted values are retained. */
@@ -9229,6 +9235,8 @@ export type ToolsCustomFieldDefinition = {
   scale?: Maybe<Scalars['GraphQLInt']['output']>;
   /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike. Defaults to false; the admin opts a field into general search explicitly. */
   searchable: Scalars['GraphQLBoolean']['output'];
+  /** Display order of this definition among the other definitions of its group, on the consuming entity's form. Ascending, NULLs last (after every definition that has a sort), ties broken by rowId ascending — the same type and comparator as custom_field_group.sort, so both orders share one ordering rule. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side. A type outside this set is rejected by the generated FieldSchema enum validation. Fixed at creation and immutable afterward: changing it would leave existing rows in the old value column, unreadable under the new one. */
   type: ToolsCustomFieldDefinitionTypeEnum;
@@ -9276,15 +9284,19 @@ export type ToolsCustomFieldGroup = {
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Category-1 value array WITHOUT identity (catalyst-schema doctrine): each value is the aggregateName of a consuming entity (BC-prefixed PascalCase, e.g. 'IamTag'), a string discriminator that references NO aggregate table — so a pivot would overshoot the criterion. Source of truth for group↔entity associations (replaces the custom_field_group_entity M2M). Sync semantics: replaced atomically on write (never index-diffed); resolution is fail-closed (NULL/empty = associated to nothing). GIN-indexed for array-contains (@>) filtering. */
   entityTypes?: Maybe<Array<Scalars['GraphQLString']['output']>>;
-  /** Icon identifier (a lucide icon name) shown next to the group's section header on the consuming entity's form. NULL renders the section without an icon. */
+  /** CSS utility classes merged over the default section-header classes when this group renders as a section (isTab: false, or isTab: true rendered as a section in a dialog/form-embed). Ignored when the group renders as a tab, because the tab panel's own card title already carries the header. NULL keeps the default header classes unchanged. */
+  headerClasses?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Image URL shown as an <img> next to the group's label — on its tab trigger when isTab is true, or in its section header otherwise. No longer an icon-set name. NULL renders the label without an image. maxLength 2046 is the byte-optimized URL length ceiling (catalyst-schema/types-reference.md). */
   icon?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the custom field group. UUID v4 format, generated automatically on creation. Referenced by custom_field_definition.groupId. */
   id: Scalars['ID']['output'];
+  /** Whether this group renders as its own tab on the consuming entity's form instead of a section below the static fields. Placement (which forms create group-tabs, where non-tab groups render, the dialog/form-embed fallback to a section) is owned by the custom-field-value-frontend capability, not by this flag alone. Defaults to false: a new group is a section, never a tab, until an administrator opts it in. */
+  isTab: Scalars['GraphQLBoolean']['output'];
   /** Human-readable, translatable label of the group's section. Declared with its logical scalar type; the embedded i18n strategy derives the physical shape — a label_i18n jsonb map keyed by locale (e.g. { "en": "Shipping details", "es": "Detalles de envío" }), a label_i18n_search_text column for cross-locale iLike search, and the row-level translated_locales column — all computed server-side, never declared here. Display-only; never used to resolve the group (that is code's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler. */
   labelI18n?: Maybe<Scalars['JSON']['output']>;
   /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field group records. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Display order of this group's section among the other custom-field-group sections rendered on a consuming entity's form. Lower numbers appear first. NULL falls back to alphabetical/creation order. */
+  /** Display order of this group among the other custom-field-group sections or group-tabs rendered on a consuming entity's form. Ascending, NULLs last (after every group that has a sort), ties broken by rowId ascending. */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
@@ -9424,6 +9436,7 @@ export enum ToolsProcedureTypeEnum {
 }
 
 export type ToolsUpdateCustomFieldDefinitionByIdInput = {
+  classes?: InputMaybe<Scalars['GraphQLString']['input']>;
   filterable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   groupId?: InputMaybe<Scalars['ID']['input']>;
   id: Scalars['ID']['input'];
@@ -9432,9 +9445,11 @@ export type ToolsUpdateCustomFieldDefinitionByIdInput = {
   required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ToolsUpdateCustomFieldDefinitionsInput = {
+  classes?: InputMaybe<Scalars['GraphQLString']['input']>;
   filterable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   groupId?: InputMaybe<Scalars['ID']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -9443,6 +9458,7 @@ export type ToolsUpdateCustomFieldDefinitionsInput = {
   required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
 export type ToolsUpdateCustomFieldEntitiesInput = {
@@ -9462,8 +9478,10 @@ export type ToolsUpdateCustomFieldEntityByIdInput = {
 export type ToolsUpdateCustomFieldGroupByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  headerClasses?: InputMaybe<Scalars['GraphQLString']['input']>;
   icon?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
+  isTab?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
@@ -9471,8 +9489,10 @@ export type ToolsUpdateCustomFieldGroupByIdInput = {
 export type ToolsUpdateCustomFieldGroupsInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   entityTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+  headerClasses?: InputMaybe<Scalars['GraphQLString']['input']>;
   icon?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
+  isTab?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   labelI18n?: InputMaybe<Scalars['JSON']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
@@ -13257,7 +13277,7 @@ export type SapIntegrationDeleteSapSyncStatesMutationVariables = Exact<{
 
 export type SapIntegrationDeleteSapSyncStatesMutation = { __typename?: 'Mutation', sapIntegrationDeleteSapSyncStates: Array<{ __typename?: 'SapIntegrationSapSyncState', rowId: number, connectionId?: string | null, entityType: string, lastSyncAt?: string | null, processedCount: number, failedCount: number, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type ToolsCustomFieldDefinitionFieldsFragment = { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsCustomFieldDefinitionFieldsFragment = { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsPaginateCustomFieldDefinitionsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -13273,7 +13293,7 @@ export type ToolsGetCustomFieldDefinitionsQueryVariables = Exact<{
 }>;
 
 
-export type ToolsGetCustomFieldDefinitionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
+export type ToolsGetCustomFieldDefinitionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
 
 export type ToolsFindCustomFieldDefinitionByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -13281,7 +13301,7 @@ export type ToolsFindCustomFieldDefinitionByIdQueryVariables = Exact<{
 }>;
 
 
-export type ToolsFindCustomFieldDefinitionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldDefinitionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsFindCustomFieldDefinitionQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -13289,14 +13309,14 @@ export type ToolsFindCustomFieldDefinitionQueryVariables = Exact<{
 }>;
 
 
-export type ToolsFindCustomFieldDefinitionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsFindCustomFieldDefinitionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsCreateCustomFieldDefinitionMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldDefinitionInput;
 }>;
 
 
-export type ToolsCreateCustomFieldDefinitionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldDefinition?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsCreateCustomFieldDefinitionMutation = { __typename?: 'Mutation', toolsCreateCustomFieldDefinition?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsCreateCustomFieldDefinitionsMutationVariables = Exact<{
   payload: Array<InputMaybe<ToolsCreateCustomFieldDefinitionInput>> | InputMaybe<ToolsCreateCustomFieldDefinitionInput>;
@@ -13311,7 +13331,7 @@ export type ToolsUpdateCustomFieldDefinitionByIdMutationVariables = Exact<{
 }>;
 
 
-export type ToolsUpdateCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsUpdateCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsDeleteCustomFieldDefinitionByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -13319,7 +13339,7 @@ export type ToolsDeleteCustomFieldDefinitionByIdMutationVariables = Exact<{
 }>;
 
 
-export type ToolsDeleteCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
+export type ToolsDeleteCustomFieldDefinitionByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitionById?: { __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null };
 
 export type ToolsDeleteCustomFieldDefinitionsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -13327,7 +13347,7 @@ export type ToolsDeleteCustomFieldDefinitionsMutationVariables = Exact<{
 }>;
 
 
-export type ToolsDeleteCustomFieldDefinitionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitions: Array<{ __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
+export type ToolsDeleteCustomFieldDefinitionsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldDefinitions: Array<{ __typename?: 'ToolsCustomFieldDefinition', rowId: number, key: string, groupId: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, sort?: number | null, classes?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, group?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, translatedLocales?: Array<string> | null } | null } | null> };
 
 export type ToolsCustomFieldEntityFieldsFragment = { __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 
@@ -13401,7 +13421,7 @@ export type ToolsDeleteCustomFieldEntitiesMutationVariables = Exact<{
 
 export type ToolsDeleteCustomFieldEntitiesMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldEntities: Array<{ __typename?: 'ToolsCustomFieldEntity', rowId: number, entityType: string, label?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type ToolsCustomFieldGroupFieldsFragment = { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null };
+export type ToolsCustomFieldGroupFieldsFragment = { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null };
 
 export type ToolsPaginateCustomFieldGroupsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -13417,7 +13437,7 @@ export type ToolsGetCustomFieldGroupsQueryVariables = Exact<{
 }>;
 
 
-export type ToolsGetCustomFieldGroupsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
+export type ToolsGetCustomFieldGroupsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
 
 export type ToolsFindCustomFieldGroupByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -13425,7 +13445,7 @@ export type ToolsFindCustomFieldGroupByIdQueryVariables = Exact<{
 }>;
 
 
-export type ToolsFindCustomFieldGroupByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsFindCustomFieldGroupByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsFindCustomFieldGroupQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -13433,14 +13453,14 @@ export type ToolsFindCustomFieldGroupQueryVariables = Exact<{
 }>;
 
 
-export type ToolsFindCustomFieldGroupQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsFindCustomFieldGroupQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsCustomFieldGroup', id: string, rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsCreateCustomFieldGroupMutationVariables = Exact<{
   payload: ToolsCreateCustomFieldGroupInput;
 }>;
 
 
-export type ToolsCreateCustomFieldGroupMutation = { __typename?: 'Mutation', toolsCreateCustomFieldGroup?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsCreateCustomFieldGroupMutation = { __typename?: 'Mutation', toolsCreateCustomFieldGroup?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsCreateCustomFieldGroupsMutationVariables = Exact<{
   payload: Array<InputMaybe<ToolsCreateCustomFieldGroupInput>> | InputMaybe<ToolsCreateCustomFieldGroupInput>;
@@ -13455,7 +13475,7 @@ export type ToolsUpdateCustomFieldGroupByIdMutationVariables = Exact<{
 }>;
 
 
-export type ToolsUpdateCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsUpdateCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsUpdateCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsDeleteCustomFieldGroupByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -13463,7 +13483,7 @@ export type ToolsDeleteCustomFieldGroupByIdMutationVariables = Exact<{
 }>;
 
 
-export type ToolsDeleteCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
+export type ToolsDeleteCustomFieldGroupByIdMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroupById?: { __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null };
 
 export type ToolsDeleteCustomFieldGroupsMutationVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -13471,7 +13491,7 @@ export type ToolsDeleteCustomFieldGroupsMutationVariables = Exact<{
 }>;
 
 
-export type ToolsDeleteCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroups: Array<{ __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
+export type ToolsDeleteCustomFieldGroupsMutation = { __typename?: 'Mutation', toolsDeleteCustomFieldGroups: Array<{ __typename?: 'ToolsCustomFieldGroup', rowId: number, code: string, labelI18n?: any | null, sort?: number | null, icon?: string | null, isTab: boolean, headerClasses?: string | null, entityTypes?: Array<string> | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null } | null> };
 
 export type ToolsCustomFieldOptionFieldsFragment = { __typename?: 'ToolsCustomFieldOption', rowId: number, definitionId: string, code: string, labelI18n?: any | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, definition?: { __typename?: 'ToolsCustomFieldDefinition', id: string, rowId: number, key: string, labelI18n?: any | null, type: ToolsCustomFieldDefinitionTypeEnum, scale?: number | null, required: boolean, searchable: boolean, filterable: boolean, translatedLocales?: Array<string> | null } | null };
 

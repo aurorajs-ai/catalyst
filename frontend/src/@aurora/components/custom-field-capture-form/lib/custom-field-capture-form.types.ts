@@ -26,11 +26,18 @@ export interface CustomFieldCaptureOption {
  */
 export interface CustomFieldCaptureDefinition {
   readonly definitionId: string;
+  /** Auto-increment tiebreaker for the `tools/custom-field` ordering rule — ascending `sort`,
+   * NULLs last, ties by `rowId` (see `lib/custom-field-capture-layout.ts`). */
+  readonly rowId: number;
   readonly type: CustomFieldValueType;
   readonly label: string;
   readonly required: boolean;
   /** Decimal digits allowed — `number` definitions only. */
   readonly scale?: number | null;
+  /** Display order among the other definitions of its group — see `rowId` above. */
+  readonly sort?: number | null;
+  /** CSS utility classes merged over the type's default width classes (design D6/D7). */
+  readonly classes?: string | null;
   /** Full preloaded option catalog — `select`/`multiselect` definitions only. */
   readonly options?: ReadonlyArray<CustomFieldCaptureOption>;
 }
@@ -38,9 +45,19 @@ export interface CustomFieldCaptureDefinition {
 /** One `custom_field_group` section, pre-scoped to the consuming entity. */
 export interface CustomFieldCaptureGroup {
   readonly groupId: string;
+  /** Auto-increment tiebreaker for the `tools/custom-field` ordering rule — see
+   * `CustomFieldCaptureDefinition.rowId`. */
+  readonly rowId: number;
   readonly label: string;
+  /** Image URL rendered as an `<img>` next to the label. */
   readonly icon?: string | null;
   readonly sort?: number | null;
+  /** Whether this group renders as its own tab instead of a section (placement owned by the
+   * host — design D1/D2). */
+  readonly isTab?: boolean;
+  /** CSS utility classes merged over the default section-header classes; ignored when the
+   * group renders as a tab (design D7). */
+  readonly headerClasses?: string | null;
   readonly definitions: ReadonlyArray<CustomFieldCaptureDefinition>;
 }
 
