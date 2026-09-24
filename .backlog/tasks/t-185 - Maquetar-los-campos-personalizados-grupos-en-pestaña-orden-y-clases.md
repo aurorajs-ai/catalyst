@@ -1,10 +1,10 @@
 ---
 id: T-185
 title: 'Maquetar los campos personalizados: grupos en pestaña, orden y clases'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-23 16:50'
-updated_date: '2026-09-24 13:47'
+updated_date: '2026-09-24 14:24'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -84,4 +84,24 @@ AC6: ng build con exit 0; lg:col-span-7, mt-28 y pb-28 no están en frontend/src
 AC7: en la app, con el campo obligatorio vacío la pestaña-grupo muestra la marca y submit cambia a ella; test de customFieldGroupHasErrors.
 AC8: pnpm cli:test con 3416 tests en verde; cada cambio de plantilla cubierto y probado con mutaciones.
 Verificación: conformidad con la spec, judgment-day con dos jueces APROBADO, code-review high con sus hallazgos verificados corregidos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #301
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 14:24
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
