@@ -77,13 +77,13 @@ aggregateProperties:
       Standard code for the administrative area (e.g., "LA" for Los Angeles city). Must be unique across all level 3 areas. Maximum 8 characters.
     widget:
       span: 6
-  - name: customCode
+  - name: externalId
     type: varchar
     maxLength: 64
     nullable: true
     index: unique
     description: |
-      Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic.
+      External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.
     widget:
       span: 6
   - name: name

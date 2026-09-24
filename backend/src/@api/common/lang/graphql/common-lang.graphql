@@ -35,9 +35,9 @@ type CommonLang {
   """
   ietf: GraphQLString!
   """
-  Optional custom code defined by the organization for internal identification. Can be used for legacy system integration or custom business logic. Indexed for efficient lookups.
+  External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Indexed for efficient lookups.
   """
-  customCode: GraphQLString
+  externalId: GraphQLString
   """
   Text directionality for the language. LTR: Left-to-right (English, Spanish, French, etc.). RTL: Right-to-left (Arabic, Hebrew, Persian, etc.). Critical for proper UI layout and text rendering. Required field.
   """
@@ -71,7 +71,7 @@ input CommonCreateLangInput {
   iso6392: GraphQLString!
   iso6393: GraphQLString!
   ietf: GraphQLString!
-  customCode: GraphQLString
+  externalId: GraphQLString
   dir: CommonLangDirEnum!
   sort: GraphQLInt
   isActive: GraphQLBoolean!
@@ -84,7 +84,7 @@ input CommonUpdateLangByIdInput {
   iso6392: GraphQLString
   iso6393: GraphQLString
   ietf: GraphQLString
-  customCode: GraphQLString
+  externalId: GraphQLString
   dir: CommonLangDirEnum
   sort: GraphQLInt
   isActive: GraphQLBoolean
@@ -97,7 +97,7 @@ input CommonUpdateLangsInput {
   iso6392: GraphQLString
   iso6393: GraphQLString
   ietf: GraphQLString
-  customCode: GraphQLString
+  externalId: GraphQLString
   dir: CommonLangDirEnum
   sort: GraphQLInt
   isActive: GraphQLBoolean

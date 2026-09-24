@@ -39,9 +39,9 @@ export class CommonCreateAdministrativeAreaLevel2Dto {
   @ApiProperty({
     type: String,
     description:
-      'Optional custom code defined by the organization for internal identification. Must be unique if provided. Can be used for legacy system integration or custom business logic.',
+      'External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Must be unique if provided.',
   })
-  customCode?: string;
+  externalId?: string;
 
   @ApiProperty({
     type: String,

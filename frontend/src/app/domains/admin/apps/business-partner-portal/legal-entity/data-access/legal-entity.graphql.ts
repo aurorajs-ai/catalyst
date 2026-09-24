@@ -45,7 +45,7 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       iso3166Alpha2
       iso3166Alpha3
       iso3166Numeric
-      customCode
+      externalId
       prefix
       image
       sort
@@ -65,7 +65,7 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       id
       rowId
       code
-      customCode
+      externalId
       name
       slug
       latitude
@@ -78,7 +78,7 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       id
       rowId
       code
-      customCode
+      externalId
       name
       slug
       latitude
@@ -91,7 +91,7 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
       id
       rowId
       code
-      customCode
+      externalId
       name
       slug
       latitude
