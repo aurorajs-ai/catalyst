@@ -53,6 +53,19 @@ Load the claude-in-chrome tools in one `ToolSearch` call, call `tabs_context_mcp
 tab on the first URL of the scope. The developer logs in; never type credentials. If the extension
 does not respond, say so once and continue the session without a browser.
 
+Then inject the annotation overlay: pass the content of `.claude/scripts/polish-overlay.js`,
+verbatim, to `javascript_tool`. Tell the developer the keys once:
+
+- `Alt+D` turns the marker on and off. While it is on, the page does not receive clicks or keys.
+- `1` pick an element (hover shows it, click selects it), `2` rectangle, `3` free pen.
+- `Backspace` removes the last mark; `Esc` removes all of them.
+
+Each mark carries a number on the page. When the developer refers to a number ("el 1 es más grande
+de lo normal"), read `JSON.stringify(window.__polish.read())`: every mark returns the element's tag,
+attributes (`hlmBtn`, `size`, `variant`), text, host component, size and computed styles. Take a
+screenshot too when the mark is about layout rather than one element. A full reload removes the
+overlay; inject it again. Changing route inside the app clears the marks but keeps the overlay.
+
 ## 5. Session rules
 
 - The developer either navigates and points at the screen, or asks you to navigate.
