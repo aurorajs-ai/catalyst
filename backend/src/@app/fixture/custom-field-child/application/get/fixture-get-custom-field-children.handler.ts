@@ -39,6 +39,14 @@ export class FixtureGetCustomFieldChildrenHandler {
       );
     }
 
+    ({ queryStatement, constraint } =
+      await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+        { queryStatement, constraint },
+        'parent.customFieldParentI18n',
+        ['name'],
+        contentLanguage,
+      ));
+
     return await this.getService.main(queryStatement, constraint, handlerMeta);
   }
 }

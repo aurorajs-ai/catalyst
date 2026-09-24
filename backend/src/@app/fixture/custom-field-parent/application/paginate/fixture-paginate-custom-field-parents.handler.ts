@@ -37,6 +37,14 @@ export class FixturePaginateCustomFieldParentsHandler {
       contentLanguage,
     );
 
+    ({ queryStatement, constraint } =
+      await this.coreAddI18nConstraintService.rewriteI18nFieldReferences(
+        { queryStatement, constraint },
+        'customFieldParentI18n',
+        ['name'],
+        contentLanguage,
+      ));
+
     return await this.paginateService.main(queryStatement, constraint, handlerMeta);
   }
 }
