@@ -1,10 +1,10 @@
 ---
 id: T-179
 title: Añadir el tipo ENCRYPTED a los campos personalizados
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-21 17:23'
-updated_date: '2026-09-24 00:46'
+updated_date: '2026-09-24 06:03'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -86,3 +86,12 @@ PR abierto: https://github.com/avvale/aurora-catalyst/pull/297
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #297
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 06:03
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
