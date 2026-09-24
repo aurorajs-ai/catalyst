@@ -5,6 +5,30 @@
 
 /* You can add global styles to this file, and also import other style files */
 
+/* ── Custom-field admin layout safelist ─────────────────────────────────────
+   Tailwind 4.3 only emits classes it finds by SCANNING source files. The
+   `classes` of a custom-field definition and the `headerClasses` of a group
+   are typed by an administrator and arrive from the database at runtime — no
+   source file spells them, so Tailwind would never emit them without this
+   directive.
+
+   Contract: the grid-span classes (`col-span-1..12`, base/`md:`/`lg:`) and the
+   margin/padding scale below are GUARANTEED present in every build — an
+   administrator typing `md:col-span-4` or `mb-6` always sees an effect. Any
+   OTHER class an administrator types (an arbitrary color, a breakpoint outside
+   base/md/lg, an unlisted spacing step) has NO guaranteed effect: Tailwind may
+   have emitted it anyway (another screen happens to use it) or may not have —
+   this is a conscious limit of the safelist, not a bug (requirement in
+   `openspec/specs/custom-field-value-frontend/spec.md`).
+
+   Deliberately DIFFERENT from YAML `widget.span`: a schema-declared span is
+   resolved at CODEGEN time and written LITERALLY into the generated
+   `.component.ts` source, so Tailwind's scanner finds it there — no safelist
+   entry is needed for it. This block exists ONLY for the runtime,
+   admin-authored classes the scanner can never see. */
+@source inline("{,md:,lg:}col-span-{1..12}");
+@source inline("{m,mx,my,mt,mr,mb,ml,p,px,py,pt,pr,pb,pl}-{0,px,0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8,9,10,11,12,14,16,20,24,28,32,36,40,44,48,52,56,60,64,72,80,96}");
+
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
 /* ── Chart token mapping ─────────────────────────────────────────────────────

@@ -77,9 +77,12 @@ describe('CustomFieldCatalogToolsAdapter', () => {
           objects: [
             {
               id: 'g1',
+              rowId: 1,
               labelI18n: { en: 'Group One' },
               icon: 'lucide-star',
               sort: 2,
+              isTab: true,
+              headerClasses: 'text-base',
               translatedLocales: ['en'],
             },
           ],
@@ -90,6 +93,7 @@ describe('CustomFieldCatalogToolsAdapter', () => {
           objects: [
             {
               id: 'd1',
+              rowId: 10,
               groupId: 'g1',
               key: 'contact',
               labelI18n: { en: 'Contact' },
@@ -98,6 +102,8 @@ describe('CustomFieldCatalogToolsAdapter', () => {
               required: true,
               searchable: true,
               filterable: false,
+              sort: 1,
+              classes: 'md:col-span-4',
               translatedLocales: ['en'],
             },
           ],
@@ -116,12 +122,16 @@ describe('CustomFieldCatalogToolsAdapter', () => {
       groups: [
         {
           groupId: 'g1',
+          rowId: 1,
           label: 'Group One',
           icon: 'lucide-star',
           sort: 2,
+          isTab: true,
+          headerClasses: 'text-base',
           definitions: [
             {
               definitionId: 'd1',
+              rowId: 10,
               key: 'contact',
               type: 'text',
               label: 'Contact',
@@ -129,6 +139,8 @@ describe('CustomFieldCatalogToolsAdapter', () => {
               searchable: true,
               filterable: false,
               scale: null,
+              sort: 1,
+              classes: 'md:col-span-4',
             },
           ],
         },
@@ -143,9 +155,12 @@ describe('CustomFieldCatalogToolsAdapter', () => {
           objects: [
             {
               id: 'g1',
+              rowId: 2,
               labelI18n: { en: 'Group' },
               icon: null,
               sort: null,
+              isTab: false,
+              headerClasses: null,
               translatedLocales: ['en'],
             },
           ],
@@ -156,6 +171,7 @@ describe('CustomFieldCatalogToolsAdapter', () => {
           objects: [
             {
               id: 'd1',
+              rowId: 20,
               groupId: 'g1',
               key: 'channel',
               labelI18n: { en: 'Channel' },
@@ -164,6 +180,8 @@ describe('CustomFieldCatalogToolsAdapter', () => {
               required: false,
               searchable: true,
               filterable: true,
+              sort: null,
+              classes: null,
               translatedLocales: ['en'],
             },
           ],
@@ -194,12 +212,16 @@ describe('CustomFieldCatalogToolsAdapter', () => {
       groups: [
         {
           groupId: 'g1',
+          rowId: 2,
           label: 'Group',
           icon: null,
           sort: null,
+          isTab: false,
+          headerClasses: null,
           definitions: [
             {
               definitionId: 'd1',
+              rowId: 20,
               key: 'channel',
               type: 'select',
               label: 'Channel',
@@ -207,6 +229,8 @@ describe('CustomFieldCatalogToolsAdapter', () => {
               searchable: true,
               filterable: true,
               scale: null,
+              sort: null,
+              classes: null,
               options: [{ id: 'o1', label: 'Email' }],
             },
           ],

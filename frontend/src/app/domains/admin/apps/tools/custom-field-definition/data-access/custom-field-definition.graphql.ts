@@ -41,6 +41,8 @@ export const toolsCustomFieldDefinitionFields: TypedDocumentNode<
       labelI18n
       sort
       icon
+      isTab
+      headerClasses
       entityTypes
       translatedLocales
     }
@@ -50,6 +52,8 @@ export const toolsCustomFieldDefinitionFields: TypedDocumentNode<
     required
     searchable
     filterable
+    sort
+    classes
     createdAt
     updatedAt
     translatedLocales

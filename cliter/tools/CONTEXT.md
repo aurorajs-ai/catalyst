@@ -13,8 +13,8 @@ Developer and operations tooling for database management, configuration, and int
 | webhook | Outbound webhook configuration. Defines endpoints, events to trigger, HMAC secrets for signature verification, and service-specific metadata. |
 | webhook-log | Append-only audit log for incoming webhook requests. Records URL, headers, and body of each webhook invocation for debugging and compliance. |
 | key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
-| custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array (aggregateName strings, array-contains resolution). |
-| custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is fixed at creation (`createOnly`) — an update cannot change it, since existing rows would be left in the old value column, unreadable under a new one. ENCRYPTED is stored as ciphertext (`value_encrypted`), masked on every read, and never searchable/filterable/sortable. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
+| custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array (aggregateName strings, array-contains resolution). `sort` orders it among sibling groups (ascending, NULLs last, ties by `rowId`). `isTab` renders it as its own runtime tab instead of a section, in the standalone view-mode form only. `icon` is an image URL (not a Lucide name) rendered as an `<img>` beside the label/tab trigger. `headerClasses` merges Tailwind utility classes over the default section-header style. |
+| custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is fixed at creation (`createOnly`) — an update cannot change it, since existing rows would be left in the old value column, unreadable under a new one. ENCRYPTED is stored as ciphertext (`value_encrypted`), masked on every read, and never searchable/filterable/sortable. `sort` orders it among sibling definitions within its group (same rule as `custom-field-group.sort`). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries an immutable machine `code` plus a translatable label. |
 | custom-field-entity | Registry of aggregates enabled for custom-field association, self-registered at boot by each consuming BC through `IToolsCustomFieldEntityRegistrar`. Populates the `custom-field-group` form's `entityTypes` selector. |
 
@@ -58,6 +58,13 @@ seeder.
 - **Live example.** `cliter/fixture/` (`custom-field-parent`, `i18nStrategy: table`;
   `custom-field-child`, no i18n) exercises the whole capability end to end, covered by
   `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts`.
+- **Layout (add-custom-field-layout).** Groups/definitions order by `sort` (ascending, NULLs last,
+  ties by `rowId`); a group with `isTab: true` renders as its own runtime tab in the standalone
+  view-mode form only (dialog mode and the form-embed always render it as a section). Admin
+  `classes`/`headerClasses` merge over the type/section defaults with `hlm()`. Because these classes
+  arrive from the database, `frontend/src/styles.css` carries a Tailwind `@source inline(...)`
+  safelist forcing the grid-span and spacing utilities into every build — see
+  `backend/.claude/skills/catalyst-tools/SKILL.md` § Layout for the full contract.
 - **Required role permissions.** Any role that uses an entity with `hasCustomFields: true` must
   also be granted `tools.customFieldGroup.get`, `tools.customFieldDefinition.get` and
   `tools.customFieldOption.get` — the generated list/form calls the catalog adapter, which reads

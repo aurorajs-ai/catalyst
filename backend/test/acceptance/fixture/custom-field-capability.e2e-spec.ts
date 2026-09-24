@@ -326,6 +326,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           code: `e2eFixtureGroup${RUN_KEY}`,
           labelI18n: { en: 'E2E Fixture Group' },
           entityTypes: ['FixtureCustomFieldParent', 'FixtureCustomFieldChild'],
+          isTab: false,
         },
       },
     ).expect((res) => expectNoGraphqlErrors(res.body));
@@ -340,6 +341,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           code: `e2eUnassocGroup${RUN_KEY}`,
           labelI18n: { en: 'E2E Unassociated Group' },
           entityTypes: ['SomeOtherEntityNeverFixture'],
+          isTab: false,
         },
       },
     ).expect((res) => expectNoGraphqlErrors(res.body));
@@ -2102,9 +2104,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       }[];
       const encryptedRow = rows.find((row) => row.definitionId === ENC_REQ_DEF_ID);
       expect(encryptedRow!.valueEncrypted).not.toBe('child-s3cr3t');
-      expect(Crypt.decryptWithAuroraPrivateKey(encryptedRow!.valueEncrypted!)).toBe(
-        'child-s3cr3t',
-      );
+      expect(Crypt.decryptWithAuroraPrivateKey(encryptedRow!.valueEncrypted!)).toBe('child-s3cr3t');
 
       const findRes = await findChildById(CHILD_ENCRYPTED_ID);
       expectNoGraphqlErrors(findRes.body);
@@ -2128,8 +2128,10 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         { id: CHILD_ENCRYPTED_ID, constraint: { relations: { customFieldValues: true } } },
       );
       expectNoGraphqlErrors(findRes.body);
-      const findValues = findRes.body.data.fixtureFindCustomFieldChildById
-        .customFieldValues as { definitionId: string; valueEncrypted: string | null }[];
+      const findValues = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
       const findEncRow = findValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
       expect(findEncRow).toBeDefined();
       expect(findEncRow!.valueEncrypted).toBeNull();
@@ -2276,7 +2278,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
     });
 
-    describe('child paginate: order and search target the parent\'s translated name', () => {
+    describe("child paginate: order and search target the parent's translated name", () => {
       beforeAll(async () => {
         // Zulu FIRST: if the order assertion passed merely because insertion order happens to
         // equal name order, creating the alphabetically-later parent/child first breaks that
@@ -2332,7 +2334,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           });
       }
 
-      it('orders by the parent\'s translated name, ascending and descending', async () => {
+      it("orders by the parent's translated name, ascending and descending", async () => {
         const where = { id: { in: [CHILD_ORDER_ALPHA_ID, CHILD_ORDER_ZULU_ID] } };
 
         const ascRes = await paginateChildrenAsTheListWould(where, [
@@ -2418,9 +2420,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       it('orders by its own translated name, ascending and descending', async () => {
         const where = { id: { in: [PARENT_SELF_ORDER_ALPHA_ID, PARENT_SELF_ORDER_ZULU_ID] } };
 
-        const ascRes = await paginateParentsAsTheListWould(where, [
-          { field: 'name', dir: 'asc' },
-        ]);
+        const ascRes = await paginateParentsAsTheListWould(where, [{ field: 'name', dir: 'asc' }]);
         expectNoGraphqlErrors(ascRes.body);
         const ascPagination = ascRes.body.data.fixturePaginateCustomFieldParents;
         expect(ascPagination.total).toBe(2);

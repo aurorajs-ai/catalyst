@@ -120,5 +120,27 @@ export const getCustomFieldDefinitionStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
+    {
+      accessorKey: 'sort',
+      id: 'sort',
+      size: 100,
+      label: () => translator?.translate('tools.custom-field-definition.Sort') ?? 'Sort',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'classes',
+      id: 'classes',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('tools.custom-field-definition.Classes') ?? 'Classes',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };
