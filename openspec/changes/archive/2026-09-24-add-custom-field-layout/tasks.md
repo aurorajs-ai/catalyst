@@ -71,5 +71,5 @@ Runner: `pnpm --filter aurora-front test -- --include 'src/@aurora/components/cu
 
 ## 10. After archive
 
-- [ ] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new `tools/custom-field` rules declared in the proposal (ordering; group-tab placement), fill their bodies, and optionally cite them with `@rule` in `lib/custom-field-capture-layout.ts`. Verify: `cliter/tools/business-rules/custom-field.md` holds both rules with state `active`, and `pnpm br:generate && pnpm br:validate` succeed.
+- [x] 10.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the two new `tools/custom-field` rules declared in the proposal (ordering; group-tab placement), fill their bodies, and optionally cite them with `@rule` in `lib/custom-field-capture-layout.ts`. Verify: `cliter/tools/business-rules/custom-field.md` holds both rules with state `active`, and `pnpm br:generate && pnpm br:validate` succeed.
 - [ ] 10.2 Regenerate the packager mirror again after the promotion (`node scripts/packager/publish.mjs`, then `pnpm test:packager`), before the push. Verify: the drift check passes on the PR.

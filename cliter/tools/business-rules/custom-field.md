@@ -291,3 +291,98 @@ tipo anterior; de TEXT a ENCRYPTED, esos valores quedarían en claro y legibles.
 - **BR-TOOLS-CUSTOM-FIELD-001** — la `key` de la definición también es inmutable.
 - **BR-TOOLS-CUSTOM-FIELD-005** — el `code` de una opción también es inmutable.
 - **BR-TOOLS-CUSTOM-FIELD-007** — la fuga de valores en claro que esta regla evita.
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-009 — Los grupos, las pestañas-grupo y los campos de un grupo se ordenan por `sort` ascendente, con los nulos al final y el empate resuelto por `rowId`
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `informational`                                                        |
+| Origen    | `openspec/changes/archive/2026-09-24-add-custom-field-layout/proposal.md`                |
+
+### Enunciado
+
+Los grupos de campos personalizados de una entidad, y las definiciones dentro de cada grupo, se
+pintan en orden ascendente de `sort`. Un `sort` nulo va detrás de todos los que tienen valor, y el
+empate (dos nulos o dos valores iguales) se resuelve por `rowId` ascendente, es decir, por orden de
+creación. Las pestañas-grupo siguen el mismo orden de `group.sort`. La API no ordena: el orden lo
+aplica el formulario al recibir el catálogo.
+
+### Casos exhaustivos
+
+| # | `sort` de A | `sort` de B | `rowId` | Resultado |
+| - | ----------- | ----------- | ------- | --------- |
+| 1 | 10 | 20 | cualquiera | A antes que B |
+| 2 | 5 | NULL | cualquiera | A antes que B |
+| 3 | NULL | NULL | A=3, B=7 | A antes que B |
+| 4 | 1 | 1 | A=2, B=9 | A antes que B |
+
+### Implementa
+
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.ts:14` — el comparador `sort` ascendente, nulos al final, empate por `rowId`.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.ts:29` — `orderCustomFieldGroups` ordena los grupos y las definiciones de cada grupo sin mutar la entrada.
+- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:604` — el formulario generado ordena el catálogo con esa función.
+
+### Tests
+
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.spec.ts:41` — orden ascendente por `sort`.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.spec.ts:68` — nulos al final, empate por `rowId`.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.spec.ts:82` — empate entre `sort` iguales no nulos por `rowId`.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-layout.spec.ts:102` — la entrada no se muta.
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-010** — dónde se colocan los grupos ya ordenados.
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-010 — Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `informational`                                                        |
+| Origen    | `openspec/changes/archive/2026-09-24-add-custom-field-layout/proposal.md`                |
+
+### Enunciado
+
+Un grupo con `isTab: true` se pinta en su propia pestaña, con su label y su icono, y sus campos
+solo aparecen en ella. Las pestañas-grupo van después de las pestañas del YAML; si el YAML no
+declara pestañas, la primera pestaña lleva el nombre singular del módulo
+(`<bc>.<módulo>.<ModuloPascal>`). Los grupos que no son pestaña van en la primera pestaña, debajo
+de los campos estáticos. En modo `dialog` y en el form-embed no hay pestañas: cada grupo se pinta
+como sección, `isTab` incluido.
+
+### Casos exhaustivos
+
+| # | Formulario | ¿Hay grupo con `isTab`? | Resultado |
+| - | ---------- | ----------------------- | --------- |
+| 1 | vista, sin pestañas YAML | no | Formulario plano en una sola tarjeta |
+| 2 | vista, sin pestañas YAML | sí | 1.ª pestaña con el nombre del módulo (estáticos y grupos normales) y una pestaña por grupo |
+| 3 | vista, con pestañas YAML | sí | Pestañas YAML y después las pestañas-grupo; grupos normales en la 1.ª pestaña YAML |
+| 4 | `dialog` o form-embed | sí | Sin pestañas; todos los grupos como secciones ordenadas |
+| 5 | cualquiera con pestañas | campo inválido y tocado en una pestaña-grupo | La pestaña muestra `!` |
+
+### Implementa
+
+- `packages/cli/src/generator/domain/custom-field-layout.ts:26` — `hasCustomFieldGroupTabs`: solo el formulario standalone en modo vista crea pestañas-grupo.
+- `packages/cli/src/templates/codegen/partials/form/form-body.eta:194,217` — el trigger (label e icono) y el panel de cada pestaña-grupo.
+- `packages/cli/src/templates/codegen/partials/form/form-body.eta:328` — pestañas-grupo después de las pestañas YAML.
+- `packages/cli/src/templates/codegen/partials/form/form-body.eta:332,358,369` — sin pestañas YAML: primera pestaña `main` con el nombre del módulo y pestañas-grupo detrás.
+- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:762,765` — reparto de los grupos entre secciones y pestañas por `isTab`.
+- `packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta:932` — `findFirstTabWithErrors` recorre también las pestañas-grupo.
+
+### Tests
+
+- `packages/cli/test/codegen/frontend/custom-field-layout-form.test.ts:107` — vista sin pestañas YAML.
+- `packages/cli/test/codegen/frontend/custom-field-layout-form.test.ts:225` — vista con pestañas YAML.
+- `packages/cli/test/codegen/frontend/custom-field-layout-form.test.ts:304` — modo `dialog`.
+- `packages/cli/test/codegen/frontend/custom-field-layout-form.test.ts:343` — form-embed.
+- Comprobación en la app registrada en la tarea 8.3 de `openspec/changes/archive/2026-09-24-add-custom-field-layout/tasks.md`.
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-009** — orden de los grupos y de las pestañas-grupo.
+- **BR-TOOLS-CUSTOM-FIELD-006** — un campo obligatorio de una pestaña-grupo bloquea el guardado.
