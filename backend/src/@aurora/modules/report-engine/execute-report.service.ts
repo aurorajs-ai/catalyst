@@ -7,8 +7,10 @@ import type {
   ReportResult,
   ReportSelection,
 } from './report-cube.types.js';
+import { compileReportFilters } from './report-filter.compiler.js';
 import { ReportQueryBuilder } from './report-query.builder.js';
 import { ReportRegistry } from './report-registry.js';
+import { mergeRuntimeIntoSelection } from './report-selection.merge.js';
 import { validateReportSelection } from './report-selection.validator.js';
 import { ReportTenantScoper } from './report-tenant.scoper.js';
 import { ClientMode } from './result-modes/client-mode.js';
@@ -21,13 +23,24 @@ export const CARDINALITY_GUARD_TOKEN = 'REPORT_CARDINALITY_GUARD';
 /**
  * Composite entry point for the report engine.
  *
- * Pipeline for each `executeReport` call:
+ * Pipeline for each `executeReport` call (design D2/D6 — ONE compilation path
+ * shared by both result modes):
  *   1. Resolve cube from registry (throws NotFoundException if unknown).
  *   1b. Check requiredPermissions — rejects with ForbiddenException if account lacks any.
- *   2. Validate selection against the cube's whitelist (throws SelectionValidationError).
- *   3. Check cardinality — reject unsafe SUM/AVG through many-joins (throws CardinalityError).
- *   4. Scope tenant — build WHERE predicates from account.dTenants (throws UnauthorizedException).
- *   5. Dispatch to ClientMode or ServerMode per `cube.resultMode`.
+ *   2. Merge stored selection with runtime params into the EFFECTIVE selection
+ *      (`mergeRuntimeIntoSelection`) — a runtime filter replaces the stored filter
+ *      with the same id; a non-empty runtime sort replaces the stored sort.
+ *   3. Validate the effective selection against the cube's whitelist (throws
+ *      SelectionValidationError) — validation runs on the MERGED selection, so a
+ *      bad stored default and a bad runtime value fail identically.
+ *   4. Check cardinality on the effective selection (throws CardinalityError).
+ *   5. Scope tenant — build WHERE predicates from account.dTenants (throws
+ *      UnauthorizedException); tenantColumns MAY be empty (D1) — no predicate then.
+ *   6. Compile the effective filters (`compileReportFilters`) and the effective
+ *      sort (`builder.buildOrderBy`) — identical for client and server (D6).
+ *   7. Dispatch to ClientMode or ServerMode per `cube.resultMode`, each receiving
+ *      the SAME compiled `{ extraWhere, extraHaving, orderBy, binds }`; the mode
+ *      decides only between the capped single query and the COUNT + paginated pair.
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  */
@@ -80,33 +93,52 @@ export class ExecuteReportService {
       }
     }
 
-    // Step 2: validate selection against whitelist
-    this.selectionValidator.validateReportSelection(cube, selection);
+    // Step 2: merge stored defaults with runtime params into the effective selection.
+    const effectiveSelection = mergeRuntimeIntoSelection(selection, params);
 
-    // Step 3: check cardinality safety
-    this.cardinalityGuard.checkCardinality(cube, selection);
+    // Step 3: validate the EFFECTIVE selection against the whitelist.
+    this.selectionValidator.validateReportSelection(cube, effectiveSelection);
 
-    // Step 4: scope tenant predicates
+    // Step 4: check cardinality safety on the effective selection.
+    this.cardinalityGuard.checkCardinality(cube, effectiveSelection);
+
+    // Step 5: scope tenant predicates (fail-closed regardless of tenantColumns size).
     const { predicates: tenantPredicates, binds: tenantBinds } = this.tenantScoper.buildPredicates(
       cube,
       account,
     );
 
-    const executionBinds = { ...tenantBinds };
+    // Step 6: compile the effective filters + sort — ONE path for both modes.
+    const compiledFilters = compileReportFilters(cube, effectiveSelection.filters ?? []);
+    const orderBy = this.builder.buildOrderBy(cube, effectiveSelection, effectiveSelection.sort ?? []);
 
-    // Step 5: dispatch to result mode
-    if (cube.resultMode === 'server') {
-      return this.serverMode.execute(cube, selection, tenantPredicates, this.builder, {
-        pagination: params.pagination,
-        sort: params.sort,
-        filters: params.filters,
-        binds: executionBinds,
-      });
-    }
+    const executionBinds = { ...tenantBinds, ...compiledFilters.binds };
 
-    return this.clientMode.execute(cube, selection, tenantPredicates, this.builder, {
+    const compiledOptions = {
       pagination: params.pagination,
       binds: executionBinds,
-    });
+      extraWhere: compiledFilters.where,
+      extraHaving: compiledFilters.having,
+      orderBy,
+    };
+
+    // Step 7: dispatch to result mode — both modes receive the SAME compiled plan.
+    if (cube.resultMode === 'server') {
+      return this.serverMode.execute(
+        cube,
+        effectiveSelection,
+        tenantPredicates,
+        this.builder,
+        compiledOptions,
+      );
+    }
+
+    return this.clientMode.execute(
+      cube,
+      effectiveSelection,
+      tenantPredicates,
+      this.builder,
+      compiledOptions,
+    );
   }
 }

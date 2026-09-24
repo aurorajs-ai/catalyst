@@ -162,4 +162,41 @@ describe('ClientMode', () => {
       expect((mode as any).cap).toBe(50_000);
     });
   });
+
+  describe('Scenario: Client mode applies filters in SQL (one compilation path, D6)', () => {
+    it('forwards the compiled where/having/orderBy to the builder', async () => {
+      const cap = 100;
+      const builder = makeBuilder(10);
+      const mode = new ClientMode({ cap });
+
+      await mode.execute(cube, selection, [], builder as any, {
+        extraWhere: ['(evt.start_at) >= $filter_0_from AND (evt.end_at) < $filter_0_to'],
+        extraHaving: ['SUM(o.amount) >= $filter_1'],
+        orderBy: 'o.status ASC',
+        binds: { filter_0_from: '2026-09-01T00:00:00.000Z' },
+      });
+
+      const calledOptions = builder.buildAndExecute.mock.calls[0][3];
+      expect(calledOptions.extraWhere).toEqual([
+        '(evt.start_at) >= $filter_0_from AND (evt.end_at) < $filter_0_to',
+      ]);
+      expect(calledOptions.extraHaving).toEqual(['SUM(o.amount) >= $filter_1']);
+      expect(calledOptions.orderBy).toBe('o.status ASC');
+      expect(calledOptions.binds).toEqual({ filter_0_from: '2026-09-01T00:00:00.000Z' });
+    });
+
+    it('evaluates the row cap on the filtered result (limit still cap+1)', async () => {
+      const cap = 100;
+      const builder = makeBuilder(20);
+      const mode = new ClientMode({ cap });
+
+      await mode.execute(cube, selection, [], builder as any, {
+        extraWhere: ['(o.status) = $filter_0'],
+        binds: { filter_0: 'active' },
+      });
+
+      const calledOptions = builder.buildAndExecute.mock.calls[0][3];
+      expect(calledOptions.limit).toBe(cap + 1);
+    });
+  });
 });

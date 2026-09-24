@@ -1,25 +1,24 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import type {
-  CubeDimension,
-  CubeMeasure,
   ExecuteReportResult,
   ReportCube,
-  ReportFilter,
   ReportPagination,
   ReportSelection,
-  ReportSort,
 } from '../report-cube.types.js';
-import { compileMeasureExpression } from '../report-query.builder.js';
 import type { ReportQueryBuilder } from '../report-query.builder.js';
 
 /** Options for a single ServerMode execution. */
 export interface ServerModeExecuteOptions {
   pagination?: ReportPagination;
-  sort?: ReportSort[];
-  filters?: ReportFilter[];
-  /** Extra bind parameters (e.g. tenant binds) merged with the builder's. */
+  /** Extra bind parameters (tenant binds + compiled filter binds). */
   binds?: Record<string, unknown>;
+  /** Compiled dimension / declared-filter predicates (design D6). */
+  extraWhere?: string[];
+  /** Compiled measure-filter predicates (design D6). */
+  extraHaving?: string[];
+  /** Compiled ORDER BY clause (design D6) — same expression used in SELECT. */
+  orderBy?: string;
 }
 
 /** Default page size when none is specified. */
@@ -45,13 +44,15 @@ const MAX_PAGE_SIZE = 1000;
 /**
  * Executes a report cube in **server mode**.
  *
- * Performs two queries per execution (spec: D5):
- * 1. COUNT query over the GROUP BY subquery → derives `meta.total` (group count, not row count).
- * 2. Paginated data query with `LIMIT`/`OFFSET` + stable `ORDER BY` with deterministic tie-breaker.
+ * Performs two queries per execution (spec: D5): a `COUNT` query over the GROUP BY
+ * subquery (`meta.total` = group count) and a paginated data query with
+ * `LIMIT`/`OFFSET` + the compiled `ORDER BY`.
  *
- * Filter routing (spec: D5):
- * - Dimension filter (`id` is a dimension key) → `extraWhere` (WHERE clause, before grouping).
- * - Measure filter (`id` is a measure key)     → `extraHaving` (HAVING clause, after grouping).
+ * Filter/sort compilation is NOT this class's job (design D6 — ONE compilation
+ * path shared with ClientMode): `ExecuteReportService` compiles the effective
+ * filters (`compileReportFilters`) and sort (`builder.buildOrderBy`) once and
+ * passes the result as `extraWhere`/`extraHaving`/`orderBy`; both queries here
+ * receive the SAME compiled predicates and binds.
  *
  * The hard row cap does NOT apply in server mode.
  *
@@ -67,18 +68,14 @@ export class ServerMode {
     options: ServerModeExecuteOptions = {},
   ): Promise<ExecuteReportResult> {
     const { page, pageSize } = this.resolvePagination(options.pagination);
-    const { extraWhere, extraHaving, filterBinds } = this.routeFilters(
-      cube,
-      selection,
-      options.filters ?? [],
-    );
-    const orderBy = builder.buildOrderBy(cube, selection, options.sort ?? []);
+    const extraWhere = options.extraWhere ?? [];
+    const extraHaving = options.extraHaving ?? [];
+    const orderBy = options.orderBy ?? '';
+    const binds = options.binds ?? {};
 
-    const mergedBinds = { ...options.binds, ...filterBinds };
-
-    // Query 1: COUNT of groups (not source rows).
+    // Query 1: COUNT of groups (not source rows). Same predicates/binds as query 2.
     const countResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
-      binds: mergedBinds,
+      binds,
       extraWhere,
       extraHaving,
       countOnly: true,
@@ -89,7 +86,7 @@ export class ServerMode {
     // Query 2: Paginated data.
     const offset = (page - 1) * pageSize;
     const dataResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
-      binds: mergedBinds,
+      binds,
       extraWhere,
       extraHaving,
       orderBy,
@@ -122,53 +119,6 @@ export class ServerMode {
     const pageSize = Math.min(Math.max(MIN_PAGE_SIZE, rawPageSize), MAX_PAGE_SIZE);
 
     return { page, pageSize };
-  }
-
-  // ---------------------------------------------------------------------------
-  // Filter routing: dimension → WHERE; measure → HAVING
-  //
-  // TEMPORARY (deleted in group 4 / design D6): this hand-rolled routing predates
-  // the operator registry and `compileReportFilters`. It stays only so ServerMode
-  // still compiles and its existing tests still pass between group 3 and group 4 —
-  // `ExecuteReportService`'s group-4 refactor deletes this method and dispatches
-  // both result modes through `compileReportFilters` instead.
-  // ---------------------------------------------------------------------------
-
-  private routeFilters(
-    cube: ReportCube,
-    selection: ReportSelection,
-    filters: ReportFilter[],
-  ): { extraWhere: string[]; extraHaving: string[]; filterBinds: Record<string, unknown> } {
-    const dimensionKeys = new Set(selection.dimensions);
-    const measureKeys = new Set(selection.measures);
-    const dimsByKey = new Map<string, CubeDimension>(cube.dimensions.map((d) => [d.key, d]));
-    const measuresByKey = new Map<string, CubeMeasure>(cube.measures.map((m) => [m.key, m]));
-
-    const extraWhere: string[] = [];
-    const extraHaving: string[] = [];
-    const filterBinds: Record<string, unknown> = {};
-
-    for (const filter of filters) {
-      // Sanitize the id into a word-safe bind key — Sequelize $name binds match /\$(\w+)/.
-      const bindKey = `filter_${filter.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
-      filterBinds[bindKey] = filter.value;
-
-      if (dimensionKeys.has(filter.id)) {
-        const dim = dimsByKey.get(filter.id);
-        if (dim) {
-          // BIND syntax ($name), executed with { bind } — NOT replacements (:name).
-          extraWhere.push(`${dim.expression} = $${bindKey}`);
-        }
-      } else if (measureKeys.has(filter.id)) {
-        const measure = measuresByKey.get(filter.id);
-        if (measure) {
-          extraHaving.push(`${compileMeasureExpression(cube, measure.key)} >= $${bindKey}`);
-        }
-      }
-      // Unknown filter fields skipped — whitelist validator catches them upstream.
-    }
-
-    return { extraWhere, extraHaving, filterBinds };
   }
 
   // ---------------------------------------------------------------------------

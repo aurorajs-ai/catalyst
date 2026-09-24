@@ -16,8 +16,14 @@ export interface ClientModeExecuteOptions {
    * Present only to keep the execute signature symmetric with ServerMode.
    */
   pagination?: ReportPagination;
-  /** Extra bind parameters (e.g. tenant binds) merged with the builder's. */
+  /** Extra bind parameters (tenant binds + compiled filter binds). */
   binds?: Record<string, unknown>;
+  /** Compiled dimension / declared-filter predicates (design D6). */
+  extraWhere?: string[];
+  /** Compiled measure-filter predicates (design D6). */
+  extraHaving?: string[];
+  /** Compiled ORDER BY clause (design D6) — same expression used in SELECT. */
+  orderBy?: string;
 }
 
 /** Configuration for `ClientMode` — injectable / testable. */
@@ -39,7 +45,10 @@ export interface ClientModeConfig {
  *   No partial data is ever returned (BR-REPORT: cap-enforcement).
  *
  * Pagination input is silently ignored (spec: "pagination params are ignored in client mode").
- * The caller passes pre-built tenant predicates via `tenantPredicates`.
+ * The compiled `extraWhere`/`extraHaving`/`orderBy` (design D6 — ONE compilation path
+ * shared with ServerMode) are forwarded verbatim to the builder, so filters and the
+ * effective sort apply in client mode exactly as they do in server mode; the row cap
+ * is evaluated on the FILTERED result.
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  */
@@ -65,6 +74,9 @@ export class ClientMode {
     const builderResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
       binds: options.binds,
       limit: overflowLimit,
+      extraWhere: options.extraWhere,
+      extraHaving: options.extraHaving,
+      orderBy: options.orderBy,
       // Pagination is intentionally NOT forwarded — client mode ignores it.
     });
 
