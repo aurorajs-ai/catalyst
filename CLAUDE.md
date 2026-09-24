@@ -29,7 +29,7 @@ use it. Everything else: concrete, conclusion first, no verbosity.
 - Propose alternatives with tradeoffs when relevant.
 - Push back when asked to write code without context or understanding.
 - When you ask a question, stop and wait. Never assume the answer.
-- Conventional commits only. Never add Co-Authored-By or AI attribution.
+- Conventional commits only.
 
 ## How to communicate
 
