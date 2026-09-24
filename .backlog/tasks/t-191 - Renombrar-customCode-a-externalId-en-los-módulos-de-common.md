@@ -1,10 +1,10 @@
 ---
 id: T-191
 title: Renombrar customCode a externalId en los módulos de common
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 17:13'
-updated_date: '2026-09-24 18:40'
+updated_date: '2026-09-24 18:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -81,4 +81,24 @@ Gates: conformidad en contexto nuevo, 5/5 implementados. judgment-day con dos ju
 Fallos que ya estaban en main y no dependen del cambio: aurora-field-schemas.spec.ts espera 5 agregados con propiedad enmascarada y encuentra 7; tsc del backend da 41 errores en test/acceptance por supertest/types; hr:lint-barrels da 55 violaciones HR-BARRELS-004 en otros BC.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/312 (task/T-191 -> main).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — migración de la base de datos compartida y modo SDD interactivo elegido por el desarrollador
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 0 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: corrección de triaje, otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #312
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 18:55
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
