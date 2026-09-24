@@ -38,7 +38,7 @@ None.
 ### Nuevas
 
 - en `tools/custom-field` — Un valor de campo personalizado ENCRYPTED se guarda cifrado, ninguna lectura de la API lo devuelve y el formulario de captura no puede vaciarlo
-- en `tools/custom-field-definition` — El `type` de una definición es fijo desde su creación: una actualización que lo incluya se rechaza y el tipo almacenado no cambia. Cambiar el tipo dejaría filas ya persistidas en la columna de valor antigua, ilegibles bajo la nueva.
+- en `tools/custom-field` — El `type` de una definición de campo personalizado es inmutable tras la creación
 
 ## Harness rules applicable
 
