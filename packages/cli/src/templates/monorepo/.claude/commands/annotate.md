@@ -42,8 +42,11 @@ developer the keys once:
 - `1` pick an element (hover shows it, click selects it), `2` rectangle, `3` free pen.
 - `Backspace` removes the last mark; `Esc` removes all of them.
 
-A full reload removes the overlay: inject it again. Changing route inside the app clears the marks
-but keeps the overlay.
+A full reload removes the overlay. Re-inject it with this one line, never with the whole file again:
+`eval(localStorage.getItem('annotate-src'))`. The first injection stored the source in the page's
+`localStorage`, which survives the reload. Pass the whole file only on the first injection of the
+session, so an edited script replaces the stored copy. Changing route inside the app clears the
+marks but keeps the overlay.
 
 ## 4. Read the marks
 
@@ -55,7 +58,8 @@ styles. Without a number, work on every mark. Take a screenshot too when the mar
 rather than one element.
 
 **Read the marks before changing any code.** A change in a `.ts` file makes `ng serve` reload the
-page, and the reload removes the overlay and every mark (measured). After the change, inject the
-overlay again and check the result in the browser.
+page, and the reload removes the overlay and every mark (measured). The developer waits for the
+overlay to mark the next thing: right after the edit, re-inject it with the one line above, before
+any test, type check or other verification. Then check the result in the browser.
 
 The dev servers keep running after the marks are read. Stop them only when the developer asks.
