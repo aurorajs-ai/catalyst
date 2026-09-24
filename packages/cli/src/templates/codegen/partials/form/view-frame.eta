@@ -141,7 +141,24 @@ _%>
           {{ mode() === 'new' ? t('Create') : t('Save') }}
         </button>
       </div>
+<%
+  // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their
+  // own section card in the detail shell. The form does NOT receive any
+  // grid-multi I/O — those bindings live in the detail shell directly
+  // bound to the orchestrator bundle. Filter them out here so the form
+  // tag per-relation loop only touches the widgets the form still owns.
+  const ccGridMultiMeta = it.gridMultiMeta ?? [];
+  const ccGridMultiByRel = new Set(ccGridMultiMeta.map(m => m.relSingular));
 
+  // add-custom-field-layout (design D5): a hasCustomFields module owns its
+  // own card(s) at runtime (flat or per-tab — form-body.eta, design D3/D4),
+  // so this frame drops its outer <section hlmCard> and places the form tag
+  // directly under the toolbar. Every other module keeps the card this
+  // frame has always emitted.
+  const dropsOuterCard = Boolean(it.schema.hasCustomFields);
+-%>
+
+<% if (!dropsOuterCard) { -%>
       <!-- Form card -->
       <section
 <% if (cardMaxWidth) { -%>
@@ -165,15 +182,6 @@ _%>
             [editLang]="editLang()"
             [transportMode]="effectiveMode()"
 <% } -%>
-<%_
-  // Manager-pattern (grid-multi) widgets render OUTSIDE the form as their
-  // own section card in the detail shell. The form does NOT receive any
-  // grid-multi I/O — those bindings live in the detail shell directly
-  // bound to the orchestrator bundle. Filter them out here so the form
-  // tag per-relation loop only touches the widgets the form still owns.
-  const ccGridMultiMeta = it.gridMultiMeta ?? [];
-  const ccGridMultiByRel = new Set(ccGridMultiMeta.map(m => m.relSingular));
-_%>
 <% for (const meta of ccRelMeta) { -%>
 <% if (ccGridMultiByRel.has(meta.relSingular)) { -%>
 <% /* grid-multi: rendered by detail shell, not by form. Skip. */ -%>
@@ -194,3 +202,34 @@ _%>
           />
         </div>
       </section>
+<% } else { -%>
+      <au-<%= modKebab %>-form
+        #form
+        [initial]="shell.initial()"
+        [mode]="mode()"
+<% if (it.isI18n) { -%>
+        [disableNotI18nFields]="disableNotI18nFields()"
+<% } -%>
+<% if (ccIsEmbeddedI18n) { -%>
+        [editLang]="editLang()"
+        [transportMode]="effectiveMode()"
+<% } -%>
+<% for (const meta of ccRelMeta) { -%>
+<% if (ccGridMultiByRel.has(meta.relSingular)) { -%>
+<% /* grid-multi: rendered by detail shell, not by form. Skip. */ -%>
+<% } else if (meta.isAsync) { -%>
+        [<%= meta.relSingular %>Options]="<%= meta.relSingular %>.options()"
+        [<%= meta.relSingular %>Loading]="<%= meta.relSingular %>.loading()"
+        (<%= meta.relSingular %>Search)="<%= meta.relSingular %>.onSearch($event)"
+        (<%= meta.relSingular %>LoadMore)="<%= meta.relSingular %>.onLoadMore()"
+<% } else { -%>
+        [<%= meta.relSingular %>Options]="<%= meta.relSingular %>Options()"
+<% if (meta.needsColumns) { -%>
+        [<%= meta.relSingular %>Columns]="<%= meta.relSingular %>Columns"
+<% } -%>
+<% } -%>
+<% } -%>
+        (save)="onSave($event)"
+        (cancel)="onCancel()"
+      />
+<% } -%>

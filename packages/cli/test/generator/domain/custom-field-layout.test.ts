@@ -22,56 +22,58 @@ import {
   hasCustomFieldGroupTabs,
 } from '../../../src/generator/domain/custom-field-layout.js';
 
-describe('hasCustomFieldGroupTabs', () => {
-  it('true for a view-mode standalone hasCustomFields form', () => {
-    expect(
-      hasCustomFieldGroupTabs({ front: { detailMode: 'view' }, hasCustomFields: true }),
-    ).to.equal(true);
+describe('custom-field-layout', () => {
+  describe('hasCustomFieldGroupTabs', () => {
+    it('true for a view-mode standalone hasCustomFields form', () => {
+      expect(
+        hasCustomFieldGroupTabs({ front: { detailMode: 'view' }, hasCustomFields: true }),
+      ).to.equal(true);
+    });
+
+    it('true when detailMode is unset (defaults to view)', () => {
+      expect(hasCustomFieldGroupTabs({ hasCustomFields: true })).to.equal(true);
+    });
+
+    it('false in dialog mode', () => {
+      expect(
+        hasCustomFieldGroupTabs({ front: { detailMode: 'dialog' }, hasCustomFields: true }),
+      ).to.equal(false);
+    });
+
+    it('false for the form-embed (embed: true), even in view mode', () => {
+      expect(
+        hasCustomFieldGroupTabs(
+          { front: { detailMode: 'view' }, hasCustomFields: true },
+          { embed: true },
+        ),
+      ).to.equal(false);
+    });
+
+    it('false without hasCustomFields', () => {
+      expect(hasCustomFieldGroupTabs({ front: { detailMode: 'view' } })).to.equal(false);
+    });
+
+    it('false without hasCustomFields even in dialog/embed combinations', () => {
+      expect(
+        hasCustomFieldGroupTabs({ front: { detailMode: 'dialog' } }, { embed: true }),
+      ).to.equal(false);
+    });
   });
 
-  it('true when detailMode is unset (defaults to view)', () => {
-    expect(hasCustomFieldGroupTabs({ hasCustomFields: true })).to.equal(true);
-  });
+  describe('getViewCardWidthClass', () => {
+    it('max-w-lg for 5 or fewer visible fields', () => {
+      expect(getViewCardWidthClass(0)).to.equal('max-w-lg');
+      expect(getViewCardWidthClass(5)).to.equal('max-w-lg');
+    });
 
-  it('false in dialog mode', () => {
-    expect(
-      hasCustomFieldGroupTabs({ front: { detailMode: 'dialog' }, hasCustomFields: true }),
-    ).to.equal(false);
-  });
+    it('max-w-3xl for 6 to 10 visible fields', () => {
+      expect(getViewCardWidthClass(6)).to.equal('max-w-3xl');
+      expect(getViewCardWidthClass(10)).to.equal('max-w-3xl');
+    });
 
-  it('false for the form-embed (embed: true), even in view mode', () => {
-    expect(
-      hasCustomFieldGroupTabs(
-        { front: { detailMode: 'view' }, hasCustomFields: true },
-        { embed: true },
-      ),
-    ).to.equal(false);
-  });
-
-  it('false without hasCustomFields', () => {
-    expect(hasCustomFieldGroupTabs({ front: { detailMode: 'view' } })).to.equal(false);
-  });
-
-  it('false without hasCustomFields even in dialog/embed combinations', () => {
-    expect(
-      hasCustomFieldGroupTabs({ front: { detailMode: 'dialog' } }, { embed: true }),
-    ).to.equal(false);
-  });
-});
-
-describe('getViewCardWidthClass', () => {
-  it('max-w-lg for 5 or fewer visible fields', () => {
-    expect(getViewCardWidthClass(0)).to.equal('max-w-lg');
-    expect(getViewCardWidthClass(5)).to.equal('max-w-lg');
-  });
-
-  it('max-w-3xl for 6 to 10 visible fields', () => {
-    expect(getViewCardWidthClass(6)).to.equal('max-w-3xl');
-    expect(getViewCardWidthClass(10)).to.equal('max-w-3xl');
-  });
-
-  it('no width class (empty string) beyond 10 visible fields', () => {
-    expect(getViewCardWidthClass(11)).to.equal('');
-    expect(getViewCardWidthClass(50)).to.equal('');
+    it('no width class (empty string) beyond 10 visible fields', () => {
+      expect(getViewCardWidthClass(11)).to.equal('');
+      expect(getViewCardWidthClass(50)).to.equal('');
+    });
   });
 });

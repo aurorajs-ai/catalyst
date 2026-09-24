@@ -35,6 +35,16 @@
   const useFormTabs = hasFormTabs && !isDialog;
   const tabIds = useFormTabs ? it.filters.getTabsFromProperties(it.schema.aggregateProperties) : [];
 
+  // add-custom-field-layout (design D2): the SAME predicate form-body.eta
+  // and view-frame.eta consult (it.filters.hasCustomFieldGroupTabs), never
+  // called with { embed: true } here — this template is never the embed
+  // (that is __module_name__-form-embed.component.ts.eta, which keeps the
+  // pre-existing sibling capture-form placement per D2). hasAnyTabs decides
+  // every piece of tab INFRASTRUCTURE (activeTab, HlmTabsImports,
+  // findFirstTabWithErrors) that D3 needs even when there are no YAML tabs.
+  const hasGroupTabs = it.filters.hasCustomFieldGroupTabs(it.schema);
+  const hasAnyTabs = useFormTabs || hasGroupTabs;
+
   // Per-tab metadata used to emit signals, computeds, and findFirstTabWithErrors.
   // getEmittedFormFieldsForTab consults the SAME predicate form-body.eta
   // dispatches through (isFormFieldRenderable), so a field with no dispatch
@@ -90,6 +100,13 @@
     it.schema.aggregateProperties,
     useFormTabs,
   );
+
+  // design D3: with no YAML tabs, every emitted field belongs to the
+  // synthetic "main" tab -- the same list mainHasErrors ORs against the
+  // section groups' errors.
+  const mainFieldNames = (!useFormTabs && hasGroupTabs)
+    ? emittedFormFields.map(p => it.fmt.toCamelCase(it.mappers.getPropertyName(p)))
+    : [];
 
   // Properties that render via a basic-type partial (fields directory) —
   // relational widgets go through relationship partials instead, which
@@ -258,10 +275,10 @@
   // Build imports array — dumb form, no Apollo / no router / no shell helpers
   // ================================================================
   const angularCoreItems = ['Component', 'input', 'linkedSignal', 'output'];
-  if (useFormTabs) angularCoreItems.push('computed', 'signal');
+  if (hasAnyTabs) angularCoreItems.push('computed', 'signal');
   if (hasCustomFields) {
     angularCoreItems.push('inject');
-    if (!useFormTabs) angularCoreItems.push('computed');
+    if (!hasAnyTabs) angularCoreItems.push('computed');
   }
 
   // Signal Forms validators used across this form's controls (required,
@@ -348,7 +365,12 @@
       'buildCustomFieldCaptureModel',
       'buildCustomFieldSubmission',
       'mergeCustomFieldCaptureModel',
+      'orderCustomFieldGroups',
     );
+    /* add-custom-field-layout (design D6): only a hasGroupTabs form tracks
+       group-tab errors -- a dialog-mode hasCustomFields form never imports
+       this, since it never declares customFieldGroupTabIdsWithErrors. */
+    if (hasGroupTabs) auroraImports.push('customFieldGroupHasErrors');
   }
 
   const aggregateTypeItems = ['type ' + aggregate];
@@ -393,9 +415,16 @@
   if (hasEnumField || hasSelectField) {
     importsArray.push({ items: ['HlmSelectImports'], path: '@spartan-ng/helm/select' });
   }
-  if (useFormTabs) {
+  if (hasAnyTabs) {
     importsArray.push({ items: ['HlmTabsImports'], path: '@spartan-ng/helm/tabs' });
     importsArray.push({ items: ['HlmCardImports'], path: '@spartan-ng/helm/card' });
+  }
+  /* add-custom-field-layout (design D3): only the no-YAML-tabs shape needs
+     NgTemplateOutlet -- the static fields are emitted once and rendered from
+     TWO runtime branches (tabbed vs flat). The YAML-tabbed shape (D4) never
+     duplicates its fields, so it never needs this. */
+  if (hasGroupTabs && !useFormTabs) {
+    importsArray.push({ items: ['NgTemplateOutlet'], path: '@angular/common' });
   }
 
   // ================================================================
@@ -423,10 +452,11 @@
   if (hasPasswordField || hasEncryptedField) componentImports.push('AuroraPasswordInput');
   if (hasPasswordField) componentImports.push('HlmPasswordStrength');
   if (hasAnySearchSelectField) componentImports.push('ToOptionsPipe');
-  if (useFormTabs) {
+  if (hasAnyTabs) {
     componentImports.push('HlmTabsImports');
     componentImports.push('HlmCardImports');
   }
+  if (hasGroupTabs && !useFormTabs) componentImports.push('NgTemplateOutlet');
   if (hasCustomFields) componentImports.push('CustomFieldCaptureForm');
 _%>
 <%~ it.gen.importManager({ imports: importsArray }) %>
@@ -441,13 +471,16 @@ _%>
   template: `
     <ng-container *transloco="let t; scope: '<%= bcKebab %>'">
 <%~ include('/partials/form/form-body', it) -%>
-<% if (hasCustomFields) { -%>
-<%_ /* A translator editing a non-base locale must not overwrite
+<% if (hasCustomFields && !hasGroupTabs) { -%>
+<%_ /* add-custom-field-layout (design D2): unchanged placement when
+      group-tabs do not apply (dialog mode) — a hasGroupTabs form emits its
+      capture form(s) INSIDE <form>, from form-body.eta itself (D3/D4).
+      A translator editing a non-base locale must not overwrite
       untranslatable custom-field data. The schema rule
       disabled(path.customFieldValues, { when }) disables every descendant
       control of the five field types, the Aurora ones included
       (au-date-picker, au-search-select, au-multiple-search-select,
-      hlm-switch), so the section needs no wrapping fieldset. */ _%>
+      hlm-switch), so the section needs no wrapping fieldset. */ -%>
       <au-custom-field-capture-form
         [fields]="signalForm.customFieldValues"
         [groups]="customFieldGroups()"
@@ -568,7 +601,7 @@ export class <%= modPascal %>FormComponent {
     initialValue: { groups: [] },
   });
   protected readonly customFieldGroups = computed(() =>
-    [...this.customFieldCatalog().groups].sort((a, b) => (a.sort ?? Infinity) - (b.sort ?? Infinity)),
+    orderCustomFieldGroups(this.customFieldCatalog().groups),
   );
   // The GraphQL-codegen'd read type for the nullable-list relation
   // (`[<Aggregate>CustomFieldValue]`) is `Maybe<T>[]` — individual elements
@@ -716,16 +749,44 @@ export class <%= modPascal %>FormComponent {
 <% if (hasPasswordField) { -%>
   protected readonly passwordRules = { minLength: 8, digit: true, specialCharacter: true, lowerCase: true, upperCase: true };
 <% } -%>
-<% if (useFormTabs) { -%>
+<% if (hasAnyTabs) { -%>
 
-  readonly activeTab = signal<string>('<%= tabMeta[0].id %>');
+  readonly activeTab = signal<string>('<%= useFormTabs ? tabMeta[0].id : "main" %>');
 
-<% for (const tab of tabMeta) { -%>
-  protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
-    const states = [<%= tab.fieldNames.map(n => `this.signalForm.${n}()`).join(', ') %>];
-    return states.some((s) => s.invalid() && s.touched());
+<% } -%>
+<% if (hasGroupTabs) { -%>
+  /* add-custom-field-layout (design D6): the runtime split of the ordered
+     groups between the "section" groups (rendered under the static fields —
+     the first YAML panel when useFormTabs, the "main" panel otherwise) and
+     the group-tab groups (each its own panel). */
+  protected readonly customFieldSectionGroups = computed(() =>
+    this.customFieldGroups().filter((group) => !group.isTab),
+  );
+  protected readonly customFieldTabGroups = computed(() =>
+    this.customFieldGroups().filter((group) => group.isTab === true),
+  );
+  protected readonly customFieldGroupTabIdsWithErrors = computed(() => {
+    const withErrors = this.customFieldTabGroups().filter((group) =>
+      customFieldGroupHasErrors(group, this.signalForm.customFieldValues),
+    );
+    return new Set(withErrors.map((group) => group.groupId));
   });
 <% } -%>
+<% for (const [tabIndex, tab] of tabMeta.entries()) { -%>
+  protected readonly <%= tab.camel %>HasErrors = computed<boolean>(() => {
+    const states = [<%= tab.fieldNames.map(n => `this.signalForm.${n}()`).join(', ') %>];
+    return states.some((s) => s.invalid() && s.touched())<% if (hasGroupTabs && tabIndex === 0) { %> ||
+      this.customFieldSectionGroups().some((group) => customFieldGroupHasErrors(group, this.signalForm.customFieldValues))<% } %>;
+  });
+<% } -%>
+<% if (!useFormTabs && hasGroupTabs) { -%>
+  /* design D3: with no YAML tabs, every emitted field belongs to the
+     synthetic "main" tab. */
+  protected readonly mainHasErrors = computed<boolean>(() => {
+    const states = [<%= mainFieldNames.map(n => `this.signalForm.${n}()`).join(', ') %>];
+    return states.some((s) => s.invalid() && s.touched()) ||
+      this.customFieldSectionGroups().some((group) => customFieldGroupHasErrors(group, this.signalForm.customFieldValues));
+  });
 <% } -%>
 
   submit(): void {
@@ -861,19 +922,28 @@ _%>
 <% } -%>
 <% } -%>
     });
-<% if (useFormTabs) { -%>
+<% if (hasAnyTabs) { -%>
     const firstErroredTab = this.findFirstTabWithErrors();
     if (firstErroredTab !== null) this.activeTab.set(firstErroredTab);
 <% } -%>
   }
-<% if (useFormTabs) { -%>
+<% if (hasAnyTabs) { -%>
 
   private findFirstTabWithErrors(): string | null {
     const tabs: Array<[string, () => boolean]> = [
+<% if (useFormTabs) { -%>
 <% for (const tab of tabMeta) { -%>
       ['<%= tab.id %>', () => this.<%= tab.camel %>HasErrors()],
 <% } -%>
+<% } else { -%>
+      ['main', () => this.mainHasErrors()],
+<% } -%>
     ];
+<% if (hasGroupTabs) { -%>
+    for (const group of this.customFieldTabGroups()) {
+      tabs.push([group.groupId, () => this.customFieldGroupTabIdsWithErrors().has(group.groupId)]);
+    }
+<% } -%>
     return tabs.find(([, has]) => has())?.[0] ?? null;
   }
 <% } -%>
