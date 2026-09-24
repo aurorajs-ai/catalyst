@@ -25,6 +25,16 @@ import { ROOM_LIST_CONFIG } from '../../room';
 import { getEquipmentStandaloneColumns } from '../equipment.columns';
 import { EQUIPMENT_DETAIL_CONFIG } from './equipment.detail-config';
 import { EQUIPMENT_LIST_CONFIG } from './equipment.list-config';
+
+/* #region AI customizations */
+// A process with isEquipmentRequired = false is performed without equipment (PRD), so it is
+// never offered as a process an equipment can cover.
+const EQUIPMENT_PROCESS_OPTIONS_QUERY = {
+  where: { isEquipmentRequired: { eq: true } },
+  order: buildSortOrder([]),
+};
+/* #endregion AI customizations */
+
 export const equipmentListResolver: ResolveFn<{
   pagination: DataTableData<ProductionPlanningEquipment>;
   processOptions: ProductionPlanningProcess[];
@@ -42,9 +52,11 @@ export const equipmentListResolver: ResolveFn<{
     },
     constraint: { relations: { processes: true } },
   });
+  /* #region AI customizations */
   const processOptions$ = queryGet(PROCESS_LIST_CONFIG.queryGet, PROCESS_LIST_CONFIG.getKey, {
-    query: { order: buildSortOrder([]) },
+    query: EQUIPMENT_PROCESS_OPTIONS_QUERY,
   }).pipe(map((rows) => rows as ProductionPlanningProcess[]));
+  /* #endregion AI customizations */
   const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
@@ -66,9 +78,11 @@ export const equipmentNewResolver: ResolveFn<{
   productionCenterOptions: ProductionPlanningProductionCenter[];
   roomOptions: ProductionPlanningRoom[];
 }> = () => {
+  /* #region AI customizations */
   const processOptions$ = queryGet(PROCESS_LIST_CONFIG.queryGet, PROCESS_LIST_CONFIG.getKey, {
-    query: { order: buildSortOrder([]) },
+    query: EQUIPMENT_PROCESS_OPTIONS_QUERY,
   }).pipe(map((rows) => rows as ProductionPlanningProcess[]));
+  /* #endregion AI customizations */
   const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
@@ -98,9 +112,11 @@ export const equipmentDetailResolver: ResolveFn<
   const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: { relations: { processes: true } },
   }).pipe(map((item) => (item ?? null) as ProductionPlanningEquipment | null));
+  /* #region AI customizations */
   const processOptions$ = queryGet(PROCESS_LIST_CONFIG.queryGet, PROCESS_LIST_CONFIG.getKey, {
-    query: { order: buildSortOrder([]) },
+    query: EQUIPMENT_PROCESS_OPTIONS_QUERY,
   }).pipe(map((rows) => rows as ProductionPlanningProcess[]));
+  /* #endregion AI customizations */
   const productionCenterOptions$ = queryGet(
     PRODUCTION_CENTER_LIST_CONFIG.queryGet,
     PRODUCTION_CENTER_LIST_CONFIG.getKey,
