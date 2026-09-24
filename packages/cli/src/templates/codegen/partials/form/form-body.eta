@@ -277,7 +277,7 @@ _%>
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+        <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
           <hlm-tabs-list class="w-full">
 <% for (const tab of tabsData) { -%>
             <button hlmTabsTrigger="<%= tab.id %>" type="button">
@@ -353,7 +353,7 @@ _%>
         (submit)="$event.preventDefault(); submit()"
       >
         @if (customFieldTabGroups().length > 0) {
-          <div hlmTabs [tab]="activeTab()" (tabChange)="activeTab.set($event)">
+          <div hlmTabs [tab]="activeTab()" (tabActivated)="activeTab.set($event)">
             <hlm-tabs-list class="w-full">
               <button hlmTabsTrigger="main" type="button">
                 {{ t('<%= bcKebab %>.<%= modKebab %>.<%= modPascal %>') }}
