@@ -34,37 +34,16 @@ Set the task `In Progress`.
 run with the worktree as `cwd`: that writes the worktree's isolated copy of `.backlog/` and the
 board never sees it (measured with T-117).
 
-## 3. Prepare the environment
+## 3. Create the worktree
 
-1. Ports 4200 and 9080 are fixed: the OAuth `redirectUri` is bound to `http://localhost:4200`, so
-   only one development environment can run. If either port is busy (`lsof -ti :4200 -ti :9080`),
-   tell the developer which process holds it and wait until they stop it.
-2. Create the worktree per the Worktree Gate on branch `task/T-nn`
-   (`git worktree add .claude/worktrees/task-T-nn -b task/T-nn origin/main`, then enter it by
-   `path`).
-3. Run `pnpm dev:wt` in the background from the worktree root. It installs dependencies and links
-   `backend/.keys` and `backend/.env` before it starts core, back and front.
-4. Wait until `http://localhost:9080/graphql` and `http://localhost:4200` respond; poll, do not
-   sleep a fixed time.
+Create it per the Worktree Gate on branch `task/T-nn`
+(`git worktree add .claude/worktrees/task-T-nn -b task/T-nn origin/main`), then enter it by `path`.
 
-## 4. Open the browser
+## 4. Open the app with the overlay
 
-Load the claude-in-chrome tools in one `ToolSearch` call, call `tabs_context_mcp`, and open a new
-tab on the first URL of the scope. The developer logs in; never type credentials. If the extension
-does not respond, say so once and continue the session without a browser.
-
-Then inject the annotation overlay: pass the content of `.claude/scripts/polish-overlay.js`,
-verbatim, to `javascript_tool`. Tell the developer the keys once:
-
-- `Alt+D` (`⌥ Option+D` on a Mac) turns the marker on and off. While it is on, the page does not receive clicks or keys.
-- `1` pick an element (hover shows it, click selects it), `2` rectangle, `3` free pen.
-- `Backspace` removes the last mark; `Esc` removes all of them.
-
-Each mark carries a number on the page. When the developer refers to a number ("el 1 es más grande
-de lo normal"), read `JSON.stringify(window.__polish.read())`: every mark returns the element's tag,
-attributes (`hlmBtn`, `size`, `variant`), text, host component, size and computed styles. Take a
-screenshot too when the mark is about layout rather than one element. A full reload removes the
-overlay; inject it again. Changing route inside the app clears the marks but keeps the overlay.
+Follow `.claude/commands/annotate.md` from the new worktree, on the first URL of the scope. It starts
+the dev servers of this worktree, opens Chrome and injects the annotation overlay. If the extension
+does not respond, continue the session without a browser.
 
 ## 5. Session rules
 
