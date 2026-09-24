@@ -28,6 +28,7 @@ import {
   ExecuteReportInput,
   ReportingExecuteReportReportHandler,
 } from './application/execute-report/reporting-execute-report-report.handler.js';
+import { toExecuteReportInput } from './application/execute-report/reporting-execute-report.mapper.js';
 import { ReportingFindReportByIdHandler } from './application/find/reporting-find-report-by-id.handler.js';
 import { ReportingFindReportHandler } from './application/find/reporting-find-report.handler.js';
 import { ReportingGetReportingCatalogReportHandler } from './application/get-reporting-catalog/reporting-get-reporting-catalog-report.handler.js';
@@ -71,6 +72,7 @@ export {
   ReportingUpdateReportExecutionCacheHandler,
   ReportingUpdateReportsHandler,
   ToggleReportFavoriteInput,
+  toExecuteReportInput,
 };
 
 export const ReportingReportHandlers = [
