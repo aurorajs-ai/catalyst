@@ -15,7 +15,13 @@ const scalarTenantCube: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
@@ -30,7 +36,15 @@ const arrayTenantCube: ReportCube = {
   primaryTableAlias: 'products',
   primaryTableSql: 'products p',
   dimensions: [{ key: 'category', expression: 'p.category', tableAlias: 'products' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'products', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'products',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     products: { column: 'p.tenant_ids', isArray: true },
   },
@@ -44,7 +58,15 @@ const nullableArrayTenantCube: ReportCube = {
   primaryTableAlias: 'reports',
   primaryTableSql: 'reports r',
   dimensions: [{ key: 'name', expression: 'r.name', tableAlias: 'reports' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'reports', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'reports',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     reports: { column: 'r.tenant_ids', isArray: true, nullable: true },
   },
@@ -59,7 +81,13 @@ const nullableScalarTenantCube: ReportCube = {
   primaryTableSql: 'catalog_items c',
   dimensions: [{ key: 'name', expression: 'c.name', tableAlias: 'catalog_items' }],
   measures: [
-    { key: 'count', expression: '*', tableAlias: 'catalog_items', aggregateFunction: 'COUNT' },
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'catalog_items',
+      aggregateFunction: 'COUNT',
+    },
   ],
   tenantColumns: {
     catalog_items: { column: 'c.tenant_id', isArray: false, nullable: true },
@@ -77,7 +105,15 @@ const twoTableCube: ReportCube = {
     { key: 'status', expression: 'o.status', tableAlias: 'orders' },
     { key: 'category', expression: 'p.category', tableAlias: 'products' },
   ],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   joins: [
     {
       tableAlias: 'products',

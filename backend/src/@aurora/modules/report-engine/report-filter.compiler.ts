@@ -1,5 +1,6 @@
-import type { CubeAggregateMeasure, ReportCube, ReportFilter } from './report-cube.types.js';
+import type { ReportCube, ReportFilter } from './report-cube.types.js';
 import { REPORT_FILTER_OPERATORS } from './report-filter-operators.js';
+import { compileMeasureExpression } from './report-query.builder.js';
 
 /** Compiled filter predicates, split by SQL clause (design D6). */
 export interface CompiledFilters {
@@ -55,9 +56,9 @@ export function compileReportFilters(cube: ReportCube, filters: ReportFilter[]):
     }
 
     const measure = measuresByKey.get(filter.id);
-    if (measure && measure.kind === 'aggregate') {
+    if (measure) {
       const predicate = operatorEntry.compile(
-        { kind: 'expression', sql: compileAggregateMeasureExpression(measure) },
+        { kind: 'expression', sql: compileMeasureExpression(cube, measure.key) },
         filter.value,
         bindKey,
       );
@@ -66,22 +67,9 @@ export function compileReportFilters(cube: ReportCube, filters: ReportFilter[]):
       return;
     }
 
-    // Unknown filter id, or a filter targeting a `ratio` measure (out of scope until
-    // the group-3 refactor wires the shared compileMeasureExpression here) — the
-    // selection validator catches unknown ids upstream; skip rather than throw twice.
+    // Unknown filter id — the selection validator catches this upstream; skip
+    // rather than throw a second time.
   });
 
   return { where, having, binds };
-}
-
-/**
- * Renders `FN(expression)` for an `aggregate` measure. This mirrors (temporarily)
- * `ReportQueryBuilder`'s own SELECT rendering — group 3 (measure kinds) introduces
- * the shared `compileMeasureExpression` in the builder module (covering `ratio`
- * measures too) and this function is refactored to call it, removing the
- * duplication. A measure filter targeting a `ratio` measure is out of scope until
- * that refactor lands.
- */
-function compileAggregateMeasureExpression(measure: CubeAggregateMeasure): string {
-  return `${measure.aggregateFunction}(${measure.expression})`;
 }

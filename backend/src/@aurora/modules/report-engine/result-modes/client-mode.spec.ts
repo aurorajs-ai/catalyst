@@ -1,5 +1,5 @@
 import type { Mock } from 'vitest';
-import type { PaginationInput, ReportCube, ReportSelection } from '../report-cube.types.js';
+import type { ReportCube, ReportPagination, ReportSelection } from '../report-cube.types.js';
 import type { BuilderResult } from '../report-query.builder.js';
 import { ClientMode } from './client-mode.js';
 
@@ -13,7 +13,15 @@ const cube: ReportCube = {
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
@@ -115,7 +123,7 @@ describe('ClientMode', () => {
       const cap = 100;
       const builder = makeBuilder(20);
       const mode = new ClientMode({ cap });
-      const pagination: PaginationInput = { page: 2, pageSize: 5 };
+      const pagination: ReportPagination = { page: 2, pageSize: 5 };
 
       const result = await mode.execute(cube, selection, [], builder as any, { pagination });
 
@@ -129,7 +137,7 @@ describe('ClientMode', () => {
       const cap = 100;
       const builder = makeBuilder(20);
       const mode = new ClientMode({ cap });
-      const pagination: PaginationInput = { page: 1, pageSize: 10 };
+      const pagination: ReportPagination = { page: 1, pageSize: 10 };
 
       await mode.execute(cube, selection, [], builder as any, { pagination });
 

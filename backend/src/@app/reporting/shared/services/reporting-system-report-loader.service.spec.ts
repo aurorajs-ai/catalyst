@@ -30,7 +30,13 @@ describe('ReportingSystemReportLoaderService', () => {
     primaryTableSql: 'iam_account acc',
     dimensions: [{ key: 'role', expression: 'r.name', tableAlias: 'r' }],
     measures: [
-      { key: 'total_accounts', expression: '*', tableAlias: 'acc', aggregateFunction: 'COUNT' },
+      {
+        kind: 'aggregate',
+        key: 'total_accounts',
+        expression: '*',
+        tableAlias: 'acc',
+        aggregateFunction: 'COUNT',
+      },
     ],
     tenantColumns: { acc: { column: 'acc.d_tenants', isArray: true } },
     systemReports: [

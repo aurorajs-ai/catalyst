@@ -83,7 +83,7 @@ export type { CompiledFilters } from './report-filter.compiler.js';
 export { CardinalityError, checkCardinality } from './report-cardinality.guard.js';
 
 // Builder
-export { ReportQueryBuilder } from './report-query.builder.js';
+export { compileMeasureExpression, ReportQueryBuilder } from './report-query.builder.js';
 export type { BuildExecuteOptions, BuilderResult } from './report-query.builder.js';
 
 // Tenant scoper

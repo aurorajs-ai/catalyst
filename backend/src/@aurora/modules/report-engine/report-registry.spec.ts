@@ -18,7 +18,13 @@ const clientCube: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'region', expression: 'o.region', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
@@ -34,7 +40,15 @@ const serverCube: ReportCube = {
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
@@ -117,7 +131,7 @@ describe('ExecuteReportService', () => {
         mockBuilder as any,
       );
 
-      const params: ExecuteReportParams = { params: {} };
+      const params: ExecuteReportParams = {};
       const selection = { dimensions: ['region'], measures: ['total'] };
 
       const result = await service.executeReport('sales-by-region', selection, account, params);
