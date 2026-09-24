@@ -32,8 +32,8 @@ Vitest does not type-check: `tsc` runs in group 10, after every contract has mov
 
 ## 4. One compilation path in both result modes
 
-- [ ] 4.1 Write failing tests: `client-mode.spec.ts` — the capped query carries the compiled `where`/`having`/`orderBy`; `server-mode.spec.ts` — COUNT and data queries carry identical predicates and binds; `execute-report.service.spec.ts` — the service merges stored + runtime values before validation, a stored default sort applies in client mode, the same inputs produce the same predicates in both modes, `tenantColumns: {}` with non-empty `dTenants` executes with no tenant predicate, empty `dTenants` still throws. Verify: tests fail.
-- [ ] 4.2 Refactor `ExecuteReportService` (merge → validate → cardinality → tenant → `compileReportFilters` → dispatch) and both result modes to receive the compiled plan; delete `ServerMode.routeFilters`; drop `params`. Verify: the whole engine suite passes with `pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/`.
+- [x] 4.1 Write failing tests: `client-mode.spec.ts` — the capped query carries the compiled `where`/`having`/`orderBy`; `server-mode.spec.ts` — COUNT and data queries carry identical predicates and binds; `execute-report.service.spec.ts` — the service merges stored + runtime values before validation, a stored default sort applies in client mode, the same inputs produce the same predicates in both modes, `tenantColumns: {}` with non-empty `dTenants` executes with no tenant predicate, empty `dTenants` still throws. Verify: tests fail.
+- [x] 4.2 Refactor `ExecuteReportService` (merge → validate → cardinality → tenant → `compileReportFilters` → dispatch) and both result modes to receive the compiled plan; delete `ServerMode.routeFilters`; drop `params`. Verify: the whole engine suite passes with `pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/`.
 
 ## 5. Execute by report instance (reporting BC + GraphQL input)
 

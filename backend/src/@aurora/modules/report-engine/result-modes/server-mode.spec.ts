@@ -151,39 +151,61 @@ describe('ServerMode', () => {
     });
   });
 
-  describe('Scenario: Dimension filter generates WHERE clause', () => {
-    it('passes the dimension filter as an extraWhere predicate to the builder', async () => {
+  describe('Scenario: Dimension filter generates WHERE clause (D6 — compiled upstream)', () => {
+    it('forwards a compiled dimension predicate as extraWhere to the builder', async () => {
       const builder = makeBuilder(10, makeRows(10));
       const mode = new ServerMode();
 
       await mode.execute(cube, selection, [], builder as any, {
         pagination: { page: 1, pageSize: 10 },
-        filters: [{ id: 'status', operator: 'eq', value: { text: 'active' } }], // 'status' is a dimension
+        extraWhere: ['(o.status) = $filter_0'],
+        binds: { filter_0: 'active' },
       });
 
       const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
       const dataOptions = dataCall?.[3];
 
-      expect(dataOptions?.extraWhere).toBeDefined();
-      expect(dataOptions.extraWhere.some((p: string) => p.includes('status'))).toBe(true);
+      expect(dataOptions?.extraWhere).toEqual(['(o.status) = $filter_0']);
+      expect(dataOptions?.binds).toEqual({ filter_0: 'active' });
     });
   });
 
-  describe('Scenario: Measure filter generates HAVING clause', () => {
-    it('passes the measure filter as an extraHaving predicate to the builder', async () => {
+  describe('Scenario: Measure filter generates HAVING clause (D6 — compiled upstream)', () => {
+    it('forwards a compiled measure predicate as extraHaving to the builder', async () => {
       const builder = makeBuilder(10, makeRows(10));
       const mode = new ServerMode();
 
       await mode.execute(cube, selection, [], builder as any, {
         pagination: { page: 1, pageSize: 10 },
-        filters: [{ id: 'total_amount', operator: 'gte', value: { number: 100 } }], // 'total_amount' is a measure
+        extraHaving: ['SUM(o.amount) >= $filter_0'],
+        binds: { filter_0: 100 },
       });
 
       const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
       const dataOptions = dataCall?.[3];
 
-      expect(dataOptions?.extraHaving).toBeDefined();
-      expect(dataOptions.extraHaving.some((p: string) => p.includes('total_amount'))).toBe(true);
+      expect(dataOptions?.extraHaving).toEqual(['SUM(o.amount) >= $filter_0']);
+    });
+  });
+
+  describe('Scenario: COUNT and data queries share the same filters (D6)', () => {
+    it('passes identical extraWhere, extraHaving, and binds to both the COUNT and the data query', async () => {
+      const builder = makeBuilder(10, makeRows(10));
+      const mode = new ServerMode();
+
+      await mode.execute(cube, selection, [], builder as any, {
+        pagination: { page: 1, pageSize: 10 },
+        extraWhere: ['(o.status) = $filter_0'],
+        extraHaving: ['SUM(o.amount) >= $filter_1'],
+        binds: { filter_0: 'active', filter_1: 100 },
+      });
+
+      const countCall = builder.buildAndExecute.mock.calls.find((call) => call[3]?.countOnly);
+      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
+
+      expect(countCall?.[3]?.extraWhere).toEqual(dataCall?.[3]?.extraWhere);
+      expect(countCall?.[3]?.extraHaving).toEqual(dataCall?.[3]?.extraHaving);
+      expect(countCall?.[3]?.binds).toEqual(dataCall?.[3]?.binds);
     });
   });
 
@@ -217,36 +239,22 @@ describe('ServerMode', () => {
   });
 
   describe('Scenario: ORDER BY is stable with tie-breaking', () => {
-    // Tie-breaking itself is the builder's responsibility now (moved in group 3 —
-    // see report-query.builder.spec.ts, "buildOrderBy"). ServerMode's job is just
-    // to call builder.buildOrderBy with the requested sort and forward its result.
-    it('passes an orderBy string (builder.buildOrderBy result) to the builder data query', async () => {
+    // Tie-breaking + compiling the sort into an ORDER BY string is now the caller's
+    // job (ExecuteReportService calls builder.buildOrderBy upstream — group 4, D6):
+    // ServerMode just forwards the already-compiled `orderBy` string to the data query.
+    it('forwards the pre-compiled orderBy string to the builder data query', async () => {
       const builder = makeBuilder(10, makeRows(10));
       const mode = new ServerMode();
 
       await mode.execute(cube, selection, [], builder as any, {
         pagination: { page: 1, pageSize: 10 },
-        sort: [{ id: 'region', desc: false }],
+        orderBy: 'o.region ASC, o.status ASC',
       });
 
       const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
       const dataOptions = dataCall?.[3];
 
-      expect(dataOptions?.orderBy).toBeDefined();
-      expect(typeof dataOptions.orderBy).toBe('string');
-    });
-
-    it('calls builder.buildOrderBy with the cube, selection, and requested sort', async () => {
-      const builder = makeBuilder(10, makeRows(10));
-      const mode = new ServerMode();
-      const sort = [{ id: 'region', desc: false }];
-
-      await mode.execute(cube, selection, [], builder as any, {
-        pagination: { page: 1, pageSize: 10 },
-        sort,
-      });
-
-      expect(builder.buildOrderBy).toHaveBeenCalledWith(cube, selection, sort);
+      expect(dataOptions?.orderBy).toBe('o.region ASC, o.status ASC');
     });
   });
 

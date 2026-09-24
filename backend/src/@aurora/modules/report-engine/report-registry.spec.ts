@@ -68,6 +68,7 @@ const mockBuilder = {
     rows: [['north', '100']],
     meta: { mode: 'client', total: null },
   }),
+  buildOrderBy: vi.fn().mockReturnValue(''),
 };
 
 // ---------------------------------------------------------------------------
