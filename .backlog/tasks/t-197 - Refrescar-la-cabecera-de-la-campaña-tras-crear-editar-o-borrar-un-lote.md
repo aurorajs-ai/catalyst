@@ -4,6 +4,7 @@ title: 'Refrescar la cabecera de la campaña tras crear, editar o borrar un lote
 status: In Progress
 assignee: []
 created_date: '2026-09-24 22:44'
+updated_date: '2026-09-24 22:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,3 +49,13 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Traspaso a una sesión nueva (2026-09-25).
+Estado: implementación hecha y sin commit en .claude/worktrees/task-T-197 (rama task/T-197, base origin/main d278526bf). El worktree se creó por error fuera (../aurora-catalyst-wt-T-197) y se movió con git worktree move; tests verificados en la nueva ruta.
+Cambios (5 ficheros, frontend): output positionClosed pasa a positionsChanged, que se emite tras crear, editar, borrar o cerrar con éxito; la cabecera llama a onPositionsChanged, que hace shell.fetchForEdit. El input closeDisabled pasa a positionActionsDisabled (lista) e isActionsDisabled (función, celda): desactiva Nuevo, Editar, Borrar y Cerrar lote mientras form.signalForm().dirty().
+Verificado: 83/83 tests del módulo, tsc --noEmit exit 0, prettier limpio.
+Pendiente, en este orden: 1) judgment-day (un juez, con los 4 criterios) y /code-review medium; 2) corregir hallazgos verificados y hacer la re-judgment; 3) commit convencional y node scripts/packager/publish.mjs; 4) marcar los criterios con evidencia y escribir el «Registro de ejecución» (supervisada); 5) push y PR en español a main; 6) no mover a Done a mano.
+<!-- SECTION:NOTES:END -->
