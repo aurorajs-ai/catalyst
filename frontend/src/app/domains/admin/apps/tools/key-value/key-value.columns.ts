@@ -66,7 +66,7 @@ export const getKeyValueStandaloneColumns = (properties?: {
     {
       accessorKey: 'isCached',
       id: 'isCached',
-      size: 100,
+      size: 150,
       label: () => translator?.translate('tools.key-value.IsCached') ?? 'IsCached',
       sortable: true,
       filterable: true,
