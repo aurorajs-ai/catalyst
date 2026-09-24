@@ -1,22 +1,8 @@
 import { checkCardinality } from './report-cardinality.guard.js';
-import type { CubeFilter, ReportCube, ReportFilterOperator } from './report-cube.types.js';
+import type { CubeFilter, ReportCube } from './report-cube.types.js';
 import { REPORT_FILTER_WIDGET_OPERATOR } from './report-cube.types.js';
+import { REPORT_FILTER_OPERATORS } from './report-filter-operators.js';
 import { validateReportSelection } from './report-selection.validator.js';
-
-/**
- * Target kinds each operator accepts, for STRUCTURAL boot-time checks only (a
- * declared filter's operator must accept its target's kind). The authoritative
- * runtime registry (value validation + SQL compilation) is
- * `REPORT_FILTER_OPERATORS` in `report-filter-operators.ts` (design D5) — this
- * small local table exists so the cube validator has no dependency on that
- * module's `assertValue`/`compile` machinery, only on which target kinds an
- * operator accepts.
- */
-const OPERATOR_TARGET_KINDS: Record<ReportFilterOperator, ReadonlyArray<'expression' | 'interval'>> = {
-  eq: ['expression'],
-  gte: ['expression'],
-  within: ['interval'],
-};
 
 /**
  * Validates a cube at registration time:
@@ -124,7 +110,7 @@ function assertHasOperators(cube: ReportCube, filter: CubeFilter): void {
 
 function assertOperatorsAcceptTarget(cube: ReportCube, filter: CubeFilter): void {
   for (const operator of filter.operators) {
-    const acceptedTargetKinds = OPERATOR_TARGET_KINDS[operator];
+    const acceptedTargetKinds = REPORT_FILTER_OPERATORS[operator].targetKinds;
 
     if (!acceptedTargetKinds.includes(filter.target.kind)) {
       throw new Error(

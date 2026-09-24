@@ -15,14 +15,14 @@ Vitest does not type-check: `tsc` runs in group 10, after every contract has mov
 
 ## 2. Operator registry, filter compiler, selection validation, merge
 
-- [ ] 2.1 Write failing tests `report-filter-operators.spec.ts`: `eq` accepts exactly one of `text`/`number`/`boolean` and compiles `(<sql>) = $k`; `gte` accepts only a finite `number`; `within` accepts `from`+`to` ISO instants with offset, rejects `'2026-09-01'`, compiles `(<start>) >= $k_from AND (<end>) < $k_to`; a value containing SQL never appears in the SQL text. Verify: tests fail (module missing).
-- [ ] 2.2 Implement `report-filter-operators.ts` (`REPORT_FILTER_OPERATORS: Record<ReportFilterOperator, ReportFilterOperatorEntry>`, `DIMENSION_FILTER_OPERATORS`, `MEASURE_FILTER_OPERATORS`) per design D5. Verify: 2.1 passes.
-- [ ] 2.3 Write failing tests in `report-selection.validator.spec.ts`: filter id on a declared filter accepted; operator not allowed for its target rejected; invalid value rejected naming the filter id; duplicate filter ids rejected; sort on an unselected dimension rejected; sort on an unselected measure accepted. Verify: tests fail.
-- [ ] 2.4 Extend `validateReportSelection` to the rules of spec "Cube instance (selection) validated against whitelist", delegating value checks to the registry. Verify: 2.3 passes and the existing validator tests still pass.
-- [ ] 2.5 Write failing tests `report-selection.merge.spec.ts`: runtime filter replaces the stored one with the same id; stored filters with other ids kept; non-empty runtime sort replaces stored sort; empty/absent runtime sort keeps it; dimensions/measures untouched. Verify: tests fail.
-- [ ] 2.6 Implement `mergeRuntimeIntoSelection` in `report-selection.merge.ts` (design D2). Verify: 2.5 passes.
-- [ ] 2.7 Write failing tests `report-filter.compiler.spec.ts`: dimension filter → `where` (also for an unselected dimension); declared filter → `where` with its interval predicate; measure filter → `having` with the compiled measure expression; bind keys unique per position. Verify: tests fail.
-- [ ] 2.8 Implement `compileReportFilters` in `report-filter.compiler.ts` (design D6). Verify: 2.7 passes.
+- [x] 2.1 Write failing tests `report-filter-operators.spec.ts`: `eq` accepts exactly one of `text`/`number`/`boolean` and compiles `(<sql>) = $k`; `gte` accepts only a finite `number`; `within` accepts `from`+`to` ISO instants with offset, rejects `'2026-09-01'`, compiles `(<start>) >= $k_from AND (<end>) < $k_to`; a value containing SQL never appears in the SQL text. Verify: tests fail (module missing).
+- [x] 2.2 Implement `report-filter-operators.ts` (`REPORT_FILTER_OPERATORS: Record<ReportFilterOperator, ReportFilterOperatorEntry>`, `DIMENSION_FILTER_OPERATORS`, `MEASURE_FILTER_OPERATORS`) per design D5. Verify: 2.1 passes.
+- [x] 2.3 Write failing tests in `report-selection.validator.spec.ts`: filter id on a declared filter accepted; operator not allowed for its target rejected; invalid value rejected naming the filter id; duplicate filter ids rejected; sort on an unselected dimension rejected; sort on an unselected measure accepted. Verify: tests fail.
+- [x] 2.4 Extend `validateReportSelection` to the rules of spec "Cube instance (selection) validated against whitelist", delegating value checks to the registry. Verify: 2.3 passes and the existing validator tests still pass.
+- [x] 2.5 Write failing tests `report-selection.merge.spec.ts`: runtime filter replaces the stored one with the same id; stored filters with other ids kept; non-empty runtime sort replaces stored sort; empty/absent runtime sort keeps it; dimensions/measures untouched. Verify: tests fail.
+- [x] 2.6 Implement `mergeRuntimeIntoSelection` in `report-selection.merge.ts` (design D2). Verify: 2.5 passes.
+- [x] 2.7 Write failing tests `report-filter.compiler.spec.ts`: dimension filter → `where` (also for an unselected dimension); declared filter → `where` with its interval predicate; measure filter → `having` with the compiled measure expression; bind keys unique per position. Verify: tests fail.
+- [x] 2.8 Implement `compileReportFilters` in `report-filter.compiler.ts` (design D6). Verify: 2.7 passes.
 
 ## 3. Measure kinds
 
