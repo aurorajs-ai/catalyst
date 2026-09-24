@@ -4,6 +4,7 @@ title: Recuperar la acción «Cerrar lote» en el listado de lotes de la campañ
 status: In Progress
 assignee: []
 created_date: '2026-09-24 21:11'
+updated_date: '2026-09-24 21:55'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,12 +40,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La acción «Cerrar lote» aparece en el menú de la fila solo cuando el lote está en ON_HOLD
-- [ ] #2 Al pulsarla se pide confirmación con el texto del legacy; cancelar no envía ninguna petición
-- [ ] #3 Al confirmar se envía la mutation close con el id del lote, con la forma real del schema (id: ID!): Boolean!
-- [ ] #4 Tras el cierre se muestra «Lote cerrado correctamente» y se refrescan el listado de lotes y la cabecera de la campaña
-- [ ] #5 Si el backend rechaza el cierre, se muestra el error y no cambia nada en pantalla
-- [ ] #6 Textos en es y en
+- [x] #1 La acción «Cerrar lote» aparece en el menú de la fila solo cuando el lote está en ON_HOLD
+- [x] #2 Al pulsarla se pide confirmación con el texto del legacy; cancelar no envía ninguna petición
+- [x] #3 Al confirmar se envía la mutation close con el id del lote, con la forma real del schema (id: ID!): Boolean!
+- [x] #4 Tras el cierre se muestra «Lote cerrado correctamente» y se refrescan el listado de lotes y la cabecera de la campaña
+- [x] #5 Si el backend rechaza el cierre, se muestra el error y no cambia nada en pantalla
+- [x] #6 Textos en es y en
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,3 +55,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-194, commit 7a032330b):
+1. Getter canClose en production-order-position-list-actions-cell.component.ts: ON_HOLD y permiso productionPlanning.productionOrderPosition.update (el mismo @Auth del resolver). Tests por estado, sin permiso y cambio de estado sobre la misma celda.
+2. Diálogo de confirmación con los textos del legacy en production-order-position-list.component.ts; test de que abrir sin confirmar no envía la mutation.
+3. closeProductionOrderPositionMutation con (id: ID!) en production-order-position.graphql.ts; test de las variables { id }.
+4. Toast BatchClosed, paginated.refetch() y output positionClosed; la cabecera llama a shell.fetchForEdit (production-order-header-detail.component.ts). La acción se desactiva con cambios sin guardar en la cabecera, igual que Aprovisionar.
+5. Si la mutation falla, no hay toast, ni refetch, ni emit (test); el error lo muestra GRAPHQL_ERROR_HANDLER.
+6. BatchClosed, CloseBatch y CloseBatchConfirmation en frontend/public/i18n/production-planning/es.json y en.json.
+Verificación: 74/74 tests del módulo, tsc --noEmit exit 0, judgment-day (1 juez + re-juicio: APROBADO), /code-review medium (1 hallazgo corregido). Sin probar en navegador: el ng serve del checkout principal no recompiló (ver sesión).
+<!-- SECTION:NOTES:END -->
