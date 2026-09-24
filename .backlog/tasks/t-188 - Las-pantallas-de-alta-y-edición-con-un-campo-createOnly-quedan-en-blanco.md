@@ -1,10 +1,10 @@
 ---
 id: T-188
 title: Las pantallas de alta y edición con un campo createOnly quedan en blanco
-status: Queued
+status: Blocked
 assignee: []
 created_date: '2026-09-24 16:06'
-updated_date: '2026-09-24 16:40'
+updated_date: '2026-09-24 17:07'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -52,3 +52,16 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 17:07
+---
+error_max_turns
+Rama: task/T-188
+Log: .backlog/.dispatch/T-188/intento-1/run.log
+Rutas de la lista blanda tocadas por el intento (requieren lectura humana): packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form-embed.component.ts.eta, packages/cli/src/templates/codegen/frontend/module/__module_name__/features/__module_name__-form.component.ts.eta, packages/cli/test/codegen/frontend/create-only-field-form.test.ts, packages/cli/test/codegen/frontend/custom-field-value-form.test.ts, packages/cli/test/helpers/typecheck-rendered-frontend.ts, packages/cli/test/codegen/frontend/__fixtures__/cliter/iam/create-only-table-i18n.aurora.yaml
+Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
+---
+<!-- COMMENTS:END -->
