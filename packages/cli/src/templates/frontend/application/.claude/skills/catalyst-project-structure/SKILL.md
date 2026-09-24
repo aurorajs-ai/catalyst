@@ -32,7 +32,7 @@ Aurora Catalyst frontend has **four** layers:
 | ------------- | ------------------ | ---------------------------------------------------------------------- | ------------------------------ |
 | **App Shell** | `src/app/`         | Bootstrap, root config, global routes, navigation wiring               | Rarely — the CLI patches it    |
 | **Domains**   | `src/app/domains/` | Feature domains, each with its own layout and bounded contexts         | YES — primary work area        |
-| **Framework** | `src/@aurora/`     | Reusable platform: components, composables, modules, pipes, validators | YES — Framework mode           |
+| **Framework** | `src/@aurora/`     | Reusable platform: components, composables, modules, pipes, validators | YES — this is the platform layer |
 | **UI Lib**    | `libs/ui/`         | Spartan Helm components, vendored locally                              | Yes, with a cost — see below   |
 
 Each domain owns its layout. There is no shared `src/app/layout/` folder — layouts live inside their
@@ -64,8 +64,9 @@ Some files the CLI owns are **patched in place** rather than emitted whole, and 
 check the generator instead (`packages/cli/src/generator/`). The three integration points below are
 exactly this case.
 
-When the change belongs in the generator rather than in this project, switch with
-`/catalyst-dev-mode framework` and edit the `.eta` template in `packages/cli/`. See the monorepo-root
+When the change belongs in the generator rather than in this project, say so and edit the `.eta`
+template in `packages/cli/`; a dispatched fix there gets its PR marked for human review
+(`HUMAN_REVIEW_PATHS` in `scripts/backlog/guards.ts`; see root `CLAUDE.md`). See the monorepo-root
 skill `catalyst-cli` for the regeneration workflow and `.origin` mechanics.
 
 ---
@@ -197,7 +198,7 @@ Everything reusable across bounded contexts. Single barrel: `import { … } from
 | `directives/`  | 3           | Shared directives                                                                                           |
 | `query-dsl/`   | 3           | Frontend mirror of the Aurora Query DSL types                                                               |
 
-Working here is **Framework mode**: generalize, and ask "who else needs this?". Adding a component
+Working here means generalizing: ask "who else needs this?". Adding a component
 to `@aurora/components/` also means authoring its story — see `catalyst-component-story-composer`.
 
 ---
@@ -295,7 +296,7 @@ A GraphQL operation whose response is not a CRUD entity?
   → data-access/[something].fetcher.ts — inject Apollo directly
 
 Something reusable across bounded contexts?
-  → src/@aurora/ (Framework mode) — components, composables, pipes, validators
+  → src/@aurora/ (the platform layer) — components, composables, pipes, validators
   → A new @aurora/components/ entry also needs its *.stories.ts
 
 Modifying the sidebar or header?

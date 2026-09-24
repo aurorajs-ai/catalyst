@@ -3,11 +3,14 @@ paths:
   - "packages/cli/**"
 ---
 
-# Ámbito CLI — el generador (Framework mode EXCLUSIVAMENTE)
+# Ámbito CLI — el generador
 
-**Solution mode no toca `packages/cli/`.** Si la tarea pertenece de verdad al generador, cambia de
-modo con `/catalyst-dev-mode framework` antes de seguir. Nunca propongas cambios aquí desde
-Solution mode, y nunca marques una cabecera `@aurora-catalyst-generated` como bloqueante.
+**`packages/cli/` se puede tocar en cualquier vía, interactiva o despachada** (ver `CLAUDE.md` de la
+raíz): `HUMAN_REVIEW_PATHS` en `scripts/backlog/guards.ts` la marca como blanda — una tarea
+despachada PUEDE cambiarla, y el cierre marca la PR resultante para revisión humana. Solo un cambio
+al contrato de generación o a la FORMA de las plantillas es un artefacto arquitectónico, gobernado
+por la Architectural Artifact Gate. Nunca marques una cabecera `@aurora-catalyst-generated` como
+bloqueante.
 
 Lee **`packages/cli/CLAUDE.md`**, y según la tarea:
 

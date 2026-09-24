@@ -78,7 +78,7 @@ checkpoint messaging + content-guard described in `references/enforcement.md`.
   that govern it. This is the primary lookup before writing code.
 - **`byKeyword`** — map of `keyword → ruleIds`. Use when the task mentions a
   harness concept (`shadow module`, `cross-bc`, `ports`, `generated code`,
-  `solution mode`, `double cast`) but you are unsure which paths it touches.
+  `module imports cycle`, `double cast`) but you are unsure which paths it touches.
   Keywords are deliberately bilingual (Spanish + English).
 - **`byId`** — map of `id → rule entry` (with `state`, `severity`, `paths`,
   `keywords`, `filePath`, and an optional `detect`). Use when the user cites an
@@ -134,7 +134,7 @@ HR are NOT enforced uniformly. Know which level a rule sits at — full detail i
   `docs/` orientation maps) declare one. An approach that needs a blocked pattern
   is a hard VIOLATE.
 - **Advisory** — every rule WITHOUT a `detect` field (`HR-MODULES-001`,
-  `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-MODES-001`, …). They
+  `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-ARTIFACTS-001`, …). They
   are surfaced via this skill, prompt-time injection, propose-time detection, and
   checkpoint messaging; the agent applies judgment. They are **never
   auto-blocked** — a path glob cannot distinguish a legitimate new flow from a

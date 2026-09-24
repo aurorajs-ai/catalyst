@@ -183,8 +183,10 @@ NestJS-specific.
 
 ## CLI (`packages/cli/.claude/skills/`)
 
-Generator-specific — **Framework mode only** (Solution mode never touches `packages/cli/`).
-Discovered lazily: these skills enter context the first time a file under `packages/cli/` is read.
+Generator-specific — `packages/cli/` changes on every path, interactive or dispatched; a dispatched
+task that touches it gets its PR marked for human review (`HUMAN_REVIEW_PATHS` in
+`scripts/backlog/guards.ts`; see root `CLAUDE.md`). Discovered lazily: these skills enter context
+the first time a file under `packages/cli/` is read.
 
 ### {Subcategory}
 

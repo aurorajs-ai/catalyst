@@ -131,7 +131,7 @@ The `catalyst` binary reaches the PATH in two different ways, and the pre-genera
 | `aurora-catalyst` monorepo | Global symlink to `packages/cli` of THIS repo — it runs `packages/cli/dist/` | `dist/` older than `src/` (a regen then silently REVERTS recent generator features) | `pnpm cli:build`, always. "dist exists" is NOT "dist is current". |
 | Ad-hoc solution repo | Global package from the registry (`@aurorajs.dev/catalyst-cli`) — no `packages/cli`, no `cli:build` script | Installed version older than the latest published | Check `catalyst --version` against the latest published version; update the global package if behind. |
 
-Corollary for solution repos: a generator bug cannot be fixed locally — the fix lands in the monorepo (Framework mode) and requires PUBLISHING a new CLI version before the solution repo can consume it.
+Corollary for solution repos: a generator bug cannot be fixed locally — the fix lands in the monorepo's `packages/cli/` and requires PUBLISHING a new CLI version before the solution repo can consume it.
 
 ---
 

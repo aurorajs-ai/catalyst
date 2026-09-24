@@ -75,10 +75,10 @@ hand-maintained script always being used correctly.
 
 #### Scenario: Development-only files never reach a consumer
 
-- **WHEN** a solution-mode project installs `@aurorajs.dev/core-front` from the registry
+- **WHEN** a downstream project installs `@aurorajs.dev/core-front` from the registry
 - **THEN** its `node_modules/@aurorajs.dev/core-front` contains no `CLAUDE.md`, no `.claude/`, and
-  no `src/` — the framework-mode instructions written for whoever develops the package inside the
-  monorepo never surface to a downstream consumer
+  no `src/` — the instructions written for whoever develops the package inside the monorepo never
+  surface to a downstream consumer
 
 ### Requirement: The product and library version lines stay separate
 

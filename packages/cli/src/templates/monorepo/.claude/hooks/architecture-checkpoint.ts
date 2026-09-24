@@ -22,8 +22,8 @@
  *     backend aggregate branch does. Points at the FRONTEND `catalyst-project-structure`.
  *   • a file under frontend/libs/ui/ — vendored Spartan Helm; a Spartan update
  *     overwrites local edits, so the nudge is about the cost, not a prohibition.
- *   • a file under frontend/src/@aurora/ — the frontend framework layer (Framework mode,
- *     and a new component also owes a `*.stories.ts`).
+ *   • a file under frontend/src/@aurora/ — the frontend framework layer, and a new
+ *     component also owes a `*.stories.ts`.
  *
  * It nudges ONCE per path per session, then lets the model proceed.
  *
@@ -153,7 +153,7 @@ const HELPER_FUNCTION_PATTERN = /@app\/.*\/shared\/functions\/[^/]+\.function\.t
 // Three path shapes, each with a distinct reason to interrupt a NEW file:
 //   • a module under a bounded context — most of it is `catalyst generate` output
 //   • `libs/ui/` — Spartan Helm, vendored; a Spartan update overwrites local edits
-//   • `src/@aurora/` — the frontend framework layer (Framework mode)
+//   • `src/@aurora/` — the frontend framework layer
 //
 // Deliberately NOT watched: placement inside a module (`features/` vs
 // `data-access/`). Measured against the real tree, that convention has legitimate
@@ -689,8 +689,8 @@ Path in \`frontend/libs/ui/\` — vendored Spartan Helm, managed by the Spartan 
   if (c.kind === 'frontend-framework') {
     return `
 Path in \`frontend/src/@aurora/\` — the frontend framework layer (300 files, single barrel \`@aurora\`).
-  • This is FRAMEWORK mode: generalize, and ask "who else needs this?". If you are solving one screen's
-    problem, it probably belongs in that screen's module instead.
+  • This is the framework layer: generalize, and ask "who else needs this?". If you are solving one
+    screen's problem, it probably belongs in that screen's module instead.
   • A new component in \`@aurora/components/\` ALSO needs its \`*.stories.ts\` — skill
     'catalyst-component-story-composer' (it starts by reading the component, and demands semantic intent).
   • Skill 'catalyst-project-structure' (frontend) → "The @aurora/ framework layer" for what goes where.

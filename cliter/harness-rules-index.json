@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-17T07:27:51.414Z",
+  "generatedAt": "2026-09-24T15:48:52.313Z",
   "totalFiles": 12,
   "totalRules": 16,
-  "activeRules": 13,
-  "derogatedRules": 3,
+  "activeRules": 12,
+  "derogatedRules": 4,
   "proposedRules": 0,
   "byId": {
     "HR-BARRELS-001": {
@@ -264,7 +264,7 @@
         "defensive workaround",
         "catalyst-dev-mode"
       ],
-      "state": "active",
+      "state": "derogated",
       "severity": "informational",
       "last_updated": "2026-05-28"
     },

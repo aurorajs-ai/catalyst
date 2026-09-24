@@ -4,8 +4,8 @@
 
 - Generado: `1970-01-01T00:00:00.000Z`
 - Reglas totales: **16**
-  - Activas: 13
-  - Derogadas: 3
+  - Activas: 12
+  - Derogadas: 4
   - Propuestas: 0
 - Archivos: 12
 
@@ -24,7 +24,7 @@
 | `HR-CODEGEN-001` | Generated files son editables; .origin reconcilia |  |  | `active` | `blocking` | 2026-05-28 | [link](../../cliter/harness-rules/generated-code.md) |
 | `HR-DOCS-001` | Sin plantilla de regla en el README de orientación |  |  | `active` | `blocking` | 2026-09-10 | [link](../../cliter/harness-rules/docs-location.md) |
 | `HR-FLOWS-001` | Los flujos hand-written siguen barrel-and-spread + un único composite handler |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/protocol-flows.md) |
-| `HR-MODES-001` | Solution mode = YAGNI sobre el campo afectado |  |  | `active` | `informational` | 2026-05-28 | [link](../../cliter/harness-rules/dev-modes.md) |
+| `HR-MODES-001` | Solution mode = YAGNI sobre el campo afectado |  |  | `derogated` | `informational` | 2026-05-28 | [link](../../cliter/harness-rules/dev-modes.md) |
 | `HR-MODGRAPH-001` | `AuthenticationModule` (y todo módulo en el barrel de `@aurora/decorators`) es HOJA |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/module-graph.md) |
 | `HR-MODULES-001` | Shadow Module Antipattern |  |  | `active` | `blocking` | 2026-05-29 | [link](../../cliter/harness-rules/modules.md) |
 | `HR-PERSISTENCE-001` | El delta de persistencia se computa con `Obj.diffAtomic`, nunca con `Obj.diff` |  |  | `active` | `blocking` | 2026-07-31 | [link](../../cliter/harness-rules/persistence-integrity.md) |

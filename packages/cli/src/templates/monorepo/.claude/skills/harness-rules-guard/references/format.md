@@ -246,9 +246,9 @@ Solo las reglas `active` gobiernan (inject, propose, content-guard las filtran).
 | `blocking`      | Romperla rompe la arquitectura o introduce un anti-patrón estructural grave.  |
 | `informational` | Orientación de criterio. Su violación genera fricción, no rotura estructural. |
 
-Solo dos niveles, sin "warning" intermedio. `HR-MODES-001` (Solution mode =
-YAGNI) es la única seed rule `informational`. La severidad gobierna el HALT del
-propose: solo un VIOLATE de una regla `blocking` detiene `/opsx:propose`.
+Solo dos niveles, sin "warning" intermedio — por ejemplo, `HR-ARTIFACTS-001` es `informational`. La
+severidad gobierna el HALT del propose: solo un VIOLATE de una regla `blocking` detiene
+`/opsx:propose`.
 
 ---
 

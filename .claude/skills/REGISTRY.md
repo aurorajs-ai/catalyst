@@ -73,8 +73,8 @@ Angular-specific.
 
 | Skill                               | Trigger                                                                                                                                                                                                                     | Path                                                                 |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `catalyst-component-catalog`        | **Consume** `@aurora/components`: compose UI, generate screens, pick between existing components by reading `*.stories.ts`. Solution mode.                                                                                  | `frontend/.claude/skills/catalyst-component-catalog/SKILL.md`        |
-| `catalyst-component-story-composer` | **Author** stories for `@aurora/components`: add a new component, update a stale story, batch-document. Three-phase procedure (extract facts from `.ts` → demand intent from dev → write + `tsc --noEmit`). Framework mode. | `frontend/.claude/skills/catalyst-component-story-composer/SKILL.md` |
+| `catalyst-component-catalog`        | **Consume** `@aurora/components`: compose UI, generate screens, pick between existing components by reading `*.stories.ts`. Consuming, not authoring.                                                                                  | `frontend/.claude/skills/catalyst-component-catalog/SKILL.md`        |
+| `catalyst-component-story-composer` | **Author** stories for `@aurora/components`: add a new component, update a stale story, batch-document. Three-phase procedure (extract facts from `.ts` → demand intent from dev → write + `tsc --noEmit`). Authoring, not consuming. | `frontend/.claude/skills/catalyst-component-story-composer/SKILL.md` |
 | `catalyst-data-table-management`    | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan)                                                                                                                              | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`    |
 | `catalyst-form-composer-auditor`    | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode)                                                                                                                         | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |
 | `catalyst-widget-creator`           | Publish a dashboard widget: two-path gate (declarative archetype vs bespoke), `defineStatWidget`/`defineChartWidget`/`defineTableWidget`, `WidgetDataSource`, `provideWidget`, CDN icons, i18n in `dashboard` scope. NOT for styling the dashboard grid, tile chrome, spacing, or visual density (`layout-design-system`)         | `frontend/.claude/skills/catalyst-widget-creator/SKILL.md`           |
@@ -151,8 +151,10 @@ evaluate whether the change applies to the other.
 
 ## CLI (`packages/cli/.claude/skills/`)
 
-Generator-specific — **Framework mode only** (Solution mode never touches `packages/cli/`).
-Discovered lazily: these skills enter context the first time a file under `packages/cli/` is read.
+Generator-specific — `packages/cli/` changes on every path, interactive or dispatched; a dispatched
+task that touches it gets its PR marked for human review (`HUMAN_REVIEW_PATHS` in
+`scripts/backlog/guards.ts`; see root `CLAUDE.md`). Discovered lazily: these skills enter context
+the first time a file under `packages/cli/` is read.
 
 ### Code Generation
 

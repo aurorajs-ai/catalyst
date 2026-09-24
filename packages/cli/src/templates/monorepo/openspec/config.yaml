@@ -240,7 +240,7 @@ rules:
       hand-written code, emit the failing-test task BEFORE its implementation task
       (red → green → refactor, per `superpowers:test-driven-development`). EXCLUDE
       tasks that only touch CLI-generated code (`@aurora-catalyst-generated`) —
-      those are tested at the `.eta` template level (Framework mode), never over
+      those are tested at the `.eta` template level, never over
       the regenerable output.
     - Include a SPEC CONFORMITY verification task placed AFTER the last
       implementation task and BEFORE the security-review task (when present) and
@@ -256,8 +256,8 @@ rules:
     - Include a FINAL verification task (after implementation, before archive) to
       be run in FRESH context, NOT by the implementer — `judgment-day` for a
       Complex change (two blind judges → orchestrator verifies every severe
-      finding → fix → one scoped re-judge; add `/code-review high` only when
-      the session runs in Framework mode); a single blind judge
+      finding → fix → one scoped re-judge; add `/code-review high` when the
+      diff touches `packages/`); a single blind judge
       (`judgment-day`, single-judge mode, two if the change touches an
       authorization or data boundary) for a Medium change. Skip only for
       Minor (trivial diff). This keeps the quality gate auditable in
