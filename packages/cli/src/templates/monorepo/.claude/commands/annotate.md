@@ -60,6 +60,7 @@ rather than one element.
 **Read the marks before changing any code.** A change in a `.ts` file makes `ng serve` reload the
 page, and the reload removes the overlay and every mark (measured). The developer waits for the
 overlay to mark the next thing: right after the edit, re-inject it with the one line above, before
-any test, type check or other verification. Then check the result in the browser.
+any test, type check or other verification. If it answers `already active`, `ng serve` has not
+reloaded the page yet: run it again. Then check the result in the browser.
 
 The dev servers keep running after the marks are read. Stop them only when the developer asks.
