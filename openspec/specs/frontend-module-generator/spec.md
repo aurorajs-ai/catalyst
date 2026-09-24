@@ -356,7 +356,14 @@ The generator SHALL provide three Eta partials under
   a toolbar with a Cancel (`router.back()`) button and a Save button
   (`type="submit"`, associated to the form element via the HTML `form`
   attribute) above a `<section hlmCard>` containing `<div hlmCardHeader>` +
-  `<div hlmCardContent><bc-form #f ... /></div>`.
+  `<div hlmCardContent><bc-form #f ... /></div>`. For a module with
+  `hasCustomFields: true`, `view-frame.eta` SHALL NOT emit that
+  `<section hlmCard>`: the form is placed directly below the toolbar and
+  the form component owns its card(s), because whether it renders flat or
+  tabbed is only known at runtime (see `custom-field-value-frontend`). The
+  card the form emits in its flat shape SHALL carry the same header keys
+  (`<ModulePascal>Details`, `<ModulePascal>DetailsDescription`) and the same
+  field-count width class the frame would have emitted.
 - `view-frame-tabbed.eta` — emits the view-mode frame for forms with tabs:
   a toolbar with Cancel/Save buttons above a `<hlm-tabs>` wrapper
   containing `<hlm-tabs-list>` (one trigger per tab with translation key +
@@ -406,6 +413,11 @@ declarations.
 
 - **WHEN** a view-mode detail component template (no tabs) includes `view-frame.eta`
 - **THEN** the rendered output contains `<bc-...-form #f ... />` inside a `<section hlmCard>` and a Save `<button type="submit" form="<mod>-form">` in the toolbar carrying the `[disabled]` gate
+
+#### Scenario: view-frame leaves the card to a hasCustomFields form
+
+- **WHEN** a view-mode detail component template (no tabs) of a `hasCustomFields` module includes `view-frame.eta`
+- **THEN** the rendered output contains `<bc-...-form #f ... />` with no enclosing `<section hlmCard>`, and the rendered form component emits a `<section hlmCard>` with the `<ModulePascal>Details` header in its flat shape
 
 #### Scenario: view-frame-tabbed wraps form in hlm-tabs with N panels
 
@@ -2581,21 +2593,35 @@ visual extras are out of scope.
 ### Requirement: `HlmTabsImports` conditional import
 
 The form template SHALL import `HlmTabsImports` from `@spartan-ng/helm/tabs`
-ONLY when the module declares at least one `widget.tab`. Otherwise the
-import is omitted (zero regression for non-tabbed forms).
+ONLY when the form can render tabs: when the module declares at least one
+`widget.tab` and is not in dialog mode, OR when the module has
+`hasCustomFields: true` and is not in dialog mode (a group with `isTab`
+creates tabs at runtime). The form-embed template SHALL keep importing it
+only for declared `widget.tab`, since it never creates group-tabs.
+Otherwise the import is omitted (zero regression for non-tabbed forms).
 
-The same conditional drives the import of `computed` from `@angular/core`
-(if not already imported for `async-search-select` adapters), used by the
-`<X>HasErrors` computeds.
+The same conditional drives the import of `computed` and `signal` from
+`@angular/core` (if not already imported for another reason), used by the
+`activeTab` signal and the `<X>HasErrors` computeds.
 
 #### Scenario: Tabbed module imports HlmTabsImports
 
 - **WHEN** a module has at least one `widget.tab`
 - **THEN** the emitted form imports `HlmTabsImports` from `@spartan-ng/helm/tabs` AND lists it in the `@Component.imports` array
 
+#### Scenario: A view-mode hasCustomFields module imports HlmTabsImports
+
+- **WHEN** a view-mode module with `hasCustomFields: true` declares no `widget.tab`
+- **THEN** the emitted form imports `HlmTabsImports` AND lists it in the `@Component.imports` array
+
+#### Scenario: A dialog-mode hasCustomFields module does NOT import HlmTabsImports
+
+- **WHEN** a dialog-mode module with `hasCustomFields: true` declares no `widget.tab`
+- **THEN** the emitted form does NOT import `HlmTabsImports`
+
 #### Scenario: Non-tabbed module does NOT import HlmTabsImports
 
-- **WHEN** a module has no `widget.tab` declared anywhere
+- **WHEN** a module has no `widget.tab` declared anywhere and no `hasCustomFields`
 - **THEN** the emitted form does NOT import `HlmTabsImports`
 
 ### Requirement: Dialog mode + tabs declared = warning
@@ -4415,3 +4441,17 @@ SHALL be identical to the output before this change.
 - **WHEN** a relation's target display field is a plain `varchar` column
 - **THEN** the emitted column has the same capability flags as the `table`-i18n case, and is
   byte-identical to the output before this change
+
+### Requirement: A hasCustomFields form compiles and is covered in every tab shape
+
+The generator SHALL keep the generated form and form-embed of a `hasCustomFields` module compiling in each of the three shapes: view mode without `widget.tab`, view mode with `widget.tab`, and dialog mode. Each shape SHALL be covered by a generator test that renders the template and typechecks the output, and each template change of this capability SHALL be asserted by at least one generator test.
+
+#### Scenario: The three shapes typecheck
+
+- **WHEN** the generator test suite renders the form of a `hasCustomFields` module without tabs, with YAML tabs, and in dialog mode
+- **THEN** each rendered form typechecks with no diagnostics
+
+#### Scenario: The generator suite stays green
+
+- **WHEN** `pnpm cli:test` runs after the template changes
+- **THEN** every test passes, including the pre-existing form, tab and custom-field tests
