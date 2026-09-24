@@ -898,7 +898,7 @@ export interface CommonCreateAdministrativeAreaLevel1Input {
     id: string;
     countryId: string;
     code: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name: GraphQLString;
     slug: GraphQLString;
     latitude?: Nullable<GraphQLFloat>;
@@ -911,7 +911,7 @@ export interface CommonUpdateAdministrativeAreaLevel1ByIdInput {
     id: string;
     countryId?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     slug?: Nullable<GraphQLString>;
     latitude?: Nullable<GraphQLFloat>;
@@ -924,7 +924,7 @@ export interface CommonUpdateAdministrativeAreasLevel1Input {
     id?: Nullable<string>;
     countryId?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     slug?: Nullable<GraphQLString>;
     latitude?: Nullable<GraphQLFloat>;
@@ -938,7 +938,7 @@ export interface CommonCreateAdministrativeAreaLevel2Input {
     countryId: string;
     administrativeAreaLevel1Id: string;
     code: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name: GraphQLString;
     slug: GraphQLString;
     latitude?: Nullable<GraphQLFloat>;
@@ -952,7 +952,7 @@ export interface CommonUpdateAdministrativeAreaLevel2ByIdInput {
     countryId?: Nullable<string>;
     administrativeAreaLevel1Id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     slug?: Nullable<GraphQLString>;
     latitude?: Nullable<GraphQLFloat>;
@@ -966,7 +966,7 @@ export interface CommonUpdateAdministrativeAreasLevel2Input {
     countryId?: Nullable<string>;
     administrativeAreaLevel1Id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     slug?: Nullable<GraphQLString>;
     latitude?: Nullable<GraphQLFloat>;
@@ -981,7 +981,7 @@ export interface CommonCreateAdministrativeAreaLevel3Input {
     administrativeAreaLevel1Id: string;
     administrativeAreaLevel2Id: string;
     code: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name: GraphQLString;
     slug: GraphQLString;
     latitude?: Nullable<GraphQLFloat>;
@@ -996,7 +996,7 @@ export interface CommonUpdateAdministrativeAreaLevel3ByIdInput {
     administrativeAreaLevel1Id?: Nullable<string>;
     administrativeAreaLevel2Id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     slug?: Nullable<GraphQLString>;
     latitude?: Nullable<GraphQLFloat>;
@@ -1011,7 +1011,7 @@ export interface CommonUpdateAdministrativeAreasLevel3Input {
     administrativeAreaLevel1Id?: Nullable<string>;
     administrativeAreaLevel2Id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     slug?: Nullable<GraphQLString>;
     latitude?: Nullable<GraphQLFloat>;
@@ -1025,7 +1025,7 @@ export interface CommonCreateCountryInput {
     iso3166Alpha2: GraphQLString;
     iso3166Alpha3: GraphQLString;
     iso3166Numeric: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     prefix?: Nullable<GraphQLString>;
     image?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
@@ -1046,7 +1046,7 @@ export interface CommonUpdateCountryByIdInput {
     iso3166Alpha2?: Nullable<GraphQLString>;
     iso3166Alpha3?: Nullable<GraphQLString>;
     iso3166Numeric?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     prefix?: Nullable<GraphQLString>;
     image?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
@@ -1067,7 +1067,7 @@ export interface CommonUpdateCountriesInput {
     iso3166Alpha2?: Nullable<GraphQLString>;
     iso3166Alpha3?: Nullable<GraphQLString>;
     iso3166Numeric?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     prefix?: Nullable<GraphQLString>;
     image?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
@@ -1090,7 +1090,7 @@ export interface CommonCreateLangInput {
     iso6392: GraphQLString;
     iso6393: GraphQLString;
     ietf: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     dir: CommonLangDirEnum;
     sort?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
@@ -1103,7 +1103,7 @@ export interface CommonUpdateLangByIdInput {
     iso6392?: Nullable<GraphQLString>;
     iso6393?: Nullable<GraphQLString>;
     ietf?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     dir?: Nullable<CommonLangDirEnum>;
     sort?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
@@ -1116,7 +1116,7 @@ export interface CommonUpdateLangsInput {
     iso6392?: Nullable<GraphQLString>;
     iso6393?: Nullable<GraphQLString>;
     ietf?: Nullable<GraphQLString>;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     dir?: Nullable<CommonLangDirEnum>;
     sort?: Nullable<GraphQLInt>;
     isActive?: Nullable<GraphQLBoolean>;
@@ -3508,7 +3508,7 @@ export interface CommonAdministrativeAreaLevel1 {
     countryId: string;
     country?: Nullable<CommonCountry>;
     code: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name: GraphQLString;
     slug: GraphQLString;
     latitude?: Nullable<GraphQLFloat>;
@@ -3528,7 +3528,7 @@ export interface CommonAdministrativeAreaLevel2 {
     administrativeAreaLevel1Id: string;
     administrativeAreaLevel1?: Nullable<CommonAdministrativeAreaLevel1>;
     code: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name: GraphQLString;
     slug: GraphQLString;
     latitude?: Nullable<GraphQLFloat>;
@@ -3550,7 +3550,7 @@ export interface CommonAdministrativeAreaLevel3 {
     administrativeAreaLevel2Id: string;
     administrativeAreaLevel2?: Nullable<CommonAdministrativeAreaLevel2>;
     code: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     name: GraphQLString;
     slug: GraphQLString;
     latitude?: Nullable<GraphQLFloat>;
@@ -3568,7 +3568,7 @@ export interface CommonCountry {
     iso3166Alpha2: GraphQLString;
     iso3166Alpha3: GraphQLString;
     iso3166Numeric: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     prefix?: Nullable<GraphQLString>;
     image?: Nullable<GraphQLString>;
     sort?: Nullable<GraphQLInt>;
@@ -3596,7 +3596,7 @@ export interface CommonLang {
     iso6392: GraphQLString;
     iso6393: GraphQLString;
     ietf: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     dir: CommonLangDirEnum;
     sort?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;
@@ -4538,7 +4538,7 @@ export interface CoreLang {
     iso6392: GraphQLString;
     iso6393: GraphQLString;
     ietf: GraphQLString;
-    customCode?: Nullable<GraphQLString>;
+    externalId?: Nullable<GraphQLString>;
     dir: CoreLangDir;
     sort?: Nullable<GraphQLInt>;
     isActive: GraphQLBoolean;

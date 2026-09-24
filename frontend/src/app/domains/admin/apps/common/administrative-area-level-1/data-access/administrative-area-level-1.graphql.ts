@@ -37,7 +37,7 @@ export const commonAdministrativeAreaLevel1Fields: TypedDocumentNode<
       iso3166Alpha2
       iso3166Alpha3
       iso3166Numeric
-      customCode
+      externalId
       prefix
       image
       sort
@@ -53,7 +53,7 @@ export const commonAdministrativeAreaLevel1Fields: TypedDocumentNode<
       administrativeAreaLevel3
     }
     code
-    customCode
+    externalId
     name
     slug
     latitude

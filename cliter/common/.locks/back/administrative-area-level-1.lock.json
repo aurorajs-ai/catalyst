@@ -69,7 +69,7 @@
       "path": "backend/src/@app/common/administrative-area-level-1/application/update/common-update-administrative-area-level-1-by-id.service.ts"
     },
     {
-      "integrity": "sha1:c6e530d2ca77b60b0d08d8093790eb14d12c7ca6",
+      "integrity": "sha1:9f9b773266ee8fd135a9cd1dbe85991239c26c1b",
       "path": "backend/src/@app/common/administrative-area-level-1/domain/common-administrative-area-level-1.field-schema.ts"
     },
     {
@@ -85,7 +85,7 @@
       "path": "backend/src/@app/common/administrative-area-level-1/infrastructure/drizzle/common-drizzle-administrative-area-level-1.repository.ts"
     },
     {
-      "integrity": "sha1:b92764fb8ab88c6a9a2625f103cf8bd692dbf63d",
+      "integrity": "sha1:bf968f577e9d773518caea0591ba2e661a7248fc",
       "path": "backend/src/@app/common/administrative-area-level-1/infrastructure/drizzle/common-drizzle-administrative-area-level-1.schema.ts"
     },
     {
@@ -133,19 +133,19 @@
       "path": "backend/src/@api/common/administrative-area-level-1/controllers/common-update-administrative-area-level-1-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:f21d05dd9214f66baeeaf222158623bd48b3f6f3",
+      "integrity": "sha1:6caa039bacd456e4d8d081de167e00951209f0c8",
       "path": "backend/src/@api/common/administrative-area-level-1/dto/common-administrative-area-level-1.dto.ts"
     },
     {
-      "integrity": "sha1:643dfe7a618ddc7bbea92b18f017bd3b51314eab",
+      "integrity": "sha1:44b9c2ebd4eaa01eabf0c752d2abfe999cf8688d",
       "path": "backend/src/@api/common/administrative-area-level-1/dto/common-create-administrative-area-level-1.dto.ts"
     },
     {
-      "integrity": "sha1:825ea99ed84af0790d6462368ee9f722dbf7f6d3",
+      "integrity": "sha1:1a4f429daf5569f90064cdcaeeb96836d1ebe5ac",
       "path": "backend/src/@api/common/administrative-area-level-1/dto/common-update-administrative-area-level-1-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:194a51433dffefe5179e58fad55a6296e9a5ef9e",
+      "integrity": "sha1:26b64326c9aa4bac1516c336a2fcdb0966374f93",
       "path": "backend/src/@api/common/administrative-area-level-1/dto/common-update-administrative-areas-level-1.dto.ts"
     },
     {
@@ -153,7 +153,7 @@
       "path": "backend/src/@api/common/administrative-area-level-1/dto/index.ts"
     },
     {
-      "integrity": "sha1:adb95f506058cb4936c3b1ed75f5c96000d8643b",
+      "integrity": "sha1:2f0ad1037992b36cdd408a37ec2b3a089f4cdeee",
       "path": "backend/src/@api/common/administrative-area-level-1/graphql/common-administrative-area-level-1.graphql"
     },
     {

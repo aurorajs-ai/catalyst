@@ -58,13 +58,13 @@ aggregateProperties:
     index: index
     description: |
       IETF language tag (BCP 47) for language and region (e.g., "en-US", "es-ES", "fr-FR", "ja-JP"). Combines language code with region/country code. Used for locale-specific formatting (dates, numbers, currency). Indexed for efficient lookups. Required field.
-  - name: customCode
+  - name: externalId
     type: varchar
     maxLength: 64
     nullable: true
     index: index
     description: |
-      Optional custom code defined by the organization for internal identification. Can be used for legacy system integration or custom business logic. Indexed for efficient lookups.
+      External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Indexed for efficient lookups.
   - name: dir
     type: enum
     enumOptions:

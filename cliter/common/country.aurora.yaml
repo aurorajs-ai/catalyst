@@ -47,13 +47,13 @@ aggregateProperties:
     index: index
     description: |
       ISO 3166-1 numeric country code (three-digit code, e.g., "840", "826", "250"). Numeric standard identifier. Stored as char to preserve leading zeros. Indexed for efficient lookups.
-  - name: customCode
+  - name: externalId
     type: varchar
     maxLength: 64
     nullable: true
     index: index
     description: |
-      Optional custom code defined by the organization for internal identification. Can be used for legacy system integration or custom business logic. Indexed for efficient lookups.
+      External system identifier for integration with platforms outside Aurora, or for legacy system mapping. Indexed for efficient lookups.
   - name: prefix
     type: varchar
     maxLength: 5

@@ -64,12 +64,12 @@ export const getAdministrativeAreaLevel2StandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'customCode',
-      id: 'customCode',
+      accessorKey: 'externalId',
+      id: 'externalId',
       size: 200,
       minSize: 120,
       label: () =>
-        translator?.translate('common.administrative-area-level-2.CustomCode') ?? 'CustomCode',
+        translator?.translate('common.administrative-area-level-2.ExternalId') ?? 'ExternalId',
       sortable: true,
       searchable: true,
       filterable: true,

@@ -40,7 +40,7 @@ function makeLang(overrides: Partial<CoreLang> & { iso6392: string }): CoreLang 
     image: `${overrides.iso6392}.svg`,
     iso6393: overrides.iso6392,
     ietf: overrides.iso6392,
-    customCode: null,
+    externalId: null,
     dir: 'LTR' as CoreLang['dir'],
     sort: 0,
     isActive: true,
@@ -117,10 +117,7 @@ describe('LangService — panel', () => {
 
   it('orders the panel by array position, not by catalog sort', () => {
     setEnvLangs(['en', 'es']);
-    const catalog = [
-      makeLang({ iso6392: 'es', sort: 1 }),
-      makeLang({ iso6392: 'en', sort: 2 }),
-    ];
+    const catalog = [makeLang({ iso6392: 'es', sort: 1 }), makeLang({ iso6392: 'en', sort: 2 })];
 
     const service = makeService(catalog);
 

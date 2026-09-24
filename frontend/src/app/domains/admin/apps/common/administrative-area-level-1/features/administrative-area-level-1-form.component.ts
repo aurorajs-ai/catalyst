@@ -88,14 +88,14 @@ import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/sr
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
-            {{ t('common.administrative-area-level-1.CustomCode') }}
+            {{ t('common.administrative-area-level-1.ExternalId') }}
           </label>
           <input
-            id="customCode"
-            [formField]="signalForm.customCode"
+            id="externalId"
+            [formField]="signalForm.externalId"
             hlmInput
           />
-          @for (error of signalForm.customCode().errors(); track error.kind) {
+          @for (error of signalForm.externalId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -271,7 +271,7 @@ export class AdministrativeAreaLevel1FormComponent {
     id: string | null;
     countryId: string | null;
     code: string;
-    customCode: string;
+    externalId: string;
     name: string;
     slug: string;
     latitude: number | null;
@@ -284,7 +284,7 @@ export class AdministrativeAreaLevel1FormComponent {
       id: init?.id ?? null,
       countryId: init?.countryId ?? null,
       code: init?.code ?? '',
-      customCode: init?.customCode ?? '',
+      externalId: init?.externalId ?? '',
       name: init?.name ?? '',
       slug: init?.slug ?? '',
       latitude: init?.latitude ?? null,
@@ -298,7 +298,7 @@ export class AdministrativeAreaLevel1FormComponent {
     required(path.countryId);
     required(path.code);
     maxLength(path.code, 8);
-    maxLength(path.customCode, 64);
+    maxLength(path.externalId, 64);
     required(path.name);
     maxLength(path.name, 128);
     required(path.slug);

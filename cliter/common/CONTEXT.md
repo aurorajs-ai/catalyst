@@ -41,6 +41,6 @@ Shared infrastructure domain providing reusable entities for geographic data, in
 ## Technical Notes
 
 - **Map Integration**: Countries and administrative areas store lat/lng/zoom/mapType for Google Maps integration.
-- **Custom Codes**: Parallel to ISO codes, customCode fields allow organization-specific identifiers.
+- **External IDs**: Parallel to ISO codes, `externalId` fields allow identifiers from systems outside Aurora.
 - **Fit Types**: FIT_CROP (exact dimensions), FIT_WIDTH (scale to width), FIT_HEIGHT (scale to height), *_FREE_CROP variants allow user-defined crop areas.
 - **Soft Delete**: All entities support soft delete for data preservation.
