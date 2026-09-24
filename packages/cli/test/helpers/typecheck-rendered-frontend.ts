@@ -154,10 +154,6 @@ declare module '@angular/core' {
   export declare function signal<T>(initialValue: T): WritableSignal<T>;
   export declare function computed<T>(fn: () => T): Signal<T>;
   export declare function linkedSignal<T>(fn: () => T): WritableSignal<T>;
-  // T-188 (fix-create-only-disabled-required-input-read): the createOnly
-  // disabled() guard defers its first read of mode/transportMode past
-  // Angular's input-binding pass via effect() — see the generated
-  // createOnlyEditTransport field.
   export interface EffectRef {
     destroy(): void;
   }
