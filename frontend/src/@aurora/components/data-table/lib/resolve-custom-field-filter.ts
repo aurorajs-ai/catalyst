@@ -28,7 +28,10 @@ export interface CustomFieldFilterMeta {
   readonly resolveOptionIds?: (term: string) => string[];
 }
 
-const VALUE_COLUMN_BY_TYPE: Record<Exclude<CustomFieldValueType, 'encrypted'>, CustomFieldValueColumn> = {
+const VALUE_COLUMN_BY_TYPE: Record<
+  Exclude<CustomFieldValueType, 'encrypted'>,
+  CustomFieldValueColumn
+> = {
   text: 'valueText',
   number: 'valueNumber',
   date: 'valueDate',

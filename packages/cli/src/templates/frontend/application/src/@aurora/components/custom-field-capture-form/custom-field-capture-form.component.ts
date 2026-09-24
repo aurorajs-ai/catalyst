@@ -1,9 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { FormField, type FieldTree, type ValidationError } from '@angular/forms/signals';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { TranslocoPipe } from '@jsverse/transloco';
 import {
   provideValidationMessages,
   ValidationMessagePipe,

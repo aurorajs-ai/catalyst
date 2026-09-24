@@ -87,14 +87,18 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'an encrypted input left empty on edit is not sent — the stored value is kept',
-    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
+    definitions: [
+      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+    ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: {},
     expected: [],
   },
   {
     name: 'an optional encrypted input typed as whitespace-only on edit is not sent — a blank never deletes the stored value',
-    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
+    definitions: [
+      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+    ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: { 'enc-1': '   ' },
     expected: [],
@@ -108,14 +112,18 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'a typed encrypted value is sent as the plaintext',
-    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
+    definitions: [
+      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+    ],
     rows: [],
     overrides: { 'enc-1': 's3cr3t-Pa55' },
     expected: [{ definitionId: 'enc-1', value: 's3cr3t-Pa55' }],
   },
   {
     name: 'with a persisted row already on the entity, typing a new encrypted value on edit sends it',
-    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false }],
+    definitions: [
+      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+    ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: { 'enc-1': 'r0tated-Secret' },
     expected: [{ definitionId: 'enc-1', value: 'r0tated-Secret' }],

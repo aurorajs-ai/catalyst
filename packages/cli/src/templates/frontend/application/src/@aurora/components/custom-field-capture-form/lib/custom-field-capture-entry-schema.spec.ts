@@ -185,7 +185,12 @@ describe('customFieldCaptureEntrySchema', () => {
   describe('encrypted required rule reads persistedDefinitionIds (design.md D6)', () => {
     it('a required encrypted definition with its id in the persisted set and an empty value has no error', () => {
       const definitionsById = signal(
-        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+        definitionsMap({
+          definitionId: 'enc-1',
+          type: 'encrypted',
+          label: 'API token',
+          required: true,
+        }),
       );
       const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set(['enc-1']));
       const { signalForm } = mountForm(definitionsById, { 'enc-1': '' }, persistedDefinitionIds);
@@ -195,7 +200,12 @@ describe('customFieldCaptureEntrySchema', () => {
 
     it('the same definition NOT in the persisted set has the required error', () => {
       const definitionsById = signal(
-        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+        definitionsMap({
+          definitionId: 'enc-1',
+          type: 'encrypted',
+          label: 'API token',
+          required: true,
+        }),
       );
       const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
       const { signalForm } = mountForm(definitionsById, { 'enc-1': '' }, persistedDefinitionIds);
@@ -209,10 +219,19 @@ describe('customFieldCaptureEntrySchema', () => {
 
     it('a typed value clears the required error even when the id is not in the persisted set', () => {
       const definitionsById = signal(
-        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+        definitionsMap({
+          definitionId: 'enc-1',
+          type: 'encrypted',
+          label: 'API token',
+          required: true,
+        }),
       );
       const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
-      const { signalForm } = mountForm(definitionsById, { 'enc-1': 's3cr3t' }, persistedDefinitionIds);
+      const { signalForm } = mountForm(
+        definitionsById,
+        { 'enc-1': 's3cr3t' },
+        persistedDefinitionIds,
+      );
 
       expect(signalForm.customFieldValues['enc-1']().errors()).toEqual([]);
     });
@@ -233,7 +252,12 @@ describe('customFieldCaptureEntrySchema', () => {
 
     it('changing the persisted-set signal re-evaluates the rule without rebuilding the form', () => {
       const definitionsById = signal(
-        definitionsMap({ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }),
+        definitionsMap({
+          definitionId: 'enc-1',
+          type: 'encrypted',
+          label: 'API token',
+          required: true,
+        }),
       );
       const persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
       const { signalForm } = mountForm(definitionsById, { 'enc-1': '' }, persistedDefinitionIds);
