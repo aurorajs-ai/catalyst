@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **92**
-  - Activas: 81
+- Reglas totales: **94**
+  - Activas: 83
   - Derogadas: 11
   - Propuestas: 0
 - Archivos: 26
@@ -105,3 +105,5 @@
 | `BR-TOOLS-CUSTOM-FIELD-006` | Obligatoriedad de los campos personalizados al guardar la entidad | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-007` | Un valor de campo personalizado ENCRYPTED se guarda cifrado, ninguna lectura de la API lo devuelve y el formulario de captura no puede vaciarlo | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-008` | El `type` de una definición de campo personalizado es inmutable tras la creación | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-CUSTOM-FIELD-009` | Los grupos, las pestañas-grupo y los campos de un grupo se ordenan por `sort` ascendente, con los nulos al final y el empate resuelto por `rowId` | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-CUSTOM-FIELD-010` | Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
