@@ -24,7 +24,9 @@
     "Type.MULTISELECT": "Multiple select",
     "Type.NUMBER": "Number",
     "Type.SELECT": "Select",
-    "Type.TEXT": "Text"
+    "Type.TEXT": "Text",
+    "Sort": "Sort",
+    "Classes": "Classes"
   },
   "custom-field-entity": {
     "CustomFieldEntity": "Field entity",
@@ -51,7 +53,9 @@
     "SearchText": "Search text",
     "Sort": "Sort",
     "Title": "Custom field groups",
-    "TranslatedLocales": "Translated locales"
+    "TranslatedLocales": "Translated locales",
+    "IsTab": "Tab",
+    "HeaderClasses": "Header classes"
   },
   "custom-field-option": {
     "Code": "Code",

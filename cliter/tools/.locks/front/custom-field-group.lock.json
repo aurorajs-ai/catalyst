@@ -5,7 +5,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
     },
     {
-      "integrity": "sha1:dbcced7bd6a4e7714ae0707399931301111e5713",
+      "integrity": "sha1:0a7688e49cf3a1b517fab98f0494b42afbfdb2d7",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/custom-field-group.columns.ts"
     },
     {
@@ -13,7 +13,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.detail-config.ts"
     },
     {
-      "integrity": "sha1:600e34e7988f451f7583794d6a2746a28cda1a20",
+      "integrity": "sha1:eebbd8e167193a45d241550aba575e24d0716027",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/custom-field-group.graphql.ts"
     },
     {
@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/data-access/index.ts"
     },
     {
-      "integrity": "sha1:01c9ba8e30080afa565f6920cce10d7eddb178eb",
+      "integrity": "sha1:2088d0d9ccfde9af0180c63bda354222053281af",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-detail.component.ts"
     },
     {
-      "integrity": "sha1:360aafa5aa40b9c630c0f39fc6cf2db2a4998f82",
+      "integrity": "sha1:0be30895362e30f94f5a538d8858fd790977e4d0",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-form.component.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list-translations-cell.component.ts"
     },
     {
-      "integrity": "sha1:4bd8fb2bae4b29e8e8edcde0cd4eb25515d16809",
+      "integrity": "sha1:73d216c318b4b3c4a455bdaaa24dcfb26c881e9b",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-group/features/custom-field-group-list.component.ts"
     },
     {

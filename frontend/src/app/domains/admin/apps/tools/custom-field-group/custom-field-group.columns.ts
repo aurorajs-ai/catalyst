@@ -2,9 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-group.aurora.yaml
  */
-import { resolveI18nValue, type DataTableColumnDef } from '@aurora';
+import { BooleanCell, resolveI18nValue, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
 
 export const getCustomFieldGroupStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -64,9 +65,32 @@ export const getCustomFieldGroupStandaloneColumns = (properties?: {
     {
       accessorKey: 'icon',
       id: 'icon',
-      size: 200,
-      minSize: 120,
+      size: 300,
+      minSize: 160,
       label: () => translator?.translate('tools.custom-field-group.Icon') ?? 'Icon',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'isTab',
+      id: 'isTab',
+      size: 100,
+      label: () => translator?.translate('tools.custom-field-group.IsTab') ?? 'IsTab',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'headerClasses',
+      id: 'headerClasses',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('tools.custom-field-group.HeaderClasses') ?? 'HeaderClasses',
       sortable: true,
       searchable: true,
       filterable: true,

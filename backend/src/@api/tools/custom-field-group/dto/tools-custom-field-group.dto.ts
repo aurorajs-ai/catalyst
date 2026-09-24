@@ -36,16 +36,30 @@ export class ToolsCustomFieldGroupDto {
   @ApiProperty({
     type: Number,
     description:
-      "Display order of this group's section among the other custom-field-group sections rendered on a consuming entity's form. Lower numbers appear first. NULL falls back to alphabetical/creation order.",
+      "Display order of this group among the other custom-field-group sections or group-tabs rendered on a consuming entity's form. Ascending, NULLs last (after every group that has a sort), ties broken by rowId ascending.",
   })
   sort?: number;
 
   @ApiProperty({
     type: String,
     description:
-      "Icon identifier (a lucide icon name) shown next to the group's section header on the consuming entity's form. NULL renders the section without an icon.",
+      "Image URL shown as an <img> next to the group's label — on its tab trigger when isTab is true, or in its section header otherwise. No longer an icon-set name. NULL renders the label without an image. maxLength 2046 is the byte-optimized URL length ceiling (catalyst-schema/types-reference.md).",
   })
   icon?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      "Whether this group renders as its own tab on the consuming entity's form instead of a section below the static fields. Placement (which forms create group-tabs, where non-tab groups render, the dialog/form-embed fallback to a section) is owned by the custom-field-value-frontend capability, not by this flag alone. Defaults to false: a new group is a section, never a tab, until an administrator opts it in.",
+  })
+  isTab: boolean;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "CSS utility classes merged over the default section-header classes when this group renders as a section (isTab: false, or isTab: true rendered as a section in a dialog/form-embed). Ignored when the group renders as a tab, because the tab panel's own card title already carries the header. NULL keeps the default header classes unchanged.",
+  })
+  headerClasses?: string;
 
   @ApiProperty({
     type: Array,

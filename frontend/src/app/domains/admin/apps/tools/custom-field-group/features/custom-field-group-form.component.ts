@@ -8,6 +8,7 @@ import { MultipleSearchSelect, Option, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { type ToolsCustomFieldGroup } from '@src/src/app/aurora.types';
 import { environment } from 'environments/environment';
 
@@ -19,6 +20,7 @@ import { environment } from 'environments/environment';
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
+    HlmSwitchImports,
     MultipleSearchSelect,
   ],
   providers: [provideTranslocoScope('tools')],
@@ -84,7 +86,7 @@ import { environment } from 'environments/environment';
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('tools.custom-field-group.Icon') }}
           </label>
@@ -94,6 +96,43 @@ import { environment } from 'environments/environment';
             hlmInput
           />
           @for (error of signalForm.icon().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
+          <label
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
+          >
+            <hlm-switch
+              class="mr-2"
+              [formField]="signalForm.isTab"
+              inputId="isTab"
+            />
+            {{ t('tools.custom-field-group.IsTab') }}
+          </label>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('tools.custom-field-group.HeaderClasses') }}
+          </label>
+          <input
+            id="headerClasses"
+            [formField]="signalForm.headerClasses"
+            hlmInput
+          />
+          @for (error of signalForm.headerClasses().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -145,6 +184,8 @@ export class CustomFieldGroupFormComponent {
     label: string;
     sort: number | null;
     icon: string;
+    isTab: boolean;
+    headerClasses: string;
     entityTypes: string[];
   }>(() => {
     const init = this.initial();
@@ -155,6 +196,8 @@ export class CustomFieldGroupFormComponent {
       label: labelMap[this.editLang()] ?? labelMap[environment.lang.base] ?? '',
       sort: init?.sort ?? null,
       icon: init?.icon ?? '',
+      isTab: init?.isTab ?? false,
+      headerClasses: init?.headerClasses ?? '',
       entityTypes: (init?.entityTypes ?? []).flatMap((v) => (v != null ? [v] : [])),
     };
   });
@@ -163,11 +206,14 @@ export class CustomFieldGroupFormComponent {
     required(path.code);
     maxLength(path.code, 64);
     maxLength(path.label, 128);
-    maxLength(path.icon, 64);
+    maxLength(path.icon, 2046);
+    maxLength(path.headerClasses, 510);
     disabled(path.id, { when: () => this.disableNotI18nFields() });
     disabled(path.code, { when: () => this.disableNotI18nFields() });
     disabled(path.sort, { when: () => this.disableNotI18nFields() });
     disabled(path.icon, { when: () => this.disableNotI18nFields() });
+    disabled(path.isTab, { when: () => this.disableNotI18nFields() });
+    disabled(path.headerClasses, { when: () => this.disableNotI18nFields() });
     disabled(path.entityTypes, { when: () => this.disableNotI18nFields() });
   });
 

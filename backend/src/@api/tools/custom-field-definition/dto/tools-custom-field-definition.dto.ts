@@ -87,6 +87,20 @@ export class ToolsCustomFieldDefinitionDto {
   filterable: boolean;
 
   @ApiProperty({
+    type: Number,
+    description:
+      "Display order of this definition among the other definitions of its group, on the consuming entity's form. Ascending, NULLs last (after every definition that has a sort), ties broken by rowId ascending — the same type and comparator as custom_field_group.sort, so both orders share one ordering rule.",
+  })
+  sort?: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "CSS utility classes merged over the definition type's default width classes on the consuming entity's form (the merge, owned by custom-field-value-frontend, lets an administrator class win only where it conflicts with the default, e.g. md:col-span-4 replaces the default md width without losing col-span-12). NULL keeps the default width classes unchanged.",
+  })
+  classes?: string;
+
+  @ApiProperty({
     type: String,
     description:
       'Timestamp when the record was created. Automatically set by the system. Part of the audit trail.',

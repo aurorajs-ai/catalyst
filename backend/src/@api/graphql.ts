@@ -2387,6 +2387,8 @@ export interface ToolsCreateCustomFieldDefinitionInput {
     required: GraphQLBoolean;
     searchable: GraphQLBoolean;
     filterable: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
+    classes?: Nullable<GraphQLString>;
 }
 
 export interface ToolsUpdateCustomFieldDefinitionByIdInput {
@@ -2398,6 +2400,8 @@ export interface ToolsUpdateCustomFieldDefinitionByIdInput {
     required?: Nullable<GraphQLBoolean>;
     searchable?: Nullable<GraphQLBoolean>;
     filterable?: Nullable<GraphQLBoolean>;
+    sort?: Nullable<GraphQLInt>;
+    classes?: Nullable<GraphQLString>;
 }
 
 export interface ToolsUpdateCustomFieldDefinitionsInput {
@@ -2409,6 +2413,8 @@ export interface ToolsUpdateCustomFieldDefinitionsInput {
     required?: Nullable<GraphQLBoolean>;
     searchable?: Nullable<GraphQLBoolean>;
     filterable?: Nullable<GraphQLBoolean>;
+    sort?: Nullable<GraphQLInt>;
+    classes?: Nullable<GraphQLString>;
 }
 
 export interface ToolsCreateCustomFieldEntityInput {
@@ -2438,6 +2444,8 @@ export interface ToolsCreateCustomFieldGroupInput {
     labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
+    isTab: GraphQLBoolean;
+    headerClasses?: Nullable<GraphQLString>;
     entityTypes?: Nullable<GraphQLString[]>;
 }
 
@@ -2447,6 +2455,8 @@ export interface ToolsUpdateCustomFieldGroupByIdInput {
     labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
+    isTab?: Nullable<GraphQLBoolean>;
+    headerClasses?: Nullable<GraphQLString>;
     entityTypes?: Nullable<GraphQLString[]>;
 }
 
@@ -2456,6 +2466,8 @@ export interface ToolsUpdateCustomFieldGroupsInput {
     labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
+    isTab?: Nullable<GraphQLBoolean>;
+    headerClasses?: Nullable<GraphQLString>;
     entityTypes?: Nullable<GraphQLString[]>;
 }
 
@@ -4422,6 +4434,8 @@ export interface ToolsCustomFieldDefinition {
     required: GraphQLBoolean;
     searchable: GraphQLBoolean;
     filterable: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
+    classes?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4446,6 +4460,8 @@ export interface ToolsCustomFieldGroup {
     labelI18n?: Nullable<JSON>;
     sort?: Nullable<GraphQLInt>;
     icon?: Nullable<GraphQLString>;
+    isTab: GraphQLBoolean;
+    headerClasses?: Nullable<GraphQLString>;
     entityTypes?: Nullable<GraphQLString[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;

@@ -28,6 +28,8 @@ export const toolsCustomFieldDefinitionTable = pgTable(
     required: boolean('required').notNull().default(false),
     searchable: boolean('searchable').notNull().default(false),
     filterable: boolean('filterable').notNull().default(false),
+    sort: smallint('sort'),
+    classes: varchar('classes', { length: 510 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
