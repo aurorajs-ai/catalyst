@@ -1,9 +1,10 @@
 ---
 id: T-191
 title: Renombrar customCode a externalId en los módulos de common
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-24 17:13'
+updated_date: '2026-09-24 17:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
