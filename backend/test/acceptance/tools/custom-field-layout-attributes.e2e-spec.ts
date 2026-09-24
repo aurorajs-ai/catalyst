@@ -1,8 +1,6 @@
 /**
- * e2e — RED for add-custom-field-layout (T-185): the `custom-fields` delta this change adds to
- * `tools/custom-field-group` and `tools/custom-field-definition` — `isTab`, `headerClasses`, an
- * `icon` widened to an image URL, and a definition's `sort`/`classes`. None of these exist yet on
- * the GraphQL contract or the Drizzle schema; every case below fails until tasks 2.1-2.3 land.
+ * e2e — the layout attributes of `tools/custom-field-group` and `tools/custom-field-definition`:
+ * `isTab`, `headerClasses`, an `icon` holding an image URL, and a definition's `sort`/`classes`.
  *
  * `isTab` is `nullable: false` with `defaultValue: false` in the YAML — like the sibling
  * required/searchable/filterable booleans already on custom-field-definition, the generator
@@ -19,7 +17,7 @@
  */
 
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
-import { DRIZZLE_CONNECTION, type DrizzleDatabaseLike } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';

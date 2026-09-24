@@ -67,7 +67,7 @@ Runner: `pnpm --filter aurora-front test -- --include 'src/@aurora/components/cu
   Evidence (2026-09-24): every requirement implemented except two partials, both fixed in `bdc37b31a` — the `isTab` create scenario corrected to the generated contract (the YAML declares `nullable: false`, so the create input requires it), and the untested `(tabActivated)` binding and view-frame form tag pinned in the generator test; the same commit pins the `isTab` split filters and the equal-sort rowId tie-break, each shown to fail under its mutation.
 - [x] 9.2 FINAL verification (Complex, Framework mode): `judgment-day` with two blind judges in FRESH context, not the implementer; the orchestrator verifies every severe finding against the code, fixes the confirmed ones, and runs one scoped re-judge. Add `/code-review high`. Each judge checks test quality: every new test must fail if the logic it covers is broken.
 - [x] 9.3 Regenerate the packager mirror with `node scripts/packager/publish.mjs` (never hand-edit `packages/cli/src/templates/{frontend,backend,monorepo}`). Verify: `pnpm test:packager` passes and `git status --porcelain packages/cli/src/templates` shows only mirrored files of this change.
-- [ ] 9.4 Tick every T-185 acceptance criterion (AC #1–#8) in the Backlog task with its evidence (test file and name, command output, observation from 8.3) before opening the PR to `main`; write the PR in Spanish. Verify: all eight are ticked with evidence.
+- [x] 9.4 Tick every T-185 acceptance criterion (AC #1–#8) in the Backlog task with its evidence (test file and name, command output, observation from 8.3) before opening the PR to `main`; write the PR in Spanish. Verify: all eight are ticked with evidence.
 
 ## 10. After archive
 
