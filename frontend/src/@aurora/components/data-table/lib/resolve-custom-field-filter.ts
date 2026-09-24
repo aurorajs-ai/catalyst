@@ -20,12 +20,18 @@ import {
  * `custom-field-column.ts`, and this module depends on both).
  */
 export interface CustomFieldFilterMeta {
-  readonly type: CustomFieldValueType;
+  // No synthetic column ever exists for an ENCRYPTED definition (mergeCustomFieldColumns filters
+  // it out before this map is built), so this excludes it — the compiler rejects an encrypted
+  // filter target at every call site instead of a runtime check catching it here.
+  readonly type: Exclude<CustomFieldValueType, 'encrypted'>;
   /** select/multiselect ONLY — client-side term→optionId(s) resolver. */
   readonly resolveOptionIds?: (term: string) => string[];
 }
 
-const VALUE_COLUMN_BY_TYPE: Record<CustomFieldValueType, CustomFieldValueColumn> = {
+const VALUE_COLUMN_BY_TYPE: Record<
+  Exclude<CustomFieldValueType, 'encrypted'>,
+  CustomFieldValueColumn
+> = {
   text: 'valueText',
   number: 'valueNumber',
   date: 'valueDate',

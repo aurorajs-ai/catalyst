@@ -14,7 +14,7 @@ Developer and operations tooling for database management, configuration, and int
 | webhook-log | Append-only audit log for incoming webhook requests. Records URL, headers, and body of each webhook invocation for debugging and compliance. |
 | key-value | Application-wide configuration store. Supports multiple data types (string, number, boolean, date, object, array, secret) with caching and activation control. |
 | custom-field-group | Visual section rendered on a consuming entity's form and reuse unit for its definitions. Associates to N entities via its own `entityTypes` array (aggregateName strings, array-contains resolution). |
-| custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
+| custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is fixed at creation (`createOnly`) — an update cannot change it, since existing rows would be left in the old value column, unreadable under a new one. ENCRYPTED is stored as ciphertext (`value_encrypted`), masked on every read, and never searchable/filterable/sortable. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries an immutable machine `code` plus a translatable label. |
 | custom-field-entity | Registry of aggregates enabled for custom-field association, self-registered at boot by each consuming BC through `IToolsCustomFieldEntityRegistrar`. Populates the `custom-field-group` form's `entityTypes` selector. |
 
@@ -31,7 +31,9 @@ seeder.
   every value in ONE database transaction. Each value is validated, fail-closed, through
   `IToolsCustomFieldDefinitionReader` before any write: an unknown or unassociated `definitionId`
   is rejected, and each value is type-checked against its definition (NUMBER rounded to `scale`;
-  SELECT/MULTISELECT option ids checked against `listActiveOptionIds`).
+  SELECT/MULTISELECT option ids checked against `listActiveOptionIds`; ENCRYPTED — a string —
+  encrypted exactly once into `value_encrypted`, never returned by any read, recoverable only
+  server-side through the value repository plus `Crypt.decryptWithAuroraPrivateKey`).
 - **Required semantics.** `create` rejects a missing required definition. `updateById` evaluates
   the RESULTING state — persisted values merged with submitted ones, where a submitted `null`
   deletes and an unsubmitted definition is left untouched — even when the update sends no

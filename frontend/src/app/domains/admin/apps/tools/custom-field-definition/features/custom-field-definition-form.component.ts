@@ -143,6 +143,9 @@ import { environment } from 'environments/environment';
               <hlm-select-item value="MULTISELECT">
                 {{ t('tools.custom-field-definition.Type.MULTISELECT') }}
               </hlm-select-item>
+              <hlm-select-item value="ENCRYPTED">
+                {{ t('tools.custom-field-definition.Type.ENCRYPTED') }}
+              </hlm-select-item>
             </hlm-select-content>
           </hlm-select>
           @for (error of signalForm.type().errors(); track error.kind) {
@@ -170,6 +173,14 @@ import { environment } from 'environments/environment';
           }
         </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
           <label
             class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
             hlmFieldLabel
@@ -184,6 +195,14 @@ import { environment } from 'environments/environment';
         </hlm-field>
 
         <hlm-field class="col-span-12 pt-9 md:col-span-3">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
           <label
             class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
             hlmFieldLabel
@@ -198,6 +217,14 @@ import { environment } from 'environments/environment';
         </hlm-field>
 
         <hlm-field class="col-span-12 pt-9 md:col-span-9">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
           <label
             class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
             hlmFieldLabel
@@ -218,6 +245,18 @@ export class CustomFieldDefinitionFormComponent {
   // inputs
   readonly initial = input<ToolsCustomFieldDefinition | null>(null);
   readonly mode = input.required<'new' | 'edit'>();
+  // createOnly (add-create-only-property-semantics): distinct from `mode`,
+  // which stays the ROUTE/presentation mode — it drives the verb and title
+  // upstream (view-frame.eta, the detail shell's breadcrumb) and is
+  // untouched by this input. `transportMode`, when bound, is the mode this
+  // save actually travels as. The two diverge on an embedded-i18n
+  // aggregate's "create the first translation of an EXISTING row" route
+  // (`new/:id/:langId`): the route mode is 'new', but the row already
+  // exists, so the save goes out as an update. Optional and always
+  // declared (like `mode`) — falls back to `mode()` wherever the caller has
+  // nothing different to report, which is every non-i18n or table-strategy
+  // caller.
+  readonly transportMode = input<'new' | 'edit'>();
   // D3: true while editing a translation whose language is not the base one —
   // disables every field in getNotI18nProperties (only the isI18n fields stay editable).
   readonly disableNotI18nFields = input<boolean>(false);
@@ -273,6 +312,7 @@ export class CustomFieldDefinitionFormComponent {
     disabled(path.required, { when: () => this.disableNotI18nFields() });
     disabled(path.searchable, { when: () => this.disableNotI18nFields() });
     disabled(path.filterable, { when: () => this.disableNotI18nFields() });
+    disabled(path.type, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
   });
 
   submit(): void {
@@ -284,7 +324,11 @@ export class CustomFieldDefinitionFormComponent {
       } else {
         delete labelI18n[this.editLang()];
       }
-      this.save.emit({ ...rest, labelI18n } as unknown as ToolsCustomFieldDefinition);
+      const { type, ...createOnlyRest } = rest;
+      this.save.emit({
+        ...((this.transportMode() ?? this.mode()) === 'edit' ? createOnlyRest : rest),
+        labelI18n,
+      } as unknown as ToolsCustomFieldDefinition);
     });
   }
 }

@@ -187,7 +187,8 @@ export enum ToolsCustomFieldDefinitionTypeEnum {
     DATE = "DATE",
     BOOLEAN = "BOOLEAN",
     SELECT = "SELECT",
-    MULTISELECT = "MULTISELECT"
+    MULTISELECT = "MULTISELECT",
+    ENCRYPTED = "ENCRYPTED"
 }
 
 export enum ToolsKeyValueTypeEnum {
@@ -2393,7 +2394,6 @@ export interface ToolsUpdateCustomFieldDefinitionByIdInput {
     key?: Nullable<GraphQLString>;
     groupId?: Nullable<string>;
     labelI18n?: Nullable<JSON>;
-    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
     scale?: Nullable<GraphQLInt>;
     required?: Nullable<GraphQLBoolean>;
     searchable?: Nullable<GraphQLBoolean>;
@@ -2405,7 +2405,6 @@ export interface ToolsUpdateCustomFieldDefinitionsInput {
     key?: Nullable<GraphQLString>;
     groupId?: Nullable<string>;
     labelI18n?: Nullable<JSON>;
-    type?: Nullable<ToolsCustomFieldDefinitionTypeEnum>;
     scale?: Nullable<GraphQLInt>;
     required?: Nullable<GraphQLBoolean>;
     searchable?: Nullable<GraphQLBoolean>;
@@ -3648,6 +3647,7 @@ export interface FixtureCustomFieldChildCustomFieldValue {
     valueBoolean?: Nullable<GraphQLBoolean>;
     valueOptionId?: Nullable<string>;
     valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
 }
@@ -3676,6 +3676,7 @@ export interface FixtureCustomFieldParentCustomFieldValue {
     valueBoolean?: Nullable<GraphQLBoolean>;
     valueOptionId?: Nullable<string>;
     valueOptionIds?: Nullable<string[]>;
+    valueEncrypted?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
 }

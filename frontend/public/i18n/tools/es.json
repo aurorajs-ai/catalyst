@@ -20,6 +20,7 @@
     "Type": "Tipo",
     "Type.BOOLEAN": "Booleano",
     "Type.DATE": "Fecha",
+    "Type.ENCRYPTED": "Cifrado",
     "Type.MULTISELECT": "Selección múltiple",
     "Type.NUMBER": "Número",
     "Type.SELECT": "Selección",

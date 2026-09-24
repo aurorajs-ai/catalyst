@@ -88,6 +88,10 @@ export function mergeCustomFieldColumns<T>(
 
   const syntheticColumns = definitions
     .filter((definition) => scope.has(definition.groupId))
+    // An ENCRYPTED definition gets NO column at all — no read ever returns the value, so a
+    // column would always render an empty cell. Filtered out here, before ANY column-shape
+    // decision, so it never reaches buildSearchWhere/buildFilterWhere and never reaches where.
+    .filter((definition) => definition.type !== 'encrypted')
     .map((definition) => toSyntheticColumn<T>(definition));
 
   return [...staticColumns, ...syntheticColumns];

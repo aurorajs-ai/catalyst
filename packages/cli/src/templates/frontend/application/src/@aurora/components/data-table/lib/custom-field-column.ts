@@ -72,6 +72,10 @@ export function pickCustomFieldValue(
       return row.valueOptionId ?? undefined;
     case 'multiselect':
       return row.valueOptionIds ?? undefined;
+    case 'encrypted':
+      // No typed column to read: the API never returns the stored value (masked on every
+      // format pass), so the row never carries one (design.md D4).
+      return undefined;
   }
 }
 

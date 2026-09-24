@@ -193,6 +193,10 @@ export function getCustomFieldValueProperties(schema: ModuleDefinitionSchema): P
       nullable: true,
       type: 'array',
     },
+    // add-encrypted-custom-field-type, design.md D1: a dedicated ciphertext column, masked on
+    // every read (encrypted type handler) and rejected in any where/order/aggregation dot-path
+    // (masked-property query guard) — no index, like valueText.
+    { name: 'valueEncrypted', nullable: true, type: 'encrypted' },
     { name: 'createdAt', nullable: true, type: 'timestamp' },
     { name: 'updatedAt', nullable: true, type: 'timestamp' },
   ];

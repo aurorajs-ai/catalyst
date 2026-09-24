@@ -36,13 +36,16 @@ export const ColumnAlign = {
 export type ColumnAlign = ValueOf<typeof ColumnAlign>;
 
 /**
- * The six supported custom-field data types (`tools` BC's
+ * The seven supported custom-field data types (`tools` BC's
  * `custom_field_definition.type` enum, lowercased for frontend use). Drives
  * which typed value column (`valueText`/`valueNumber`/`valueDate`/
  * `valueBoolean`/`valueOptionId`/`valueOptionIds`) a synthetic column's
- * `where` fragment targets (design.md D4).
+ * `where` fragment targets (design.md D4). `encrypted` (add-encrypted-custom-field-type) has
+ * NO typed value column of its own here on purpose: the API never returns the stored value, so
+ * it never reaches a synthetic list column, a filter or a search predicate.
  */
-export type CustomFieldValueType = 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect';
+export type CustomFieldValueType =
+  'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect' | 'encrypted';
 
 /**
  * Marks a column as SYNTHETIC — merged in at runtime from an active

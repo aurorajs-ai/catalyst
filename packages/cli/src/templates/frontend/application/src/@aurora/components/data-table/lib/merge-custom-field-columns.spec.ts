@@ -112,6 +112,27 @@ describe('mergeCustomFieldColumns', () => {
     expect(byId['customField.d-multi'].searchable).toBe(true);
   });
 
+  // No synthetic column at all for an ENCRYPTED definition — the API never returns the value,
+  // so a column would always render an empty cell. mergeCustomFieldColumns filters it out
+  // before mapping, regardless of its searchable/filterable flags.
+  it('produces NO synthetic column for an encrypted definition, even with searchable/filterable true', () => {
+    const merged = mergeCustomFieldColumns(
+      staticColumns,
+      [
+        definition({
+          definitionId: 'd-enc',
+          type: 'encrypted',
+          searchable: true,
+          filterable: true,
+        }),
+      ],
+      ['group-1'],
+    );
+
+    expect(merged).toEqual(staticColumns);
+    expect(merged.some((col) => col.id === 'customField.d-enc')).toBe(false);
+  });
+
   it('forces searchable: false for number/date/boolean even when the definition marks searchable: true (type mismatch guard)', () => {
     const merged = mergeCustomFieldColumns(
       staticColumns,

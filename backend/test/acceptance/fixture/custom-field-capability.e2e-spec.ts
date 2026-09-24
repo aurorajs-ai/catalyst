@@ -43,6 +43,7 @@ import { FixtureDrizzleCustomFieldParentCustomFieldValueRepository } from '@app/
 import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
 import {
   AuditingRunner,
+  Crypt,
   DRIZZLE_CONNECTION,
   DrizzleCriteria,
   type DrizzleDatabaseLike,
@@ -73,6 +74,7 @@ const CHILD_DELETE = 'fixture.customFieldChild.delete';
 const TOOLS_GROUP_CREATE = 'tools.customFieldGroup.create';
 const TOOLS_DEFINITION_CREATE = 'tools.customFieldDefinition.create';
 const TOOLS_DEFINITION_UPDATE = 'tools.customFieldDefinition.update';
+const TOOLS_DEFINITION_GET = 'tools.customFieldDefinition.get';
 const TOOLS_OPTION_CREATE = 'tools.customFieldOption.create';
 
 const RUN_KEY = randomUUID().slice(0, 8);
@@ -91,6 +93,12 @@ const MULTI_OPTION_B_ID = randomUUID(); // MULTI_DEF option
 
 const UNASSOCIATED_GROUP_ID = randomUUID(); // entityTypes: ['SomeOtherEntity'] — never matches fixture
 const UNASSOCIATED_DEF_ID = randomUUID();
+
+// add-encrypted-custom-field-type: created directly as required in the LAST describe block, well
+// after the group's own required TEXT/LATE_REQUIRED definitions — every row that must satisfy it
+// is created inside that same block, so no earlier test in this file is affected.
+const ENC_REQ_DEF_ID = randomUUID(); // ENCRYPTED, required: true
+const ENC_OPT_DEF_ID = randomUUID(); // ENCRYPTED, required: false
 
 // ── FixtureCustomFieldParent rows ────────────────────────────────────────────────────────────
 const PARENT_RW_ID = randomUUID();
@@ -115,6 +123,8 @@ const PARENT_FILTER_B_ID = randomUUID(); // SELECT_DEF = OPTION_B, valueText con
 const PARENT_FILTER_C_ID = randomUUID(); // SELECT_DEF = OPTION_A, valueText contains 'Alpha' too
 const PARENT_LATE_ID = randomUUID();
 const PARENT_DELETE_ID = randomUUID(); // deleted by id — value rows must cascade (T-163 fix 1)
+const PARENT_ENCRYPTED_ID = randomUUID(); // encrypted write/read/decrypt round trip
+const PARENT_ENCRYPTED_WRONG_TYPE_ID = randomUUID(); // create rejected — must NEVER persist
 
 // ── FixtureCustomFieldChild rows ─────────────────────────────────────────────────────────────
 const CHILD_RW_ID = randomUUID();
@@ -135,6 +145,7 @@ const CHILD_FILTER_A_ID = randomUUID();
 const CHILD_FILTER_B_ID = randomUUID();
 const CHILD_LATE_ID = randomUUID();
 const CHILD_DELETE_ID = randomUUID(); // deleted by id — value rows must cascade (T-163 fix 1)
+const CHILD_ENCRYPTED_ID = randomUUID(); // encrypted write/read/decrypt round trip
 
 const ACCOUNT_ID = randomUUID();
 
@@ -282,6 +293,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         TOOLS_GROUP_CREATE,
         TOOLS_DEFINITION_CREATE,
         TOOLS_DEFINITION_UPDATE,
+        TOOLS_DEFINITION_GET,
         TOOLS_OPTION_CREATE,
       ],
     });
@@ -444,6 +456,8 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       PARENT_FILTER_C_ID,
       PARENT_LATE_ID,
       PARENT_DELETE_ID,
+      PARENT_ENCRYPTED_ID,
+      PARENT_ENCRYPTED_WRONG_TYPE_ID,
     ];
     const allChildIds = [
       CHILD_RW_ID,
@@ -464,6 +478,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       CHILD_FILTER_B_ID,
       CHILD_LATE_ID,
       CHILD_DELETE_ID,
+      CHILD_ENCRYPTED_ID,
     ];
 
     if (db) {
@@ -474,7 +489,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
         sql`DELETE FROM fixture_custom_field_parent_i18n WHERE custom_field_parent_id IN (${sqlIdList(allParentIds)})`,
         sql`DELETE FROM fixture_custom_field_parent WHERE id IN (${sqlIdList(allParentIds)})`,
         sql`DELETE FROM tools_custom_field_option WHERE id IN (${OPTION_A_ID}, ${OPTION_B_ID}, ${MULTI_OPTION_A_ID}, ${MULTI_OPTION_B_ID})`,
-        sql`DELETE FROM tools_custom_field_definition WHERE id IN (${REQ_TEXT_DEF_ID}, ${NUMBER_DEF_ID}, ${SELECT_DEF_ID}, ${MULTI_DEF_ID}, ${LATE_REQUIRED_DEF_ID}, ${UNASSOCIATED_DEF_ID})`,
+        sql`DELETE FROM tools_custom_field_definition WHERE id IN (${REQ_TEXT_DEF_ID}, ${NUMBER_DEF_ID}, ${SELECT_DEF_ID}, ${MULTI_DEF_ID}, ${LATE_REQUIRED_DEF_ID}, ${UNASSOCIATED_DEF_ID}, ${ENC_REQ_DEF_ID}, ${ENC_OPT_DEF_ID})`,
         sql`DELETE FROM tools_custom_field_group WHERE id IN (${GROUP_ID}, ${UNASSOCIATED_GROUP_ID})`,
         sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`,
       ];
@@ -1688,6 +1703,565 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       }[];
       const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
       expect(byDef[LATE_REQUIRED_DEF_ID].valueText).toBe('now filled');
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  // ENCRYPTED custom fields: stored as ciphertext, masked on every read (GraphQL and REST),
+  // recovered server-side through the value repository, and rejected as a
+  // where/order/aggregation target by the masked-property query guard. DELIBERATELY LAST:
+  // LATE_REQUIRED_DEF_ID is already required for both entity types from the previous block, so
+  // every create/update below supplies it too, alongside the new required ENCRYPTED definition
+  // created in THIS block's own beforeAll — nothing before this point needs to know about it.
+  // ════════════════════════════════════════════════════════════════════════════════════════
+  describe('encrypted custom fields — ciphertext storage, masked reads, server-side recovery', () => {
+    let parentValueRepository: FixtureDrizzleCustomFieldParentCustomFieldValueRepository;
+    let childValueRepository: FixtureDrizzleCustomFieldChildCustomFieldValueRepository;
+
+    beforeAll(async () => {
+      parentValueRepository = app.get(FixtureDrizzleCustomFieldParentCustomFieldValueRepository);
+      childValueRepository = app.get(FixtureDrizzleCustomFieldChildCustomFieldValueRepository);
+
+      const createEncryptedDefinition = async (id: string, key: string, required: boolean) => {
+        await toolsRequest(
+          `mutation ($payload: ToolsCreateCustomFieldDefinitionInput!) {
+            toolsCreateCustomFieldDefinition(payload: $payload) { id }
+          }`,
+          {
+            payload: {
+              id,
+              key,
+              groupId: GROUP_ID,
+              type: 'ENCRYPTED',
+              required,
+              labelI18n: { en: key },
+              searchable: false,
+              filterable: false,
+            },
+          },
+        ).expect((res) => expectNoGraphqlErrors(res.body));
+      };
+
+      await createEncryptedDefinition(ENC_REQ_DEF_ID, `e2eEncReq${RUN_KEY}`, true);
+      await createEncryptedDefinition(ENC_OPT_DEF_ID, `e2eEncOpt${RUN_KEY}`, false);
+    });
+
+    function requiredValues(extra: { definitionId: string; value: unknown }[]) {
+      return [
+        { definitionId: REQ_TEXT_DEF_ID, value: 'ok' },
+        { definitionId: LATE_REQUIRED_DEF_ID, value: 'ok' },
+        ...extra,
+      ];
+    }
+
+    it('parent: create with a plaintext, read the row through the repository — the stored value is ciphertext that decrypts to the plaintext (AC#4)', async () => {
+      const createRes = await createParent(
+        PARENT_ENCRYPTED_ID,
+        `enc-parent-${RUN_KEY}`,
+        'Encrypted Parent',
+        requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 's3cr3t-Pa55' }]),
+      );
+      expectNoGraphqlErrors(createRes.body);
+
+      const rows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      const encryptedRow = rows.find((row) => row.definitionId === ENC_REQ_DEF_ID);
+      expect(encryptedRow).toBeDefined();
+      expect(encryptedRow!.valueEncrypted).not.toBe('s3cr3t-Pa55');
+      expect(Crypt.decryptWithAuroraPrivateKey(encryptedRow!.valueEncrypted!)).toBe('s3cr3t-Pa55');
+    });
+
+    it('parent: no read returns the value — find-by-id, get and paginate over GraphQL, and REST, all mask it; id/definitionId still come back', async () => {
+      const findRes = await parentRequest(
+        `query ($id: ID, $constraint: QueryStatementInput) {
+          fixtureFindCustomFieldParentById(id: $id, constraint: $constraint) {
+            id
+            customFieldValues { id definitionId valueEncrypted }
+          }
+        }`,
+        { id: PARENT_ENCRYPTED_ID, constraint: { relations: { customFieldValues: true } } },
+      );
+      expectNoGraphqlErrors(findRes.body);
+      const findValues = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
+        id: string;
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      const findEncRow = findValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(findEncRow).toBeDefined();
+      expect(findEncRow!.id).toBeTruthy();
+      expect(findEncRow!.valueEncrypted).toBeNull();
+
+      const getRes = await parentRequest(
+        `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+          fixtureGetCustomFieldParents(query: $query, constraint: $constraint) {
+            id
+            customFieldValues { id definitionId valueEncrypted }
+          }
+        }`,
+        {
+          query: { where: { id: { eq: PARENT_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        },
+      );
+      expectNoGraphqlErrors(getRes.body);
+      const getValues = getRes.body.data.fixtureGetCustomFieldParents[0].customFieldValues as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      expect(getValues.find((v) => v.definitionId === ENC_REQ_DEF_ID)?.valueEncrypted).toBeNull();
+
+      const paginateRes = await parentRequest(
+        `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query, constraint: $constraint) { rows }
+        }`,
+        {
+          query: { where: { id: { eq: PARENT_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        },
+      );
+      expectNoGraphqlErrors(paginateRes.body);
+      const paginateRows = paginateRes.body.data.fixturePaginateCustomFieldParents.rows as {
+        customFieldValues: { definitionId: string; valueEncrypted?: string | null }[];
+      }[];
+      const paginateEncRow = paginateRows[0].customFieldValues.find(
+        (v) => v.definitionId === ENC_REQ_DEF_ID,
+      );
+      expect(paginateEncRow).toBeDefined();
+      // `Pagination.rows` is a raw JSON scalar (Pagination.rows: [JSON]!), not a typed GraphQL
+      // field selection — `@Format` sets the masked value to `undefined`, and JSON serialization
+      // OMITS an undefined key entirely rather than coercing it to `null` the way a typed nullable
+      // SDL field does. Both "null" and "absent" satisfy the spec (`custom-field-value-generation`
+      // AC#2: "valueEncrypted is null or absent"), so this branch checks absence explicitly instead
+      // of reusing the strict `.toBeNull()` the typed find-by-id/get assertions above use.
+      expect(paginateEncRow!.valueEncrypted ?? null).toBeNull();
+
+      const restFindRes = await request(app.getHttpServer())
+        .post(`/fixture/custom-field-parent/find/${PARENT_ENCRYPTED_ID}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({ constraint: { relations: { customFieldValues: true } } });
+      expect(restFindRes.status).toBe(200);
+      const restValues = (restFindRes.body.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const restEncRow = restValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(restEncRow).toBeDefined();
+      expect(restEncRow!.valueEncrypted ?? null).toBeNull();
+    });
+
+    it('the created ENCRYPTED definition reads back with type: ENCRYPTED', async () => {
+      const res = await toolsRequest(
+        `query ($id: ID) {
+          toolsFindCustomFieldDefinitionById(id: $id) { id type }
+        }`,
+        { id: ENC_REQ_DEF_ID },
+      );
+      expectNoGraphqlErrors(res.body);
+      expect(res.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
+    });
+
+    it('a definition update carrying type is rejected — type is fixed at creation, the stored type is unchanged', async () => {
+      const res = await toolsRequest(
+        `mutation ($payload: ToolsUpdateCustomFieldDefinitionByIdInput!) {
+          toolsUpdateCustomFieldDefinitionById(payload: $payload) { id }
+        }`,
+        { payload: { id: ENC_REQ_DEF_ID, type: 'TEXT' } },
+      );
+      expect(res.body.errors).toBeDefined();
+      expect(res.body.data).toBeUndefined();
+
+      const readRes = await toolsRequest(
+        `query ($id: ID) {
+          toolsFindCustomFieldDefinitionById(id: $id) { id type }
+        }`,
+        { id: ENC_REQ_DEF_ID },
+      );
+      expectNoGraphqlErrors(readRes.body);
+      expect(readRes.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
+    });
+
+    // The GraphQL test above proves the SDL excludes `type` from the update input — GraphQL's own
+    // validation rejects the request before the handler ever runs, so it never exercises the
+    // runtime createOnly gate in `@ApplySchema`/sanitizeRecord. REST is the one path where nothing
+    // but that gate stands between a client and the field: `@Body() payload` is bound to a DTO
+    // with no whitelist/forbidNonWhitelisted validation, so an extra `type` key on the JSON body
+    // reaches the handler unstripped.
+    it('REST: an update-by-id body carrying type is rejected (400) — the stored type is unchanged', async () => {
+      const restRes = await request(app.getHttpServer())
+        .put('/tools/custom-field-definition/update')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({ id: ENC_REQ_DEF_ID, type: 'TEXT' });
+      expect(restRes.status).toBe(400);
+
+      const readRes = await toolsRequest(
+        `query ($id: ID) {
+          toolsFindCustomFieldDefinitionById(id: $id) { id type }
+        }`,
+        { id: ENC_REQ_DEF_ID },
+      );
+      expectNoGraphqlErrors(readRes.body);
+      expect(readRes.body.data.toolsFindCustomFieldDefinitionById.type).toBe('ENCRYPTED');
+    });
+
+    it('parent: an object value for an ENCRYPTED definition is rejected (400), nothing written', async () => {
+      const objectValueId = randomUUID();
+      const res = await createParent(
+        objectValueId,
+        `enc-object-value-${RUN_KEY}`,
+        'X',
+        requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: { a: 1 } }]),
+      );
+      expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidType');
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${objectValueId}`,
+      );
+      expect(rows).toHaveLength(0);
+    });
+
+    it('parent: REST get and REST paginate both mask valueEncrypted (null or absent)', async () => {
+      const restGetRes = await request(app.getHttpServer())
+        .post('/fixture/custom-field-parents/get')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({
+          query: { where: { id: { eq: PARENT_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        });
+      expect(restGetRes.status).toBe(200);
+      const restGetValues = (restGetRes.body[0]?.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const restGetEncRow = restGetValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(restGetEncRow).toBeDefined();
+      expect(restGetEncRow!.valueEncrypted ?? null).toBeNull();
+
+      const restPaginateRes = await request(app.getHttpServer())
+        .post('/fixture/custom-field-parents/paginate')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({
+          query: { where: { id: { eq: PARENT_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        });
+      expect(restPaginateRes.status).toBe(200);
+      const restPaginateValues = (restPaginateRes.body.rows?.[0]?.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const restPaginateEncRow = restPaginateValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(restPaginateEncRow).toBeDefined();
+      expect(restPaginateEncRow!.valueEncrypted ?? null).toBeNull();
+    });
+
+    it('parent: an aggregation field referencing customFieldValues.valueEncrypted is rejected by the masked-property guard', async () => {
+      const res = await parentRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            aggregation: {
+              fields: [{ fn: 'count', field: 'customFieldValues.valueEncrypted' }],
+            },
+          },
+        },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
+    });
+
+    it('parent: an order field on customFieldValues.valueEncrypted is rejected on get, not only on paginate', async () => {
+      const res = await parentRequest(
+        `query ($query: QueryStatementInput) {
+          fixtureGetCustomFieldParents(query: $query) { id }
+        }`,
+        { query: { order: [{ field: 'customFieldValues.valueEncrypted', dir: 'asc' }] } },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
+    });
+
+    it('parent: a where predicate nesting valueEncrypted under customFieldValues is rejected by the masked-property guard', async () => {
+      const res = await parentRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            where: {
+              customFieldValues: {
+                and: [
+                  { definitionId: { eq: ENC_REQ_DEF_ID } },
+                  { valueEncrypted: { eq: 'anything' } },
+                ],
+              },
+            },
+          },
+        },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
+    });
+
+    it('parent: an order field on customFieldValues.valueEncrypted is rejected by the masked-property guard', async () => {
+      const res = await parentRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldParents(query: $query) { total count rows }
+        }`,
+        { query: { order: [{ field: 'customFieldValues.valueEncrypted', dir: 'asc' }] } },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
+    });
+
+    it('parent: an update by id with no customFieldValues keeps the required encrypted value byte-identical (BR-TOOLS-CUSTOM-FIELD-006 case 4)', async () => {
+      const beforeRows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      const before = beforeRows.find((row) => row.definitionId === ENC_REQ_DEF_ID);
+
+      const updateRes = await updateParentById({
+        id: PARENT_ENCRYPTED_ID,
+        name: 'Encrypted Parent renamed',
+      });
+      expectNoGraphqlErrors(updateRes.body);
+
+      const afterRows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      const after = afterRows.find((row) => row.definitionId === ENC_REQ_DEF_ID);
+      expect(after!.valueEncrypted).toBe(before!.valueEncrypted);
+    });
+
+    it('parent: an update by id with a new plaintext decrypts to the new value, not the old ciphertext', async () => {
+      const updateRes = await updateParentById({
+        id: PARENT_ENCRYPTED_ID,
+        customFieldValues: [{ definitionId: ENC_REQ_DEF_ID, value: 'r0tated-Secret' }],
+      });
+      expectNoGraphqlErrors(updateRes.body);
+
+      const rows = (await parentValueRepository.findByParentId(PARENT_ENCRYPTED_ID)) as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      const encryptedRow = rows.find((row) => row.definitionId === ENC_REQ_DEF_ID);
+      expect(Crypt.decryptWithAuroraPrivateKey(encryptedRow!.valueEncrypted!)).toBe(
+        'r0tated-Secret',
+      );
+    });
+
+    it('parent: a non-string encrypted value is rejected (400), nothing written', async () => {
+      const res = await createParent(
+        PARENT_ENCRYPTED_WRONG_TYPE_ID,
+        `enc-wrong-type-${RUN_KEY}`,
+        'X',
+        requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 12345 }]),
+      );
+      expectGraphqlRejection(res.body, 400, 'tools.error.customFieldValueInvalidType');
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM fixture_custom_field_parent WHERE id = ${PARENT_ENCRYPTED_WRONG_TYPE_ID}`,
+      );
+      expect(rows).toHaveLength(0);
+    });
+
+    it('child: create with a plaintext, read through the repository, decrypts to it; the value is masked on find-by-id', async () => {
+      const createRes = await createChild(
+        CHILD_ENCRYPTED_ID,
+        CHILD_HOST_PARENT_ID,
+        `enc-child-${RUN_KEY}`,
+        'Encrypted Child',
+        requiredValues([{ definitionId: ENC_REQ_DEF_ID, value: 'child-s3cr3t' }]),
+      );
+      expectNoGraphqlErrors(createRes.body);
+
+      const rows = (await childValueRepository.findByParentId(CHILD_ENCRYPTED_ID)) as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      const encryptedRow = rows.find((row) => row.definitionId === ENC_REQ_DEF_ID);
+      expect(encryptedRow!.valueEncrypted).not.toBe('child-s3cr3t');
+      expect(Crypt.decryptWithAuroraPrivateKey(encryptedRow!.valueEncrypted!)).toBe(
+        'child-s3cr3t',
+      );
+
+      const findRes = await findChildById(CHILD_ENCRYPTED_ID);
+      expectNoGraphqlErrors(findRes.body);
+      const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
+        definitionId: string;
+      }[];
+      // the generic findChildById query in this file does not select valueEncrypted at all —
+      // proves the row (id/definitionId) still arrives even though this fragment never names
+      // the masked column.
+      expect(values.some((v) => v.definitionId === ENC_REQ_DEF_ID)).toBe(true);
+    });
+
+    it('child: GraphQL find-by-id, get and paginate all mask valueEncrypted (null or absent) when the fragment selects it', async () => {
+      const findRes = await childRequest(
+        `query ($id: ID, $constraint: QueryStatementInput) {
+          fixtureFindCustomFieldChildById(id: $id, constraint: $constraint) {
+            id
+            customFieldValues { id definitionId valueEncrypted }
+          }
+        }`,
+        { id: CHILD_ENCRYPTED_ID, constraint: { relations: { customFieldValues: true } } },
+      );
+      expectNoGraphqlErrors(findRes.body);
+      const findValues = findRes.body.data.fixtureFindCustomFieldChildById
+        .customFieldValues as { definitionId: string; valueEncrypted: string | null }[];
+      const findEncRow = findValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(findEncRow).toBeDefined();
+      expect(findEncRow!.valueEncrypted).toBeNull();
+
+      const getRes = await childRequest(
+        `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+          fixtureGetCustomFieldChildren(query: $query, constraint: $constraint) {
+            id
+            customFieldValues { id definitionId valueEncrypted }
+          }
+        }`,
+        {
+          query: { where: { id: { eq: CHILD_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        },
+      );
+      expectNoGraphqlErrors(getRes.body);
+      const getValues = getRes.body.data.fixtureGetCustomFieldChildren[0].customFieldValues as {
+        definitionId: string;
+        valueEncrypted: string | null;
+      }[];
+      expect(getValues.find((v) => v.definitionId === ENC_REQ_DEF_ID)?.valueEncrypted).toBeNull();
+
+      const paginateRes = await childRequest(
+        `query ($query: QueryStatementInput, $constraint: QueryStatementInput) {
+          fixturePaginateCustomFieldChildren(query: $query, constraint: $constraint) { rows }
+        }`,
+        {
+          query: { where: { id: { eq: CHILD_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        },
+      );
+      expectNoGraphqlErrors(paginateRes.body);
+      const paginateRows = paginateRes.body.data.fixturePaginateCustomFieldChildren.rows as {
+        customFieldValues: { definitionId: string; valueEncrypted?: string | null }[];
+      }[];
+      const paginateEncRow = paginateRows[0].customFieldValues.find(
+        (v) => v.definitionId === ENC_REQ_DEF_ID,
+      );
+      expect(paginateEncRow).toBeDefined();
+      // Pagination.rows is a raw JSON scalar: an undefined masked value is OMITTED by JSON
+      // serialization rather than coerced to null, so absence is checked explicitly (matches the
+      // parent's own paginate assertion above).
+      expect(paginateEncRow!.valueEncrypted ?? null).toBeNull();
+    });
+
+    it('child: REST find, get and paginate all mask valueEncrypted (null or absent)', async () => {
+      const restFindRes = await request(app.getHttpServer())
+        .post(`/fixture/custom-field-child/find/${CHILD_ENCRYPTED_ID}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({ constraint: { relations: { customFieldValues: true } } });
+      expect(restFindRes.status).toBe(200);
+      const restFindValues = (restFindRes.body.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const restFindEncRow = restFindValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(restFindEncRow).toBeDefined();
+      expect(restFindEncRow!.valueEncrypted ?? null).toBeNull();
+
+      const restGetRes = await request(app.getHttpServer())
+        .post('/fixture/custom-field-children/get')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({
+          query: { where: { id: { eq: CHILD_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        });
+      expect(restGetRes.status).toBe(200);
+      const restGetValues = (restGetRes.body[0]?.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const restGetEncRow = restGetValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(restGetEncRow).toBeDefined();
+      expect(restGetEncRow!.valueEncrypted ?? null).toBeNull();
+
+      const restPaginateRes = await request(app.getHttpServer())
+        .post('/fixture/custom-field-children/paginate')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Content-Type', 'application/json')
+        .set('Content-Language', 'en')
+        .send({
+          query: { where: { id: { eq: CHILD_ENCRYPTED_ID } } },
+          constraint: { relations: { customFieldValues: true } },
+        });
+      expect(restPaginateRes.status).toBe(200);
+      const restPaginateValues = (restPaginateRes.body.rows?.[0]?.customFieldValues ?? []) as {
+        definitionId: string;
+        valueEncrypted?: string | null;
+      }[];
+      const restPaginateEncRow = restPaginateValues.find((v) => v.definitionId === ENC_REQ_DEF_ID);
+      expect(restPaginateEncRow).toBeDefined();
+      expect(restPaginateEncRow!.valueEncrypted ?? null).toBeNull();
+    });
+
+    it('child: a where predicate nesting valueEncrypted under customFieldValues is rejected by the masked-property guard', async () => {
+      const res = await childRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldChildren(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            where: {
+              customFieldValues: {
+                and: [
+                  { definitionId: { eq: ENC_REQ_DEF_ID } },
+                  { valueEncrypted: { eq: 'anything' } },
+                ],
+              },
+            },
+          },
+        },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
+    });
+
+    it('child: an order field on customFieldValues.valueEncrypted is rejected by the masked-property guard', async () => {
+      const res = await childRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldChildren(query: $query) { total count rows }
+        }`,
+        { query: { order: [{ field: 'customFieldValues.valueEncrypted', dir: 'asc' }] } },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
+    });
+
+    it('child: an aggregation field referencing customFieldValues.valueEncrypted is rejected by the masked-property guard', async () => {
+      const res = await childRequest(
+        `query ($query: QueryStatementInput) {
+          fixturePaginateCustomFieldChildren(query: $query) { total count rows }
+        }`,
+        {
+          query: {
+            aggregation: {
+              fields: [{ fn: 'count', field: 'customFieldValues.valueEncrypted' }],
+            },
+          },
+        },
+      );
+      expectGraphqlRejection(res.body, 403, 'Errors.MaskedPropertyNotQueryable');
     });
   });
 });

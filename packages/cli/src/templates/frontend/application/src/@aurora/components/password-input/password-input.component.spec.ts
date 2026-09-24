@@ -245,6 +245,18 @@ describe('AuroraPasswordInput', () => {
       ) as HTMLButtonElement;
       expect(generateButton.hasAttribute('aria-label')).toBe(true);
     });
+
+    it('should forward ariaRequired to the underlying <input aria-required>', () => {
+      componentRef.setInput('ariaRequired', true);
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.getAttribute('aria-required')).toBe('true');
+    });
+
+    it('should leave aria-required absent when not bound — a bound false is a real contract, not the same as unbound', () => {
+      const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+      expect(input.getAttribute('aria-required')).toBeNull();
+    });
   });
 
   // ─── Custom labels override ─────────────────────────────────────────────────

@@ -11,13 +11,14 @@
  */
 
 import { expect } from 'chai';
+import { readFileSync } from 'node:fs';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
 import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../../../src/generator/domain/config.js';
 import { hasI18nProperties } from '../../../src/generator/domain/property-filters.js';
 import { WidgetType } from '../../../src/generator/domain/widget-type.js';
-import { getTemplatesDir, render } from '../../../src/generator/engine/template-engine.js';
+import { getTemplatesDir, render, renderString } from '../../../src/generator/engine/template-engine.js';
 
 const TEMPLATES_DIR = getTemplatesDir();
 const LIST_TEMPLATE = `${TEMPLATES_DIR}/frontend/module/__module_name__/features/__module_name__-list.component.ts.eta`;
@@ -108,6 +109,25 @@ describe('frontend codegen — custom-field column/filter/search wiring in the l
     const dialogRendered = render(LIST_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_DIALOG_SCHEMA));
     const onEditBody = dialogRendered.split('async onEdit(')[1];
     expect(onEditBody).to.match(/fetchForEdit\(\s*\w+\.id\s*,\s*\{\s*constraint:\s*\{\s*relations:\s*\{\s*customFieldValues:\s*true\s*\}\s*\}\s*,?\s*\}\s*\)/);
+  });
+
+  it('excludes ENCRYPTED exactly once, inside customFieldDefinitions — customFieldFilterMeta carries no per-site guard', () => {
+    const occurrences = rendered.match(/type === 'encrypted'/g) ?? [];
+    expect(occurrences).to.have.lengthOf(1);
+
+    const definitionsIndex = rendered.indexOf('customFieldDefinitions = computed(');
+    const filterMetaIndex = rendered.indexOf('customFieldFilterMeta = computed(');
+    const exclusionIndex = rendered.indexOf("type === 'encrypted'");
+    expect(exclusionIndex).to.be.greaterThan(definitionsIndex);
+    expect(exclusionIndex).to.be.lessThan(filterMetaIndex);
+  });
+
+  it('the single exclusion above is not tautological — removing it drops the guard from the whole file', () => {
+    const original = readFileSync(LIST_TEMPLATE, 'utf8');
+    const mutated = original.replace("if (definition.type === 'encrypted') return [];", '');
+    expect(mutated).to.not.equal(original); // the replace actually matched something
+    const mutatedRendered = renderString(mutated, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(mutatedRendered).to.not.match(/type === 'encrypted'/);
   });
 
   it('does not touch a module without hasCustomFields', () => {

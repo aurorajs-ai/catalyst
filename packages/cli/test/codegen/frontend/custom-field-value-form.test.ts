@@ -200,7 +200,16 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       it('declares customFieldValues on the model and applies ONE applyEach schema to it (D1) — no key enumerated', () => {
         expect(rendered).to.match(/customFieldValues:\s*Record<string,\s*CustomFieldCaptureValue>/);
         expect(rendered).to.match(
-          /applyEach\(path\.customFieldValues,\s*customFieldCaptureEntrySchema\(this\.customFieldDefinitionsById\)\)/,
+          /applyEach\(path\.customFieldValues,\s*customFieldCaptureEntrySchema\(this\.customFieldDefinitionsById,\s*this\.customFieldPersistedDefinitionIds\)\)/,
+        );
+      });
+
+      // add-encrypted-custom-field-type, design.md D6: the persisted-ids computed feeds the
+      // entry schema's second argument so a required ENCRYPTED definition with a stored value
+      // does not block Save on edit.
+      it('declares customFieldPersistedDefinitionIds computed from customFieldValuesInitial() (design.md D6)', () => {
+        expect(rendered).to.match(
+          /customFieldPersistedDefinitionIds\s*=\s*computed\(\s*\(\)\s*=>\s*new Set\(this\.customFieldValuesInitial\(\)\.map\(\(value\)\s*=>\s*value\.definitionId\)\),?\s*\);/,
         );
       });
 
@@ -341,6 +350,7 @@ describe('frontend codegen — custom-field capture wiring (hasCustomFields: tru
       expect(rendered).to.not.contain('customFieldValues');
       expect(rendered).to.not.contain('au-custom-field-capture-form');
       expect(rendered).to.not.contain('applyEach');
+      expect(rendered).to.not.contain('customFieldPersistedDefinitionIds');
     });
 
     it('does not touch the form-embed template', () => {
