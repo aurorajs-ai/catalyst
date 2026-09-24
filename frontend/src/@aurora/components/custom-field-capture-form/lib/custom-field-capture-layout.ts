@@ -23,8 +23,7 @@ function compareBySortThenRowId(
 
 /**
  * Orders the catalog's groups by `group.sort`, and each group's definitions by
- * `definition.sort` — both ascending, NULLs last, ties by `rowId` (design D6). Replaces the
- * host's former `sort ?? Infinity` computed in the generated form/form-embed. Returns new
+ * `definition.sort` — both ascending, NULLs last, ties by `rowId` (design D6). Returns new
  * arrays; never mutates `groups` or any group's `definitions`.
  */
 export function orderCustomFieldGroups(

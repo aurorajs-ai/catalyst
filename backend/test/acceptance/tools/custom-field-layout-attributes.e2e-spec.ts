@@ -35,7 +35,7 @@ import { AppModule } from '../../../src/app.module.js';
 const RUN_KEY = randomUUID().slice(0, 8);
 const ACCOUNT_ID = randomUUID();
 
-const GROUP_DEFAULT_ID = randomUUID(); // created without isTab
+const GROUP_DEFAULT_ID = randomUUID(); // created with isTab: false
 const GROUP_ICON_ID = randomUUID(); // saved with a 300-char https:// icon
 const GROUP_HEADER_CLASSES_ID = randomUUID(); // saved with headerClasses
 const DEFINITION_GROUP_ID = randomUUID(); // hosts the sort/classes definition
