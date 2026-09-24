@@ -4,6 +4,7 @@ export * from './lib/build-custom-field-capture-model';
 export * from './lib/build-custom-field-submission';
 export * from './lib/custom-field-capture-entry-schema';
 export * from './lib/custom-field-capture-form.types';
+export * from './lib/custom-field-capture-layout';
 export * from './lib/custom-field-catalog.types';
 export * from './lib/merge-custom-field-capture-model';
 export * from './lib/validate-custom-field-capture-value';
