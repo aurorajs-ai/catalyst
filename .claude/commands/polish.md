@@ -56,7 +56,7 @@ does not respond, say so once and continue the session without a browser.
 Then inject the annotation overlay: pass the content of `.claude/scripts/polish-overlay.js`,
 verbatim, to `javascript_tool`. Tell the developer the keys once:
 
-- `Alt+D` turns the marker on and off. While it is on, the page does not receive clicks or keys.
+- `Alt+D` (`⌥ Option+D` on a Mac) turns the marker on and off. While it is on, the page does not receive clicks or keys.
 - `1` pick an element (hover shows it, click selects it), `2` rectangle, `3` free pen.
 - `Backspace` removes the last mark; `Esc` removes all of them.
 

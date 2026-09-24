@@ -8,6 +8,8 @@
   const MODES = { 1: 'pick', 2: 'rect', 3: 'pen' };
   const INTERACTIVE = 'button,a,input,select,textarea,[role=button],[role=tab],[role=menuitem]';
   const RED = 'rgba(239,68,68,.9)';
+  // The same physical key is labelled Option on a Mac keyboard.
+  const TOGGLE = /Mac/.test(navigator.platform) ? '⌥ Option+D' : 'Alt+D';
 
   const c = document.createElement('canvas');
   c.id = '__polish-canvas';
@@ -99,7 +101,7 @@
       ctx.setLineDash([]);
     }
     if (state.on) {
-      const label = `polish · ${state.mode} · 1 pick  2 rect  3 pen  ⌫ undo  Esc clear  Alt+D exit`;
+      const label = `polish · ${state.mode} · 1 pick  2 rect  3 pen  ⌫ undo  Esc clear  ${TOGGLE} exit`;
       ctx.fillStyle = 'rgba(0,0,0,.75)';
       ctx.fillRect(8, c.height - 30, ctx.measureText(label).width + 16, 22);
       ctx.fillStyle = '#fff';
@@ -175,5 +177,5 @@
     read: () => state.marks.map((m, i) => ({ n: i + 1, kind: m.kind, url: m.url, element: m.element })),
     clear: () => { state.marks = []; redraw(); },
   };
-  return 'polish overlay ready: Alt+D toggles it';
+  return `polish overlay ready: ${TOGGLE} toggles it`;
 })();
