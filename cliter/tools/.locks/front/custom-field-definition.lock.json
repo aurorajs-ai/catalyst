@@ -29,11 +29,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/data-access/index.ts"
     },
     {
-      "integrity": "sha1:0160d06b151acdad3d23a116aea0b158327c5c25",
+      "integrity": "sha1:bcb4f3a0be0b37332983ab811c4e2028926dc0df",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-detail.component.ts"
     },
     {
-      "integrity": "sha1:12584c86ee0a9f520b1bb7df7db1274ee6496eb8",
+      "integrity": "sha1:b665d2568f1d7a2096c4731c2a1da223f1f31a58",
       "path": "frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts"
     },
     {

@@ -109,6 +109,12 @@ describe('backend codegen — write-path SDL/DTO surface (hasCustomFields: true)
       expect(rendered).to.not.match(/customFieldValues: \[IamCustomFieldsSampleCustomFieldValue!\]!/);
     });
 
+    it('emits a nullable valueEncrypted: GraphQLString field on the <Aggregate>CustomFieldValue type (design.md D1)', () => {
+      const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(/type IamCustomFieldsSampleCustomFieldValue \{[\s\S]*valueEncrypted: GraphQLString\n/);
+      expect(rendered).to.not.match(/valueEncrypted: GraphQLString!/);
+    });
+
     it('emits the IamCustomFieldsSampleCustomFieldValueInput type with definitionId and value', () => {
       const rendered = render(GRAPHQL_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
       expect(rendered).to.match(

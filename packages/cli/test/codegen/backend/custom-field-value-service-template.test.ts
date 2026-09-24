@@ -33,6 +33,14 @@ const SERVICE_TEMPLATE = templatePath(
   '__bounded_context_name__-__module_name__-custom-field-value.service.ts.eta',
 );
 
+const VALUE_DTO_TEMPLATE = templatePath(
+  'backend',
+  '@api',
+  '__module_name__',
+  'dto',
+  '__bounded_context_name__-__module_name__-custom-field-value.dto.ts.eta',
+);
+
 const CUSTOM_FIELDS_SCHEMA: ModuleDefinitionSchema = {
   aggregateName: 'IamCustomFieldsSample',
   aggregateProperties: [
@@ -125,6 +133,46 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
     expect(rendered).to.match(/tools\.error\.customFieldValueInvalidOption/);
   });
 
+  // The ENCRYPTED case is the ONLY producer of valueEncrypted — every other case spreads the
+  // empty columns constant, where it is null.
+  it('guards ENCRYPTED shape (a string), rejecting a non-string value', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/ToolsCustomFieldDefinitionTypeEnum\.ENCRYPTED/);
+    const encryptedCaseIndex = rendered.indexOf('ToolsCustomFieldDefinitionTypeEnum.ENCRYPTED');
+    const encryptedCaseBody = rendered.slice(encryptedCaseIndex, encryptedCaseIndex + 600);
+    expect(encryptedCaseBody).to.contain("typeof value !== 'string'");
+    expect(encryptedCaseBody).to.match(/tools\.error\.customFieldValueInvalidType/);
+  });
+
+  it('the ENCRYPTED case encrypts exactly once with Crypt.encryptWithAuroraPublicKey, imported from @aurorajs.dev/core-back', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/import\s*\{[^}]*\bCrypt\b[^}]*\}\s*from\s*'@aurorajs\.dev\/core-back'/);
+    expect(rendered).to.match(
+      /valueEncrypted:\s*Crypt\.encryptWithAuroraPublicKey\(value\)/,
+    );
+    // exactly one call site — the ENCRYPTED case is the only producer of valueEncrypted.
+    const encryptCalls = rendered.match(/Crypt\.encryptWithAuroraPublicKey\(/g) ?? [];
+    expect(encryptCalls).to.have.length(1);
+  });
+
+  it('no case other than ENCRYPTED returns a non-null valueEncrypted — every other case spreads the empty columns constant', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    const returnLines = [...rendered.matchAll(/return \{[^;]*\};/g)].map(([line]) => line);
+    const nonEncryptedReturns = returnLines.filter((line) => !line.includes('Crypt.encryptWithAuroraPublicKey'));
+    expect(nonEncryptedReturns.length).to.be.greaterThan(0);
+    for (const line of nonEncryptedReturns) {
+      expect(line, line).to.not.contain('valueEncrypted:');
+    }
+  });
+
+  it('the columns interface and the empty-columns constant carry valueEncrypted', () => {
+    const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+    expect(rendered).to.match(/interface IamCustomFieldsSampleCustomFieldValueColumns\s*\{[^}]*valueEncrypted:\s*string \| null;/s);
+    expect(rendered).to.match(
+      /EMPTY_IAM_CUSTOM_FIELDS_SAMPLE_CUSTOM_FIELD_VALUE_COLUMNS:[^{]*\{[^}]*valueEncrypted:\s*null,/s,
+    );
+  });
+
   it('runs the required check over the resulting state (persisted ⊕ submitted) via listRequiredDefinitions', () => {
     const rendered = render(SERVICE_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
     expect(rendered).to.contain('listRequiredDefinitions(');
@@ -201,7 +249,9 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
     const payloads = [
       ...rendered.matchAll(/throw new BadRequestException\(\{([\s\S]*?)\n\s*\}\);/g),
     ];
-    expect(payloads).to.have.length(10); // every throw site in this template, counted by hand
+    // every throw site in this template, counted by hand (one per type guard, plus the
+    // duplicated-definitionId and missing-required-value checks).
+    expect(payloads).to.have.length(11);
     for (const [, body] of payloads) {
       expect(body).to.match(/statusCode:\s*400/);
     }
@@ -215,5 +265,12 @@ describe('backend codegen — custom-field-value service template (hasCustomFiel
   it('renders empty when hasCustomFields is explicitly false', () => {
     const rendered = render(SERVICE_TEMPLATE, buildTemplateData({ ...CUSTOM_FIELDS_SCHEMA, hasCustomFields: false }));
     expect(rendered.trim()).to.equal('');
+  });
+
+  describe('custom-field-value input DTO description', () => {
+    it('the Swagger description of the value field lists ENCRYPTED alongside the other types', () => {
+      const rendered = render(VALUE_DTO_TEMPLATE, buildTemplateData(CUSTOM_FIELDS_SCHEMA));
+      expect(rendered).to.match(/TEXT\/NUMBER\/DATE\/BOOLEAN\/SELECT\/MULTISELECT\/ENCRYPTED/);
+    });
   });
 });

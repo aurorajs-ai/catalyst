@@ -1936,6 +1936,7 @@ export type FixtureCustomFieldChildCustomFieldValue = {
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
   valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueEncrypted?: Maybe<Scalars['GraphQLString']['output']>;
   valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
   valueOptionId?: Maybe<Scalars['ID']['output']>;
   valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
@@ -1979,6 +1980,7 @@ export type FixtureCustomFieldParentCustomFieldValue = {
   updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   valueBoolean?: Maybe<Scalars['GraphQLBoolean']['output']>;
   valueDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  valueEncrypted?: Maybe<Scalars['GraphQLString']['output']>;
   valueNumber?: Maybe<Scalars['GraphQLFloat']['output']>;
   valueOptionId?: Maybe<Scalars['ID']['output']>;
   valueOptionIds?: Maybe<Array<Scalars['ID']['output']>>;
@@ -9228,7 +9230,7 @@ export type ToolsCustomFieldDefinition = {
   /** Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike. Defaults to false; the admin opts a field into general search explicitly. */
   searchable: Scalars['GraphQLBoolean']['output'];
   translatedLocales?: Maybe<Array<Scalars['GraphQLString']['output']>>;
-  /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). A type outside this set is rejected by the generated FieldSchema enum validation. */
+  /** Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side. A type outside this set is rejected by the generated FieldSchema enum validation. Fixed at creation and immutable afterward: changing it would leave existing rows in the old value column, unreadable under the new one. */
   type: ToolsCustomFieldDefinitionTypeEnum;
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -9237,6 +9239,7 @@ export type ToolsCustomFieldDefinition = {
 export enum ToolsCustomFieldDefinitionTypeEnum {
   BOOLEAN = 'BOOLEAN',
   DATE = 'DATE',
+  ENCRYPTED = 'ENCRYPTED',
   MULTISELECT = 'MULTISELECT',
   NUMBER = 'NUMBER',
   SELECT = 'SELECT',
@@ -9429,7 +9432,6 @@ export type ToolsUpdateCustomFieldDefinitionByIdInput = {
   required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
 };
 
 export type ToolsUpdateCustomFieldDefinitionsInput = {
@@ -9441,7 +9443,6 @@ export type ToolsUpdateCustomFieldDefinitionsInput = {
   required?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   scale?: InputMaybe<Scalars['GraphQLInt']['input']>;
   searchable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  type?: InputMaybe<ToolsCustomFieldDefinitionTypeEnum>;
 };
 
 export type ToolsUpdateCustomFieldEntitiesInput = {

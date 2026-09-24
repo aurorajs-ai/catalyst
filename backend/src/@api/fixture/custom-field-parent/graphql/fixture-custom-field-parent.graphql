@@ -49,6 +49,7 @@ type FixtureCustomFieldParentCustomFieldValue {
   valueBoolean: GraphQLBoolean
   valueOptionId: ID
   valueOptionIds: [ID!]
+  valueEncrypted: GraphQLString
   createdAt: GraphQLTimestamp
   updatedAt: GraphQLTimestamp
 }

@@ -24,14 +24,26 @@ import { isCustomFieldValueMissing, isOptionMember } from './validate-custom-fie
  * empty and does not treat `[]`/whitespace as empty, which would wrongly
  * flag a required boolean left at `false`, or pass a required empty
  * multiselect. Both rules reuse `isCustomFieldValueMissing`/`isOptionMember`.
+ *
+ * `persistedDefinitionIds` (add-encrypted-custom-field-type, design.md D6) is the set of
+ * `definitionId`s the entity being edited already holds a persisted value row for — the write-
+ * only ENCRYPTED input can never be re-seeded with the stored value (D5), so a required
+ * ENCRYPTED definition counts as answered when its id is in that set, mirroring the backend
+ * resulting-state rule (BR-TOOLS-CUSTOM-FIELD-006): an update that omits the value keeps the
+ * persisted row. Every other type keeps the plain `isCustomFieldValueMissing` check. Required
+ * (not optional) so a host that forgets to pass it fails to compile instead of silently losing
+ * the rule.
  */
 export function customFieldCaptureEntrySchema(
   definitionsById: Signal<ReadonlyMap<string, CustomFieldCaptureDefinition>>,
+  persistedDefinitionIds: Signal<ReadonlySet<string>>,
 ): SchemaFn<CustomFieldCaptureValue, PathKind.Child> {
   return (path) => {
     validate(path, (ctx) => {
       const definition = definitionsById().get(ctx.key());
-      if (definition?.required && isCustomFieldValueMissing(ctx.value())) {
+      const keptByPersistedRow =
+        definition?.type === 'encrypted' && persistedDefinitionIds().has(ctx.key());
+      if (definition?.required && !keptByPersistedRow && isCustomFieldValueMissing(ctx.value())) {
         return { kind: 'required' };
       }
       return null;

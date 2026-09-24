@@ -115,6 +115,13 @@ describe('backend codegen — custom-field-value satellite Drizzle schema templa
       expect(rendered).to.contain("valueBoolean: boolean('value_boolean')");
       expect(rendered).to.contain("valueOptionId: uuid('value_option_id')");
       expect(rendered).to.contain("valueOptionIds: uuid('value_option_ids').array()");
+      // add-encrypted-custom-field-type, design.md D1: a dedicated text column, unbounded
+      // (ciphertext runs well past any declared plaintext length).
+      expect(rendered).to.contain("valueEncrypted: text('value_encrypted')");
+    });
+
+    it('emits no index on valueEncrypted (design.md D1: not indexed, like valueText)', () => {
+      expect(rendered).to.not.match(/index\([^)]*\)\.on\(table\.valueEncrypted\)/);
     });
 
     it("imports the date builder from drizzle-orm/pg-core and does not import timestamp", () => {

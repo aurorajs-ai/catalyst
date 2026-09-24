@@ -104,6 +104,7 @@ import { CustomFieldDefinitionFormComponent } from './custom-field-definition-fo
               [mode]="mode()"
               [disableNotI18nFields]="disableNotI18nFields()"
               [editLang]="editLang()"
+              [transportMode]="effectiveMode()"
               [groupOptions]="groupOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
@@ -167,6 +168,16 @@ export default class CustomFieldDefinitionDetailComponent {
   protected readonly editLang = computed<string>(
     () => this.translationLangIso6392() ?? environment.lang.base,
   );
+  // The mode this save actually travels as, forwarded to the form's
+  // `transportMode` input (see __module_name__-form.component.ts.eta) —
+  // distinct from `mode()`, which stays the route/presentation mode read by
+  // the header/breadcrumb/verb. Creating the FIRST translation of an
+  // EXISTING row (`new/:id/:langId`) sends an UPDATE: the row already
+  // exists, only a translation is being added, so the transport diverges
+  // from the route even though the user-facing action is still "create".
+  protected readonly effectiveMode = computed<'new' | 'edit'>(() =>
+    this.mode() === 'new' && this.translationLangIso6392() !== null ? 'edit' : this.mode(),
+  );
 
   // widgets
   private readonly deleteTranslationDialog = viewChild(HlmAlertDialog);
@@ -206,9 +217,7 @@ export default class CustomFieldDefinitionDetailComponent {
     this.groupOptions.set(data?.groupOptions ?? []);
     if (this.mode() === 'new' && this.translationLangIso6392() !== null) {
       const guide = this.route.snapshot.data['init'] as
-        | { item?: ToolsCustomFieldDefinition | null }
-        | null
-        | undefined;
+        { item?: ToolsCustomFieldDefinition | null } | null | undefined;
       if (guide?.item) {
         this.shell.setInitial(guide.item);
       }
@@ -222,13 +231,11 @@ export default class CustomFieldDefinitionDetailComponent {
          Creating the translation of an EXISTING row (new/:id/:langId) must
          UPDATE that row: the base row already exists, so a create would
          collide on the id. */
-      const effectiveMode =
-        this.mode() === 'new' && this.translationLangIso6392() !== null ? 'edit' : this.mode();
-      await this.shell.save(value, effectiveMode);
+      await this.shell.save(value, this.effectiveMode());
       // verb keys off the USER's action (mode()), not the transport
-      // (effectiveMode) — creating the FIRST translation of an existing row
-      // is still a create from the user's perspective, even though it goes
-      // over the wire as an update.
+      // (effectiveMode()) — creating the FIRST translation of an existing
+      // row is still a create from the user's perspective, even though it
+      // goes over the wire as an update.
       const verb = this.mode() === 'new' ? 'Created.F' : 'Saved.F';
       toast.success(
         `${this.transloco.translate(verb)} ${this.transloco.translate('Successfully')}`,

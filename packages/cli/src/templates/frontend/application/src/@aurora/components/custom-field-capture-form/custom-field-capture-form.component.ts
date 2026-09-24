@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { FormField, type FieldTree, type ValidationError } from '@angular/forms/signals';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
@@ -9,6 +10,7 @@ import {
 } from '../../pipes/validation-message.pipe';
 import { DatePicker } from '../date-picker';
 import { MultipleSearchSelect } from '../multiple-search-select';
+import { AuroraPasswordInput } from '../password-input';
 import { SearchSelect } from '../search-select';
 import type { Option } from '../types';
 import type {
@@ -28,6 +30,7 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
   select: 'col-span-12 md:col-span-6',
   multiselect: 'col-span-12 md:col-span-6',
   text: 'col-span-12 md:col-span-12',
+  encrypted: 'col-span-12 md:col-span-6',
 };
 
 /**
@@ -46,7 +49,10 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
  * `group.sort` is the HOST's responsibility, not this component's) and picks
  * a control per `type`: text→input, number→input[type=number],
  * date→`<au-date-picker>`, boolean→`<hlm-switch>`, select→`<au-search-select>`,
- * multiselect→`<au-multiple-search-select>`. The record's entry type is the
+ * multiselect→`<au-multiple-search-select>`, encrypted→`<aurora-password-input>`
+ * (add-encrypted-custom-field-type, design.md D5 — write-only, never seeded, no
+ * generate button; reuses the string reader `textFieldOf`, so no new cast is
+ * written). The record's entry type is the
  * `CustomFieldCaptureValue` union, so each `@case` narrows the field to its
  * concrete control type with a local, scoped cast — the matching `@case`
  * guarantees the cast holds at runtime.
@@ -79,10 +85,12 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
   selector: 'au-custom-field-capture-form',
   imports: [
     FormField,
+    TranslocoPipe,
     ValidationMessagePipe,
     HlmFieldImports,
     HlmInputImports,
     HlmSwitchImports,
+    AuroraPasswordInput,
     DatePicker,
     SearchSelect,
     MultipleSearchSelect,
@@ -160,6 +168,16 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
                       [inputId]="definition.definitionId"
                       [options]="optionsOf(definition)"
                       [formField]="multiselectFieldOf(definition.definitionId)"
+                    />
+                  }
+                  @case ('encrypted') {
+                    <aurora-password-input
+                      [inputId]="definition.definitionId"
+                      [ariaRequired]="definition.required"
+                      [formField]="textFieldOf(definition.definitionId)"
+                      [showGenerate]="false"
+                      [showPasswordLabel]="'ShowPassword' | transloco"
+                      [hidePasswordLabel]="'HidePassword' | transloco"
                     />
                   }
                 }

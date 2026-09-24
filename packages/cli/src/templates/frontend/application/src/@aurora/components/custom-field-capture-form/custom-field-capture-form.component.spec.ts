@@ -3,8 +3,10 @@ import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { applyEach, disabled, form } from '@angular/forms/signals';
 import { TranslocoService } from '@jsverse/transloco';
+import { of, type Observable } from 'rxjs';
 import { CustomFieldCaptureForm } from './custom-field-capture-form.component';
 import { buildCustomFieldCaptureModel } from './lib/build-custom-field-capture-model';
+import { buildCustomFieldSubmission } from './lib/build-custom-field-submission';
 import { customFieldCaptureEntrySchema } from './lib/custom-field-capture-entry-schema';
 import type {
   CustomFieldCaptureDefinition,
@@ -13,13 +15,22 @@ import type {
 } from './lib/custom-field-capture-form.types';
 
 /** Echoes the key so assertions don't depend on rendered i18n text — mirrors
- * validation-message.pipe.spec.ts's mock. */
+ * validation-message.pipe.spec.ts's mock, extended for the encrypted control's
+ * `| transloco` PIPE usage (design.md D5): unlike `ValidationMessagePipe`
+ * (which calls `translocoService.translate()` directly), the built-in
+ * `TranslocoPipe` also reads `config.reRenderOnLangChange`, subscribes to
+ * `langChanges$`, and resolves its scope through `_loadDependencies`. */
 class TranslocoServiceMock {
+  readonly config = { reRenderOnLangChange: false };
+  readonly langChanges$ = of('en');
   getActiveLang(): string {
     return 'en';
   }
   translate(key: string): string {
     return key;
+  }
+  _loadDependencies(): Observable<unknown> {
+    return of({});
   }
 }
 
@@ -59,8 +70,16 @@ class TestHostComponent {
       ),
   );
 
+  // add-encrypted-custom-field-type, design.md D6: empty in every test here — none of them
+  // seed a persisted row, so this signal leaves the ordinary required rule unaffected. The
+  // dedicated encrypted-required tests below set it explicitly via `setGroups`' overrides.
+  readonly persistedDefinitionIds = signal<ReadonlySet<string>>(new Set());
+
   readonly signalForm = form(this.model, (path) => {
-    applyEach(path.customFieldValues, customFieldCaptureEntrySchema(this.definitionsById));
+    applyEach(
+      path.customFieldValues,
+      customFieldCaptureEntrySchema(this.definitionsById, this.persistedDefinitionIds),
+    );
     disabled(path.customFieldValues, { when: () => this.disabledSignal() });
   });
 }
@@ -223,5 +242,107 @@ describe('CustomFieldCaptureForm (presentational, D1)', () => {
 
     expect(host.signalForm().invalid()).toBe(false);
     expect(host.signalForm().dirty()).toBe(false);
+  });
+
+  // add-encrypted-custom-field-type, design.md D5: a write-only masked input, never seeded —
+  // the API never returns the stored value, so the control always starts empty.
+  describe('encrypted control (design.md D5)', () => {
+    it('renders aurora-password-input with no generate button, starting empty', () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          label: 'General',
+          definitions: [
+            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+          ],
+        },
+      ]);
+
+      const passwordInput = (fixture.nativeElement as HTMLElement).querySelector(
+        'aurora-password-input',
+      );
+      expect(passwordInput).not.toBeNull();
+      expect(passwordInput?.querySelector('[data-testid="generate-password"]')).toBeNull();
+      const input = passwordInput?.querySelector('input') as HTMLInputElement | null;
+      expect(input?.value ?? '').toBe('');
+    });
+
+    it('typing into the encrypted control writes the plaintext into the host record', () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          label: 'General',
+          definitions: [
+            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+          ],
+        },
+      ]);
+
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        'aurora-password-input input',
+      ) as HTMLInputElement;
+      input.value = 's3cr3t-Pa55';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      expect(host.model().customFieldValues['enc-1']).toBe('s3cr3t-Pa55');
+    });
+
+    it('typing then clearing the encrypted control back to empty emits nothing in the submission', () => {
+      const definitions: CustomFieldCaptureDefinition[] = [
+        { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+      ];
+      setGroups([{ groupId: 'g1', label: 'General', definitions }]);
+      const seed = buildCustomFieldCaptureModel(definitions, []);
+
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        'aurora-password-input input',
+      ) as HTMLInputElement;
+      input.value = 's3cr3t-Pa55';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(host.model().customFieldValues['enc-1']).toBe('s3cr3t-Pa55');
+
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      const submission = buildCustomFieldSubmission(
+        definitions,
+        host.model().customFieldValues,
+        seed,
+      );
+      expect(submission).toEqual([]);
+    });
+
+    it('a required encrypted definition with its id in the persisted set does not block the host form', () => {
+      const groups: CustomFieldCaptureGroup[] = [
+        {
+          groupId: 'g1',
+          label: 'General',
+          definitions: [
+            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true },
+          ],
+        },
+      ];
+      host.persistedDefinitionIds.set(new Set(['enc-1']));
+      setGroups(groups);
+
+      expect(host.signalForm().invalid()).toBe(false);
+    });
+
+    it('a required encrypted definition with no persisted row and an empty input blocks the host form', () => {
+      setGroups([
+        {
+          groupId: 'g1',
+          label: 'General',
+          definitions: [
+            { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true },
+          ],
+        },
+      ]);
+
+      expect(host.signalForm().invalid()).toBe(true);
+    });
   });
 });
