@@ -4,7 +4,7 @@ title: Pulido visual de tools
 status: In Progress
 assignee: []
 created_date: '2026-09-24 15:44'
-updated_date: '2026-09-24 15:48'
+updated_date: '2026-09-24 15:52'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -46,4 +46,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 - 702afca4d — key-value: columna «Caché habilitada» de 100 a 150 px para que la cabecera quepa entera.
+
+- c9f8b3cbf — procedure: columna «ID de fila» de 90 a 110 px para que la cabecera no quede pegada al borde.
 <!-- SECTION:NOTES:END -->
