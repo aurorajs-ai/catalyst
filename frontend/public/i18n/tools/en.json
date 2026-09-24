@@ -20,11 +20,11 @@
     "Type": "Type",
     "Type.BOOLEAN": "Boolean",
     "Type.DATE": "Date",
+    "Type.ENCRYPTED": "Encrypted",
     "Type.MULTISELECT": "Multiple select",
     "Type.NUMBER": "Number",
     "Type.SELECT": "Select",
-    "Type.TEXT": "Text",
-    "Type.ENCRYPTED": "Encrypted"
+    "Type.TEXT": "Text"
   },
   "custom-field-entity": {
     "CustomFieldEntity": "Field entity",
