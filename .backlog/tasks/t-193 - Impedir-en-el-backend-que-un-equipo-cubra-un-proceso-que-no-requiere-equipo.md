@@ -1,0 +1,57 @@
+---
+id: T-193
+title: Impedir en el backend que un equipo cubra un proceso que no requiere equipo
+status: To Do
+assignee: []
+created_date: '2026-09-24 20:58'
+updated_date: '2026-09-24 20:58'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:production-planning'
+milestone: m-24
+dependencies: []
+references:
+  - 'https://github.com/avvale/aurora-catalyst/pull/314'
+documentation:
+  - el PRD del proyecto - PRD_aurora_production_planning.md
+priority: low
+type: enhancement
+ordinal: 68001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: la norma del PRD (un proceso con isEquipmentRequired = false no lo cubre ningún equipo) solo vive en el formulario de equipos desde la PR #314. Se salta por dos caminos: (1) llamar a la API de equipos con esos processIds; (2) marcar como false un proceso que ya está asignado a un equipo, desde el maestro de procesos.
+
+Evidencia: 14 asignaciones inválidas en aurora-catalyst-dev, cargadas en el legacy antes del filtro. Ni el backend de equipment ni el de process comprueban isEquipmentRequired. PRD de planificación de producción.
+
+Hecho cuando: el backend rechaza con 400 los caminos que se decidan cubrir. Decisión pendiente: validación 2 sola (recomendada: el camino 2 lo provoca el administrativo desde la pantalla) o validaciones 1 y 2.
+
+Test command: pnpm --filter backend test -- production-planning
+
+Files to touch:
+- backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.handler.ts
+- backend/src/@app/production-planning/equipment/application/create/production-planning-create-equipment.handler.ts
+- backend/src/@app/production-planning/equipment/application/update/production-planning-update-equipment-by-id.handler.ts
+- cliter/production-planning/business-rules/equipment.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Decidido qué validaciones se implementan (solo la 2, o la 1 y la 2)
+- [ ] #2 Validación 2: cambiar isEquipmentRequired a false en un proceso asignado a algún equipo devuelve 400 y no persiste el cambio
+- [ ] #3 Validación 1 (si se decide): crear o editar un equipo con un processId cuyo isEquipmentRequired es false devuelve 400
+- [ ] #4 Regla de negocio nueva en cliter/production-planning/business-rules/equipment.md, citada con @rule en los handlers
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
