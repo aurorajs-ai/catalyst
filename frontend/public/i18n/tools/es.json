@@ -1,6 +1,6 @@
 {
   "custom-field-definition": {
-    "CustomFieldDefinition": "Definición de campo personalizado",
+    "CustomFieldDefinition": "Definición",
     "CustomFieldDefinitionDetails": "Detalles de la definición de campo personalizado",
     "CustomFieldDefinitionDetailsDescription": "Completa la información de la definición del campo personalizado.",
     "CustomFieldGroup": "Grupo",
@@ -29,7 +29,7 @@
     "Classes": "Clases"
   },
   "custom-field-entity": {
-    "CustomFieldEntity": "Entidad de campo",
+    "CustomFieldEntity": "Entidad",
     "CustomFieldEntityDetails": "Detalle de entidad de campo",
     "CustomFieldEntityDetailsDescription": "Completa la información de registro de la entidad de campos personalizados.",
     "EntityType": "Tipo de entidad",
@@ -41,7 +41,7 @@
   },
   "custom-field-group": {
     "Code": "Código",
-    "CustomFieldGroup": "Grupo de campos personalizados",
+    "CustomFieldGroup": "Grupo",
     "CustomFieldGroupDetails": "Detalles del grupo de campos personalizados",
     "CustomFieldGroupDetailsDescription": "Completa la información del grupo de campos personalizados.",
     "EntityTypes": "Entidades asociadas",
@@ -60,7 +60,7 @@
   "custom-field-option": {
     "Code": "Código",
     "CustomFieldDefinition": "Definición",
-    "CustomFieldOption": "Opción de campo personalizado",
+    "CustomFieldOption": "Opción",
     "CustomFieldOptionDetails": "Detalles de la opción de campo personalizado",
     "CustomFieldOptionDetailsDescription": "Completa la información de la opción del campo personalizado.",
     "DefinitionId": "Definición",
