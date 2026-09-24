@@ -4,7 +4,7 @@ title: Pulido visual de common
 status: In Progress
 assignee: []
 created_date: '2026-09-24 17:01'
-updated_date: '2026-09-24 17:08'
+updated_date: '2026-09-24 17:13'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -47,4 +47,6 @@ Files to touch:
 - 85383237b: `common.lang.Lang` en `frontend/public/i18n/common/es.json` pasa de «Lang» a «Idioma» (botón «Nuevo Idioma» y diálogo «Eliminar Idioma»).
 
 - 3dc1d7995: cabeceras de la lista de idiomas en `frontend/public/i18n/common/es.json` (bloque `lang`) traducidas: RowId → ID de fila, Name → Nombre, Image → Imagen, IsActive → Activo, Sort → Orden, Dir → Dirección.
+
+- Derivado a T-191: renombrar `customCode` → `externalId` en los 5 módulos de `common`, con migración de base de datos (Medium, vía OpenSpec). No es un retoque Minor.
 <!-- SECTION:NOTES:END -->
