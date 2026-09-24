@@ -9,6 +9,7 @@ function definition(
 ): CustomFieldCaptureDefinition {
   return {
     definitionId: 'def-1',
+    rowId: 1,
     type: 'text',
     label: 'Preferred contact',
     required: false,

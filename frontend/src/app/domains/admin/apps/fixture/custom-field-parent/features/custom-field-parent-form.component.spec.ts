@@ -39,6 +39,7 @@ describe('CustomFieldParentFormComponent — customFieldValues linkedSignal (Sig
   ): CustomFieldCatalogDefinition {
     return {
       definitionId: id,
+      rowId: 1,
       key: id,
       type: 'text',
       label: 'Nickname',
@@ -50,7 +51,7 @@ describe('CustomFieldParentFormComponent — customFieldValues linkedSignal (Sig
   }
 
   function catalogWith(...definitions: CustomFieldCatalogDefinition[]): CustomFieldCatalog {
-    return { groups: [{ groupId: 'g1', label: 'General', definitions }] };
+    return { groups: [{ groupId: 'g1', rowId: 1, label: 'General', definitions }] };
   }
 
   function parentEntity(

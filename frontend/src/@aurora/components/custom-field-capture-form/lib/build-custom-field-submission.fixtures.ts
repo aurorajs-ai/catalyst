@@ -25,8 +25,8 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'no changes (no required definition)',
     definitions: [
-      { definitionId: 'text-1', type: 'text', label: 'Nickname', required: false },
-      { definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false },
+      { definitionId: 'text-1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+      { definitionId: 'bool-1', rowId: 1, type: 'boolean', label: 'Newsletter', required: false },
     ],
     rows: [
       { definitionId: 'text-1', valueText: 'Alice' },
@@ -38,8 +38,8 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'partial change among several persisted values',
     definitions: [
-      { definitionId: 'text-1', type: 'text', label: 'Nickname', required: false },
-      { definitionId: 'text-2', type: 'text', label: 'City', required: false },
+      { definitionId: 'text-1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+      { definitionId: 'text-2', rowId: 1, type: 'text', label: 'City', required: false },
     ],
     rows: [
       { definitionId: 'text-1', valueText: 'Alice' },
@@ -50,28 +50,36 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'a persisted text cleared to an empty string sends null',
-    definitions: [{ definitionId: 'text-1', type: 'text', label: 'Nickname', required: false }],
+    definitions: [
+      { definitionId: 'text-1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+    ],
     rows: [{ definitionId: 'text-1', valueText: 'Alice' }],
     overrides: { 'text-1': '' },
     expected: [{ definitionId: 'text-1', value: null }],
   },
   {
     name: 'a persisted text cleared to a whitespace-only string sends null',
-    definitions: [{ definitionId: 'text-1', type: 'text', label: 'Nickname', required: false }],
+    definitions: [
+      { definitionId: 'text-1', rowId: 1, type: 'text', label: 'Nickname', required: false },
+    ],
     rows: [{ definitionId: 'text-1', valueText: 'Alice' }],
     overrides: { 'text-1': '   ' },
     expected: [{ definitionId: 'text-1', value: null }],
   },
   {
     name: 'a required definition seeded with a persisted value and left untouched is still sent',
-    definitions: [{ definitionId: 'text-1', type: 'text', label: 'Nickname', required: true }],
+    definitions: [
+      { definitionId: 'text-1', rowId: 1, type: 'text', label: 'Nickname', required: true },
+    ],
     rows: [{ definitionId: 'text-1', valueText: 'Alice' }],
     overrides: {},
     expected: [{ definitionId: 'text-1', value: 'Alice' }],
   },
   {
     name: 'a required boolean left at false on create is sent',
-    definitions: [{ definitionId: 'bool-1', type: 'boolean', label: 'Consent', required: true }],
+    definitions: [
+      { definitionId: 'bool-1', rowId: 1, type: 'boolean', label: 'Consent', required: true },
+    ],
     rows: [],
     overrides: {},
     expected: [{ definitionId: 'bool-1', value: false }],
@@ -79,7 +87,7 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'an untouched optional boolean on create is not sent',
     definitions: [
-      { definitionId: 'bool-1', type: 'boolean', label: 'Newsletter', required: false },
+      { definitionId: 'bool-1', rowId: 1, type: 'boolean', label: 'Newsletter', required: false },
     ],
     rows: [],
     overrides: {},
@@ -88,7 +96,7 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'an encrypted input left empty on edit is not sent — the stored value is kept',
     definitions: [
-      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+      { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: false },
     ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: {},
@@ -97,7 +105,7 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'an optional encrypted input typed as whitespace-only on edit is not sent — a blank never deletes the stored value',
     definitions: [
-      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+      { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: false },
     ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: { 'enc-1': '   ' },
@@ -105,7 +113,9 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'a required encrypted input typed as whitespace-only on edit is not sent — a blank never deletes the stored value',
-    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }],
+    definitions: [
+      { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: true },
+    ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: { 'enc-1': '   ' },
     expected: [],
@@ -113,7 +123,7 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'a typed encrypted value is sent as the plaintext',
     definitions: [
-      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+      { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: false },
     ],
     rows: [],
     overrides: { 'enc-1': 's3cr3t-Pa55' },
@@ -122,7 +132,7 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   {
     name: 'with a persisted row already on the entity, typing a new encrypted value on edit sends it',
     definitions: [
-      { definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: false },
+      { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: false },
     ],
     rows: [{ definitionId: 'enc-1' }],
     overrides: { 'enc-1': 'r0tated-Secret' },
@@ -130,7 +140,9 @@ export const CUSTOM_FIELD_SUBMISSION_CASES: ReadonlyArray<CustomFieldSubmissionC
   },
   {
     name: 'a required encrypted left empty is missing, not sent (unlike a required boolean false)',
-    definitions: [{ definitionId: 'enc-1', type: 'encrypted', label: 'API token', required: true }],
+    definitions: [
+      { definitionId: 'enc-1', rowId: 1, type: 'encrypted', label: 'API token', required: true },
+    ],
     rows: [],
     overrides: {},
     expected: [],

@@ -35,10 +35,17 @@ function mountForm(
   return { model, signalForm };
 }
 
+// `rowId` defaults per call-site index — this suite exercises validation, not ordering, so
+// none of its cases care about the actual value, only that the (now mandatory) field exists.
 function definitionsMap(
-  ...definitions: CustomFieldCaptureDefinition[]
+  ...definitions: Array<Omit<CustomFieldCaptureDefinition, 'rowId'> & { rowId?: number }>
 ): ReadonlyMap<string, CustomFieldCaptureDefinition> {
-  return new Map(definitions.map((definition) => [definition.definitionId, definition]));
+  return new Map(
+    definitions.map((definition, index) => [
+      definition.definitionId,
+      { rowId: index + 1, ...definition },
+    ]),
+  );
 }
 
 describe('customFieldCaptureEntrySchema', () => {

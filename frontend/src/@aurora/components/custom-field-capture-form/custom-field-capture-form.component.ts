@@ -18,20 +18,10 @@ import type {
   CustomFieldCaptureGroup,
   CustomFieldCaptureValue,
 } from './lib/custom-field-capture-form.types';
-
-/** Half-width-ish grid class per value type — mirrors the type→proportion intuition of
- * `catalyst-form-composer-auditor` (boolean/date are short, text/select need more room),
- * simplified for a runtime-length list (the audited grid-tier math targets a STATIC,
- * compile-time-known field count). */
-const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string> = {
-  boolean: 'col-span-12 pt-9 md:col-span-4',
-  date: 'col-span-12 md:col-span-4',
-  number: 'col-span-12 md:col-span-4',
-  select: 'col-span-12 md:col-span-6',
-  multiselect: 'col-span-12 md:col-span-6',
-  text: 'col-span-12 md:col-span-12',
-  encrypted: 'col-span-12 md:col-span-6',
-};
+import {
+  customFieldFieldClasses,
+  customFieldGroupHeaderClasses,
+} from './lib/custom-field-capture-layout';
 
 /**
  * Presentational, entity-agnostic form section that renders controls and
@@ -45,9 +35,10 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
  * empty makes the host form invalid, exactly like a required static field
  * would.
  *
- * Renders one section per group (in the given array order — sorting by
- * `group.sort` is the HOST's responsibility, not this component's) and picks
- * a control per `type`: text→input, number→input[type=number],
+ * Renders one section per group (in the given array order — ordering by
+ * `group.sort`/`definition.sort` is the HOST's responsibility, through
+ * `orderCustomFieldGroups` in `lib/custom-field-capture-layout.ts`, not this
+ * component's) and picks a control per `type`: text→input, number→input[type=number],
  * date→`<au-date-picker>`, boolean→`<hlm-switch>`, select→`<au-search-select>`,
  * multiselect→`<au-multiple-search-select>`, encrypted→`<aurora-password-input>`
  * (add-encrypted-custom-field-type, design.md D5 — write-only, never seeded, no
@@ -111,10 +102,21 @@ const FIELD_COL_SPAN_CLASS: Record<CustomFieldCaptureDefinition['type'], string>
     <div class="flex flex-col gap-6">
       @for (group of groups(); track group.groupId) {
         <section class="flex flex-col gap-4">
-          <h3 class="border-b pb-2 text-sm font-semibold">{{ group.label }}</h3>
+          @if (showGroupHeader()) {
+            <h3 [class]="groupHeaderClasses(group)">
+              @if (group.icon) {
+                <img
+                  alt=""
+                  class="mr-2 inline-block size-4 align-text-bottom"
+                  [src]="group.icon"
+                />
+              }
+              {{ group.label }}
+            </h3>
+          }
           <div class="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-12">
             @for (definition of group.definitions; track definition.definitionId) {
-              <hlm-field [class]="fieldColSpanClass(definition.type)">
+              <hlm-field [class]="fieldColSpanClass(definition)">
                 <label hlmFieldLabel>
                   {{ definition.label }}
                   @if (definition.required) {
@@ -199,6 +201,10 @@ export class CustomFieldCaptureForm {
   readonly groups = input.required<ReadonlyArray<CustomFieldCaptureGroup>>();
   /** The `FieldTree` of the HOST's own `customFieldValues` record (design D1). */
   readonly fields = input.required<FieldTree<Record<string, CustomFieldCaptureValue>>>();
+  /** Whether a group's section renders its `<h3>` header. Default `true`; a group-tab panel
+   * passes `false` — its card title already shows the label, and this also keeps
+   * `headerClasses` applying only to groups drawn as sections (design D7). */
+  readonly showGroupHeader = input<boolean>(true);
 
   // internal
   protected readonly definitions = computed<ReadonlyArray<CustomFieldCaptureDefinition>>(() =>
@@ -216,8 +222,12 @@ export class CustomFieldCaptureForm {
 
   // ─── template helpers ──────────────────────────────────────────────────
 
-  protected fieldColSpanClass(type: CustomFieldCaptureDefinition['type']): string {
-    return FIELD_COL_SPAN_CLASS[type];
+  protected fieldColSpanClass(definition: CustomFieldCaptureDefinition): string {
+    return customFieldFieldClasses(definition);
+  }
+
+  protected groupHeaderClasses(group: CustomFieldCaptureGroup): string {
+    return customFieldGroupHeaderClasses(group);
   }
 
   protected optionsOf(definition: CustomFieldCaptureDefinition): Option[] {
