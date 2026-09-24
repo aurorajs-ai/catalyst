@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/tools/custom-field-definition.aurora.yaml
  */
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
 import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -335,6 +335,14 @@ export class CustomFieldDefinitionFormComponent {
     };
   });
 
+  // disabled()'s `when` must not read the required `mode` input: the shell's
+  // Save button reads `signalForm().invalid()` before this component's inputs
+  // are bound, and that read throws NG0950. An effect runs after the binding.
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+
   readonly signalForm = form(this.model, (path) => {
     required(path.key);
     maxLength(path.key, 64);
@@ -352,7 +360,7 @@ export class CustomFieldDefinitionFormComponent {
     disabled(path.filterable, { when: () => this.disableNotI18nFields() });
     disabled(path.sort, { when: () => this.disableNotI18nFields() });
     disabled(path.classes, { when: () => this.disableNotI18nFields() });
-    disabled(path.type, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+    disabled(path.type, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {

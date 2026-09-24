@@ -8,6 +8,10 @@
  * Fixture: `__fixtures__/cliter/iam/create-only-widget.aurora.yaml` — `code`
  * (varchar, non-nullable, createOnly), plus a plain `name` control and a
  * many-to-one FK (required by the form-embed template, SPEC-15).
+ *
+ * The `disabled()` `when` reads an effect-synced signal, never the required
+ * `mode` input: the shell reads `signalForm().invalid()` before the form's
+ * inputs are bound, and a direct read there throws NG0950.
  */
 
 import { expect } from 'chai';
@@ -110,13 +114,19 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
-    it('emits disabled() on the createOnly path, conditioned on the transport mode (falling back to route mode)', () => {
+    it('emits disabled() on the createOnly path, guarded on a plain signal (never the required mode input directly)', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-widget');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         expect(out).to.include(
-          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
+        );
+        expect(out).to.match(
+          /createOnlyEditTransport\.set\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit'\)/,
+        );
+        expect(out).to.not.match(
+          /disabled\(path\.code, \{ when: \(\) => \(this\.transportMode\(\) \?\? this\.mode\(\)\)/,
         );
       });
     });
@@ -127,6 +137,16 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         expect(out).to.match(/import\s*\{[^}]*\bdisabled\b[^}]*\}\s*from\s*'@angular\/forms\/signals'/);
+      });
+    });
+
+    it('imports signal and effect from @angular/core for the deferred createOnly guard', () => {
+      withFixturesCwd(() => {
+        const schema = loadSchema('iam', 'create-only-widget');
+        const out = render(TEMPLATE_FORM, buildTemplateData(schema));
+
+        expect(out).to.match(/import\s*\{[^}]*\bsignal\b[^}]*\}\s*from\s*'@angular\/core'/);
+        expect(out).to.match(/import\s*\{[^}]*\beffect\b[^}]*\}\s*from\s*'@angular\/core'/);
       });
     });
 
@@ -164,7 +184,7 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
         const out = render(TEMPLATE_FORM_EMBED, buildTemplateData(schema));
 
         expect(out).to.include(
-          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
         );
         expect(out).to.match(/const \{ code, \.\.\.\w+ \} = this\.model\(\);/);
         expect(out).to.match(
@@ -236,13 +256,16 @@ describe('frontend codegen — createOnly property locked in edit mode (add-crea
       });
     });
 
-    it('gates both the disabled() call and the payload omission on transportMode, falling back to mode()', () => {
+    it('gates disabled() on the effect-synced signal, while the payload omission still falls back through transportMode to mode()', () => {
       withFixturesCwd(() => {
         const schema = loadSchema('iam', 'create-only-embedded-i18n');
         const out = render(TEMPLATE_FORM, buildTemplateData(schema));
 
         expect(out).to.include(
-          "disabled(path.code, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });",
+          "disabled(path.code, { when: () => this.createOnlyEditTransport() });",
+        );
+        expect(out).to.match(
+          /createOnlyEditTransport\.set\(\(this\.transportMode\(\) \?\? this\.mode\(\)\) === 'edit'\)/,
         );
         // The createOnly field is also NOT i18n itself, so its omission is
         // decided on the `hasEmbeddedI18nFields && hasCreateOnlyFields` branch

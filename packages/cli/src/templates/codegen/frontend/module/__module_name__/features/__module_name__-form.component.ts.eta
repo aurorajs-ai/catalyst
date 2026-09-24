@@ -324,6 +324,10 @@
   // never excludes either of those — it has nothing left to filter out.
   const hasCreateOnlyFormFields = it.filters.hasCreateOnlyProperties(formGroupFields);
   if (it.isI18n || hasCreateOnlyFormFields) signalsImports.push('disabled');
+  if (hasCreateOnlyFormFields) {
+    if (!angularCoreItems.includes('signal')) angularCoreItems.push('signal');
+    angularCoreItems.push('effect');
+  }
 
   const auroraImports = [];
   if (hasAnyNonBooleanEmittedField) auroraImports.push('ValidationMessagePipe');
@@ -718,6 +722,16 @@ export class <%= modPascal %>FormComponent {
     };
   });
 <% } -%>
+<% if (hasCreateOnlyFields) { -%>
+
+  // disabled()'s `when` must not read the required `mode` input: the shell's
+  // Save button reads `signalForm().invalid()` before this component's inputs
+  // are bound, and that read throws NG0950. An effect runs after the binding.
+  private readonly createOnlyEditTransport = signal(false);
+  private readonly syncCreateOnlyEditTransport = effect(() => {
+    this.createOnlyEditTransport.set((this.transportMode() ?? this.mode()) === 'edit');
+  });
+<% } -%>
 
 <% if (hasAnyValidator || it.isI18n || hasCreateOnlyFields || hasCustomFields) { -%>
   readonly signalForm = form(this.model, (path) => {
@@ -734,7 +748,7 @@ export class <%= modPascal %>FormComponent {
 <% } -%>
 <% } -%>
 <% for (const f of createOnlyFields) { -%>
-    disabled(path.<%= f.name %>, { when: () => (this.transportMode() ?? this.mode()) === 'edit' });
+    disabled(path.<%= f.name %>, { when: () => this.createOnlyEditTransport() });
 <% } -%>
 <% if (hasCustomFields) { -%>
     applyEach(path.customFieldValues, customFieldCaptureEntrySchema(this.customFieldDefinitionsById, this.customFieldPersistedDefinitionIds));
