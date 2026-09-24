@@ -1,6 +1,6 @@
 {
   "custom-field-definition": {
-    "CustomFieldDefinition": "Custom field definition",
+    "CustomFieldDefinition": "Definition",
     "CustomFieldDefinitionDetails": "Custom field definition details",
     "CustomFieldDefinitionDetailsDescription": "Fill in the custom field definition information.",
     "CustomFieldGroup": "Group",
@@ -29,7 +29,7 @@
     "Classes": "Classes"
   },
   "custom-field-entity": {
-    "CustomFieldEntity": "Field entity",
+    "CustomFieldEntity": "Entity",
     "CustomFieldEntityDetails": "Field entity details",
     "CustomFieldEntityDetailsDescription": "Fill in the custom field entity registration information.",
     "EntityType": "Entity type",
@@ -41,7 +41,7 @@
   },
   "custom-field-group": {
     "Code": "Code",
-    "CustomFieldGroup": "Custom field group",
+    "CustomFieldGroup": "Group",
     "CustomFieldGroupDetails": "Custom field group details",
     "CustomFieldGroupDetailsDescription": "Fill in the custom field group information.",
     "EntityTypes": "Associated entities",
@@ -60,7 +60,7 @@
   "custom-field-option": {
     "Code": "Code",
     "CustomFieldDefinition": "Definition",
-    "CustomFieldOption": "Custom field option",
+    "CustomFieldOption": "Option",
     "CustomFieldOptionDetails": "Custom field option details",
     "CustomFieldOptionDetailsDescription": "Fill in the custom field option information.",
     "DefinitionId": "Definition",
