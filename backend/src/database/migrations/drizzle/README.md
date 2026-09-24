@@ -187,7 +187,7 @@ Para estrenar una BD desde cero: regenerar el baseline desde la BD real
 (`drizzle-kit pull` contra una BD buena) o arreglar los YAMLs legacy
 (indexName + autoIncrement efectivos) y el default del CLI (nombre de índice
 cualificado por tabla; identity para autoIncrement), y regenerar. Briefing
-registrado para framework mode.
+registrado para trabajo en `packages/cli`.
 
 ## Regla: ningún tipo ENUM nativo nuevo
 

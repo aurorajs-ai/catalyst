@@ -79,7 +79,7 @@ practices.
 | Data table columns, cells, translations, sort/filter/export               | `.claude/skills/catalyst-data-table-management/SKILL.md`    |
 | Module coherence audit, /review-module on frontend paths                  | `.claude/skills/catalyst-review-module/SKILL.md`            |
 | Composing UI with `@aurora/components`, picking between options           | `.claude/skills/catalyst-component-catalog/SKILL.md`        |
-| Authoring stories for `@aurora/components` (framework mode)               | `.claude/skills/catalyst-component-story-composer/SKILL.md` |
+| Authoring stories for `@aurora/components` (vs. consuming existing ones)  | `.claude/skills/catalyst-component-story-composer/SKILL.md` |
 | Wiring components / resolvers to `@aurora/modules/graphql` (query/mutate) | `.claude/skills/catalyst-data-layer/SKILL.md`               |
 | Publishing a dashboard widget (defineStatWidget/Chart/Table, provideWidget, WidgetDataSource, widget catalog) | `.claude/skills/catalyst-widget-creator/SKILL.md` |
 | Composing or auditing `*-detail.component.ts` / `*-form.component.ts` (COMPOSE or AUDIT mode)  | `.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |

@@ -153,7 +153,7 @@ resolve it. Triage it once, into one of three destinations:
 | The drift is… | Destination |
 |---|---|
 | A genuine improvement (e.g. the `throw error` added to the repository catch blocks, 2026-08-24 — kept, and correct to keep) | Adopt it **deliberately**: align the block with the proposal, verify it, and give it its own commit when it is substantial (two obvious lines need no ceremony). The rule was never "improvements are forbidden"; it is "nothing rides along unseen". |
-| Actively harmful (e.g. the own-barrel imports that broke NestJS DI at boot — fixed in the templates on 2026-08-25) | That is a **template bug**, not a reconciliation problem. Rejecting it here cures this module only — the next `generate` emits it again, in every module. File it against `packages/cli` (framework mode owns the fix). |
+| Actively harmful (e.g. the own-barrel imports that broke NestJS DI at boot — fixed in the templates on 2026-08-25) | That is a **template bug**, not a reconciliation problem. Rejecting it here cures this module only — the next `generate` emits it again, in every module. File it against `packages/cli` — fix it there, in any session; a dispatched fix gets its PR marked for human review (`HUMAN_REVIEW_PATHS` in `scripts/backlog/guards.ts`). |
 | Unclear | Reject and move on, knowing the `.origin` will recur. Recurrence is the cost of an unresolved divergence, not a malfunction. |
 
 **A fourth case the table above does not fit: a BC-scoped file re-proposing on EVERY module's

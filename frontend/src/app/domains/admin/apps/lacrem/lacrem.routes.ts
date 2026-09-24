@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem
  *
- * MANUALLY MAINTAINED — codegen drift fix (solution mode).
+ * MANUALLY MAINTAINED — codegen drift fix.
  * El generador emite rutas `shipment/new` y `shipment/edit/:id` que importan un
  * `shipment-detail.component` que NO se genera en detailMode:dialog (el form se abre en
  * diálogo desde la lista). Se han eliminado a mano para que el build compile.

@@ -20,7 +20,7 @@ metadata:
 - Composing or generating a screen that consumes anything from `@aurora/components`
 - Choosing between multiple `@aurora/components` that could satisfy the same user requirement
 - Answering "how does component X work?" or "what props does X take?"
-- Working in **Solution mode** (consuming the platform), not Framework mode
+- Consuming the platform (using an existing `@aurora/components` entry), not authoring a new one
 
 **Skip this skill** when adding or modifying a component in `@aurora/components/` — that is authoring, covered by `catalyst-component-story-composer`.
 
@@ -83,7 +83,7 @@ This rule exists because silently inferred usage is the primary source of drift 
 
 ## Related Skills
 
-- **`catalyst-component-story-composer`** — sibling skill for **authoring** stories when a component has no documentation or needs an update. Fires in Framework mode; this one fires in Solution mode.
+- **`catalyst-component-story-composer`** — sibling skill for **authoring** stories when a component has no documentation or needs an update. Fires when AUTHORING a component; this one fires when CONSUMING one.
 - `layout-design-system` — spacing/density rules that apply when composing the screens that consume these components.
 - `transloco-i18n` — for stories that demonstrate translated content.
 - `catalyst-data-table-management` — specific patterns for the `data-table` family; this skill handles the broader catalog discovery loop.

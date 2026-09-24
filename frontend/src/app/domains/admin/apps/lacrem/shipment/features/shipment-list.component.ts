@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/lacrem/shipment.aurora.yaml
  *
- * MANUALLY MAINTAINED — codegen drift fix (solution mode).
+ * MANUALLY MAINTAINED — codegen drift fix.
  * Se ha eliminado a mano la UI/handlers de borrado: el template generado usa
  * `shipmentToDelete()?.name`, pero LacremShipment NO tiene campo `name` (rompía el build), y
  * además `delete` está excluido en backend (log write-once). El generador asume que todo

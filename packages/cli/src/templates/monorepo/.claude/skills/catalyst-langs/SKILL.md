@@ -15,8 +15,8 @@ description: >
   `frontend/src/environments/environment.type.ts`, or `frontend/src/app/transloco-lang.factory.ts`.
   Does NOT cover generic Transloco wiring (scopes, lazy loading, wrapper-vs-leaf translation) — see
   `transloco-i18n` for that; does NOT cover the CLI codegen for `<campo>_i18n` columns itself (only
-  the convention it must follow) — that lives in the CLI (`packages/cli/`), a separate mode
-  boundary (see the Solution-mode rule in the root `CLAUDE.md`), not a separate repo.
+  the convention it must follow) — that lives in the CLI (`packages/cli/`, see root `CLAUDE.md`),
+  not a separate repo.
 license: MIT
 metadata:
   author: aurora
@@ -246,8 +246,8 @@ section used to point at (`ToolsCustomFieldI18nService`) was retired once
 (`packages/cli/`) job, briefed at `openspec/changes/centralize-langs/briefings/aurora-catalyst-cli.md`
 (check whether that briefing exists yet; as of this change it may still be pending — `design.md`
 D5/D6 is the authoritative source meanwhile). Do not propose adding CLI-codegen logic outside
-`packages/cli/` — this is a Solution-vs-Framework mode boundary now (see root `CLAUDE.md`), not a
-cross-repo one.
+`packages/cli/` — that generator boundary lives inside this same repo now (see root `CLAUDE.md`),
+not across a separate repo.
 
 **UX contract for translation management** (D7 of `design.md`, implementation gated to the CLI):
 listings of i18n-of-data modules get a "Translations" column with a per-language dropdown driven by
