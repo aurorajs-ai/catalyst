@@ -4,7 +4,7 @@ title: Pulido visual de tools
 status: In Progress
 assignee: []
 created_date: '2026-09-24 15:44'
-updated_date: '2026-09-24 15:52'
+updated_date: '2026-09-24 16:07'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -48,4 +48,8 @@ Files to touch:
 - 702afca4d — key-value: columna «Caché habilitada» de 100 a 150 px para que la cabecera quepa entera.
 
 - c9f8b3cbf — procedure: columna «ID de fila» de 90 a 110 px para que la cabecera no quede pegada al borde.
+
+- Fuera de alcance: custom-field-definition /new y /edit en blanco (NG0950 por la regla createOnly del generador). Pasa a T-188.
+
+- 16d8ece80 — menú de Campos personalizados: «Grupos», «Campos», «Opciones» y «Entidades» (es y en). Toca frontend/public/i18n/navigation/, fuera de Files to touch; mismo asunto y aprobado en sesión. El breadcrumb usa las mismas claves.
 <!-- SECTION:NOTES:END -->
