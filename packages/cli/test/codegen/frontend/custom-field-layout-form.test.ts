@@ -133,6 +133,16 @@ describe('frontend codegen — custom-field runtime group-tab layout (add-custom
       expect(rendered).to.contain('[hlmTabsContent]="group.groupId"');
     });
 
+    it('each group-tab panel feeds the capture form its own group only, without the section header', () => {
+      const panelIndex = rendered.indexOf('[hlmTabsContent]="group.groupId"');
+      const captureIndex = rendered.indexOf('<au-custom-field-capture-form', panelIndex);
+      const panel = rendered.slice(captureIndex, rendered.indexOf('/>', captureIndex));
+      expect(panelIndex).to.be.greaterThan(-1);
+      expect(captureIndex).to.be.greaterThan(panelIndex);
+      expect(panel).to.contain('[groups]="[group]"');
+      expect(panel).to.contain('[showGroupHeader]="false"');
+    });
+
     it('the flat branch: one card with the ModulePascalDetails header and the width helper class', () => {
       expect(rendered).to.contain("t('iam.layout-sample.LayoutSampleDetails')");
       expect(rendered).to.contain("t('iam.layout-sample.LayoutSampleDetailsDescription')");
@@ -221,6 +231,14 @@ describe('frontend codegen — custom-field runtime group-tab layout (add-custom
       expect(lastYamlTrigger).to.be.greaterThan(-1);
       expect(groupTabFor).to.be.greaterThan(-1);
       expect(groupTabFor).to.be.greaterThan(lastYamlTrigger);
+    });
+
+    it('appends group-tab panels after the last YAML panel, each fed its own group', () => {
+      const lastYamlPanel = rendered.lastIndexOf('hlmTabsContent="details"');
+      const groupTabPanel = rendered.indexOf('[hlmTabsContent]="group.groupId"');
+      expect(lastYamlPanel).to.be.greaterThan(-1);
+      expect(groupTabPanel).to.be.greaterThan(lastYamlPanel);
+      expect(rendered.slice(groupTabPanel)).to.contain('[groups]="[group]"');
     });
 
     it('section groups render inside the first YAML panel; no capture form outside a panel', () => {

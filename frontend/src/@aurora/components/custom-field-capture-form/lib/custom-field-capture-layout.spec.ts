@@ -190,17 +190,14 @@ describe('customFieldFieldClasses', () => {
   it('AC#5 — md:col-span-4 replaces only the md default width of a text field', () => {
     const classes = customFieldFieldClasses(definition({ type: 'text', classes: 'md:col-span-4' }));
 
-    expect(classes).toContain('col-span-12');
-    expect(classes).toContain('md:col-span-4');
-    expect(classes).not.toContain('md:col-span-12');
+    // whole tokens: a substring check on 'col-span-12' also matches 'md:col-span-12'
+    expect(classes.split(' ')).toEqual(['col-span-12', 'md:col-span-4']);
   });
 
   it('adds a non-conflicting class and keeps the default width classes', () => {
     const classes = customFieldFieldClasses(definition({ type: 'text', classes: 'mb-6' }));
 
-    expect(classes).toContain('col-span-12');
-    expect(classes).toContain('md:col-span-12');
-    expect(classes).toContain('mb-6');
+    expect(classes.split(' ')).toEqual(['col-span-12', 'md:col-span-12', 'mb-6']);
   });
 
   it('NULL classes return exactly the default classes of the type', () => {
