@@ -60,6 +60,25 @@ export {
 export { validateCubeRegistration } from './report-cube.validator.js';
 export { SelectionValidationError, validateReportSelection } from './report-selection.validator.js';
 
+// Filter operator registry
+export {
+  DIMENSION_FILTER_OPERATORS,
+  MEASURE_FILTER_OPERATORS,
+  REPORT_FILTER_OPERATORS,
+} from './report-filter-operators.js';
+export type {
+  CompiledPredicate,
+  ReportFilterOperatorEntry,
+  ReportFilterValueContext,
+} from './report-filter-operators.js';
+
+// Selection merge (stored defaults + runtime params)
+export { mergeRuntimeIntoSelection } from './report-selection.merge.js';
+
+// Filter compiler (WHERE / HAVING, one path for both result modes)
+export { compileReportFilters } from './report-filter.compiler.js';
+export type { CompiledFilters } from './report-filter.compiler.js';
+
 // Cardinality guard
 export { CardinalityError, checkCardinality } from './report-cardinality.guard.js';
 
