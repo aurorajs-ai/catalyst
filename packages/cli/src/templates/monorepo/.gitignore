@@ -4,9 +4,6 @@
 !.env.*.enc
 .envrc
 
-# dev mode (per-developer preference)
-.catalyst-dev-mode
-
 # aurora Sheets Sync
 /backups
 

@@ -9,9 +9,9 @@ repository.
 (pipes, decorators, the Query DSL vocabulary) for Aurora frontend projects. It is not a standalone
 application — it is consumed by Aurora-based frontend projects as `@aurorajs.dev/core-front`.
 
-These instructions govern working INSIDE this package while developing it in the monorepo
-(framework mode). They never reach a downstream consumer: a published install only ever sees
-`dist/`, which does not contain this file.
+These instructions govern working INSIDE this package while developing it in the monorepo, under
+human direction in an interactive session. They never reach a downstream consumer: a published
+install only ever sees `dist/`, which does not contain this file.
 
 ## Commands
 

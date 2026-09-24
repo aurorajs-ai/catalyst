@@ -14,4 +14,6 @@ Un `.eta` no es un fichero de texto normal: Aurora configura Eta con `autoTrim: 
 Gotcha que rompe el parser sin avisar: los apóstrofes dentro de comentarios `//` en un bloque JS
 (`<%_ ... _%>`) abren un string fantasma. Usa `/* */` ahí.
 
-Esto es **Framework mode**. Solution mode no toca `packages/cli/`.
+`packages/cli/` se puede tocar en cualquier vía, interactiva o despachada; una tarea despachada que
+la toque marca su PR para revisión humana (`HUMAN_REVIEW_PATHS` en `scripts/backlog/guards.ts`; ver
+`CLAUDE.md` de la raíz).

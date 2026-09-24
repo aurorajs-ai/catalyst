@@ -5,7 +5,7 @@ description: >
   that EXTRACTS mechanical facts from the component source and DEMANDS semantic intent from the
   developer. Trigger: When adding, extending, or enriching `@aurora/components/` with a new
   exported component; when editing a component whose inputs/outputs/behavior changed and the story
-  is now stale; when batch-documenting components in Framework mode — EVEN IF the user doesn't use
+  is now stale; when batch-documenting components in the `@aurora/` platform layer — EVEN IF the user doesn't use
   the word "story" (e.g. "extend @aurora/components with HlmToggle", "add this component to the
   platform", "publish X into @aurora"). Must also fire on explicit phrases: "document X",
   "generate story for X", "create a story for X", "update X's story". For CONSUMING existing
@@ -22,7 +22,7 @@ metadata:
 - Editing a component whose `inputs`/`outputs`/behavior changed and whose story is now stale
 - Asked to "document X", "generate story for X", "create a story for X", "update X's story"
 - Batch-documenting the catalog (e.g. "document all `data-table/components/`")
-- Working in **Framework mode** (building the platform), not Solution mode
+- Building the platform (authoring or updating a component in `@aurora/components/`), not consuming one
 
 **Skip this skill** when consuming an existing component in a screen — that is consumption, covered by `catalyst-component-catalog`.
 
@@ -197,7 +197,7 @@ See `frontend/src/@aurora/components/data-table/components/table-search.stories.
 
 ## Related Skills
 
-- **`catalyst-component-catalog`** — sibling skill for **consuming** existing stories when composing screens. Fires in Solution mode; this one fires in Framework mode.
+- **`catalyst-component-catalog`** — sibling skill for **consuming** existing stories when composing screens. Fires when CONSUMING a component; this one fires when AUTHORING one.
 - `transloco-i18n` — when your story demonstrates translated content.
 - `catalyst-data-table-management` — data-table family specifics.
 - `typescript` — strict patterns when refining a generated story.

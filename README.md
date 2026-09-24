@@ -54,9 +54,10 @@ pnpm front:test     # tests frontend
 - **Schema-first / generación de código.** El dominio se expresa en `cliter/*.aurora.yaml` y la CLI
   `catalyst` genera los módulos. Skills: [`catalyst-schema`](./.claude/skills/catalyst-schema/SKILL.md)
   (editar esquemas) y [`catalyst-cli`](./.claude/skills/catalyst-cli/SKILL.md) (generar y reconciliar).
-- **Modos de desarrollo.** El proyecto opera en modo `framework` (construir tooling reutilizable) o
-  `solution` (entregar un requisito concreto). Se cambia con
-  [`/catalyst-dev-mode`](./.claude/commands/catalyst-dev-mode.md).
+- **Paquetes de framework y el generador.** `packages/core-back/` y `packages/core-front/` cambian
+  solo bajo dirección humana en sesión interactiva; `packages/cli/` (el generador) se puede tocar en
+  cualquier vía, interactiva o despachada — ver "Framework packages and the generator" en
+  [`CLAUDE.md`](./CLAUDE.md).
 - **Catálogos de reglas.** Dos catálogos paralelos, complementarios al código:
   - [Business Rules](./docs/business-rules/README.md) — mapa de orientación; invariantes de
     **negocio** (validaciones, cascadas, políticas de dominio). Formato y procedimiento en
