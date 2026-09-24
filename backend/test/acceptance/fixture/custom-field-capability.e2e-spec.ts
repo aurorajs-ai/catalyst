@@ -326,6 +326,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           code: `e2eFixtureGroup${RUN_KEY}`,
           labelI18n: { en: 'E2E Fixture Group' },
           entityTypes: ['FixtureCustomFieldParent', 'FixtureCustomFieldChild'],
+          isTab: false,
         },
       },
     ).expect((res) => expectNoGraphqlErrors(res.body));
@@ -340,6 +341,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
           code: `e2eUnassocGroup${RUN_KEY}`,
           labelI18n: { en: 'E2E Unassociated Group' },
           entityTypes: ['SomeOtherEntityNeverFixture'],
+          isTab: false,
         },
       },
     ).expect((res) => expectNoGraphqlErrors(res.body));

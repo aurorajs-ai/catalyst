@@ -49,7 +49,7 @@ export interface CustomFieldCaptureGroup {
    * `CustomFieldCaptureDefinition.rowId`. */
   readonly rowId: number;
   readonly label: string;
-  /** Image URL rendered as an `<img>` next to the label — no longer an icon-set name. */
+  /** Image URL rendered as an `<img>` next to the label. */
   readonly icon?: string | null;
   readonly sort?: number | null;
   /** Whether this group renders as its own tab instead of a section (placement owned by the
