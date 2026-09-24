@@ -158,6 +158,9 @@
   "production-order-position": {
     "Accounts": "Operators",
     "Batch": "Batch",
+    "BatchClosed": "Batch closed successfully",
+    "CloseBatch": "Close batch",
+    "CloseBatchConfirmation": "Close this batch? The batch will transition to DONE and cannot be reopened.",
     "Code": "Code",
     "EndDate": "End Date",
     "Equipments": "Equipment",
