@@ -68,4 +68,4 @@ Runner: `pnpm --filter aurora-back test:e2e -- test/acceptance/fixture/custom-fi
 
 ## 9. After archive
 
-- [ ] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `tools/custom-field` rule declared in the proposal, and fill its body. Verify: `cliter/tools/business-rules/custom-field.md` holds the new rule with state `active` and `pnpm br:generate` succeeds.
+- [x] 9.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the new `tools/custom-field` rule declared in the proposal, and fill its body. Verify: `cliter/tools/business-rules/custom-field.md` holds the new rule with state `active` and `pnpm br:generate` succeeds.

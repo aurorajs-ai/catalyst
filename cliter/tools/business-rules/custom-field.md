@@ -192,3 +192,102 @@ registros, esos registros antiguos no se pueden actualizar hasta que alguien rel
 ### Reglas relacionadas
 
 - **BR-TOOLS-CUSTOM-FIELD-004** — la resolución fail-closed de qué definiciones aflora a cada entidad decide qué obligatorios entran en esta comprobación.
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-007 — Un valor de campo personalizado ENCRYPTED se guarda cifrado, ninguna lectura de la API lo devuelve y el formulario de captura no puede vaciarlo
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-24-add-encrypted-custom-field-type/proposal.md`                |
+
+### Enunciado
+
+El valor de una definición `ENCRYPTED` se guarda en su propia columna `value_encrypted` de la tabla
+satélite, cifrado una sola vez con `Crypt.encryptWithAuroraPublicKey`. Ninguna lectura de la API lo
+devuelve: el `FieldSchema` lo tipa como `encrypted`, `@Format` lo omite en todas las lecturas
+(incluidas las cargas de `customFieldValues`) y el guard de propiedades enmascaradas rechaza con 403
+cualquier `where`, `order` o `aggregation` que lo referencie. Solo el código de servidor lo recupera,
+leyendo la fila por repositorio y descifrándola con `Crypt.decryptWithAuroraPrivateKey`. En el
+formulario de captura, un campo vacío o con solo espacios no se envía, así que el valor guardado se
+conserva, y desde el formulario no se puede borrar.
+
+### Casos exhaustivos
+
+| # | Operación | Valor enviado | Resultado |
+| - | --------- | ------------- | --------- |
+| 1 | create/update | cadena no vacía | Se guarda el texto cifrado en `value_encrypted`; las demás columnas de valor quedan en `null` |
+| 2 | create/update | valor que no es cadena (número, objeto) | 400 `tools.error.customFieldValueInvalidType`; no se escribe nada |
+| 3 | cualquier lectura (GraphQL o REST, padre o hijo) | — | `valueEncrypted` nulo o ausente; `id` y `definitionId` sí llegan |
+| 4 | `where`, `order` o `aggregation` sobre `customFieldValues.valueEncrypted` | — | 403 `Errors.MaskedPropertyNotQueryable` |
+| 5 | edición en el formulario, campo vacío o solo espacios | no se envía | Se conserva el valor guardado |
+| 6 | edición en el formulario, obligatorio con fila guardada | vacío | El obligatorio se da por cumplido; Guardar no se bloquea |
+
+### Implementa
+
+- `packages/cli/src/generator/domain/custom-field-value.ts:199` — la columna `valueEncrypted` de tipo `encrypted` en la tabla satélite de todo módulo con `hasCustomFields`.
+- `backend/src/@app/fixture/custom-field-parent/application/custom-field-value/fixture-custom-field-parent-custom-field-value.service.ts:286-299` — el caso `ENCRYPTED` de `routeValue`: exige una cadena y la cifra una vez.
+- `backend/src/@app/fixture/custom-field-parent/domain/fixture-custom-field-parent.field-schema.ts:120-122` — el `FieldSchema` que enmascara la columna en lectura y la registra en el guard.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/build-custom-field-submission.ts:46-54` — un valor ENCRYPTED solo se envía si es una cadena no vacía.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/custom-field-capture-entry-schema.ts:45` — el obligatorio ENCRYPTED se cumple con la fila guardada.
+
+### Tests
+
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1769` — el valor guardado es texto cifrado que se descifra al original.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1788,1941` — ninguna lectura GraphQL ni REST devuelve el valor.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1979,1995,2005,2026` — el guard rechaza `aggregation`, `order` y `where`.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1925,2074` — un valor que no es cadena se rechaza sin escribir nada.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:2036` — un update sin el valor lo conserva.
+- `frontend/src/@aurora/components/custom-field-capture-form/lib/build-custom-field-submission.fixtures.ts` — los casos de campo vacío y de solo espacios en edición.
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-006** — el obligatorio se comprueba contra el estado resultante; la fila ENCRYPTED guardada lo satisface.
+
+---
+
+## BR-TOOLS-CUSTOM-FIELD-008 — El `type` de una definición de campo personalizado es inmutable tras la creación
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-24-add-encrypted-custom-field-type/proposal.md`                |
+
+### Enunciado
+
+El `type` de una `custom_field_definition` se fija al crearla y no cambia nunca. Se declara con
+`createOnly: true` en el YAML: no aparece en los inputs ni en los DTO de actualización, y el
+formulario de administración lo muestra deshabilitado en edición y no lo envía. Si un update lo trae
+(por REST, donde no hay validación del esquema GraphQL), la canalización de escritura lo rechaza con
+400 y el tipo guardado no cambia. Cambiar el tipo dejaría los valores ya guardados en la columna del
+tipo anterior; de TEXT a ENCRYPTED, esos valores quedarían en claro y legibles.
+
+### Casos exhaustivos
+
+| # | Operación | `type` en el payload | Resultado |
+| - | --------- | -------------------- | --------- |
+| 1 | create | presente | Se acepta y se guarda |
+| 2 | update por GraphQL | presente | Rechazado por el esquema: el input no declara `type` |
+| 3 | update por REST | presente, distinto | 400; el tipo guardado no cambia |
+| 4 | update | ausente | Procede; `type` intacto |
+
+### Implementa
+
+- `cliter/tools/custom-field-definition.aurora.yaml:71` — `createOnly: true` en la propiedad `type`.
+- `backend/src/@app/tools/custom-field-definition/domain/tools-custom-field-definition.field-schema.ts:48` — la entrada `createOnly` que lee la canalización de escritura.
+- `packages/core-back/src/modules/type-handlers/functions/sanitize-record.function.ts:152-154` — rechaza la propiedad en una operación `update`.
+- `frontend/src/app/domains/admin/apps/tools/custom-field-definition/features/custom-field-definition-form.component.ts:315,327-329` — el campo deshabilitado en edición y omitido del payload.
+
+### Tests
+
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1880` — un update GraphQL con `type` se rechaza y el tipo guardado no cambia.
+- `backend/test/acceptance/fixture/custom-field-capability.e2e-spec.ts:1906` — un update REST con `type` devuelve 400 y el tipo guardado no cambia.
+
+### Reglas relacionadas
+
+- **BR-TOOLS-CUSTOM-FIELD-001** — la `key` de la definición también es inmutable.
+- **BR-TOOLS-CUSTOM-FIELD-005** — el `code` de una opción también es inmutable.
+- **BR-TOOLS-CUSTOM-FIELD-007** — la fuga de valores en claro que esta regla evita.
