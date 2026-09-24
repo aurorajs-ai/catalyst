@@ -4,7 +4,7 @@ title: Retirar el modo de desarrollo Framework/Solution del harness
 status: In Progress
 assignee: []
 created_date: '2026-09-24 14:56'
-updated_date: '2026-09-24 15:49'
+updated_date: '2026-09-24 15:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -67,14 +67,14 @@ Files to touch:
 - [x] #3 CLAUDE.md no tiene la sección Development Modes, y las dos restricciones que sí aplicaban (packages/cli es del generador y packages/core-* son supervisados) siguen escritas donde se aplican
 - [x] #4 HR-MODES-001 queda derogada según el procedimiento de harness-rules-guard, y hr:generate y hr:check pasan
 - [x] #5 Ningún fichero fuera de openspec/changes y .backlog menciona Framework mode, Solution mode ni catalyst-dev-mode, comprobado con rg
-- [ ] #6 El espejo del packager está regenerado y la puerta Check mirror del CI pasa
+- [x] #6 El espejo del packager está regenerado y la puerta Check mirror del CI pasa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
+- [x] #3 Every acceptance criterion is checked with evidence
 - [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
@@ -102,4 +102,6 @@ Evidencia de los criterios (commit 77bd1cba2, rama task/T-186):
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #303
+
+AC6: node scripts/packager/publish.mjs regeneró el espejo, y en la PR #303 pasan todas las comprobaciones, incluida check (Check mirror <-> source drift).
 <!-- SECTION:NOTES:END -->
