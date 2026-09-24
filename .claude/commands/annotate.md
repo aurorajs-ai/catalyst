@@ -7,7 +7,8 @@ point at what they mean instead of describing it. Use it at any moment, inside a
 (an SDD change, a Backlog task, a polish session). This command creates no task, changes no file and
 makes no commit: whatever the marks lead to follows the rules of the work in progress.
 
-`$ARGUMENTS` is the page to open: a route (`/iam/role`), a full URL, or empty for `/`.
+`$ARGUMENTS` is optional: a route (`/iam/role`) or a full URL to open. Empty opens `/`, and the
+developer navigates from there.
 
 ## 1. Make sure the app of THIS checkout is running
 
@@ -46,9 +47,15 @@ but keeps the overlay.
 
 ## 4. Read the marks
 
-Each mark carries a number on the page. When the developer refers to a number ("el 1 es más grande
-de lo normal"), read `JSON.stringify(window.__annotate.read())`. Every mark returns the element's
-tag, attributes (`hlmBtn`, `size`, `variant`), text, host component, size and computed styles. Take a
-screenshot too when the mark is about layout rather than one element.
+For the rest of the session, any reference to the browser is a reference to the marks: a number
+("el 1 es más grande de lo normal"), or no number at all ("te lo he dejado marcado", "mira lo que
+he señalado"). Read `JSON.stringify(window.__annotate.read())` before answering. Every mark returns
+the element's tag, attributes (`hlmBtn`, `size`, `variant`), text, host component, size and computed
+styles. Without a number, work on every mark. Take a screenshot too when the mark is about layout
+rather than one element.
+
+**Read the marks before changing any code.** A change in a `.ts` file makes `ng serve` reload the
+page, and the reload removes the overlay and every mark (measured). After the change, inject the
+overlay again and check the result in the browser.
 
 The dev servers keep running after the marks are read. Stop them only when the developer asks.
