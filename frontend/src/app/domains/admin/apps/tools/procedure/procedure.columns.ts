@@ -143,7 +143,7 @@ export const getProcedureStandaloneColumns = (properties?: {
     {
       accessorKey: 'rowId',
       id: 'rowId',
-      size: 90,
+      size: 110,
       label: () => translator?.translate('tools.procedure.RowId') ?? 'Row ID',
       sortable: true,
       filterable: true,
