@@ -1,10 +1,10 @@
 ---
 id: T-187
 title: Pulido visual de tools
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 15:44'
-updated_date: '2026-09-24 16:14'
+updated_date: '2026-09-24 16:19'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -70,3 +70,12 @@ Evidencia de cierre: los cinco retoques aceptados tienen su línea con commit ar
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #305
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-24 16:19
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
