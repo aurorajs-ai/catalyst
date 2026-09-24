@@ -91,6 +91,7 @@
   },
   "process": {
     "IsEquipmentRequired": "Requires Equipment",
+    "IsEquipmentRequiredHint": "When checked, it is offered only if an equipment of the batch covers it; otherwise the process is always offered",
     "IsWeightRequired": "Requires Weight",
     "Name": "Name",
     "NoProcessesFound": "No processes found.",
