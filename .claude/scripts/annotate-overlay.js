@@ -1,9 +1,10 @@
-// Annotation overlay for `/polish` sessions. The orchestrator injects this file's content
-// through claude-in-chrome's `javascript_tool` and reads the marks with `window.__polish.read()`.
+// Annotation overlay for `/annotate` (and `/polish`, which opens it). The orchestrator injects this
+// file's content through claude-in-chrome's `javascript_tool` and reads the marks with
+// `window.__annotate.read()`.
 // It lives only in the tab: nothing here reaches the application code, and a reload removes it.
 (() => {
   // Listeners and the route poll are not removable from outside: inject once per page load.
-  if (window.__polish) return 'polish overlay already active';
+  if (window.__annotate) return 'annotate overlay already active';
 
   const MODES = { 1: 'pick', 2: 'rect', 3: 'pen' };
   const INTERACTIVE = 'button,a,input,select,textarea,[role=button],[role=tab],[role=menuitem]';
@@ -12,7 +13,7 @@
   const TOGGLE = /Mac/.test(navigator.platform) ? ['⌥ Option', 'D'] : ['Alt', 'D'];
 
   const c = document.createElement('canvas');
-  c.id = '__polish-canvas';
+  c.id = '__annotate-canvas';
   Object.assign(c.style, {
     position: 'fixed', inset: '0', zIndex: '2147483647', pointerEvents: 'none', cursor: 'crosshair',
   });
@@ -122,7 +123,7 @@
     const capW = (k) => Math.max(capH, ctx.measureText(k).width + 12);
     const width = LEGEND.reduce(
       (w, item) => w + item.keys.reduce((kw, k) => kw + capW(k) + 4, 0) + ctx.measureText(item.label).width + 18,
-      ctx.measureText('polish').width + 28,
+      ctx.measureText('annotate').width + 28,
     );
     ctx.fillStyle = 'rgba(15,15,15,.85)';
     ctx.beginPath();
@@ -130,8 +131,8 @@
     ctx.fill();
     let x = 20;
     ctx.fillStyle = RED;
-    ctx.fillText('polish', x, y + h / 2);
-    x += ctx.measureText('polish').width + 16;
+    ctx.fillText('annotate', x, y + h / 2);
+    x += ctx.measureText('annotate').width + 16;
     for (const item of LEGEND) {
       const active = item.mode === state.mode;
       for (const k of item.keys) {
@@ -228,9 +229,9 @@
 
   document.documentElement.appendChild(c);
   fit();
-  window.__polish = {
+  window.__annotate = {
     read: () => state.marks.map((m, i) => ({ n: i + 1, kind: m.kind, url: m.url, element: m.element })),
     clear: () => { state.marks = []; redraw(); },
   };
-  return `polish overlay ready: ${TOGGLE.join('+')} toggles it`;
+  return `annotate overlay ready: ${TOGGLE.join('+')} toggles it`;
 })();
