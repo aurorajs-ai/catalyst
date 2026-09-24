@@ -292,30 +292,39 @@ export default class CustomFieldChildListComponent implements OnInit {
       initialValue: { groups: [] },
     },
   );
+  // ENCRYPTED is excluded HERE, once — the list never gives it a synthetic column, a search
+  // target, or a filter entry, because none of those consumers ever see it in the first place
+  // (mergeCustomFieldColumns keeps its own independent exclusion too: it is the @aurora library's
+  // own contract for any host, not only this list).
   private readonly customFieldDefinitions = computed(() =>
     this.customFieldCatalog().groups.flatMap((group) =>
-      group.definitions.map((definition) => ({
-        definitionId: definition.definitionId,
-        groupId: group.groupId,
-        key: definition.key,
-        type: definition.type,
-        label: definition.label,
-        searchable: definition.searchable,
-        filterable: definition.filterable,
-        resolveOptionIds:
-          definition.type === 'select' || definition.type === 'multiselect'
-            ? (term: string) =>
-                (definition.options ?? [])
-                  .filter((option) => option.label.toLowerCase().includes(term.toLowerCase()))
-                  .map((option) => option.id)
-            : undefined,
-        resolveOptionLabel:
-          definition.type === 'select' || definition.type === 'multiselect'
-            ? (optionId: string) =>
-                (definition.options ?? []).find((option) => option.id === optionId)?.label ??
-                optionId
-            : undefined,
-      })),
+      group.definitions.flatMap((definition) => {
+        if (definition.type === 'encrypted') return [];
+        return [
+          {
+            definitionId: definition.definitionId,
+            groupId: group.groupId,
+            key: definition.key,
+            type: definition.type,
+            label: definition.label,
+            searchable: definition.searchable,
+            filterable: definition.filterable,
+            resolveOptionIds:
+              definition.type === 'select' || definition.type === 'multiselect'
+                ? (term: string) =>
+                    (definition.options ?? [])
+                      .filter((option) => option.label.toLowerCase().includes(term.toLowerCase()))
+                      .map((option) => option.id)
+                : undefined,
+            resolveOptionLabel:
+              definition.type === 'select' || definition.type === 'multiselect'
+                ? (optionId: string) =>
+                    (definition.options ?? []).find((option) => option.id === optionId)?.label ??
+                    optionId
+                : undefined,
+          },
+        ];
+      }),
     ),
   );
   private readonly customFieldAssociatedGroupIds = computed(() =>
@@ -329,17 +338,15 @@ export default class CustomFieldChildListComponent implements OnInit {
       this.customFieldAssociatedGroupIds(),
     ),
   );
-  private readonly customFieldFilterMeta = computed(() => {
-    const entries: [string, CustomFieldFilterMeta][] = [];
-    for (const definition of this.customFieldDefinitions()) {
-      if (definition.type === 'encrypted') continue;
-      entries.push([
-        definition.definitionId,
-        { type: definition.type, resolveOptionIds: definition.resolveOptionIds },
-      ]);
-    }
-    return new Map(entries);
-  });
+  private readonly customFieldFilterMeta = computed(
+    () =>
+      new Map<string, CustomFieldFilterMeta>(
+        this.customFieldDefinitions().map((definition) => [
+          definition.definitionId,
+          { type: definition.type, resolveOptionIds: definition.resolveOptionIds },
+        ]),
+      ),
+  );
   private readonly customFieldSearchColumns = computed(() =>
     this.customFieldDefinitions()
       .filter(
