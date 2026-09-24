@@ -4,6 +4,7 @@ title: Pulido visual de common
 status: In Progress
 assignee: []
 created_date: '2026-09-24 17:01'
+updated_date: '2026-09-24 17:08'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -24,6 +25,7 @@ Test command: pnpm --filter aurora-front test
 
 Files to touch:
 - frontend/src/app/domains/admin/apps/common/
+- frontend/public/i18n/common/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -38,3 +40,11 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- 85383237b: `common.lang.Lang` en `frontend/public/i18n/common/es.json` pasa de «Lang» a «Idioma» (botón «Nuevo Idioma» y diálogo «Eliminar Idioma»).
+
+- 3dc1d7995: cabeceras de la lista de idiomas en `frontend/public/i18n/common/es.json` (bloque `lang`) traducidas: RowId → ID de fila, Name → Nombre, Image → Imagen, IsActive → Activo, Sort → Orden, Dir → Dirección.
+<!-- SECTION:NOTES:END -->
