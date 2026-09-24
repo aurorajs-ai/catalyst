@@ -99,7 +99,7 @@ HR are NOT enforced uniformly. A rule's enforcement level is decided by its
 | Level               | Which rules                                                              | How enforced                                                          |
 | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | **Content-blocked** | Every rule that declares a `detect` field. The authority is the index — `byId[<id>].detect` in `cliter/harness-rules-index.json` — not a list in prose; today `HR-ACL-001` (`as unknown as`) and `HR-DOCS-001` (rule-format content in the `docs/` orientation maps) | The content-guard BLOCKS the write (exit 2). A hard VIOLATE.          |
-| **Advisory**        | Every rule WITHOUT a `detect` field (`HR-MODULES-001`, `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-MODES-001`, …) | Surfaced via the skill, prompt injection, propose detection, and checkpoint messaging. The agent applies judgment. **Never auto-blocked.** |
+| **Advisory**        | Every rule WITHOUT a `detect` field (`HR-MODULES-001`, `HR-BRIDGES-001`, `HR-PORTS-001`, `HR-CODEGEN-001`, `HR-ARTIFACTS-001`, …) | Surfaced via the skill, prompt injection, propose detection, and checkpoint messaging. The agent applies judgment. **Never auto-blocked.** |
 
 ### Why the semantic rules are advisory, not blocked by path
 

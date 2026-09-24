@@ -57,7 +57,7 @@ en runtime. NUNCA se hace.
 | 1   | Añadir lógica a un handler/resolver de un módulo generado                        | SÍ          | Editar el archivo generado en sitio; `.origin` reconcilia en la próxima regen.                           |
 | 2   | Registrar un flow handcrafted nuevo dentro del BC                                | SÍ          | Registrarlo por **barrel-and-spread** en el `<bc>.module.ts` generado (no en un `<flow>.module.ts`).     |
 | 3   | Crear `<bc>-custom.module.ts` paralelo "para no tocar el generado"               | **NO**      | Editar el generado directamente; `.origin` reconcilia. El módulo paralelo es el anti-patrón a evitar.    |
-| 4   | El cambio pertenece al CLI/generador, no a la solución concreta                  | —           | Cambiar a `/catalyst-dev-mode framework` y tocar el template `.eta`, no el archivo generado.             |
+| 4   | El cambio pertenece al CLI/generador, no a la solución concreta                  | —           | Tocar el template `.eta` en `packages/cli/`, no el archivo generado; una tarea despachada que lo toque marca su PR para revisión humana (`HUMAN_REVIEW_PATHS` en `scripts/backlog/guards.ts`). |
 
 ### Anchor patterns
 

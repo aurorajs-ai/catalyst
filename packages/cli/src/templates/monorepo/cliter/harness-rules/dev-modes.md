@@ -34,9 +34,9 @@ paths:
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                            |
 | Severidad | `informational`                                                        |
-| Origen    | auto-memory `feedback_solution_mode_yagni.md` (originSessionId fd21ff72) |
+| Origen    | auto-memory `feedback_solution_mode_yagni.md` (originSessionId fd21ff72); derogada 2026-09-24, ver `### Derogación` |
 
 ### Enunciado
 
@@ -80,6 +80,17 @@ Un futuro guard (o reviewer) debe vigilar:
 
 ### Reglas relacionadas
 
-- **HR-ACL-001** — corolario en tipos: Solution mode consume el tipo canónico y estrecha en el punto
-  de uso; las abstracciones defensivas (interfaces locales, double casts) son el mismo anti-patrón de
+- **HR-ACL-001** — corolario en tipos: consumir el tipo canónico y estrechar en el punto de uso; las
+  abstracciones defensivas (interfaces locales, double casts) son el mismo anti-patrón de
   generalización prematura.
+
+### Derogación
+
+2026-09-24: el modo de desarrollo (Framework/Solution) se retira del harness — medido redundante.
+Seis sesiones headless tomaron la misma decisión trabajando en Framework, en Solution y sin modo
+activo, citando en los tres casos las golden rules 2 (arreglar donde nace, sin red de seguridad) y 3
+(YAGNI) de `CLAUDE.md`. El archivo `.catalyst-dev-mode` no era leído por ningún guard, dispatcher, CI
+ni hook que decidiera nada a partir de él: solo inyectaba un texto de mindset en el hook
+`SessionStart` y en la status line. La sustancia de esta regla — un fix dirigido al campo afectado; un
+problema nacido upstream se arregla upstream, nunca con un workaround defensivo por handler — queda
+cubierta por las golden rules 2 y 3 de `CLAUDE.md`. No se crea una HR sustituta.

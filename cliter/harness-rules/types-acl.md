@@ -87,7 +87,8 @@ Un futuro guard debe vigilar:
 
 ### Reglas relacionadas
 
-- **HR-MODES-001** — mismo principio en Solution mode: consumir el tipo canónico y estrechar en el
-  punto de uso; la interface local es generalización defensiva prematura.
+- **HR-MODES-001** (derogated) — mismo principio de fondo, cubierto por las golden rules 2 y 3
+  de `CLAUDE.md` (arreglar donde nace; YAGNI): consumir el tipo canónico y estrechar en el punto de
+  uso; la interface local es generalización defensiva prematura.
 - **HR-PORTS-001** — los adapters cross-layer también consumen el tipo canónico del aggregate, no una
   shape local.
