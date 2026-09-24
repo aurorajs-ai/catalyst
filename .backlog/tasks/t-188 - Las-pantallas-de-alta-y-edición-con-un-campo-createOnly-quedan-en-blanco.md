@@ -4,7 +4,7 @@ title: Las pantallas de alta y edición con un campo createOnly quedan en blanco
 status: In Progress
 assignee: []
 created_date: '2026-09-24 16:06'
-updated_date: '2026-09-24 17:38'
+updated_date: '2026-09-24 17:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,19 +39,35 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La regla createOnly que emite la plantilla del formulario (y la variante embed) no lanza NG0950 cuando se evalúa antes de asignar los inputs
-- [ ] #2 Un test del generador falla con la plantilla actual y pasa con el arreglo
-- [ ] #3 /tools/custom-field-definition/new y /tools/custom-field-definition/edit/:id muestran el formulario sin errores en consola
-- [ ] #4 En edición, el campo type sigue desactivado; en alta, sigue editable
+- [x] #1 La regla createOnly que emite la plantilla del formulario (y la variante embed) no lanza NG0950 cuando se evalúa antes de asignar los inputs
+- [x] #2 Un test del generador falla con la plantilla actual y pasa con el arreglo
+- [x] #3 /tools/custom-field-definition/new y /tools/custom-field-definition/edit/:id muestran el formulario sin errores en consola
+- [x] #4 En edición, el campo type sigue desactivado; en alta, sigue editable
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Cerrado a mano tras error_max_turns del intento 1 (rama task/T-188, commit be66ddc91, PR #311). Limpieza sobre el intento: fuera .catalyst-dev-mode, comentarios reducidos al porque, fuera el fixture create-only-table-i18n y su test (protegían una versión intermedia descartada que nunca llegó a main).
+
+AC1 y AC3: medido en el navegador contra el backend local. Con main, /new en blanco y NG0950 dos veces. Con el arreglo, /new y /edit/64380c22-0d7d-4382-bd2f-d68db92921de muestran el formulario con 0 errores en consola.
+
+AC2: pnpm --dir packages/cli test -- --grep "createOnly|custom-field capture" da 6 fallos con las plantillas de main y 156 en verde con el arreglo.
+
+AC4: un MutationObserver registró disabled de Tipo desde su entrada en el DOM. En edición el primer valor es true y nunca cambia; en alta Tipo es editable.
+
+Alternativa medida y descartada: leer la validez desde el shell con viewChild() sigue dando NG0950, porque el botón va antes que el formulario en la plantilla.
+
+DoD: suite completa 3417 en verde, 0 fallos. Prettier correcto en el fichero del frontend; packages/cli queda fuera de PRETTIER_WORKSPACES. hr:lint-barrels sin violaciones.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
