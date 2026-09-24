@@ -9,7 +9,7 @@
   const INTERACTIVE = 'button,a,input,select,textarea,[role=button],[role=tab],[role=menuitem]';
   const RED = 'rgba(239,68,68,.9)';
   // The same physical key is labelled Option on a Mac keyboard.
-  const TOGGLE = /Mac/.test(navigator.platform) ? '⌥ Option+D' : 'Alt+D';
+  const TOGGLE = /Mac/.test(navigator.platform) ? ['⌥ Option', 'D'] : ['Alt', 'D'];
 
   const c = document.createElement('canvas');
   c.id = '__polish-canvas';
@@ -84,7 +84,7 @@
     ctx.stroke();
   };
   const redraw = () => {
-    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
     ctx.strokeStyle = RED;
     ctx.fillStyle = RED;
     ctx.lineWidth = 3;
@@ -100,16 +100,71 @@
       drawMark({ kind: 'pick', box: hover });
       ctx.setLineDash([]);
     }
-    if (state.on) {
-      const label = `polish · ${state.mode} · 1 pick  2 rect  3 pen  ⌫ undo  Esc clear  ${TOGGLE} exit`;
-      ctx.fillStyle = 'rgba(0,0,0,.75)';
-      ctx.fillRect(8, c.height - 30, ctx.measureText(label).width + 16, 22);
-      ctx.fillStyle = '#fff';
-      ctx.fillText(label, 16, c.height - 14);
-    }
+    if (state.on) drawLegend();
   };
 
-  const fit = () => { c.width = innerWidth; c.height = innerHeight; redraw(); };
+  // Keys are drawn as keycaps; the cap of the active mode is filled red.
+  const LEGEND = [
+    { keys: ['1'], label: 'pick', mode: 'pick' },
+    { keys: ['2'], label: 'rect', mode: 'rect' },
+    { keys: ['3'], label: 'pen', mode: 'pen' },
+    { keys: ['⌫'], label: 'undo' },
+    { keys: ['Esc'], label: 'clear' },
+    { keys: TOGGLE, label: 'exit' },
+  ];
+  const drawLegend = () => {
+    const h = 34;
+    const y = innerHeight - h - 8;
+    const capH = 20;
+    const capY = y + (h - capH) / 2;
+    ctx.font = '600 12px sans-serif';
+    ctx.textBaseline = 'middle';
+    const capW = (k) => Math.max(capH, ctx.measureText(k).width + 12);
+    const width = LEGEND.reduce(
+      (w, item) => w + item.keys.reduce((kw, k) => kw + capW(k) + 4, 0) + ctx.measureText(item.label).width + 18,
+      ctx.measureText('polish').width + 28,
+    );
+    ctx.fillStyle = 'rgba(15,15,15,.85)';
+    ctx.beginPath();
+    ctx.roundRect(8, y, width, h, 8);
+    ctx.fill();
+    let x = 20;
+    ctx.fillStyle = RED;
+    ctx.fillText('polish', x, y + h / 2);
+    x += ctx.measureText('polish').width + 16;
+    for (const item of LEGEND) {
+      const active = item.mode === state.mode;
+      for (const k of item.keys) {
+        const w = capW(k);
+        ctx.beginPath();
+        ctx.roundRect(x, capY, w, capH, 4);
+        ctx.fillStyle = active ? RED : '#f4f4f5';
+        ctx.fill();
+        // The darker bottom edge is what makes a rectangle read as a key.
+        ctx.fillStyle = active ? 'rgba(127,29,29,.9)' : '#a1a1aa';
+        ctx.fillRect(x + 2, capY + capH - 2, w - 4, 2);
+        ctx.fillStyle = active ? '#fff' : '#18181b';
+        ctx.textAlign = 'center';
+        ctx.fillText(k, x + w / 2, capY + capH / 2 - 1);
+        ctx.textAlign = 'left';
+        x += w + 4;
+      }
+      ctx.fillStyle = '#e4e4e7';
+      ctx.fillText(item.label, x + 2, y + h / 2);
+      x += ctx.measureText(item.label).width + 14;
+    }
+    ctx.textBaseline = 'alphabetic';
+  };
+
+  // Backing store at device resolution, drawing in CSS pixels: sharp keycaps on a Retina screen.
+  const fit = () => {
+    c.width = innerWidth * devicePixelRatio;
+    c.height = innerHeight * devicePixelRatio;
+    c.style.width = `${innerWidth}px`;
+    c.style.height = `${innerHeight}px`;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    redraw();
+  };
   const setOn = (on) => {
     state.on = on;
     hover = null;
@@ -177,5 +232,5 @@
     read: () => state.marks.map((m, i) => ({ n: i + 1, kind: m.kind, url: m.url, element: m.element })),
     clear: () => { state.marks = []; redraw(); },
   };
-  return `polish overlay ready: ${TOGGLE} toggles it`;
+  return `polish overlay ready: ${TOGGLE.join('+')} toggles it`;
 })();
