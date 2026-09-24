@@ -356,6 +356,19 @@ declare module '@tanstack/angular-table' {
 }
 `;
 
+/**
+ * Static ambient for `@angular/common` — the `NgTemplateOutlet` directive a
+ * `hasCustomFieldGroupTabs` view-mode form imports (design D3,
+ * add-custom-field-layout) to render the static field `<ng-template>` once,
+ * in both the flat and tabbed runtime branches. Cosmetic — never
+ * type-referenced in the class body, only a `@Component.imports` entry.
+ */
+const ANGULAR_COMMON_AMBIENT = `
+declare module '@angular/common' {
+  export declare class NgTemplateOutlet {}
+}
+`;
+
 /** Static ambient for `environments/environment` — the D3/D4 `lang.base`/`lang.langs` surface. */
 const ENVIRONMENT_AMBIENT = `
 declare module 'environments/environment' {
@@ -435,6 +448,7 @@ declare module '@spartan-ng/brain/sonner' {
  */
 const AURORA_AMBIENT = `
 declare module '@aurora' {
+  import type { FieldTree } from '@angular/forms/signals';
   import type { TypedDocumentNode } from '@apollo/client/core';
   import type { CoreLang } from '@src/src/app/aurora.types';
   import type { Observable } from 'rxjs';
@@ -572,6 +586,8 @@ declare module '@aurora' {
   }
   export interface CustomFieldCatalogDefinition {
     readonly definitionId: string;
+    /** add-custom-field-layout, design D8/D6: ordering tiebreaker + admin layout classes. */
+    readonly rowId: number;
     readonly key: string;
     readonly type: 'text' | 'number' | 'date' | 'boolean' | 'select' | 'multiselect';
     readonly label: string;
@@ -579,12 +595,22 @@ declare module '@aurora' {
     readonly searchable: boolean;
     readonly filterable: boolean;
     readonly scale?: number | null;
+    readonly sort?: number | null;
+    readonly classes?: string | null;
     readonly options?: ReadonlyArray<CustomFieldCatalogOption>;
   }
   export interface CustomFieldCatalogGroup {
     readonly groupId: string;
+    /** add-custom-field-layout, design D8/D6: ordering tiebreaker. */
+    readonly rowId: number;
     readonly label: string;
+    /** Image URL rendered as an \`<img>\` next to the label (design D7). */
+    readonly icon?: string | null;
     readonly sort?: number | null;
+    /** Whether this group renders as its own runtime tab (design D2/D3/D4). */
+    readonly isTab?: boolean;
+    /** CSS utility classes merged over the default section-header classes (design D6/D7). */
+    readonly headerClasses?: string | null;
     readonly definitions: ReadonlyArray<CustomFieldCatalogDefinition>;
   }
   export interface CustomFieldCatalog {
@@ -630,8 +656,28 @@ declare module '@aurora' {
   // in a generated host's CLASS body reads CustomFieldCaptureForm's instance
   // members any more (only its selector/inputs appear inside the template
   // string, which this harness does not AOT-typecheck — see the file doc
-  // comment).
+  // comment). add-custom-field-layout adds a \`showGroupHeader\` input to the
+  // real component, but it is bound only from the template string (never
+  // read from the class body), so it needs no stub here either.
   export declare class CustomFieldCaptureForm {}
+
+  // add-custom-field-layout (design D6): the ordering rule and the group-tab
+  // error predicate, now consumed directly by a hasCustomFields host's class
+  // body (customFieldGroups/customFieldTabGroups/customFieldGroupTabIdsWithErrors
+  // computeds). Generic over the group shape so the host's own
+  // CustomFieldCatalogGroup (rowId/isTab/headerClasses/icon intact) round-trips
+  // through orderCustomFieldGroups unchanged — the real signature is concrete
+  // (CustomFieldCaptureGroup[] -> CustomFieldCaptureGroup[]), but a
+  // CustomFieldCatalogGroup[] is structurally assignable there (see the file
+  // doc comment on CustomFieldCatalogGroup above), so the generic stub
+  // preserves that same assignability without a second parallel interface.
+  export declare function orderCustomFieldGroups<
+    G extends { readonly definitions: ReadonlyArray<unknown> },
+  >(groups: ReadonlyArray<G>): G[];
+  export declare function customFieldGroupHasErrors(
+    group: { readonly definitions: ReadonlyArray<{ readonly definitionId: string }> },
+    fields: FieldTree<Record<string, CustomFieldCaptureValue>>,
+  ): boolean;
 }
 `;
 
@@ -683,6 +729,7 @@ export function typecheckRenderedFrontend(
     ANGULAR_CORE_AMBIENT,
     RXJS_INTEROP_AMBIENT,
     ANGULAR_ROUTER_AMBIENT,
+    ANGULAR_COMMON_AMBIENT,
     APOLLO_CLIENT_CORE_AMBIENT,
     GRAPHQL_TAG_AMBIENT,
     RXJS_AMBIENT,

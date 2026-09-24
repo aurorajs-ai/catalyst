@@ -38,12 +38,12 @@ export {
   getColumnSizingForProperty,
 } from './column-width.js';
 
-export { getDialogWidthClass } from './dialog-width.js';
-
 export {
   getViewCardWidthClass,
   hasCustomFieldGroupTabs,
 } from './custom-field-layout.js';
+
+export { getDialogWidthClass } from './dialog-width.js';
 
 export {
   getDisplayField,
