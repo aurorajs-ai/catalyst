@@ -131,38 +131,98 @@ describe('ReportingSystemReportLoaderService', () => {
     });
   });
 
-  describe('Scenario: orphan reconciliation', () => {
-    it('deletes a row whose definitionKey no longer matches any registered cube', async () => {
+  describe('Scenario: orphan reconciliation (D12 — every row, system AND user, deleted by id)', () => {
+    it('deletes a USER row whose definitionKey no longer matches any registered cube, by id, after its favorites', async () => {
       findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
-      const orphanRow = {
+      const orphanUserRow = {
         id: 'orphan-row-id',
         definitionKey: 'reporting.removed-cube',
-        name: 'Removed report',
+        name: 'A user report',
+        isSystem: false,
       };
-      getReportService.main.mockResolvedValue([orphanRow]);
+      getReportService.main.mockResolvedValue([orphanUserRow]);
       service = await buildService([registeredCube]);
 
       await service.load();
 
+      expect(deleteFavoriteService.main).toHaveBeenCalledWith(
+        { where: { reportId: { eq: 'orphan-row-id' } } },
+        undefined,
+        undefined,
+      );
       expect(deleteReportService.main).toHaveBeenCalledWith(
-        {
-          where: {
-            definitionKey: { eq: 'reporting.removed-cube' },
-            name: { eq: 'Removed report' },
-            isSystem: { eq: true },
-          },
-        },
+        { where: { id: { eq: 'orphan-row-id' } } },
         undefined,
         undefined,
       );
     });
 
-    it('deletes a row of a registered cube whose name is no longer expected, when the cube converged this boot', async () => {
+    it('deletes a SYSTEM row whose definitionKey no longer matches any registered cube, by id', async () => {
+      findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
+      const orphanSystemRow = {
+        id: 'orphan-system-row-id',
+        definitionKey: 'reporting.removed-cube',
+        name: 'Removed report',
+        isSystem: true,
+      };
+      getReportService.main.mockResolvedValue([orphanSystemRow]);
+      service = await buildService([registeredCube]);
+
+      await service.load();
+
+      expect(deleteReportService.main).toHaveBeenCalledWith(
+        { where: { id: { eq: 'orphan-system-row-id' } } },
+        undefined,
+        undefined,
+      );
+    });
+
+    it('logs one [SystemReportLoad] line per deletion naming the definitionKey, id, and system/user', async () => {
+      findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
+      const orphanUserRow = {
+        id: 'orphan-row-id',
+        definitionKey: 'reporting.removed-cube',
+        name: 'A user report',
+        isSystem: false,
+      };
+      getReportService.main.mockResolvedValue([orphanUserRow]);
+      service = await buildService([registeredCube]);
+
+      const logSpy = vi.spyOn((service as any).logger, 'log');
+
+      await service.load();
+
+      expect(logSpy).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /\[SystemReportLoad\] Deleted orphan report orphan-row-id \(definitionKey "reporting\.removed-cube", user\)\./,
+        ),
+      );
+    });
+
+    it('leaves a USER row of a REGISTERED cube untouched', async () => {
+      findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
+      const userRowOfRegisteredCube = {
+        id: 'user-row-id',
+        definitionKey: registeredCube.key,
+        name: 'My own report',
+        isSystem: false,
+      };
+      getReportService.main.mockResolvedValue([userRowOfRegisteredCube]);
+      service = await buildService([registeredCube]);
+
+      await service.load();
+
+      expect(deleteReportService.main).not.toHaveBeenCalled();
+      expect(deleteFavoriteService.main).not.toHaveBeenCalled();
+    });
+
+    it('deletes a row of a registered cube whose name is no longer expected, when the cube converged this boot (branch b, unchanged)', async () => {
       findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
       const renamedRow = {
         id: 'renamed-row-id',
         definitionKey: registeredCube.key,
         name: 'Old stale name',
+        isSystem: true,
       };
       getReportService.main.mockResolvedValue([renamedRow]);
       service = await buildService([registeredCube]);
@@ -170,13 +230,7 @@ describe('ReportingSystemReportLoaderService', () => {
       await service.load();
 
       expect(deleteReportService.main).toHaveBeenCalledWith(
-        {
-          where: {
-            definitionKey: { eq: registeredCube.key },
-            name: { eq: 'Old stale name' },
-            isSystem: { eq: true },
-          },
-        },
+        { where: { id: { eq: 'renamed-row-id' } } },
         undefined,
         undefined,
       );
@@ -190,19 +244,48 @@ describe('ReportingSystemReportLoaderService', () => {
         id: 'stale-row-id',
         definitionKey: registeredCube.key,
         name: 'Old stale name',
+        isSystem: true,
       };
       getReportService.main.mockResolvedValue([staleRow]);
       service = await buildService([registeredCube]);
 
       await service.load();
 
-      expect(deleteReportService.main).not.toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: expect.objectContaining({ name: { eq: 'Old stale name' } }),
-        }),
+      expect(deleteReportService.main).not.toHaveBeenCalled();
+    });
+
+    it('runs the cleanup and deletes every row when NO cube is registered at all', async () => {
+      const rows = [
+        { id: 'row-1', definitionKey: 'any.key', name: 'A', isSystem: true },
+        { id: 'row-2', definitionKey: 'any.other.key', name: 'B', isSystem: false },
+      ];
+      getReportService.main.mockResolvedValue(rows);
+      service = await buildService([]);
+
+      await service.load();
+
+      expect(deleteReportService.main).toHaveBeenCalledWith(
+        { where: { id: { eq: 'row-1' } } },
         undefined,
         undefined,
       );
+      expect(deleteReportService.main).toHaveBeenCalledWith(
+        { where: { id: { eq: 'row-2' } } },
+        undefined,
+        undefined,
+      );
+      expect(createReportService.main).not.toHaveBeenCalled();
+    });
+
+    it('logs and does not throw when the cleanup itself fails', async () => {
+      findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
+      getReportService.main.mockRejectedValue(new Error('DB unavailable'));
+      service = await buildService([registeredCube]);
+
+      const errorSpy = vi.spyOn((service as any).logger, 'error');
+
+      await expect(service.load()).resolves.not.toThrow();
+      expect(errorSpy).toHaveBeenCalled();
     });
   });
 
@@ -213,6 +296,7 @@ describe('ReportingSystemReportLoaderService', () => {
         id: 'orphan-row-id',
         definitionKey: 'reporting.removed-cube',
         name: 'Removed report',
+        isSystem: true,
       };
       getReportService.main.mockResolvedValue([orphanRow]);
       service = await buildService([registeredCube]);

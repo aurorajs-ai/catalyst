@@ -18,18 +18,27 @@
  * builds the map from the returned rows — the only source of truth for which id a
  * category name actually resolves to.
  *
- * Order of operations:
- *   1. Resolve the `name → id` map from the DB (one bulk `get` of report categories).
+ * Order of operations (D12 — the cleanup runs even when no cube is registered
+ * at all; only the SEEDING is skipped then):
+ *   1. Resolve the `name → id` map from the DB (one bulk `get` of report categories) —
+ *      only when at least one cube is registered (seeding needs it, cleanup does not).
  *   2. For each registered cube, find-or-create each declared `systemReports` instance
  *      by `{ definitionKey, name, isSystem: true }`. Category resolution (cube's
  *      category name → categoryId UUID, falling back to the System category) uses the
  *      DB-resolved map.
- *   3. Delete orphan system report rows (favorites of each deleted row are deleted
- *      FIRST — the pivot FK has no DB-level cascade, `constraints: false`):
- *      - rows whose definitionKey is no longer registered by any cube (unconditional), AND
- *      - rows of a REGISTERED cube whose `name` is not among that cube's declared
- *        instance names — gated on the cube having fully seeded/verified its expected
- *        set THIS boot, so a transient seeding failure never wipes a cube's reports.
+ *   3. Delete EVERY orphan report row — system AND user-created (D12; supersedes the
+ *      system-only cleanup) — favorites of each deleted row are deleted FIRST (the
+ *      pivot FK has no DB-level cascade, `constraints: false`), then the row itself
+ *      BY ID (not by `definitionKey + name + isSystem`, which cannot address a user
+ *      row unambiguously):
+ *      - branch (a): rows whose definitionKey is no longer registered by any cube
+ *        (unconditional, system or user), AND
+ *      - branch (b): SYSTEM rows of a REGISTERED cube whose `name` is not among that
+ *        cube's declared instance names — gated on the cube having fully
+ *        seeded/verified its expected set THIS boot, so a transient seeding failure
+ *        never wipes a cube's reports. Unchanged from before D12.
+ *      Each deletion is logged individually:
+ *      `[SystemReportLoad] Deleted orphan report <id> (definitionKey "<key>", <system|user>).`
  *
  * HR-PORTS-001 COMPLY: no imports from other @app BCs (report/report-favorite/
  * report-category are the SAME BC — reporting — so this is intra-BC DI, not a
@@ -57,11 +66,12 @@ interface ResolvedSystemReportInstance {
   selection: ReportSelection;
 }
 
-/** Minimal shape of a system-report row as returned by `getReportService.main`. */
-interface SystemReportRow {
+/** Minimal shape of a report row as returned by `getReportService.main`. */
+interface ReportRow {
   id: string;
   definitionKey: string;
   name: string;
+  isSystem: boolean;
 }
 
 @Injectable()
@@ -86,30 +96,33 @@ export class ReportingSystemReportLoaderService {
   ) {}
 
   async load(): Promise<void> {
+    // D12: the cleanup runs even when NO cube is registered at all — only the
+    // SEEDING is skipped then (there is nothing to seed, but every existing
+    // report row becomes an orphan and must still be removed).
+    const convergedCubeKeys = new Set<string>();
+
     if (!this.cubes || this.cubes.length === 0) {
       this.logger.warn(
-        '[ReportingSystemReportLoader] No cubes registered — skipping system report load.',
+        '[ReportingSystemReportLoader] No cubes registered — skipping system report seeding.',
       );
-      return;
-    }
+    } else {
+      // Resolve the name→id map from the DB — NEVER from the static `reportCategories`
+      // array. Categories seed INSERT-ONLY, so an already-seeded DB may hold these rows
+      // under different (random) ids than the static array's fixed uuidv5 values; only
+      // the DB is authoritative for "which id does this category name have right now".
+      const categoryIdByName = await this.resolveCategoryIdByName();
 
-    // Resolve the name→id map from the DB — NEVER from the static `reportCategories`
-    // array. Categories seed INSERT-ONLY, so an already-seeded DB may hold these rows
-    // under different (random) ids than the static array's fixed uuidv5 values; only
-    // the DB is authoritative for "which id does this category name have right now".
-    const categoryIdByName = await this.resolveCategoryIdByName();
-
-    // Seed the declared system-report instance(s) for each registered cube, tracking
-    // which cubes fully converged (all expected instances seeded/verified) this boot.
-    const convergedCubeKeys = new Set<string>();
-    for (const cube of this.cubes) {
-      const converged = await this.seedCubeSystemReports(cube, categoryIdByName);
-      if (converged) {
-        convergedCubeKeys.add(cube.key);
+      // Seed the declared system-report instance(s) for each registered cube, tracking
+      // which cubes fully converged (all expected instances seeded/verified) this boot.
+      for (const cube of this.cubes) {
+        const converged = await this.seedCubeSystemReports(cube, categoryIdByName);
+        if (converged) {
+          convergedCubeKeys.add(cube.key);
+        }
       }
     }
 
-    await this.deleteOrphanSystemReports(convergedCubeKeys);
+    await this.deleteOrphanReports(convergedCubeKeys);
   }
 
   // ────────────────────────────────────────────────────────────────────────────
@@ -230,17 +243,20 @@ export class ReportingSystemReportLoaderService {
   }
 
   // ────────────────────────────────────────────────────────────────────────────
-  // Remove orphan system report rows:
+  // Remove orphan report rows — EVERY row, system AND user-created (D12):
   //   (a) rows whose definitionKey is no longer registered by any cube
-  //       (unconditional — real orphans), and
-  //   (b) rows of a REGISTERED cube whose `name` is not among that cube's
+  //       (unconditional — real orphans, regardless of isSystem), and
+  //   (b) SYSTEM rows of a REGISTERED cube whose `name` is not among that cube's
   //       declared instance names — ONLY when the cube fully converged this
   //       boot, so a transient seeding failure never leaves a registered cube
-  //       with zero reports.
+  //       with zero reports. Unchanged from before D12 — user rows are never
+  //       touched by branch (b), only by branch (a).
   // Favorites of each deleted row are deleted FIRST: the pivot FK is declared
-  // with constraints:false, so the DB does not cascade.
+  // with constraints:false, so the DB does not cascade. Each row is deleted BY
+  // ID (not by `definitionKey + name + isSystem`, which cannot address a user
+  // row unambiguously — two different accounts could name their reports alike).
   // ────────────────────────────────────────────────────────────────────────────
-  private async deleteOrphanSystemReports(convergedCubeKeys: Set<string>): Promise<void> {
+  private async deleteOrphanReports(convergedCubeKeys: Set<string>): Promise<void> {
     try {
       const expectedNamesByKey = new Map<string, Set<string>>(
         (this.cubes ?? []).map((cube) => [
@@ -249,23 +265,24 @@ export class ReportingSystemReportLoaderService {
         ]),
       );
 
-      const allSystemRows = (await this.getReportService.main(
-        { where: { isSystem: { eq: true } } },
+      // No `isSystem` filter — branch (a) must catch orphan USER rows too.
+      const allRows = (await this.getReportService.main(
         undefined,
         undefined,
-      )) as SystemReportRow[];
+        undefined,
+      )) as ReportRow[];
 
-      const rowsToDelete = allSystemRows.filter((row) => {
+      const rowsToDelete = allRows.filter((row) => {
         const expectedNames = expectedNamesByKey.get(row.definitionKey);
         if (!expectedNames) {
+          // Branch (a): the cube is not registered at all — orphan regardless of isSystem.
           return true;
         }
-        return convergedCubeKeys.has(row.definitionKey) && !expectedNames.has(row.name);
+        // Branch (b): registered cube, but this SYSTEM row's name is stale. User rows of
+        // a registered cube are never orphans by name — only the cube author's declared
+        // systemReports names are code-owned.
+        return row.isSystem === true && convergedCubeKeys.has(row.definitionKey) && !expectedNames.has(row.name);
       });
-
-      if (rowsToDelete.length === 0) {
-        return;
-      }
 
       for (const row of rowsToDelete) {
         // Favorites MUST be deleted before the report row — no DB cascade on this FK.
@@ -275,25 +292,19 @@ export class ReportingSystemReportLoaderService {
           undefined,
         );
         await this.deleteReportService.main(
-          {
-            where: {
-              definitionKey: { eq: row.definitionKey },
-              name: { eq: row.name },
-              isSystem: { eq: true },
-            },
-          },
+          { where: { id: { eq: row.id } } },
           undefined,
           undefined,
         );
-      }
 
-      this.logger.log(
-        `[SystemReportLoad] Deleted ${rowsToDelete.length} orphan system report(s): ` +
-          `${rowsToDelete.map((row) => `${row.definitionKey}/${row.name}`).join(', ')}.`,
-      );
+        this.logger.log(
+          `[SystemReportLoad] Deleted orphan report ${row.id} (definitionKey ` +
+            `"${row.definitionKey}", ${row.isSystem ? 'system' : 'user'}).`,
+        );
+      }
     } catch (err) {
       this.logger.error(
-        `[SystemReportLoad] Failed to delete orphan system reports: ${(err as Error).message}`,
+        `[SystemReportLoad] Failed to delete orphan reports: ${(err as Error).message}`,
       );
     }
   }

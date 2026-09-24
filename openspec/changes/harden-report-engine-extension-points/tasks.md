@@ -46,11 +46,11 @@ Vitest does not type-check: `tsc` runs in group 10, after every contract has mov
 
 ## 6. Catalog: resultMode and filterDescriptors
 
-- [ ] 6.1 Write failing tests in `reporting-get-reporting-catalog-report.handler.spec.ts`: each row carries its cube's `resultMode`; `filterDescriptors` mirror the cube's declared filters in order (empty when none); a row is listed without any cube-registration filter. Verify: tests fail.
-- [ ] 6.2 Implement in the catalog handler (design D8) and add `ReportingReportFilterDescriptor` + `ReportingCatalogReport` to the SDL, switching the catalog query's return type; run `pnpm --filter aurora-back graphql:types`. Verify: 6.1 passes and `@api/graphql.ts` exposes `ReportingCatalogReport`.
+- [x] 6.1 Write failing tests in `reporting-get-reporting-catalog-report.handler.spec.ts`: each row carries its cube's `resultMode`; `filterDescriptors` mirror the cube's declared filters in order (empty when none); a row is listed without any cube-registration filter. Verify: tests fail.
+- [x] 6.2 Implement in the catalog handler (design D8) and add `ReportingReportFilterDescriptor` + `ReportingCatalogReport` to the SDL, switching the catalog query's return type; run `pnpm --filter aurora-back graphql:types`. Verify: 6.1 passes and `@api/graphql.ts` exposes `ReportingCatalogReport`.
 
-- [ ] 6.3 Write failing tests in `reporting-system-report-loader.service.spec.ts`: a user report (`isSystem = false`) whose `definitionKey` has no registered cube is deleted after its favorites, by id, with one `[SystemReportLoad]` log line naming key and id; the same for a system orphan; a user report of a registered cube is untouched; with zero registered cubes every row is deleted; branch (b) name-based system cleanup unchanged; a cleanup failure is logged and does not throw. Verify: the new tests fail.
-- [ ] 6.4 Widen the loader's cleanup per design D12 (query all rows for branch (a), delete favorites then row by id, per-row log, cleanup before the no-cubes early return, rename to `deleteOrphanReports`) and update its header comment. Verify: 6.3 passes and `pnpm --filter aurora-back test -- src/@app/reporting/shared/` is green.
+- [x] 6.3 Write failing tests in `reporting-system-report-loader.service.spec.ts`: a user report (`isSystem = false`) whose `definitionKey` has no registered cube is deleted after its favorites, by id, with one `[SystemReportLoad]` log line naming key and id; the same for a system orphan; a user report of a registered cube is untouched; with zero registered cubes every row is deleted; branch (b) name-based system cleanup unchanged; a cleanup failure is logged and does not throw. Verify: the new tests fail.
+- [x] 6.4 Widen the loader's cleanup per design D12 (query all rows for branch (a), delete favorites then row by id, per-row log, cleanup before the no-cubes early return, rename to `deleteOrphanReports`) and update its header comment. Verify: 6.3 passes and `pnpm --filter aurora-back test -- src/@app/reporting/shared/` is green.
 
 ## 7. Frontend contract, viewer and date range
 
