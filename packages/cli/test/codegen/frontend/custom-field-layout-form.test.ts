@@ -174,6 +174,22 @@ describe('frontend codegen — custom-field runtime group-tab layout (add-custom
       expect(rendered).to.contain('HlmTabsImports');
     });
 
+    // HlmTabs only exposes `tabActivated`; `(tabChange)` compiles as a DOM
+    // event and fails the Angular build (the typecheck harness cannot see it).
+    it('binds the tab container to tabActivated, never tabChange', () => {
+      expect(rendered).to.contain('(tabActivated)="activeTab.set($event)"');
+      expect(rendered).to.not.contain('(tabChange)');
+    });
+
+    it('splits groups by isTab: tab groups keep isTab, section groups drop it', () => {
+      expect(rendered).to.match(
+        /customFieldTabGroups = computed\(\(\) =>\s*this\.customFieldGroups\(\)\.filter\(\(group\) => group\.isTab === true\)/,
+      );
+      expect(rendered).to.match(
+        /customFieldSectionGroups = computed\(\(\) =>\s*this\.customFieldGroups\(\)\.filter\(\(group\) => !group\.isTab\)/,
+      );
+    });
+
     it('orders groups through the lib — no "sort ?? Infinity" left', () => {
       expect(rendered).to.contain('orderCustomFieldGroups(');
       expect(rendered).to.not.contain('sort ?? Infinity');
@@ -238,6 +254,11 @@ describe('frontend codegen — custom-field runtime group-tab layout (add-custom
       const match = rendered.match(/findFirstTabWithErrors\(\): string \| null \{[\s\S]*?\n {2}\}/);
       expect(match, 'findFirstTabWithErrors must be present').to.not.equal(null);
       expect(match![0]).to.contain('customFieldTabGroups()');
+    });
+
+    it('binds the tab container to tabActivated, never tabChange', () => {
+      expect(rendered).to.contain('(tabActivated)="activeTab.set($event)"');
+      expect(rendered).to.not.contain('(tabChange)');
     });
 
     it('orders groups through the lib — no "sort ?? Infinity" left', () => {
@@ -344,6 +365,8 @@ describe('frontend codegen — custom-field runtime group-tab layout (add-custom
     it('emits no outer <section hlmCard> for a hasCustomFields module', () => {
       const rendered = render(VIEW_FRAME_TEMPLATE, buildTemplateData(VIEW_NO_TABS_SCHEMA));
       expect(rendered).to.not.contain('hlmCard');
+      // the form tag itself must still be emitted, only its wrapper goes
+      expect(rendered).to.match(/<au-layout-sample-form\s+#form/);
     });
 
     it('still emits its outer card for a module without hasCustomFields', () => {

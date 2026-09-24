@@ -5,11 +5,12 @@
 
 /* You can add global styles to this file, and also import other style files */
 
-/* ── Custom-field admin layout safelist (add-custom-field-layout, design D9) ───
-   Tailwind 4.3 only emits classes it finds by SCANNING source files. A custom
-   field's `classes`/`headerClasses` admin attribute and a group's ordering
-   arrive from the DATABASE at runtime — no source file spells the literal
-   class string, so Tailwind would never emit it without this directive.
+/* ── Custom-field admin layout safelist ─────────────────────────────────────
+   Tailwind 4.3 only emits classes it finds by SCANNING source files. The
+   `classes` of a custom-field definition and the `headerClasses` of a group
+   are typed by an administrator and arrive from the database at runtime — no
+   source file spells them, so Tailwind would never emit them without this
+   directive.
 
    Contract: the grid-span classes (`col-span-1..12`, base/`md:`/`lg:`) and the
    margin/padding scale below are GUARANTEED present in every build — an
@@ -17,8 +18,8 @@
    OTHER class an administrator types (an arbitrary color, a breakpoint outside
    base/md/lg, an unlisted spacing step) has NO guaranteed effect: Tailwind may
    have emitted it anyway (another screen happens to use it) or may not have —
-   this is a conscious limit of the safelist, not a bug (design D9,
-   `openspec/changes/add-custom-field-layout/`).
+   this is a conscious limit of the safelist, not a bug (requirement in
+   `openspec/specs/custom-field-value-frontend/spec.md`).
 
    Deliberately DIFFERENT from YAML `widget.span`: a schema-declared span is
    resolved at CODEGEN time and written LITERALLY into the generated

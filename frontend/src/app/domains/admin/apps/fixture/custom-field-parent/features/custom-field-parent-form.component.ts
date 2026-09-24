@@ -340,10 +340,10 @@ export class CustomFieldParentFormComponent {
 
   readonly activeTab = signal<string>('main');
 
-  /* add-custom-field-layout (design D6): the runtime split of the ordered
-     groups between the "section" groups (rendered under the static fields —
-     the first YAML panel when useFormTabs, the "main" panel otherwise) and
-     the group-tab groups (each its own panel). */
+  /* Custom-field groups split into "section" groups (rendered under the
+     static fields — inside this form's first tab panel when it declares its
+     own tabs, or the "main" panel otherwise) and "tab" groups (each rendered
+     in its own panel). */
   protected readonly customFieldSectionGroups = computed(() =>
     this.customFieldGroups().filter((group) => !group.isTab),
   );

@@ -360,7 +360,7 @@ GraphQL API and lives in
 with the `tools` bounded context, so **an application that installs `tools` into a fresh scaffold
 must add the binding by hand** - nothing regenerates it.
 
-### Layout — ordering, group-tabs, admin classes (add-custom-field-layout)
+### Layout — ordering, group-tabs, admin classes
 
 Three admin attributes decide how a `hasCustomFields` form lays a group/definition out — all
 resolved at RUNTIME by pure functions in
@@ -383,13 +383,13 @@ resolved at RUNTIME by pure functions in
   width / the default header classes: the admin class wins only where it conflicts (`md:col-span-4`
   replaces the `md:col-span-12` default, never the `col-span-12` base).
 
-**The safelist contract.** An admin class arrives from the DATABASE, so no source file spells it
+**The safelist contract.** An admin class arrives from the database, so no source file spells it
 literally — Tailwind's scanner would never emit it. `frontend/src/styles.css` carries an
 `@source inline(...)` block that force-includes the grid-span classes (`col-span-1..12`, base/
 `md:`/`lg:`) and the margin/padding scale: these are GUARANTEED to work in every build. Anything
 else an administrator types (another breakpoint, an arbitrary color) has NO guaranteed effect —
-read the comment beside that directive before extending it, and see
-`openspec/changes/add-custom-field-layout/design.md` (D9) for the rationale. This is a conscious
+read the comment beside that directive before extending it; the requirement lives in
+`openspec/specs/custom-field-value-frontend/spec.md`. This is a conscious
 difference with YAML `widget.span`, which the generator writes literally into the emitted
 `.component.ts`, so Tailwind's scanner finds it with no safelist entry needed.
 
