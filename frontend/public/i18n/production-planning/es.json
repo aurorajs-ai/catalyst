@@ -158,6 +158,9 @@
   "production-order-position": {
     "Accounts": "Operarios",
     "Batch": "Lote",
+    "BatchClosed": "Lote cerrado correctamente",
+    "CloseBatch": "Cerrar lote",
+    "CloseBatchConfirmation": "¿Cerrar este lote? El lote pasará a estado finalizado y no se podrá reabrir.",
     "Code": "Código",
     "EndDate": "Fecha de fin",
     "Equipments": "Equipos",

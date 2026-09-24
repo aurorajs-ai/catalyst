@@ -4,6 +4,10 @@
  */
 import { type TypedDocumentNode } from '@apollo/client/core';
 import {
+  // #region AI customizations — close batch action (T-194)
+  type ProductionPlanningCloseProductionOrderPositionMutation,
+  type ProductionPlanningCloseProductionOrderPositionMutationVariables,
+  // #endregion
   type ProductionPlanningCreateProductionOrderPositionMutation,
   type ProductionPlanningCreateProductionOrderPositionMutationVariables,
   type ProductionPlanningCreateProductionOrderPositionsMutation,
@@ -28,7 +32,14 @@ import {
   type ProductionPlanningUpdateProductionOrderPositionByIdMutation,
   type ProductionPlanningUpdateProductionOrderPositionByIdMutationVariables,
 } from '@src/src/app/aurora.types';
+// #region AI customizations — close batch action (T-194): `Apollo` used only as a parameter type,
+// mirrors `production-order-header.graphql.ts`'s `mutateProvisionProductionOrderHeaderById`
+import { type Apollo } from 'apollo-angular';
+// #endregion
 import gql from 'graphql-tag';
+// #region AI customizations — close batch action (T-194)
+import { firstValueFrom } from 'rxjs';
+// #endregion
 
 export const productionPlanningProductionOrderPositionFields: TypedDocumentNode<
   ProductionPlanningProductionOrderPositionFieldsFragment,
@@ -227,8 +238,12 @@ export const deleteByIdMutation: TypedDocumentNode<
 //   #endregion
 // - `close` (generated as `closeProductionOrderPositionMutation`) had NO caller anywhere and used
 //   a fictitious `ProductionPlanningUpdateProductionOrderPositionByIdInput!` payload + phantom
-//   `constraint` arg against a real schema of `(id: ID!): Boolean!` — removed, no replacement
-//   exists yet (flagged as pending additionalApi work, see final report).
+//   `constraint` arg against a real schema of `(id: ID!): Boolean!` — removed.
+//   #region AI customizations — "Cerrar lote" row action (T-194): hand-written replacement below
+//   (`closeProductionOrderPositionMutation` + `mutateCloseProductionOrderPositionById`) matching
+//   the real schema exactly, mirroring `production-order-header.graphql.ts`'s
+//   `provisionProductionOrderHeaderMutation` + `mutateProvisionProductionOrderHeaderById` pattern.
+//   #endregion
 // - `get-processes` IS actively consumed by `production-dashboard.service.ts`'s
 //   `getProcessesForPosition`, which already sends only `{ productionOrderPositionId }` (matching
 //   the real schema exactly) and reads back `DashboardProcess` (`Pick<ProductionPlanningProcess,
@@ -269,4 +284,40 @@ export const getOperatorAccountsForProductionOrderPositionQuery: TypedDocumentNo
     }
   }
 `;
+// #endregion
+
+// #region AI customizations — close batch action (T-194): hand-written additionalApi mutation,
+// see the comment above `getProcessesProductionOrderPositionQuery` for why the generated
+// `closeProductionOrderPositionMutation` was removed.
+export const closeProductionOrderPositionMutation: TypedDocumentNode<
+  ProductionPlanningCloseProductionOrderPositionMutation,
+  ProductionPlanningCloseProductionOrderPositionMutationVariables
+> = gql`
+  mutation ProductionPlanningCloseProductionOrderPosition($id: ID!) {
+    productionPlanningCloseProductionOrderPosition(id: $id)
+  }
+`;
+
+/**
+ * Takes `apollo` explicitly instead of `inject(Apollo)` — called from a list-row click handler,
+ * not from a resolver or a composable already wrapped in `runInInjectionContext`, so it must not
+ * depend on an active injection context (mirrors `mutateProvisionProductionOrderHeaderById`).
+ * Returns `Promise<void>` — no caller reads the mutation's raw boolean, only whether it settled;
+ * the backend rejects with a 400 when the position is not `ON_HOLD`, surfaced by
+ * `GRAPHQL_ERROR_HANDLER`.
+ */
+export async function mutateCloseProductionOrderPositionById(
+  apollo: Apollo,
+  id: string,
+): Promise<void> {
+  await firstValueFrom(
+    apollo.mutate<
+      ProductionPlanningCloseProductionOrderPositionMutation,
+      ProductionPlanningCloseProductionOrderPositionMutationVariables
+    >({
+      mutation: closeProductionOrderPositionMutation,
+      variables: { id },
+    }),
+  );
+}
 // #endregion
