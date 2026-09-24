@@ -38,7 +38,7 @@ export const getProcessStandaloneColumns = (properties?: {
     {
       accessorKey: 'isWeightRequired',
       id: 'isWeightRequired',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate('production-planning.process.IsWeightRequired') ?? 'IsWeightRequired',
       sortable: true,
@@ -49,7 +49,7 @@ export const getProcessStandaloneColumns = (properties?: {
     {
       accessorKey: 'isEquipmentRequired',
       id: 'isEquipmentRequired',
-      size: 100,
+      size: 150,
       label: () =>
         translator?.translate('production-planning.process.IsEquipmentRequired') ??
         'IsEquipmentRequired',

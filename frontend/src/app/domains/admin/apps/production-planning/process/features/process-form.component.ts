@@ -6,9 +6,12 @@ import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideInfo } from '@ng-icons/lucide';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { type ProductionPlanningProcess } from '@src/src/app/aurora.types';
 
 @Component({
@@ -20,8 +23,10 @@ import { type ProductionPlanningProcess } from '@src/src/app/aurora.types';
     HlmFieldImports,
     HlmInputImports,
     HlmSwitchImports,
+    HlmTooltipImports,
+    NgIcon,
   ],
-  providers: [provideTranslocoScope('production-planning')],
+  providers: [provideTranslocoScope('production-planning'), provideIcons({ lucideInfo })],
   template: `
     <ng-container *transloco="let t; scope: 'production-planning'">
       <form
@@ -67,17 +72,31 @@ import { type ProductionPlanningProcess } from '@src/src/app/aurora.types';
         </hlm-field>
 
         <hlm-field class="col-span-12 pt-9 md:col-span-9">
-          <label
-            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
-            hlmFieldLabel
-          >
-            <hlm-switch
-              class="mr-2"
-              [formField]="signalForm.isEquipmentRequired"
-              inputId="isEquipmentRequired"
-            />
-            {{ t('production-planning.process.IsEquipmentRequired') }}
-          </label>
+          <!-- The hint sits outside the label: a click on the icon inside it would toggle the switch. -->
+          <div class="flex items-center gap-1">
+            <label
+              class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+              hlmFieldLabel
+            >
+              <hlm-switch
+                class="mr-2"
+                [formField]="signalForm.isEquipmentRequired"
+                inputId="isEquipmentRequired"
+              />
+              {{ t('production-planning.process.IsEquipmentRequired') }}
+            </label>
+            <span
+              tabindex="0"
+              class="text-muted-foreground inline-flex cursor-help"
+              [attr.aria-label]="t('production-planning.process.IsEquipmentRequiredHint')"
+              [hlmTooltip]="t('production-planning.process.IsEquipmentRequiredHint')"
+            >
+              <ng-icon
+                name="lucideInfo"
+                class="text-[length:--spacing(3.5)]"
+              />
+            </span>
+          </div>
         </hlm-field>
       </form>
     </ng-container>
