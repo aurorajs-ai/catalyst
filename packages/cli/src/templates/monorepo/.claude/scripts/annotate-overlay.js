@@ -197,6 +197,11 @@
     }
     redraw();
   });
+  // The canvas covers the viewport: leaving it means leaving the page, so the hover outline goes.
+  c.addEventListener('pointerleave', () => {
+    hover = null;
+    redraw();
+  });
   c.addEventListener('pointerup', () => {
     if (!draft) return;
     const mark = { ...draft, box: boxOf(draft.points) };

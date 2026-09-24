@@ -4,7 +4,7 @@ title: Retirar el modo de desarrollo Framework/Solution del harness
 status: In Progress
 assignee: []
 created_date: '2026-09-24 14:56'
-updated_date: '2026-09-24 15:11'
+updated_date: '2026-09-24 15:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,18 +62,44 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los ficheros del comando /catalyst-dev-mode y del script catalyst-dev-mode.sh no existen, y settings.json ya no registra el hook de SessionStart que lo inyectaba
-- [ ] #2 La barra de estado ya no muestra el modo
-- [ ] #3 CLAUDE.md no tiene la sección Development Modes, y las dos restricciones que sí aplicaban (packages/cli es del generador y packages/core-* son supervisados) siguen escritas donde se aplican
-- [ ] #4 HR-MODES-001 queda derogada según el procedimiento de harness-rules-guard, y hr:generate y hr:check pasan
-- [ ] #5 Ningún fichero fuera de openspec/changes y .backlog menciona Framework mode, Solution mode ni catalyst-dev-mode, comprobado con rg
+- [x] #1 Los ficheros del comando /catalyst-dev-mode y del script catalyst-dev-mode.sh no existen, y settings.json ya no registra el hook de SessionStart que lo inyectaba
+- [x] #2 La barra de estado ya no muestra el modo
+- [x] #3 CLAUDE.md no tiene la sección Development Modes, y las dos restricciones que sí aplicaban (packages/cli es del generador y packages/core-* son supervisados) siguen escritas donde se aplican
+- [x] #4 HR-MODES-001 queda derogada según el procedimiento de harness-rules-guard, y hr:generate y hr:check pasan
+- [x] #5 Ningún fichero fuera de openspec/changes y .backlog menciona Framework mode, Solution mode ni catalyst-dev-mode, comprobado con rg
 - [ ] #6 El espejo del packager está regenerado y la puerta Check mirror del CI pasa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
 - [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commit 77bd1cba2, rama task/T-186):
+- AC1: borrados .claude/commands/catalyst-dev-mode.md y .claude/scripts/catalyst-dev-mode.sh; .claude/settings.json ya no registra ese hook de SessionStart.
+- AC2: .claude/scripts/status-line.sh ya no lee el fichero ni pinta el segmento del modo.
+- AC3: CLAUDE.md sustituye «Development Modes» por «Framework packages and the generator»: packages/core-* supervisados (SUPERVISED_ONLY_PATHS) y packages/cli marcado para revisión humana al despachar (HUMAN_REVIEW_PATHS, scripts/backlog/guards.ts:213).
+- AC4: HR-MODES-001 derogada en cliter/harness-rules/dev-modes.md con su sección Derogación; pnpm hr:generate (16 reglas, 4 derogadas) y pnpm hr:check (exit 0).
+- AC5: rg sin menciones que sean instrucciones. Quedan solo la regla derogada (se conserva por el procedimiento de derogación), su índice generado y una nota fechada de packages/cli/notes/.
+- Tests: pnpm test:hooks 214/214.
+- Revisión: judgment-day un juez + /code-review medium. Ronda 1: 3 WARNING reales verificados (claim erróneo sobre packages/cli, narrativa antes/ahora, .catalyst-dev-mode sobrante) + 2 sugerencias; arreglados. Ronda 2: APPROVED, 1 WARNING teórico (el espejo y .claude/ dentro de packages/cli siguen rechazados al despachar; fallo ruidoso).
+- Ficheros fuera de Files to touch, todos por el AC5: frontend/CLAUDE.md, packages/core-front/CLAUDE.md, openspec/specs/core-front-workspace-package/spec.md, .claude/skills/catalyst-cli/references/origin-conciliation.md, backend/src/database/migrations/drizzle/README.md y dos comentarios de código en northwind (northwind.routes.ts, shipment-list.component.ts).
+- Pendiente tras el merge: borrar el .catalyst-dev-mode sobrante del checkout principal.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca rutas con segmento `.claude/`, que el despachador rechaza en los dos carriles
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #303
+<!-- SECTION:NOTES:END -->
