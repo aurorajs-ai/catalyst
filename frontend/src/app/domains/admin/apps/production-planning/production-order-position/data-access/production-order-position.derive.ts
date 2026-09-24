@@ -6,6 +6,9 @@
  * @source cliter/production-planning/production-order-position.aurora.yaml:82-108
  *   (`equipments` field description — shape of the `PositionEquipments` snapshot)
  */
+// #region AI customizations — close batch action (T-194): status enum type only, not an Angular import
+import { ProductionPlanningProductionOrderPositionStatusEnum } from '@src/src/app/aurora.types';
+// #endregion
 
 /** One process entry as it is snapshotted into `PositionEquipmentEntry.equipmentProcesses`. */
 export interface PositionEquipmentProcess {
@@ -275,6 +278,19 @@ export function shouldLoadDialogOptions(params: {
 export function dialogOptionsFor<T>(params: { centerId: string | null; items: T[] }): T[] {
   return params.centerId != null ? params.items : [];
 }
+
+// #region AI customizations — close batch action (T-194)
+/**
+ * Whether the "Close batch" row action is offered: only while the position is `ON_HOLD` — the
+ * backend (`productionPlanningCloseProductionOrderPosition`) rejects any other status with a 400,
+ * mirroring `isProvisionableStatus` in `production-order-header.derive.ts`.
+ */
+export function isCloseableStatus(
+  status: ProductionPlanningProductionOrderPositionStatusEnum | null | undefined,
+): boolean {
+  return status === ProductionPlanningProductionOrderPositionStatusEnum.ON_HOLD;
+}
+// #endregion
 
 /**
  * One operator account as returned by the operator-accounts catalog query (design.md D1). The

@@ -1,3 +1,4 @@
+import { ProductionPlanningProductionOrderPositionStatusEnum as PositionStatus } from '@src/src/app/aurora.types';
 import {
   accountIdsPayloadPatch,
   assignableEquipmentOptions,
@@ -8,6 +9,7 @@ import {
   formatPositionEquipmentsLabel,
   initialAccountIds,
   initialEquipmentSelectionKeys,
+  isCloseableStatus,
   operatorAccountOptions,
   retainAssignableSelection,
   shouldLoadDialogOptions,
@@ -649,6 +651,23 @@ describe('operatorAccountOptions', () => {
     expect(operatorAccountOptions(accounts)).toEqual([
       { value: 'account-1', label: 'Jane Doe (jdoe)' },
     ]);
+  });
+});
+
+describe('isCloseableStatus', () => {
+  it('should offer the close action for an ON_HOLD position', () => {
+    expect(isCloseableStatus(PositionStatus.ON_HOLD)).toBe(true);
+  });
+
+  it('should not offer the close action for PENDING, IN_PROGRESS, or DONE', () => {
+    expect(isCloseableStatus(PositionStatus.PENDING)).toBe(false);
+    expect(isCloseableStatus(PositionStatus.IN_PROGRESS)).toBe(false);
+    expect(isCloseableStatus(PositionStatus.DONE)).toBe(false);
+  });
+
+  it('should not offer the close action for a null or undefined status', () => {
+    expect(isCloseableStatus(null)).toBe(false);
+    expect(isCloseableStatus(undefined)).toBe(false);
   });
 });
 

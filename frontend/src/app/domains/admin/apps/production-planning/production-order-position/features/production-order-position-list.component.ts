@@ -2,7 +2,16 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { Component, computed, inject, input, signal, viewChild, type OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+  type OnInit,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   buildSortOrder,
@@ -44,6 +53,9 @@ import {
   type ProductionPlanningRoom,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+// #region AI customizations — close batch action (T-194)
+import { Apollo } from 'apollo-angular';
+// #endregion
 import { lastValueFrom } from 'rxjs';
 // #region AI customizations — barrel imports for the room/equipment option sources (HR-BARRELS-001)
 import { EQUIPMENT_LIST_CONFIG } from '../../equipment';
@@ -57,9 +69,14 @@ import {
 // #endregion
 // #region AI customizations — operator options catalog (add-position-operator-selector, design.md D2, D4)
 import { operatorAccountOptions } from '../data-access/production-order-position.derive';
-import { getOperatorAccountsForProductionOrderPositionQuery } from '../data-access/production-order-position.graphql';
 // #endregion
 import { PRODUCTION_ORDER_POSITION_DETAIL_CONFIG } from '../data-access/production-order-position.detail-config';
+// #region AI customizations — close batch action (T-194) + operator options catalog (design.md D1)
+import {
+  getOperatorAccountsForProductionOrderPositionQuery,
+  mutateCloseProductionOrderPositionById,
+} from '../data-access/production-order-position.graphql';
+// #endregion
 import { PRODUCTION_ORDER_POSITION_LIST_CONFIG } from '../data-access/production-order-position.list-config';
 // #region AI customizations — position identity in the dialog header (mirrors header-detail.component.ts)
 import { PRODUCTION_ORDER_STATUS_COLORS } from '../../shared';
@@ -274,7 +291,7 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
       </hlm-dialog>
 
       <!-- Delete confirmation dialog -->
-      <hlm-alert-dialog>
+      <hlm-alert-dialog #deleteAlertDialog>
         <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
           <hlm-alert-dialog-header>
             <h2 hlmAlertDialogTitle>
@@ -301,6 +318,35 @@ import { ProductionOrderPositionListActionsCell } from './production-order-posit
           </hlm-alert-dialog-footer>
         </hlm-alert-dialog-content>
       </hlm-alert-dialog>
+
+      <!-- #region AI customizations — close batch confirmation dialog (T-194), mirrors the delete dialog above -->
+      <hlm-alert-dialog #closeAlertDialog>
+        <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+          <hlm-alert-dialog-header>
+            <h2 hlmAlertDialogTitle>
+              {{ t('production-planning.production-order-position.CloseBatch') }}
+            </h2>
+            <p hlmAlertDialogDescription>
+              {{ t('production-planning.production-order-position.CloseBatchConfirmation') }}
+            </p>
+          </hlm-alert-dialog-header>
+          <hlm-alert-dialog-footer>
+            <button
+              hlmAlertDialogCancel
+              (click)="ctx.close()"
+            >
+              {{ t('Cancel') }}
+            </button>
+            <button
+              hlmAlertDialogAction
+              (click)="onConfirmClose(); ctx.close()"
+            >
+              {{ t('production-planning.production-order-position.CloseBatch') }}
+            </button>
+          </hlm-alert-dialog-footer>
+        </hlm-alert-dialog-content>
+      </hlm-alert-dialog>
+      <!-- #endregion AI customizations -->
     </div>
   `,
 })
@@ -312,13 +358,30 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   // #region AI customizations — production center propagation (design.md D5)
   readonly productionCenterId = input<string | null>(null);
   // #endregion
+  // #region AI customizations — close batch action (T-194): forwarded to the actions cell to
+  // disable "Close batch" while the embedding header form has unsaved edits (closing triggers
+  // a header refetch that would discard them). Default `false` (permissive) — the only current
+  // host (`production-order-header-detail.component.ts`) opts in explicitly.
+  readonly closeDisabled = input<boolean>(false);
+  // #endregion
+
+  // #region AI customizations — close batch action (T-194): tells the embedding campaign detail
+  // that a position closed, since it MAY have cascaded the header to DONE
+  readonly positionClosed = output<void>();
+  // #endregion
 
   // injections
   private readonly route = inject(ActivatedRoute);
   private readonly transloco = inject(TranslocoService);
+  // #region AI customizations — close batch action (T-194)
+  private readonly apollo = inject(Apollo);
+  // #endregion
 
   // widgets
-  private readonly deleteDialog = viewChild(HlmAlertDialog);
+  private readonly deleteDialog = viewChild<HlmAlertDialog>('deleteAlertDialog');
+  // #region AI customizations — close batch action (T-194)
+  private readonly closeDialog = viewChild<HlmAlertDialog>('closeAlertDialog');
+  // #endregion
 
   // layout
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
@@ -329,6 +392,10 @@ export default class ProductionOrderPositionListComponent implements OnInit {
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<ProductionPlanningProductionOrderPosition | null>(null);
+  // #region AI customizations — close batch action (T-194)
+  readonly positionToClose = signal<ProductionPlanningProductionOrderPosition | null>(null);
+  protected readonly closing = signal(false);
+  // #endregion
   // #region AI customizations — position identity in the dialog header
   protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
   // #endregion
@@ -359,6 +426,15 @@ export default class ProductionOrderPositionListComponent implements OnInit {
               this.onEdit(productionOrderPosition),
             onRequestDelete: (productionOrderPosition: ProductionPlanningProductionOrderPosition) =>
               this.onDelete(productionOrderPosition),
+            // #region AI customizations — close batch action (T-194)
+            onRequestClose: (productionOrderPosition: ProductionPlanningProductionOrderPosition) =>
+              this.onClose(productionOrderPosition),
+            // Forwarded as a FUNCTION, not the boolean value itself — the cell reads this
+            // signal inside ITS OWN template (`isCloseDisabled()()`), so Angular's reactive
+            // graph marks it dirty directly when `closeDisabled` changes, independent of
+            // whether flexRender re-invokes this `cell()` factory.
+            isCloseDisabled: () => this.closeDisabled(),
+            // #endregion
           },
         }),
     },
@@ -573,4 +649,32 @@ export default class ProductionOrderPositionListComponent implements OnInit {
       this.productionOrderPositionToDelete.set(null);
     }
   }
+
+  // #region AI customizations — close batch action (T-194)
+  onClose(productionOrderPosition: ProductionPlanningProductionOrderPosition) {
+    this.positionToClose.set(productionOrderPosition);
+    this.closeDialog()?.open();
+  }
+
+  async onConfirmClose() {
+    const productionOrderPosition = this.positionToClose();
+    if (!productionOrderPosition || this.closing()) return;
+
+    this.closing.set(true);
+    try {
+      await mutateCloseProductionOrderPositionById(this.apollo, productionOrderPosition.id);
+      toast.success(
+        this.transloco.translate('production-planning.production-order-position.BatchClosed'),
+      );
+      await this.paginated.refetch();
+      // the header may have cascaded to DONE — tell the embedding campaign detail to refresh
+      this.positionClosed.emit();
+    } catch {
+      // error displayed by GRAPHQL_ERROR_HANDLER
+    } finally {
+      this.closing.set(false);
+      this.positionToClose.set(null);
+    }
+  }
+  // #endregion
 }

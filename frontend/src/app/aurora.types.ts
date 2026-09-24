@@ -12860,6 +12860,13 @@ export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery
 
 export type ProductionPlanningGetOperatorAccountsForProductionOrderPositionQuery = { __typename?: 'Query', productionPlanningGetOperatorAccountsProductionOrderPosition: Array<{ __typename?: 'ProductionPlanningOperatorAccount', id: string, username: string, email?: string | null, name?: string | null, surname?: string | null } | null> };
 
+export type ProductionPlanningCloseProductionOrderPositionMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type ProductionPlanningCloseProductionOrderPositionMutation = { __typename?: 'Mutation', productionPlanningCloseProductionOrderPosition: boolean };
+
 export type ProductionPlanningRoomFieldsFragment = { __typename?: 'ProductionPlanningRoom', rowId: number, name: string, productionCenterId: string, createdAt?: string | null, updatedAt?: string | null, productionCenter?: { __typename?: 'ProductionPlanningProductionCenter', id: string, rowId: number, name: string } | null };
 
 export type ProductionPlanningPaginateRoomsQueryVariables = Exact<{

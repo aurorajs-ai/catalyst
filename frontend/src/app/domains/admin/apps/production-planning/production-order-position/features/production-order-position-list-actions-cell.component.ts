@@ -2,19 +2,34 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+// #region AI customizations — close batch action (T-194)
+import { CurrentAccountService } from '@aurora';
+// #endregion
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoreHorizontal, lucidePencil, lucideTrash2 } from '@ng-icons/lucide';
+// #region AI customizations — close batch action (T-194)
+import {
+  lucideCircleCheck,
+  lucideMoreHorizontal,
+  lucidePencil,
+  lucideTrash2,
+} from '@ng-icons/lucide';
+// #endregion
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { type ProductionPlanningProductionOrderPosition } from '@src/src/app/aurora.types';
 import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-table';
+// #region AI customizations — close batch action (T-194)
+import { isCloseableStatus } from '../data-access/production-order-position.derive';
+// #endregion
 
 @Component({
   selector: 'au-production-order-position-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
-  providers: [provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2 })],
+  providers: [
+    provideIcons({ lucideCircleCheck, lucideMoreHorizontal, lucidePencil, lucideTrash2 }),
+  ],
   template: `
     <ng-container *transloco="let t">
       <div class="flex">
@@ -40,6 +55,24 @@ import { injectFlexRenderContext, type CellContext } from '@tanstack/angular-tab
               />
               {{ t('Edit') }}
             </button>
+            <!-- #region AI customizations — close batch action (T-194), ON_HOLD only; disabled
+            (not hidden) while the embedding header form has unsaved edits, since closing
+            triggers a header refetch that would discard them -->
+            @if (canClose) {
+              <button
+                data-testid="close-menu-item"
+                [disabled]="isCloseDisabled()()"
+                hlmDropdownMenuItem
+                (click)="onClose()"
+              >
+                <ng-icon
+                  name="lucideCircleCheck"
+                  class="mr-2"
+                />
+                {{ t('production-planning.production-order-position.CloseBatch') }}
+              </button>
+            }
+            <!-- #endregion AI customizations -->
             <button
               class="text-destructive"
               hlmDropdownMenuItem
@@ -61,12 +94,48 @@ export class ProductionOrderPositionListActionsCell {
   // injections
   private readonly context =
     injectFlexRenderContext<CellContext<ProductionPlanningProductionOrderPosition, unknown>>();
+  // #region AI customizations — close batch action (T-194)
+  private readonly currentAccount = inject(CurrentAccountService);
+  // #endregion
+
+  // #region AI customizations — close batch action (T-194): visible only while ON_HOLD AND with
+  // the `productionPlanning.productionOrderPosition.update` permission — the same permission the
+  // backend guards both the mutation resolver and the REST controller with
+  // (`production-planning-close-production-order-position.resolver.ts:10`), mirrors
+  // `canProvision` in `production-order-header-list-actions-cell.component.ts`.
+  //
+  // A getter, NOT `computed()`. `injectFlexRenderContext()` returns a Proxy whose
+  // `row.original` read is a plain property access rather than a signal, so a `computed`
+  // would track no dependency and cache the FIRST row's status forever. Cell instances are
+  // reused per row INDEX (no `getRowId`), so a stale computed shows/hides this item for the
+  // WRONG row after a close, refetch, page or sort. Same fix as `DateCell.display`
+  // (`@aurora/components/data-table/cells/date-cell.component.ts`) applied to `getValue()`.
+  protected get canClose(): boolean {
+    return (
+      isCloseableStatus(this.context.row.original.status) &&
+      this.currentAccount.hasPermission('productionPlanning.productionOrderPosition.update')
+    );
+  }
+  // #endregion
 
   // inputs
   readonly onRequestEdit =
     input.required<(productionOrderPosition: ProductionPlanningProductionOrderPosition) => void>();
   readonly onRequestDelete =
     input.required<(productionOrderPosition: ProductionPlanningProductionOrderPosition) => void>();
+  // #region AI customizations — close batch action (T-194)
+  readonly onRequestClose =
+    input.required<(productionOrderPosition: ProductionPlanningProductionOrderPosition) => void>();
+  // Disables (never hides) the close item while the embedding header form has unsaved edits.
+  //
+  // A FUNCTION input, not a boolean. A boolean would only refresh when flexRender re-runs
+  // `cell()`, which happens in the directive's `ngDoCheck` — i.e. only when the table's own
+  // view is checked. Calling the function HERE, in this component's OWN template
+  // (`isCloseDisabled()()`), makes the host's signal a dependency of THIS view, so Angular
+  // marks it dirty when that signal changes, whether or not the table is checked. Default
+  // permissive.
+  readonly isCloseDisabled = input<() => boolean>(() => false);
+  // #endregion
 
   onEdit() {
     this.onRequestEdit()(this.context.row.original);
@@ -75,4 +144,10 @@ export class ProductionOrderPositionListActionsCell {
   onDelete() {
     this.onRequestDelete()(this.context.row.original);
   }
+
+  // #region AI customizations — close batch action (T-194)
+  onClose() {
+    this.onRequestClose()(this.context.row.original);
+  }
+  // #endregion
 }
