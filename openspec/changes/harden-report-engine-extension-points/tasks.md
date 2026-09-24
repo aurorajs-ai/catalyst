@@ -26,9 +26,9 @@ Vitest does not type-check: `tsc` runs in group 10, after every contract has mov
 
 ## 3. Measure kinds
 
-- [ ] 3.1 Write failing tests: `report-query.builder.spec.ts` — a ratio renders `(<num>)::numeric / NULLIF((<den>)::numeric, 0) AS "<key>"` without selecting its bases, an aggregate still renders `FN(expr)`, ORDER BY on a ratio uses the ratio expression, tie-breaker is the first selected dimension; `report-cardinality.guard.spec.ts` — an unsafe base makes the ratio unsafe (error names the ratio), a measure used only by a filter or by the sort is checked. Verify: tests fail.
-- [ ] 3.2 Add `compileMeasureExpression` to the builder module, use it in SELECT, and move `buildOrderBy` from `ServerMode` into the builder using it. Verify: builder tests pass.
-- [ ] 3.3 Update `checkCardinality` to iterate measures referenced by selection ∪ filters ∪ sort and to resolve ratios through their base measures. Verify: guard tests pass.
+- [x] 3.1 Write failing tests: `report-query.builder.spec.ts` — a ratio renders `(<num>)::numeric / NULLIF((<den>)::numeric, 0) AS "<key>"` without selecting its bases, an aggregate still renders `FN(expr)`, ORDER BY on a ratio uses the ratio expression, tie-breaker is the first selected dimension; `report-cardinality.guard.spec.ts` — an unsafe base makes the ratio unsafe (error names the ratio), a measure used only by a filter or by the sort is checked. Verify: tests fail.
+- [x] 3.2 Add `compileMeasureExpression` to the builder module, use it in SELECT, and move `buildOrderBy` from `ServerMode` into the builder using it. Verify: builder tests pass.
+- [x] 3.3 Update `checkCardinality` to iterate measures referenced by selection ∪ filters ∪ sort and to resolve ratios through their base measures. Verify: guard tests pass.
 
 ## 4. One compilation path in both result modes
 

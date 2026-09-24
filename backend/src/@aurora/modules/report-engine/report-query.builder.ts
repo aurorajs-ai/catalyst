@@ -1,8 +1,39 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 
+import type { ReportSort } from './report-cube.types.js';
 import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types.js';
 import { REPORT_DB_POOL } from './report-db-pool.token.js';
+
+/**
+ * Renders the SQL expression for a measure — the ONLY place that compiles a
+ * measure (D7 in design.md), used in SELECT, HAVING and ORDER BY alike:
+ *   - `aggregate` → `FN(expression)`
+ *   - `ratio`     → `(numerator)::numeric / NULLIF((denominator)::numeric, 0)`
+ *     (the `::numeric` casts are load-bearing: `COUNT` returns `bigint`, and
+ *     `bigint / bigint` is integer division in Postgres.)
+ *
+ * A ratio's numerator/denominator are resolved recursively — registration
+ * already guarantees they reference existing `aggregate` measures (no nested
+ * ratios), so this never recurses more than one level deep in practice.
+ *
+ * @throws {Error} naming the cube and the key when no measure matches.
+ */
+export function compileMeasureExpression(cube: ReportCube, key: string): string {
+  const measure = cube.measures.find((m) => m.key === key);
+
+  if (!measure) {
+    throw new Error(`[ReportEngine] Cube "${cube.key}": no measure with key "${key}".`);
+  }
+
+  if (measure.kind === 'aggregate') {
+    return `${measure.aggregateFunction}(${measure.expression})`;
+  }
+
+  const numerator = compileMeasureExpression(cube, measure.numerator);
+  const denominator = compileMeasureExpression(cube, measure.denominator);
+  return `(${numerator})::numeric / NULLIF((${denominator})::numeric, 0)`;
+}
 
 /** Options passed to `buildAndExecute` for extra binds (e.g. tenant values). */
 export interface BuildExecuteOptions {
@@ -222,7 +253,6 @@ export class ReportQueryBuilder {
 
   private buildSelectParts(cube: ReportCube, selection: ReportSelection): string[] {
     const dimsByKey = new Map(cube.dimensions.map((d) => [d.key, d]));
-    const measuresByKey = new Map(cube.measures.map((m) => [m.key, m]));
 
     const dimParts = selection.dimensions.map((key) => {
       const dim = dimsByKey.get(key);
@@ -230,11 +260,62 @@ export class ReportQueryBuilder {
     });
 
     const measureParts = selection.measures.map((key) => {
-      const measure = measuresByKey.get(key);
-      return `${measure.aggregateFunction}(${measure.expression}) AS "${key}"`;
+      return `${compileMeasureExpression(cube, key)} AS "${key}"`;
     });
 
     return [...dimParts, ...measureParts];
+  }
+
+  // ---------------------------------------------------------------------------
+  // ORDER BY with deterministic tie-breaker (moved from ServerMode — shared by
+  // both result modes once group 4 wires client mode through the same path)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Builds an ORDER BY clause from the requested sort plus a deterministic
+   * tie-breaking secondary column. The tie-breaker is the first selected
+   * dimension expression (already in GROUP BY, therefore valid in ORDER BY).
+   * A measure sort term (including a `ratio`) is rendered via
+   * `compileMeasureExpression`, so it is the SAME expression used in SELECT.
+   */
+  buildOrderBy(cube: ReportCube, selection: ReportSelection, sort: ReportSort[]): string {
+    const dimsByKey = new Map(cube.dimensions.map((d) => [d.key, d]));
+    const measureKeys = new Set(cube.measures.map((m) => m.key));
+
+    const primaryParts = sort
+      .map((s) => {
+        const dim = dimsByKey.get(s.id);
+
+        if (dim) {
+          return `${dim.expression} ${s.desc ? 'DESC' : 'ASC'}`;
+        }
+
+        if (measureKeys.has(s.id)) {
+          return `${compileMeasureExpression(cube, s.id)} ${s.desc ? 'DESC' : 'ASC'}`;
+        }
+
+        return null;
+      })
+      .filter((p): p is string => p !== null);
+
+    // Deterministic tie-breaker: first dimension in the selection.
+    const tieBreakerKey = selection.dimensions[0] ?? cube.dimensions[0]?.key;
+    const tieBreakerDim = tieBreakerKey ? dimsByKey.get(tieBreakerKey) : undefined;
+    const tieBreakerExpr = tieBreakerDim?.expression ?? '1';
+
+    const primaryKeys = new Set(sort.map((s) => s.id));
+    const needsTieBreaker = tieBreakerKey && !primaryKeys.has(tieBreakerKey);
+
+    const allParts = [...primaryParts];
+
+    if (needsTieBreaker) {
+      allParts.push(`${tieBreakerExpr} ASC`);
+    } else if (allParts.length === 0) {
+      // No sort at all: use the first dimension for determinism.
+      allParts.push(`${tieBreakerExpr} ASC`);
+    }
+
+    return allParts.join(', ');
   }
 
   // ---------------------------------------------------------------------------

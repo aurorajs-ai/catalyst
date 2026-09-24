@@ -1,22 +1,23 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import type {
-  ColumnFilter,
   CubeDimension,
   CubeMeasure,
   ExecuteReportResult,
-  PaginationInput,
   ReportCube,
+  ReportFilter,
+  ReportPagination,
   ReportSelection,
-  SortingState,
+  ReportSort,
 } from '../report-cube.types.js';
+import { compileMeasureExpression } from '../report-query.builder.js';
 import type { ReportQueryBuilder } from '../report-query.builder.js';
 
 /** Options for a single ServerMode execution. */
 export interface ServerModeExecuteOptions {
-  pagination?: PaginationInput;
-  sort?: SortingState[];
-  filters?: ColumnFilter[];
+  pagination?: ReportPagination;
+  sort?: ReportSort[];
+  filters?: ReportFilter[];
   /** Extra bind parameters (e.g. tenant binds) merged with the builder's. */
   binds?: Record<string, unknown>;
 }
@@ -71,7 +72,7 @@ export class ServerMode {
       selection,
       options.filters ?? [],
     );
-    const orderBy = this.buildOrderBy(cube, selection, options.sort ?? []);
+    const orderBy = builder.buildOrderBy(cube, selection, options.sort ?? []);
 
     const mergedBinds = { ...options.binds, ...filterBinds };
 
@@ -110,7 +111,7 @@ export class ServerMode {
   // Pagination resolution
   // ---------------------------------------------------------------------------
 
-  private resolvePagination(pagination?: PaginationInput): { page: number; pageSize: number } {
+  private resolvePagination(pagination?: ReportPagination): { page: number; pageSize: number } {
     const rawPage = pagination?.page ?? DEFAULT_PAGE;
     const rawPageSize = pagination?.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -125,12 +126,18 @@ export class ServerMode {
 
   // ---------------------------------------------------------------------------
   // Filter routing: dimension → WHERE; measure → HAVING
+  //
+  // TEMPORARY (deleted in group 4 / design D6): this hand-rolled routing predates
+  // the operator registry and `compileReportFilters`. It stays only so ServerMode
+  // still compiles and its existing tests still pass between group 3 and group 4 —
+  // `ExecuteReportService`'s group-4 refactor deletes this method and dispatches
+  // both result modes through `compileReportFilters` instead.
   // ---------------------------------------------------------------------------
 
   private routeFilters(
     cube: ReportCube,
     selection: ReportSelection,
-    filters: ColumnFilter[],
+    filters: ReportFilter[],
   ): { extraWhere: string[]; extraHaving: string[]; filterBinds: Record<string, unknown> } {
     const dimensionKeys = new Set(selection.dimensions);
     const measureKeys = new Set(selection.measures);
@@ -155,63 +162,13 @@ export class ServerMode {
       } else if (measureKeys.has(filter.id)) {
         const measure = measuresByKey.get(filter.id);
         if (measure) {
-          extraHaving.push(`${measure.aggregateFunction}(${measure.expression}) >= $${bindKey}`);
+          extraHaving.push(`${compileMeasureExpression(cube, measure.key)} >= $${bindKey}`);
         }
       }
       // Unknown filter fields skipped — whitelist validator catches them upstream.
     }
 
     return { extraWhere, extraHaving, filterBinds };
-  }
-
-  // ---------------------------------------------------------------------------
-  // ORDER BY with deterministic tie-breaker (spec: stable sort)
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Builds an ORDER BY clause from the requested SortingState plus a deterministic
-   * tie-breaking secondary column. The tie-breaker is the first selected dimension
-   * expression (already in GROUP BY, therefore valid in ORDER BY).
-   */
-  private buildOrderBy(cube: ReportCube, selection: ReportSelection, sort: SortingState[]): string {
-    const dimsByKey = new Map<string, CubeDimension>(cube.dimensions.map((d) => [d.key, d]));
-    const measuresByKey = new Map<string, CubeMeasure>(cube.measures.map((m) => [m.key, m]));
-
-    const primaryParts = sort
-      .map((s) => {
-        const dim = dimsByKey.get(s.id);
-        const measure = measuresByKey.get(s.id);
-
-        if (dim) {
-          return `${dim.expression} ${s.desc ? 'DESC' : 'ASC'}`;
-        }
-
-        if (measure) {
-          return `${measure.aggregateFunction}(${measure.expression}) ${s.desc ? 'DESC' : 'ASC'}`;
-        }
-
-        return null;
-      })
-      .filter((p): p is string => p !== null);
-
-    // Deterministic tie-breaker: first dimension in the selection.
-    const tieBreakerKey = selection.dimensions[0] ?? cube.dimensions[0]?.key;
-    const tieBreakerDim = tieBreakerKey ? dimsByKey.get(tieBreakerKey) : undefined;
-    const tieBreakerExpr = tieBreakerDim?.expression ?? '1';
-
-    const primaryKeys = new Set(sort.map((s) => s.id));
-    const needsTieBreaker = tieBreakerKey && !primaryKeys.has(tieBreakerKey);
-
-    const allParts = [...primaryParts];
-
-    if (needsTieBreaker) {
-      allParts.push(`${tieBreakerExpr} ASC`);
-    } else if (allParts.length === 0) {
-      // No sort at all: use the first dimension for determinism.
-      allParts.push(`${tieBreakerExpr} ASC`);
-    }
-
-    return allParts.join(', ');
   }
 
   // ---------------------------------------------------------------------------

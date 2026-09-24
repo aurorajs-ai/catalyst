@@ -27,7 +27,15 @@ const makeCube = (overrides: Partial<ReportCube> = {}): ReportCube => ({
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'dim1', expression: 'o.col1', tableAlias: 'orders' }],
-  measures: [{ key: 'm1', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'm1',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },

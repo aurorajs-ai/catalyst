@@ -1,6 +1,6 @@
 import type { Mock } from 'vitest';
 import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types.js';
-import { ReportQueryBuilder } from './report-query.builder.js';
+import { compileMeasureExpression, ReportQueryBuilder } from './report-query.builder.js';
 
 // ---------------------------------------------------------------------------
 // Fixture cube
@@ -16,8 +16,20 @@ const salesCube: ReportCube = {
     { key: 'region', expression: 'o.region', tableAlias: 'orders' },
   ],
   measures: [
-    { key: 'total_amount', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
-    { key: 'order_count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' },
+    {
+      kind: 'aggregate',
+      key: 'total_amount',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
+    {
+      kind: 'aggregate',
+      key: 'order_count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
   ],
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
@@ -140,6 +152,7 @@ describe('ReportQueryBuilder', () => {
         ],
         measures: [
           {
+            kind: 'aggregate',
             key: 'total_amount',
             expression: 'o.amount',
             tableAlias: 'orders',
@@ -147,6 +160,7 @@ describe('ReportQueryBuilder', () => {
             display: { label: 'Total (€)' },
           },
           {
+            kind: 'aggregate',
             key: 'order_count',
             expression: '*',
             tableAlias: 'orders',
@@ -200,6 +214,7 @@ describe('ReportQueryBuilder', () => {
         ],
         measures: [
           {
+            kind: 'aggregate',
             key: 'total_amount',
             expression: 'o.amount',
             tableAlias: 'orders',
@@ -207,6 +222,7 @@ describe('ReportQueryBuilder', () => {
             display: { label: 'Total (€)', columnType: 'NUMBER', align: 'right', minSize: 120 },
           },
           {
+            kind: 'aggregate',
             key: 'order_count',
             expression: '*',
             tableAlias: 'orders',
@@ -446,6 +462,117 @@ describe('ReportQueryBuilder', () => {
       expect(calledText).toContain('o.secondary_tenant_id = ANY($1)');
       // Only ONE value pushed even though the name appears twice.
       expect(calledValues).toEqual([['tenant-1']]);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Measure kinds (D7) — compileMeasureExpression, ratio rendering, ORDER BY
+  // ---------------------------------------------------------------------------
+  describe('Measure kinds — ratio and aggregate (D7)', () => {
+    const ratioCube: ReportCube = {
+      key: 'test.ratio',
+      resultMode: 'client',
+      primaryTableAlias: 'evt',
+      primaryTableSql: 'production_event evt',
+      dimensions: [{ key: 'status', expression: 'evt.status', tableAlias: 'evt' }],
+      measures: [
+        {
+          kind: 'aggregate',
+          key: 'kilos',
+          expression: 'evt.total_weight / 1000.0',
+          tableAlias: 'evt',
+          aggregateFunction: 'SUM',
+        },
+        {
+          kind: 'aggregate',
+          key: 'hours',
+          expression: 'evt.total_duration / 3600.0',
+          tableAlias: 'evt',
+          aggregateFunction: 'SUM',
+        },
+        { kind: 'ratio', key: 'kg_per_hour', numerator: 'kilos', denominator: 'hours' },
+      ],
+      tenantColumns: {},
+      systemReports: [
+        { name: 'Test', selection: { dimensions: ['status'], measures: ['kilos'] } },
+      ],
+    };
+
+    it('compileMeasureExpression renders FN(expression) for an aggregate measure', () => {
+      expect(compileMeasureExpression(ratioCube, 'kilos')).toBe(
+        'SUM(evt.total_weight / 1000.0)',
+      );
+    });
+
+    it('compileMeasureExpression renders a zero-safe ratio over its two base measures', () => {
+      expect(compileMeasureExpression(ratioCube, 'kg_per_hour')).toBe(
+        '(SUM(evt.total_weight / 1000.0))::numeric / NULLIF((SUM(evt.total_duration / 3600.0))::numeric, 0)',
+      );
+    });
+
+    it('SELECT renders the ratio expression aliased by its key, without selecting its base measures', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+      const selection: ReportSelection = { dimensions: ['status'], measures: ['kg_per_hour'] };
+
+      await builder.buildAndExecute(ratioCube, selection, []);
+
+      const [calledText] = pool.query.mock.calls[0];
+      expect(calledText).toContain(
+        '(SUM(evt.total_weight / 1000.0))::numeric / NULLIF((SUM(evt.total_duration / 3600.0))::numeric, 0) AS "kg_per_hour"',
+      );
+      // The base measures are NOT independently selected.
+      expect(calledText).not.toContain('AS "kilos"');
+      expect(calledText).not.toContain('AS "hours"');
+    });
+
+    it('SELECT still renders FN(expression) for a plain aggregate measure', async () => {
+      const pool = makeMockPgPool([]);
+      const builder = new ReportQueryBuilder(pool as any);
+      const selection: ReportSelection = { dimensions: ['status'], measures: ['kilos'] };
+
+      await builder.buildAndExecute(ratioCube, selection, []);
+
+      const [calledText] = pool.query.mock.calls[0];
+      expect(calledText).toContain('SUM(evt.total_weight / 1000.0) AS "kilos"');
+    });
+
+    describe('buildOrderBy (moved from ServerMode into the builder)', () => {
+      it('ORDER BY on a ratio measure uses the ratio expression', () => {
+        const pool = makeMockPgPool([]);
+        const builder = new ReportQueryBuilder(pool as any);
+        const selection: ReportSelection = { dimensions: ['status'], measures: ['kg_per_hour'] };
+
+        const orderBy = builder.buildOrderBy(ratioCube, selection, [
+          { id: 'kg_per_hour', desc: true },
+        ]);
+
+        expect(orderBy).toContain(
+          '(SUM(evt.total_weight / 1000.0))::numeric / NULLIF((SUM(evt.total_duration / 3600.0))::numeric, 0) DESC',
+        );
+      });
+
+      it('tie-breaker is the first selected dimension when no sort is requested', () => {
+        const pool = makeMockPgPool([]);
+        const builder = new ReportQueryBuilder(pool as any);
+        const selection: ReportSelection = { dimensions: ['status'], measures: ['kilos'] };
+
+        const orderBy = builder.buildOrderBy(ratioCube, selection, []);
+
+        expect(orderBy).toBe('evt.status ASC');
+      });
+
+      it('appends the first selected dimension as a tie-breaker after an explicit sort', () => {
+        const pool = makeMockPgPool([]);
+        const builder = new ReportQueryBuilder(pool as any);
+        const selection: ReportSelection = { dimensions: ['status'], measures: ['kilos'] };
+
+        const orderBy = builder.buildOrderBy(ratioCube, selection, [
+          { id: 'kilos', desc: true },
+        ]);
+
+        expect(orderBy).toBe('SUM(evt.total_weight / 1000.0) DESC, evt.status ASC');
+      });
     });
   });
 });

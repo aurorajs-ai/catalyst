@@ -72,7 +72,6 @@ export class ReportingExecuteReportReportHandler {
         permissions: account.dPermissions?.all ?? [],
       },
       {
-        params: payload.params,
         pagination: payload.pagination,
         sort: payload.sort,
         filters: payload.filters,

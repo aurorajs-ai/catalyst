@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import type {
   ExecuteReportResult,
-  PaginationInput,
   ReportCube,
+  ReportPagination,
   ReportSelection,
   TooLargeResult,
 } from '../report-cube.types.js';
@@ -15,7 +15,7 @@ export interface ClientModeExecuteOptions {
    * Pagination is accepted but IGNORED in client mode.
    * Present only to keep the execute signature symmetric with ServerMode.
    */
-  pagination?: PaginationInput;
+  pagination?: ReportPagination;
   /** Extra bind parameters (e.g. tenant binds) merged with the builder's. */
   binds?: Record<string, unknown>;
 }

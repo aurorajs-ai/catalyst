@@ -33,7 +33,6 @@ import type { ReportCube } from '@aurora/modules/index.js';
 
 export const accountsByRoleCube: ReportCube = {
   key: 'reporting.iam.accounts-by-role',
-  displayName: 'Cuentas por rol',
   category: 'IAM',
   description: 'Número de cuentas agrupadas por rol y estado de actividad.',
   resultMode: 'client',
@@ -66,6 +65,7 @@ export const accountsByRoleCube: ReportCube = {
 
   measures: [
     {
+      kind: 'aggregate',
       key: 'total_accounts',
       expression: '*',
       tableAlias: 'acc',
