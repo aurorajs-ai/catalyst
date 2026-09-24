@@ -4,7 +4,7 @@ title: Pulido visual de common
 status: In Progress
 assignee: []
 created_date: '2026-09-24 17:01'
-updated_date: '2026-09-24 17:13'
+updated_date: '2026-09-24 17:17'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -12,6 +12,8 @@ labels:
   - 'mode:supervised'
   - 'bc:common'
 dependencies: []
+references:
+  - 'https://github.com/avvale/aurora-catalyst/pull/310'
 type: chore
 ordinal: 65001
 ---
@@ -30,15 +32,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada retoque aceptado está anotado en las notas con su commit
+- [x] #1 Cada retoque aceptado está anotado en las notas con su commit
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -49,4 +51,6 @@ Files to touch:
 - 3dc1d7995: cabeceras de la lista de idiomas en `frontend/public/i18n/common/es.json` (bloque `lang`) traducidas: RowId → ID de fila, Name → Nombre, Image → Imagen, IsActive → Activo, Sort → Orden, Dir → Dirección.
 
 - Derivado a T-191: renombrar `customCode` → `externalId` en los 5 módulos de `common`, con migración de base de datos (Medium, vía OpenSpec). No es un retoque Minor.
+
+- Cierre: `pnpm --filter aurora-front test` en verde (168 ficheros, 1887 tests); prettier OK sobre `public/i18n/common/es.json`. Los dos retoques aceptados (85383237b, 3dc1d7995) están anotados arriba con su commit.
 <!-- SECTION:NOTES:END -->
