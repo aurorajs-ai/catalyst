@@ -53,7 +53,13 @@ Runner: `pnpm --filter aurora-front test -- --include 'src/@aurora/components/cu
 
 - [x] 8.1 Regenerate the front of `fixture/custom-field-parent` and `fixture/custom-field-child` with `--force` after `pnpm cli:build`; reconcile every `.origin` one file at a time, relevance first; revert `fixture.navigation.ts` and `fixture-icons.providers.ts` unless a hunk belongs to this change. Verify: `catalyst origin list` is empty; the parent form has the runtime group-tab branches and no outer card in its detail frame; the child form and form-embed render every group as a section in `sort` order.
 - [x] 8.2 Type-check and build the frontend: `pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json` and `pnpm --filter aurora-front build`. Verify: no error in any file this change touched or regenerated (errors that exist on `main` are listed, not fixed).
-- [ ] 8.3 Check the fixture parent in the running app (`pnpm dev`): with no group-tab the form is flat inside one card; with a group set to `isTab` it shows the first tab named after the module plus the group-tab with its icon; a required empty field in the group-tab marks it with `!` after Save and Save switches to it; a definition with `classes: 'md:col-span-4'` renders at a third of the row. Verify: each observation recorded here as evidence (AC #1, #2, #7).
+- [x] 8.3 Check the fixture parent in the running app (`pnpm dev`): with no group-tab the form is flat inside one card; with a group set to `isTab` it shows the first tab named after the module plus the group-tab with its icon; a required empty field in the group-tab marks it with `!` after Save and Save switches to it; a definition with `classes: 'md:col-span-4'` renders at a third of the row. Verify: each observation recorded here as evidence (AC #1, #2, #7).
+  Evidence (2026-09-24, `/fixture/custom-field-parent/new`, group A plain with a `md:col-span-4` definition, group B `isTab` with a required definition and an SVG icon URL):
+  - flat: with group B `isTab: false`, one `<form>` with zero tab elements inside one card, groups A and B as sections below the static fields;
+  - tabbed: first tab "Padre de campo personalizado" holds the static fields and group A; second tab "T185 Grupo B" renders `<img alt="">` with the icon URL before its label; the first panel does not contain group B's field (AC #1, #2);
+  - error mark: submitting with group B's required field empty marks it touched, the trigger reads "T185 Grupo B !" and `activeTab` switches to it (AC #7);
+  - classes: the group-A field carries `col-span-12 md:col-span-4` and measures 144 px of a 464 px row (ratio 0.31) at 1728 px viewport.
+  Test data deleted afterwards.
 
 ## 9. Verification
 
