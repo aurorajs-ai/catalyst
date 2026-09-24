@@ -32,7 +32,13 @@ const fakeCube: ReportCube = {
   primaryTableSql: 'test_table t',
   dimensions: [{ key: 'dim1', expression: 't.col1', tableAlias: 'test_table' }],
   measures: [
-    { key: 'measure1', expression: 't.col2', tableAlias: 'test_table', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'measure1',
+      expression: 't.col2',
+      tableAlias: 'test_table',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     test_table: { column: 't.tenant_id', isArray: false },
@@ -77,7 +83,7 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
     expect(registry.findByKey('not-registered-cube')).toBeUndefined();
   });
 
-  it('validates cube at registration time — throws for a cube missing tenantColumns', async () => {
+  it('validates cube at registration time — throws for a cube declaring zero systemReports', async () => {
     const invalidCube: ReportCube = {
       key: 'bad.cube',
       resultMode: 'client',
@@ -85,14 +91,15 @@ describe('ReportEngineModule.forFeature — cross-module DI scope', () => {
       primaryTableSql: 'some_table s',
       dimensions: [],
       measures: [],
-      // tenantColumns missing the 'some_table' alias — validateCubeRegistration throws
+      // D1: tenantColumns MAY be empty — no longer the violation this test exercises.
       tenantColumns: {},
+      // A cube with zero declared systemReports still fails registration (BR-REPORT:
+      // system-report-required) — forFeature must still throw synchronously.
       systemReports: [],
     };
 
-    // forFeature should throw synchronously when validating the invalid cube
     expect(() => ReportEngineModule.forFeature([invalidCube])).toThrow(
-      /missing a tenantColumns entry/,
+      /does not declare any systemReports/,
     );
   });
 
