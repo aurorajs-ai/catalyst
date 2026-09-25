@@ -154,10 +154,10 @@ describe('mapGqlCatalogToReportDefinitions', () => {
     expect(defClient.resultMode).toBe('client');
   });
 
-  it("F3 (gate finding): does NOT default resultMode to 'client' when the wire value is missing", () => {
-    // The OLD `row.resultMode === 'server' ? 'server' : 'client'` silently normalizes
-    // ANY non-'server' value — including a missing one — to 'client'. This fails today
-    // (the mapped value is 'client') and passes once the net is removed (pass-through).
+  it("does NOT default resultMode to 'client' when the wire value is missing", () => {
+    // A `row.resultMode === 'server' ? 'server' : 'client'` guard would silently
+    // normalize ANY non-'server' value — including a missing one — to 'client'.
+    // The mapper is a pass-through instead: a missing wire value stays undefined.
     const rowWithoutResultMode = {
       ...rowMinimal,
       resultMode: undefined as unknown as GqlCatalogReport['resultMode'],

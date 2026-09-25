@@ -524,9 +524,9 @@ export class ReportViewerComponent {
         return;
       }
 
-      // F3 (gate finding): no `?? 'client'` net — resultMode is required on
-      // ReportDefinition, so a report that still exists always carries one. If the
-      // report was deselected during the await, bail out instead of guessing a mode.
+      // No `?? 'client'` net — resultMode is required on ReportDefinition, so a
+      // report that still exists always carries one. If the report was deselected
+      // during the await, bail out instead of guessing a mode.
       const report = this.report();
       if (!report) return;
 

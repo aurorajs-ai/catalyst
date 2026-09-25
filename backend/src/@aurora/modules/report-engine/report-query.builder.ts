@@ -298,8 +298,8 @@ export class ReportQueryBuilder {
       .filter((p): p is string => p !== null);
 
     // Deterministic tie-breaker (design D6): ONLY the first SELECTED dimension —
-    // NEVER cube.dimensions[0] (F4 gate finding). A cube dimension that is not part
-    // of THIS selection is not in GROUP BY, so ordering by it is a Postgres error.
+    // NEVER cube.dimensions[0]. A cube dimension that is not part of THIS selection
+    // is not in GROUP BY, so ordering by it is a Postgres error.
     // With zero selected dimensions there is no tie-breaker at all: a no-dimension
     // aggregate returns exactly one row, so nothing needs breaking a tie on.
     const tieBreakerKey = selection.dimensions[0];

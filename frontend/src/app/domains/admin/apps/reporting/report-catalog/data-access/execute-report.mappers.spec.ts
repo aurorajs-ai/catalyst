@@ -37,8 +37,6 @@ describe('mapGqlResultToFE', () => {
     expect(fe).toEqual({ tooLarge: true, columns: [], rows: [], meta: { total: null } });
   });
 
-  // F8 (gate finding) — restore mapGqlResultToFE case coverage.
-
   it('maps null unit to undefined (not null)', () => {
     const raw = {
       tooLarge: null,

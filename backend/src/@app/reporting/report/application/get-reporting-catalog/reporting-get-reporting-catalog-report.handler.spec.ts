@@ -308,11 +308,9 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   //   - reportA → cube with requiredPermissions: ['x.read']
   //   - reportB → cube with NO requiredPermissions
   //
-  // F3 (gate finding, design D12): an "unregistered cube" fixture used to sit here
-  // as a THIRD, deliberately-tested case ("kept — no restriction to enforce"). That
-  // framed an orphan row as an intentional, supported catalog state. It is not: D12's
-  // boot-time cleanup deletes every report row whose cube is unregistered, so a listed
-  // row's cube always resolves. Testing "unregistered → kept" no longer belongs here.
+  // Design D12: an "unregistered cube" is not a supported catalog state — the
+  // boot-time cleanup deletes every report row whose cube is unregistered, so a
+  // listed row's cube always resolves. No fixture is needed for that case here.
   // ────────────────────────────────────────────────────────────────────────
   describe('Cube-level permission filter (ReportRegistry integration)', () => {
     let handlerWithRegistry: ReportingGetReportingCatalogReportHandler;
@@ -534,7 +532,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       expect(byId['r-client'].resultMode).toBe('client');
     });
 
-    it("F3 (gate finding): resultMode has no '?? client' net — an unresolved cube leaves it undefined, never silently 'client'", async () => {
+    it("resultMode has no '?? client' net — an unresolved cube leaves it undefined, never silently 'client'", async () => {
       const account = makeAccount({ dTenants: ['tenant-A'] });
       // Cube resolves to undefined for this definitionKey (mockRegistry's fallback branch).
       const orphanReport = makeReport({
