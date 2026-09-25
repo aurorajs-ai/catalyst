@@ -25,6 +25,7 @@ import {
   DataTable,
   isTooLargeResult,
   REPORT_DEFAULT_PAGE_SIZE,
+  REPORT_PAGE_SIZES,
   ReportFetchAdapter,
   ReportFilterFormComponent,
   TableExport,
@@ -101,8 +102,10 @@ import { from, map } from 'rxjs';
       <!-- Filter bar — floats, no divider (reference §3.2). Lives OUTSIDE the state
            switch below: Apply sets state 'loading', and a form nested inside
            @case('populated') would be destroyed and recreated empty when the
-           result comes back, dropping the values the user just applied. -->
-      @if ((report()?.filterDescriptors ?? []).length > 0) {
+           result comes back, dropping the values the user just applied. Hidden in
+           'forbidden' — there is nothing to filter when the account cannot access
+           the report at all. -->
+      @if ((report()?.filterDescriptors ?? []).length > 0 && viewerKind() !== 'forbidden') {
         <div class="pb-3">
           <au-report-filter-form
             [filterDescriptors]="report()?.filterDescriptors ?? []"
@@ -292,7 +295,7 @@ import { from, map } from 'rxjs';
               <au-table-pagination
                 [table]="tableBinding()!.table"
                 [readOnly]="true"
-                [pageSizes]="[10, 25, 50, 100]"
+                [pageSizes]="pageSizes"
               />
             }
           </div>
@@ -315,6 +318,9 @@ export class ReportViewerComponent {
 
   /** Skeleton row placeholders (8 rows). */
   protected readonly skeletonRows = Array.from({ length: 8 }, (_, i) => i);
+
+  /** Page size options for `au-table-pagination` — REPORT_DEFAULT_PAGE_SIZE is one of these. */
+  protected readonly pageSizes = REPORT_PAGE_SIZES;
 
   /**
    * Relative time for the header "Actualizado hace X" badge.
@@ -491,6 +497,18 @@ export class ReportViewerComponent {
    */
   private readonly appliedFilters = signal<ReportFilter[]>([]);
 
+  /**
+   * Latest-request-wins sequence counter. `executeReport` increments it and
+   * captures its OWN value; a response (success or error) is applied only when
+   * that captured value still equals `requestSeq` at the time it arrives — any
+   * request superseded by a newer one (a second Apply/retry/report change fired
+   * before the first settled) is silently dropped instead of racing to overwrite
+   * state with a stale result. The report-change effect also bumps it directly
+   * on the `no-selection` branch (no `executeReport` call there) so an in-flight
+   * fetch from the PREVIOUS report is invalidated too.
+   */
+  private requestSeq = 0;
+
   constructor() {
     effect(() => {
       const r = this.report();
@@ -504,6 +522,7 @@ export class ReportViewerComponent {
         this.appliedFilters.set([]);
 
         if (!r) {
+          this.requestSeq++; // invalidate any in-flight request from the previous report
           this.setState({ kind: 'no-selection' });
           return;
         }
@@ -515,11 +534,13 @@ export class ReportViewerComponent {
 
   private async executeReport(filters: ReportFilter[]): Promise<void> {
     if (!this.report()) return;
+    const seq = ++this.requestSeq;
     this.isLoading.set(true);
     this.setState({ kind: 'loading' });
 
     try {
       const result = await this.adapter.fetch({ filters });
+      if (seq !== this.requestSeq) return; // superseded by a newer request — ignore
 
       if (!result) {
         // No executeFn set yet (Phase 2 mock scenario — DEFER to Phase 3)
@@ -545,6 +566,8 @@ export class ReportViewerComponent {
       }
       this.setState({ kind: 'populated', result });
     } catch (err: unknown) {
+      if (seq !== this.requestSeq) return; // superseded — ignore this error too
+
       const message =
         err instanceof Error ? err.message : this.transloco.translate('reporting.UnknownError');
       if ((err as { status?: number })?.status === 403) {
@@ -554,7 +577,9 @@ export class ReportViewerComponent {
         this.setState({ kind: 'error', message, code });
       }
     } finally {
-      this.isLoading.set(false);
+      if (seq === this.requestSeq) {
+        this.isLoading.set(false);
+      }
     }
   }
 
