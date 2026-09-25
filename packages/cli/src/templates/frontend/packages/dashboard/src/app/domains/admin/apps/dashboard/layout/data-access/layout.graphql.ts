@@ -32,6 +32,7 @@ export const myLayoutQuery = gql`
         cols
         rows
         sort
+        config
       }
     }
   }

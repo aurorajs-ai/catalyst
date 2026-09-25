@@ -1860,6 +1860,7 @@ export type DashboardCreateLayoutInput = {
 
 export type DashboardCreateLayoutItemInput = {
   cols: Scalars['GraphQLInt']['input'];
+  config?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['ID']['input'];
   layoutId: Scalars['ID']['input'];
   rows: Scalars['GraphQLInt']['input'];
@@ -1897,6 +1898,8 @@ export type DashboardLayoutItem = {
   __typename?: 'DashboardLayoutItem';
   /** Width of the widget tile in grid columns. Must satisfy the widget's minCols/maxCols span constraints. Set by the gridster itemResize callback. */
   cols: Scalars['GraphQLInt']['output'];
+  /** Opaque, widget-owned, per-instance configuration (e.g. a report widget's reportId, filters and column mapping). The dashboard bounded context never reads, validates or migrates its content — it stores and returns it exactly as sent. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: the dashboard holds no id of its own here, because it never interprets what is inside. Any id nested in the value (e.g. a reportId) is a soft reference the OWNING WIDGET resolves at render time, exactly like widgetId above; a dangling reference surfaces as that widget's own visible error state, never as a dashboard-side failure. NULL means the widget instance has no configuration (its default behavior, or a widget with no config contract at all). */
+  config?: Maybe<Scalars['JSON']['output']>;
   /** Timestamp when this item was added to the layout. Automatically set on creation. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft-delete timestamp. NULL means the record is active. When set, the item is excluded from normal queries but preserved for audit trail. */
@@ -1940,6 +1943,7 @@ export type DashboardSaveMyLayoutInput = {
  */
 export type DashboardSaveMyLayoutItemInput = {
   cols: Scalars['GraphQLInt']['input'];
+  config?: InputMaybe<Scalars['JSON']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   rows: Scalars['GraphQLInt']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -1957,6 +1961,7 @@ export type DashboardUpdateLayoutByIdInput = {
 
 export type DashboardUpdateLayoutItemByIdInput = {
   cols?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  config?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['ID']['input'];
   layoutId?: InputMaybe<Scalars['ID']['input']>;
   rows?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -1968,6 +1973,7 @@ export type DashboardUpdateLayoutItemByIdInput = {
 
 export type DashboardUpdateLayoutItemsInput = {
   cols?: InputMaybe<Scalars['GraphQLInt']['input']>;
+  config?: InputMaybe<Scalars['JSON']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   layoutId?: InputMaybe<Scalars['ID']['input']>;
   rows?: InputMaybe<Scalars['GraphQLInt']['input']>;
@@ -11182,7 +11188,7 @@ export type CommonDeleteLangByIdMutation = { __typename?: 'Mutation', commonDele
 export type DashboardMyLayoutQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type DashboardMyLayoutQuery = { __typename?: 'Query', object?: { __typename?: 'DashboardLayout', id: string, accountId?: string | null, roleId?: string | null, name?: string | null, items?: Array<{ __typename?: 'DashboardLayoutItem', id: string, layoutId: string, widgetId: string, x: number, y: number, cols: number, rows: number, sort?: number | null } | null> | null } | null };
+export type DashboardMyLayoutQuery = { __typename?: 'Query', object?: { __typename?: 'DashboardLayout', id: string, accountId?: string | null, roleId?: string | null, name?: string | null, items?: Array<{ __typename?: 'DashboardLayoutItem', id: string, layoutId: string, widgetId: string, x: number, y: number, cols: number, rows: number, sort?: number | null, config?: any | null } | null> | null } | null };
 
 export type DashboardSaveMyLayoutMutationVariables = Exact<{
   payload: DashboardSaveMyLayoutInput;

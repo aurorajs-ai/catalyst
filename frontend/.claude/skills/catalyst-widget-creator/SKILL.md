@@ -3,13 +3,16 @@ name: catalyst-widget-creator
 description: >
   Guides authoring and publishing a dashboard widget in Aurora Catalyst: picking the right path
   (declarative archetype vs bespoke component), declaring the data source, registering via
-  provideWidget, wiring icons and i18n, and enabling server-side aggregations when needed. Trigger:
-  any mention of "add a widget", "dashboard widget", "defineStatWidget", "defineChartWidget",
-  "defineTableWidget", "AURORA_WIDGET", "provideWidget", "widget catalog", "widget archetype", or
-  "WidgetDataSource". Also trigger when the user asks how to display a KPI, a chart, or a top-N
-  table on the dashboard. Does NOT apply to: consuming / querying / filtering already-registered
-  widgets; styling the dashboard grid or tile chrome, spacing, or visual density — that is
-  `layout-design-system`; generic Angular component composition unrelated to the widget catalog.
+  provideWidget, wiring icons and i18n, enabling server-side aggregations when needed, and
+  declaring a per-instance configuration contract when the widget needs one. Trigger: any mention
+  of "add a widget", "dashboard widget", "defineStatWidget", "defineChartWidget",
+  "defineTableWidget", "AURORA_WIDGET", "provideWidget", "widget catalog", "widget archetype",
+  "WidgetDataSource", "AuroraWidgetConfigContract", "widget config contract", "per-instance widget
+  config", or "widget reconfigure". Also trigger when the user asks how to display a KPI, a chart,
+  or a top-N table on the dashboard, or how to let a placed widget instance be configured/edited.
+  Does NOT apply to: consuming / querying / filtering already-registered widgets; styling the
+  dashboard grid or tile chrome, spacing, or visual density — that is `layout-design-system`;
+  generic Angular component composition unrelated to the widget catalog.
 license: MIT
 metadata:
   author: aurora
@@ -229,6 +232,80 @@ component + factory + typed config interface).
 
 ---
 
+## Per-Instance Configuration Contract (design D3)
+
+Some widgets need PER-PLACED-INSTANCE settings — which report, which columns, which period — not
+just the fixed, definition-level fields above (`id`, `permission`, `span`, …). Declare this by
+adding an optional `config: AuroraWidgetConfigContract` to the `provideWidget(...)` call (see
+`@aurora/modules/widget/aurora-widget-def.ts`). Absent `config` → the widget behaves exactly as
+described so far: no configuration step, and the mounted component receives only `inputs`.
+
+A contract has three parts:
+
+```typescript
+config: {
+  version: 1,
+  validateConfig: validateMyWidgetConfig,
+  editor: () => import('./my-widget-editor.component').then((m) => m.MyWidgetEditorComponent),
+},
+```
+
+**1. `version`** — a plain integer, owned by the widget. Bump it whenever the configuration shape
+changes incompatibly. There is no migration path between versions: `validateConfig` rejects any
+stored configuration whose `version` does not match, and every existing placed instance simply
+becomes "configuration out of date" until a person reconfigures it. Do not write a migrator — that
+is YAGNI until an incident says otherwise.
+
+**2. `validateConfig(config, context?)`** — one function, TWO phases, both reachable through the
+SAME function so the editor and the mounted widget can never disagree on what is valid:
+
+- **Structural** (`context` absent or without the fields the semantic phase needs): shape only —
+  version, required fields, types. Runs BEFORE the widget executes anything; a structural failure
+  blocks execution entirely and renders the visible "out of date" state (see part 3).
+- **Semantic** (`context` present, populated with whatever the widget owns — e.g. the executed
+  result's columns): checked AFTER execution, against the real result. A semantic failure ALSO
+  renders "out of date", but only once the widget already knows the shape it got back.
+
+`context` is `unknown` to the framework — it never builds it and never inspects it. See
+`frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts` for a
+worked three-phase example (structural, columns-after-execution, and an editor-only third phase
+that checks filter keys against catalog-supplied descriptors).
+
+**3. `editor`** — a lazy factory (`() => Promise<Type<unknown>>`), same lazy-bundle discipline as
+`component`. The resolved component MUST declare a `config` input (the instance's current value,
+`null` when adding a new instance) and two outputs: `confirmed` (emits the new configuration) and
+`cancelled`. The widget catalog dialog mounts it dynamically via `ViewContainerRef.createComponent`
+— see `configHost`/`mountEditor` in
+`frontend/src/app/domains/admin/apps/dashboard/features/widget-catalog-dialog.component.ts`. The
+editor is the natural place to read the catalog / run a probe execution — the mounted widget itself
+never does; it only executes with the stored configuration.
+
+**The mounted widget's inputs.** Declaring `config` makes the dashboard pass two EXTRA inputs to
+the mounted component — `config: input<unknown>(null)` (this instance's stored value) and
+`reconfigure: input<(() => void) | undefined>(undefined)` (a callback that asks the host to reopen
+the editor for this instance) — on top of `def.inputs`. A widget with no `config` contract receives
+neither; see `inputsFor(itemId)` in
+`frontend/src/app/domains/admin/apps/dashboard/features/dashboard.component.ts`.
+
+**The visible "out of date" state.** When `validateConfig` rejects the stored value (structurally,
+or after execution), render a dedicated state — never silently fall back to stale data — with a
+"Reconfigure" action that calls `this.reconfigure()?.()`. See the `'out-of-date'` case and
+`onReconfigure()` in
+`frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts`.
+
+**The dashboard never reads it.** The host stores each instance's `config` opaquely (an
+`unknown` passed straight through to Apollo and back) — it never parses, validates, or migrates it;
+only the owning widget's `validateConfig` and the widget itself ever interpret the value.
+
+**Worked example.** The reporting Value/Series/Table widgets in
+`frontend/src/app/domains/admin/apps/reporting/widgets/` show the complete pattern end to end:
+shared version constant and validators (`report-widget-config.validators.ts`), a shared editor
+component parameterized by widget kind (`report-widget-config-editor.component.ts`) behind three
+thin per-widget wrappers (`value-report-widget-editor.component.ts` and its Series/Table
+siblings), and the registration wiring it all together (`reporting.widgets.ts`).
+
+---
+
 ## Enabling a Server-Side Aggregation Operation
 
 Some operations (`count`, `sum`, `max`, `min`) are excluded by default. To enable one:
@@ -267,6 +344,8 @@ Study these before writing a new widget — they show all the patterns above in 
 - **IAM widgets** (Stat + Chart): `frontend/src/app/domains/admin/apps/iam/widgets/iam.widgets.ts`
 - **OAuth widgets** (Stat + Chart + Table + drill-down link):
   `frontend/src/app/domains/admin/apps/o-auth/widgets/o-auth.widgets.ts`
+- **Reporting widgets** (bespoke, WITH a per-instance config contract):
+  `frontend/src/app/domains/admin/apps/reporting/widgets/`
 - **Composition root**: `frontend/src/app/aurora-widget.providers.ts`
 
 ---
