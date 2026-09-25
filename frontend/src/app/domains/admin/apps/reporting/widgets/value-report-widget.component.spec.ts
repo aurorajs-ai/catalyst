@@ -23,7 +23,7 @@ import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { ValueReportWidgetComponent } from './value-report-widget.component';
 
@@ -163,6 +163,106 @@ describe('ValueReportWidgetComponent — comparison', () => {
     fixture.detectChanges();
 
     expect(apolloMock.mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it('does NOT show the comparison-unavailable indicator when the comparison succeeds', () => {
+    const apolloMock = makeApolloMock(rawResult([['Acme', 120]]), rawResult([['Acme', 100]]));
+    const fixture = setup(compareConfig, apolloMock);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('[data-testid="comparison-unavailable"]'))).toBeNull();
+  });
+});
+
+// ── Comparison failure is VISIBLE (SPEC CONFORMITY fix) ──────────────────────
+//
+// Before this fix, a failed or too-large comparison execution silently fell back to
+// showing the primary value with no delta and NO indication anything went wrong — a
+// hidden data gap. The primary value must stay (it is NOT invalidated by a
+// comparison failure), but the widget must now show a small, visible
+// "comparison unavailable" indicator instead of pretending there was no comparison
+// configured at all.
+
+describe('ValueReportWidgetComponent — comparison-unavailable indicator (SPEC CONFORMITY)', () => {
+  const compareConfig = {
+    version: 1,
+    reportId: 'r1',
+    filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
+    mapping: { columns: ['billed'], rowIndex: 0, compare: true },
+  };
+
+  it('shows the primary value AND a comparison-unavailable indicator when the comparison execution errors', () => {
+    const mutate = vi.fn();
+    mutate.mockImplementationOnce(() =>
+      of({ data: { reportingExecuteReportReport: rawResult([['Acme', 120]]) } }),
+    );
+    mutate.mockImplementationOnce(() => throwError(() => new Error('comparison failed')));
+    const fixture = setup(compareConfig, { mutate });
+    fixture.detectChanges();
+
+    // Primary value is still shown — a comparison failure never hides the row itself.
+    const cells = fixture.debugElement.queryAll(By.css('[data-testid="value-cell"]'));
+    expect(cells).toHaveLength(1);
+    expect(cells[0].nativeElement.textContent).toContain('120');
+
+    // No fabricated delta, but a VISIBLE indicator that the comparison could not run.
+    expect(fixture.debugElement.query(By.css('[data-testid="delta"]'))).toBeNull();
+    const indicator = fixture.debugElement.query(By.css('[data-testid="comparison-unavailable"]'));
+    expect(indicator).not.toBeNull();
+  });
+
+  it('shows the indicator when the comparison execution returns the too-large sentinel', () => {
+    const mutate = vi.fn();
+    mutate.mockImplementationOnce(() =>
+      of({ data: { reportingExecuteReportReport: rawResult([['Acme', 120]]) } }),
+    );
+    mutate.mockImplementationOnce(() =>
+      of({
+        data: {
+          reportingExecuteReportReport: { tooLarge: true, columns: [], rows: [], meta: null },
+        },
+      }),
+    );
+    const fixture = setup(compareConfig, { mutate });
+    fixture.detectChanges();
+
+    const cells = fixture.debugElement.queryAll(By.css('[data-testid="value-cell"]'));
+    expect(cells).toHaveLength(1);
+    expect(fixture.debugElement.query(By.css('[data-testid="delta"]'))).toBeNull();
+    expect(
+      fixture.debugElement.query(By.css('[data-testid="comparison-unavailable"]')),
+    ).not.toBeNull();
+  });
+});
+
+// ── Refresh re-executes (item 4b, SPEC CONFORMITY) ────────────────────────────
+//
+// The tile's refresh control calls the widget's `RefreshableWidget.refresh()`. The spec
+// requires this to RE-RESOLVE the periods and RE-EXECUTE — a second, real Apollo call, not
+// a no-op or a replay of the cached result. `resolvePrimaryFilters` computes `now` internally
+// (no injectable clock on this widget), so this test asserts what IS observable from outside:
+// a second `mutate` call is made, carrying the configured period's filter.
+
+describe('ValueReportWidgetComponent — refresh() re-executes with freshly resolved filters', () => {
+  it('issues a second execution on refresh(), with the period filter present', () => {
+    const configWithPeriod = {
+      version: 1,
+      reportId: 'r1',
+      filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
+      mapping: { columns: ['billed'], rowIndex: 0, compare: false },
+    };
+    const apolloMock = makeApolloMock(rawResult([['Acme', 120]]), rawResult([['Acme', 130]]));
+    const fixture = setup(configWithPeriod, apolloMock);
+    fixture.detectChanges();
+    expect(apolloMock.mutate).toHaveBeenCalledTimes(1);
+
+    fixture.componentInstance.refresh();
+    fixture.detectChanges();
+
+    expect(apolloMock.mutate).toHaveBeenCalledTimes(2);
+    const secondCallFilters = mutateFilters(apolloMock, 1);
+    expect(secondCallFilters).toHaveLength(1);
+    expect(secondCallFilters[0].id).toBe('createdAt');
   });
 });
 
