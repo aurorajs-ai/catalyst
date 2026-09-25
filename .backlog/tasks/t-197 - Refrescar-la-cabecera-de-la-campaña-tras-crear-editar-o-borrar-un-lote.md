@@ -1,10 +1,10 @@
 ---
 id: T-197
 title: 'Refrescar la cabecera de la campaña tras crear, editar o borrar un lote'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 22:44'
-updated_date: '2026-09-24 23:17'
+updated_date: '2026-09-25 06:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,3 +79,12 @@ DoD 1: el Test command declarado falla antes de ejecutar ningún test. pnpm pasa
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #317
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-25 06:02
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
