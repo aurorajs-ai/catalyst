@@ -6472,7 +6472,7 @@ export type Query = {
   reportingFindReportFavorite?: Maybe<ReportingReportFavorite>;
   reportingFindReportFavoriteById?: Maybe<ReportingReportFavorite>;
   reportingGetReportCategories: Array<Maybe<ReportingReportCategory>>;
-  reportingGetReportingCatalogReport: Array<Maybe<ReportingReport>>;
+  reportingGetReportingCatalogReport: Array<Maybe<ReportingCatalogReport>>;
   reportingGetReports: Array<Maybe<ReportingReport>>;
   reportingGetReportsFavorites: Array<Maybe<ReportingReportFavorite>>;
   reportingPaginateReportCategories: Pagination;
@@ -8755,6 +8755,32 @@ export type QueueManagerRetentionWindow = {
   count?: Maybe<Scalars['Float']['output']>;
 };
 
+/**
+ * Catalog read-model row (design D8) — replaces ReportingReport on the catalog
+ * query so CRUD reads/writes keep the persisted shape (selection) while the
+ * catalog carries only what the viewer needs to execute and render: the cube's
+ * resultMode and its declared filterDescriptors. No cube-registration filter is
+ * applied: an orphan row (definitionKey with no registered cube) cannot survive
+ * a boot (see the system-report loader), so every listed row resolves its cube.
+ */
+export type ReportingCatalogReport = {
+  __typename?: 'ReportingCatalogReport';
+  category?: Maybe<ReportingReportCategory>;
+  definitionKey: Scalars['GraphQLString']['output'];
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  favorites?: Maybe<Array<Maybe<IamAccount>>>;
+  filterDescriptors: Array<ReportingReportFilterDescriptor>;
+  id: Scalars['ID']['output'];
+  isSystem: Scalars['GraphQLBoolean']['output'];
+  lastRowCount?: Maybe<Scalars['GraphQLInt']['output']>;
+  lastRunAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  name: Scalars['GraphQLString']['output'];
+  owner?: Maybe<Scalars['GraphQLString']['output']>;
+  resultMode: ReportingReportResultModeEnum;
+  updateFrequency?: Maybe<Scalars['GraphQLString']['output']>;
+  visibility?: Maybe<Scalars['GraphQLString']['output']>;
+};
+
 /** Metadata for a single column returned by executeReport. */
 export type ReportingColumnMeta = {
   __typename?: 'ReportingColumnMeta';
@@ -8805,28 +8831,26 @@ export type ReportingCreateReportInput = {
 };
 
 /**
- * Input for the executeReport mutation.
- * definitionKey must match a registered ReportCube (e.g. "reporting.pilot").
- * selection is the cube instance (ReportSelection jsonb): dimensions, measures,
- * optional default filters and sort. params/pagination/sort/filters are optional
- * runtime overrides forwarded to the engine.
+ * Input for the executeReport mutation — execution BY REPORT INSTANCE (design D2).
+ * reportId identifies a stored report row; the backend loads its definitionKey +
+ * selection and merges them with these runtime-only overrides. There is no
+ * client-supplied definitionKey, selection, or open-ended params map.
  */
 export type ReportingExecuteReportInput = {
-  /** Key of the registered ReportCube to execute (e.g. "reporting.pilot"). */
-  definitionKey: Scalars['GraphQLString']['input'];
-  /** Optional client-side filter override: [{ id, value }]. */
-  filters?: InputMaybe<Scalars['JSON']['input']>;
-  /** Optional server-mode pagination: { page, pageSize }. */
-  pagination?: InputMaybe<Scalars['JSON']['input']>;
-  /** Optional extra parameters forwarded to the engine (open-ended map). */
-  params?: InputMaybe<Scalars['JSON']['input']>;
   /**
-   * Cube instance (ReportSelection): which dimensions and measures to include,
-   * plus optional default filters and sort. Validated against the cube whitelist.
+   * Optional runtime filter overrides. A runtime filter replaces the stored
+   * default with the same id; ids not present here keep their stored default.
    */
-  selection: Scalars['JSON']['input'];
-  /** Optional sort override: [{ id, desc }]. */
-  sort?: InputMaybe<Scalars['JSON']['input']>;
+  filters?: InputMaybe<Array<ReportingReportFilterInput>>;
+  /** Optional server-mode pagination: { page, pageSize }. */
+  pagination?: InputMaybe<ReportingReportPaginationInput>;
+  /** Id of the stored report row to execute. */
+  reportId: Scalars['ID']['input'];
+  /**
+   * Optional runtime sort override. A non-empty list replaces the stored
+   * default sort entirely; an empty or absent list keeps the stored default.
+   */
+  sort?: InputMaybe<Array<ReportingReportSortInput>>;
 };
 
 export type ReportingReport = {
@@ -8905,6 +8929,66 @@ export type ReportingReportFavorite = {
 };
 
 /**
+ * One filter control for the catalog's filter bar, derived from a cube's
+ * declared CubeFilter (design D8). id resolves against the report's dimensions,
+ * measures, or declared filters at execution time.
+ */
+export type ReportingReportFilterDescriptor = {
+  __typename?: 'ReportingReportFilterDescriptor';
+  id: Scalars['GraphQLString']['output'];
+  label: Scalars['GraphQLString']['output'];
+  operators: Array<ReportingReportFilterOperatorEnum>;
+  widget: ReportingReportFilterWidgetEnum;
+};
+
+/**
+ * A single effective filter: { id, operator, value }. id resolves against the
+ * cube's dimensions, measures, or declared filters.
+ */
+export type ReportingReportFilterInput = {
+  id: Scalars['GraphQLString']['input'];
+  operator: ReportingReportFilterOperatorEnum;
+  value: ReportingReportFilterValueInput;
+};
+
+/**
+ * Filter operator vocabulary: eq/gte reuse the Aurora Query DSL literals,
+ * within is a report-engine-only half-open interval containment operator.
+ */
+export enum ReportingReportFilterOperatorEnum {
+  eq = 'eq',
+  gte = 'gte',
+  within = 'within'
+}
+
+/**
+ * One flat value object (not a per-operator union — GraphQL input types cannot
+ * express unions). The operator registry entry validates which fields are
+ * present for a given operator.
+ */
+export type ReportingReportFilterValueInput = {
+  boolean?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  from?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  number?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  text?: InputMaybe<Scalars['GraphQLString']['input']>;
+  to?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+};
+
+/**
+ * Filter widget vocabulary. The only widget today is dateRange, which emits
+ * the within operator.
+ */
+export enum ReportingReportFilterWidgetEnum {
+  dateRange = 'dateRange'
+}
+
+/** Server-mode pagination input. */
+export type ReportingReportPaginationInput = {
+  page: Scalars['GraphQLInt']['input'];
+  pageSize: Scalars['GraphQLInt']['input'];
+};
+
+/**
  * Result object returned by reportingExecuteReportReport.
  * columns describes each output column; rows is the raw data matrix (JSON scalar
  * to avoid a typed N×M schema); meta carries pagination / mode metadata.
@@ -8925,6 +9009,18 @@ export type ReportingReportResult = {
   rows: Scalars['JSON']['output'];
   /** True when client mode exceeded the hard row cap. columns and rows are empty. */
   tooLarge?: Maybe<Scalars['GraphQLBoolean']['output']>;
+};
+
+/** Result delivery mode of a report's underlying cube. */
+export enum ReportingReportResultModeEnum {
+  client = 'client',
+  server = 'server'
+}
+
+/** A single sort clause. */
+export type ReportingReportSortInput = {
+  desc: Scalars['GraphQLBoolean']['input'];
+  id: Scalars['GraphQLString']['input'];
 };
 
 /** Execution metadata returned alongside the result rows. */
@@ -13124,7 +13220,7 @@ export type ReportingGetCatalogQueryVariables = Exact<{
 }>;
 
 
-export type ReportingGetCatalogQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingReport', id: string, definitionKey: string, name: string, description?: string | null, owner?: string | null, updateFrequency?: string | null, selection: any, lastRunAt?: string | null, lastRowCount?: number | null, isSystem: boolean, visibility: string, category?: { __typename?: 'ReportingReportCategory', id: string, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string } | null> | null } | null> };
+export type ReportingGetCatalogQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingCatalogReport', id: string, definitionKey: string, name: string, description?: string | null, owner?: string | null, updateFrequency?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, isSystem: boolean, visibility?: string | null, resultMode: ReportingReportResultModeEnum, category?: { __typename?: 'ReportingReportCategory', id: string, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string } | null> | null, filterDescriptors: Array<{ __typename?: 'ReportingReportFilterDescriptor', id: string, label: string, widget: ReportingReportFilterWidgetEnum, operators: Array<ReportingReportFilterOperatorEnum> }> } | null> };
 
 export type ReportingToggleReportFavoriteMutationVariables = Exact<{
   payload: ReportingUpdateReportByIdInput;
@@ -13287,7 +13383,7 @@ export type ReportingGetReportingCatalogReportQueryVariables = Exact<{
 }>;
 
 
-export type ReportingGetReportingCatalogReportQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingReport', rowId: number, definitionKey: string, name: string, description?: string | null, categoryId: string, owner?: string | null, updateFrequency?: string | null, selection: any, isSystem: boolean, accountId?: string | null, visibility: string, tenantId?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, createdAt?: string | null, updatedAt?: string | null, category?: { __typename?: 'ReportingReportCategory', id: string, rowId: number, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, hasAddChildTenants: boolean, meta?: any | null } | null> | null } | null> };
+export type ReportingGetReportingCatalogReportQuery = { __typename?: 'Query', reportingGetReportingCatalogReport: Array<{ __typename?: 'ReportingCatalogReport', id: string, definitionKey: string, name: string, description?: string | null, owner?: string | null, updateFrequency?: string | null, lastRunAt?: string | null, lastRowCount?: number | null, isSystem: boolean, visibility?: string | null, resultMode: ReportingReportResultModeEnum, category?: { __typename?: 'ReportingReportCategory', id: string, name: string, color: string } | null, favorites?: Array<{ __typename?: 'IamAccount', id: string } | null> | null, filterDescriptors: Array<{ __typename?: 'ReportingReportFilterDescriptor', id: string, label: string, widget: ReportingReportFilterWidgetEnum, operators: Array<ReportingReportFilterOperatorEnum> }> } | null> };
 
 export type ReportingToggleReportFavoriteReportMutationVariables = Exact<{
   payload: ReportingUpdateReportByIdInput;

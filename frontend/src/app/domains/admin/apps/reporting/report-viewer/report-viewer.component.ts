@@ -9,13 +9,14 @@ import {
   untracked,
 } from '@angular/core';
 import type {
-  AppliedFilters,
   DataTableColumnDef,
   DataTableData,
   DataTableResult,
   ExecuteReportResultFE,
   LabeledColumn,
   ReportDefinition,
+  ReportFilter,
+  ReportSort,
   ViewerState,
 } from '@aurora';
 import {
@@ -23,6 +24,8 @@ import {
   ColumnToggle,
   DataTable,
   isTooLargeResult,
+  REPORT_DEFAULT_PAGE_SIZE,
+  REPORT_PAGE_SIZES,
   ReportFetchAdapter,
   ReportFilterFormComponent,
   TableExport,
@@ -96,6 +99,21 @@ import { from, map } from 'rxjs';
   ],
   template: `
     <ng-container *transloco="let t; scope: 'reporting'">
+      <!-- Filter bar — floats, no divider (reference §3.2). Lives OUTSIDE the state
+           switch below: Apply sets state 'loading', and a form nested inside
+           @case('populated') would be destroyed and recreated empty when the
+           result comes back, dropping the values the user just applied. Hidden in
+           'forbidden' — there is nothing to filter when the account cannot access
+           the report at all. -->
+      @if ((report()?.filterDescriptors ?? []).length > 0 && viewerKind() !== 'forbidden') {
+        <div class="pb-3">
+          <au-report-filter-form
+            [filterDescriptors]="report()?.filterDescriptors ?? []"
+            (filtersChange)="onFiltersChange($event)"
+          />
+        </div>
+      }
+
       @switch (viewerKind()) {
         <!-- ── No selection ───────────────────────────────────────────── -->
         @case ('no-selection') {
@@ -264,16 +282,6 @@ import { from, map } from 'rxjs';
               </div>
             </div>
 
-            <!-- Filter bar — floats, no divider (reference §3.2) -->
-            @if ((report()?.filterDescriptors ?? []).length > 0) {
-              <div class="pb-1">
-                <au-report-filter-form
-                  [filterDescriptors]="report()?.filterDescriptors ?? []"
-                  (filtersChange)="onFiltersChange($event)"
-                />
-              </div>
-            }
-
             <!-- Data table -->
             @if (tableBinding()) {
               <au-data-table
@@ -287,7 +295,7 @@ import { from, map } from 'rxjs';
               <au-table-pagination
                 [table]="tableBinding()!.table"
                 [readOnly]="true"
-                [pageSizes]="[10, 25, 50, 100]"
+                [pageSizes]="pageSizes"
               />
             }
           </div>
@@ -310,6 +318,9 @@ export class ReportViewerComponent {
 
   /** Skeleton row placeholders (8 rows). */
   protected readonly skeletonRows = Array.from({ length: 8 }, (_, i) => i);
+
+  /** Page size options for `au-table-pagination` — REPORT_DEFAULT_PAGE_SIZE is one of these. */
+  protected readonly pageSizes = REPORT_PAGE_SIZES;
 
   /**
    * Relative time for the header "Actualizado hace X" badge.
@@ -412,16 +423,41 @@ export class ReportViewerComponent {
     const adapter = this.adapter;
     const totalFromMeta = result.meta.total ?? result.rows.length;
 
-    const binding = runInInjectionContext(this.injector, () =>
+    // `binding` is read INSIDE the `paginate` closure below, but assigned only
+    // after `usePaginatedDataTable` returns. This is safe: `paginate` never runs
+    // synchronously during construction (the initial render is seeded via
+    // `binding.seed(...)`) — it only runs later, on a real TanStack page/sort
+    // change, by which time `binding` is already assigned.
+    let binding!: ReturnType<typeof usePaginatedDataTable<unknown[]>>;
+
+    binding = runInInjectionContext(this.injector, () =>
       usePaginatedDataTable<unknown[]>({
         columns: cols,
+        // MUST equal the pageSize the initial/Apply fetch uses (ReportFetchAdapter's
+        // default) — otherwise the table starts on a different page size than the
+        // data it was seeded with, and page 2 re-requests rows already shown.
+        defaultPageSize: REPORT_DEFAULT_PAGE_SIZE,
         paginate: ({ query }) => {
-          // Map TanStack's {offset, limit, order} back to adapter params.
+          // Pagination still comes from the DSL query (offset/limit) — that part
+          // of query IS correct to read from TanStack's own pagination state.
           const offset = (query['offset'] as number | undefined) ?? 0;
           const limit = (query['limit'] as number | undefined) ?? 50;
           const page = Math.floor(offset / limit) + 1;
 
-          return from(adapter.fetch({ pagination: { page, pageSize: limit } })).pipe(
+          // Sort: read the RAW TanStack SortingState from the binding's own
+          // state — NEVER query.order, whose deterministic `rowId` fallback
+          // column is not a cube key and would fail the engine's whitelist
+          // validation (design D8).
+          const sort: ReportSort[] = binding
+            .state()
+            .sorting.map((s) => ({ id: s.id, desc: s.desc }));
+
+          // Filters: the currently APPLIED report filters (from the filter bar),
+          // forwarded on every page/sort change too (spec: "Server mode keeps
+          // applied filters across page changes").
+          const filters = this.appliedFilters();
+
+          return from(adapter.fetch({ pagination: { page, pageSize: limit }, sort, filters })).pipe(
             map((res) => {
               if (!res || isTooLargeResult(res)) {
                 // Server-mode too-large: surface an empty page — the state machine
@@ -453,6 +489,26 @@ export class ReportViewerComponent {
 
   private readonly adapter = new ReportFetchAdapter();
 
+  /**
+   * Currently applied report filters (from the filter bar). Kept as its OWN
+   * signal — the table binding's `state().columnFilters` is a DIFFERENT,
+   * generic data-table concept (`{ column, columnLabel, operator, value }`),
+   * not the cube-driven `ReportFilter[]` the engine expects.
+   */
+  private readonly appliedFilters = signal<ReportFilter[]>([]);
+
+  /**
+   * Latest-request-wins sequence counter. `executeReport` increments it and
+   * captures its OWN value; a response (success or error) is applied only when
+   * that captured value still equals `requestSeq` at the time it arrives — any
+   * request superseded by a newer one (a second Apply/retry/report change fired
+   * before the first settled) is silently dropped instead of racing to overwrite
+   * state with a stale result. The report-change effect also bumps it directly
+   * on the `no-selection` branch (no `executeReport` call there) so an in-flight
+   * fetch from the PREVIOUS report is invalidated too.
+   */
+  private requestSeq = 0;
+
   constructor() {
     effect(() => {
       const r = this.report();
@@ -463,24 +519,28 @@ export class ReportViewerComponent {
         this.rowData = [];
         this.toggleColumns = [];
         this.exportColumns = [];
+        this.appliedFilters.set([]);
 
         if (!r) {
+          this.requestSeq++; // invalidate any in-flight request from the previous report
           this.setState({ kind: 'no-selection' });
           return;
         }
         this.adapter.setReport(r);
-        void this.executeReport({});
+        void this.executeReport([]);
       });
     });
   }
 
-  private async executeReport(filters: AppliedFilters): Promise<void> {
+  private async executeReport(filters: ReportFilter[]): Promise<void> {
     if (!this.report()) return;
+    const seq = ++this.requestSeq;
     this.isLoading.set(true);
     this.setState({ kind: 'loading' });
 
     try {
       const result = await this.adapter.fetch({ filters });
+      if (seq !== this.requestSeq) return; // superseded by a newer request — ignore
 
       if (!result) {
         // No executeFn set yet (Phase 2 mock scenario — DEFER to Phase 3)
@@ -493,14 +553,21 @@ export class ReportViewerComponent {
         return;
       }
 
-      const mode = this.report()?.resultMode ?? 'client';
-      if (mode === 'server') {
+      // No `?? 'client'` net — resultMode is required on ReportDefinition, so a
+      // report that still exists always carries one. If the report was deselected
+      // during the await, bail out instead of guessing a mode.
+      const report = this.report();
+      if (!report) return;
+
+      if (report.resultMode === 'server') {
         this.rebuildPaginatedTable(result);
       } else {
         this.rebuildStaticTable(result);
       }
       this.setState({ kind: 'populated', result });
     } catch (err: unknown) {
+      if (seq !== this.requestSeq) return; // superseded — ignore this error too
+
       const message =
         err instanceof Error ? err.message : this.transloco.translate('reporting.UnknownError');
       if ((err as { status?: number })?.status === 403) {
@@ -510,16 +577,21 @@ export class ReportViewerComponent {
         this.setState({ kind: 'error', message, code });
       }
     } finally {
-      this.isLoading.set(false);
+      if (seq === this.requestSeq) {
+        this.isLoading.set(false);
+      }
     }
   }
 
-  protected onFiltersChange(filters: AppliedFilters): void {
+  protected onFiltersChange(filters: ReportFilter[]): void {
+    // Applying filters re-executes in BOTH result modes and resets the page to 1
+    // (a fresh executeReport call always starts a fresh table binding).
+    this.appliedFilters.set(filters);
     void this.executeReport(filters);
   }
 
   protected retry(): void {
-    void this.executeReport({});
+    void this.executeReport(this.appliedFilters());
   }
 
   /** Allow parent (catalog) to inject the execute function (Phase 3 wiring point). */

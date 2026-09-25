@@ -1,4 +1,9 @@
-import type { CubeMeasure, ReportCube, ReportSelection } from './report-cube.types.js';
+import type {
+  CubeAggregateMeasure,
+  CubeMeasure,
+  ReportCube,
+  ReportSelection,
+} from './report-cube.types.js';
 
 /**
  * Aggregate functions that are unsafe when a measure's source table is on the
@@ -9,29 +14,38 @@ import type { CubeMeasure, ReportCube, ReportSelection } from './report-cube.typ
 const FANOUT_UNSAFE_AGGREGATES = new Set(['SUM', 'AVG']);
 
 /**
- * Checks that no selected measure would produce a silently incorrect result
- * due to row fan-out from a many-cardinality join.
+ * Checks that no measure referenced by the selection, its effective filters, or its
+ * effective sort would produce a silently incorrect result due to row fan-out from
+ * a many-cardinality join (D2/D7 in design.md).
  *
- * The rule (D2 in design.md):
+ * The rule:
  *   A SUM or AVG on a column from table T is unsafe when there exists ANY join
  *   with cardinality = 'many' that could multiply the rows of T.
  *
- * "One-side" tables: the primary table AND all one-cardinality join tables.
- * A many-cardinality join multiplies ALL rows in the result, so any SUM/AVG
- * on a one-side table is inflated — not just measures on the primary table.
+ * "One-side" tables: the primary table AND all one-cardinality join tables. A
+ * many-cardinality join multiplies ALL rows in the result, so any SUM/AVG on a
+ * one-side table is inflated — not just measures on the primary table.
  *
- * Extension — cross fan-out from multiple many-joins: with exactly ONE
- * many-join, a SUM/AVG on that many-join table's OWN column is safe (each
- * row of that table appears once per group, no multiplication). With TWO OR
- * MORE many-joins, every many-join table's rows get cross-multiplied by every
- * OTHER many-join (the SQL cross-joins their fan-outs), so a SUM/AVG on ANY
- * many-join table is ALSO unsafe in that case. There is no existing
- * "safe-measure" declarative escape hatch in `ReportCube` today — if one is
- * added later, it should be consulted here before throwing.
+ * Extension — cross fan-out from multiple many-joins: with exactly ONE many-join,
+ * a SUM/AVG on that many-join table's OWN column is safe (each row of that table
+ * appears once per group, no multiplication). With TWO OR MORE many-joins, every
+ * many-join table's rows get cross-multiplied by every OTHER many-join (the SQL
+ * cross-joins their fan-outs), so a SUM/AVG on ANY many-join table is ALSO unsafe
+ * in that case.
+ *
+ * A `ratio` measure is resolved through its two base (`aggregate`) measures (D7):
+ * the ratio itself carries no `tableAlias`/`aggregateFunction`, so it is unsafe
+ * exactly when either base is unsafe, and the error names the RATIO key (not the
+ * base) so the cube author can act on the field they actually selected.
+ *
+ * The measure keys checked are the union of `selection.measures`, every filter id
+ * naming a measure, and every sort id naming a measure — a measure used ONLY in a
+ * `HAVING` filter or an `ORDER BY` still fans out just as much as a selected one.
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  *
- * @throws {CardinalityError} naming the first unsafe measure detected.
+ * @throws {CardinalityError} naming the first unsafe measure key detected (the
+ *   selected/filtered/sorted key — a ratio's own key, never a base measure's).
  */
 export function checkCardinality(cube: ReportCube, selection: ReportSelection): void {
   const manyJoinAliases = collectManyJoinAliases(cube);
@@ -53,7 +67,7 @@ export function checkCardinality(cube: ReportCube, selection: ReportSelection): 
 
   const measuresByKey = new Map<string, CubeMeasure>(cube.measures.map((m) => [m.key, m]));
 
-  for (const measureKey of selection.measures) {
+  for (const measureKey of collectReferencedMeasureKeys(selection)) {
     const measure = measuresByKey.get(measureKey);
 
     if (!measure) {
@@ -61,15 +75,92 @@ export function checkCardinality(cube: ReportCube, selection: ReportSelection): 
       continue;
     }
 
-    if (isMeasureUnsafe(measure, oneSideAliases, manyJoinAliases, hasCrossFanoutRisk)) {
+    if (
+      isMeasureKeyUnsafe(
+        measure,
+        measuresByKey,
+        oneSideAliases,
+        manyJoinAliases,
+        hasCrossFanoutRisk,
+      )
+    ) {
+      const unsafeBase = firstUnsafeBase(
+        measure,
+        measuresByKey,
+        oneSideAliases,
+        manyJoinAliases,
+        hasCrossFanoutRisk,
+      );
       throw new CardinalityError(
         cube.key,
         measureKey,
-        measure.aggregateFunction,
-        measure.tableAlias,
+        unsafeBase.aggregateFunction,
+        unsafeBase.tableAlias,
       );
     }
   }
+}
+
+/** Every measure key referenced by the selection, its filters, or its sort. */
+function collectReferencedMeasureKeys(selection: ReportSelection): Set<string> {
+  const keys = new Set<string>(selection.measures);
+
+  for (const filter of selection.filters ?? []) {
+    keys.add(filter.id);
+  }
+
+  for (const sortItem of selection.sort ?? []) {
+    keys.add(sortItem.id);
+  }
+
+  return keys;
+}
+
+/**
+ * Resolves a measure to the `aggregate` measure(s) that determine its safety: the
+ * measure itself when it IS an aggregate, or its numerator + denominator (in that
+ * order) when it is a `ratio`.
+ */
+function resolveBaseMeasures(
+  measure: CubeMeasure,
+  measuresByKey: Map<string, CubeMeasure>,
+): CubeAggregateMeasure[] {
+  if (measure.kind === 'aggregate') {
+    return [measure];
+  }
+
+  const numerator = measuresByKey.get(measure.numerator);
+  const denominator = measuresByKey.get(measure.denominator);
+
+  return [numerator, denominator].filter(
+    (m): m is CubeAggregateMeasure => m !== undefined && m.kind === 'aggregate',
+  );
+}
+
+function isMeasureKeyUnsafe(
+  measure: CubeMeasure,
+  measuresByKey: Map<string, CubeMeasure>,
+  oneSideAliases: Set<string>,
+  manyJoinAliases: Set<string>,
+  hasCrossFanoutRisk: boolean,
+): boolean {
+  return resolveBaseMeasures(measure, measuresByKey).some((base) =>
+    isMeasureUnsafe(base, oneSideAliases, manyJoinAliases, hasCrossFanoutRisk),
+  );
+}
+
+function firstUnsafeBase(
+  measure: CubeMeasure,
+  measuresByKey: Map<string, CubeMeasure>,
+  oneSideAliases: Set<string>,
+  manyJoinAliases: Set<string>,
+  hasCrossFanoutRisk: boolean,
+): CubeAggregateMeasure {
+  const unsafe = resolveBaseMeasures(measure, measuresByKey).find((base) =>
+    isMeasureUnsafe(base, oneSideAliases, manyJoinAliases, hasCrossFanoutRisk),
+  );
+  // isMeasureKeyUnsafe already confirmed one exists — this is unreachable otherwise.
+  return unsafe as CubeAggregateMeasure;
 }
 
 /**
@@ -140,7 +231,7 @@ function collectOneSideAliases(cube: ReportCube): Set<string> {
  * multiplied rows intentionally.
  */
 function isMeasureUnsafe(
-  measure: CubeMeasure,
+  measure: CubeAggregateMeasure,
   oneSideAliases: Set<string>,
   manyJoinAliases: Set<string>,
   hasCrossFanoutRisk: boolean,

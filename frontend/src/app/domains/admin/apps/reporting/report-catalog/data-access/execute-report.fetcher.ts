@@ -11,12 +11,9 @@
  *   (params: ExecuteReportParams) => Observable<ReportResultFE>
  *
  * Pure mapping logic lives in `execute-report.mappers.ts` (no Angular imports)
- * so it can be unit-tested without the JIT compiler.
- *
- * ## Pre-`graphql:generate` note
- * Typed references to generated `@api/graphql` types do not exist yet.
- * Once `graphql:generate` runs, the payload/result types from `@api/graphql`
- * can replace the manual interfaces in execute-report.mappers.ts.
+ * so it can be unit-tested without the JIT compiler. Execution is BY REPORT
+ * INSTANCE (design D2) — the payload is `ReportingExecuteReportInput` from the
+ * generated `aurora.types`, not a hand-rolled interface.
  */
 
 import { inject } from '@angular/core';
@@ -35,7 +32,6 @@ import {
 export {
   buildExecuteReportPayload,
   mapGqlResultToFE,
-  type GqlExecuteReportPayload,
   type GqlReportResult,
 } from './execute-report.mappers';
 

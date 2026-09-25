@@ -17,8 +17,20 @@ const cube: ReportCube = {
     { key: 'region', expression: 'o.region', tableAlias: 'orders' },
   ],
   measures: [
-    { key: 'total_amount', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
-    { key: 'order_count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' },
+    {
+      kind: 'aggregate',
+      key: 'total_amount',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
+    {
+      kind: 'aggregate',
+      key: 'order_count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
   ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
@@ -54,7 +66,10 @@ function makeRows(n: number): unknown[][] {
  * - On countOnly calls: returns a single row with the group count.
  * - On data calls: returns the provided pageRows.
  */
-function makeBuilder(totalGroups: number, pageRows: unknown[][] = []): { buildAndExecute: Mock } {
+function makeBuilder(
+  totalGroups: number,
+  pageRows: unknown[][] = [],
+): { buildAndExecute: Mock; buildOrderBy: Mock } {
   return {
     buildAndExecute: vi.fn().mockImplementation((_cube, _sel, _predicates, options) => {
       if (options?.countOnly) {
@@ -74,6 +89,10 @@ function makeBuilder(totalGroups: number, pageRows: unknown[][] = []): { buildAn
       };
       return Promise.resolve(dataResult);
     }),
+    // buildOrderBy moved from ServerMode into the builder (D7/group 3) — its own
+    // tie-breaking behavior is exercised in report-query.builder.spec.ts; here a
+    // stub is enough since ServerMode's job is only to call it and forward the result.
+    buildOrderBy: vi.fn().mockReturnValue('1 ASC'),
   };
 }
 
@@ -132,39 +151,61 @@ describe('ServerMode', () => {
     });
   });
 
-  describe('Scenario: Dimension filter generates WHERE clause', () => {
-    it('passes the dimension filter as an extraWhere predicate to the builder', async () => {
+  describe('Scenario: Dimension filter generates WHERE clause (D6 — compiled upstream)', () => {
+    it('forwards a compiled dimension predicate as extraWhere to the builder', async () => {
       const builder = makeBuilder(10, makeRows(10));
       const mode = new ServerMode();
 
       await mode.execute(cube, selection, [], builder as any, {
         pagination: { page: 1, pageSize: 10 },
-        filters: [{ id: 'status', value: 'active' }], // 'status' is a dimension
+        extraWhere: ['(o.status) = $filter_0'],
+        binds: { filter_0: 'active' },
       });
 
       const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
       const dataOptions = dataCall?.[3];
 
-      expect(dataOptions?.extraWhere).toBeDefined();
-      expect(dataOptions.extraWhere.some((p: string) => p.includes('status'))).toBe(true);
+      expect(dataOptions?.extraWhere).toEqual(['(o.status) = $filter_0']);
+      expect(dataOptions?.binds).toEqual({ filter_0: 'active' });
     });
   });
 
-  describe('Scenario: Measure filter generates HAVING clause', () => {
-    it('passes the measure filter as an extraHaving predicate to the builder', async () => {
+  describe('Scenario: Measure filter generates HAVING clause (D6 — compiled upstream)', () => {
+    it('forwards a compiled measure predicate as extraHaving to the builder', async () => {
       const builder = makeBuilder(10, makeRows(10));
       const mode = new ServerMode();
 
       await mode.execute(cube, selection, [], builder as any, {
         pagination: { page: 1, pageSize: 10 },
-        filters: [{ id: 'total_amount', value: 100 }], // 'total_amount' is a measure
+        extraHaving: ['SUM(o.amount) >= $filter_0'],
+        binds: { filter_0: 100 },
       });
 
       const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
       const dataOptions = dataCall?.[3];
 
-      expect(dataOptions?.extraHaving).toBeDefined();
-      expect(dataOptions.extraHaving.some((p: string) => p.includes('total_amount'))).toBe(true);
+      expect(dataOptions?.extraHaving).toEqual(['SUM(o.amount) >= $filter_0']);
+    });
+  });
+
+  describe('Scenario: COUNT and data queries share the same filters (D6)', () => {
+    it('passes identical extraWhere, extraHaving, and binds to both the COUNT and the data query', async () => {
+      const builder = makeBuilder(10, makeRows(10));
+      const mode = new ServerMode();
+
+      await mode.execute(cube, selection, [], builder as any, {
+        pagination: { page: 1, pageSize: 10 },
+        extraWhere: ['(o.status) = $filter_0'],
+        extraHaving: ['SUM(o.amount) >= $filter_1'],
+        binds: { filter_0: 'active', filter_1: 100 },
+      });
+
+      const countCall = builder.buildAndExecute.mock.calls.find((call) => call[3]?.countOnly);
+      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
+
+      expect(countCall?.[3]?.extraWhere).toEqual(dataCall?.[3]?.extraWhere);
+      expect(countCall?.[3]?.extraHaving).toEqual(dataCall?.[3]?.extraHaving);
+      expect(countCall?.[3]?.binds).toEqual(dataCall?.[3]?.binds);
     });
   });
 
@@ -183,6 +224,7 @@ describe('ServerMode', () => {
           }
           return Promise.resolve({ columns, rows: [], meta: { mode: 'server', total: null } });
         }),
+        buildOrderBy: vi.fn().mockReturnValue('1 ASC'),
       };
 
       const mode = new ServerMode();
@@ -197,36 +239,22 @@ describe('ServerMode', () => {
   });
 
   describe('Scenario: ORDER BY is stable with tie-breaking', () => {
-    it('passes an orderBy string to the builder data query', async () => {
+    // Tie-breaking + compiling the sort into an ORDER BY string is now the caller's
+    // job (ExecuteReportService calls builder.buildOrderBy upstream — group 4, D6):
+    // ServerMode just forwards the already-compiled `orderBy` string to the data query.
+    it('forwards the pre-compiled orderBy string to the builder data query', async () => {
       const builder = makeBuilder(10, makeRows(10));
       const mode = new ServerMode();
 
       await mode.execute(cube, selection, [], builder as any, {
         pagination: { page: 1, pageSize: 10 },
-        sort: [{ id: 'region', desc: false }],
+        orderBy: 'o.region ASC, o.status ASC',
       });
 
       const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
       const dataOptions = dataCall?.[3];
 
-      expect(dataOptions?.orderBy).toBeDefined();
-      expect(typeof dataOptions.orderBy).toBe('string');
-    });
-
-    it('includes both the requested sort column and a tie-breaking column', async () => {
-      const builder = makeBuilder(10, makeRows(10));
-      const mode = new ServerMode();
-
-      await mode.execute(cube, selection, [], builder as any, {
-        pagination: { page: 1, pageSize: 10 },
-        sort: [{ id: 'region', desc: false }],
-      });
-
-      const dataCall = builder.buildAndExecute.mock.calls.find((call) => !call[3]?.countOnly);
-      const orderBy: string = dataCall?.[3]?.orderBy ?? '';
-
-      expect(orderBy).toContain('region');
-      expect(orderBy.split(',').length).toBeGreaterThan(1);
+      expect(dataOptions?.orderBy).toBe('o.region ASC, o.status ASC');
     });
   });
 

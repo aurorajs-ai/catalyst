@@ -300,14 +300,17 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────
-  // Scenarios 7–9 (per-report cube-permission filter):
+  // Scenarios 7–8 (per-report cube-permission filter):
   // The handler injects ReportRegistry and filters out reports whose cube
   // declares requiredPermissions that the account does not hold.
   //
   // Fixture:
   //   - reportA → cube with requiredPermissions: ['x.read']
   //   - reportB → cube with NO requiredPermissions
-  //   - reportC → definitionKey not in registry (cube unknown) — kept (no restriction)
+  //
+  // Design D12: an "unregistered cube" is not a supported catalog state — the
+  // boot-time cleanup deletes every report row whose cube is unregistered, so a
+  // listed row's cube always resolves. No fixture is needed for that case here.
   // ────────────────────────────────────────────────────────────────────────
   describe('Cube-level permission filter (ReportRegistry integration)', () => {
     let handlerWithRegistry: ReportingGetReportingCatalogReportHandler;
@@ -331,23 +334,17 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       definitionKey: 'cube.open',
       tenantId: 'tenant-A',
     });
-    // C → cube not registered at all
-    const reportC = makeReport({
-      id: 'report-C',
-      definitionKey: 'cube.unknown',
-      tenantId: 'tenant-A',
-    });
 
     beforeEach(async () => {
       vi.clearAllMocks();
       mockGetFavoritesServiceForRegistry.main.mockResolvedValue([]);
-      mockGetReportsServiceForRegistry.main.mockResolvedValue([reportA, reportB, reportC]);
+      mockGetReportsServiceForRegistry.main.mockResolvedValue([reportA, reportB]);
 
-      // By default: A requires 'x.read', B has no restrictions, C is unknown
+      // A requires 'x.read', B has no restrictions.
       mockRegistryWithPermissions.findByKey.mockImplementation((key: string) => {
         if (key === 'cube.restricted') return { key, requiredPermissions: ['x.read'] };
         if (key === 'cube.open') return { key }; // no requiredPermissions
-        return undefined; // cube.unknown → not registered
+        return undefined;
       });
 
       const moduleRef = await Test.createTestingModule({
@@ -384,7 +381,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       const ids = (result as any[]).map((r) => r.id);
       expect(ids).not.toContain('report-A'); // cube requires 'x.read' — excluded
       expect(ids).toContain('report-B'); // cube has no restrictions — included
-      expect(ids).toContain('report-C'); // cube unknown — kept (no restriction to enforce)
     });
 
     // Scenario 8: account WITH 'x.read' → sees all three
@@ -403,21 +399,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       const ids = (result as any[]).map((r) => r.id);
       expect(ids).toContain('report-A'); // has 'x.read' → permitted
       expect(ids).toContain('report-B');
-      expect(ids).toContain('report-C');
-    });
-
-    // Scenario 9: cube not registered → report is kept (no restriction to enforce)
-    it('keeps reports whose cube is not registered in the registry (no restriction to enforce)', async () => {
-      const account = makeAccount({ dTenants: ['tenant-A'] }); // no 'x.read'
-
-      const result = await handlerWithRegistry.main(undefined, undefined, {
-        timezone: 'UTC',
-        repositoryOptions: { auditing: null },
-        currentAccount: account,
-      } as any);
-
-      const ids = (result as any[]).map((r) => r.id);
-      expect(ids).toContain('report-C'); // cube unknown → not filtered out
     });
   });
 
@@ -476,5 +457,156 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     // They were tautological: the mock pre-hydrates category on the input object and the
     // handler only spreads it through — the assertions proved nothing about eager-loading.
     // The include assertion above is the only one that would fail if eager-loading were dropped.
+  });
+
+  // ────────────────────────────────────────────────────────────────────────
+  // Group 6 (design D8): resultMode + filterDescriptors on every catalog row.
+  // ────────────────────────────────────────────────────────────────────────
+  describe('resultMode and filterDescriptors (D8)', () => {
+    let handlerWithRegistry: ReportingGetReportingCatalogReportHandler;
+    const mockRegistry = { findByKey: vi.fn() };
+    const mockGetReportsServiceForD8 = { main: vi.fn() };
+    const mockGetFavoritesServiceForD8 = { main: vi.fn() };
+
+    const serverCube = {
+      key: 'cube.server',
+      resultMode: 'server',
+      filters: [
+        {
+          key: 'period',
+          label: 'Periodo',
+          widget: 'dateRange',
+          operators: ['within'],
+          target: { kind: 'interval', startSql: 'evt.start_at', endSql: 'evt.end_at' },
+        },
+      ],
+    };
+    const clientCubeNoFilters = { key: 'cube.client', resultMode: 'client' };
+
+    beforeEach(async () => {
+      vi.clearAllMocks();
+      mockGetFavoritesServiceForD8.main.mockResolvedValue([]);
+      mockRegistry.findByKey.mockImplementation((key: string) => {
+        if (key === 'cube.server') return serverCube;
+        if (key === 'cube.client') return clientCubeNoFilters;
+        return undefined;
+      });
+
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          ReportingGetReportingCatalogReportHandler,
+          { provide: 'REPORTING_GET_REPORTS_SERVICE', useValue: mockGetReportsServiceForD8 },
+          {
+            provide: 'REPORTING_GET_REPORT_FAVORITES_SERVICE',
+            useValue: mockGetFavoritesServiceForD8,
+          },
+          { provide: 'REPORT_REGISTRY', useValue: mockRegistry },
+        ],
+      }).compile();
+
+      handlerWithRegistry = moduleRef.get(ReportingGetReportingCatalogReportHandler);
+    });
+
+    it('each row carries its own cube resultMode', async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] });
+      const serverReport = makeReport({
+        id: 'r-server',
+        definitionKey: 'cube.server',
+        tenantId: 'tenant-A',
+      });
+      const clientReport = makeReport({
+        id: 'r-client',
+        definitionKey: 'cube.client',
+        tenantId: 'tenant-A',
+      });
+      mockGetReportsServiceForD8.main.mockResolvedValue([serverReport, clientReport]);
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      const byId = Object.fromEntries((result as any[]).map((r) => [r.id, r]));
+      expect(byId['r-server'].resultMode).toBe('server');
+      expect(byId['r-client'].resultMode).toBe('client');
+    });
+
+    it("resultMode has no '?? client' net — an unresolved cube leaves it undefined, never silently 'client'", async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] });
+      // Cube resolves to undefined for this definitionKey (mockRegistry's fallback branch).
+      const orphanReport = makeReport({
+        id: 'r-orphan',
+        definitionKey: 'cube.unregistered',
+        tenantId: 'tenant-A',
+      });
+      mockGetReportsServiceForD8.main.mockResolvedValue([orphanReport]);
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      // A `cube?.resultMode ?? 'client'` guard would silently report 'client' here —
+      // the handler is a pass-through instead, so an unresolved cube stays undefined.
+      expect((result as any[])[0].resultMode).toBeUndefined();
+    });
+
+    it('filterDescriptors mirror the cube declared filters in declaration order', async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] });
+      const serverReport = makeReport({
+        id: 'r-server',
+        definitionKey: 'cube.server',
+        tenantId: 'tenant-A',
+      });
+      mockGetReportsServiceForD8.main.mockResolvedValue([serverReport]);
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      expect((result as any[])[0].filterDescriptors).toEqual([
+        { id: 'period', label: 'Periodo', widget: 'dateRange', operators: ['within'] },
+      ]);
+    });
+
+    it('filterDescriptors is an empty array when the cube declares none', async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] });
+      const clientReport = makeReport({
+        id: 'r-client',
+        definitionKey: 'cube.client',
+        tenantId: 'tenant-A',
+      });
+      mockGetReportsServiceForD8.main.mockResolvedValue([clientReport]);
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      expect((result as any[])[0].filterDescriptors).toEqual([]);
+    });
+
+    it('lists a row without any cube-registration filter (an unregistered cube does not hide the row)', async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] });
+      const orphanReport = makeReport({
+        id: 'r-orphan',
+        definitionKey: 'cube.unregistered',
+        tenantId: 'tenant-A',
+      });
+      mockGetReportsServiceForD8.main.mockResolvedValue([orphanReport]);
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      expect((result as any[])[0].id).toBe('r-orphan');
+    });
   });
 });

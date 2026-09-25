@@ -74,12 +74,7 @@ export type ColumnRole = 'dimension' | 'measure';
 
 /** Data types carried in ColumnMeta from the engine. */
 export type ColumnDataTypeReporting =
-  | 'STRING'
-  | 'NUMBER'
-  | 'DATE'
-  | 'TIMESTAMP'
-  | 'BOOLEAN'
-  | 'UNKNOWN';
+  'STRING' | 'NUMBER' | 'DATE' | 'TIMESTAMP' | 'BOOLEAN' | 'UNKNOWN';
 
 /** Metadata for a single column in the query result. */
 export interface ReportColumnMeta {
@@ -98,25 +93,62 @@ export interface ReportColumnMeta {
 }
 
 // ---------------------------------------------------------------------------
-// Filter descriptor (drives the generic filter form, T12)
+// Filter contract (mirrors the backend design D3) — one typed filter shared
+// end to end. HR-PORTS-001: no import from the backend module; this is an
+// independent mirror kept in sync by hand.
 // ---------------------------------------------------------------------------
 
-export type FilterWidgetType = 'date-range' | 'select' | 'text';
+export const REPORT_FILTER_OPERATOR = {
+  EQ: 'eq',
+  GTE: 'gte',
+  WITHIN: 'within',
+} as const;
 
-/** Describes one filter control in the report's filter bar. */
+export type ReportFilterOperator =
+  (typeof REPORT_FILTER_OPERATOR)[keyof typeof REPORT_FILTER_OPERATOR];
+
+/** One flat value object (not a per-operator union — GraphQL input types cannot express unions). */
+export interface ReportFilterValue {
+  text?: string;
+  number?: number;
+  boolean?: boolean;
+  /** ISO-8601 instant with an explicit offset. */
+  from?: string;
+  /** ISO-8601 instant with an explicit offset. */
+  to?: string;
+}
+
+/** A single effective filter, as emitted by the filter form and sent to `executeReport`. */
+export interface ReportFilter {
+  id: string;
+  operator: ReportFilterOperator;
+  value: ReportFilterValue;
+}
+
+/** A single sort clause. */
+export interface ReportSort {
+  id: string;
+  desc: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Filter descriptor (drives the generic filter form)
+// ---------------------------------------------------------------------------
+
+/** The only widget today is `dateRange` (mirrors the backend REPORT_FILTER_WIDGET). */
+export type ReportFilterWidget = 'dateRange';
+
+/** Describes one filter control in the report's filter bar (mirrors backend design D8). */
 export interface FilterDescriptor {
-  /** Field key this filter applies to. */
-  field: string;
+  /** Cube dimension, measure, or declared-filter key this filter applies to. */
+  id: string;
   /** Human-readable label. */
   label: string;
   /** Widget type to render. */
-  widget: FilterWidgetType;
-  /** For 'select' widget: available options. */
-  options?: { value: string; label: string }[];
+  widget: ReportFilterWidget;
+  /** Operators allowed for this filter (the widget emits exactly one of them). */
+  operators: ReportFilterOperator[];
 }
-
-/** The applied filter values emitted by the filter form. */
-export type AppliedFilters = Record<string, unknown>;
 
 // ---------------------------------------------------------------------------
 // Result shapes (mirrors backend ExecuteReportResult / TooLargeResult)
@@ -205,11 +237,6 @@ export interface ReportDefinition {
   columns: ReportColumnMeta[];
   /** Filter descriptors for the filter bar. */
   filterDescriptors?: FilterDescriptor[];
-  /** Default selection (dimensions + measures). */
-  selection?: {
-    dimensions: string[];
-    measures: string[];
-  };
   /**
    * Whether the current account has favorited this report.
    * Derived from the catalog query `favorites` field: non-empty array ⟺ true.
