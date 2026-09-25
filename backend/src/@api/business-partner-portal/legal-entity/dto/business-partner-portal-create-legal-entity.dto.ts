@@ -136,6 +136,13 @@ export class BusinessPartnerPortalCreateLegalEntityDto {
   isActive: boolean;
 
   @ApiProperty({
+    type: [String],
+    description:
+      "Inverse many-to-many relationship exposing which suppliers (business partners) are assigned to this legal entity. Populated by the same SAP provider sync (F11) that owns the assignment from the business-partner side, and edited here so the company's configuration screen (F13) can show and correct its own supplier assignment. NULL or empty indicates no supplier assigned to this company yet.",
+  })
+  businessPartnerIds?: string[];
+
+  @ApiProperty({
     type: Object,
     description:
       'Free-form extension attributes for customer-specific or ERP-specific data that does notwarrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryablethrough indexed filters; promote a key to a real column when it becomes load-bearing.',

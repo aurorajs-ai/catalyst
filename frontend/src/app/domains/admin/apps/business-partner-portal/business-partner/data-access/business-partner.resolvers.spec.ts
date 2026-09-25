@@ -42,6 +42,8 @@ describe('businessPartnerListResolver', () => {
       query?: { relations?: Record<string, unknown> };
     };
 
-    expect(variables?.query?.relations).toEqual({ tenant: true });
+    // T-131: `legalEntities.name` (the business-partner<->legal-entity m2m column)
+    // joined the same `getRelationsNode` derivation, so it must eager-load too.
+    expect(variables?.query?.relations).toEqual({ tenant: true, legalEntities: true });
   });
 });

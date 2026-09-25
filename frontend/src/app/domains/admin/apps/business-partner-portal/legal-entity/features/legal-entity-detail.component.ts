@@ -4,7 +4,18 @@
  */
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import {
+  getRelationsNode,
+  getSearchableColumnIds,
+  GridSelectMultipleElements,
+  useAggregateShell,
+  useBreadcrumbs,
+  useGraphqlList,
+  usePaginatedDataTable,
+  usePivotMembership,
+  type DataTableColumnDef,
+  type ServerTableState,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLandmark, lucideTriangleAlert } from '@ng-icons/lucide';
@@ -14,12 +25,24 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
+  type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalBusinessPartnerLegalEntity,
   type BusinessPartnerPortalLegalEntity,
   type CommonAdministrativeAreaLevel1,
   type CommonAdministrativeAreaLevel2,
   type CommonAdministrativeAreaLevel3,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
+import { of } from 'rxjs';
+import {
+  BUSINESS_PARTNER_LIST_CONFIG,
+  getBusinessPartnerStandaloneColumns,
+} from '../../business-partner';
+import {
+  deleteMutation as businessPartnerLegalEntityDeleteMutation,
+  getQuery as businessPartnerLegalEntityGetQuery,
+  insertMutation as businessPartnerLegalEntityInsertMutation,
+} from '../../business-partner-legal-entity/data-access/business-partner-legal-entity.graphql';
 import { LEGAL_ENTITY_DETAIL_CONFIG } from '../data-access/legal-entity.detail-config';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../data-access/legal-entity.list-config';
 import { LegalEntityFormComponent } from './legal-entity-form.component';
@@ -35,6 +58,7 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
     HlmAlertImports,
     /* #endregion customizations */
     LegalEntityFormComponent,
+    GridSelectMultipleElements,
   ],
   providers: [
     provideIcons({
@@ -131,6 +155,41 @@ import { LegalEntityFormComponent } from './legal-entity-form.component';
             />
           </div>
         </section>
+
+        @if (mode() === 'edit') {
+          <section
+            class="mt-4"
+            hlmCard
+          >
+            <div hlmCardHeader>
+              <h3 hlmCardTitle>{{ t('business-partner-portal.legal-entity.BusinessPartners') }}</h3>
+            </div>
+            <div hlmCardContent>
+              <au-grid-select-multiple-elements
+                [linkedData]="businessPartnerPivot.linked.data()"
+                [linkedColumns]="businessPartnerLinkedColumns"
+                [candidatesData]="businessPartnerPivot.candidates.data()"
+                [candidatesColumns]="businessPartnerCandidatesColumns"
+                [linkedIds]="businessPartnerPivot.membership.linkedIds()"
+                [loading]="{
+                  linked: businessPartnerPivot.linked.loading(),
+                  candidates: businessPartnerPivot.candidates.loading(),
+                }"
+                [dialogTitle]="t('business-partner-portal.legal-entity.BusinessPartners')"
+                [linkButtonLabel]="t('Link')"
+                [bulkUnlinkButtonLabel]="t('UnlinkSelected')"
+                [rowUnlinkActionLabel]="t('Unlink')"
+                [searchPlaceholder]="t('SearchPlaceholder')"
+                [emptyLinkedMessage]="t('NoLinkedItems')"
+                [emptyCandidatesMessage]="t('NoCandidates')"
+                (linkedStateChange)="businessPartnerPivot.setLinkedState($event)"
+                (candidatesStateChange)="businessPartnerPivot.setCandidatesState($event)"
+                (linkRequested)="businessPartnerPivot.link($event)"
+                (unlinkRequested)="businessPartnerPivot.unlink($event)"
+              />
+            </div>
+          </section>
+        }
       </div>
     </ng-container>
   `,
@@ -143,11 +202,112 @@ export default class LegalEntityDetailComponent {
 
   // signals
   readonly mode = signal<'new' | 'edit'>(this.route.snapshot.data['mode']);
+  readonly parentId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
 
   readonly shell = useAggregateShell<BusinessPartnerPortalLegalEntity>({
     listConfig: LEGAL_ENTITY_LIST_CONFIG,
     detailConfig: LEGAL_ENTITY_DETAIL_CONFIG,
   });
+
+  // BusinessPartner manager (decomposed atoms — see template comment):
+  //   - businessPartnerMembership tracks linkedIds + provides link/unlink to the pivot table.
+  //   - businessPartnerLinkedTable shows target rows filtered by linkedIds.
+  //   - businessPartnerCandidatesTable shows all target rows (the manager
+  //     widget disables already-linked entries via [linkedIds]).
+  //   - businessPartnerPivot bundles the three atoms into the contract the
+  //     manager widget consumes (linked / candidates / membership / link / unlink).
+  protected readonly businessPartnerLinkedColumns: DataTableColumnDef<BusinessPartnerPortalBusinessPartner>[] =
+    getBusinessPartnerStandaloneColumns({ translator: this.transloco });
+  protected readonly businessPartnerCandidatesColumns: DataTableColumnDef<BusinessPartnerPortalBusinessPartner>[] =
+    getBusinessPartnerStandaloneColumns({ translator: this.transloco });
+  // Linked + candidates share the same target columns factory, so the FK
+  // relations node and searchable column ids are identical for both tables.
+  // Computed once and reused.
+  private readonly businessPartnerRelations = getRelationsNode(this.businessPartnerLinkedColumns);
+  private readonly businessPartnerSearchColumns = getSearchableColumnIds(
+    this.businessPartnerLinkedColumns,
+  );
+  private readonly businessPartnerList = useGraphqlList<BusinessPartnerPortalBusinessPartner>(
+    BUSINESS_PARTNER_LIST_CONFIG,
+  );
+  private readonly businessPartnerMembership =
+    usePivotMembership<BusinessPartnerPortalBusinessPartnerLegalEntity>({
+      pivotConfig: {
+        getQuery: businessPartnerLegalEntityGetQuery,
+        getKey: 'objects',
+        insertMutation: businessPartnerLegalEntityInsertMutation,
+        deleteMutation: businessPartnerLegalEntityDeleteMutation,
+      },
+      parentField: 'legalEntityId',
+      childField: 'businessPartnerId',
+      parentId: () => this.parentId(),
+    });
+  private readonly businessPartnerLinkedTable =
+    usePaginatedDataTable<BusinessPartnerPortalBusinessPartner>({
+      paginate: (input) =>
+        // Short-circuit when membership is empty: an `id IN (...)` over an empty
+        // set is wasteful and fragile (the empty/sentinel array breaks against the
+        // UUID column), so we return an empty page locally instead.
+        this.businessPartnerMembership.linkedIds().size === 0
+          ? of({ count: 0, total: 0, rows: [] })
+          : this.businessPartnerList.paginate(input),
+      columns: this.businessPartnerLinkedColumns,
+      searchableColumnIds: this.businessPartnerSearchColumns,
+      constraint: () => ({
+        id: { in: Array.from(this.businessPartnerMembership.linkedIds()) },
+      }),
+      relations: () => this.businessPartnerRelations,
+    });
+  private readonly businessPartnerCandidatesTable =
+    usePaginatedDataTable<BusinessPartnerPortalBusinessPartner>({
+      paginate: (input) => this.businessPartnerList.paginate(input),
+      columns: this.businessPartnerCandidatesColumns,
+      searchableColumnIds: this.businessPartnerSearchColumns,
+      relations: () => this.businessPartnerRelations,
+    });
+  protected readonly businessPartnerPivot = {
+    linked: this.businessPartnerLinkedTable,
+    candidates: this.businessPartnerCandidatesTable,
+    membership: this.businessPartnerMembership,
+    link: async (childIds: string[]): Promise<void> => {
+      await this.businessPartnerMembership.link(childIds);
+      await this.businessPartnerLinkedTable.refetch();
+    },
+    unlink: async (childIds: string[]): Promise<void> => {
+      await this.businessPartnerMembership.unlink(childIds);
+      await this.businessPartnerLinkedTable.refetch();
+    },
+    // Set the atoms DIRECTLY instead of via setSearch/setFilters: those
+    // wrappers reset pagination (a convenience for user-initiated search),
+    // but the widget already sends the pagination it wants in `state.pagination`.
+    // `set()` doesn't fire TanStack's change callbacks, so refetch once
+    // manually with the final state.
+    setLinkedState: (state: ServerTableState): void => {
+      this.businessPartnerLinkedTable.sort.set(state.sorting);
+      this.businessPartnerLinkedTable.pagination.set(state.pagination);
+      this.businessPartnerLinkedTable.filters.set(state.columnFilters);
+      this.businessPartnerLinkedTable.search.set(state.search);
+      void this.businessPartnerLinkedTable.refetch();
+    },
+    setCandidatesState: (state: ServerTableState): void => {
+      this.businessPartnerCandidatesTable.sort.set(state.sorting);
+      this.businessPartnerCandidatesTable.pagination.set(state.pagination);
+      this.businessPartnerCandidatesTable.filters.set(state.columnFilters);
+      this.businessPartnerCandidatesTable.search.set(state.search);
+      void this.businessPartnerCandidatesTable.refetch();
+    },
+    init: async (): Promise<void> => {
+      // SEQUENTIAL on purpose: linkedTable reads membership.linkedIds(), so
+      // refetching it before membership is populated hits the empty-set guard
+      // above and shows no rows even though links exist. Refresh membership
+      // first, then linked. Candidates has no membership constraint, so it
+      // refetches in parallel.
+      const candidatesPromise = this.businessPartnerCandidatesTable.refetch();
+      await this.businessPartnerMembership.refresh();
+      await this.businessPartnerLinkedTable.refetch();
+      await candidatesPromise;
+    },
+  };
 
   readonly countryOptions = signal<CommonCountry[]>([]);
   readonly administrativeAreaLevel1Options = signal<CommonAdministrativeAreaLevel1[]>([]);
@@ -186,6 +346,7 @@ export default class LegalEntityDetailComponent {
     this.administrativeAreaLevel1Options.set(data?.administrativeAreaLevel1Options ?? []);
     this.administrativeAreaLevel2Options.set(data?.administrativeAreaLevel2Options ?? []);
     this.administrativeAreaLevel3Options.set(data?.administrativeAreaLevel3Options ?? []);
+    void this.businessPartnerPivot.init();
   }
 
   async onSave(value: BusinessPartnerPortalLegalEntity): Promise<void> {

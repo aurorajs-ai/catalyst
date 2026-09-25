@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
     },
     {
-      "integrity": "sha1:4e0c9c720cddbd48cb4ce602dcd5179f85b81844",
+      "integrity": "sha1:778df723449440efe6af7f6cd164c6d6a1a92409",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/legal-entity.columns.ts"
     },
     {
@@ -29,7 +29,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.detail-config.ts"
     },
     {
-      "integrity": "sha1:0622cbdb98736ccd7a08a6918857789dcce35c4d",
+      "integrity": "sha1:e006c6447171c35d0ab50182f6cb653272c73ecb",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/legal-entity.graphql.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/data-access/index.ts"
     },
     {
-      "integrity": "sha1:28838069a74913d2b40249339a4d38b4e8be19b1",
+      "integrity": "sha1:7f06a8a426dbecf584fea7d2f1f930c717e737b9",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/legal-entity/features/legal-entity-detail.component.ts"
     },
     {
@@ -71,6 +71,18 @@
     {
       "integrity": "sha1:5a827bf00684adf44bd0cfa6bb35af3eb6bc1fc8",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/index.ts"
+    },
+    {
+      "integrity": "sha1:0acc8a4600dabe8ab009fed4d0f51d11d4276801",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-legal-entity/data-access/business-partner-legal-entity.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:7d632a7e88f764386feeb8e40f8f7306cbc08fbf",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-legal-entity/data-access/business-partner-legal-entity.graphql.ts"
+    },
+    {
+      "integrity": "sha1:6ad3b0f5d77b124a3f1085a7a9a0f00ecfd856d4",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-legal-entity/data-access/business-partner-legal-entity.list-config.ts"
     }
   ],
   "version": "0.2.0"
