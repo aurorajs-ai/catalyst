@@ -529,6 +529,18 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion businessPartnerPortal.legalEntityContact */
+
+  // #region AI customizations — permiso de la superficie de navegación hand-written:
+  // grupo "Maestros" del menú (no corresponde a ningún módulo del YAML).
+  /* #region businessPartnerPortal.master */
+  {
+    id: '0d21b7c3-76e3-4da4-add6-85eccad7ded9',
+    name: 'businessPartnerPortal.master.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.master */
+  // #endregion AI customizations
 ];
 
 export const keyValues = [

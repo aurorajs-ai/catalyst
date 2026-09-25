@@ -13,11 +13,27 @@ export const businessPartnerPortalNavigation: NavItem[] = [
     permission: 'businessPartnerPortal.access',
     items: [
       {
-        title: 'BusinessPartners',
-        translation: 'navigation.BusinessPartners',
-        url: '/business-partner-portal/business-partner',
-        icon: 'lucideBuilding2',
-        permission: 'businessPartnerPortal.businessPartner.access',
+        title: 'Master',
+        translation: 'navigation.Master',
+        url: '/business-partner-portal/master',
+        icon: 'lucideSettings',
+        permission: 'businessPartnerPortal.master.access',
+        items: [
+          {
+            title: 'BusinessPartners',
+            translation: 'navigation.BusinessPartners',
+            url: '/business-partner-portal/business-partner',
+            icon: 'lucideBuilding2',
+            permission: 'businessPartnerPortal.businessPartner.access',
+          },
+          {
+            title: 'LegalEntities',
+            translation: 'navigation.LegalEntities',
+            url: '/business-partner-portal/legal-entity',
+            icon: 'lucideLandmark',
+            permission: 'businessPartnerPortal.legalEntity.access',
+          },
+        ],
       },
       {
         title: 'SupplierDocuments',
@@ -41,13 +57,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         permission: 'businessPartnerPortal.salesInvoiceHeader.access',
       },
       {
-        title: 'PartnerContacts',
-        translation: 'navigation.PartnerContacts',
-        url: '/business-partner-portal/partner-contact',
-        icon: 'lucideContact',
-        permission: 'businessPartnerPortal.partnerContact.access',
-      },
-      {
         title: 'PaymentCollectionModes',
         translation: 'navigation.PaymentCollectionModes',
         url: '/business-partner-portal/payment-collection-mode',
@@ -60,27 +69,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         url: '/business-partner-portal/payment-mode',
         icon: 'lucideCreditCard',
         permission: 'businessPartnerPortal.paymentMode.access',
-      },
-      {
-        title: 'PurchaseInvoicePositions',
-        translation: 'navigation.PurchaseInvoicePositions',
-        url: '/business-partner-portal/purchase-invoice-position',
-        icon: 'lucideList',
-        permission: 'businessPartnerPortal.purchaseInvoicePosition.access',
-      },
-      {
-        title: 'SalesInvoicePositions',
-        translation: 'navigation.SalesInvoicePositions',
-        url: '/business-partner-portal/sales-invoice-position',
-        icon: 'lucideListOrdered',
-        permission: 'businessPartnerPortal.salesInvoicePosition.access',
-      },
-      {
-        title: 'LegalEntities',
-        translation: 'navigation.LegalEntities',
-        url: '/business-partner-portal/legal-entity',
-        icon: 'lucideLandmark',
-        permission: 'businessPartnerPortal.legalEntity.access',
       },
       {
         title: 'OperationTypes',
