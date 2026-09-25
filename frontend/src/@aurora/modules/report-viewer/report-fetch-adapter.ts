@@ -16,13 +16,23 @@ export interface ExecuteReportParams {
 export type ExecuteReportFn = (params: ExecuteReportParams) => Observable<ReportResultFE>;
 
 /**
+ * Page size options offered by the viewer's `au-table-pagination` selector.
+ * `REPORT_DEFAULT_PAGE_SIZE` below MUST be one of these — enforced by
+ * `report-viewer.component.spec.ts`, not by the type system, since `input<number[]>`
+ * on `TablePagination` does not accept a narrowed literal-tuple type.
+ */
+export const REPORT_PAGE_SIZES: number[] = [10, 25, 50, 100];
+
+/**
  * Single source of truth for the server-mode page size: the initial/Apply fetch
  * (below) and the table's own pagination state (`usePaginatedDataTable`'s
  * `defaultPageSize` in `ReportViewerComponent`) MUST agree, or the table starts
  * on a page size different from the one page 1 was fetched with, and page 2
- * re-requests rows already shown on page 1.
+ * re-requests rows already shown on page 1. MUST be one of `REPORT_PAGE_SIZES`
+ * above, and matches the backend's own default when `pagination` is omitted
+ * (`DEFAULT_PAGE_SIZE` in `report-engine/result-modes/server-mode.ts`).
  */
-export const REPORT_DEFAULT_PAGE_SIZE = 20;
+export const REPORT_DEFAULT_PAGE_SIZE = 25;
 
 /**
  * Fetch adapter for the report viewer (T11).

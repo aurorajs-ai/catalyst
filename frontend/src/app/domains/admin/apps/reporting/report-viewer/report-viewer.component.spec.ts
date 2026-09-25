@@ -25,9 +25,9 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import type { ExecuteReportParams, ExecuteReportResultFE, ReportDefinition } from '@aurora';
-import { ReportFilterFormComponent } from '@aurora';
+import { ReportFilterFormComponent, TablePagination } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { ReportViewerComponent } from './report-viewer.component';
 
 // ── FilterDescriptor fixture (design D8) ─────────────────────────────────────
@@ -73,6 +73,31 @@ function makeSpy() {
     return of(mockResult);
   };
   return { fn, calls };
+}
+
+/**
+ * A controllable spy whose executeFn returns a Subject-backed observable per
+ * call that does NOT emit until the test explicitly resolves it.
+ *
+ * `makeSpy()`'s synchronous `of(mockResult)` resolves before a test can ever
+ * call `fixture.detectChanges()` while `viewerKind()` genuinely reads 'loading'
+ * — Angular's `@switch` only destroys/recreates a case's view when CD runs
+ * against a DIFFERENT discriminant than the one last rendered, and CD is only
+ * ever invoked at the fixed points a test calls it. If 'loading' is never the
+ * value CD sees, the 'populated' case's content (including a filter form nested
+ * inside it) is never destroyed at all, and an assertion made afterward would
+ * pass whether or not the form's lifecycle is actually tied to that case.
+ */
+function makeControllableSpy() {
+  const calls: ExecuteReportParams[] = [];
+  const subjects: Subject<ExecuteReportResultFE>[] = [];
+  const fn = (params: ExecuteReportParams) => {
+    calls.push(params);
+    const subject = new Subject<ExecuteReportResultFE>();
+    subjects.push(subject);
+    return subject.asObservable();
+  };
+  return { fn, calls, subjects };
 }
 
 // ── Helper ────────────────────────────────────────────────────────────────────
@@ -317,6 +342,53 @@ describe('ReportViewerComponent — mode dispatch', () => {
       const lastCall = spy.calls[spy.calls.length - 1];
       expect(lastCall.filters).toEqual(appliedFilters);
     });
+
+    it('a later Apply resolving before an earlier one wins — the earlier response is discarded', async () => {
+      const spy = makeControllableSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      TestBed.flushEffects();
+
+      // Resolve the initial fetch (call 0) so the viewer reaches 'populated'.
+      spy.subjects[0].next({ ...mockResult, rows: [['Initial', 0]] });
+      spy.subjects[0].complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // Apply #1 (call 1) — left pending.
+      component['onFiltersChange']([]);
+      // Apply #2 (call 2) — started while call 1 is STILL in flight.
+      component['onFiltersChange']([]);
+      expect(spy.calls.length).toBe(3);
+
+      // Resolve the NEWER request (call 2) first, with 'B' rows.
+      spy.subjects[2].next({ ...mockResult, rows: [['B', 2]] });
+      spy.subjects[2].complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      const bindingAfterNewer = component['tableBinding']() as unknown as {
+        data: () => { rows: unknown[] };
+      };
+      expect(bindingAfterNewer.data().rows).toEqual([['B', 2]]);
+
+      // Now resolve the OLDER, stale request (call 1) with 'A' rows — MUST be
+      // ignored: a real out-of-order response here would clobber the table
+      // built from the newer request's result.
+      spy.subjects[1].next({ ...mockResult, rows: [['A', 1]] });
+      spy.subjects[1].complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // tableBinding is a whole new object on every successful executeReport —
+      // identity equality proves the stale response never reached rebuildPaginatedTable.
+      expect(component['tableBinding']()).toBe(bindingAfterNewer);
+      expect(bindingAfterNewer.data().rows).toEqual([['B', 2]]);
+    });
   });
 
   // ── Client mode ─────────────────────────────────────────────────────────────
@@ -427,15 +499,22 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
     return debug.componentInstance as ReportFilterFormComponent;
   }
 
-  it('the form still holds the applied from/to after Apply resolves', async () => {
-    const spy = makeSpy();
+  it('the form still exists and keeps the applied from/to WHILE state is loading, and after it resolves', async () => {
+    const spy = makeControllableSpy();
     const fixture = TestBed.createComponent(ReportViewerComponent);
     const component = fixture.componentInstance;
 
     component.setExecuteFn(spy.fn);
     fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
     fixture.detectChanges();
-    await runEffectsAndFlush();
+    TestBed.flushEffects();
+
+    // Resolve the INITIAL fetch (triggered by the report input effect) so the
+    // viewer reaches 'populated' before Apply.
+    spy.subjects[0].next(mockResult);
+    spy.subjects[0].complete();
+    await Promise.resolve();
+    await Promise.resolve();
     fixture.detectChanges();
 
     const form = queryFilterForm(fixture).form;
@@ -443,7 +522,26 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
     form.controls['period_to'].setValue('2026-09-07');
     queryFilterForm(fixture).onApply();
 
-    await runEffectsAndFlush();
+    // `executeReport` sets state to 'loading' SYNCHRONOUSLY, before its first
+    // `await` — by the time `onApply()` returns, the signal already reads
+    // 'loading', even though the Apply fetch has not resolved yet (the Subject
+    // has not emitted).
+    expect(component['viewerKind']()).toBe('loading');
+    fixture.detectChanges();
+
+    // Render the genuinely-active 'loading' branch. If the filter form were
+    // nested inside @case('populated'), THIS detectChanges() call destroys it
+    // and the query below returns null — proven in the discrimination check
+    // documented in this describe's handback report.
+    const formWhileLoading = queryFilterForm(fixture);
+    expect(formWhileLoading.form.value['period_from']).toBe('2026-09-01');
+    expect(formWhileLoading.form.value['period_to']).toBe('2026-09-07');
+
+    // Resolve the Apply fetch.
+    spy.subjects[1].next(mockResult);
+    spy.subjects[1].complete();
+    await Promise.resolve();
+    await Promise.resolve();
     fixture.detectChanges();
 
     const formAfter = queryFilterForm(fixture).form;
@@ -452,28 +550,47 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
   });
 
   it('a second Apply with only "to" changed still sends a complete within filter', async () => {
-    const spy = makeSpy();
+    const spy = makeControllableSpy();
     const fixture = TestBed.createComponent(ReportViewerComponent);
     const component = fixture.componentInstance;
 
     component.setExecuteFn(spy.fn);
     fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
     fixture.detectChanges();
-    await runEffectsAndFlush();
+    TestBed.flushEffects();
+
+    spy.subjects[0].next(mockResult);
+    spy.subjects[0].complete();
+    await Promise.resolve();
+    await Promise.resolve();
     fixture.detectChanges();
 
     const firstForm = queryFilterForm(fixture);
     firstForm.form.controls['period_from'].setValue('2026-09-01');
     firstForm.form.controls['period_to'].setValue('2026-09-07');
     firstForm.onApply();
-    await runEffectsAndFlush();
+
+    expect(component['viewerKind']()).toBe('loading');
+    fixture.detectChanges(); // genuinely render the loading branch
+
+    spy.subjects[1].next(mockResult);
+    spy.subjects[1].complete();
+    await Promise.resolve();
+    await Promise.resolve();
     fixture.detectChanges();
 
     // Only "to" changes on the second Apply — "from" is NOT re-entered.
     const secondForm = queryFilterForm(fixture);
     secondForm.form.controls['period_to'].setValue('2026-09-08');
     secondForm.onApply();
-    await runEffectsAndFlush();
+
+    expect(component['viewerKind']()).toBe('loading');
+    fixture.detectChanges(); // genuinely render the loading branch again
+
+    spy.subjects[2].next(mockResult);
+    spy.subjects[2].complete();
+    await Promise.resolve();
+    await Promise.resolve();
 
     const lastCall = spy.calls[spy.calls.length - 1];
     const periodFilter = lastCall.filters?.find((f) => f.id === 'period');
@@ -481,5 +598,48 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
     expect(periodFilter?.operator).toBe('within');
     expect(periodFilter?.value.from).toBeDefined();
     expect(periodFilter?.value.to).toBeDefined();
+  });
+
+  it('the table starts on a page size that is one of the pageSizes options offered to the user', async () => {
+    const spy = makeSpy();
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+
+    component.setExecuteFn(spy.fn);
+    fixture.componentRef.setInput('report', makeReport('server'));
+    fixture.detectChanges();
+    await runEffectsAndFlush();
+    fixture.detectChanges();
+
+    const paginationDebug = fixture.debugElement.query(By.directive(TablePagination));
+    expect(paginationDebug).not.toBeNull();
+    const pageSizeOptions: number[] = (
+      paginationDebug.componentInstance as { pageSizes: () => number[] }
+    ).pageSizes();
+
+    const binding = component['tableBinding']() as unknown as {
+      state: () => { pagination: { pageSize: number } };
+    };
+    const currentPageSize = binding.state().pagination.pageSize;
+
+    // The pageSize the table actually starts on (= the pageSize page 1 was fetched
+    // with) must be selectable from the dropdown — otherwise the selector shows a
+    // value the user never chose and cannot return to after picking another size.
+    expect(pageSizeOptions).toContain(currentPageSize);
+  });
+
+  it('renders no filter form in the forbidden state', async () => {
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+
+    component.setExecuteFn(() => throwError(() => ({ status: 403 })));
+    fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
+    fixture.detectChanges();
+    await runEffectsAndFlush();
+    fixture.detectChanges();
+
+    expect(component['viewerKind']()).toBe('forbidden');
+    const formDebug = fixture.debugElement.query(By.directive(ReportFilterFormComponent));
+    expect(formDebug).toBeNull();
   });
 });
