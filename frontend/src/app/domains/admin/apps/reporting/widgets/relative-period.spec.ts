@@ -31,14 +31,14 @@ describe('resolveRelativePeriod — rolling', () => {
     expect(result.to).toBe(now.toISOString());
   });
 
-  it('rolling months use calendar arithmetic, not a fixed day count', () => {
-    // March 31 minus 1 month: JS `new Date(y, m-1, 31)` overflows February into
-    // March (2026 is not a leap year, so Feb has 28 days) — this documents that
-    // rollover behavior rather than fighting it, same convention as `reportDateRange`.
+  it("rolling months clamp the day to the target month's last day instead of overflowing", () => {
+    // March 31 minus 1 month: a naive `new Date(y, m-1, 31)` would overflow February
+    // into March (2026 is not a leap year, so Feb has 28 days). The resolver must
+    // clamp to Feb 28 instead, same convention as `reportDateRange`.
     const now = new Date(2026, 2, 31, 9, 0, 0); // 2026-03-31 09:00
     const result = resolveRelativePeriod({ mode: 'rolling', amount: 1, unit: 'month' }, now);
 
-    expect(result.from).toBe(new Date(2026, 1, 31, 9, 0, 0).toISOString());
+    expect(result.from).toBe(new Date(2026, 1, 28, 9, 0, 0).toISOString());
     expect(result.to).toBe(now.toISOString());
   });
 
@@ -50,12 +50,21 @@ describe('resolveRelativePeriod — rolling', () => {
     expect(result.to).toBe(now.toISOString());
   });
 
-  it('rolling years subtract amount full years, crossing Feb 29 on a leap year', () => {
+  it("rolling quarters clamp the day to the target month's last day instead of overflowing", () => {
+    // May 31 minus 1 quarter (3 months) lands on February, which has fewer days.
+    const now = new Date(2026, 4, 31, 12, 0, 0); // 2026-05-31 12:00
+    const result = resolveRelativePeriod({ mode: 'rolling', amount: 1, unit: 'quarter' }, now);
+
+    expect(result.from).toBe(new Date(2026, 1, 28, 12, 0, 0).toISOString());
+    expect(result.to).toBe(now.toISOString());
+  });
+
+  it('rolling years clamp Feb 29 to Feb 28 when the target year is not a leap year', () => {
     const now = new Date(2028, 1, 29, 8, 0, 0); // 2028-02-29 (leap year)
     const result = resolveRelativePeriod({ mode: 'rolling', amount: 1, unit: 'year' }, now);
 
-    // 2027 is not a leap year: Feb 29 overflows into March 1.
-    expect(result.from).toBe(new Date(2027, 1, 29, 8, 0, 0).toISOString());
+    // 2027 is not a leap year: Feb 29 clamps to Feb 28 instead of overflowing into March.
+    expect(result.from).toBe(new Date(2027, 1, 28, 8, 0, 0).toISOString());
     expect(result.to).toBe(now.toISOString());
   });
 });
