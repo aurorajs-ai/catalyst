@@ -1,10 +1,10 @@
 ---
 id: T-195
 title: Base sólida y extensible del motor de informes
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 22:40'
-updated_date: '2026-09-25 08:41'
+updated_date: '2026-09-25 09:12'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -96,3 +96,12 @@ Verificación: backend 479 tests, frontend 132 tests, e2e del pipeline 3/3 contr
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #322
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-25 09:12
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
