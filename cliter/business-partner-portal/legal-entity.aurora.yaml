@@ -218,6 +218,23 @@ aggregateProperties:
       Free-form extension attributes for customer-specific or ERP-specific data that does not
       warrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryable
       through indexed filters; promote a key to a real column when it becomes load-bearing.
+  - name: contacts
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-elements-manager
+    relationship:
+      type: one-to-many
+      singularName: contact
+      aggregateName: BusinessPartnerPortalLegalEntityContact
+      modulePath: business-partner-portal/legal-entity-contact
+      key: legalEntityId
+      field: legalEntity
+      avoidConstraint: true
+    description: |
+      One-to-many relationship with the legal entity's contacts (PRD F13). Each contact is a
+      recipient of invoice-processing notices for this legal entity, subscribed to a subset of the
+      closed notice-type catalog. NULL or empty indicates no contacts registered yet.
   - name: createdAt
     type: dateTime
     nullable: true

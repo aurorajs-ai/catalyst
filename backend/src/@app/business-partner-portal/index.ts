@@ -4,6 +4,11 @@ import {
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
 } from './business-partner/index.js';
 import {
+  BusinessPartnerPortalDrizzleLegalEntityContactRepository,
+  BusinessPartnerPortalLegalEntityContactHandlers,
+  BusinessPartnerPortalLegalEntityContactServices,
+} from './legal-entity-contact/index.js';
+import {
   BusinessPartnerPortalDrizzleLegalEntityRepository,
   BusinessPartnerPortalLegalEntityHandlers,
   BusinessPartnerPortalLegalEntityServices,
@@ -70,6 +75,7 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalSalesInvoicePositionHandlers,
   ...BusinessPartnerPortalLegalEntityHandlers,
   ...BusinessPartnerPortalOperationTypeHandlers,
+  ...BusinessPartnerPortalLegalEntityContactHandlers,
 ];
 export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalPaymentModeServices,
@@ -83,6 +89,7 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalSalesInvoicePositionServices,
   ...BusinessPartnerPortalLegalEntityServices,
   ...BusinessPartnerPortalOperationTypeServices,
+  ...BusinessPartnerPortalLegalEntityContactServices,
 ];
 export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePaymentModeRepository,
@@ -96,4 +103,5 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
   BusinessPartnerPortalDrizzleLegalEntityRepository,
   BusinessPartnerPortalDrizzleOperationTypeRepository,
+  BusinessPartnerPortalDrizzleLegalEntityContactRepository,
 ];
