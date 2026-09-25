@@ -391,6 +391,39 @@ describe('DashboardComponent — 6.1 adding a widget creates an item with the de
   });
 });
 
+// Item 4a (SPEC CONFORMITY): the catalog's confirmed configuration must flow through the
+// FULL page-side add path — onWidgetSelected -> configByItemId -> inputsFor's merge (D5) AND
+// the save payload (buildSavePayload) — not just through the pure orchestration helpers
+// tested in isolation above.
+describe('DashboardComponent — onWidgetSelected carries the confirmed config into configByItemId and the save payload (4a)', () => {
+  it('stores the config from a configurable-widget catalog selection and includes it when saving', () => {
+    const widget = makeConfigurableWidget('reporting.report-value');
+    const { component, saveMyLayout } = setupComponent({
+      widgets: [widget],
+      layout: null,
+    });
+
+    component.onWidgetSelected({
+      id: '',
+      layoutId: '',
+      widgetId: 'reporting.report-value',
+      x: 0,
+      y: 0,
+      cols: span.defaultCols,
+      rows: span.defaultRows,
+      config: { version: 1, reportId: 'R9' },
+    });
+
+    const itemId = component.items()[0].id;
+    // Reaches the mounted widget's inputs (D5 merge) — proves configByItemId was updated.
+    expect(component.inputsFor(itemId)?.['config']).toEqual({ version: 1, reportId: 'R9' });
+
+    component.saveLayout();
+    const payload = saveMyLayout.mock.calls[0][0];
+    expect(payload.items[0].config).toEqual({ version: 1, reportId: 'R9' });
+  });
+});
+
 describe('DashboardComponent — 6.1 after save, keeps the layout without re-fetching', () => {
   it('saves the placed widget then leaves edit mode WITHOUT re-fetching (no tile teardown)', () => {
     const { component, fetchMyLayout, saveMyLayout } = setupComponent({

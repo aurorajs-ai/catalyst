@@ -141,6 +141,18 @@ function confirmButton(
     .nativeElement as HTMLButtonElement;
 }
 
+function setPeriodMode(
+  fixture: ComponentFixture<ReportWidgetConfigEditorComponent>,
+  filterKey: string,
+  mode: 'none' | 'rolling' | 'calendar',
+): void {
+  const select = fixture.debugElement.query(
+    By.css(`[data-testid="period-mode-${filterKey}"] select`),
+  ).nativeElement as HTMLSelectElement;
+  select.value = mode;
+  select.dispatchEvent(new Event('change'));
+}
+
 // ── Report picker ────────────────────────────────────────────────────────────
 
 describe('ReportWidgetConfigEditorComponent — report picker', () => {
@@ -269,6 +281,32 @@ describe('ReportWidgetConfigEditorComponent — confirm gating', () => {
       { version: 1, reportId: 'r1', filters: {}, mapping: { columns: ['month'], limit: 10 } },
     ]);
     expect(cancelled).toEqual([]);
+  });
+
+  // Item 4f (SPEC CONFORMITY): "A filter left without a period MUST NOT be sent". The
+  // previous test never TOUCHED the period control, which only proves "untouched = absent" —
+  // it does not prove clearing an ALREADY-configured period actually REMOVES the key (a stale
+  // half-configured entry left behind would be a silent bug this test catches).
+  it('removes the filter key from the confirmed config when its period is cleared back to "none"', () => {
+    const { fixture } = setup('table');
+    fixture.detectChanges();
+    selectReport(fixture, 'r1');
+    fixture.detectChanges();
+    clickCheckbox(fixture.debugElement.query(By.css('[data-testid="table-columns"] hlm-checkbox')));
+    fixture.detectChanges();
+
+    setPeriodMode(fixture, 'createdAt', 'rolling');
+    fixture.detectChanges();
+    setPeriodMode(fixture, 'createdAt', 'none');
+    fixture.detectChanges();
+
+    const confirmed: unknown[] = [];
+    fixture.componentInstance.confirmed.subscribe((v) => confirmed.push(v));
+    confirmButton(fixture).click();
+    fixture.detectChanges();
+
+    expect(confirmed).toHaveLength(1);
+    expect((confirmed[0] as { filters: Record<string, unknown> }).filters).toEqual({});
   });
 });
 
