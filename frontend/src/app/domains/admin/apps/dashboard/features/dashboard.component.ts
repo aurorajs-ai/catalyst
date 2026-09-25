@@ -184,10 +184,21 @@ import { WidgetCatalogDialogImports } from './widget-catalog-dialog.component';
               (delete)="onDelete(item.id)"
             >
               @if (componentFor(item.id); as widgetComponent) {
-                <ng-container
-                  [ngComponentOutlet]="widgetComponent"
-                  [ngComponentOutletInputs]="inputsFor(item.id)"
-                />
+                <!-- Remount key (design D4 "Reconfigure remounts the widget"): NgComponentOutlet
+                     only calls setInput when ngComponentOutletInputs changes — it never
+                     destroys/recreates the component, so a reconfigured widget would otherwise
+                     keep running with its ORIGINAL ngOnInit/refresh state and silently ignore
+                     the new config. Wrapping the outlet in an @for tracked by a per-item revision
+                     number forces Angular to tear down and recreate ONLY this tile's embedded view
+                     (and therefore the outlet + its component) when bumpRemountRevision changes
+                     that entry — every other tile's revision, and its grid-stack-item geometry
+                     (owned by au-dashboard-grid/GridStack, one level up), is untouched. -->
+                @for (rev of remountKeyFor(item.id); track rev) {
+                  <ng-container
+                    [ngComponentOutlet]="widgetComponent"
+                    [ngComponentOutletInputs]="inputsFor(item.id)"
+                  />
+                }
               }
               @if (linkFor(item.id); as link) {
                 <!-- tile-footer projects this into the tile's fixed footer slot, so the
@@ -303,6 +314,16 @@ export default class DashboardComponent implements OnInit {
    */
   private readonly configByItemId = signal<ReadonlyMap<string, unknown>>(new Map());
 
+  /**
+   * Map from grid-item id → remount revision (design D4 "Reconfigure remounts the widget").
+   * Bumped ONLY when a reconfiguration is confirmed for that instance (`onReconfigured`); an
+   * item absent from this map is treated as revision 0. `remountKeyFor` turns this into the
+   * `@for` track key that forces the tile's `NgComponentOutlet` to be destroyed and recreated —
+   * see the template comment beside it. Never bumped on add/delete: a freshly-added item mounts
+   * naturally (its outlet appears for the first time), so there is nothing to remount yet.
+   */
+  private readonly reconfigureRevisionByItemId = signal<ReadonlyMap<string, number>>(new Map());
+
   /** Resolved widget component types, keyed by widget id (lazy-loaded on demand). */
   private readonly resolvedComponents = signal<Map<string, Type<unknown>>>(new Map());
 
@@ -376,6 +397,19 @@ export default class DashboardComponent implements OnInit {
       config: this.configByItemId().get(itemId) ?? null,
       reconfigure: () => this.requestReconfigure(itemId),
     };
+  }
+
+  /**
+   * The `@for` track key for a grid item's projected `NgComponentOutlet` (design D4 "Reconfigure
+   * remounts the widget"). Returns a single-element array so the template's `@for (rev of
+   * remountKeyFor(item.id); track rev)` renders exactly one outlet; when `bumpRemountRevision`
+   * changes the tracked value, Angular destroys the previous embedded view (and its outlet's
+   * component instance) and creates a fresh one, which mounts a NEW instance receiving the
+   * CURRENT `inputsFor(itemId)` (including the just-confirmed config). An item with no recorded
+   * revision yet returns `[0]`, so a widget's first mount is unaffected.
+   */
+  remountKeyFor(itemId: string): readonly number[] {
+    return [this.reconfigureRevisionByItemId().get(itemId) ?? 0];
   }
 
   /**
@@ -484,6 +518,7 @@ export default class DashboardComponent implements OnInit {
    */
   onReconfigured(event: { itemId: string; config: unknown }): void {
     this.mapConfig(event.itemId, event.config);
+    this.bumpRemountRevision(event.itemId);
     this.reconfigureTarget.set(null);
     this.catalogOpen.set(false);
   }
@@ -751,6 +786,15 @@ export default class DashboardComponent implements OnInit {
       } else {
         next.set(itemId, config);
       }
+      return next;
+    });
+  }
+
+  /** Bumps a grid item's remount revision (design D4) — see `remountKeyFor` for why. */
+  private bumpRemountRevision(itemId: string): void {
+    this.reconfigureRevisionByItemId.update((map) => {
+      const next = new Map(map);
+      next.set(itemId, (next.get(itemId) ?? 0) + 1);
       return next;
     });
   }
