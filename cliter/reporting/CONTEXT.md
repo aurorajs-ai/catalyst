@@ -111,8 +111,7 @@ The design explicitly permits SQL-level cross-BC joins inside a `ReportCube` def
 (read-only, declared in `joins[]`). This is NOT a violation of `HR-BRIDGES-001` which
 governs TypeScript imports, not SQL joins.
 
-`tenantColumns` is **optional per alias** (harden-report-engine-extension-points, T-195 —
-supersedes the "every table must declare an entry" rule): declare an entry only for a table
+`tenantColumns` is **optional per alias**: declare an entry only for a table
 that actually carries its own tenant column in its owning bounded context; a pivot, a lookup,
 or a BC declaring `hasTenant: false` (e.g. `production-planning`) gets NO entry and NO tenant
 predicate. The engine still fails closed independently of how many entries are declared —

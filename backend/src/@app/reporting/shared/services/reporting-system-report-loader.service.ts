@@ -26,17 +26,16 @@
  *      by `{ definitionKey, name, isSystem: true }`. Category resolution (cube's
  *      category name → categoryId UUID, falling back to the System category) uses the
  *      DB-resolved map.
- *   3. Delete EVERY orphan report row — system AND user-created (D12; supersedes the
- *      system-only cleanup) — favorites of each deleted row are deleted FIRST (the
- *      pivot FK has no DB-level cascade, `constraints: false`), then the row itself
- *      BY ID (not by `definitionKey + name + isSystem`, which cannot address a user
- *      row unambiguously):
+ *   3. Delete EVERY orphan report row — system AND user-created (D12) — favorites
+ *      of each deleted row are deleted FIRST (the pivot FK has no DB-level cascade,
+ *      `constraints: false`), then the row itself BY ID (not by
+ *      `definitionKey + name + isSystem`, which cannot address a user row unambiguously):
  *      - branch (a): rows whose definitionKey is no longer registered by any cube
  *        (unconditional, system or user), AND
  *      - branch (b): SYSTEM rows of a REGISTERED cube whose `name` is not among that
  *        cube's declared instance names — gated on the cube having fully
  *        seeded/verified its expected set THIS boot, so a transient seeding failure
- *        never wipes a cube's reports. Unchanged from before D12.
+ *        never wipes a cube's reports.
  *      Each deletion is logged individually:
  *      `[SystemReportLoad] Deleted orphan report <id> (definitionKey "<key>", <system|user>).`
  *

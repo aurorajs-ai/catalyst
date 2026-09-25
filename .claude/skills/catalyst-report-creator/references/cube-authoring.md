@@ -136,8 +136,7 @@ cannot justify it from the schema, stop and ask the user — golden rule of the 
 
 ## 6. tenantColumns (declare only where a tenant column actually exists — D1)
 
-`tenantColumns` is **optional per alias** (supersedes the old "every table must declare an
-entry" rule, BR-REPORT-001 derogated): declare an entry ONLY for a table that carries its
+`tenantColumns` is **optional per alias**: declare an entry ONLY for a table that carries its
 OWN tenant column in its owning bounded context. A table with none — a pivot, a lookup, or
 a whole BC declaring `hasTenant: false` in its YAML (e.g. `production-planning`) — gets NO
 entry and the engine adds NO predicate for it. This is what makes a cube over a
@@ -159,9 +158,9 @@ Verify per table, never guess: open the owning BC's Drizzle schema / YAML and ch
 it actually has a tenant column (`d_tenants` is `uuid[]` on IAM tables, but other BCs may
 differ or have none at all). A pivot or lookup that DOES have its own tenant column still
 needs its own entry; one that does NOT gets none — do not fabricate a "transitive" entry
-pointing at another table's column (the old convention): with the current rule, an alias
-you don't scope simply gets no predicate, and the primary table's own entry (if it has one)
-already scopes the join through the SQL join condition.
+pointing at another table's column: an alias you don't scope simply gets no predicate, and
+the primary table's own entry (if it has one) already scopes the join through the SQL join
+condition.
 
 ## 6a. Declared filters and the operator registry
 
