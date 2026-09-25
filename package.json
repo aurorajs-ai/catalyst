@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@12.5.1",
   "scripts": {
-    "dev": "bash scripts/worktree-link.sh && concurrently -n core,back,front -c magenta,blue,green \"pnpm core:dev\" \"pnpm back:dev\" \"pnpm front:dev\"",
+    "dev": "bash scripts/worktree-link.sh && tsx scripts/dev.ts",
     "core:dev": "pnpm --filter @aurorajs.dev/core-back start:dev",
     "core:test": "pnpm --filter @aurorajs.dev/core-back test",
     "core:build": "pnpm --filter @aurorajs.dev/core-back build",
@@ -57,7 +57,8 @@
     "release:core-back": "tsx scripts/release-core-back.ts",
     "release:core-front": "tsx scripts/release-core-front.ts",
     "release:cli": "tsx scripts/release-cli.ts",
-    "test:release-helpers": "node --import tsx --test \"scripts/release-helpers.test.ts\""
+    "test:release-helpers": "node --import tsx --test \"scripts/release-helpers.test.ts\"",
+    "test:dev-ports": "node --import tsx --test \"scripts/dev-ports.test.ts\""
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.2",
