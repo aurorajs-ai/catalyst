@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
   type OnDestroy,
   type OnInit,
@@ -28,6 +29,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { hlm } from '@spartan-ng/helm/utils';
+import type { Subscription } from 'rxjs';
 import {
   FinishEventFlowService,
   GramsToKgPipe,
@@ -317,6 +319,9 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
 
+  /** In-flight `getEventsForPositions` request, so a late response for a stale id set can never overwrite a newer one. */
+  private eventsSubscription: Subscription | undefined;
+
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.ProductionPlanning' },
     { translation: 'navigation.ProductionDashboard' },
@@ -359,7 +364,11 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
   constructor() {
     effect(() => {
       this.liveIdsKey();
-      this.refreshEvents();
+      // The effect must re-run ONLY on a set change (liveIdsKey, tracked above) —
+      // refreshEvents() also reads liveIds() to build the query, and that read
+      // must NOT be tracked, or every `positions:refresh` push (a new array,
+      // same set) would re-trigger this effect too.
+      untracked(() => this.refreshEvents());
     });
   }
 
@@ -436,14 +445,20 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Reloads the events of ALL the operator's live positions (BR-PROD-EVENT-002). With none, skips the query and clears the list. */
+  /**
+   * Reloads the events of ALL the operator's live positions (BR-PROD-EVENT-002).
+   * With none, skips the query and clears the list. Cancels any in-flight request
+   * first — otherwise a late response for a stale id set could overwrite a newer one.
+   */
   private refreshEvents(): void {
+    this.eventsSubscription?.unsubscribe();
     const positionIds = this.liveIds();
     if (positionIds.length === 0) {
+      this.eventsSubscription = undefined;
       this.events.set([]);
       return;
     }
-    this.dashboardService
+    this.eventsSubscription = this.dashboardService
       .getEventsForPositions(positionIds)
       .subscribe((events) => this.events.set(events));
   }

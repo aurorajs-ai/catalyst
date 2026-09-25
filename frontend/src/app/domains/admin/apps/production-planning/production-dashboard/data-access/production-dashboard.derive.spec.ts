@@ -42,12 +42,19 @@ describe('buildDashboardEventsConstraint', () => {
     });
   });
 
-  it('should declare the relations needed by the event-list cards', () => {
+  it('should declare the relations needed by the event-list cards, including the nested product path', () => {
     const constraint = buildDashboardEventsConstraint(['pos-1'], new Date());
     expect(constraint.relations).toEqual({
       room: true,
       process: true,
       equipment: true,
+      productionOrderPosition: {
+        relations: {
+          productionOrderHeader: {
+            relations: { product: true },
+          },
+        },
+      },
     });
   });
 });
