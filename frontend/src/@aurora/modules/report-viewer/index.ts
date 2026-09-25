@@ -28,6 +28,7 @@ export type {
   ReportFilterValue,
   ReportFilterWidget,
   ReportResultFE,
+  ReportResultMode,
   ReportSort,
   TooLargeResultFE,
   ViewerState,
