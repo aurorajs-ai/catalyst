@@ -147,6 +147,15 @@ describe('IamUpdateTenantsHandler — managed record guard (T-201 design D4)', (
     await handler.main({ isActive: true }, buildCaller(), { where: { id: { in: ['x'] } } });
 
     expect(updateService.main).toHaveBeenCalledTimes(1);
+    // Removing or bypassing the guard would collapse this into a SINGLE getService call (the
+    // final read alone) — asserting the FIRST call's exact shape proves the offender check ran.
+    expect(getService.main).toHaveBeenNthCalledWith(
+      1,
+      { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] }, limit: 1 },
+      undefined,
+      undefined,
+    );
+    expect(getService.main).toHaveBeenCalledTimes(2);
   });
 
   it('proceeds when the caller declares the SAME identity as every matched managed row', async () => {
@@ -207,5 +216,56 @@ describe('IamUpdateTenantsHandler — managed record guard (T-201 design D4)', (
       limit: 1,
     });
     expect(offenderConstraint).toEqual({});
+  });
+});
+
+describe('IamUpdateTenantsHandler — managedBy readonly guard (T-201)', () => {
+  let handler: IamUpdateTenantsHandler;
+  let updateService: { main: Mock };
+  let getService: { main: Mock };
+  let eventEmitter: { emit: Mock };
+
+  /**
+   * Asserting only the exception class would also pass for any other 400 (a type or
+   * null-element failure); the message binds the assertion to the readonly gate
+   * (`buildReadonlyFieldRejectedMessage` in `type-handler.types.ts`).
+   */
+  const readonlyRejection = (field: string) => ({
+    response: {
+      message: expect.arrayContaining([
+        expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+      ]),
+    },
+  });
+
+  beforeEach(async () => {
+    updateService = { main: vi.fn().mockResolvedValue(undefined) };
+    getService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamUpdateTenantsHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: IamUpdateTenantsService, useValue: updateService },
+        { provide: IamGetTenantsService, useValue: getService },
+      ],
+    }).compile();
+
+    handler = module.get<IamUpdateTenantsHandler>(IamUpdateTenantsHandler);
+  });
+
+  // managedBy is a derived, server-only column (T-201 design D2) — no bulk-update path may
+  // reassign it.
+  it('rejects a client-supplied managedBy on bulk update', async () => {
+    const payload = {
+      isActive: true,
+      managedBy: 'client-hacked',
+    } as IamUpdateTenantsInput;
+
+    await expect(
+      handler.main(payload, buildCaller(), { where: { id: { in: ['x'] } } }),
+    ).rejects.toMatchObject(readonlyRejection('managedBy'));
+    expect(updateService.main).not.toHaveBeenCalled();
   });
 });

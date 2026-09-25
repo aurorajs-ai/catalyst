@@ -287,6 +287,21 @@ describe('IamUpdateAccountsHandler', () => {
     expect(updateService.main).not.toHaveBeenCalled();
   });
 
+  // managedBy is a derived, server-only column (T-201 design D2) — no bulk-update path may
+  // reassign it, so `readOnly: true` on the field schema rejects it uniformly with the other
+  // derived columns above.
+  it('rejects a client-supplied managedBy on bulk update', async () => {
+    const payload = {
+      ...buildPayload(),
+      managedBy: 'client-hacked',
+    } as IamUpdateAccountsInput;
+
+    await expect(handler.main(payload, { where: { id: { in: ['x'] } } })).rejects.toMatchObject(
+      readonlyRejection('managedBy'),
+    );
+    expect(updateService.main).not.toHaveBeenCalled();
+  });
+
   // A bulk update has no per-account "existing" row to recompute dTenants against (unlike
   // create/update-by-id, which read one account and expand its tenant tree). Letting
   // hasAddChildTenants through here would flip the flag on every matched account with no
@@ -335,6 +350,20 @@ describe('IamUpdateAccountsHandler', () => {
         response: { translation: 'iam.error.managedRecordLockedBulk' },
       });
       expect(updateService.main).not.toHaveBeenCalled();
+
+      // The decide step ($count) compiles WHERE only, so it is immune to limit/offset from
+      // either channel — the handler forwards `constraint` to it unmodified, on purpose. Only
+      // the describe read (below) must strip the windowing keys before using it.
+      expect(countService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] } },
+        { limit: 0 },
+        undefined,
+      );
+      expect(getService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] }, limit: 1 },
+        {},
+        undefined,
+      );
     });
 
     it('still rejects with a large constraint offset — pagination cannot hide a managed record', async () => {
@@ -353,6 +382,17 @@ describe('IamUpdateAccountsHandler', () => {
         response: { translation: 'iam.error.managedRecordLockedBulk' },
       });
       expect(updateService.main).not.toHaveBeenCalled();
+
+      expect(countService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] } },
+        { offset: 999999 },
+        undefined,
+      );
+      expect(getService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] }, limit: 1 },
+        {},
+        undefined,
+      );
     });
 
     it('proceeds when the filter matches only IAM-managed rows (managedBy = null)', async () => {
@@ -362,6 +402,13 @@ describe('IamUpdateAccountsHandler', () => {
       await handler.main(buildPayload({ isActive: true }), { where: { id: { in: ['x'] } } });
 
       expect(updateService.main).toHaveBeenCalledTimes(1);
+      // `updateService` alone would still pass with the guard removed entirely — asserting the
+      // offender check ran with the expected filter proves the guard actually fired.
+      expect(countService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] } },
+        undefined,
+        undefined,
+      );
     });
 
     it('proceeds when the caller declares the SAME identity as every matched managed row', async () => {

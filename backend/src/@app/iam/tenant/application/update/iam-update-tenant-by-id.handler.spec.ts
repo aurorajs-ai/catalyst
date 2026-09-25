@@ -320,3 +320,57 @@ describe('IamUpdateTenantByIdHandler — managed record guard (T-201 design D3)'
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 });
+
+describe('IamUpdateTenantByIdHandler — managedBy readonly guard (T-201)', () => {
+  let handler: IamUpdateTenantByIdHandler;
+  let updateByIdService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
+
+  /**
+   * Asserting only the exception class would also pass for any other 400 (a type or
+   * null-element failure); the message binds the assertion to the readonly gate
+   * (`buildReadonlyFieldRejectedMessage` in `type-handler.types.ts`).
+   */
+  const readonlyRejection = (field: string) => ({
+    response: {
+      message: expect.arrayContaining([
+        expect.stringMatching(new RegExp(`^${field}: property is readonly`)),
+      ]),
+    },
+  });
+
+  beforeEach(async () => {
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(buildExisting()) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamUpdateTenantByIdHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: IamUpdateTenantByIdService, useValue: updateByIdService },
+        { provide: IamFindTenantByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
+      ],
+    }).compile();
+
+    handler = module.get<IamUpdateTenantByIdHandler>(IamUpdateTenantByIdHandler);
+  });
+
+  // managedBy is a derived, server-only column (T-201 design D2) — a client cannot reassign it
+  // through an update-by-id request either.
+  it('rejects a client-supplied managedBy on update', async () => {
+    const payload = {
+      ...buildPayload(),
+      managedBy: 'client-hacked',
+    } as IamUpdateTenantByIdInput;
+
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('managedBy'),
+    );
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+});

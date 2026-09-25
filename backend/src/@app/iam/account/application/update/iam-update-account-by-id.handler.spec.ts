@@ -226,6 +226,20 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
+  // managedBy is a derived, server-only column (T-201 design D2) — a client cannot reassign it
+  // through an update-by-id request either.
+  it('rejects a client-supplied managedBy on update', async () => {
+    const payload = {
+      ...buildPayload(),
+      managedBy: 'client-hacked',
+    } as IamUpdateAccountByIdInput;
+
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('managedBy'),
+    );
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
   it('persists only the direct tenantIds and expands descendants into dTenants when hasAddChildTenants is true', async () => {
     getTenantsService.main.mockResolvedValueOnce([
       { id: T_ROOT, parentId: null },
