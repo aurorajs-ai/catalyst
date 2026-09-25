@@ -3,10 +3,10 @@ id: T-199
 title: >-
   Widgets del dashboard que consumen los datos de un informe elegido por el
   usuario
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 09:09'
-updated_date: '2026-09-25 20:19'
+updated_date: '2026-09-25 20:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -69,4 +69,24 @@ Evidencia de los criterios (rama task/T-199, verificación de conformidad 7.2 + 
 Límite conocido (teórico, sin incidente): la comparación del widget Dato empareja la fila anterior por TODAS sus dimensiones; en un informe agrupado por una dimensión de tiempo (p. ej. mes) nunca coincide y se ve 'comparación no disponible'. Hoy no existe ningún cubo con dimensión temporal. Punto de entrada: findComparisonRow en frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts.
 
 PR #326 abierta a main (https://github.com/avvale/aurora-catalyst/pull/326). DoD: tests acotados en verde (backend con `npx vitest run src/@app/dashboard/` desde backend/, porque `pnpm --filter aurora-back test -- ruta` ejecuta la suite entera); Prettier limpio en los ficheros escritos a mano (solo fallan 4 generados); hr:lint-barrels sin violaciones nuevas; espejo del packager regenerado y test:packager 264/264. Pendiente tras el merge: archivar el change y promover sus 3 reglas (tarea 8.1) en una PR aparte.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #326
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-25 20:26
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
