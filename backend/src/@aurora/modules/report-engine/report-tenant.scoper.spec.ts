@@ -242,9 +242,9 @@ describe('ReportTenantScoper', () => {
     });
 
     it('W1: array predicate is col && :bind (no ARRAY[] wrapper that causes uuid[][])', () => {
-      // `col && ARRAY[:bind]` would bind a JS array as uuid[][] against a uuid[]
-      // column — a Postgres type mismatch. Design D3 specifies `tenant_col && :dTenants`
-      // with the array bound directly, no ARRAY[] constructor wrapper.
+      // Bug: old code emitted `col && ARRAY[:bind]`. When Sequelize binds a JS array
+      // to that placeholder, Postgres sees uuid[] && uuid[][] — a type mismatch error.
+      // Design D3 specifies `tenant_col && :dTenants` with the array bound directly.
       const result = scoper.buildPredicates(arrayTenantCube, account);
 
       expect(result.predicates[0]).not.toContain('ARRAY[');
