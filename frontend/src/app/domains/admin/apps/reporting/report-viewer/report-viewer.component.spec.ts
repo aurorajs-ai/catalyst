@@ -27,6 +27,15 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ReportViewerComponent } from './report-viewer.component';
 
+// ── FilterDescriptor fixture (design D8) ─────────────────────────────────────
+
+const periodDescriptor = {
+  id: 'period',
+  label: 'Periodo',
+  widget: 'dateRange' as const,
+  operators: ['within' as const],
+};
+
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
 const mockResult: ExecuteReportResultFE = {
@@ -38,7 +47,10 @@ const mockResult: ExecuteReportResultFE = {
   meta: { total: 1, mode: 'server' },
 };
 
-function makeReport(resultMode: 'client' | 'server'): ReportDefinition {
+function makeReport(
+  resultMode: 'client' | 'server',
+  filterDescriptors: ReportDefinition['filterDescriptors'] = [],
+): ReportDefinition {
   return {
     id: 'r1',
     definitionKey: 'reporting.pilot',
@@ -47,6 +59,7 @@ function makeReport(resultMode: 'client' | 'server'): ReportDefinition {
     category: { id: 'cat-test', name: 'Test', color: '#71717a' },
     resultMode,
     columns: mockResult.columns,
+    filterDescriptors,
   };
 }
 
@@ -137,6 +150,59 @@ describe('ReportViewerComponent — mode dispatch', () => {
       // Even if it somehow existed, executeFn would not be called again.
       expect(spy.calls.length).toBeGreaterThan(callsAfterInit);
     });
+
+    it('forwards binding.state().sorting as sort (no rowId fallback) on refetch', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const binding = component['tableBinding']() as unknown as {
+        refetch: () => Promise<void>;
+        sort: { set: (s: { id: string; desc: boolean }[]) => void };
+      };
+      binding.sort.set([{ id: 'total', desc: true }]);
+      await binding.refetch();
+
+      const lastCall = spy.calls[spy.calls.length - 1];
+      // Raw TanStack SortingState — no 'rowId' entry (query.order's fallback column
+      // is not a cube key and would fail the engine's whitelist validation).
+      expect(lastCall.sort).toEqual([{ id: 'total', desc: true }]);
+      expect(lastCall.sort?.some((s) => s.id === 'rowId')).toBe(false);
+    });
+
+    it('keeps the applied filters across page changes', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const appliedFilters = [
+        {
+          id: 'period',
+          operator: 'within' as const,
+          value: { from: '2026-09-01T00:00:00.000Z', to: '2026-09-08T00:00:00.000Z' },
+        },
+      ];
+      component['onFiltersChange'](appliedFilters);
+      await runEffectsAndFlush();
+
+      // A subsequent page change (refetch via the paginate closure) must still
+      // carry the SAME applied filters, not just the initial fetch.
+      const binding = component['tableBinding']() as unknown as { refetch: () => Promise<void> };
+      await binding.refetch();
+
+      const lastCall = spy.calls[spy.calls.length - 1];
+      expect(lastCall.filters).toEqual(appliedFilters);
+    });
   });
 
   // ── Client mode ─────────────────────────────────────────────────────────────
@@ -175,6 +241,32 @@ describe('ReportViewerComponent — mode dispatch', () => {
       await runEffectsAndFlush();
 
       expect(spy.calls.length).toBe(callsAfterInit);
+    });
+
+    it('re-executes with the new filters when Apply is triggered (onFiltersChange)', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('client', [periodDescriptor]));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const callsAfterInit = spy.calls.length;
+
+      const appliedFilters = [
+        {
+          id: 'period',
+          operator: 'within' as const,
+          value: { from: '2026-09-01T00:00:00.000Z', to: '2026-09-08T00:00:00.000Z' },
+        },
+      ];
+      component['onFiltersChange'](appliedFilters);
+      await runEffectsAndFlush();
+
+      expect(spy.calls.length).toBeGreaterThan(callsAfterInit);
+      expect(spy.calls[spy.calls.length - 1].filters).toEqual(appliedFilters);
     });
   });
 });

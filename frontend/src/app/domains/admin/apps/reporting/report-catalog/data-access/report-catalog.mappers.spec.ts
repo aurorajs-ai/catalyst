@@ -2,16 +2,16 @@
  * Unit tests for report-catalog.mappers.ts
  *
  * What is tested here (no Angular, no Apollo):
- *   - mapGqlCatalogToReportDefinitions: maps backend ReportingReport rows
+ *   - mapGqlCatalogToReportDefinitions: maps backend ReportingCatalogReport rows
+ *     (design D8 — the catalog read-model type, NOT the persisted ReportingReport)
  *     from the catalog query → ReportDefinition[] (frontend type).
  *
- * What is deferred to a live-env smoke test:
- *   - The actual GraphQL query call (requires running Angular app + GraphQL server).
- *
- * Backend contract (Phase 3 — 2026-07-01):
- *   ReportingReport { id, definitionKey, name, description,
- *     category { id name color }, owner, updateFrequency, selection,
- *     isSystem, accountId, visibility, tenantId, lastRunAt, lastRowCount }
+ * Backend contract (design D8):
+ *   ReportingCatalogReport { id, definitionKey, name, description,
+ *     category { id name color }, owner, updateFrequency,
+ *     isSystem, visibility, lastRunAt, lastRowCount, favorites,
+ *     resultMode, filterDescriptors { id label widget operators } }
+ *   No `selection` field — execution is by report instance now (design D2).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -30,12 +30,15 @@ const rowFull: GqlCatalogReport = {
   category: { id: 'cat-1', name: 'Ventas', color: '#f97316' },
   owner: 'Equipo Comercial',
   updateFrequency: 'Diario',
-  selection: { dimensions: ['region'], measures: ['total'] },
   lastRunAt: '2026-06-28T10:00:00.000Z',
   lastRowCount: 42,
   isSystem: true,
   visibility: 'public',
   favorites: [],
+  resultMode: 'server',
+  filterDescriptors: [
+    { id: 'period', label: 'Periodo', widget: 'dateRange', operators: ['within'] },
+  ],
 };
 
 const rowMinimal: GqlCatalogReport = {
@@ -46,12 +49,13 @@ const rowMinimal: GqlCatalogReport = {
   category: { id: 'cat-2', name: 'RRHH', color: '#8b5cf6' },
   owner: null,
   updateFrequency: null,
-  selection: null,
   lastRunAt: null,
   lastRowCount: null,
   isSystem: false,
   visibility: 'private',
   favorites: null,
+  resultMode: 'client',
+  filterDescriptors: [],
 };
 
 /** Row where the current account has favorited this report. */
@@ -73,12 +77,13 @@ const rowNullCategory: GqlCatalogReport = {
   category: null,
   owner: null,
   updateFrequency: null,
-  selection: null,
   lastRunAt: null,
   lastRowCount: null,
   isSystem: true,
   visibility: 'public',
   favorites: [],
+  resultMode: 'client',
+  filterDescriptors: [],
 };
 
 // ---------------------------------------------------------------------------
@@ -102,7 +107,6 @@ describe('mapGqlCatalogToReportDefinitions', () => {
 
   it('maps category.color from the wire (D4 — not from CATEGORY_COLORS map)', () => {
     const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
-    // category is non-null here (rowFull provides it) — assert it is defined before accessing
     expect(def.category).toBeDefined();
     expect(def.category?.color).toBe('#f97316');
     expect(def.category?.name).toBe('Ventas');
@@ -144,32 +148,28 @@ describe('mapGqlCatalogToReportDefinitions', () => {
     expect(def.lastRowCount).toBeUndefined();
   });
 
-  it('maps selection.dimensions and measures when present', () => {
+  it('maps resultMode from the wire (D8) — not hardcoded', () => {
+    const [defServer, defClient] = mapGqlCatalogToReportDefinitions([rowFull, rowMinimal]);
+    expect(defServer.resultMode).toBe('server');
+    expect(defClient.resultMode).toBe('client');
+  });
+
+  it('maps filterDescriptors from the wire (D8)', () => {
     const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
-    expect(def.selection?.dimensions).toEqual(['region']);
-    expect(def.selection?.measures).toEqual(['total']);
+    expect(def.filterDescriptors).toEqual([
+      { id: 'period', label: 'Periodo', widget: 'dateRange', operators: ['within'] },
+    ]);
   });
 
-  it('maps null selection to undefined', () => {
+  it('maps an empty filterDescriptors array when the cube declares none', () => {
     const [def] = mapGqlCatalogToReportDefinitions([rowMinimal]);
-    expect(def.selection).toBeUndefined();
+    expect(def.filterDescriptors).toEqual([]);
   });
 
-  it('always sets columns to empty array (derived at runtime from execution result)', () => {
+  it('always sets columns to an empty array (derived at runtime from the execution result)', () => {
     const [defFull, defMinimal] = mapGqlCatalogToReportDefinitions([rowFull, rowMinimal]);
     expect(defFull.columns).toEqual([]);
     expect(defMinimal.columns).toEqual([]);
-  });
-
-  it('always sets resultMode to "client" (resolved at runtime from execution result)', () => {
-    const [defFull, defMinimal] = mapGqlCatalogToReportDefinitions([rowFull, rowMinimal]);
-    expect(defFull.resultMode).toBe('client');
-    expect(defMinimal.resultMode).toBe('client');
-  });
-
-  it('does NOT set filterDescriptors (derived from execution result)', () => {
-    const [def] = mapGqlCatalogToReportDefinitions([rowFull]);
-    expect(def.filterDescriptors).toBeUndefined();
   });
 
   it('returns empty array for empty input', () => {
@@ -182,8 +182,6 @@ describe('mapGqlCatalogToReportDefinitions', () => {
     // and crash the entire catalog mapping for all reports.
     expect(() => mapGqlCatalogToReportDefinitions([rowNullCategory])).not.toThrow();
     const [def] = mapGqlCatalogToReportDefinitions([rowNullCategory]);
-    // category maps to undefined (no fallback object — the grouping and color
-    // helpers in the component apply their own fallback via category?.name ?? 'Sin categoría').
     expect(def.category).toBeUndefined();
   });
 
