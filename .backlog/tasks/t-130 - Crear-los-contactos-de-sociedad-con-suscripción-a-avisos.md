@@ -4,7 +4,7 @@ title: Crear los contactos de sociedad con suscripción a avisos
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-25 08:38'
+updated_date: '2026-09-25 08:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -56,8 +56,8 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -93,5 +93,10 @@ Corrige el motivo y mueve la tarea a Queued para reintentar en la misma rama.
 created: 2026-09-25 08:22
 ---
 Respuesta al bloqueo (2026-09-25): el intento 1 agotó los 120 turnos con el trabajo casi completo; la rama task/T-130 (2f966a1da) lo conserva. Las rutas de packages/cli/dist/ son salida de build ignorada por git y no están en la rama: no requieren acción. Para el reintento: 1) no reescribas lo ya generado, parte del estado de la rama y ve a las comprobaciones pendientes. 2) backend/src/@api/graphql.ts es un fichero generado y el intento 1 lo reformateó con Prettier (comillas y sangría): devuélvelo al formato del generador, de modo que el diff contra main solo contenga los tipos de LegalEntityContact. No pases Prettier sobre ese fichero. 3) Ejecuta los comandos desde la raíz del slot, sin cd ni cadenas con &&: el intento 1 perdió 11 turnos por permisos denegados. 4) Marca cada criterio de aceptación con su evidencia, incluidos catalyst generate sin .origin y pnpm db:check.
+---
+
+created: 2026-09-25 08:39
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/321
 ---
 <!-- COMMENTS:END -->
