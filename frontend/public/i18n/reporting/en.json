@@ -36,6 +36,47 @@
   "error": {
     "invalidCategoryColor": "The category colour must be a valid hex code (e.g. #f97316)."
   },
+  "widgetEditor": {
+    "Cancel": "Cancel",
+    "CatalogLoadError": "Could not load the report catalog. Please try again.",
+    "ChartType": {
+      "Bar": "Bar",
+      "Line": "Line"
+    },
+    "ChartTypeLabel": "Chart type",
+    "ColumnsLabel": "Columns",
+    "CompareLabel": "Compare with the previous period",
+    "Confirm": "Confirm",
+    "LimitLabel": "Row limit",
+    "PeriodAmountLabel": "Amount",
+    "PeriodMode": {
+      "Calendar": "Calendar period",
+      "None": "No period",
+      "Rolling": "Rolling period"
+    },
+    "PeriodOffset": {
+      "Current": "Current, to date",
+      "Previous": "Previous, complete"
+    },
+    "PeriodOffsetLabel": "Period",
+    "PeriodUnit": {
+      "day": "Day",
+      "month": "Month",
+      "quarter": "Quarter",
+      "week": "Week",
+      "year": "Year"
+    },
+    "PeriodUnitLabel": "Unit",
+    "PeriodsTitle": "Periods",
+    "ProbeError": "Could not load the report's columns. Please try again.",
+    "ProbeLoading": "Loading the report's columns…",
+    "ReportLabel": "Report",
+    "RowIndexLabel": "Row",
+    "SelectColumnPlaceholder": "Select a column",
+    "SelectReportPlaceholder": "Select a report",
+    "SeriesXLabel": "X axis (dimension)",
+    "SeriesYLabel": "Y axis (measures)"
+  },
   "report": {
     "AccountId": "AccountId",
     "CategoryId": "CategoryId",
