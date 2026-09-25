@@ -15,7 +15,7 @@ description: >
 license: MIT
 metadata:
   author: aurora
-  version: '1.0'
+  version: '2.0'
   triggers:
     - reporte
     - informe
@@ -42,8 +42,9 @@ The reporting engine (`backend/src/@aurora/modules/report-engine/`, hand-written
 executes reports from two artifacts:
 
 - A **cube** (`ReportCube`) is a compile-time whitelist written in TypeScript: fact table,
-  joins, allowed dimensions, allowed measures, tenant columns, required permissions. It is
-  code, reviewed by PR — never a DB row. Each BC keeps its cubes in
+  joins, allowed dimensions, allowed measures (`aggregate` or `ratio`, see below), optional
+  declared filters, tenant columns, required permissions. It is code, reviewed by PR — never
+  a DB row. Each BC keeps its cubes in
   `backend/src/@app/<bc>/<module>/infrastructure/cubes/*.cube.ts` and registers them via
   `ReportEngineModule.forFeature([...])` in its generated `@api` module (inside the
   "MANUALLY MAINTAINED" section of the header — edit it directly, `.origin` reconciles).
@@ -54,15 +55,27 @@ executes reports from two artifacts:
   boot by `ReportingSystemReportLoaderService`, invoked from the generated
   `@api/reporting/reporting.seeder.ts`. Ad-hoc user instances created through the admin
   CRUD exist but are out of this skill's scope.
+- **Execution is by instance, not by cube**: the `executeReport` GraphQL/REST input carries
+  a `reportId` (the stored row's id) plus runtime-only `filters`/`sort`/`pagination` — never
+  a client-supplied `definitionKey` or `selection`. The handler loads the row, applies the
+  same row-visibility rule the catalog listing enforces (tenant scope + `isSystem`/owner —
+  `reportingIsReportVisible`), and forwards the row's OWN `definitionKey` + `selection` to
+  the engine, which merges them with the runtime params (a runtime filter replaces the
+  stored one with the same id; a non-empty runtime sort replaces the stored sort). A missing
+  id and a row the caller cannot see produce the identical not-found error — execution never
+  reveals a report outside the caller's catalog.
 
-Engine guarantees you rely on (do not re-implement them): tenant scoping of every cube
-table (BR-REPORT-001), selection validation against the whitelist, join-cardinality guard
-for unsafe aggregations. Declared `systemReports` are validated at **boot** by
-`validateCubeRegistration` — an invalid selection, a missing `tenantColumns` entry, OR a
-cube declaring **zero** `systemReports` (BR-REPORT: system-report-required) prevents the
-app from starting. There is no runtime fallback: unlike the old auto-generated minimal
-instance, a cube with no declared `systemReports` fails registration instead of falling
-back to a fabricated default — fail at registration, not at runtime.
+Engine guarantees you rely on (do not re-implement them): tenant scoping per DECLARED tenant
+column (an alias with no entry gets no predicate — see the tenant rule below), selection
+validation against the whitelist (including filter operator/value checks via the operator
+registry), join-cardinality guard for unsafe aggregations (ratio measures included, via
+their base measures). Declared `systemReports` are validated at **boot** by
+`validateCubeRegistration` — an invalid selection, a duplicate key across
+dimensions/measures/filters, a ratio referencing an unknown or non-aggregate measure, a
+declared filter whose operator/widget mismatch, OR a cube declaring **zero**
+`systemReports` (BR-REPORT: system-report-required) prevents the app from starting. There
+is no runtime fallback: a cube with no declared `systemReports` fails registration instead
+of falling back to a fabricated default — fail at registration, not at runtime.
 
 ## Step 0 — Inventory (always, before answering anything)
 
@@ -115,9 +128,14 @@ with a proposed default** so the user can just confirm. Mandatory gaps when the 
 missing:
 
 1. **Fact table / entity** — which BC owns the data; what does one row represent (grain)?
-2. **Dimensions and measures** — exact groupings and aggregations.
-3. **Filters** — knowing today's limit: a measure filter compiles to `HAVING >= value`
-   only; no other operator exists yet.
+2. **Dimensions and measures** — exact groupings and aggregations. A ratio (e.g. "kg per
+   hour") is a `kind: 'ratio'` measure over two existing `aggregate` measures — see
+   "Measure kinds" below; it is NOT a third dimension.
+3. **Filters** — the registry has exactly three operators today: `eq` on a dimension,
+   `gte` on a measure, `within` (a half-open date/instant range) on a declared filter
+   with widget `dateRange`. A need that maps to one of these needs no new engine code; a
+   genuinely new comparison (e.g. `lte`, `in`) is a new registry entry — see "Operator
+   registry" below, and treat it as a deliberate extension, not a default.
 4. **Category** — existing one, or new (a new one needs a color in `CATEGORY_PALETTE`,
    see the seed).
 5. **Result mode** — `client` (all rows up to `REPORT_CLIENT_ROW_CAP`, default 50 000;
@@ -150,7 +168,9 @@ export const accountsByRoleCube: ReportCube = {
       selection: {
         dimensions: ['role'],
         measures: ['total_accounts'],
-        filters: [{ id: 'is_active', value: true }],
+        // Filter shape is { id, operator, value } — value is a flat object whose
+        // fields depend on the operator (see "Operator registry" below).
+        filters: [{ id: 'is_active', operator: 'eq', value: { boolean: true } }],
         sort: [{ id: 'total_accounts', desc: true }],
       },
     },
@@ -177,8 +197,9 @@ Read `references/cube-authoring.md` for the full walkthrough (annotated skeleton
 columns, cardinality, permissions, display, registration). Condensed checklist:
 
 - [ ] Key `<bc>.<context>.<name>`; file `backend/src/@app/<bc>/<module>/infrastructure/cubes/<name>.cube.ts`
-- [ ] `tenantColumns` entry for **every** alias (fact table + every join), transitive for
-      pivots/lookups without their own tenant column
+- [ ] `tenantColumns` entry ONLY for the aliases that carry their OWN tenant column,
+      verified in the owning BC's Drizzle schema/YAML — a table with none (a pivot, a
+      lookup, or a BC declaring `hasTenant: false`) gets no entry at all (D1)
 - [ ] Every join declares `cardinality` (`one`/`many`) with a comment justifying it
 - [ ] `requiredPermissions` uses only permissions already seeded by the owning BCs
 - [ ] `display` values are serializable only — never functions
@@ -189,6 +210,85 @@ columns, cardinality, permissions, display, registration). Condensed checklist:
       cube with no explicit instance requested yet, emit the same useful default as
       before, now visible in the file at authoring time:
       `{ name: '<Display name>', selection: { dimensions: [<firstDimensionKey>], measures: [<firstMeasureKey>] } }`
+
+## Measure kinds
+
+A measure is either:
+
+- `kind: 'aggregate'` — today's shape: `aggregateFunction` over an `expression` of a
+  `tableAlias`. Compiles `FN(expression)`.
+- `kind: 'ratio'` — a rate over two `aggregate` measures of the SAME cube, referenced by
+  their KEYS (not SQL expressions): `numerator` and `denominator`. Compiles
+  `(numerator)::numeric / NULLIF((denominator)::numeric, 0)` — the `::numeric` casts avoid
+  Postgres integer/bigint division truncation, and `NULLIF` turns a zero denominator into
+  `NULL` instead of an error.
+
+```ts
+measures: [
+  { kind: 'aggregate', key: 'kilos', expression: 'evt.total_weight / 1000.0', tableAlias: 'evt', aggregateFunction: 'SUM' },
+  { kind: 'aggregate', key: 'hours', expression: 'evt.total_duration / 3600.0', tableAlias: 'evt', aggregateFunction: 'SUM' },
+  { kind: 'ratio', key: 'kg_per_hour', numerator: 'kilos', denominator: 'hours' },
+],
+```
+
+A ratio can be selected, filtered, and sorted WITHOUT selecting its base measures — every
+place a measure is used (`SELECT`/`HAVING`/`ORDER BY`) renders the SAME compiled
+expression. Registration rejects a ratio referencing an unknown key or another ratio (no
+nesting). The cardinality guard resolves a ratio through its two bases and rejects the
+ratio itself (by its own key) when either base is unsafe through a `many` join.
+
+## Declared filters
+
+A cube MAY declare filters SEPARATE from its dimensions — they narrow rows without adding
+a result column or entering `GROUP BY`. Reach for one only when the need is NOT already a
+plain `eq` on a dimension or `gte` on a measure (both work on any dimension/measure without
+declaring anything):
+
+```ts
+filters: [
+  {
+    key: 'period',
+    label: 'Periodo',
+    widget: 'dateRange',
+    operators: ['within'],
+    target: { kind: 'interval', startSql: 'evt.start_at', endSql: 'evt.end_at' },
+  },
+],
+```
+
+The only widget today is `dateRange`, emitting operator `within` — a half-open interval
+containment (`start >= from AND end < to`) over TWO SQL expressions (an `interval`
+target), not the DSL's `between` (inclusive, one field). The frontend widget converts the
+two picked days into instants in the USER'S OWN timezone: `from` = local start of the
+"from" day, `to` = local start of the day AFTER the "to" day.
+
+**NULL `end_at` gotcha**: `within` excludes a row whose end expression is NULL (an
+in-progress event, say) — `NULL < $to` is never true. If the fact table has in-progress
+rows with no end timestamp yet, ask the user explicitly whether they should count as
+"still ongoing" (excluded by default) or need a `COALESCE(end_at, now())` in the target's
+`endSql` — never assume.
+
+## Operator registry (extension point)
+
+`REPORT_FILTER_OPERATORS` is `Record<ReportFilterOperator, …>` — adding an operator is one
+new member in `REPORT_FILTER_OPERATOR` (reusing the Aurora Query DSL literal when the
+semantics match) plus one registry entry (`targetKinds`, `assertValue`, `compile` — values
+ALWAYS bound, never interpolated).
+
+| Operator | Target kind | Value contract | Compiled predicate |
+| --- | --- | --- | --- |
+| `eq` | expression | exactly one of `text`/`number`/`boolean` | `(<sql>) = $v` |
+| `gte` | expression | `number` only, finite | `(<sql>) >= $v` |
+| `within` | interval | `from` + `to`, each an ISO-8601 instant WITH an explicit offset (date-only rejected) | `(<start>) >= $from AND (<end>) < $to` |
+
+## Adding a new filter widget (extension point)
+
+1. One new member in `REPORT_FILTER_WIDGET` (backend) and the mirrored
+   `ReportFilterWidget` union (frontend `report-viewer.types.ts`).
+2. One entry in `REPORT_FILTER_WIDGET_OPERATOR` mapping the widget to the ONE operator it
+   emits (boot validation checks a declared filter using this widget lists that operator).
+3. One new `@case` branch in `ReportFilterFormComponent`'s template, emitting
+   `{ id, operator, value }` for that widget.
 
 ## Verification
 
@@ -209,16 +309,16 @@ to smoke the actual SQL.
 
 | Gotcha | Consequence |
 | ------ | ----------- |
-| `tenantColumns` missing for one alias | App does not boot (by design) |
+| A key repeated across dimensions/measures/declared filters | App does not boot — every key must be unique within the cube (selection filters/sort resolve an id against their union) |
 | `systemReports` missing or empty | App does not boot (by design) — BR-REPORT: system-report-required |
-| Pivot/lookup tables without own tenant column | Point them transitively to the fact table's column (see reference) |
-| `many` join + `SUM`/`AVG` from the "one" side | Rejected by the cardinality guard; with 2+ `many` joins even the `many` side becomes unsafe |
+| A `ratio` measure referencing an unknown key or another ratio | App does not boot — numerator/denominator must be existing `aggregate` measures |
+| A declared filter whose operator can't target its `target.kind`, or whose widget's operator is missing from `operators` | App does not boot |
+| `many` join + `SUM`/`AVG` from the "one" side | Rejected by the cardinality guard; with 2+ `many` joins even the `many` side becomes unsafe; a `ratio` is checked through its two base measures |
 | Custom permission in `requiredPermissions` | Never auto-seeded → everyone gets 403; reuse `<bc>.<aggregate>.get` |
-| Measure filter | Compiles to `HAVING >= value` only — no other operator today |
 | `resultMode: 'client'` over the row cap | `tooLarge` sentinel, NO partial data; the UI asks the user to narrow |
 | Functions inside `display` | Forbidden — `cellRenderer` is a string key resolved by the frontend registry |
-| `timeGrains` | Typed but with no productive example yet; treat as unproven before relying on it |
-| Catalog row visibility (`Report.tenantId`) | Hand-rolled in `get-reporting-catalog` handler — separate from the engine's per-table tenant scoping; do not conflate them |
+| A `dateRange` filter over a nullable end column | `NULL < $to` is never true, so an in-progress row (`end_at IS NULL`) never matches `within` — decide per report whether that is the desired behavior |
+| Catalog row visibility (`Report.tenantId`, `isSystem`/`accountId`) | Lives in `reportingIsReportVisible` (`@app/reporting/report/shared`), shared by the catalog listing AND execute-by-id — separate from the engine's per-table tenant scoping; do not conflate them |
 
 ## Resources
 
