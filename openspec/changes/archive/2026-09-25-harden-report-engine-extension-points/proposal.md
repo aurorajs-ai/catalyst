@@ -102,14 +102,14 @@ None — every behavior lands in an existing reporting capability.
 
 ### Nuevas
 
-- en `reporting/report` — El motor añade el predicado de tenant solo a los alias que declaran entrada en `tenantColumns`, y falla cerrado ante una cuenta ausente o con `dTenants` vacío (sustituye a BR-REPORT-001).
-- en `reporting/report` — La selección efectiva solo es válida si cada dimensión, medida, filtro y orden existe en la whitelist del cubo y cada filtro usa un operador permitido para su destino con un valor válido para ese operador (sustituye a BR-REPORT-002).
-- en `reporting/report` — Un informe se ejecuta por id de instancia; el backend carga su `definitionKey` y `selection` y rechaza como no encontrado cualquier informe que la cuenta no vería en el catálogo.
-- en `reporting/report` — Los filtros se compilan igual en modo client y server (WHERE para dimensiones y filtros declarados, HAVING para medidas) y los filtros y el orden guardados siempre se aplican, combinados con los de ejecución.
-- en `reporting/report` — En cada arranque se borra toda fila de informe (de sistema o de usuario) cuyo `definitionKey` no corresponde a ningún cubo registrado, junto con sus favoritos, registrando en el log cada borrado.
-- en `reporting/report` — Un cubo solo es descubrible si su BC lo contribuye con `ReportEngineModule.forFeature`; el registro único reúne todas las contribuciones en el arranque y rechaza dos cubos con la misma `key` aunque vengan de BCs distintos.
-- en `reporting/report` — Una fila de informe compartida (`tenantId` nulo, como los informes de sistema) nunca recibe la caché de ejecución (`lastRunAt`, `lastRowCount`), para no exponer el uso de un tenant a otro.
-- en `reporting/report` — Una medida `ratio` compila `numerador / NULLIF(denominador, 0)` sobre dos medidas `aggregate` y se valida contra el guard de cardinalidad a través de sus medidas base.
+- BR-REPORT en `reporting/report` — El motor añade el predicado de tenant solo a los alias que declaran entrada en `tenantColumns`, y falla cerrado ante una cuenta ausente o con `dTenants` vacío (sustituye a BR-REPORT-001).
+- BR-REPORT en `reporting/report` — La selección efectiva solo es válida si cada dimensión, medida, filtro y orden existe en la whitelist del cubo y cada filtro usa un operador permitido para su destino con un valor válido para ese operador (sustituye a BR-REPORT-002).
+- BR-REPORT en `reporting/report` — Un informe se ejecuta por id de instancia; el backend carga su `definitionKey` y `selection` y rechaza como no encontrado cualquier informe que la cuenta no vería en el catálogo.
+- BR-REPORT en `reporting/report` — Los filtros se compilan igual en modo client y server (WHERE para dimensiones y filtros declarados, HAVING para medidas) y los filtros y el orden guardados siempre se aplican, combinados con los de ejecución.
+- BR-REPORT en `reporting/report` — En cada arranque se borra toda fila de informe (de sistema o de usuario) cuyo `definitionKey` no corresponde a ningún cubo registrado, junto con sus favoritos, registrando en el log cada borrado.
+- BR-REPORT en `reporting/report` — Un cubo solo es descubrible si su BC lo contribuye con `ReportEngineModule.forFeature`; el registro único reúne todas las contribuciones en el arranque y rechaza dos cubos con la misma `key` aunque vengan de BCs distintos.
+- BR-REPORT en `reporting/report` — Una fila de informe compartida (`tenantId` nulo, como los informes de sistema) nunca recibe la caché de ejecución (`lastRunAt`, `lastRowCount`), para no exponer el uso de un tenant a otro.
+- BR-REPORT en `reporting/report` — Una medida `ratio` compila `numerador / NULLIF(denominador, 0)` sobre dos medidas `aggregate` y se valida contra el guard de cardinalidad a través de sus medidas base.
 
 > Los identificadores definitivos los asigna `/business-rules:promote` tras `/opsx:archive`,
 > creando el scaffold en `cliter/reporting/business-rules/report.md` con estado `proposed`.
