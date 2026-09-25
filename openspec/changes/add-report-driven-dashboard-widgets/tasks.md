@@ -55,8 +55,8 @@
 
 ## 6. Documentation and harness
 
-- [ ] 6.1 Add a section to `frontend/.claude/skills/catalyst-widget-creator/SKILL.md` on declaring a per-instance config contract (version, validation with its two phases, lazy editor with `config` input and `confirmed`/`cancelled` outputs, the `config`/`reconfigure` inputs the widget receives, visible out-of-date state, no migration between versions), pointing at `reporting/widgets/` as the worked example; verify the section exists and cites real paths.
-- [ ] 6.2 Run the `catalyst-update-skill-registry` skill after 6.1; verify `.claude/skills/REGISTRY.md` reflects the edited skill and no drift remains.
+- [x] 6.1 Add a section to `frontend/.claude/skills/catalyst-widget-creator/SKILL.md` on declaring a per-instance config contract (version, validation with its two phases, lazy editor with `config` input and `confirmed`/`cancelled` outputs, the `config`/`reconfigure` inputs the widget receives, visible out-of-date state, no migration between versions), pointing at `reporting/widgets/` as the worked example; verify the section exists and cites real paths.
+- [x] 6.2 Run the `catalyst-update-skill-registry` skill after 6.1; verify `.claude/skills/REGISTRY.md` reflects the edited skill and no drift remains.
 
 ## 7. Verification gates
 
