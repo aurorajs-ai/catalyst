@@ -45,35 +45,37 @@ import type {
   template: `
     <div
       *transloco="let t; scope: 'production-planning'"
-      class="flex flex-col gap-4 p-4"
+      class="flex flex-col gap-3 p-3 md:gap-4 md:p-4"
     >
       @if (sortedEvents().length > 0) {
         @for (event of sortedEvents(); track event.id) {
           @if (event.status === 'IN_PROGRESS') {
             <!-- Live event card -->
             <div
-              class="border-primary/40 bg-card flex flex-col gap-3 rounded-xl border-2 p-5 shadow-sm"
+              class="border-primary/40 bg-card flex flex-col gap-3 rounded-xl border-2 p-4 shadow-sm md:p-5"
             >
               <div class="flex items-start justify-between gap-2 border-b pb-2">
                 <div class="flex min-w-0 flex-col">
-                  <span class="text-lg font-bold">
+                  <span class="text-base font-bold md:text-lg">
                     {{ event.process?.name }}
                     @if (titleContext()) {
-                      <span class="text-muted-foreground font-normal">{{ titleContext() }}</span>
+                      <span class="text-muted-foreground text-sm font-normal md:text-base">
+                        {{ titleContext() }}
+                      </span>
                     }
                   </span>
                   @if (event.room) {
-                    <span class="text-muted-foreground text-sm">
+                    <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
                     </span>
                   }
                   @if (event.equipment) {
-                    <span class="text-muted-foreground text-sm">
+                    <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
                     </span>
                   }
                   @if (batch()?.batch; as lot) {
-                    <span class="text-muted-foreground text-sm">
+                    <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
                   }
@@ -84,14 +86,14 @@ import type {
                     [colors]="statusColors"
                     prefix="production-planning.production-order-position-event.Status"
                   />
-                  <span class="text-primary font-mono text-2xl font-bold">
+                  <span class="text-primary font-mono text-xl font-bold md:text-2xl">
                     {{ counterDisplay()[event.id] || '00:00:00' }}
                   </span>
                 </div>
               </div>
               <div class="flex gap-2">
                 <button
-                  class="h-14 flex-1 text-lg"
+                  class="h-12 flex-1 text-base md:h-14 md:text-lg"
                   hlmBtn
                   (click)="finishRequested.emit(event)"
                 >
@@ -102,7 +104,7 @@ import type {
                   {{ t('production-planning.dashboard.Finish') }}
                 </button>
                 <button
-                  class="h-14 px-6 text-lg"
+                  class="h-12 px-4 text-base md:h-14 md:px-6 md:text-lg"
                   hlmBtn
                   variant="destructive"
                   (click)="deleteRequested.emit(event)"
@@ -117,27 +119,29 @@ import type {
             </div>
           } @else {
             <!-- Terminated event card -->
-            <div class="bg-muted/40 flex flex-col gap-2 rounded-xl border p-5">
+            <div class="bg-muted/40 flex flex-col gap-2 rounded-xl border p-4 md:p-5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex min-w-0 flex-col">
-                  <span class="text-muted-foreground text-lg font-medium">
+                  <span class="text-muted-foreground text-base font-medium md:text-lg">
                     {{ event.process?.name }}
                     @if (titleContext()) {
-                      <span class="text-muted-foreground font-normal">{{ titleContext() }}</span>
+                      <span class="text-muted-foreground text-sm font-normal md:text-base">
+                        {{ titleContext() }}
+                      </span>
                     }
                   </span>
                   @if (event.room) {
-                    <span class="text-muted-foreground text-sm">
+                    <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Room') }}: {{ event.room.name }}
                     </span>
                   }
                   @if (event.equipment) {
-                    <span class="text-muted-foreground text-sm">
+                    <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
                     </span>
                   }
                   @if (batch()?.batch; as lot) {
-                    <span class="text-muted-foreground text-sm">
+                    <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
                   }
@@ -148,7 +152,7 @@ import type {
                     [colors]="statusColors"
                     prefix="production-planning.production-order-position-event.Status"
                   />
-                  <span class="text-muted-foreground font-mono text-lg">
+                  <span class="text-muted-foreground font-mono text-base md:text-lg">
                     {{ event.totalDuration | secondsToHms }}
                   </span>
                 </div>
