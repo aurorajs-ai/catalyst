@@ -319,6 +319,31 @@ describe('IamUpdateTenantByIdHandler — managed record guard (T-201 design D3)'
     });
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
+
+  it('strips aggregation/limit/offset/order from the constraint before the guard lookup, but NOT from the final re-fetch (T-201 CRITICAL)', async () => {
+    const constraint = {
+      where: { code: { eq: 'acme' } },
+      relations: { parent: true },
+      aggregation: { fields: [{ fn: 'count', field: 'id', as: 'value' }] },
+      limit: 1,
+      offset: 0,
+      order: [{ field: 'id', dir: 'asc' }],
+    };
+    const payload = buildPayload({ name: 'Renamed' });
+    const caller = buildCaller();
+
+    await handler.main(payload, caller, constraint as never);
+
+    // Call 1 — the guard's own lookup: aggregation/limit/offset/order stripped, where/relations kept.
+    expect(findByIdService.main).toHaveBeenNthCalledWith(
+      1,
+      TENANT_ID,
+      { where: constraint.where, relations: constraint.relations },
+      undefined,
+    );
+    // Call 2 — the post-update re-fetch that builds the response: NOT the guard's lookup, left as-is.
+    expect(findByIdService.main).toHaveBeenNthCalledWith(2, TENANT_ID, constraint, undefined);
+  });
 });
 
 describe('IamUpdateTenantByIdHandler — managedBy readonly guard (T-201)', () => {

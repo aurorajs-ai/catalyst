@@ -6,7 +6,7 @@ import { IamAccount } from '@api/graphql.js';
 import { IamDeleteAccountByIdService } from '@app/iam/account/application/delete/iam-delete-account-by-id.service.js';
 import { IamFindAccountByIdService } from '@app/iam/account/application/find/iam-find-account-by-id.service.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
-import { iamAssertManagedRecordWritable } from '@app/iam/shared/index.js';
+import { iamAssertManagedRecordWritable, iamStripWindowingKeys } from '@app/iam/shared/index.js';
 import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -26,7 +26,16 @@ export class IamDeleteAccountByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount> {
-    const account = await this.findByIdService.main(id, constraint, handlerMeta);
+    // The guard's own lookup must never let a client-supplied `constraint.aggregation` (or
+    // limit/offset/order) route this find to the core engine's aggregate-only SELECT — that
+    // row carries no `managedBy`, which would let iamAssertManagedRecordWritable below treat a
+    // managed record as unmanaged (T-201 CRITICAL). `where`/`relations` stay — they are the
+    // caller's legitimate scope.
+    const account = await this.findByIdService.main(
+      id,
+      iamStripWindowingKeys(constraint),
+      handlerMeta,
+    );
 
     if (!account) {
       throw new NotFoundException(`IamAccount with id: ${id}, not found`);

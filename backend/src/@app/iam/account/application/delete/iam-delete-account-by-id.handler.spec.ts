@@ -106,5 +106,24 @@ describe('IamDeleteAccountByIdHandler', () => {
 
       expect(deleteByIdService.main).toHaveBeenCalledTimes(1);
     });
+
+    it('strips aggregation/limit/offset/order from the constraint before the guard lookup, keeping where (T-201 CRITICAL)', async () => {
+      const constraint = {
+        where: { tenantId: { eq: 'tenant-1' } },
+        relations: { role: true },
+        aggregation: { fields: [{ fn: 'count', field: 'id', as: 'value' }] },
+        limit: 1,
+        offset: 0,
+        order: [{ field: 'id', dir: 'asc' }],
+      };
+
+      await handler.main(ACCOUNT_ID, constraint as never);
+
+      expect(findByIdService.main).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        { where: constraint.where, relations: constraint.relations },
+        undefined,
+      );
+    });
   });
 });
