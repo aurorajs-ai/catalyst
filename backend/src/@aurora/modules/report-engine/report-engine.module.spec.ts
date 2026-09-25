@@ -19,10 +19,10 @@
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
-import type { ReportAccount, ReportCube } from './report-cube.types.js';
 import { ExecuteReportService } from './execute-report.service.js';
-import { REPORT_DB_POOL } from './report-db-pool.token.js';
 import { ReportCubeContribution } from './report-cube-contribution.js';
+import type { ReportAccount, ReportCube } from './report-cube.types.js';
+import { REPORT_DB_POOL } from './report-db-pool.token.js';
 import { ReportEngineModule } from './report-engine.module.js';
 import { ReportRegistry } from './report-registry.js';
 
@@ -55,7 +55,11 @@ const cubeX: ReportCube = {
 
 const account: ReportAccount = { dTenants: ['tenant-1'], permissions: [] };
 
-function fakePool(): { query: ReturnType<typeof vi.fn>; end: ReturnType<typeof vi.fn>; ended: boolean } {
+function fakePool(): {
+  query: ReturnType<typeof vi.fn>;
+  end: ReturnType<typeof vi.fn>;
+  ended: boolean;
+} {
   return {
     // First call is ReportPreflightService's connectivity check ("SELECT current_user");
     // every call after that is the real report query, which we intentionally fail with a

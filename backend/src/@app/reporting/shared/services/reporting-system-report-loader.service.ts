@@ -54,7 +54,11 @@ import {
   ReportingFindReportService,
   ReportingGetReportsService,
 } from '@app/reporting/report/index.js';
-import { ReportCube, ReportRegistry, ReportSelection } from '@aurora/modules/report-engine/index.js';
+import {
+  ReportCube,
+  ReportRegistry,
+  ReportSelection,
+} from '@aurora/modules/report-engine/index.js';
 import { Injectable, Logger } from '@nestjs/common';
 
 const SYSTEM_CATEGORY_NAME = 'System';
@@ -260,10 +264,12 @@ export class ReportingSystemReportLoaderService {
   private async deleteOrphanReports(convergedCubeKeys: Set<string>): Promise<void> {
     try {
       const expectedNamesByKey = new Map<string, Set<string>>(
-        this.registry.listAll().map((cube) => [
-          cube.key,
-          new Set(cube.systemReports.map((systemReport) => systemReport.name)),
-        ]),
+        this.registry
+          .listAll()
+          .map((cube) => [
+            cube.key,
+            new Set(cube.systemReports.map((systemReport) => systemReport.name)),
+          ]),
       );
 
       // No `isSystem` filter — branch (a) must catch orphan USER rows too.
