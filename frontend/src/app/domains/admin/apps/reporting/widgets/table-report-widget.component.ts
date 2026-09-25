@@ -82,14 +82,16 @@ type TableWidgetState =
             class="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
           >
             <span>{{ t('reporting.widgetState.OutOfDate') }}</span>
-            <button
-              data-testid="reconfigure-button"
-              type="button"
-              class="text-primary underline"
-              (click)="onReconfigure()"
-            >
-              {{ t('reporting.widgetState.Reconfigure') }}
-            </button>
+            @if (reconfigure()) {
+              <button
+                data-testid="reconfigure-button"
+                type="button"
+                class="text-primary underline"
+                (click)="onReconfigure()"
+              >
+                {{ t('reporting.widgetState.Reconfigure') }}
+              </button>
+            }
           </div>
         }
         @case ('not-found') {
