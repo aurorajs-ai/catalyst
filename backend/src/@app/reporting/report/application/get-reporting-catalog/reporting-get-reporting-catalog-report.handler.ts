@@ -29,7 +29,12 @@
  *       cube-registration filter is applied — an orphan row cannot survive a
  *       boot (D12), so every listed row's cube resolves.
  */
-import { ReportingCatalogReport, ReportingReport } from '@api/graphql.js';
+import {
+  ReportingCatalogReport,
+  ReportingReport,
+  ReportingReportFavorite,
+  ReportingReportFilterDescriptor,
+} from '@api/graphql.js';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service.js';
 import { reportingIsReportVisible } from '@app/reporting/report/shared/index.js';
@@ -96,7 +101,9 @@ export class ReportingGetReportingCatalogReportHandler {
     // execute-by-id enforces (extracted to reportingIsReportVisible, design D2).
     // Returned FLAT — the catalog component groups by category and computes the
     // favorites section client-side.
-    const visibleReports = allReports.filter((r: any) =>
+    // HR-ACL-001 COMPLY: `r` is the canonical ReportingReport (@api/graphql) —
+    // consumed directly, untyped-escape-hatch free.
+    const visibleReports = allReports.filter((r) =>
       reportingIsReportVisible(r, { id: account?.id, dTenants }),
     );
 
@@ -104,7 +111,7 @@ export class ReportingGetReportingCatalogReportHandler {
     //     requiredPermissions that the current account does not hold. D12 removes
     //     every row whose cube is unregistered at boot, so there is no separate
     //     "unregistered → keep" branch to write here (F3 gate finding).
-    const permissionFilteredReports = visibleReports.filter((r: any) => {
+    const permissionFilteredReports = visibleReports.filter((r) => {
       const cube = this.reportRegistry.findByKey(r.definitionKey);
       const requiredPermissions = cube?.requiredPermissions ?? [];
 
@@ -113,7 +120,7 @@ export class ReportingGetReportingCatalogReportHandler {
 
     // (d) Favorites enrichment — fetch the current account's favorites and mark
     //     each visible report with favorites=[{ id: account.id }] or [].
-    const favoriteRows: any[] = await this.getReportsFavoritesService.main(
+    const favoriteRows: ReportingReportFavorite[] = await this.getReportsFavoritesService.main(
       {
         where: { accountId: { eq: account?.id }, isFavorite: { eq: true } },
       } satisfies QueryStatement,
@@ -121,7 +128,7 @@ export class ReportingGetReportingCatalogReportHandler {
       handlerMeta,
     );
 
-    const favoritedReportIds = new Set<string>(favoriteRows.map((row: any) => row.reportId));
+    const favoritedReportIds = new Set<string>(favoriteRows.map((row) => row.reportId));
 
     // (f) resultMode + filterDescriptors (D8): derived from the row's own cube,
     // already resolved above for the permission filter. No cube-registration
@@ -129,19 +136,45 @@ export class ReportingGetReportingCatalogReportHandler {
     // every listed row's cube resolves. F3 (gate finding): no `?? 'client'` net —
     // a cube-less row (a boot/deploy race the design accepts as theoretical) leaves
     // resultMode undefined instead of silently reporting a mode that may be wrong.
-    return permissionFilteredReports.map((r: any) => {
+    //
+    // No Sequelize `.get({ plain: true })` unwrap: the report repository is
+    // Drizzle-backed (DrizzleCatalystRepository) and always returns plain rows —
+    // that historical branch never ran and was the reason this loop needed `any`.
+    //
+    // HR-ACL-001 COMPLY: ReportingCatalogReport is a DIFFERENT (read-model) type
+    // from ReportingReport (drops selection/rowId/categoryId/audit fields, adds
+    // resultMode/filterDescriptors — see the file header), so this is an explicit
+    // field-by-field PROJECTION, not a `...r` spread asserted into shape. Two
+    // targeted local assertions, not a blanket cast: `favorites` deliberately
+    // carries a minimal `{ id }` shape (not the full IamAccount the SDL type
+    // names — see (d) above); `resultMode`/`filterDescriptors[].widget`/`.operators`
+    // are the engine's plain string vocabulary (HR-PORTS-001: the engine cannot
+    // import the GraphQL enums) whose values already equal the wire enum's own
+    // string values. If D12's boot-time guarantee is ever violated and `cube` is
+    // genuinely undefined, `resultMode` becomes GraphQL-`undefined` for a non-null
+    // field — Apollo's own null-check fails the response loudly; no extra guard here.
+    return permissionFilteredReports.map((r): ReportingCatalogReport => {
       const isFavorited = favoritedReportIds.has(r.id);
-      const plain = typeof r.get === 'function' ? r.get({ plain: true }) : { ...r };
       const cube = this.reportRegistry.findByKey(r.definitionKey);
       return {
-        ...plain,
-        favorites: isFavorited ? [{ id: account.id }] : [],
-        resultMode: cube?.resultMode,
+        id: r.id,
+        definitionKey: r.definitionKey,
+        name: r.name,
+        description: r.description,
+        category: r.category,
+        owner: r.owner,
+        updateFrequency: r.updateFrequency,
+        lastRunAt: r.lastRunAt,
+        lastRowCount: r.lastRowCount,
+        isSystem: r.isSystem,
+        visibility: r.visibility,
+        favorites: (isFavorited ? [{ id: account.id }] : []) as ReportingCatalogReport['favorites'],
+        resultMode: cube?.resultMode as ReportingCatalogReport['resultMode'],
         filterDescriptors: (cube?.filters ?? []).map(({ key, label, widget, operators }) => ({
           id: key,
           label,
-          widget,
-          operators,
+          widget: widget as ReportingReportFilterDescriptor['widget'],
+          operators: operators as ReportingReportFilterDescriptor['operators'],
         })),
       };
     });
