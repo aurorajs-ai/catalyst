@@ -360,6 +360,21 @@ for (const h of [valueHarness, seriesHarness, tableHarness]) {
       expect(reconfigure).toHaveBeenCalledTimes(1);
     });
 
+    // SPEC CONFORMITY: below desktop width `DashboardComponent.inputsFor` omits `reconfigure`
+    // entirely (never wires a callback that would silently no-op on click). The widget's own
+    // side of that contract is to render NO button at all when the input is undefined — the
+    // out-of-date MESSAGE still shows, only the dead action affordance is gone.
+    it('renders no "Reconfigure" button when the reconfigure input is not wired (e.g. below desktop width)', () => {
+      const apolloMock = makeApolloMock();
+      const fixture = setup(h.Component, h.staleConfig, apolloMock);
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector('[data-testid="out-of-date-state"]'),
+      ).not.toBeNull();
+      expect(fixture.debugElement.query(By.css('[data-testid="reconfigure-button"]'))).toBeNull();
+    });
+
     it('renders a link to /reporting with reportId as its only query param', () => {
       const apolloMock = makeApolloMock({ data: h.validRawResult });
       const fixture = setup(h.Component, h.validConfig, apolloMock);

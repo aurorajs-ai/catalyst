@@ -748,7 +748,11 @@ describe('DashboardComponent — reconfigure callback (inputsFor): gated by canE
     expect(component.catalogOpen()).toBe(true);
   });
 
-  it('does nothing below desktop width (canEditByWidth false)', () => {
+  it('offers no reconfigure input at all below desktop width (canEditByWidth false)', () => {
+    // Fixed at the source (SPEC CONFORMITY): below desktop width `inputsFor` must omit
+    // `reconfigure` entirely, not hand the widget a callback that silently no-ops on click —
+    // a widget only renders its "Reconfigure" button when the input is defined, so a present
+    // but inert callback would render a dead button the user could still click.
     const widget = makeConfigurableWidget('reporting.report-value');
     const { component } = setupComponent({
       widgets: [widget],
@@ -756,11 +760,12 @@ describe('DashboardComponent — reconfigure callback (inputsFor): gated by canE
     });
     component.onEditableByWidthChange(false);
 
-    const reconfigure = component.inputsFor('item-1')?.['reconfigure'] as () => void;
-    reconfigure();
+    const inputs = component.inputsFor('item-1');
 
-    expect(component.editMode()).toBe(false);
-    expect(component.catalogOpen()).toBe(false);
+    // `undefined`, not omitted — the object still carries the key (spread + a ternary that
+    // resolves to `undefined`), which is exactly what an Angular input needs to render as
+    // "absent" (`input<T | undefined>(undefined)` treats both the same way).
+    expect(inputs?.['reconfigure']).toBeUndefined();
   });
 });
 

@@ -378,7 +378,10 @@ export default class DashboardComponent implements OnInit {
    * the mounted component does not declare), or `{ ...def.inputs, config, reconfigure }` for
    * one WITH a contract: `config` is this instance's own stored value (`null` when absent),
    * and `reconfigure` is a callback the widget can invoke to ask the host to reconfigure it
-   * (e.g. from an "out of date" state).
+   * (e.g. from an "out of date" state) — omitted (`undefined`) below desktop width
+   * (`canEditByWidth`), where the dashboard is read-only: a widget only renders its
+   * "Reconfigure" button when this input is defined, so a below-desktop instance shows the
+   * out-of-date message with no dead button that would otherwise no-op on click.
    */
   inputsFor(itemId: string): Record<string, unknown> | undefined {
     const widgetId = this.widgetIdByItemId().get(itemId);
@@ -395,7 +398,7 @@ export default class DashboardComponent implements OnInit {
     return {
       ...widget.inputs,
       config: this.configByItemId().get(itemId) ?? null,
-      reconfigure: () => this.requestReconfigure(itemId),
+      reconfigure: this.canEditByWidth() ? () => this.requestReconfigure(itemId) : undefined,
     };
   }
 
@@ -499,14 +502,11 @@ export default class DashboardComponent implements OnInit {
 
   /**
    * Callback passed to a configurable widget as its `reconfigure` input (design D4
-   * "Out-of-date request"). Enters edit mode ONLY when the grid is wide enough to edit
-   * (`canEditByWidth`) — below that width the dashboard is read-only, so the widget still
-   * shows its own out-of-date message but the action is simply unavailable.
+   * "Out-of-date request"). `inputsFor` only wires this callback in when `canEditByWidth`
+   * is true (see its own doc comment) — the width gate is enforced at that single source,
+   * not repeated here as a defensive no-op.
    */
   private requestReconfigure(itemId: string): void {
-    if (!this.canEditByWidth()) {
-      return;
-    }
     this.editMode.set(true);
     this.openReconfigure(itemId);
   }
