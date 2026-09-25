@@ -157,27 +157,27 @@ import type {
                   </span>
                 </div>
               </div>
-              <div
-                class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 text-sm"
-              >
+              <div class="text-muted-foreground flex flex-col items-start gap-1 text-sm">
+                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                  @if (event.totalWeight) {
+                    <span>
+                      {{ t('production-planning.dashboard.Weight') }}:
+                      {{ event.totalWeight | gramsToKg }} kg
+                    </span>
+                  }
+                  @if (event.endAt) {
+                    <span>
+                      {{ t('production-planning.dashboard.End') }}:
+                      {{ event.endAt | date: 'dd/MM/yyyy HH:mm' }}
+                    </span>
+                  }
+                </div>
                 @if (event.typeStop) {
                   <au-status-badge
                     [status]="event.typeStop"
                     [colors]="typeStopColors"
                     prefix="production-planning.production-order-position-event.TypeStop"
                   />
-                }
-                @if (event.totalWeight) {
-                  <span>
-                    {{ t('production-planning.dashboard.Weight') }}:
-                    {{ event.totalWeight | gramsToKg }} kg
-                  </span>
-                }
-                @if (event.endAt) {
-                  <span>
-                    {{ t('production-planning.dashboard.End') }}:
-                    {{ event.endAt | date: 'dd/MM/yyyy HH:mm' }}
-                  </span>
                 }
               </div>
               @if (event.observations) {
