@@ -14,7 +14,7 @@
  *   - 6.1 After a successful save, the page keeps the layout and does NOT re-fetch
  */
 import '@angular/compiler';
-import { signal, type Signal } from '@angular/core';
+import { Component, input, signal, type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   AURORA_WIDGET,
@@ -276,6 +276,39 @@ function setupComponent(options: { widgets: AuroraWidgetDef[]; layout: Dashboard
   // render. ngOnInit only calls loadLayout(), which uses already-injected services.
   component.ngOnInit();
   return { component, fetchMyLayout, saveMyLayout };
+}
+
+/**
+ * Same setup as `setupComponent`, but WITHOUT driving `ngOnInit()` manually — the caller renders
+ * with `fixture.detectChanges()` instead, so the REAL template (grid, tile, outlet) mounts. Only
+ * the reconfigure-remount spec below needs a real render; every other spec in this file avoids it
+ * (GridStack needs a `ResizeObserver` stub — see that spec's `beforeAll`).
+ */
+function setupRenderedComponent(options: {
+  widgets: AuroraWidgetDef[];
+  layout: DashboardLayout | null;
+}) {
+  const fetchMyLayout = vi.fn().mockReturnValue(of(options.layout));
+  const saveMyLayout = vi.fn().mockReturnValue(of(true));
+  const layoutService = { fetchMyLayout, saveMyLayout };
+
+  TestBed.configureTestingModule({
+    imports: [
+      DashboardComponent,
+      TranslocoTestingModule.forRoot({
+        langs: { en: {}, es: {} },
+        translocoConfig: { defaultLang: 'en' },
+      }),
+    ],
+    providers: [
+      { provide: LayoutService, useValue: layoutService },
+      { provide: CurrentAccountService, useClass: FakeCurrentAccount },
+      ...options.widgets.map((w) => ({ provide: AURORA_WIDGET, useValue: w, multi: true })),
+    ],
+  });
+
+  const fixture = TestBed.createComponent(DashboardComponent);
+  return { component: fixture.componentInstance, fixture, fetchMyLayout, saveMyLayout };
 }
 
 describe('DashboardComponent — 6.1 renders persisted items at their geometry', () => {
@@ -695,5 +728,143 @@ describe('DashboardComponent — reconfigure callback (inputsFor): gated by canE
 
     expect(component.editMode()).toBe(false);
     expect(component.catalogOpen()).toBe(false);
+  });
+});
+
+// ── Reconfigure remounts the widget (design D4, SPEC CONFORMITY fix) ────────────────
+//
+// `NgComponentOutlet` only calls `setInput` when `ngComponentOutletInputs` changes — it never
+// destroys/recreates the projected component. Before this fix, a confirmed reconfigure only
+// updated `configByItemId`, so the mounted widget kept its ORIGINAL `ngOnInit`/`refresh` state
+// and silently ignored the new config. These specs render the REAL template (the grid, the
+// tile, and the outlet) with GridStack's `ResizeObserver` dependency stubbed — JSDOM has no
+// `ResizeObserver` — and assert the projected component is torn down and a NEW instance is
+// created, receiving the new config, while a DIFFERENT tile's instance is left alone.
+
+/** Minimal `ResizeObserver` stub — GridStack's standard-grid init calls `observe`/`disconnect`
+ * on it; JSDOM provides neither. */
+class StubResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
+
+let configurableConstructions = 0;
+const configurableInstances: ProbeConfigurableWidgetComponent[] = [];
+
+/** Stands in for a real report widget: declares `config`/`reconfigure` like any widget with a
+ * config contract (design D3), and counts its own constructions so a test can prove a NEW
+ * instance was created (remounted) rather than the SAME instance receiving a new input value. */
+@Component({
+  selector: 'probe-configurable-widget',
+  template: `
+    configurable
+  `,
+})
+class ProbeConfigurableWidgetComponent {
+  readonly config = input<unknown>(null);
+  readonly reconfigure = input<(() => void) | undefined>(undefined);
+  constructor() {
+    configurableConstructions++;
+    configurableInstances.push(this);
+  }
+}
+
+let otherConstructions = 0;
+
+/** A second, UNRELATED tile's widget (no config contract) — used to prove that reconfiguring
+ * one instance does not remount every other tile on the dashboard. */
+@Component({
+  selector: 'probe-other-widget',
+  template: `
+    other
+  `,
+})
+class ProbeOtherWidgetComponent {
+  constructor() {
+    otherConstructions++;
+  }
+}
+
+function makeProbeConfigurableWidget(): AuroraWidgetDef {
+  return {
+    id: 'reporting.report-value',
+    translation: 'widget.reporting.report-value.Title',
+    iconUrl: 'https://example.test/icon.svg',
+    component: () => Promise.resolve(ProbeConfigurableWidgetComponent),
+    span,
+    config: {
+      version: 1,
+      validateConfig: () => ({ valid: true }),
+      editor: () => Promise.resolve(ProbeConfigurableWidgetComponent),
+    },
+  };
+}
+
+function makeProbeOtherWidget(): AuroraWidgetDef {
+  return {
+    id: 'iam.kpi',
+    translation: 'widget.iam.kpi.Title',
+    iconUrl: 'https://example.test/icon.svg',
+    component: () => Promise.resolve(ProbeOtherWidgetComponent),
+    span,
+  };
+}
+
+describe('DashboardComponent — onReconfigured remounts ONLY the reconfigured tile', () => {
+  const originalResizeObserver = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+
+  beforeAll(() => {
+    (globalThis as { ResizeObserver: unknown }).ResizeObserver = StubResizeObserver;
+  });
+
+  afterAll(() => {
+    (globalThis as { ResizeObserver: unknown }).ResizeObserver = originalResizeObserver;
+  });
+
+  beforeEach(() => {
+    configurableConstructions = 0;
+    configurableInstances.length = 0;
+    otherConstructions = 0;
+  });
+
+  it('destroys and recreates the reconfigured widget with its new config, leaving the other tile untouched', async () => {
+    const configurableWidget = makeProbeConfigurableWidget();
+    const otherWidget = makeProbeOtherWidget();
+    const { component, fixture } = setupRenderedComponent({
+      widgets: [configurableWidget, otherWidget],
+      layout: {
+        id: 'l1',
+        items: [
+          makeLayoutItem('item-1', 'reporting.report-value', 0, 0, 3, 2, {
+            version: 1,
+            reportId: 'R1',
+          }),
+          makeLayoutItem('item-2', 'iam.kpi', 3, 0, 3, 2),
+        ],
+      },
+    });
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    // Both tiles mounted exactly once, before any reconfigure.
+    expect(configurableConstructions).toBe(1);
+    expect(otherConstructions).toBe(1);
+    expect(configurableInstances[0].config()).toEqual({ version: 1, reportId: 'R1' });
+
+    component.onReconfigured({ itemId: 'item-1', config: { version: 1, reportId: 'R2' } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    // The reconfigured tile's widget was torn down and a NEW instance created…
+    expect(configurableConstructions).toBe(2);
+    expect(configurableInstances[1]).not.toBe(configurableInstances[0]);
+    // …receiving the NEW configuration, not the stale one.
+    expect(configurableInstances[1].config()).toEqual({ version: 1, reportId: 'R2' });
+    // The unrelated tile was NOT remounted.
+    expect(otherConstructions).toBe(1);
   });
 });
