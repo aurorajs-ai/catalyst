@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { reportDateRange } from './report-date-range';
 
+// Frontend specs carry no @types/node — Vitest itself runs under Node, where
+// `process.env.TZ` genuinely exists at runtime, so a minimal local shape avoids
+// a full node types dependency just for this one test's TZ pin/restore.
+declare const process: { env: Record<string, string | undefined> };
+
 describe('reportDateRange', () => {
   it('returns null when the "from" day is missing', () => {
     expect(reportDateRange('', '2026-09-07')).toBeNull();
@@ -40,14 +45,22 @@ describe('reportDateRange', () => {
     expect(result?.to).toBe(new Date(2026, 8, 2).toISOString());
   });
 
-  // Fixed-zone case (design D4 / spec): run with TZ=Europe/Madrid to pin the exact
-  // UTC instants this environment's own TZ already resolves to (Europe/Madrid,
-  // UTC+2 in September under DST) — see report-viewer/spec.md's worked example.
+  // Fixed-zone case (design D4 / spec, F5 gate finding — asserts UNCONDITIONALLY):
+  // Node respects a runtime `process.env.TZ` mutation for `Date` objects created
+  // AFTER the assignment (verified directly: switching TZ mid-process changes
+  // `new Date(y, m, d).toISOString()` on the next call). Pins UTC+2 (DST) regardless
+  // of the machine's own zone — no `if` that silently skips on a non-Madrid runner.
   it('produces the documented UTC instants for a Europe/Madrid picker (UTC+2 in September)', () => {
-    const result = reportDateRange('2026-09-01', '2026-09-07');
-    if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Madrid') {
+    const originalTz = process.env['TZ'];
+    process.env['TZ'] = 'Europe/Madrid';
+    try {
+      const result = reportDateRange('2026-09-01', '2026-09-07');
       expect(result?.from).toBe('2026-08-31T22:00:00.000Z');
       expect(result?.to).toBe('2026-09-07T22:00:00.000Z');
+    } finally {
+      // Restore — other tests in this file/worker rely on the machine's own TZ.
+      if (originalTz === undefined) delete process.env['TZ'];
+      else process.env['TZ'] = originalTz;
     }
   });
 });

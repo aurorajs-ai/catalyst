@@ -139,6 +139,49 @@ const twoTableCube: ReportCube = {
   ],
 };
 
+/**
+ * Cube with a primary table + TWO joins, but only the PRIMARY alias carries a
+ * tenantColumns entry — mirrors the real `accounts-by-role` shape (D1: an entry per
+ * alias is optional; a predicate on the primary table already scopes every joined row).
+ */
+const primaryPlusTwoJoinsOneEntryCube: ReportCube = {
+  key: 'test.primary-plus-two-joins-one-entry',
+  resultMode: 'client',
+  primaryTableAlias: 'acc',
+  primaryTableSql: 'iam_account acc',
+  dimensions: [{ key: 'role', expression: 'r.name', tableAlias: 'r' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: '*',
+      tableAlias: 'acc',
+      aggregateFunction: 'COUNT',
+    },
+  ],
+  joins: [
+    {
+      tableAlias: 'ra',
+      sql: 'INNER JOIN role_account ra ON ra.account_id = acc.id',
+      type: 'inner',
+      cardinality: 'many',
+    },
+    {
+      tableAlias: 'r',
+      sql: 'INNER JOIN role r ON r.id = ra.role_id',
+      type: 'inner',
+      cardinality: 'one',
+    },
+  ],
+  tenantColumns: {
+    // ONLY the primary alias — `ra` and `r` declare NO entry.
+    acc: { column: 'acc.tenant_id', isArray: false },
+  },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['role'], measures: ['total'] } },
+  ],
+};
+
 const account: ReportAccount = {
   dTenants: ['tenant-uuid-1', 'tenant-uuid-2'],
   permissions: [],
@@ -254,6 +297,13 @@ describe('ReportTenantScoper', () => {
       const allPredicates = result.predicates.join(' ');
       expect(allPredicates).toContain('o.tenant_id');
       expect(allPredicates).toContain('p.tenant_id');
+    });
+
+    it('F5 (test quality, D1): primary + two joins with ONE tenantColumns entry emits exactly one predicate', () => {
+      const result = scoper.buildPredicates(primaryPlusTwoJoinsOneEntryCube, account);
+
+      expect(result.predicates).toHaveLength(1);
+      expect(result.predicates[0]).toContain('acc.tenant_id');
     });
   });
 

@@ -466,6 +466,36 @@ describe('validateCubeRegistration', () => {
       expect(() => validateCubeRegistration(cubeWithDuplicateNames)).toThrow(/Same name/);
     });
 
+    it('F5 (test quality): a systemReports filter with a disallowed operator fails registration', () => {
+      // 'status' is a DIMENSION — only 'eq' is allowed. 'gte' targets a measure/HAVING
+      // context, so declaring it on a dimension filter must fail at cube registration,
+      // through the SAME whitelist check the runtime applies (validateReportSelection).
+      const cubeWithBadSystemReportFilter: ReportCube = {
+        ...validCube,
+        systemReports: [
+          {
+            name: 'Orders by status (bad filter)',
+            selection: {
+              dimensions: ['status'],
+              measures: ['total'],
+              filters: [{ id: 'status', operator: 'gte', value: { text: 'shipped' } }],
+            },
+          },
+        ],
+      };
+
+      const caught = captureThrownError(() =>
+        validateCubeRegistration(cubeWithBadSystemReportFilter),
+      );
+
+      // 'gte' targets a measure/HAVING context — this is an "operator not allowed for
+      // its target" violation (assertOperatorAllowed), not an "unknown field" one
+      // (SelectionValidationError), so the cause is a plain Error naming both.
+      expect(caught.message).toMatch(/status/);
+      expect(caught.message).toMatch(/gte/);
+      expect(caught.message).toMatch(/Orders by status \(bad filter\)/);
+    });
+
     it('does not re-prefix the cube key and preserves the typed original error as cause (whitelist violation)', () => {
       const caught = captureThrownError(() =>
         validateCubeRegistration(cubeWithSystemReportOutsideWhitelist),
