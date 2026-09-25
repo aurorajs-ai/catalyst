@@ -3898,6 +3898,7 @@ export interface IamAccount {
     roles?: Nullable<Nullable<IamRole>[]>;
     tenants?: Nullable<Nullable<IamTenant>[]>;
     user?: Nullable<IamUser>;
+    managedBy?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -3984,6 +3985,7 @@ export interface IamTenant {
     isActive: GraphQLBoolean;
     meta?: Nullable<JSON>;
     accounts?: Nullable<Nullable<IamAccount>[]>;
+    managedBy?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

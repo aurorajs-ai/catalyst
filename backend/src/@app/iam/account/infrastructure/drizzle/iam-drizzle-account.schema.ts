@@ -32,6 +32,7 @@ export const iamAccountTable = pgTable(
     dTenants: uuid('d_tenants').array().notNull(),
     hasAddChildTenants: boolean('has_add_child_tenants').notNull().default(false),
     meta: jsonb('meta'),
+    managedBy: varchar('managed_by', { length: 64 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

@@ -54,6 +54,7 @@ export const iamRoleAccountFields: TypedDocumentNode<IamRoleAccountFieldsFragmen
       dTenants
       hasAddChildTenants
       meta
+      managedBy
     }
   }
 `;
