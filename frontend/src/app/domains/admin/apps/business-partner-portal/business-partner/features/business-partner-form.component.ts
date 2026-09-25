@@ -14,15 +14,26 @@
  * #endregion AI customizations
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { email, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { ValidationMessagePipe } from '@aurora';
+import {
+  email,
+  form,
+  FormField,
+  maxLength,
+  minLength,
+  required,
+  submit,
+} from '@angular/forms/signals';
+import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalLegalEntity,
+} from '@src/src/app/aurora.types';
 
 /* #region AI customizations — tenant group model (D4) */
 interface BusinessPartnerFormTenant {
@@ -47,6 +58,7 @@ interface BusinessPartnerFormModel {
   phone: string;
   phoneCountryPrefix: string;
   phoneSanitized: string;
+  legalEntityIds: string[];
 }
 
 @Component({
@@ -266,6 +278,50 @@ interface BusinessPartnerFormModel {
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-9">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.business-partner.LegalEntityIds') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <hlm-select-multiple
+            [formField]="signalForm.legalEntityIds"
+            [itemToString]="legalEntityItemToString"
+          >
+            <hlm-select-trigger
+              aria-required="true"
+              class="w-full"
+              buttonId="legalEntityIds"
+            >
+              <hlm-select-placeholder>{{ t('Select') }}</hlm-select-placeholder>
+              <ng-template
+                hlmSelectValues
+                let-values
+              >
+                <hlm-select-values-content>
+                  <span class="truncate">{{ legalEntityItemToString(values[0]) }}</span>
+                  @if (values.length > 1) {
+                    <span class="shrink-0">(+{{ values.length - 1 }})</span>
+                  }
+                </hlm-select-values-content>
+              </ng-template>
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of legalEntityOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select-multiple>
+          @for (error of signalForm.legalEntityIds().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-2">
           <label
             class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
@@ -303,6 +359,9 @@ export class BusinessPartnerFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalBusinessPartner>();
   readonly cancel = output<void>();
+  readonly legalEntityOptions = input<BusinessPartnerPortalLegalEntity[]>([]);
+
+  protected readonly legalEntityItemToString = itemLabelOf(this.legalEntityOptions);
 
   // form
   protected readonly model = linkedSignal<BusinessPartnerFormModel>(() => {
@@ -330,6 +389,7 @@ export class BusinessPartnerFormComponent {
       phone: init?.phone ?? '',
       phoneCountryPrefix: init?.phoneCountryPrefix ?? '',
       phoneSanitized: init?.phoneSanitized ?? '',
+      legalEntityIds: (init?.legalEntities ?? []).flatMap((item) => (item?.id ? [item.id] : [])),
     };
   });
 
@@ -343,6 +403,8 @@ export class BusinessPartnerFormComponent {
     maxLength(path.phone, 64);
     maxLength(path.phoneCountryPrefix, 4);
     maxLength(path.phoneSanitized, 64);
+    required(path.legalEntityIds);
+    minLength(path.legalEntityIds, 1);
 
     /* #region AI customizations — tenant group validators (D4) */
     required(path.tenant.name);
