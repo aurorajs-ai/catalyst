@@ -1,0 +1,130 @@
+version: 0.0.1
+boundedContextName: business-partner-portal
+moduleName: legal-entity-contact
+moduleNames: legal-entity-contacts
+aggregateName: BusinessPartnerPortalLegalEntityContact
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideContact
+  solidIcon: lucideContact
+  embedSupport: true
+  detailMode: dialog
+  displayField: name
+description: |
+  Contacts of a legal entity (company of the holding) that receive email notices about
+  invoice-processing events, per the closed notice-type catalog of PRD F13. Each contact belongs to
+  exactly one legal entity (many-to-one relationship) and declares which notice types it wants to
+  receive. A notice type outside the catalog is rejected by the create and update-by-id handlers —
+  the framework's array type handler validates array shape only, never the enum membership of its
+  elements, so this module enforces the catalog by hand. Used by the future invoice-notification
+  flow (PRD F13) to route each notice to every subscribed, active contact of the affected legal
+  entity. Related modules: legal-entity (parent configuration table).
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the legal entity contact. UUID v4 format, generated automatically on
+      creation. Used as primary key for referencing this contact across the system.
+  - name: rowId
+    type: bigint
+    index: unique
+    indexName: bpp_legal_entity_contact_row_id
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier for the contact. Used for internal ordering,
+      human-readable reference, and optimized queries. Not exposed in external APIs.
+  - name: legalEntityId
+    type: id
+    nullable: false
+    index: index
+    indexName: bpp_legal_entity_contact_legal_entity_id
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalLegalEntity
+      modulePath: business-partner-portal/legal-entity
+      key: id
+      field: legalEntity
+      avoidConstraint: true
+    description: |
+      Foreign key reference to the legal entity this contact belongs to. Each contact receives
+      notices for exactly one legal entity. Required field establishing the many-to-one
+      relationship. Indexed for efficient queries when loading all contacts of a legal entity.
+      Constraint avoided to stay consistent with this bounded context's other parent-child
+      relationships (see partner-contact.businessPartnerId).
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Full name of the contact person who receives invoice-processing notices for this legal
+      entity. Required to address the notice recipient in outgoing emails.
+  - name: email
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: index
+    indexName: bpp_legal_entity_contact_email
+    description: |
+      Email address where the subscribed notices are delivered via the platform Mailer. Required —
+      a contact exists only to receive notices. Indexed for lookup.
+  - name: notificationTypes
+    type: array
+    arrayOptions:
+      type: enum
+      enumOptions:
+        - DUPLICATE_INVOICE
+        - BLOCKED_WITHOUT_SUPPLIER
+        - INVOICE_IN_REVIEW
+        - SAP_SEND_ERROR
+        - HOLD_RELEASED
+        - INCOMPLETE_LEGAL_ENTITY_CONFIGURATION
+    nullable: true
+    description: |
+      Closed catalog of invoice-processing notice types this contact is subscribed to (PRD F13):
+      DUPLICATE_INVOICE (duplicidad), BLOCKED_WITHOUT_SUPPLIER (factura bloqueada sin proveedor),
+      INVOICE_IN_REVIEW (factura en revisión), SAP_SEND_ERROR (error de envío a SAP), HOLD_RELEASED
+      (retención liberada), INCOMPLETE_LEGAL_ENTITY_CONFIGURATION (configuración de sociedad
+      incompleta). A value outside this catalog is rejected at create and update time by a
+      hand-written guard in the handlers, not by the generated array type handler. NULL or empty
+      array means this contact receives no notices.
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      Indicates whether this contact currently receives notices. When false, the contact is
+      preserved for audit but skipped by the notification flow. Use instead of hard deletion to
+      keep the notice-delivery history consistent. Defaults to true.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the contact record was created. Automatically set on record creation. Part of
+      the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last modification to this contact record. Automatically updated on any
+      field change. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Soft delete timestamp. NULL indicates an active contact. When set, the contact is hidden from
+      normal queries but preserved for audit purposes and historical notice-delivery records.
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
+  - upsert

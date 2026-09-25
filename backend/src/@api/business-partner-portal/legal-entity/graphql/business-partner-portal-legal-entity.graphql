@@ -95,6 +95,10 @@ type BusinessPartnerPortalLegalEntity {
   """
   meta: JSON
   """
+  One-to-many relationship with the legal entity's contacts (PRD F13). Each contact is arecipient of invoice-processing notices for this legal entity, subscribed to a subset of theclosed notice-type catalog. NULL or empty indicates no contacts registered yet.
+  """
+  contacts: [BusinessPartnerPortalLegalEntityContact]
+  """
   Timestamp when the legal entity record was created. Automatically set on record creation.Part of the audit trail of master data.
   """
   createdAt: GraphQLISODateTime

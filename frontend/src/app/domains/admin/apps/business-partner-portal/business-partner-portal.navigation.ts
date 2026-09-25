@@ -89,6 +89,13 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         icon: 'lucideGlobe',
         permission: 'businessPartnerPortal.operationType.access',
       },
+      {
+        title: 'LegalEntityContacts',
+        translation: 'navigation.LegalEntityContacts',
+        url: '/business-partner-portal/legal-entity-contact',
+        icon: 'lucideContact',
+        permission: 'businessPartnerPortal.legalEntityContact.access',
+      },
     ],
   },
 ];

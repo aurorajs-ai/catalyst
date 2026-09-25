@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-portal/business-partner/index.js';
+import { BusinessPartnerPortalLegalEntityContactDto } from '@api/business-partner-portal/legal-entity-contact/index.js';
 import { CommonAdministrativeAreaLevel1Dto } from '@api/common/administrative-area-level-1/index.js';
 import { CommonAdministrativeAreaLevel2Dto } from '@api/common/administrative-area-level-2/index.js';
 import { CommonAdministrativeAreaLevel3Dto } from '@api/common/administrative-area-level-3/index.js';
@@ -192,6 +193,13 @@ export class BusinessPartnerPortalLegalEntityDto {
       'Free-form extension attributes for customer-specific or ERP-specific data that does notwarrant a dedicated column (e.g., fiscal year variant, chart of accounts code). Not queryablethrough indexed filters; promote a key to a real column when it becomes load-bearing.',
   })
   meta?: any;
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalLegalEntityContactDto],
+    description:
+      "One-to-many relationship with the legal entity's contacts (PRD F13). Each contact is arecipient of invoice-processing notices for this legal entity, subscribed to a subset of theclosed notice-type catalog. NULL or empty indicates no contacts registered yet.",
+  })
+  contacts?: WrapperType<BusinessPartnerPortalLegalEntityContactDto>[];
 
   @ApiProperty({
     type: String,
