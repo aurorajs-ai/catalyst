@@ -28,7 +28,7 @@ Problema: los valores del localizador y del código de reparto los escribe un ma
 Evidencia: @bridges/tools/custom-field/ expone solo lectura de definiciones: resolveDefinition, listRequiredDefinitions, listActiveOptionIds.
 Hecho cuando: otro contexto guarda y lee valores de campos personalizados de una entidad por un puerto, con la misma validación que el formulario.
 
-Test command: pnpm --filter aurora-back test -- custom-field
+Test command: pnpm --filter aurora-back test custom-field
 
 Files to touch:
 - backend/src/@bridges/tools/custom-field/

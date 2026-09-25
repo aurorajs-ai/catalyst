@@ -31,7 +31,7 @@ Evidencia: 14 asignaciones inválidas en aurora-catalyst-dev (5 balanzas, Bicono
 
 Hecho cuando: el backend rechaza con 400 los caminos que se decidan cubrir. Decisión pendiente: validación 2 sola (recomendada: el camino 2 lo provoca el administrativo desde la pantalla) o validaciones 1 y 2.
 
-Test command: pnpm --filter backend test -- production-planning
+Test command: pnpm --filter aurora-back test production-planning
 
 Files to touch:
 - backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.handler.ts

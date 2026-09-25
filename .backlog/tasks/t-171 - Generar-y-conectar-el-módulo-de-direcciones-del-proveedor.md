@@ -28,7 +28,7 @@ Problema: la pantalla de edición de factura del PRD IAG7 (F10) muestra los dato
 Evidencia: cliter/business-partner-portal/CONTEXT.md declara partner-address pendiente del contexto common, que ya existe; backend/src/@app/business-partner-portal/ no tiene carpeta partner-address.
 Hecho cuando: el módulo está generado, conectado al proveedor y editable desde la ficha del proveedor, como cualquier dato del maestro.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/partner-address
+Test command: pnpm --filter aurora-back test business-partner-portal/partner-address
 
 Files to touch:
 - cliter/business-partner-portal/partner-address.aurora.yaml

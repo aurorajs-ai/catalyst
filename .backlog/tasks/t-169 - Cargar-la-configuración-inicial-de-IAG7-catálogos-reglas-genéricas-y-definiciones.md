@@ -36,7 +36,7 @@ Problema: el PRD IAG7 (sección 1.2) entrega el portal con la configuración ini
 Evidencia: PRD IAG7 sección 1.2, configuración de reglas; sección 8, acordar el catálogo inicial.
 Hecho cuando: una instalación nueva de IAG7 arranca con esos datos cargados y una factura de prueba recorre el flujo completo.
 
-Test command: pnpm --filter aurora-back test -- iag7
+Test command: pnpm --filter aurora-back test iag7
 
 Files to touch:
 - backend/src/@app/iag7/

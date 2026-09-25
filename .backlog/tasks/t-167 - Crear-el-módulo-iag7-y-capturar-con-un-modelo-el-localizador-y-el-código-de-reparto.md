@@ -33,7 +33,7 @@ Hecho cuando: un manejador de @app/iag7 escucha factura extraída, llama al mode
 
 Artefactos nuevos permitidos: el módulo backend/src/@app/iag7/ con su CONTEXT.md, aprobado por el propietario el 2026-09-18. Sin YAML en cliter/, sin puerto de modelo, sin adaptadores.
 
-Test command: pnpm --filter aurora-back test -- iag7
+Test command: pnpm --filter aurora-back test iag7
 
 Files to touch:
 - backend/src/@app/iag7/

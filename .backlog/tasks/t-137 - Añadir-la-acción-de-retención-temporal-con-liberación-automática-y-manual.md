@@ -30,7 +30,7 @@ Problema: el PRD IAG7 (F8) retiene N días las facturas de ciertos proveedores a
 Evidencia: PRD IAG7 F8 y estado Retenida de la sección 3.
 Hecho cuando: la acción pone la factura en el estado de espera, un job la libera al vencer y un usuario puede liberarla antes; ambas liberaciones emiten el aviso retención liberada.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

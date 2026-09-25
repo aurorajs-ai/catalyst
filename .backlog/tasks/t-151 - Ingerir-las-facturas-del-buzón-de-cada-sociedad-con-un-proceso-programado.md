@@ -31,7 +31,7 @@ Problema: el PRD IAG7 (F1) revisa de forma programada el buzón de cada sociedad
 Evidencia: PRD IAG7 F1 y F13; LacremStockScheduler es el patrón de cron existente.
 Hecho cuando: un correo nuevo con un PDF en el buzón de una sociedad produce un documento recibido con canal correo y el correo queda procesado.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

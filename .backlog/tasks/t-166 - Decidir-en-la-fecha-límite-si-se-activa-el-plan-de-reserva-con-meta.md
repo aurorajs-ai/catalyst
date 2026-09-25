@@ -29,7 +29,7 @@ Problema: terminar los campos personalizados está en el camino crítico de IAG7
 Evidencia: decisión del propietario del 2026-09-18; meta no es filtrable por el DSL de consultas ni tiene widget generado.
 Hecho cuando: en la fecha límite el propietario decide, y si activa la reserva, las tareas afectadas tienen sus criterios cambiados.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal
+Test command: pnpm --filter aurora-back test business-partner-portal
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

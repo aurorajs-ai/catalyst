@@ -31,7 +31,7 @@ Problema: tras la extracción, el PRD IAG7 (F7) identifica al proveedor por su C
 Evidencia: PRD IAG7 F7; business-partner.tin y legal-entity.tin ya existen.
 Hecho cuando: un paso programático asigna proveedor y sociedad, o mueve la factura a Bloqueada sin proveedor y emite el aviso.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

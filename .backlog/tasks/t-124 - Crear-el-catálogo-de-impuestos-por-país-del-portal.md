@@ -28,7 +28,7 @@ Problema: el PRD IAG7 (F6) exige un catálogo de impuestos multi-país para casa
 Evidencia: mapa de huecos del 2026-09-18, ningún YAML de cliter/ modela impuestos; purchase-invoice-header solo tiene taxAmount. PRD sección 2, F6.
 Hecho cuando: el catálogo existe generado desde su YAML, con su relación n:m con tipos de operación y su país.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/tax
+Test command: pnpm --filter aurora-back test business-partner-portal/tax
 
 Files to touch:
 - cliter/business-partner-portal/tax.aurora.yaml

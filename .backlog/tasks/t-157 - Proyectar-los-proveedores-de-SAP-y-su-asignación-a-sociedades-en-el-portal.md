@@ -30,7 +30,7 @@ Problema: el PRD IAG7 (F11) mantiene el maestro de proveedores del portal desde 
 Evidencia: BusinessPartnerProjector vive en @bridges/partner/; decisión del propietario del 2026-09-18: todo proveedor tiene su IamTenant, también el sincronizado.
 Hecho cuando: un Business Partner con rol de proveedor creado o cambiado en SAP aparece en business-partner con su CIF, su tenant y sus sociedades.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal
+Test command: pnpm --filter aurora-back test business-partner-portal
 
 Files to touch:
 - backend/src/@bridges/business-partner-portal/

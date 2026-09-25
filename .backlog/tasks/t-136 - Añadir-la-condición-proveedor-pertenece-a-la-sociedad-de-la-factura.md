@@ -29,7 +29,7 @@ Problema: la regla genérica de validación proveedor-sociedad del PRD IAG7 nece
 Evidencia: PRD IAG7 F8 y sección 5.2, pieza de 4 h.
 Hecho cuando: la condición está inscrita por el portal y una factura de un proveedor no asignado a su sociedad la cumple o no según la relación proveedor-sociedad.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/
