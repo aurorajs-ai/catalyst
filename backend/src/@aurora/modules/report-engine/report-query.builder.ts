@@ -297,21 +297,24 @@ export class ReportQueryBuilder {
       })
       .filter((p): p is string => p !== null);
 
-    // Deterministic tie-breaker: first dimension in the selection.
-    const tieBreakerKey = selection.dimensions[0] ?? cube.dimensions[0]?.key;
+    // Deterministic tie-breaker (design D6): ONLY the first SELECTED dimension —
+    // NEVER cube.dimensions[0] (F4 gate finding). A cube dimension that is not part
+    // of THIS selection is not in GROUP BY, so ordering by it is a Postgres error.
+    // With zero selected dimensions there is no tie-breaker at all: a no-dimension
+    // aggregate returns exactly one row, so nothing needs breaking a tie on.
+    const tieBreakerKey = selection.dimensions[0];
     const tieBreakerDim = tieBreakerKey ? dimsByKey.get(tieBreakerKey) : undefined;
-    const tieBreakerExpr = tieBreakerDim?.expression ?? '1';
 
     const primaryKeys = new Set(sort.map((s) => s.id));
-    const needsTieBreaker = tieBreakerKey && !primaryKeys.has(tieBreakerKey);
+    const needsTieBreaker = tieBreakerDim && !primaryKeys.has(tieBreakerDim.key);
 
     const allParts = [...primaryParts];
 
     if (needsTieBreaker) {
-      allParts.push(`${tieBreakerExpr} ASC`);
-    } else if (allParts.length === 0) {
-      // No sort at all: use the first dimension for determinism.
-      allParts.push(`${tieBreakerExpr} ASC`);
+      // Covers both "explicit sort, dimension not already a term" and "no sort at
+      // all, a dimension IS selected" — the latter has an empty primaryKeys set, so
+      // `!primaryKeys.has(...)` is true and this branch fires unconditionally.
+      allParts.push(`${tieBreakerDim.expression} ASC`);
     }
 
     return allParts.join(', ');
