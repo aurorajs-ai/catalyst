@@ -36,6 +36,57 @@
   "error": {
     "invalidCategoryColor": "El color de la categoría debe ser un hex válido (p. ej. #f97316)."
   },
+  "widgetState": {
+    "OutOfDate": "Configuración desactualizada.",
+    "Reconfigure": "Reconfigurar",
+    "ReportUnavailable": "Este reporte ya no está disponible.",
+    "NotAllowed": "No tienes permiso para ver este reporte.",
+    "ResultTooLarge": "El resultado es demasiado grande para mostrarlo.",
+    "Error": "Algo ha ido mal al cargar este widget.",
+    "OpenReport": "Abrir en Reportes",
+    "ComparisonUnavailable": "Comparación no disponible"
+  },
+  "widgetEditor": {
+    "Cancel": "Cancelar",
+    "CatalogLoadError": "No se pudo cargar el catálogo de reportes. Por favor, inténtalo de nuevo.",
+    "ChartType": {
+      "Bar": "Barras",
+      "Line": "Línea"
+    },
+    "ChartTypeLabel": "Tipo de gráfica",
+    "ColumnsLabel": "Columnas",
+    "CompareLabel": "Comparar con el periodo anterior",
+    "Confirm": "Confirmar",
+    "LimitLabel": "Límite de filas",
+    "PeriodAmountLabel": "Cantidad",
+    "PeriodMode": {
+      "Calendar": "Periodo natural",
+      "None": "Sin periodo",
+      "Rolling": "Periodo móvil"
+    },
+    "PeriodOffset": {
+      "Current": "Actual, hasta hoy",
+      "Previous": "Anterior, completo"
+    },
+    "PeriodOffsetLabel": "Periodo",
+    "PeriodUnit": {
+      "day": "Día",
+      "month": "Mes",
+      "quarter": "Trimestre",
+      "week": "Semana",
+      "year": "Año"
+    },
+    "PeriodUnitLabel": "Unidad",
+    "PeriodsTitle": "Periodos",
+    "ProbeError": "No se pudieron cargar las columnas del reporte. Por favor, inténtalo de nuevo.",
+    "ProbeLoading": "Cargando las columnas del reporte…",
+    "ReportLabel": "Reporte",
+    "RowIndexLabel": "Fila",
+    "SelectColumnPlaceholder": "Selecciona una columna",
+    "SelectReportPlaceholder": "Selecciona un reporte",
+    "SeriesXLabel": "Eje X (dimensión)",
+    "SeriesYLabel": "Eje Y (medidas)"
+  },
   "report": {
     "AccountId": "AccountId",
     "CategoryId": "CategoryId",

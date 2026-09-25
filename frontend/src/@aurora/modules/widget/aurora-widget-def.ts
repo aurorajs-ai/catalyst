@@ -33,6 +33,38 @@ export interface AuroraWidgetSpan {
 }
 
 /**
+ * Result of validating a widget instance's per-instance configuration (design D3).
+ * A discriminated union: `valid: true` carries no payload; `valid: false` carries the
+ * human-facing reasons the value was rejected (structural shape, stale version, …).
+ */
+export type WidgetConfigValidation = { valid: true } | { valid: false; reasons: string[] };
+
+/**
+ * Optional per-instance configuration contract a widget definition MAY declare (design D3,
+ * HR-PORTS-001). The framework treats the configuration value itself as `unknown`: it carries
+ * no type owned by any bounded context, so a BC can publish a configurable widget without the
+ * framework — or the dashboard — importing that BC. There is no configuration-schema catalog in
+ * the database and no new validation library; the contract is plain TypeScript, co-located with
+ * the widget definition.
+ */
+export interface AuroraWidgetConfigContract {
+  /** The contract's current version. A configuration whose own `version` differs is stale. */
+  version: number;
+  /**
+   * Decides whether `config` is acceptable for THIS contract version. `context` is an optional,
+   * owner-supplied semantic context (e.g. a report widget's filter descriptors and result
+   * columns) — the framework never builds it and never inspects its shape.
+   */
+  validateConfig: (config: unknown, context?: unknown) => WidgetConfigValidation;
+  /**
+   * Lazy editor factory — like `component`, kept out of the eager bundle. Resolves to a
+   * standalone component that declares a `config` input (the initial value, `null` when adding)
+   * and two outputs, `confirmed` (the new configuration) and `cancelled`.
+   */
+  editor: () => Promise<Type<unknown>>;
+}
+
+/**
  * Contract that a bounded context publishes to declare a dashboard widget.
  *
  * Design decision D1: flat interface (not abstract base class) so the contract
@@ -98,4 +130,10 @@ export interface AuroraWidgetDef {
   component: () => Promise<Type<unknown>>;
   /** Cell span constraints enforced by the grid facade. */
   span: AuroraWidgetSpan;
+  /**
+   * Optional per-instance configuration contract (design D3). Absent → the widget behaves
+   * exactly as before this feature: the catalog offers no configuration step, and the mounted
+   * component receives exactly `inputs` — no `config`, no `reconfigure` callback.
+   */
+  config?: AuroraWidgetConfigContract;
 }

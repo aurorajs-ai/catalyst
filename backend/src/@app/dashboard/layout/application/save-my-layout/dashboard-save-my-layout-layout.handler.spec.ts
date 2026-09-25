@@ -77,6 +77,7 @@ type SaveMyLayoutItem = {
   cols: number;
   rows: number;
   sort?: number | null;
+  config?: unknown;
 };
 
 function validItem(over: Partial<SaveMyLayoutItem> = {}): SaveMyLayoutItem {
@@ -296,6 +297,46 @@ describe('DashboardSaveMyLayoutLayoutHandler', () => {
         items: [validItem({ cols: 40000 })],
       }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('forwards config as-is to the create handler when the item declares one', async () => {
+    findLayoutService.main.mockResolvedValue({
+      id: SERVER_LAYOUT_ID,
+      accountId: ACCOUNT_ID,
+      roleId: null,
+    });
+    getLayoutItemsService.main.mockResolvedValue([]);
+    createLayoutItemHandler.main.mockResolvedValue(undefined);
+
+    const config = { version: 1, reportId: 'report-1', filters: {}, mapping: { columns: ['a'] } };
+
+    await handler.main(ACCOUNT_ID, {
+      id: SERVER_LAYOUT_ID,
+      name: 'My dashboard',
+      items: [validItem({ config })],
+    });
+
+    const inserted = createLayoutItemHandler.main.mock.calls[0][0];
+    expect(inserted.config).toBe(config);
+  });
+
+  it('forwards config: null to the create handler when the item carries no configuration', async () => {
+    findLayoutService.main.mockResolvedValue({
+      id: SERVER_LAYOUT_ID,
+      accountId: ACCOUNT_ID,
+      roleId: null,
+    });
+    getLayoutItemsService.main.mockResolvedValue([]);
+    createLayoutItemHandler.main.mockResolvedValue(undefined);
+
+    await handler.main(ACCOUNT_ID, {
+      id: SERVER_LAYOUT_ID,
+      name: 'My dashboard',
+      items: [validItem()],
+    });
+
+    const inserted = createLayoutItemHandler.main.mock.calls[0][0];
+    expect(inserted.config).toBeNull();
   });
 
   it('rejects an item whose widgetId exceeds 128 chars', async () => {
