@@ -202,4 +202,36 @@ describe('ReportingExecuteReportReportHandler', () => {
       expect.anything(),
     );
   });
+
+  it('F2 (gate finding): a SHARED row (tenantId null) dispatches NO cache update — would leak usage across tenants', async () => {
+    const sharedReport = makeReportRow({ tenantId: null });
+    mockFindReportByIdService.main.mockResolvedValue(sharedReport);
+
+    await handler.main({ reportId: sharedReport.id }, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: makeAccount(),
+    } as any);
+
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(mockUpdateCacheHandler.main).not.toHaveBeenCalled();
+  });
+
+  it('F2 (gate finding): a TENANT-scoped row dispatches the cache update with { reportId, rowCount }', async () => {
+    const tenantReport = makeReportRow({ tenantId: 'tenant-A' });
+    mockFindReportByIdService.main.mockResolvedValue(tenantReport);
+
+    await handler.main({ reportId: tenantReport.id }, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: makeAccount(),
+    } as any);
+
+    await Promise.resolve();
+    expect(mockUpdateCacheHandler.main).toHaveBeenCalledWith(
+      { reportId: tenantReport.id, rowCount: expect.any(Number) },
+      expect.anything(),
+    );
+  });
 });

@@ -94,10 +94,10 @@ group 11 re-run in full after this group. Each implementation item is preceded b
 
 ### 10C. Gate findings
 
-- [ ] 10.7 (F1) Write a failing test in `reporting-execute-report.mapper.spec.ts`: mapping a `within` filter yields a value whose `Object.keys` are exactly `['from', 'to']` (`toStrictEqual`), and the mapped value passes `REPORT_FILTER_OPERATORS.within.assertValue`; same for `eq` with only `boolean`. Verify: fails today.
-- [ ] 10.8 (F1) Fix the mapper to copy only the value fields that are present (not `undefined`/`null`). Verify: 10.7 passes.
-- [ ] 10.9 (F2) Write failing tests in `reporting-execute-report-report.handler.spec.ts`: executing a row with `tenantId = null` dispatches NO cache update; a row with a tenant dispatches `{ reportId, rowCount }`. Verify: fails today.
-- [ ] 10.10 (F2) Implement in the execute handler: dispatch the cache update only when `report.tenantId != null`. Verify: 10.9 passes.
+- [x] 10.7 (F1) Write a failing test in `reporting-execute-report.mapper.spec.ts`: mapping a `within` filter yields a value whose `Object.keys` are exactly `['from', 'to']` (`toStrictEqual`), and the mapped value passes `REPORT_FILTER_OPERATORS.within.assertValue`; same for `eq` with only `boolean`. Verify: fails today.
+- [x] 10.8 (F1) Fix the mapper to copy only the value fields that are present (not `undefined`/`null`). Verify: 10.7 passes.
+- [x] 10.9 (F2) Write failing tests in `reporting-execute-report-report.handler.spec.ts`: executing a row with `tenantId = null` dispatches NO cache update; a row with a tenant dispatches `{ reportId, rowCount }`. Verify: fails today.
+- [x] 10.10 (F2) Implement in the execute handler: dispatch the cache update only when `report.tenantId != null`. Verify: 10.9 passes.
 - [ ] 10.11 (F3) Write failing tests: catalog handler spec — no row is kept "because its cube is unregistered" (remove the case pinned at `reporting-get-reporting-catalog-report.handler.spec.ts:410`) and `resultMode` is read from the cube with no default; frontend `report-catalog.mappers.spec.ts` — `resultMode` is copied as received. Verify: fail today.
 - [ ] 10.12 (F3) Remove the nets: catalog handler `cube?.resultMode ?? 'client'` and the permission filter's keep-if-unregistered branch; frontend `report-catalog.mappers.ts` and `report-viewer.component.ts` defaults to `'client'`; make `resultMode` required in the types so the compiler enforces it. Verify: 10.11 passes and `tsc` (11.1) is clean.
 - [ ] 10.13 (F4) Write a failing test in `report-query.builder.spec.ts`: a selection with zero dimensions and a sort on a measure yields `ORDER BY <measure> <dir>` with no dimension term; zero dimensions and no sort yields no `ORDER BY`; the test fails if `cube.dimensions[0]` is used. Verify: fails today.
