@@ -109,9 +109,9 @@ export class BusinessPartnerPortalCreateBusinessPartnerDto {
   @ApiProperty({
     type: [String],
     description:
-      "Many-to-many relationship with the legal entities (companies of the holding) this supplier is assigned to. SAP owns the assignment: the daily provider sync (F11) casts each business partner's SAP company codes against this bounded context's legal entities and writes this pivot. The \"supplier belongs to legal entity\" condition of the invoice rules engine (F7/F8) and the company's own configuration screen (F13) both read it. Managed through the business_partner_portal_business_partner_legal_entity pivot table. NULL or empty indicates the supplier has not been assigned to any company yet.",
+      "Many-to-many relationship with the legal entities (companies of the holding) this supplier is assigned to. SAP owns the assignment: the daily provider sync (F11) casts each business partner's SAP company codes against this bounded context's legal entities and writes this pivot. The \"supplier belongs to legal entity\" condition of the invoice rules engine (F7/F8) and the company's own configuration screen (F13) both read it. Managed through the business_partner_portal_business_partner_legal_entity pivot table. Required: every business partner must be assigned to at least one legal entity.",
   })
-  legalEntityIds?: string[];
+  legalEntityIds: string[];
 
   @ApiProperty({
     type: Object,

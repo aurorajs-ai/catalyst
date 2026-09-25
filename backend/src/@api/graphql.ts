@@ -279,7 +279,7 @@ export interface BusinessPartnerPortalCreateBusinessPartnerInput {
     phone?: Nullable<GraphQLString>;
     phoneCountryPrefix?: Nullable<GraphQLString>;
     phoneSanitized?: Nullable<GraphQLString>;
-    legalEntityIds?: Nullable<string[]>;
+    legalEntityIds: string[];
     meta?: Nullable<JSON>;
 }
 

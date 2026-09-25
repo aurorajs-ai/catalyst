@@ -32,7 +32,10 @@ import { lucideBuilding2, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalBusinessPartner } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalBusinessPartner,
+  type BusinessPartnerPortalLegalEntity,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
@@ -163,6 +166,12 @@ export default class BusinessPartnerListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<BusinessPartnerPortalBusinessPartner>;
+        legalEntityOptions: BusinessPartnerPortalLegalEntity[];
+      }
+    | undefined;
   readonly businessPartnerToDelete = signal<BusinessPartnerPortalBusinessPartner | null>(null);
 
   // columns
@@ -214,13 +223,13 @@ export default class BusinessPartnerListComponent {
     columns: this.columns,
     searchableColumnIds: this.searchColumns,
     defaultPageSize: DEFAULT_PAGE_SIZE,
-    relations: () => this.relations,
+    relations: () => ({ ...this.relations, legalEntities: true }),
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<BusinessPartnerPortalBusinessPartner> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────
