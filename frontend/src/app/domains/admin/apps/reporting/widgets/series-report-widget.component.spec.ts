@@ -105,7 +105,7 @@ async function setup(config: unknown): Promise<ComponentFixture<SeriesReportWidg
 interface EChartsSeriesOption {
   name: string;
   type: string;
-  data: number[];
+  data: (number | null)[];
 }
 
 function lastOptions(): { xAxis: { data: string[] }; series: EChartsSeriesOption[] } {
@@ -134,5 +134,61 @@ describe('SeriesReportWidgetComponent — categories and series', () => {
   it('renders a line series when chartType is "line"', async () => {
     await setup(baseConfig('line'));
     expect(lastOptions().series.every((s) => s.type === 'line')).toBe(true);
+  });
+});
+
+// ── Null/non-numeric measure is a GAP, never a fake zero (SPEC CONFORMITY) ────
+//
+// Before this fix, a null (or otherwise non-numeric) measure value was plotted as `0` —
+// indistinguishable from a real zero reading. ECharts renders `null` as a gap in the
+// line/bar, which is the honest representation: "no data for this point", not "zero".
+
+describe('SeriesReportWidgetComponent — null measure renders as a gap, not zero', () => {
+  it('maps a null measure cell to null in the series data (never 0)', async () => {
+    const mutate = vi.fn(() =>
+      of({
+        data: {
+          reportingExecuteReportReport: {
+            tooLarge: null,
+            columns: [
+              { key: 'month', label: 'Month', type: 'dimension', unit: null },
+              { key: 'billed', label: 'Billed', type: 'measure', unit: null },
+            ],
+            rows: [
+              ['Jan', 100],
+              ['Feb', null],
+            ],
+            meta: { total: null, mode: 'client' },
+          },
+        },
+      }),
+    );
+    chartInstanceMock.setOption.mockClear();
+    TestBed.configureTestingModule({
+      imports: [
+        SeriesReportWidgetComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { reporting: {} } },
+          translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+        }),
+      ],
+      providers: [provideRouter([]), { provide: Apollo, useValue: { mutate } }],
+    });
+    const fixture = TestBed.createComponent(SeriesReportWidgetComponent);
+    TestBed.runInInjectionContext(() => {
+      fixture.componentRef.setInput('config', {
+        version: 1,
+        reportId: 'r1',
+        filters: {},
+        mapping: { x: 'month', y: ['billed'], chartType: 'line' },
+      });
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const options = lastOptions();
+    // Real value survives, missing/non-numeric one is a GAP (null), never a fabricated 0.
+    expect(options.series[0].data).toEqual([100, null]);
   });
 });

@@ -43,7 +43,8 @@
     "NotAllowed": "You do not have permission to view this report.",
     "ResultTooLarge": "The result is too large to display.",
     "Error": "Something went wrong while loading this widget.",
-    "OpenReport": "Open in Reporting"
+    "OpenReport": "Open in Reporting",
+    "ComparisonUnavailable": "Comparison unavailable"
   },
   "widgetEditor": {
     "Cancel": "Cancel",

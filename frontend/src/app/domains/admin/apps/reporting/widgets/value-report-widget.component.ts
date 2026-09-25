@@ -66,7 +66,14 @@ type ValueWidgetState =
   | { kind: 'forbidden' }
   | { kind: 'too-large' }
   | { kind: 'error' }
-  | { kind: 'data'; cells: ValueCell[] };
+  /**
+   * `comparisonUnavailable` is true when the comparison was CONFIGURED (`compare` on, a period
+   * set) but its execution failed or returned the too-large sentinel — the primary value stays
+   * (a comparison failure never invalidates the row itself), but the widget renders a small,
+   * visible indicator instead of silently showing the value with no delta, indistinguishable
+   * from "no comparison was configured".
+   */
+  | { kind: 'data'; cells: ValueCell[]; comparisonUnavailable: boolean };
 
 /**
  * Builds the display cells for the configured row, computing a delta for every
@@ -203,6 +210,14 @@ function buildCells(
                 }
               </div>
             }
+            @if (comparisonUnavailable()) {
+              <div
+                data-testid="comparison-unavailable"
+                class="text-muted-foreground text-xs"
+              >
+                {{ t('reporting.widgetState.ComparisonUnavailable') }}
+              </div>
+            }
           </div>
         }
       }
@@ -239,6 +254,10 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
   protected readonly dataCells = computed(() => {
     const s = this._state();
     return s.kind === 'data' ? s.cells : [];
+  });
+  protected readonly comparisonUnavailable = computed(() => {
+    const s = this._state();
+    return s.kind === 'data' && s.comparisonUnavailable;
   });
 
   // ─── Lifecycle ────────────────────────────────────────────────────────────
@@ -304,7 +323,11 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
             return;
           }
           if (!compare) {
-            this._state.set({ kind: 'data', cells: buildCells(cfg, result.columns, row, null) });
+            this._state.set({
+              kind: 'data',
+              cells: buildCells(cfg, result.columns, row, null),
+              comparisonUnavailable: false,
+            });
             return;
           }
 
@@ -313,21 +336,32 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
             .pipe(takeUntilDestroyed(this._destroyRef))
             .subscribe({
               next: (comparisonResult) => {
-                const compareRow =
-                  !isTooLargeResult(comparisonResult) && comparisonResult.rows[cfg.mapping.rowIndex]
-                    ? comparisonResult.rows[cfg.mapping.rowIndex]
-                    : null;
+                // A too-large comparison result carries no rows — it is a FAILURE of the
+                // comparison, not "no previous data": the primary value still renders, but
+                // with the visible comparisonUnavailable indicator (never a silent no-delta).
+                if (isTooLargeResult(comparisonResult)) {
+                  this._state.set({
+                    kind: 'data',
+                    cells: buildCells(cfg, result.columns, row, null),
+                    comparisonUnavailable: true,
+                  });
+                  return;
+                }
+                const compareRow = comparisonResult.rows[cfg.mapping.rowIndex] ?? null;
                 this._state.set({
                   kind: 'data',
                   cells: buildCells(cfg, result.columns, row, compareRow),
+                  comparisonUnavailable: false,
                 });
               },
-              // The comparison run failing does not invalidate the primary value —
-              // show it without a delta rather than the generic error state.
+              // The comparison run failing does not invalidate the primary value — show it
+              // WITH a visible "comparison unavailable" indicator rather than silently
+              // rendering as if no comparison had been configured at all.
               error: () => {
                 this._state.set({
                   kind: 'data',
                   cells: buildCells(cfg, result.columns, row, null),
+                  comparisonUnavailable: true,
                 });
               },
             });

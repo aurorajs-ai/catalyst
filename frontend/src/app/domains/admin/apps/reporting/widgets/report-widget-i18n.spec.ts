@@ -46,6 +46,7 @@ describe('Reporting i18n — report widget failure-state keys exist in en AND es
     'widgetState.ResultTooLarge',
     'widgetState.Error',
     'widgetState.OpenReport',
+    'widgetState.ComparisonUnavailable',
   ];
 
   it.each(WIDGET_STATE_KEYS)(

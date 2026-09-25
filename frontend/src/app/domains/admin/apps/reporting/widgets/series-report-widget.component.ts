@@ -66,7 +66,7 @@ type SeriesWidgetState =
  */
 export function buildSeriesChartOptions(
   categories: string[],
-  series: { name: string; data: number[] }[],
+  series: { name: string; data: (number | null)[] }[],
   chartType: 'line' | 'bar',
 ): EChartsCoreOption {
   return {
@@ -249,10 +249,16 @@ export class SeriesReportWidgetComponent implements OnInit, RefreshableWidget {
             const yIndex = indexByKey.get(key);
             return {
               name: labelByKey.get(key) ?? key,
+              // A missing/non-numeric measure cell is a GAP, never a fabricated 0 (ECharts
+              // renders `null` as a break in the line/bar) — silently substituting 0 would
+              // draw a real reading where the report returned none.
               data: result.rows.map((row) => {
                 const raw = yIndex !== undefined ? row[yIndex] : undefined;
-                const num = typeof raw === 'number' ? raw : Number(raw);
-                return Number.isFinite(num) ? num : 0;
+                if (typeof raw === 'number') {
+                  return raw;
+                }
+                const num = Number(raw);
+                return raw != null && Number.isFinite(num) ? num : null;
               }),
             };
           });
