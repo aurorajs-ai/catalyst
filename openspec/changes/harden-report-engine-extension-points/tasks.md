@@ -66,7 +66,7 @@ Vitest does not type-check: `tsc` runs in group 10, after every contract has mov
 
 ## 8. Cube migration
 
-- [ ] 8.1 Migrate `accounts-by-role.cube.ts`: `kind: 'aggregate'` on `total_accounts`, remove `displayName` and the `ra`/`r` tenant entries (only `iam_account` carries `d_tenants`), update the header comment, keep the system report name `Cuentas por rol`. Update any spec fixture that still builds cubes in the old shape. Verify: `pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/` passes.
+- [x] 8.1 Migrate `accounts-by-role.cube.ts`: `kind: 'aggregate'` on `total_accounts`, remove `displayName` and the `ra`/`r` tenant entries (only `iam_account` carries `d_tenants`), update the header comment, keep the system report name `Cuentas por rol`. Update any spec fixture that still builds cubes in the old shape. Verify: `pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/` passes.
 
 ## 9. Docs, skill and rules
 
