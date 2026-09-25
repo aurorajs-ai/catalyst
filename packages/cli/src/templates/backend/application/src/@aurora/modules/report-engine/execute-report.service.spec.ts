@@ -11,10 +11,12 @@
  * The check fires AFTER cube resolution (step 1) and BEFORE selection validation (step 2),
  * so tests mock validator/guard/scoper/modes to isolate the permission logic.
  */
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 
 import { ExecuteReportService } from './execute-report.service.js';
 import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
+import { ReportQueryBuilder } from './report-query.builder.js';
+import { ReportTenantScoper } from './report-tenant.scoper.js';
 
 // ---------------------------------------------------------------------------
 // Fixture helpers
@@ -27,7 +29,15 @@ const makeCube = (overrides: Partial<ReportCube> = {}): ReportCube => ({
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'dim1', expression: 'o.col1', tableAlias: 'orders' }],
-  measures: [{ key: 'm1', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'm1',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
@@ -61,7 +71,7 @@ function makeService(cubeOrUndefined: ReportCube | undefined): ExecuteReportServ
       execute: vi.fn().mockResolvedValue(stubClientResult),
     } as any,
     null,
-    {} as any, // builder — not exercised in these tests
+    { buildOrderBy: vi.fn().mockReturnValue('') } as any, // builder — buildOrderBy stubbed (group 4)
   );
 }
 
@@ -150,5 +160,153 @@ describe('ExecuteReportService — permission enforcement', () => {
     await expect(
       service.executeReport('unknown', defaultSelection, makeAccount(), defaultParams),
     ).rejects.toThrow(NotFoundException);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Group 4 — one compilation path (design D2/D6): merge -> validate -> cardinality
+// -> tenant -> compileReportFilters -> dispatch. These tests exercise the REAL
+// selection validator, cardinality guard, tenant scoper, and builder (only the
+// result-mode dispatch and the pg pool are mocked/unused).
+// ---------------------------------------------------------------------------
+describe('ExecuteReportService — one compilation path (D2/D6)', () => {
+  const makeCompileCube = (overrides: Partial<ReportCube> = {}): ReportCube => ({
+    key: 'test.compile',
+    resultMode: 'client',
+    primaryTableAlias: 'orders',
+    primaryTableSql: 'orders o',
+    dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
+    measures: [
+      {
+        kind: 'aggregate',
+        key: 'total',
+        expression: 'o.amount',
+        tableAlias: 'orders',
+        aggregateFunction: 'SUM',
+      },
+    ],
+    filters: [
+      {
+        key: 'period',
+        label: 'Periodo',
+        widget: 'dateRange',
+        operators: ['within'],
+        target: { kind: 'interval', startSql: 'o.start_at', endSql: 'o.end_at' },
+      },
+    ],
+    tenantColumns: {},
+    systemReports: [{ name: 'Test', selection: { dimensions: ['status'], measures: ['total'] } }],
+    ...overrides,
+  });
+
+  const storedSelection = {
+    dimensions: ['status'],
+    measures: ['total'],
+    filters: [{ id: 'status', operator: 'eq' as const, value: { text: 'active' } }],
+    sort: [{ id: 'total', desc: true }],
+  };
+
+  function makeRealService(
+    cube: ReportCube,
+    hooks: {
+      clientModeExec?: ReturnType<typeof vi.fn>;
+      serverModeExec?: ReturnType<typeof vi.fn>;
+      validateSpy?: ReturnType<typeof vi.fn>;
+      cardinalitySpy?: ReturnType<typeof vi.fn>;
+      tenantScoper?: { buildPredicates: (...args: unknown[]) => unknown };
+    } = {},
+  ): { service: ExecuteReportService; builder: any } {
+    const builder = new ReportQueryBuilder({} as any);
+    const service = new ExecuteReportService(
+      { findByKey: () => cube } as any,
+      { validateReportSelection: (hooks.validateSpy ?? vi.fn()) as any },
+      { checkCardinality: (hooks.cardinalitySpy ?? vi.fn()) as any },
+      (hooks.tenantScoper as any) ?? new ReportTenantScoper(),
+      { execute: hooks.clientModeExec ?? vi.fn().mockResolvedValue(stubClientResult) } as any,
+      { execute: hooks.serverModeExec ?? vi.fn().mockResolvedValue(stubClientResult) } as any,
+      builder,
+    );
+    return { service, builder };
+  }
+
+  it('merges stored + runtime values before validation', async () => {
+    const validateSpy = vi.fn();
+    const cube = makeCompileCube();
+    const { service } = makeRealService(cube, { validateSpy });
+
+    const runtime: ExecuteReportParams = {
+      filters: [{ id: 'status', operator: 'eq', value: { text: 'closed' } }],
+    };
+
+    await service.executeReport('test.compile', storedSelection, makeAccount(), runtime);
+
+    const effectiveSelection = validateSpy.mock.calls[0][1];
+    expect(effectiveSelection.filters).toEqual([
+      { id: 'status', operator: 'eq', value: { text: 'closed' } },
+    ]);
+    expect(effectiveSelection.sort).toEqual(storedSelection.sort);
+    expect(effectiveSelection.dimensions).toEqual(storedSelection.dimensions);
+    expect(effectiveSelection.measures).toEqual(storedSelection.measures);
+  });
+
+  it('a stored default sort applies in client mode', async () => {
+    const clientModeExec = vi.fn().mockResolvedValue(stubClientResult);
+    const cube = makeCompileCube({ resultMode: 'client' });
+    const { service, builder } = makeRealService(cube, { clientModeExec });
+
+    await service.executeReport('test.compile', storedSelection, makeAccount(), {});
+
+    const expectedOrderBy = builder.buildOrderBy(cube, storedSelection, storedSelection.sort);
+    const passedOptions = clientModeExec.mock.calls[0][4];
+    expect(passedOptions.orderBy).toBe(expectedOrderBy);
+  });
+
+  it('the same inputs produce the same where/having/binds in both result modes', async () => {
+    const clientModeExec = vi.fn().mockResolvedValue(stubClientResult);
+    const serverModeExec = vi.fn().mockResolvedValue(stubClientResult);
+
+    const clientCube = makeCompileCube({ resultMode: 'client' });
+    const { service: clientService } = makeRealService(clientCube, { clientModeExec });
+    await clientService.executeReport('test.compile', storedSelection, makeAccount(), {});
+
+    const serverCube = makeCompileCube({ resultMode: 'server' });
+    const { service: serverService } = makeRealService(serverCube, { serverModeExec });
+    await serverService.executeReport('test.compile', storedSelection, makeAccount(), {});
+
+    const clientOptions = clientModeExec.mock.calls[0][4];
+    const serverOptions = serverModeExec.mock.calls[0][4];
+
+    expect(clientOptions.extraWhere).toEqual(serverOptions.extraWhere);
+    expect(clientOptions.extraHaving).toEqual(serverOptions.extraHaving);
+    expect(clientOptions.binds).toEqual(serverOptions.binds);
+  });
+
+  it('tenantColumns: {} with non-empty dTenants executes with no tenant predicate', async () => {
+    const clientModeExec = vi.fn().mockResolvedValue(stubClientResult);
+    const cube = makeCompileCube({ tenantColumns: {} });
+    const { service } = makeRealService(cube, { clientModeExec });
+
+    await service.executeReport('test.compile', storedSelection, makeAccount(), defaultParams);
+
+    expect(clientModeExec).toHaveBeenCalled();
+    const passedOptions = clientModeExec.mock.calls[0][4];
+    const bindKeys = Object.keys(passedOptions.binds ?? {});
+    expect(bindKeys.some((k) => k.startsWith('dTenants_'))).toBe(false);
+  });
+
+  it('empty dTenants still throws before dispatching to either result mode', async () => {
+    const clientModeExec = vi.fn().mockResolvedValue(stubClientResult);
+    const serverModeExec = vi.fn().mockResolvedValue(stubClientResult);
+    const cube = makeCompileCube({ tenantColumns: {} });
+    const { service } = makeRealService(cube, { clientModeExec, serverModeExec });
+
+    const account: ReportAccount = { dTenants: [], permissions: [] };
+
+    await expect(
+      service.executeReport('test.compile', storedSelection, account, defaultParams),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(clientModeExec).not.toHaveBeenCalled();
+    expect(serverModeExec).not.toHaveBeenCalled();
   });
 });

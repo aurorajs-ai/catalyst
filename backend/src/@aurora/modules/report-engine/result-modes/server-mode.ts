@@ -1,24 +1,24 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import type {
-  ColumnFilter,
-  CubeDimension,
-  CubeMeasure,
   ExecuteReportResult,
-  PaginationInput,
   ReportCube,
+  ReportPagination,
   ReportSelection,
-  SortingState,
 } from '../report-cube.types.js';
 import type { ReportQueryBuilder } from '../report-query.builder.js';
 
 /** Options for a single ServerMode execution. */
 export interface ServerModeExecuteOptions {
-  pagination?: PaginationInput;
-  sort?: SortingState[];
-  filters?: ColumnFilter[];
-  /** Extra bind parameters (e.g. tenant binds) merged with the builder's. */
+  pagination?: ReportPagination;
+  /** Extra bind parameters (tenant binds + compiled filter binds). */
   binds?: Record<string, unknown>;
+  /** Compiled dimension / declared-filter predicates (design D6). */
+  extraWhere?: string[];
+  /** Compiled measure-filter predicates (design D6). */
+  extraHaving?: string[];
+  /** Compiled ORDER BY clause (design D6) — same expression used in SELECT. */
+  orderBy?: string;
 }
 
 /** Default page size when none is specified. */
@@ -44,13 +44,15 @@ const MAX_PAGE_SIZE = 1000;
 /**
  * Executes a report cube in **server mode**.
  *
- * Performs two queries per execution (spec: D5):
- * 1. COUNT query over the GROUP BY subquery → derives `meta.total` (group count, not row count).
- * 2. Paginated data query with `LIMIT`/`OFFSET` + stable `ORDER BY` with deterministic tie-breaker.
+ * Performs two queries per execution (spec: D5): a `COUNT` query over the GROUP BY
+ * subquery (`meta.total` = group count) and a paginated data query with
+ * `LIMIT`/`OFFSET` + the compiled `ORDER BY`.
  *
- * Filter routing (spec: D5):
- * - Dimension filter (`id` is a dimension key) → `extraWhere` (WHERE clause, before grouping).
- * - Measure filter (`id` is a measure key)     → `extraHaving` (HAVING clause, after grouping).
+ * Filter/sort compilation is NOT this class's job (design D6 — ONE compilation
+ * path shared with ClientMode): `ExecuteReportService` compiles the effective
+ * filters (`compileReportFilters`) and sort (`builder.buildOrderBy`) once and
+ * passes the result as `extraWhere`/`extraHaving`/`orderBy`; both queries here
+ * receive the SAME compiled predicates and binds.
  *
  * The hard row cap does NOT apply in server mode.
  *
@@ -66,18 +68,14 @@ export class ServerMode {
     options: ServerModeExecuteOptions = {},
   ): Promise<ExecuteReportResult> {
     const { page, pageSize } = this.resolvePagination(options.pagination);
-    const { extraWhere, extraHaving, filterBinds } = this.routeFilters(
-      cube,
-      selection,
-      options.filters ?? [],
-    );
-    const orderBy = this.buildOrderBy(cube, selection, options.sort ?? []);
+    const extraWhere = options.extraWhere ?? [];
+    const extraHaving = options.extraHaving ?? [];
+    const orderBy = options.orderBy ?? '';
+    const binds = options.binds ?? {};
 
-    const mergedBinds = { ...options.binds, ...filterBinds };
-
-    // Query 1: COUNT of groups (not source rows).
+    // Query 1: COUNT of groups (not source rows). Same predicates/binds as query 2.
     const countResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
-      binds: mergedBinds,
+      binds,
       extraWhere,
       extraHaving,
       countOnly: true,
@@ -88,7 +86,7 @@ export class ServerMode {
     // Query 2: Paginated data.
     const offset = (page - 1) * pageSize;
     const dataResult = await builder.buildAndExecute(cube, selection, tenantPredicates, {
-      binds: mergedBinds,
+      binds,
       extraWhere,
       extraHaving,
       orderBy,
@@ -110,7 +108,7 @@ export class ServerMode {
   // Pagination resolution
   // ---------------------------------------------------------------------------
 
-  private resolvePagination(pagination?: PaginationInput): { page: number; pageSize: number } {
+  private resolvePagination(pagination?: ReportPagination): { page: number; pageSize: number } {
     const rawPage = pagination?.page ?? DEFAULT_PAGE;
     const rawPageSize = pagination?.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -121,97 +119,6 @@ export class ServerMode {
     const pageSize = Math.min(Math.max(MIN_PAGE_SIZE, rawPageSize), MAX_PAGE_SIZE);
 
     return { page, pageSize };
-  }
-
-  // ---------------------------------------------------------------------------
-  // Filter routing: dimension → WHERE; measure → HAVING
-  // ---------------------------------------------------------------------------
-
-  private routeFilters(
-    cube: ReportCube,
-    selection: ReportSelection,
-    filters: ColumnFilter[],
-  ): { extraWhere: string[]; extraHaving: string[]; filterBinds: Record<string, unknown> } {
-    const dimensionKeys = new Set(selection.dimensions);
-    const measureKeys = new Set(selection.measures);
-    const dimsByKey = new Map<string, CubeDimension>(cube.dimensions.map((d) => [d.key, d]));
-    const measuresByKey = new Map<string, CubeMeasure>(cube.measures.map((m) => [m.key, m]));
-
-    const extraWhere: string[] = [];
-    const extraHaving: string[] = [];
-    const filterBinds: Record<string, unknown> = {};
-
-    for (const filter of filters) {
-      // Sanitize the id into a word-safe bind key — Sequelize $name binds match /\$(\w+)/.
-      const bindKey = `filter_${filter.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
-      filterBinds[bindKey] = filter.value;
-
-      if (dimensionKeys.has(filter.id)) {
-        const dim = dimsByKey.get(filter.id);
-        if (dim) {
-          // BIND syntax ($name), executed with { bind } — NOT replacements (:name).
-          extraWhere.push(`${dim.expression} = $${bindKey}`);
-        }
-      } else if (measureKeys.has(filter.id)) {
-        const measure = measuresByKey.get(filter.id);
-        if (measure) {
-          extraHaving.push(`${measure.aggregateFunction}(${measure.expression}) >= $${bindKey}`);
-        }
-      }
-      // Unknown filter fields skipped — whitelist validator catches them upstream.
-    }
-
-    return { extraWhere, extraHaving, filterBinds };
-  }
-
-  // ---------------------------------------------------------------------------
-  // ORDER BY with deterministic tie-breaker (spec: stable sort)
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Builds an ORDER BY clause from the requested SortingState plus a deterministic
-   * tie-breaking secondary column. The tie-breaker is the first selected dimension
-   * expression (already in GROUP BY, therefore valid in ORDER BY).
-   */
-  private buildOrderBy(cube: ReportCube, selection: ReportSelection, sort: SortingState[]): string {
-    const dimsByKey = new Map<string, CubeDimension>(cube.dimensions.map((d) => [d.key, d]));
-    const measuresByKey = new Map<string, CubeMeasure>(cube.measures.map((m) => [m.key, m]));
-
-    const primaryParts = sort
-      .map((s) => {
-        const dim = dimsByKey.get(s.id);
-        const measure = measuresByKey.get(s.id);
-
-        if (dim) {
-          return `${dim.expression} ${s.desc ? 'DESC' : 'ASC'}`;
-        }
-
-        if (measure) {
-          return `${measure.aggregateFunction}(${measure.expression}) ${s.desc ? 'DESC' : 'ASC'}`;
-        }
-
-        return null;
-      })
-      .filter((p): p is string => p !== null);
-
-    // Deterministic tie-breaker: first dimension in the selection.
-    const tieBreakerKey = selection.dimensions[0] ?? cube.dimensions[0]?.key;
-    const tieBreakerDim = tieBreakerKey ? dimsByKey.get(tieBreakerKey) : undefined;
-    const tieBreakerExpr = tieBreakerDim?.expression ?? '1';
-
-    const primaryKeys = new Set(sort.map((s) => s.id));
-    const needsTieBreaker = tieBreakerKey && !primaryKeys.has(tieBreakerKey);
-
-    const allParts = [...primaryParts];
-
-    if (needsTieBreaker) {
-      allParts.push(`${tieBreakerExpr} ASC`);
-    } else if (allParts.length === 0) {
-      // No sort at all: use the first dimension for determinism.
-      allParts.push(`${tieBreakerExpr} ASC`);
-    }
-
-    return allParts.join(', ');
   }
 
   // ---------------------------------------------------------------------------

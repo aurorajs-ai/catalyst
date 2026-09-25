@@ -18,8 +18,11 @@ export interface TenantScopeResult {
  * - Array tenant column (isArray=true):   `col && ARRAY[:bindKey]`
  * - Nullable array (nullable=true):       `col IS NULL OR col && ARRAY[:bindKey]`
  *
- * One predicate is generated per table alias in `cube.tenantColumns` (primary + all joins).
- * This ensures no table escapes the scoping even in multi-JOIN cubes.
+ * One predicate is generated per DECLARED entry in `cube.tenantColumns` — an alias
+ * (primary or joined) with no entry gets NO predicate of its own (D1: an entry per alias
+ * is optional). A predicate on the primary table already scopes every row its joins
+ * produce, so a cube commonly declares only the primary alias (see `accounts-by-role`,
+ * whose `ra`/`r` joins carry no tenant column and declare no entry).
  *
  * The account is required. An absent account or empty dTenants throws BEFORE any
  * SQL is constructed (BR-REPORT: tenant-scoping-always; spec: unauthenticated call rejected).

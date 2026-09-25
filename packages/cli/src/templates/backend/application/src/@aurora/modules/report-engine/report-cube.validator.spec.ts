@@ -1,5 +1,5 @@
 import { CardinalityError } from './report-cardinality.guard.js';
-import type { ReportCube } from './report-cube.types.js';
+import type { CubeFilter, ReportCube } from './report-cube.types.js';
 import { validateCubeRegistration } from './report-cube.validator.js';
 import { SelectionValidationError } from './report-selection.validator.js';
 
@@ -14,7 +14,13 @@ const validCube: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
@@ -30,7 +36,15 @@ const cubeWithJoin: ReportCube = {
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'category', expression: 'p.category', tableAlias: 'products' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   joins: [
     {
       tableAlias: 'products',
@@ -59,7 +73,13 @@ const cubeWithOmittedSystemReports: Partial<ReportCube> = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
@@ -71,13 +91,54 @@ const cubeWithEmptySystemReports: ReportCube = {
   systemReports: [],
 };
 
-const cubeWithMissingTenantColumn: ReportCube = {
-  key: 'test.missing-tenant',
+// D1: tenantColumns MAY omit any alias — an entry is declared exactly for the
+// tables that carry a tenant column. A cube with NO entries at all still registers.
+const cubeWithEmptyTenantColumns: ReportCube = {
+  key: 'test.no-tenant-columns',
   resultMode: 'client',
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'category', expression: 'p.category', tableAlias: 'products' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
+  joins: [
+    {
+      tableAlias: 'products',
+      sql: 'LEFT JOIN products p ON p.id = o.product_id',
+      type: 'left',
+      cardinality: 'one',
+    },
+  ],
+  tenantColumns: {},
+  systemReports: [
+    { name: 'Orders by category', selection: { dimensions: ['category'], measures: ['count'] } },
+  ],
+};
+
+// D1: a cube may declare a tenantColumns entry for only SOME of its tables
+// (e.g. only the primary table) — registration still succeeds.
+const cubeWithPartialTenantColumns: ReportCube = {
+  key: 'test.partial-tenant',
+  resultMode: 'client',
+  primaryTableAlias: 'orders',
+  primaryTableSql: 'orders o',
+  dimensions: [{ key: 'category', expression: 'p.category', tableAlias: 'products' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   joins: [
     {
       tableAlias: 'products',
@@ -88,27 +149,10 @@ const cubeWithMissingTenantColumn: ReportCube = {
   ],
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
-    // 'products' is intentionally missing
+    // 'products' has no tenant column of its own — no entry, no throw (D1).
   },
   systemReports: [
     { name: 'Orders by category', selection: { dimensions: ['category'], measures: ['count'] } },
-  ],
-};
-
-const cubeMissingPrimaryTenantColumn: ReportCube = {
-  key: 'test.missing-primary-tenant',
-  resultMode: 'client',
-  primaryTableAlias: 'orders',
-  primaryTableSql: 'orders o',
-  dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
-  measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
-  ],
-  tenantColumns: {
-    // 'orders' (the primary table alias) is intentionally missing
-  },
-  systemReports: [
-    { name: 'Orders by status', selection: { dimensions: ['status'], measures: ['total'] } },
   ],
 };
 
@@ -141,7 +185,13 @@ const cubeWithManyJoinAndUnsafeSystemReport: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   joins: [
     {
@@ -168,13 +218,15 @@ const cubeWithManyJoinAndUnsafeSystemReport: ReportCube = {
 // ---------------------------------------------------------------------------
 
 describe('validateCubeRegistration', () => {
-  describe('Scenario: Cube registration fails when tenantColumns is incomplete', () => {
-    it('throws naming the missing joined table alias when it has no tenantColumns entry', () => {
-      expect(() => validateCubeRegistration(cubeWithMissingTenantColumn)).toThrow('products');
+  describe('Scenario: Cube without tenant column entries registers (D1)', () => {
+    it('does not throw for a cube declared with tenantColumns: {}', () => {
+      expect(() => validateCubeRegistration(cubeWithEmptyTenantColumns)).not.toThrow();
     });
+  });
 
-    it('throws naming the missing primary table alias when it has no tenantColumns entry', () => {
-      expect(() => validateCubeRegistration(cubeMissingPrimaryTenantColumn)).toThrow('orders');
+  describe('Scenario: Cube with a partial tenantColumns map registers (D1)', () => {
+    it('does not throw when only the primary table alias has a tenantColumns entry', () => {
+      expect(() => validateCubeRegistration(cubeWithPartialTenantColumns)).not.toThrow();
     });
   });
 
@@ -185,6 +237,163 @@ describe('validateCubeRegistration', () => {
 
     it('does not throw for a cube with a join when every table alias has a tenantColumns entry', () => {
       expect(() => validateCubeRegistration(cubeWithJoin)).not.toThrow();
+    });
+  });
+
+  describe('Scenario: Colliding keys reject registration', () => {
+    it('throws naming the cube and the duplicated key when a dimension and a declared filter share a key', () => {
+      const cubeWithCollidingKeys: ReportCube = {
+        ...validCube,
+        filters: [
+          {
+            key: 'status',
+            label: 'Status',
+            widget: 'dateRange',
+            operators: ['within'],
+            target: { kind: 'interval', startSql: 'o.start_at', endSql: 'o.end_at' },
+          },
+        ],
+      };
+
+      expect(() => validateCubeRegistration(cubeWithCollidingKeys)).toThrow(/test\.valid/);
+      expect(() => validateCubeRegistration(cubeWithCollidingKeys)).toThrow(/status/);
+    });
+
+    it('throws naming the duplicated key when a dimension and a measure share a key', () => {
+      const cubeWithCollidingDimAndMeasure: ReportCube = {
+        key: 'test.dim-measure-collision',
+        resultMode: 'client',
+        primaryTableAlias: 'orders',
+        primaryTableSql: 'orders o',
+        dimensions: [{ key: 'total', expression: 'o.status', tableAlias: 'orders' }],
+        measures: [
+          {
+            kind: 'aggregate',
+            key: 'total',
+            expression: 'o.amount',
+            tableAlias: 'orders',
+            aggregateFunction: 'SUM',
+          },
+        ],
+        tenantColumns: {},
+        systemReports: [
+          { name: 'Colliding report', selection: { dimensions: ['total'], measures: [] } },
+        ],
+      };
+
+      expect(() => validateCubeRegistration(cubeWithCollidingDimAndMeasure)).toThrow(
+        /test\.dim-measure-collision/,
+      );
+      expect(() => validateCubeRegistration(cubeWithCollidingDimAndMeasure)).toThrow(/total/);
+    });
+  });
+
+  describe('Scenario: Ratio measures validated at registration (D7)', () => {
+    const baseRatioCube: ReportCube = {
+      ...validCube,
+      measures: [
+        {
+          kind: 'aggregate',
+          key: 'kilos',
+          expression: 'evt.weight',
+          tableAlias: 'orders',
+          aggregateFunction: 'SUM',
+        },
+        {
+          kind: 'aggregate',
+          key: 'hours',
+          expression: 'evt.duration',
+          tableAlias: 'orders',
+          aggregateFunction: 'SUM',
+        },
+      ],
+      systemReports: [
+        { name: 'Ratio report', selection: { dimensions: ['status'], measures: ['kilos'] } },
+      ],
+    };
+
+    it('accepts a ratio measure whose numerator and denominator are aggregate measures', () => {
+      const cube: ReportCube = {
+        ...baseRatioCube,
+        measures: [
+          ...baseRatioCube.measures,
+          { kind: 'ratio', key: 'kg_per_hour', numerator: 'kilos', denominator: 'hours' },
+        ],
+      };
+
+      expect(() => validateCubeRegistration(cube)).not.toThrow();
+    });
+
+    it('throws naming the cube, the ratio key, and the missing key when a ratio references an unknown measure', () => {
+      const cube: ReportCube = {
+        ...baseRatioCube,
+        measures: [
+          ...baseRatioCube.measures,
+          { kind: 'ratio', key: 'kg_per_hour', numerator: 'kilos', denominator: 'ghost_measure' },
+        ],
+      };
+
+      expect(() => validateCubeRegistration(cube)).toThrow(/test\.valid/);
+      expect(() => validateCubeRegistration(cube)).toThrow(/kg_per_hour/);
+      expect(() => validateCubeRegistration(cube)).toThrow(/ghost_measure/);
+    });
+
+    it('throws naming the cube and the ratio key when a ratio references another ratio', () => {
+      const cube: ReportCube = {
+        ...baseRatioCube,
+        measures: [
+          ...baseRatioCube.measures,
+          { kind: 'ratio', key: 'kg_per_hour', numerator: 'kilos', denominator: 'hours' },
+          { kind: 'ratio', key: 'double_ratio', numerator: 'kg_per_hour', denominator: 'hours' },
+        ],
+      };
+
+      expect(() => validateCubeRegistration(cube)).toThrow(/test\.valid/);
+      expect(() => validateCubeRegistration(cube)).toThrow(/double_ratio/);
+    });
+  });
+
+  describe('Scenario: Declared cube filters validated at registration', () => {
+    it('throws naming the cube, the filter key and the operator when the operator does not accept the target kind', () => {
+      const filter: CubeFilter = {
+        key: 'period',
+        label: 'Periodo',
+        widget: 'dateRange',
+        operators: ['eq'],
+        target: { kind: 'interval', startSql: 'o.start_at', endSql: 'o.end_at' },
+      };
+      const cube: ReportCube = { ...validCube, filters: [filter] };
+
+      expect(() => validateCubeRegistration(cube)).toThrow(/test\.valid/);
+      expect(() => validateCubeRegistration(cube)).toThrow(/period/);
+      expect(() => validateCubeRegistration(cube)).toThrow(/eq/);
+    });
+
+    it('throws naming the cube and the filter key when a dateRange filter does not list within', () => {
+      const filter: CubeFilter = {
+        key: 'period',
+        label: 'Periodo',
+        widget: 'dateRange',
+        operators: [],
+        target: { kind: 'interval', startSql: 'o.start_at', endSql: 'o.end_at' },
+      };
+      const cube: ReportCube = { ...validCube, filters: [filter] };
+
+      expect(() => validateCubeRegistration(cube)).toThrow(/test\.valid/);
+      expect(() => validateCubeRegistration(cube)).toThrow(/period/);
+    });
+
+    it('does not throw for a well-formed dateRange declared filter', () => {
+      const filter: CubeFilter = {
+        key: 'period',
+        label: 'Periodo',
+        widget: 'dateRange',
+        operators: ['within'],
+        target: { kind: 'interval', startSql: 'o.start_at', endSql: 'o.end_at' },
+      };
+      const cube: ReportCube = { ...validCube, filters: [filter] };
+
+      expect(() => validateCubeRegistration(cube)).not.toThrow();
     });
   });
 
@@ -255,6 +464,36 @@ describe('validateCubeRegistration', () => {
 
       expect(() => validateCubeRegistration(cubeWithDuplicateNames)).toThrow(/test\.valid/);
       expect(() => validateCubeRegistration(cubeWithDuplicateNames)).toThrow(/Same name/);
+    });
+
+    it('a systemReports filter with a disallowed operator fails registration', () => {
+      // 'status' is a DIMENSION — only 'eq' is allowed. 'gte' targets a measure/HAVING
+      // context, so declaring it on a dimension filter must fail at cube registration,
+      // through the SAME whitelist check the runtime applies (validateReportSelection).
+      const cubeWithBadSystemReportFilter: ReportCube = {
+        ...validCube,
+        systemReports: [
+          {
+            name: 'Orders by status (bad filter)',
+            selection: {
+              dimensions: ['status'],
+              measures: ['total'],
+              filters: [{ id: 'status', operator: 'gte', value: { text: 'shipped' } }],
+            },
+          },
+        ],
+      };
+
+      const caught = captureThrownError(() =>
+        validateCubeRegistration(cubeWithBadSystemReportFilter),
+      );
+
+      // 'gte' targets a measure/HAVING context — this is an "operator not allowed for
+      // its target" violation (assertOperatorAllowed), not an "unknown field" one
+      // (SelectionValidationError), so the cause is a plain Error naming both.
+      expect(caught.message).toMatch(/status/);
+      expect(caught.message).toMatch(/gte/);
+      expect(caught.message).toMatch(/Orders by status \(bad filter\)/);
     });
 
     it('does not re-prefix the cube key and preserves the typed original error as cause (whitelist violation)', () => {

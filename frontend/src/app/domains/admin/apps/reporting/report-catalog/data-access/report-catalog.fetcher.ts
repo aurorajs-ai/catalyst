@@ -2,8 +2,9 @@
  * Apollo fetcher for the `reportingGetReportingCatalogReport` query.
  *
  * This is an escape-hatch fetcher (inject Apollo directly) following the same
- * pattern as execute-report.fetcher.ts. The catalog query returns a custom
- * shape (ReportingReport[]) that does not go through the generic CRUD layer.
+ * pattern as execute-report.fetcher.ts. The catalog query returns a dedicated
+ * read-model shape (ReportingCatalogReport[], design D8 — not ReportingReport)
+ * that does not go through the generic CRUD layer.
  *
  * MUST be called from an Angular injection context (component constructor,
  * field initializer, or `runInInjectionContext`).

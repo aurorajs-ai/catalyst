@@ -4,15 +4,18 @@
  *
  * GetReportingCatalog — catalog listing handler.
  *
- * Returns a FLAT list of Report matching the SDL contract
- * (`reportingGetReportingCatalogReport: [Report]!`). Category grouping
- * and the favorites section are done CLIENT-SIDE in the catalog component — the
- * wire contract is a flat list, NOT a grouped shape.
+ * Returns a FLAT list of ReportingCatalogReport (design D8) matching the SDL
+ * contract (`reportingGetReportingCatalogReport: [ReportingCatalogReport]!`).
+ * Category grouping and the favorites section are done CLIENT-SIDE in the
+ * catalog component — the wire contract is a flat list, NOT a grouped shape.
+ * ReportingCatalogReport is a dedicated read-model type (not the persisted
+ * ReportingReport): it drops `selection` (execution no longer needs it, D2)
+ * and adds `resultMode` + `filterDescriptors`, both derived from the cube.
  *
  * Filters by:
  *   (a) account having the reporting-read permission (dPermissions.all)
- *   (b) report.tenantId IN account.dTenants  (tenant scoping, or NULL = global)
- *   (c) report.isSystem = true  OR  report.accountId = currentAccount.id  (visibility)
+ *   (b)+(c) row-visibility rule — the SAME one execute-by-id enforces
+ *       (`reportingIsReportVisible`): tenant scope + isSystem/owner.
  *
  * Enrichment:
  *   (d) favorites field: set to [{ id: account.id }] for reports the current
@@ -22,10 +25,19 @@
  *       so category.color reaches the wire. GraphQL field selection alone does NOT
  *       trigger the eager-load — the explicit `relations` node on the QueryStatement
  *       is required.
+ *   (f) resultMode + filterDescriptors (D8): derived from the row's cube. No
+ *       cube-registration filter is applied — an orphan row cannot survive a
+ *       boot (D12), so every listed row's cube resolves.
  */
-import { ReportingReport } from '@api/graphql.js';
+import {
+  ReportingCatalogReport,
+  ReportingReport,
+  ReportingReportFavorite,
+  ReportingReportFilterDescriptor,
+} from '@api/graphql.js';
 import { ReportingGetReportsFavoritesService } from '@app/reporting/report-favorite/index.js';
 import { ReportingGetReportsService } from '@app/reporting/report/application/get/reporting-get-reports.service.js';
+import { reportingIsReportVisible } from '@app/reporting/report/shared/index.js';
 import { ReportRegistry } from '@aurora/modules/index.js';
 import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
@@ -64,7 +76,7 @@ export class ReportingGetReportingCatalogReportHandler {
     queryStatement?: QueryStatement,
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta & { currentAccount?: any },
-  ): Promise<ReportingReport[]> {
+  ): Promise<ReportingCatalogReport[]> {
     const account = handlerMeta?.currentAccount;
 
     // (a) Permission gate — return empty if no reporting permission
@@ -85,37 +97,30 @@ export class ReportingGetReportingCatalogReportHandler {
       handlerMeta,
     );
 
-    // (b) Tenant scoping + (c) visibility filter. Returned FLAT — the catalog
-    // component groups by category and computes the favorites section client-side.
-    const visibleReports = allReports.filter((r: any) => {
-      // Tenant scope: include if tenantId is null (global) or matches dTenants
-      const tenantOk = r.tenantId == null || dTenants.includes(r.tenantId);
-      // Visibility: system reports visible to all; account-scoped only to owner
-      const visibilityOk = r.isSystem === true || r.accountId === account?.id;
-      return tenantOk && visibilityOk;
-    });
+    // (b) Tenant scoping + (c) visibility filter — the SAME row-visibility rule
+    // execute-by-id enforces (extracted to reportingIsReportVisible, design D2).
+    // Returned FLAT — the catalog component groups by category and computes the
+    // favorites section client-side.
+    // HR-ACL-001 COMPLY: `r` is the canonical ReportingReport (@api/graphql) —
+    // consumed directly, untyped-escape-hatch free.
+    const visibleReports = allReports.filter((r) =>
+      reportingIsReportVisible(r, { id: account?.id, dTenants }),
+    );
 
     // (e) Cube-level permission filter — discard reports whose cube declares
-    //     requiredPermissions that the current account does not hold.
-    //     If the cube is not registered, keep the report (no restriction to enforce).
-    const permissionFilteredReports = visibleReports.filter((r: any) => {
+    //     requiredPermissions that the current account does not hold. D12 removes
+    //     every row whose cube is unregistered at boot, so there is no separate
+    //     "unregistered → keep" branch to write here.
+    const permissionFilteredReports = visibleReports.filter((r) => {
       const cube = this.reportRegistry.findByKey(r.definitionKey);
+      const requiredPermissions = cube?.requiredPermissions ?? [];
 
-      if (!cube?.requiredPermissions?.length) {
-        // No cube registered or no restrictions declared — report is visible
-        return true;
-      }
-
-      const accountHasAllRequired = cube.requiredPermissions.every((permission) =>
-        accountPermissions.includes(permission),
-      );
-
-      return accountHasAllRequired;
+      return requiredPermissions.every((permission) => accountPermissions.includes(permission));
     });
 
     // (d) Favorites enrichment — fetch the current account's favorites and mark
     //     each visible report with favorites=[{ id: account.id }] or [].
-    const favoriteRows: any[] = await this.getReportsFavoritesService.main(
+    const favoriteRows: ReportingReportFavorite[] = await this.getReportsFavoritesService.main(
       {
         where: { accountId: { eq: account?.id }, isFavorite: { eq: true } },
       } satisfies QueryStatement,
@@ -123,14 +128,54 @@ export class ReportingGetReportingCatalogReportHandler {
       handlerMeta,
     );
 
-    const favoritedReportIds = new Set<string>(favoriteRows.map((row: any) => row.reportId));
+    const favoritedReportIds = new Set<string>(favoriteRows.map((row) => row.reportId));
 
-    return permissionFilteredReports.map((r: any) => {
+    // (f) resultMode + filterDescriptors (D8): derived from the row's own cube,
+    // already resolved above for the permission filter. No cube-registration
+    // filter is applied here — an orphan row cannot survive a boot (D12), so
+    // every listed row's cube resolves. No `?? 'client'` net — a cube-less row (a
+    // boot/deploy race the design accepts as theoretical) leaves resultMode undefined
+    // instead of silently reporting a mode that may be wrong.
+    //
+    // No Sequelize `.get({ plain: true })` unwrap: the report repository is
+    // Drizzle-backed (DrizzleCatalystRepository) and always returns plain rows —
+    // that historical branch never ran and was the reason this loop needed `any`.
+    //
+    // HR-ACL-001 COMPLY: ReportingCatalogReport is a DIFFERENT (read-model) type
+    // from ReportingReport (drops selection/rowId/categoryId/audit fields, adds
+    // resultMode/filterDescriptors — see the file header), so this is an explicit
+    // field-by-field PROJECTION, not a `...r` spread asserted into shape. Two
+    // targeted local assertions, not a blanket cast: `favorites` deliberately
+    // carries a minimal `{ id }` shape (not the full IamAccount the SDL type
+    // names — see (d) above); `resultMode`/`filterDescriptors[].widget`/`.operators`
+    // are the engine's plain string vocabulary (HR-PORTS-001: the engine cannot
+    // import the GraphQL enums) whose values already equal the wire enum's own
+    // string values. If D12's boot-time guarantee is ever violated and `cube` is
+    // genuinely undefined, `resultMode` becomes GraphQL-`undefined` for a non-null
+    // field — Apollo's own null-check fails the response loudly; no extra guard here.
+    return permissionFilteredReports.map((r): ReportingCatalogReport => {
       const isFavorited = favoritedReportIds.has(r.id);
-      const plain = typeof r.get === 'function' ? r.get({ plain: true }) : { ...r };
+      const cube = this.reportRegistry.findByKey(r.definitionKey);
       return {
-        ...plain,
-        favorites: isFavorited ? [{ id: account.id }] : [],
+        id: r.id,
+        definitionKey: r.definitionKey,
+        name: r.name,
+        description: r.description,
+        category: r.category,
+        owner: r.owner,
+        updateFrequency: r.updateFrequency,
+        lastRunAt: r.lastRunAt,
+        lastRowCount: r.lastRowCount,
+        isSystem: r.isSystem,
+        visibility: r.visibility,
+        favorites: (isFavorited ? [{ id: account.id }] : []) as ReportingCatalogReport['favorites'],
+        resultMode: cube?.resultMode as ReportingCatalogReport['resultMode'],
+        filterDescriptors: (cube?.filters ?? []).map(({ key, label, widget, operators }) => ({
+          id: key,
+          label,
+          widget: widget as ReportingReportFilterDescriptor['widget'],
+          operators: operators as ReportingReportFilterDescriptor['operators'],
+        })),
       };
     });
   }

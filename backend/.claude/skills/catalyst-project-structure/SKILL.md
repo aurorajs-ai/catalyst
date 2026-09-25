@@ -310,6 +310,26 @@ Consumers import from the `shared` barrel (`@app/<bc>/<module>/shared`), not by 
 > re-exports each function file and NO `shared/functions/index.ts`. It is grandfathered; do NOT
 > retrofit it as part of unrelated work. New `shared/` directories use the two-barrel layout.
 
+### Report cubes — placement by fact-table ownership
+
+A **report cube** (`ReportCube`, see skill `catalyst-report-creator`) is plain data too — no
+DI, no decorators — but its placement rule is NOT reuse-scope like the functions above; it is
+**fact-table ownership** (design D14 of `harden-report-engine-extension-points`):
+
+```
+backend/src/@app/<bc>/shared/cubes/<name>.cube.ts
+```
+
+`<bc>` is the bounded context that owns the cube's FACT table — even when the cube's `key`
+names a different domain context, and even when the report engine itself is a `reporting`
+BC concern. Example: `accounts-by-role`'s fact table is `iam_account`, so the file lives at
+`@app/iam/shared/cubes/accounts-by-role.cube.ts`, NOT under `@app/reporting/`. It carries the
+SAME mandatory two-barrel rule as the functions above: `shared/cubes/index.ts` re-exports
+each `*.cube.ts`, re-exported in turn from `shared/index.ts`. The cube is registered with
+`ReportEngineModule.forFeature([...])` in that SAME BC's own generated `@api` module — never
+in `@api/reporting/reporting.module.ts`, which only imports `ReportEngineModule.forRoot()`
+(the single registry, imported once). Full contract: skill `catalyst-report-creator`.
+
 ### Anti-pattern — a pure function under `@bridges/.../adapters/`
 
 `@bridges/` is EXCLUSIVELY for cross-BC ports + adapters: injectable providers that bridge two
@@ -344,6 +364,13 @@ Is it a hand-written REST/GraphQL endpoint, NOT a Cliter aggregate op?
 Is it a PURE auxiliary/helper function (plain fn, no DI, no decorators)?
 ├─ YES → § "Auxiliary / helper functions". Place by reuse scope; naming <bc>-<verb>-<noun>.function.ts;
 │         two barrels required. NEVER under @bridges/.../adapters/.
+└─ NO  → ↓
+
+Is it a report cube (ReportCube — a whitelist for the report engine)?
+├─ YES → @app/<bc>/shared/cubes/<name>.cube.ts, where <bc> owns the FACT table (not necessarily
+│         the BC in the cube's key). Two barrels required (shared/cubes/index.ts +
+│         shared/index.ts). Register with ReportEngineModule.forFeature([...]) in THAT BC's own
+│         @api module. Skill: catalyst-report-creator.
 └─ NO  → ↓
 
 Is it a NestJS provider/service that OTHER BCs need to consume?

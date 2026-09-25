@@ -8,23 +8,28 @@
  *             iam_role r         (one  — one role per pivot row, does not multiply further)
  * Mode:       client
  *
- * D1-bis: This cube joins iam_account, iam_role_account, and iam_role — tables that belong
- * to the IAM bounded context. Since the reporting BC owns this cube definition, this is a
- * deliberate, documented relaxation of data-isolation for read-only aggregation (D1-bis).
- * It is NOT a violation of HR-BRIDGES-001, which governs TypeScript imports between @app BCs,
- * not SQL joins. No cross-@app TypeScript imports are made here.
+ * Location (design D14): a cube lives in the bounded context that owns its FACT table —
+ * here `iam_account`, owned by iam — even though the reporting BC still defines the report
+ * engine framework itself. Registered via `ReportEngineModule.forFeature([accountsByRoleCube])`
+ * in `@api/iam/iam.module.ts`. `key` and system report name (`Cuentas por rol`) MUST NOT
+ * change: the loader matches an existing `reporting_report` row (and its favorites) by
+ * these two fields, so changing either orphans that row instead of reusing it.
+ *
+ * D1-bis: this cube joins iam_account, iam_role_account, and iam_role — all IAM tables, so
+ * the joins below are intra-BC SQL, not a cross-BC concern. No cross-@app TypeScript imports
+ * are made here (HR-PORTS-001 / HR-BRIDGES-001 COMPLY) — the engine finds this cube only
+ * through `ReportEngineModule.forFeature`, never by importing it directly.
  *
  * No soft-delete guard: Aurora IAM uses HARD delete. No model declares Sequelize `paranoid`
  * (verified: zero `paranoid: true` across the backend), so destroy() removes rows physically.
  * The deleted_at column is vestigial and never populated — no deleted_at filter is needed.
  *
- * tenantColumns: The scoper interpolates the column expression literally into the WHERE clause.
- * For multi-table cubes the expression must be fully qualified with the table alias.
- * Neither the pivot (ra) nor the lookup (r) carries its own tenant column; they are scoped
- * transitively through the fact table (acc). All three entries point to acc.d_tenants.
- *   - acc: primary — holds d_tenants (uuid[] array, never null for real accounts).
- *   - ra:  pivot   — no tenant column; points to acc.d_tenants (transitive scoping).
- *   - r:   lookup  — no tenant column; points to acc.d_tenants (transitive scoping).
+ * tenantColumns (D1 — optional per alias): only `iam_account`
+ * carries its own tenant column (`d_tenants`, uuid[]) among `iam_account`, `iam_role_account`,
+ * and `iam_role` — verified in `iam-drizzle-account.schema.ts`; the other two tables'
+ * owning YAMLs declare `hasTenant: false`. Only `acc` gets an entry; `ra` and `r` get none —
+ * the generated row set is identical to declaring the same `acc.d_tenants` predicate three
+ * times, because a predicate on the primary table already scopes every joined row.
  *
  * HR-PORTS-001 COMPLY: no imports from any other @app BC.
  * HR-BRIDGES-001 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
@@ -33,7 +38,6 @@ import type { ReportCube } from '@aurora/modules/index.js';
 
 export const accountsByRoleCube: ReportCube = {
   key: 'reporting.iam.accounts-by-role',
-  displayName: 'Cuentas por rol',
   category: 'IAM',
   description: 'Número de cuentas agrupadas por rol y estado de actividad.',
   resultMode: 'client',
@@ -66,6 +70,7 @@ export const accountsByRoleCube: ReportCube = {
 
   measures: [
     {
+      kind: 'aggregate',
       key: 'total_accounts',
       expression: '*',
       tableAlias: 'acc',
@@ -101,29 +106,19 @@ export const accountsByRoleCube: ReportCube = {
 
   tenantColumns: {
     // Primary fact table — holds d_tenants as uuid[] (not nullable for real accounts).
+    // `ra` (pivot) and `r` (lookup) declare NO entry (D1): neither carries its own
+    // tenant column, and this predicate on the primary table already scopes every
+    // row the joins produce — an entry per alias is no longer required.
     acc: {
-      column: 'acc.d_tenants',
-      isArray: true,
-      nullable: false,
-    },
-    // Pivot table — no own tenant column; scoped transitively via acc.d_tenants.
-    ra: {
-      column: 'acc.d_tenants',
-      isArray: true,
-      nullable: false,
-    },
-    // Lookup table — no own tenant column; scoped transitively via acc.d_tenants.
-    r: {
       column: 'acc.d_tenants',
       isArray: true,
       nullable: false,
     },
   },
 
-  // Curated system-report instance. `name` MUST stay 'Cuentas por rol' — it reproduces
-  // today's fabricated minimal instance (displayName + first dimension/measure), so the
-  // find-or-create key does not reset the existing DB row (or its favorites). See
-  // design.md D6 before renaming this instance.
+  // Curated system-report instance. `name` MUST stay 'Cuentas por rol': the loader
+  // finds-or-creates system rows by `definitionKey + name`, so renaming it deletes the
+  // existing DB row (and its favorites) and seeds a new one.
   systemReports: [
     {
       name: 'Cuentas por rol',

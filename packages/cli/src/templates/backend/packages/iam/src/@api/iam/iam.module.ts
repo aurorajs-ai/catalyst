@@ -1,9 +1,20 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/iam
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *   - ReportEngineModule.forFeature([accountsByRoleCube]): contributes iam's report cube to
+ *     the single registry owned by `@api/reporting/reporting.module.ts`'s `forRoot()`
+ *     (design D13/D14). The cube lives in `@app/iam/shared/cubes/` — the BC that owns its
+ *     fact table (`iam_account`) — NOT in reporting. iam has no DI relationship with
+ *     reporting's module: `ReportRegistry` finds this contribution via discovery. If this
+ *     import is ever removed, `accounts-by-role`'s report rows are deleted as orphans at the
+ *     next boot (see `ReportingSystemReportLoaderService`).
  */
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
+import { accountsByRoleCube } from '@app/iam/shared/index.js';
+import { ReportEngineModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import {
   IamAccountLoaderAdapter,
@@ -44,7 +55,7 @@ import { IamTenantApiControllers, IamTenantApiResolvers } from './tenant/index.j
 import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
 
 @Module({
-  imports: [SharedModule],
+  imports: [SharedModule, ReportEngineModule.forFeature([accountsByRoleCube])],
   controllers: [
     ...IamTagApiControllers,
     ...IamBoundedContextApiControllers,

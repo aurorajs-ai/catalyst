@@ -193,6 +193,13 @@ export const deleteMutation: TypedDocumentNode<
   ${reportingReportFields}
 `;
 // Queries additionalApis
+//
+// MANUALLY MAINTAINED — re-apply after regen: reportingGetReportingCatalogReport
+// returns ReportingCatalogReport (design D8), NOT ReportingReport — it cannot
+// reuse the ReportingReportFields fragment (declared `on ReportingReport`).
+// The actual catalog screen consumes the hand-written
+// report-catalog/data-access/report-catalog.graphql.ts document instead; this
+// generated document is kept in sync with the SDL so codegen validation passes.
 export const getReportingCatalogReportQuery: TypedDocumentNode<
   ReportingGetReportingCatalogReportQuery,
   ReportingGetReportingCatalogReportQueryVariables
@@ -202,10 +209,33 @@ export const getReportingCatalogReportQuery: TypedDocumentNode<
     $constraint: QueryStatementInput
   ) {
     reportingGetReportingCatalogReport(query: $query, constraint: $constraint) {
-      ...ReportingReportFields
+      id
+      definitionKey
+      name
+      description
+      category {
+        id
+        name
+        color
+      }
+      owner
+      updateFrequency
+      lastRunAt
+      lastRowCount
+      isSystem
+      visibility
+      favorites {
+        id
+      }
+      resultMode
+      filterDescriptors {
+        id
+        label
+        widget
+        operators
+      }
     }
   }
-  ${reportingReportFields}
 `;
 // static-graphql-documents (R2 additionalApi follow-up): `execute-report` (generated as
 // `executeReportReportMutation`) had NO caller (verified) and used a fictitious

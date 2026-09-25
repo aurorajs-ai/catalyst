@@ -81,6 +81,43 @@ type ReportingReport {
   favorites: [IamAccount]
 }
 
+"""
+One filter control for the catalog's filter bar, derived from a cube's
+declared CubeFilter (design D8). id resolves against the report's dimensions,
+measures, or declared filters at execution time.
+"""
+type ReportingReportFilterDescriptor {
+  id: GraphQLString!
+  label: GraphQLString!
+  widget: ReportingReportFilterWidgetEnum!
+  operators: [ReportingReportFilterOperatorEnum!]!
+}
+
+"""
+Catalog read-model row (design D8) — replaces ReportingReport on the catalog
+query so CRUD reads/writes keep the persisted shape (selection) while the
+catalog carries only what the viewer needs to execute and render: the cube's
+resultMode and its declared filterDescriptors. No cube-registration filter is
+applied: an orphan row (definitionKey with no registered cube) cannot survive
+a boot (see the system-report loader), so every listed row resolves its cube.
+"""
+type ReportingCatalogReport {
+  id: ID!
+  definitionKey: GraphQLString!
+  name: GraphQLString!
+  description: GraphQLString
+  category: ReportingReportCategory
+  owner: GraphQLString
+  updateFrequency: GraphQLString
+  lastRunAt: GraphQLISODateTime
+  lastRowCount: GraphQLInt
+  isSystem: GraphQLBoolean!
+  visibility: GraphQLString
+  favorites: [IamAccount]
+  resultMode: ReportingReportResultModeEnum!
+  filterDescriptors: [ReportingReportFilterDescriptor!]!
+}
+
 input ReportingCreateReportInput {
   id: ID!
   definitionKey: GraphQLString!
@@ -136,38 +173,95 @@ input ReportingUpdateReportsInput {
 }
 
 """
-Input for the executeReport mutation.
-definitionKey must match a registered ReportCube (e.g. "reporting.pilot").
-selection is the cube instance (ReportSelection jsonb): dimensions, measures,
-optional default filters and sort. params/pagination/sort/filters are optional
-runtime overrides forwarded to the engine.
+Filter operator vocabulary: eq/gte reuse the Aurora Query DSL literals,
+within is a report-engine-only half-open interval containment operator.
+"""
+enum ReportingReportFilterOperatorEnum {
+  eq
+  gte
+  within
+}
+
+"""
+Filter widget vocabulary. The only widget today is dateRange, which emits
+the within operator.
+"""
+enum ReportingReportFilterWidgetEnum {
+  dateRange
+}
+
+"""
+Result delivery mode of a report's underlying cube.
+"""
+enum ReportingReportResultModeEnum {
+  client
+  server
+}
+
+"""
+One flat value object (not a per-operator union — GraphQL input types cannot
+express unions). The operator registry entry validates which fields are
+present for a given operator.
+"""
+input ReportingReportFilterValueInput {
+  text: GraphQLString
+  number: GraphQLFloat
+  boolean: GraphQLBoolean
+  from: GraphQLISODateTime
+  to: GraphQLISODateTime
+}
+
+"""
+A single effective filter: { id, operator, value }. id resolves against the
+cube's dimensions, measures, or declared filters.
+"""
+input ReportingReportFilterInput {
+  id: GraphQLString!
+  operator: ReportingReportFilterOperatorEnum!
+  value: ReportingReportFilterValueInput!
+}
+
+"""
+A single sort clause.
+"""
+input ReportingReportSortInput {
+  id: GraphQLString!
+  desc: GraphQLBoolean!
+}
+
+"""
+Server-mode pagination input.
+"""
+input ReportingReportPaginationInput {
+  page: GraphQLInt!
+  pageSize: GraphQLInt!
+}
+
+"""
+Input for the executeReport mutation — execution BY REPORT INSTANCE (design D2).
+reportId identifies a stored report row; the backend loads its definitionKey +
+selection and merges them with these runtime-only overrides. There is no
+client-supplied definitionKey, selection, or open-ended params map.
 """
 input ReportingExecuteReportInput {
   """
-  Key of the registered ReportCube to execute (e.g. "reporting.pilot").
+  Id of the stored report row to execute.
   """
-  definitionKey: GraphQLString!
+  reportId: ID!
   """
-  Cube instance (ReportSelection): which dimensions and measures to include,
-  plus optional default filters and sort. Validated against the cube whitelist.
+  Optional runtime filter overrides. A runtime filter replaces the stored
+  default with the same id; ids not present here keep their stored default.
   """
-  selection: JSON!
+  filters: [ReportingReportFilterInput!]
   """
-  Optional extra parameters forwarded to the engine (open-ended map).
+  Optional runtime sort override. A non-empty list replaces the stored
+  default sort entirely; an empty or absent list keeps the stored default.
   """
-  params: JSON
+  sort: [ReportingReportSortInput!]
   """
   Optional server-mode pagination: { page, pageSize }.
   """
-  pagination: JSON
-  """
-  Optional sort override: [{ id, desc }].
-  """
-  sort: JSON
-  """
-  Optional client-side filter override: [{ id, value }].
-  """
-  filters: JSON
+  pagination: ReportingReportPaginationInput
 }
 
 """
@@ -256,7 +350,7 @@ type Query {
   reportingGetReportingCatalogReport(
     query: QueryStatementInput
     constraint: QueryStatementInput
-  ): [ReportingReport]!
+  ): [ReportingCatalogReport]!
 }
 
 type Mutation {
