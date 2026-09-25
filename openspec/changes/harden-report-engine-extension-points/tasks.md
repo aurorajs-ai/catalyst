@@ -116,13 +116,13 @@ group 11 re-run in full after this group. Each implementation item is preceded b
 
 ## 11. Verification gates
 
-- [ ] 11.1 Type-check and lint the diff: `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`, the frontend build type-check (`pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json`), `pnpm back:lint`, Prettier on touched workspaces, barrels lint. Verify: all exit 0 with no new errors.
-- [ ] 11.2 Run both scoped suites once more: backend `pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/`, frontend `npx ng test --include='src/@aurora/modules/report-viewer/**/*.spec.ts' --watch=false` and `npx ng test --include='src/app/domains/admin/apps/reporting/**/*.spec.ts' --watch=false`. Verify: green.
-- [ ] 11.3 Boot smoke: `pnpm --filter aurora-back start:dev` boots (registration validates the migrated cube), then execute `Cuentas por rol` from `/reporting` and confirm rows render and the network payload is `{ reportId, … }`.
-- [ ] 11.4 SPEC CONFORMITY — in FRESH context, NOT the implementer, READ-ONLY verifier (Read/Grep/Glob + Bash for scoped tests only): walk every requirement and scenario of `specs/report-engine`, `specs/report-catalog` and `specs/report-viewer` and classify each as implemented / partial / missing with evidence (file:line + covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 11.5.
-- [ ] 11.5 SECURITY REVIEW — `/security-review` over the change diff in FRESH context, NOT the implementer (execute authorization by id, visibility reuse, removal of client-supplied selection, raw SQL compilation of user filter values). Fix confirmed findings before 11.6.
-- [ ] 11.6 FINAL VERIFICATION — `judgment-day` in FRESH context (two blind judges → orchestrator verifies every severe finding against the code → fix → one scoped re-judge). Judges must check test quality: each new test would fail if its logic broke. `/code-review high` does not apply (no `packages/` diff).
-- [ ] 11.7 Tick every T-195 acceptance criterion with evidence before opening the PR to `main`.
+- [x] 11.1 Type-check and lint the diff: `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`, the frontend build type-check (`pnpm --filter aurora-front exec tsc --noEmit -p tsconfig.app.json`), `pnpm back:lint`, Prettier on touched workspaces, barrels lint. Verify: all exit 0 with no new errors.
+- [x] 11.2 Run both scoped suites once more: backend `pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/`, frontend `npx ng test --include='src/@aurora/modules/report-viewer/**/*.spec.ts' --watch=false` and `npx ng test --include='src/app/domains/admin/apps/reporting/**/*.spec.ts' --watch=false`. Verify: green.
+- [x] 11.3 Boot smoke: `pnpm --filter aurora-back start:dev` boots (registration validates the migrated cube), then execute `Cuentas por rol` from `/reporting` and confirm rows render and the network payload is `{ reportId, … }`.
+- [x] 11.4 SPEC CONFORMITY — in FRESH context, NOT the implementer, READ-ONLY verifier (Read/Grep/Glob + Bash for scoped tests only): walk every requirement and scenario of `specs/report-engine`, `specs/report-catalog` and `specs/report-viewer` and classify each as implemented / partial / missing with evidence (file:line + covering test). Checked boxes are not evidence. Any partial or missing item returns to implementation before 11.5.
+- [x] 11.5 SECURITY REVIEW — `/security-review` over the change diff in FRESH context, NOT the implementer (execute authorization by id, visibility reuse, removal of client-supplied selection, raw SQL compilation of user filter values). Fix confirmed findings before 11.6.
+- [x] 11.6 FINAL VERIFICATION — `judgment-day` in FRESH context (two blind judges → orchestrator verifies every severe finding against the code → fix → one scoped re-judge). Judges must check test quality: each new test would fail if its logic broke. `/code-review high` does not apply (no `packages/` diff).
+- [x] 11.7 Tick every T-195 acceptance criterion with evidence before opening the PR to `main`.
 
 ## 12. After archive
 
