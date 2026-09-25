@@ -26,6 +26,7 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { hlm } from '@spartan-ng/helm/utils';
 import {
   FinishEventFlowService,
   GramsToKgPipe,
@@ -311,7 +312,8 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
   private readonly transloco = inject(TranslocoService);
   protected readonly socket = inject(ProductionDashboardSocketService);
 
-  protected readonly containerClass = listContainerClass('standalone');
+  // No side padding on mobile: the layout's own gutter is enough, the events need the width.
+  protected readonly containerClass = hlm(listContainerClass('standalone'), 'px-0');
   protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
   protected readonly resolvedData = this.route.snapshot.data[
     'data'
