@@ -1,10 +1,10 @@
 ---
 id: T-200
 title: Exigir al menos una sociedad al crear un proveedor
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 11:45'
-updated_date: '2026-09-25 12:35'
+updated_date: '2026-09-25 12:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -69,3 +69,12 @@ Evidencia de los criterios: (1) business-partner-form.component.ts, hlm-select-m
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #324
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-25 12:52
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
