@@ -3,9 +3,10 @@ id: T-199
 title: >-
   Widgets del dashboard que consumen los datos de un informe elegido por el
   usuario
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-25 09:09'
+updated_date: '2026-09-25 10:31'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
