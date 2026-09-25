@@ -26,7 +26,9 @@ const scalarTenantCube: ReportCube = {
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['status'], measures: ['total'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['total'] } },
+  ],
 };
 
 /** Cube with an array (uuid[]) tenant column on the primary table. */
@@ -48,7 +50,9 @@ const arrayTenantCube: ReportCube = {
   tenantColumns: {
     products: { column: 'p.tenant_ids', isArray: true },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['category'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['category'], measures: ['count'] } },
+  ],
 };
 
 /** Cube with a nullable array tenant column (NULL = visible to all). */
@@ -70,7 +74,9 @@ const nullableArrayTenantCube: ReportCube = {
   tenantColumns: {
     reports: { column: 'r.tenant_ids', isArray: true, nullable: true },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } },
+  ],
 };
 
 /** Cube with a nullable SCALAR tenant column (NULL = visible to all, global row). */
@@ -92,7 +98,9 @@ const nullableScalarTenantCube: ReportCube = {
   tenantColumns: {
     catalog_items: { column: 'c.tenant_id', isArray: false, nullable: true },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } },
+  ],
 };
 
 /** Cube joining two tables each with their own tenant columns. */
@@ -126,7 +134,9 @@ const twoTableCube: ReportCube = {
     orders: { column: 'o.tenant_id', isArray: false },
     products: { column: 'p.tenant_id', isArray: false },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['status'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['count'] } },
+  ],
 };
 
 const account: ReportAccount = {

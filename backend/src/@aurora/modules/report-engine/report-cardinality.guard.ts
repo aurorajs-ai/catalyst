@@ -1,4 +1,9 @@
-import type { CubeAggregateMeasure, CubeMeasure, ReportCube, ReportSelection } from './report-cube.types.js';
+import type {
+  CubeAggregateMeasure,
+  CubeMeasure,
+  ReportCube,
+  ReportSelection,
+} from './report-cube.types.js';
 
 /**
  * Aggregate functions that are unsafe when a measure's source table is on the
@@ -70,8 +75,22 @@ export function checkCardinality(cube: ReportCube, selection: ReportSelection): 
       continue;
     }
 
-    if (isMeasureKeyUnsafe(measure, measuresByKey, oneSideAliases, manyJoinAliases, hasCrossFanoutRisk)) {
-      const unsafeBase = firstUnsafeBase(measure, measuresByKey, oneSideAliases, manyJoinAliases, hasCrossFanoutRisk);
+    if (
+      isMeasureKeyUnsafe(
+        measure,
+        measuresByKey,
+        oneSideAliases,
+        manyJoinAliases,
+        hasCrossFanoutRisk,
+      )
+    ) {
+      const unsafeBase = firstUnsafeBase(
+        measure,
+        measuresByKey,
+        oneSideAliases,
+        manyJoinAliases,
+        hasCrossFanoutRisk,
+      );
       throw new CardinalityError(
         cube.key,
         measureKey,

@@ -26,9 +26,7 @@ const cube: ReportCube = {
     },
   ],
   tenantColumns: {},
-  systemReports: [
-    { name: 'Test', selection: { dimensions: ['status'], measures: ['kilos'] } },
-  ],
+  systemReports: [{ name: 'Test', selection: { dimensions: ['status'], measures: ['kilos'] } }],
 };
 
 describe('compileReportFilters', () => {

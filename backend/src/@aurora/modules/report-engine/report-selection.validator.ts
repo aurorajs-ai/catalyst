@@ -28,8 +28,6 @@ export function validateReportSelection(cube: ReportCube, selection: ReportSelec
   const declaredFiltersByKey = new Map<string, CubeFilter>(
     (cube.filters ?? []).map((f) => [f.key, f]),
   );
-  const allColumnKeys = new Set([...dimensionKeys, ...measureKeys]);
-
   for (const dimKey of selection.dimensions) {
     if (!dimensionKeys.has(dimKey)) {
       throw new SelectionValidationError(cube.key, 'dimension', dimKey, [...dimensionKeys]);

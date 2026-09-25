@@ -286,12 +286,7 @@ describe('ExecuteReportService — one compilation path (D2/D6)', () => {
     const cube = makeCompileCube({ tenantColumns: {} });
     const { service } = makeRealService(cube, { clientModeExec });
 
-    await service.executeReport(
-      'test.compile',
-      storedSelection,
-      makeAccount(),
-      defaultParams,
-    );
+    await service.executeReport('test.compile', storedSelection, makeAccount(), defaultParams);
 
     expect(clientModeExec).toHaveBeenCalled();
     const passedOptions = clientModeExec.mock.calls[0][4];

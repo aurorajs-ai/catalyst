@@ -1,8 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 
-import type { ReportSort } from './report-cube.types.js';
-import type { ColumnMeta, ReportCube, ReportSelection } from './report-cube.types.js';
+import type { ColumnMeta, ReportCube, ReportSelection, ReportSort } from './report-cube.types.js';
 import { REPORT_DB_POOL } from './report-db-pool.token.js';
 
 /**

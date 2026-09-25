@@ -16,7 +16,9 @@ describe('mergeRuntimeIntoSelection', () => {
 
     const merged = mergeRuntimeIntoSelection(storedSelection, runtime);
 
-    expect(merged.filters).toEqual([{ id: 'is_active', operator: 'eq', value: { boolean: false } }]);
+    expect(merged.filters).toEqual([
+      { id: 'is_active', operator: 'eq', value: { boolean: false } },
+    ]);
   });
 
   it('keeps stored filters with other ids and appends the runtime filter', () => {

@@ -142,7 +142,11 @@ describe('ReportingExecuteReportReportHandler', () => {
   });
 
   it('reports outside the tenant scope fail with the same not-found error, without calling the engine', async () => {
-    const otherTenantReport = makeReportRow({ tenantId: 'tenant-B', isSystem: false, accountId: 'account-uuid-1' });
+    const otherTenantReport = makeReportRow({
+      tenantId: 'tenant-B',
+      isSystem: false,
+      accountId: 'account-uuid-1',
+    });
     mockFindReportByIdService.main.mockResolvedValue(otherTenantReport);
 
     await expect(

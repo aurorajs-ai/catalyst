@@ -110,7 +110,11 @@ export class ExecuteReportService {
 
     // Step 6: compile the effective filters + sort — ONE path for both modes.
     const compiledFilters = compileReportFilters(cube, effectiveSelection.filters ?? []);
-    const orderBy = this.builder.buildOrderBy(cube, effectiveSelection, effectiveSelection.sort ?? []);
+    const orderBy = this.builder.buildOrderBy(
+      cube,
+      effectiveSelection,
+      effectiveSelection.sort ?? [],
+    );
 
     const executionBinds = { ...tenantBinds, ...compiledFilters.binds };
 

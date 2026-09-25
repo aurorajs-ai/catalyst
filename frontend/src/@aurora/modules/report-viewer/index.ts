@@ -5,11 +5,16 @@ export {
   resolveReportCellRenderer,
 } from './report-cell-renderer.registry';
 export type { ReportCellFactory } from './report-cell-renderer.registry';
+export { reportDateRange } from './report-date-range';
 export { ReportFetchAdapter } from './report-fetch-adapter';
 export type { ExecuteReportParams } from './report-fetch-adapter';
-export { reportDateRange } from './report-date-range';
 export { ReportFilterFormComponent } from './report-filter-form.component';
-export { CATEGORY_COLORS, FAVORITES_COLOR, isTooLargeResult, REPORT_FILTER_OPERATOR } from './report-viewer.types';
+export {
+  CATEGORY_COLORS,
+  FAVORITES_COLOR,
+  REPORT_FILTER_OPERATOR,
+  isTooLargeResult,
+} from './report-viewer.types';
 export type {
   ColumnDisplay,
   ColumnDisplayType,
