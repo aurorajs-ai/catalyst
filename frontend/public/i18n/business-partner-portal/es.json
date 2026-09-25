@@ -364,5 +364,24 @@
     "NoLegalEntitiesFound": "No se encontraron sociedades.",
     "ConfigurationIncomplete": "Configuración incompleta",
     "ConfigurationIncompleteDescription": "A esta sociedad le falta el código de sociedad SAP, la dirección del buzón de recepción o sus credenciales. El proceso automático de ingesta de facturas la omitirá hasta que se complete la configuración."
+  },
+  "legal-entity-contact": {
+    "RowId": "ID de fila",
+    "LegalEntityId": "Sociedad",
+    "Name": "Nombre",
+    "Email": "Correo electrónico",
+    "NotificationTypes": "Tipos de aviso",
+    "IsActive": "Activo",
+    "NotificationTypes.DUPLICATE_INVOICE": "Duplicate Invoice",
+    "NotificationTypes.BLOCKED_WITHOUT_SUPPLIER": "Blocked Without Supplier",
+    "NotificationTypes.INVOICE_IN_REVIEW": "Invoice In Review",
+    "NotificationTypes.SAP_SEND_ERROR": "Sap Send Error",
+    "NotificationTypes.HOLD_RELEASED": "Hold Released",
+    "NotificationTypes.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete Legal Entity Configuration",
+    "Title": "Contactos de sociedad",
+    "LegalEntityContact": "Contacto de sociedad",
+    "LegalEntityContactDetails": "Detalle del contacto de sociedad",
+    "LegalEntityContactDetailsDescription": "Rellena la información del contacto de sociedad.",
+    "NoLegalEntityContactsFound": "No se encontraron contactos de sociedad."
   }
 }
