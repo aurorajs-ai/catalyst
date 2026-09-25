@@ -6,6 +6,7 @@ import { dashboardLayoutTable } from '@app/dashboard/layout/infrastructure/drizz
 import {
   bigint,
   index,
+  jsonb,
   pgTable,
   smallint,
   timestamp,
@@ -28,6 +29,7 @@ export const dashboardLayoutItemTable = pgTable(
     cols: smallint('cols').notNull(),
     rows: smallint('rows').notNull(),
     sort: smallint('sort'),
+    config: jsonb('config'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

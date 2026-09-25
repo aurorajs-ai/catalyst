@@ -78,6 +78,13 @@ export class DashboardLayoutItemDto {
   sort?: number;
 
   @ApiProperty({
+    type: Object,
+    description:
+      'Opaque, widget-owned, per-instance configuration (e.g. a report widget\'s reportId, filters and column mapping). The dashboard bounded context never reads, validates or migrates its content — it stores and returns it exactly as sent. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: the dashboard holds no id of its own here, because it never interprets what is inside. Any id nested in the value (e.g. a reportId) is a soft reference the OWNING WIDGET resolves at render time, exactly like widgetId above; a dangling reference surfaces as that widget\'s own visible error state, never as a dashboard-side failure. NULL means the widget instance has no configuration (its default behavior, or a widget with no config contract at all).',
+  })
+  config?: any;
+
+  @ApiProperty({
     type: String,
     description: 'Timestamp when this item was added to the layout. Automatically set on creation.',
   })
