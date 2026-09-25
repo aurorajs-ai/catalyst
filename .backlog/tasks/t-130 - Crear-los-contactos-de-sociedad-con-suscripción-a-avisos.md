@@ -1,10 +1,10 @@
 ---
 id: T-130
 title: Crear los contactos de sociedad con suscripción a avisos
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-25 08:22'
+updated_date: '2026-09-25 08:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
