@@ -318,9 +318,12 @@ pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/re
 pnpm --filter aurora-back start:dev
 ```
 
-A cube that boots is a cube whose tenant scoping and selections are structurally valid.
-Then execute the report from the catalog UI (`/reporting`) or the `executeReport` mutation
-to smoke the actual SQL.
+A cube that boots has structurally valid key uniqueness, ratio references, declared filters
+and `systemReports` selections — but NOT structurally valid tenant scoping: `tenantColumns`
+is never checked at boot (Non-Goal), so a wrong or missing tenant predicate boots cleanly.
+Verify every table with a tenant column by hand against the owning BC's model; review is the
+control, not boot validation. Then execute the report from the catalog UI (`/reporting`) or
+the `executeReport` mutation to smoke the actual SQL.
 
 ## Gotchas (the ones that bite)
 
