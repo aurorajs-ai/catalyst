@@ -16,7 +16,7 @@ keep null after the schema change.
 
 #### Scenario: The dashboard does not validate configuration content
 
-- **WHEN** an account saves an item whose `config` is any JSON value the owning widget would consider invalid
+- **WHEN** an account saves an item whose `config` is any JSON object the owning widget would consider invalid
 - **THEN** the save succeeds and the value is stored as sent; the failure appears only when that widget renders
 
 ### Requirement: Reconfigure a placed widget instance
