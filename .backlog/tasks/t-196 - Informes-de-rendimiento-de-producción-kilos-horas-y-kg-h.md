@@ -4,7 +4,7 @@ title: 'Informes de rendimiento de producción (kilos, horas y kg/h)'
 status: To Do
 assignee: []
 created_date: '2026-09-24 22:40'
-updated_date: '2026-09-24 22:40'
+updated_date: '2026-09-25 10:15'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -25,14 +25,25 @@ ordinal: 71001
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD de Tradichem pide tres informes de rendimiento (kilos, horas y kg/h) a partir del diario de fabricación, filtrables por fechas y exportables a Excel.
-Evidencia: .backlog/docs/tradichem/doc-11, sección Informes. No existe ningún cubo sobre production-planning.
+Evidencia: .backlog/docs/tradichem/doc-11, sección Informes. No existe ningún cubo sobre production-planning. El motor ya soporta todo lo necesario desde T-195 (PR #322 y #323): tenant opcional por alias, medida ratio, filtro declarado within y registro de cubos por BC.
 Hecho cuando: los tres informes aparecen en el catálogo de informes y devuelven cifras correctas sobre los eventos del rango de fechas elegido.
+
+Decisiones ya tomadas con el responsable:
+- Tabla de hechos: production_planning_production_order_position_event (un evento por fila).
+- Ubicación: backend/src/@app/production-planning/shared/cubes/<nombre>.cube.ts con barrel, reexportado desde shared/index.ts; registro con ReportEngineModule.forFeature en backend/src/@api/production-planning/production-planning.module.ts. Clave con prefijo fijo: reporting.production-planning.<nombre>.
+- tenantColumns vacío: el BC no tiene tenant y el join de iam_account no se declara.
+- Dimensiones: producto (evento, lote, campaña, producto), lote (production_order_position.batch), usuario (nombre y apellidos de iam/user a través de la cuenta; sin cuenta = sin usuario), equipo y proceso. Proceso va en los tres informes porque una máquina puede hacer varios procesos.
+- Medidas: kilos = SUM(total_weight)/1000 (gramos), horas = SUM(total_duration)/3600 (segundos), kg/h bruto = ratio de ambas. Todos los eventos cuentan, también limpieza, montaje y pesada inicial.
+- Filtro declarado de rango: un evento entra solo si desde <= start_at y end_at <= hasta; hasta incluye el día completo (el widget ya convierte a instantes de la zona del usuario).
+- Informes de sistema: producto|lote|usuario|equipo|proceso, producto|equipo|proceso y usuario|equipo|proceso.
+- Categoría nueva Producción en reportCategories de reporting.seed.ts; resultMode client; permiso productionPlanning.productionOrderPositionEvent.get.
 Pendiente declarado (no se construye): kg/h neto, solo máquinas y procesos con peso.
 
-Test command: pnpm --filter aurora-back test src/@app/production-planning/production-order-position-event/
+Test command: pnpm --filter aurora-back test -- src/@app/production-planning/shared/
 
 Files to touch:
-- backend/src/@app/production-planning/production-order-position-event/infrastructure/cubes/
+- backend/src/@app/production-planning/shared/cubes/
+- backend/src/@app/production-planning/shared/index.ts
 - backend/src/@api/production-planning/production-planning.module.ts
 - backend/src/@app/reporting/reporting.seed.ts
 <!-- SECTION:DESCRIPTION:END -->
