@@ -49,7 +49,7 @@
 
 ## 8. Convention documentation (design D2)
 
-- [ ] 8.1 Add a short "Managed records (`meta.managedBy`)" note to the "`HandlerMeta` flow" section of `backend/.claude/skills/catalyst-handler-composer/references/update-handler.md` pointing to `iam-managed-by.function.ts` (what belongs in `meta.managedBy`, what does not, transports never set it); then run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` has no drift.
+- [x] 8.1 Add a short "Managed records (`meta.managedBy`)" note to the "`HandlerMeta` flow" section of `backend/.claude/skills/catalyst-handler-composer/references/update-handler.md` pointing to `iam-managed-by.function.ts` (what belongs in `meta.managedBy`, what does not, transports never set it); then run the `catalyst-update-skill-registry` skill. Verify `REGISTRY.md` has no drift.
 
 ## 9. Verification gates
 
