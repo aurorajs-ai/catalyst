@@ -6,13 +6,14 @@
  * `max-w-*` pattern used by role/bounded-context detail.
  * See `openspec/specs/iam-account-form/spec.md` for the behavioral contract.
  */
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideUserCog2 } from '@ng-icons/lucide';
+import { lucideLock, lucideUserCog2 } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
@@ -33,12 +34,13 @@ import { AccountFormComponent } from './account-form.component';
   imports: [
     TranslocoDirective,
     NgIcon,
+    HlmAlertImports,
     HlmButtonImports,
     HlmCardImports,
     HlmSpinnerImports,
     AccountFormComponent,
   ],
-  providers: [provideIcons({ lucideUserCog2 }), provideTranslocoScope('iam')],
+  providers: [provideIcons({ lucideLock, lucideUserCog2 }), provideTranslocoScope('iam')],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
       <div class="space-y-3 px-6 pt-2 pb-6">
@@ -63,24 +65,42 @@ import { AccountFormComponent } from './account-form.component';
           >
             {{ t('Cancel') }}
           </button>
-          <button
-            type="submit"
-            [disabled]="
-              form.signalForm().invalid() ||
-              form.signalForm().pending() ||
-              !form.signalForm().dirty() ||
-              shell.loading()
-            "
-            hlmBtn
-            size="sm"
-            form="account-form"
-          >
-            @if (shell.loading()) {
-              <hlm-spinner class="text-sm" />
-            }
-            {{ mode() === 'new' ? t('Create') : t('Save') }}
-          </button>
+          @if (!isManaged()) {
+            <button
+              type="submit"
+              [disabled]="
+                form.signalForm().invalid() ||
+                form.signalForm().pending() ||
+                !form.signalForm().dirty() ||
+                shell.loading()
+              "
+              hlmBtn
+              size="sm"
+              form="account-form"
+            >
+              @if (shell.loading()) {
+                <hlm-spinner class="text-sm" />
+              }
+              {{ mode() === 'new' ? t('Create') : t('Save') }}
+            </button>
+          }
         </div>
+
+        <!-- A managed record is governed by another module: IAM shows it read-only, no Save. -->
+        @if (isManaged()) {
+          <div hlmAlert>
+            <ng-icon
+              name="lucideLock"
+              class="text-[1em]"
+            />
+            <h5 hlmAlertTitle>{{ t('iam.account.ManagedNoticeTitle') }}</h5>
+            <p hlmAlertDescription>
+              {{
+                t('iam.account.ManagedNoticeDescription', { managedBy: shell.initial()?.managedBy })
+              }}
+            </p>
+          </div>
+        }
 
         <!-- Form card -->
         <section hlmCard>
@@ -127,6 +147,10 @@ export default class AccountDetailComponent {
   readonly clientOptions = signal<OAuthClient[]>([]);
   readonly langOptions = signal<CoreLang[]>([]);
 
+  // A non-null `managedBy` means another module owns this record (design D7):
+  // IAM shows it read-only, no Save action.
+  readonly isManaged = computed(() => this.shell.initial()?.managedBy != null);
+
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.Accounts', link: '/iam/account' },
@@ -138,9 +162,7 @@ export default class AccountDetailComponent {
     // (both carry the option lists; only edit carries `item`). Read whichever
     // the active route populated. Shape: AccountResolverData (see resolvers).
     const resolved = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
-      | AccountResolverData
-      | null
-      | undefined;
+      AccountResolverData | null | undefined;
     if (resolved?.item) {
       this.shell.setInitial(resolved.item);
     }

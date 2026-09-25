@@ -46,7 +46,9 @@
       "passwordUpperCase": "Must contain at least one uppercase letter"
     },
     "HasAddChildTenants": "HasAddChildTenants",
-    "ManagedBy": "ManagedBy"
+    "ManagedBy": "Managed by",
+    "ManagedNoticeTitle": "Managed record",
+    "ManagedNoticeDescription": "This account is managed by {{managedBy}}. Edit and delete it from that module."
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",
@@ -114,7 +116,7 @@
     "TenantDetails": "Tenant details",
     "TenantDetailsDescription": "Fill in the tenant information.",
     "Title": "Tenants",
-    "ManagedBy": "ManagedBy"
+    "ManagedBy": "Managed by"
   },
   "user": {
     "AccountId": "AccountId",
