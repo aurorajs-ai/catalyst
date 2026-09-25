@@ -4,7 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-09-25 22:49'
-updated_date: '2026-09-25 23:12'
+updated_date: '2026-09-25 23:24'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -49,4 +49,6 @@ c4f062c45 — production-dashboard: por debajo de md la lista de lotes y los eve
 18e885ca8 — production-dashboard: en móvil se ocultan título y subtítulo, y la lista de lotes pasa a un sidebar (hlm-sheet izquierdo) que abre un botón de la cabecera con el código del lote (text-xs, px-4); al elegir un lote el sidebar se cierra. Sustituye al apilado vertical de c4f062c45.
 
 a50f7878c — event-list: por debajo de md, tarjetas con menos relleno, título 16px, contador 20px, botones h-12, producto/lote del título 14px y Sala/Equipo/Lote 12px.
+
+Derivada T-203 (Medium, m-24): el panel del operador muestra los eventos de todos sus lotes vivos sin elegir lote; regla BR-PROD-EVENT-002. No es pulido visual, sale de esta sesión.
 <!-- SECTION:NOTES:END -->
