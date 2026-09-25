@@ -17,7 +17,7 @@ See proposal.md (Why) and the delta specs for the required behavior. Current sta
 
 **Non-Goals:**
 - Authenticating in-process code. `meta.managedBy` protects against the transport channel, not against server code that calls a handler directly.
-- Protecting `IamUser`, the tenant-account pivot, or `iam/role`.
+- Protecting `IamUser`, the tenant-account pivot, the role-account pivot, or `iam/role`. Adding or removing a role link on a managed account leaves no orphan, so the role-account write handlers stay unguarded.
 - A generic "managed records" framework feature in `packages/core-back` or the generator. The guard is IAM business logic.
 
 ## Decisions
