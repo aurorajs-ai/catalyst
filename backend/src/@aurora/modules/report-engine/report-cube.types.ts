@@ -364,7 +364,10 @@ export interface ReportCube {
    * Default: `client`.
    */
   resultMode: ResultMode;
-  /** The primary (fact) table alias. Also a key in tenantColumns. */
+  /**
+   * The primary (fact) table alias. May or may not have a `tenantColumns` entry
+   * (D1: an entry per alias is optional — `tenantColumns` MAY be `{}` entirely).
+   */
   primaryTableAlias: string;
   /** SQL fragment for the primary table / FROM clause (e.g. `orders o`). */
   primaryTableSql: string;
