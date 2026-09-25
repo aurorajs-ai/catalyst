@@ -61,6 +61,7 @@ describe('IamUpdateAccountsHandler', () => {
   });
 
   it('rejects a bulk update that would change the type of a matched account', async () => {
+    countService.main.mockResolvedValueOnce(0); // managed-record guard: no managed offender
     countService.main.mockResolvedValueOnce(1); // decide: an offender exists
     getService.main.mockResolvedValueOnce([
       buildAccount({ id: 'x', type: IamAccountTypeEnum.USER }),
@@ -146,6 +147,7 @@ describe('IamUpdateAccountsHandler', () => {
   // describe read is blinded by a large `offset` in `query`, but the decide step (count) never
   // carries one, so the batch is still rejected.
   it('rejects the exploit: a differing type plus query offset:999999 must still be rejected', async () => {
+    countService.main.mockResolvedValueOnce(0); // managed-record guard: no managed offender
     countService.main.mockResolvedValueOnce(1);
     getService.main.mockResolvedValueOnce([
       buildAccount({ id: 'x', type: IamAccountTypeEnum.USER }),
@@ -171,6 +173,7 @@ describe('IamUpdateAccountsHandler', () => {
   // an `offset` from either `query` or `constraint` sees an empty page (a stand-in for the real
   // merge-then-window SQL behaviour), while `$count` always sees the true count regardless.
   it('rejects the exploit: pagination injected via constraint (offset:999999) with a differing type is still rejected', async () => {
+    countService.main.mockResolvedValueOnce(0); // managed-record guard: no managed offender
     countService.main.mockResolvedValueOnce(1); // $count ignores limit/offset from either channel
     getService.main.mockImplementationOnce(
       async (probeQueryStatement?: QueryStatement, probeConstraint?: QueryStatement) =>
@@ -194,6 +197,7 @@ describe('IamUpdateAccountsHandler', () => {
   // on its own probe statement (last-source-wins merge), so no choice of `limit` on our side can
   // save a probe-based guard. Only a count, which never applies `limit` at all, is immune.
   it('rejects the exploit: constraint limit:0 with a differing type is still rejected', async () => {
+    countService.main.mockResolvedValueOnce(0); // managed-record guard: no managed offender
     countService.main.mockResolvedValueOnce(1);
     getService.main.mockImplementationOnce(
       async (probeQueryStatement?: QueryStatement, probeConstraint?: QueryStatement) =>
@@ -213,12 +217,14 @@ describe('IamUpdateAccountsHandler', () => {
     expect(updateService.main).not.toHaveBeenCalled();
   });
 
-  it('does not run the decide or describe steps when the payload does not touch type', async () => {
+  it('does not run the TYPE decide/describe steps when the payload does not touch type', async () => {
     getService.main.mockResolvedValueOnce([]); // this is the FINAL read, not a decide/describe step
 
     await handler.main(buildPayload({}), { where: { isActive: { eq: true } } });
 
-    expect(countService.main).not.toHaveBeenCalled();
+    // The managed-record guard (T-201) always runs its own count first — only the
+    // TYPE-immutability decide/describe pair is skipped when payload.type is absent.
+    expect(countService.main).toHaveBeenCalledTimes(1);
     expect(getService.main).toHaveBeenCalledTimes(1);
     expect(getService.main).toHaveBeenCalledWith(
       { where: { isActive: { eq: true } } },
@@ -295,5 +301,107 @@ describe('IamUpdateAccountsHandler', () => {
       response: { translation: 'iam.error.hasAddChildTenantsBulkNotAllowed' },
     });
     expect(updateService.main).not.toHaveBeenCalled();
+  });
+
+  describe('managed record guard (T-201 design D4)', () => {
+    it('rejects a bulk update whose filter matches a foreign-managed account', async () => {
+      countService.main.mockResolvedValueOnce(1);
+      getService.main.mockResolvedValueOnce([
+        buildAccount({ id: 'x', managedBy: 'business-partner-portal' } as Partial<IamAccount>),
+      ]);
+
+      await expect(
+        handler.main(buildPayload({ isActive: true }), { where: { id: { in: ['x'] } } }),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.managedRecordLockedBulk' },
+      });
+      expect(updateService.main).not.toHaveBeenCalled();
+      expect(countService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('still rejects with constraint: { limit: 0 } — pagination cannot hide a managed record', async () => {
+      countService.main.mockResolvedValueOnce(1);
+      getService.main.mockResolvedValueOnce([
+        buildAccount({ id: 'x', managedBy: 'business-partner-portal' } as Partial<IamAccount>),
+      ]);
+
+      await expect(
+        handler.main(
+          buildPayload({ isActive: true }),
+          { where: { id: { in: ['x'] } } },
+          { limit: 0 },
+        ),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.managedRecordLockedBulk' },
+      });
+      expect(updateService.main).not.toHaveBeenCalled();
+    });
+
+    it('still rejects with a large constraint offset — pagination cannot hide a managed record', async () => {
+      countService.main.mockResolvedValueOnce(1);
+      getService.main.mockResolvedValueOnce([
+        buildAccount({ id: 'x', managedBy: 'business-partner-portal' } as Partial<IamAccount>),
+      ]);
+
+      await expect(
+        handler.main(
+          buildPayload({ isActive: true }),
+          { where: { id: { in: ['x'] } } },
+          { offset: 999999 },
+        ),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.managedRecordLockedBulk' },
+      });
+      expect(updateService.main).not.toHaveBeenCalled();
+    });
+
+    it('proceeds when the filter matches only IAM-managed rows (managedBy = null)', async () => {
+      countService.main.mockResolvedValueOnce(0);
+      getService.main.mockResolvedValueOnce([buildAccount({ id: 'x' })]);
+
+      await handler.main(buildPayload({ isActive: true }), { where: { id: { in: ['x'] } } });
+
+      expect(updateService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('proceeds when the caller declares the SAME identity as every matched managed row', async () => {
+      countService.main.mockResolvedValueOnce(0); // no FOREIGN-managed offender for this caller
+      getService.main.mockResolvedValueOnce([
+        buildAccount({ id: 'x', managedBy: 'business-partner-portal' } as Partial<IamAccount>),
+      ]);
+
+      await handler.main(
+        buildPayload({ isActive: true }),
+        { where: { id: { in: ['x'] } } },
+        undefined,
+        {
+          timezone: 'UTC',
+          repositoryOptions: { auditing: null },
+          meta: { managedBy: 'business-partner-portal' },
+        },
+      );
+
+      expect(updateService.main).toHaveBeenCalledTimes(1);
+      // Would fail if the guard stopped excluding the caller's OWN identity from the offender
+      // filter (e.g. `ne` flipped to `eq`) — the decide count would then wrongly include this
+      // caller's own managed rows as offenders.
+      expect(countService.main).toHaveBeenCalledWith(
+        {
+          where: {
+            and: [
+              { id: { in: ['x'] } },
+              {
+                and: [
+                  { managedBy: { isNull: false } },
+                  { managedBy: { ne: 'business-partner-portal' } },
+                ],
+              },
+            ],
+          },
+        },
+        undefined,
+        expect.objectContaining({ meta: { managedBy: 'business-partner-portal' } }),
+      );
+    });
   });
 });
