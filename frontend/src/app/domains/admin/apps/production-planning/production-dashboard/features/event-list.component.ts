@@ -86,7 +86,7 @@ import type {
                     [colors]="statusColors"
                     prefix="production-planning.production-order-position-event.Status"
                   />
-                  <span class="text-primary font-mono text-xl font-bold md:text-2xl">
+                  <span class="text-primary font-mono text-xl font-bold tabular-nums md:text-2xl">
                     {{ counterDisplay()[event.id] || '00:00:00' }}
                   </span>
                 </div>
@@ -152,7 +152,7 @@ import type {
                     [colors]="statusColors"
                     prefix="production-planning.production-order-position-event.Status"
                   />
-                  <span class="text-muted-foreground font-mono text-base md:text-lg">
+                  <span class="text-muted-foreground font-mono text-base tabular-nums md:text-lg">
                     {{ event.totalDuration | secondsToHms }}
                   </span>
                 </div>
