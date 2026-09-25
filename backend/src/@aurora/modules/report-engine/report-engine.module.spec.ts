@@ -1,20 +1,14 @@
 /**
  * Cross-module DI tests for the `forRoot()` / `forFeature()` split (design D13).
  *
- * Problem fixed: the OLD `forFeature(cubes)` co-located AURORA_REPORT + ReportRegistry +
- * ExecuteReportService inside the SAME dynamic module instance — a cube registered by a
- * module other than the one importing `forFeature` was invisible to execute/catalog/loader.
- *
- * New shape: `forRoot()` (imported ONCE, by the reporting `@api` module) owns the single
- * registry, execution service, pool and preflight; any BC contributes cubes with
- * `forFeature([cubes])` in its OWN `@api` module — no DI relationship between the two
- * dynamic module instances required. `ReportRegistry.onModuleInit` collects every
- * `ReportCubeContribution` instance across the WHOLE application graph via
- * `DiscoveryService.getProviders()` (same mechanism as
- * `@aurora/modules/handler-registry/keyed-handler-registry.ts`).
- *
- * RED against the current static `forFeature`-only module (no `forRoot`, no
- * `ReportCubeContribution`, no cross-module discovery).
+ * `forRoot()` (imported ONCE, by the reporting `@api` module) owns the single registry,
+ * execution service, pool and preflight; any BC contributes cubes with `forFeature([cubes])`
+ * in its OWN `@api` module — no DI relationship between the two dynamic module instances is
+ * required. `ReportRegistry.onModuleInit` collects every `ReportCubeContribution` instance
+ * across the WHOLE application graph via `DiscoveryService.getProviders()` (same mechanism as
+ * `@aurora/modules/handler-registry/keyed-handler-registry.ts`) — this is what lets a cube
+ * registered through a `forFeature` call in a DIFFERENT module than `forRoot`'s still be
+ * visible to execute/catalog/loader.
  */
 import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';

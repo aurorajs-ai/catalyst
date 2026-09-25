@@ -85,9 +85,9 @@ export class ReportTenantScoper {
       // Scalar FK: col = ANY($bindKey)
       //
       // Uses NAMED bind syntax ($name) — ReportQueryBuilder.toPositionalParams translates
-      // this to pg's native positional form ($1, $2, …) immediately before execution, so
-      // this scoper needed ZERO changes across the Sequelize→pg cutover (F3). NOT replacements
-      // (:name), which would send a literal ":" to PostgreSQL ("syntax error at or near ':'").
+      // this to pg's native positional form ($1, $2, …) immediately before execution.
+      // NOT replacement syntax (:name), which would send a literal ":" to PostgreSQL
+      // ("syntax error at or near ':'").
       // NOT `col IN ($bindKey)` — bind mode passes the array as a single bound value, not an
       // expanded list, so `IN ($x)` would match only if the column literally equals the array.
       // PostgreSQL's `= ANY($x)` accepts a bound array natively and expands it correctly.

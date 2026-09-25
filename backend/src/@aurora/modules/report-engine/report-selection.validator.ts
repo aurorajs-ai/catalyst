@@ -7,8 +7,7 @@ import {
 
 /**
  * Validates a `ReportSelection` against the cube's whitelist (design D3/D4/D5,
- * spec "Cube instance (selection) validated against whitelist" — supersedes
- * BR-REPORT-002).
+ * spec "Cube instance (selection) validated against whitelist" — BR-REPORT-002).
  *
  * Checks: every dimension/measure id exists in the cube; every filter id resolves
  * against dimensions ∪ measures ∪ declared filters; every filter's operator is

@@ -11,9 +11,9 @@
  * Location (design D14): a cube lives in the bounded context that owns its FACT table —
  * here `iam_account`, owned by iam — even though the reporting BC still defines the report
  * engine framework itself. Registered via `ReportEngineModule.forFeature([accountsByRoleCube])`
- * in `@api/iam/iam.module.ts`. Its `key` and system report name (`Cuentas por rol`) are
- * UNCHANGED from the reporting-owned version this replaces, so existing rows and favorites
- * are not orphaned by the move.
+ * in `@api/iam/iam.module.ts`. `key` and system report name (`Cuentas por rol`) MUST NOT
+ * change: the loader matches an existing `reporting_report` row (and its favorites) by
+ * these two fields, so changing either orphans that row instead of reusing it.
  *
  * D1-bis: this cube joins iam_account, iam_role_account, and iam_role — all IAM tables, so
  * the joins below are intra-BC SQL, not a cross-BC concern. No cross-@app TypeScript imports
@@ -24,7 +24,7 @@
  * (verified: zero `paranoid: true` across the backend), so destroy() removes rows physically.
  * The deleted_at column is vestigial and never populated — no deleted_at filter is needed.
  *
- * tenantColumns (D1 — optional per alias, supersedes BR-REPORT-001): only `iam_account`
+ * tenantColumns (D1 — optional per alias): only `iam_account`
  * carries its own tenant column (`d_tenants`, uuid[]) among `iam_account`, `iam_role_account`,
  * and `iam_role` — verified in `iam-drizzle-account.schema.ts`; the other two tables'
  * owning YAMLs declare `hasTenant: false`. Only `acc` gets an entry; `ra` and `r` get none —

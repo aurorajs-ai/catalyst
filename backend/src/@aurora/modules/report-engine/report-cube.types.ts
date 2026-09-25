@@ -146,8 +146,8 @@ export type ColumnDisplayType = 'BOOLEAN' | 'DATE' | 'ENUM' | 'NUMBER' | 'STRING
  * referenced by name via `cellRenderer`.
  *
  * Excluded fields and rationale:
- * - `hidden`: removed — was never a `DataTableColumnDef` field and was never wired.
- *   The real mechanism is the table's `columnVisibility` (out of scope). Dead hint.
+ * - `hidden`: not a real `DataTableColumnDef` field and not wired to anything —
+ *   the actual mechanism is the table's `columnVisibility` (out of scope here).
  * - `relation`: not applicable to reports. Report rows are positional `unknown[][]`
  *   with engine-assigned accessors by index; there is no Sequelize `include` to derive.
  * - `sticky`: deferred — depends on the column-pinning quirk; add when a wide report needs it.
@@ -409,7 +409,7 @@ export interface ReportCube {
    * a table without its own tenant column (a pivot, a lookup, or a BC with
    * `hasTenant: false`) gets no entry and no tenant predicate. The fail-closed account
    * checks (absent account, empty `dTenants`) still run regardless of how many entries
-   * are declared, including none (supersedes BR-REPORT-001).
+   * are declared, including none.
    */
   tenantColumns: Record<string, TenantColumnDeclaration>;
   /**

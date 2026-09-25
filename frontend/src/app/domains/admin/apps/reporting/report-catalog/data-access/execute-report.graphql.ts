@@ -19,10 +19,9 @@
  *                    display: JSON }
  *                  ReportingResultMeta  { total: Int, mode: String! }
  *
- * Note: the V1 document (`ReportingUpdateReportByIdInput` stub, id sentinel + Boolean! return) was
- * removed — it duplicated the `ReportingExecuteReport` operation name, which corrupts
- * `typescript-operations` codegen (one type per operation name). It had no consumer left; V2 below
- * is the only document and keeps the operation name.
+ * Exactly ONE document defines the `ReportingExecuteReport` operation name — a second
+ * document reusing that name would corrupt `typescript-operations` codegen (one type
+ * per operation name).
  */
 import { gql } from 'graphql-tag';
 

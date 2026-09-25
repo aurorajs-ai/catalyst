@@ -237,13 +237,12 @@ export const getReportingCatalogReportQuery: TypedDocumentNode<
     }
   }
 `;
-// static-graphql-documents (R2 additionalApi follow-up): `execute-report` (generated as
-// `executeReportReportMutation`) had NO caller (verified) and used a fictitious
-// `ReportingUpdateReportByIdInput!` payload + phantom `constraint` arg against a real schema of
-// `(payload: ReportingExecuteReportInput!): ReportingReportResult!` (an object return needing a
-// subfield selection, also missing here). The CORRECT, already-used implementation is the
-// hand-written `reporting/report-catalog/data-access/execute-report.graphql.ts` (see §7.1's
-// collision fix), consumed by `execute-report.fetcher.ts` — removed here in favor of it.
+// No `executeReport` mutation document lives here: the real schema is
+// `(payload: ReportingExecuteReportInput!): ReportingReportResult!` (an object return
+// needing a subfield selection). The document for it is hand-written at
+// `reporting/report-catalog/data-access/execute-report.graphql.ts`, consumed by
+// `execute-report.fetcher.ts` — a second document for the same operation name here
+// would corrupt `typescript-operations` codegen (one type per operation name).
 export const toggleReportFavoriteReportMutation: TypedDocumentNode<
   ReportingToggleReportFavoriteReportMutation,
   ReportingToggleReportFavoriteReportMutationVariables

@@ -9,10 +9,10 @@
  *
  * Design D2: the caller (ReportingExecuteReportReportHandler) already resolved
  * and visibility-checked the row before dispatching this update, so it updates
- * BY ID directly — no `definitionKey` + tenant lookup. The old definitionKey-based
- * find was itself a bug: `definitionKey` is user-settable and NOT unique, so two
- * rows sharing a key (e.g. from different tenants) could receive EACH OTHER's
- * cache update. Resolving by id removes that ambiguity entirely.
+ * BY ID directly — never by `definitionKey` + tenant lookup. `definitionKey` is
+ * user-settable and NOT unique: two rows sharing a key (e.g. from different
+ * tenants) could otherwise receive EACH OTHER's cache update. Resolving by id
+ * removes that ambiguity entirely.
  */
 import { ReportingUpdateReportByIdService } from '@app/reporting/report/application/update/reporting-update-report-by-id.service.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';

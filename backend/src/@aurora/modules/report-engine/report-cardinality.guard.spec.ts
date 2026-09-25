@@ -154,7 +154,7 @@ const cubeWithOneAndManyJoin: ReportCube = {
  * SUM(order_items.qty) is inflated by order_notes's fan-out (cross fan-out):
  * each order_items row gets multiplied once per order_notes row of the same
  * order, even though order_items is itself a many-join, not a one-side table.
- * The old guard only flagged one-side tables — it missed this cross fan-out.
+ * The guard must flag this too, not just a SUM/AVG on a one-side table.
  */
 const cubeWithTwoManyJoins: ReportCube = {
   key: 'test.two-many-joins',
@@ -299,7 +299,6 @@ describe('checkCardinality', () => {
 
   describe('Scenario: SUM on a one-join table is unsafe when any many-join is also present (D2)', () => {
     it('rejects SUM on a one-cardinality join table when a many-cardinality join multiplies rows', () => {
-      // Bug: the old guard only checks measure.tableAlias === primaryTableAlias.
       // accounts is a one-join (not the primary), but order_items is a many-join —
       // the many-join multiplies rows of the whole query, so SUM(accounts.revenue)
       // is also inflated. The guard must reject ANY one-side table alias, not just primary.

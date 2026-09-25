@@ -420,7 +420,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     const reportWithCategory = makeReport({
       id: 'r-cat-1',
       tenantId: 'tenant-A',
-      category: undefined, // old string field removed — category is now the relation object
+      category: undefined, // category is the relation object below, never a plain string
     });
     // Attach the eager-loaded category object as Sequelize would
     const reportWithCategoryHydrated = {
@@ -443,8 +443,7 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
     // Load-bearing assertion: the service MUST be called with the Aurora Query DSL
     // relations: { category: true } node so the Drizzle engine performs the eager-load.
     // Without this, category comes back null and the frontend's color tint never
-    // renders. This assertion genuinely fails if the DSL relations node is removed
-    // or reverted to the old Sequelize `include` shape.
+    // renders. This assertion genuinely fails if eager-loading is dropped from the query.
     expect(mockGetReportsService.main).toHaveBeenCalledWith(
       undefined,
       expect.objectContaining({
@@ -453,10 +452,10 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       expect.anything(),
     );
 
-    // NOTE: the color/name assertions (report.category.color === '#6366f1') were removed.
-    // They were tautological: the mock pre-hydrates category on the input object and the
-    // handler only spreads it through — the assertions proved nothing about eager-loading.
-    // The include assertion above is the only one that would fail if eager-loading were dropped.
+    // No separate `report.category.color === '#6366f1'` assertion: the mock
+    // pre-hydrates category on the input object and the handler only spreads it
+    // through, so such an assertion would pass even if eager-loading were dropped —
+    // the `relations` assertion above is the only one that actually exercises it.
   });
 
   // ────────────────────────────────────────────────────────────────────────
@@ -548,8 +547,8 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
         currentAccount: account,
       } as any);
 
-      // The OLD `cube?.resultMode ?? 'client'` would silently report 'client' here —
-      // this fails today and passes once the net is removed.
+      // A `cube?.resultMode ?? 'client'` guard would silently report 'client' here —
+      // the handler is a pass-through instead, so an unresolved cube stays undefined.
       expect((result as any[])[0].resultMode).toBeUndefined();
     });
 
