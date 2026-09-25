@@ -3,6 +3,7 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamTenant } from '@api/graphql.js';
+import { iamAssertManagedRecordWritable } from '@app/iam/shared/index.js';
 import { IamDeleteTenantByIdService } from '@app/iam/tenant/application/delete/iam-delete-tenant-by-id.service.js';
 import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
@@ -30,6 +31,9 @@ export class IamDeleteTenantByIdHandler {
     if (!tenant) {
       throw new NotFoundException(`IamTenant with id: ${id}, not found`);
     }
+
+    // A record managed by another module (T-201) refuses this write with a 409.
+    iamAssertManagedRecordWritable(tenant, handlerMeta);
 
     await this.deleteByIdService.main(id, constraint, handlerMeta);
 

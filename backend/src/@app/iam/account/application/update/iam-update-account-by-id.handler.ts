@@ -17,6 +17,7 @@ import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
 import {
   AccountPermissions,
+  iamAssertManagedRecordWritable,
   iamCreatePermissionsFromRoles,
   IamPermissions,
   iamResolveAccountTenants,
@@ -74,6 +75,10 @@ export class IamUpdateAccountByIdHandler {
     if (!existing) {
       throw new NotFoundException(`IamAccount with id: ${payload.id}, not found`);
     }
+
+    // A record managed by another module (T-201) refuses this write with a 409 — checked
+    // before every other guard, so a managed record never reaches them.
+    iamAssertManagedRecordWritable(existing, handlerMeta);
     // #endregion
 
     // #region type immutability (product decision: no conversion path — delete + recreate instead)
