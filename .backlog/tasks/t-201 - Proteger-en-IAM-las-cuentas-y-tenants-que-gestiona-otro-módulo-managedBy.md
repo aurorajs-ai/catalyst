@@ -1,0 +1,63 @@
+---
+id: T-201
+title: Proteger en IAM las cuentas y tenants que gestiona otro módulo (managedBy)
+status: In Progress
+assignee: []
+created_date: '2026-09-25 18:24'
+updated_date: '2026-09-25 18:24'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:iam'
+milestone: m-14
+dependencies: []
+priority: medium
+type: feature
+ordinal: 76001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: el portal de partners crea tenants (uno por business partner) y cuentas (una por contacto con acceso al portal) en IAM. Desde las pantallas de IAM se pueden editar o borrar, y eso deja huérfanos o desincroniza el registro de origen en el portal.
+
+Evidencia: `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts` crea el tenant con `IIamTenantWriter` y la cuenta con el adaptador `@bridges/iam/account/adapters/iam-account-provisioner.adapter.ts`. Ni `iam/account` ni `iam/tenant` guardan qué módulo gestiona el registro.
+
+Hecho cuando: `iam/account` e `iam/tenant` tienen el campo `managedBy` (varchar, admite nulo); si tiene valor, IAM rechaza editar y borrar el registro, y solo el módulo de origen lo modifica.
+
+Decisiones ya tomadas: un único campo `managedBy` en lugar de `isChild` + `parentName` (el booleano se deriva de `managedBy IS NOT NULL`); `iam/role` no cambia. Queda por medir en `/opsx:explore`: si los adaptadores de `@bridges/iam` usan los mismos comandos que la API de IAM, lo que decide en qué capa vive el bloqueo.
+
+Test command: pnpm --filter aurora-back test src/@app/iam/
+
+Files to touch:
+- cliter/iam/account.aurora.yaml
+- cliter/iam/tenant.aurora.yaml
+- backend/src/@app/iam/account/
+- backend/src/@app/iam/tenant/
+- backend/src/@api/iam/account/
+- backend/src/@api/iam/tenant/
+- backend/src/@bridges/iam/account/
+- backend/src/@bridges/iam/tenant/
+- backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts
+- frontend/src/app/domains/admin/apps/iam/account/
+- frontend/src/app/domains/admin/apps/iam/tenant/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 iam/account e iam/tenant tienen el campo managedBy (varchar, admite nulo) declarado en su YAML y migrado
+- [ ] #2 El portal rellena managedBy al crear el tenant de un business partner y la cuenta de un contacto
+- [ ] #3 La API de IAM rechaza actualizar o borrar una cuenta o un tenant con managedBy informado
+- [ ] #4 El portal sigue pudiendo actualizar y borrar sus propias cuentas y tenants
+- [ ] #5 Las pantallas de IAM muestran el origen y no ofrecen editar ni borrar esos registros
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
