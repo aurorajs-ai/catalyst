@@ -112,6 +112,14 @@ import { AppModule } from '../../../src/app.module.js';
 const PARENT_TENANT_ID = randomUUID(); // no backing row needed — see header comment
 const CONTACT_ROLE_ID = randomUUID(); // no backing row needed — see header comment
 
+// T-200: `legalEntityIds` is now required (min 1) on every create-business-partner payload
+// (widget `multiple-select`, `nullable: false`). One shared legal-entity row, seeded in
+// `beforeAll`, is referenced by every scenario below — the pivot's own FK columns both carry
+// `avoidConstraint: true` (see business-partner.aurora.yaml), so `country_id` needs no backing
+// `common_country` row either.
+const S_LEGAL_ENTITY_ID = randomUUID();
+const S_COUNTRY_ID = randomUUID(); // no backing row needed — legal_entity.country_id has no FK
+
 // Suffix for fields that carry a UNIQUE DB constraint (iam_tenant.code,
 // iam_account.email) but are NOT the primary key — a bare literal would
 // collide with a PRIOR run's leftovers if that run's cleanup ever partially
@@ -312,6 +320,13 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       oauthClientId,
       ToolsKeyValueTypeEnum.STRING,
     );
+
+    // Shared legal-entity fixture — every scenario's create-business-partner payload
+    // references it via `legalEntityIds` (see the constant's header comment).
+    await db.execute(sql`
+      INSERT INTO business_partner_portal_legal_entity (id, code, name, tin, country_id, created_at)
+      VALUES (${S_LEGAL_ENTITY_ID}, ${`E2E-LE-${RUN_SUFFIX}`}, 'E2E Legal Entity', ${`TIN-${RUN_SUFFIX}`}, ${S_COUNTRY_ID}, NOW())
+    `);
   });
 
   afterAll(async () => {
@@ -362,7 +377,13 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S8_BP_ID,
     ];
     await db.execute(
+      sql`DELETE FROM business_partner_portal_business_partner_legal_entity WHERE business_partner_id IN ${businessPartnerIds}`,
+    );
+    await db.execute(
       sql`DELETE FROM business_partner_portal_business_partner WHERE id IN ${businessPartnerIds}`,
+    );
+    await db.execute(
+      sql`DELETE FROM business_partner_portal_legal_entity WHERE id = ${S_LEGAL_ENTITY_ID}`,
     );
 
     const tenantIds = [
@@ -410,6 +431,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );
@@ -441,6 +463,21 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       expect(rows).toHaveLength(1);
       expect(rows[0]['tenant_id']).toBe(S1_TENANT_ID);
     });
+
+    // T-200: `createdAggregateHook` (business-partner-portal-drizzle-business-partner.repository.ts)
+    // persists the m2m pivot row for every id in `legalEntityIds` — assert the exact row exists,
+    // not just that SOME row does.
+    it('the legalEntityIds pivot row is persisted linking the partner to the legal entity', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT business_partner_id, legal_entity_id
+            FROM business_partner_portal_business_partner_legal_entity
+            WHERE business_partner_id = ${S1_BP_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['business_partner_id']).toBe(S1_BP_ID);
+      expect(rows[0]['legal_entity_id']).toBe(S_LEGAL_ENTITY_ID);
+    });
   });
 
   // ─── Scenario 2 — create partner-contact with isUser=true provisions account ─
@@ -468,6 +505,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );
@@ -555,6 +593,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );
@@ -650,6 +689,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );
@@ -778,6 +818,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
             phoneCountryPrefix: null,
             phoneSanitized: null,
             meta: null,
+            legalEntityIds: [S_LEGAL_ENTITY_ID],
           },
           baseHandlerMeta,
         ),
@@ -820,6 +861,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );
@@ -924,6 +966,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );
@@ -1047,6 +1090,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
           phoneCountryPrefix: null,
           phoneSanitized: null,
           meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
         },
         baseHandlerMeta,
       );

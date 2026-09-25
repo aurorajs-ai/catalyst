@@ -37,7 +37,10 @@ describe('businessPartnerListResolver', () => {
   it('sends query.relations so the backend eager-loads tenant', async () => {
     await runResolver();
 
-    expect(query).toHaveBeenCalledTimes(1);
+    // T-200: the resolver now ALSO fetches the `legalEntities` options list (for the
+    // create/edit form's multiple-select) via a second Apollo query, in parallel with
+    // pagination — the pagination query is still the FIRST call.
+    expect(query).toHaveBeenCalledTimes(2);
     const variables = query.mock.calls[0][0]?.variables as {
       query?: { relations?: Record<string, unknown> };
     };

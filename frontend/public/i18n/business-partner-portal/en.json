@@ -37,7 +37,8 @@
       "OTHER": "Other"
     },
     "Website": "Website",
-    "LegalEntities": "Legal Entities"
+    "LegalEntities": "Legal Entities",
+    "LegalEntityIds": "Legal Entities"
   },
   "operation-type": {
     "Code": "Code",
@@ -385,5 +386,8 @@
     "LegalEntityContactDetails": "Legal entity contact details",
     "LegalEntityContactDetailsDescription": "Fill in the legal entity contact information.",
     "NoLegalEntityContactsFound": "No legal entity contacts found."
+  },
+  "error": {
+    "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned."
   }
 }
