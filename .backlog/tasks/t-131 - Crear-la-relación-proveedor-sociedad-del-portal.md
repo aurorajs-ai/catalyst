@@ -1,10 +1,10 @@
 ---
 id: T-131
 title: Crear la relación proveedor-sociedad del portal
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-18 20:30'
+updated_date: '2026-09-25 07:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
