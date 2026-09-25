@@ -28,7 +28,7 @@ Problema: el PRD ACME (F7) detecta una factura ya recibida por NIF del proveedor
 Evidencia: PRD ACME F7 y estado Duplicada de la sección 3.
 Hecho cuando: la segunda factura con el mismo NIF y número queda en Duplicada, se avisa a los contactos suscritos y un usuario con permiso puede forzarla.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

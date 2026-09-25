@@ -29,7 +29,7 @@ Problema: la acción más usada del PRD ACME (F8) reenvía el PDF de la factura 
 Evidencia: PRD ACME F8, ejemplos de reglas; sección 5.2, pieza de 4 h sobre Mailer.
 Hecho cuando: la acción envía el fichero original como adjunto a los destinos de la regla y devuelve a qué buzones se envió.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

@@ -30,7 +30,7 @@ Problema: el motor de reglas no conoce la factura. El portal debe inscribir qué
 Evidencia: PRD ACME F8, elementos a comparar y acciones.
 Hecho cuando: una regla configurada sobre una factura se evalúa y sus acciones se ejecutan tras la identificación y tras cada corrección manual.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/purchase-invoice-header
+Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-header
 
 Files to touch:
 - backend/src/@app/business-partner-portal/purchase-invoice-header/

@@ -133,9 +133,9 @@ describe('the package.json the packager emits into the CLI template', () => {
   });
 
   it('strips the worktree link step from dev, whose script does not ship', async () => {
-    // `dev` is rewritten by literal string replacement, so a reworded root `dev` would no-op the
-    // edit in silence and emit a `dev` that dies on a missing file. Driven in isolation here, so
-    // the break shows up without regenerating the committed mirror first.
+    // An emitted `dev` that calls the worktree link step dies on a missing file, because
+    // `scripts/worktree-link.sh` does not ship. Driven in isolation here, so the break shows up
+    // without regenerating the committed mirror first.
     const { packageJson } = await emitTemplate();
 
     assert.doesNotMatch(packageJson.scripts.dev, /worktree-link/);

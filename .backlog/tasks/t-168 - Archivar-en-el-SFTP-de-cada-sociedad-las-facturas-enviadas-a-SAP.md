@@ -38,7 +38,7 @@ Hecho cuando: un manejador de @app/acme escucha envío confirmado, sube el fiche
 
 Va supervisada: añade una dependencia de SFTP a backend/package.json.
 
-Test command: pnpm --filter aurora-back test -- acme
+Test command: pnpm --filter aurora-back test acme
 
 Files to touch:
 - backend/src/@app/acme/

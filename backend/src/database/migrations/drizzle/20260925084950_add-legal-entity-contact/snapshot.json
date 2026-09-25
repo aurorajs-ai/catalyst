@@ -1,11 +1,17 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "3522622b-7432-4ba4-ae53-130057b50e69",
+  "id": "bf12c457-561b-41c9-91a9-ed68420ec95f",
   "prevIds": [
-    "4e1568ef-5857-484e-bb9e-34380606437c"
+    "0994ad1a-dff8-4f42-bbc6-3d52d973691f"
   ],
   "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "business_partner_portal_business_partner_legal_entity",
+      "entityType": "tables",
+      "schema": "public"
+    },
     {
       "isRlsEnabled": false,
       "name": "business_partner_portal_business_partner",
@@ -437,6 +443,32 @@
       "name": "tools_procedure",
       "entityType": "tables",
       "schema": "public"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "business_partner_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_business_partner_legal_entity"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "legal_entity_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_business_partner_legal_entity"
     },
     {
       "type": "uuid",
@@ -16697,6 +16729,17 @@
       "entityType": "fks",
       "schema": "public",
       "table": "production_planning_production_order_position"
+    },
+    {
+      "columns": [
+        "business_partner_id",
+        "legal_entity_id"
+      ],
+      "nameExplicit": false,
+      "name": "business_partner_portal_business_partner_legal_entity_pkey",
+      "entityType": "pks",
+      "schema": "public",
+      "table": "business_partner_portal_business_partner_legal_entity"
     },
     {
       "columns": [

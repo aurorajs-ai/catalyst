@@ -28,7 +28,7 @@ Problema: una línea de factura del PRD ACME lleva varios impuestos (IVA, retenc
 Evidencia: cliter/business-partner-portal/purchase-invoice-position.aurora.yaml, 19 propiedades, sin relación con ningún catálogo. PRD sección 2, F5 y F6.
 Hecho cuando: la línea se relaciona n:m con el catálogo de impuestos y ofrece un campo de atributos genéricos que el núcleo no interpreta.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/purchase-invoice-position
+Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-position
 
 Files to touch:
 - cliter/business-partner-portal/purchase-invoice-position.aurora.yaml

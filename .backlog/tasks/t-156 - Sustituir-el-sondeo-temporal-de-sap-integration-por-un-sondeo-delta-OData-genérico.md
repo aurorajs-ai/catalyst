@@ -28,7 +28,7 @@ Problema: sap-integration está diseñado para eventos de Integration Suite, que
 Evidencia: backend/src/@app/sap-integration/application/consumers/business-partner-polling.sync.ts, 219 líneas, marcado TEMPORARY, setInterval, sin filtro; SapFetchSpec no admite filtro. PRD ACME F11. El contexto nunca se ha probado contra un SAP real: un fallo puede estar en el cliente OData y no en el sondeo.
 Hecho cuando: un proyector declara su campo de fecha de cambio, el contexto guarda la marca de la última extracción por proyector y el intervalo es configurable.
 
-Test command: pnpm --filter aurora-back test -- sap-integration
+Test command: pnpm --filter aurora-back test sap-integration
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

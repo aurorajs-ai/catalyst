@@ -166,17 +166,14 @@ export async function editPackageJson(publishDir = PUBLISH) {
   delete pkg.scripts['test:packager'];
   delete pkg.scripts['test:theme'];
   delete pkg.scripts['theme:adapt'];
+  delete pkg.scripts['test:dev-ports'];
 
-  // `dev` is edited rather than deleted: a scaffolded app needs it. It loses the worktree link
-  // step for the same reason `dev:wt` is deleted above — `scripts/worktree-link.sh` is this
-  // repository's machinery and does not ship, so an emitted `dev` calling it would die on `bash:
-  // No such file or directory` before starting anything. It also loses the pane that started the
-  // framework watcher.
-  pkg.scripts.dev = pkg.scripts.dev
-    .replace('bash scripts/worktree-link.sh && ', '')
-    .replace('-n core,back,front', '-n back,front')
-    .replace('-c magenta,blue,green', '-c blue,green')
-    .replace('"pnpm core:dev" ', '');
+  // `dev` is reassigned rather than edited in place: a scaffolded app needs it, but not in the
+  // shape this repository's root uses. A scaffolded app does not ship `scripts/dev.ts` or
+  // `scripts/dev-ports.ts` (the per-worktree port assignment is this repository's own machinery,
+  // same reason `dev:wt` and `scripts/worktree-link.sh` are dropped above), and it has no
+  // `core:dev` pane either (no framework watcher to start).
+  pkg.scripts.dev = 'concurrently -n back,front -c blue,green "pnpm back:dev" "pnpm front:dev"';
 
   await fse.writeJson(`${publishDir}/package.json`, pkg, { spaces: 2 });
   console.log('✓ Edited package.json');

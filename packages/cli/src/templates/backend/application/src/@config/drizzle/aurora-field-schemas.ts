@@ -29,6 +29,7 @@
  * (`scripts/contracts/masked-property-guard.test.ts`), which reads every repository's
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
+import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app/business-partner-portal/business-partner-legal-entity/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
@@ -178,5 +179,7 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   FixtureCustomFieldChild: FixtureCustomFieldChildFieldSchema,
   FixtureCustomFieldParentCustomFieldValue: FixtureCustomFieldParentCustomFieldValueFieldSchema,
   FixtureCustomFieldChildCustomFieldValue: FixtureCustomFieldChildCustomFieldValueFieldSchema,
+  BusinessPartnerPortalBusinessPartnerLegalEntity:
+    BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema,
   BusinessPartnerPortalLegalEntityContact: BusinessPartnerPortalLegalEntityContactFieldSchema,
 };

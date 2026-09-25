@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal
  */
+import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
@@ -28,6 +29,8 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
   businessPartnerPortalLegalEntity: businessPartnerPortalLegalEntityTable,
   businessPartnerPortalOperationType: businessPartnerPortalOperationTypeTable,
+  businessPartnerPortalBusinessPartnerLegalEntity:
+    businessPartnerPortalBusinessPartnerLegalEntityTable,
   businessPartnerPortalLegalEntityContact: businessPartnerPortalLegalEntityContactTable,
 };
 
@@ -41,6 +44,14 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     paymentCollectionModes: r.many.businessPartnerPortalPaymentCollectionMode({
       from: r.businessPartnerPortalBusinessPartner.id,
       to: r.businessPartnerPortalPaymentCollectionMode.businessPartnerId,
+    }),
+    legalEntities: r.many.businessPartnerPortalLegalEntity({
+      from: r.businessPartnerPortalBusinessPartner.id.through(
+        r.businessPartnerPortalBusinessPartnerLegalEntity.businessPartnerId,
+      ),
+      to: r.businessPartnerPortalLegalEntity.id.through(
+        r.businessPartnerPortalBusinessPartnerLegalEntity.legalEntityId,
+      ),
     }),
   },
   businessPartnerPortalPartnerContact: {
@@ -111,11 +122,29 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalLegalEntity.id,
       to: r.businessPartnerPortalLegalEntityContact.legalEntityId,
     }),
+    businessPartners: r.many.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalLegalEntity.id.through(
+        r.businessPartnerPortalBusinessPartnerLegalEntity.legalEntityId,
+      ),
+      to: r.businessPartnerPortalBusinessPartner.id.through(
+        r.businessPartnerPortalBusinessPartnerLegalEntity.businessPartnerId,
+      ),
+    }),
   },
   businessPartnerPortalOperationType: {},
   businessPartnerPortalLegalEntityContact: {
     legalEntity: r.one.businessPartnerPortalLegalEntity({
       from: r.businessPartnerPortalLegalEntityContact.legalEntityId,
+      to: r.businessPartnerPortalLegalEntity.id,
+    }),
+  },
+  businessPartnerPortalBusinessPartnerLegalEntity: {
+    businessPartner: r.one.businessPartnerPortalBusinessPartner({
+      from: r.businessPartnerPortalBusinessPartnerLegalEntity.businessPartnerId,
+      to: r.businessPartnerPortalBusinessPartner.id,
+    }),
+    legalEntity: r.one.businessPartnerPortalLegalEntity({
+      from: r.businessPartnerPortalBusinessPartnerLegalEntity.legalEntityId,
       to: r.businessPartnerPortalLegalEntity.id,
     }),
   },

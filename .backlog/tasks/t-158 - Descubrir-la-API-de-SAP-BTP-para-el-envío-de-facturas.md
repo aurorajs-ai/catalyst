@@ -26,7 +26,7 @@ Problema: el PRD ACME (F12) no fija el mecanismo de envío a SAP. Una sesión ac
 Evidencia: PRD ACME F12 y sección 7, riesgo API de SAP/BTP.
 Hecho cuando: un documento en el PRD del proyecto describe la API, con una llamada real de prueba y su respuesta.
 
-Test command: pnpm --filter aurora-back test -- sap-integration
+Test command: pnpm --filter aurora-back test sap-integration
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

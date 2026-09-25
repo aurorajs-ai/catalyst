@@ -28,7 +28,7 @@ Problema: la Fase 2 del PRD ACME (F4+) pide configurar desde el portal qué camp
 Evidencia: PRD ACME sección 4 y 5.3, pieza de 16 h.
 Hecho cuando: un administrador añade un campo personalizado y la siguiente extracción lo pide al OCR.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

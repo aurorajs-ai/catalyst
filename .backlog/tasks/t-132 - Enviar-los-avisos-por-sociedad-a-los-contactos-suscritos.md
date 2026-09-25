@@ -28,7 +28,7 @@ Problema: el PRD ACME (F13) envía un correo a los contactos suscritos cuando oc
 Evidencia: medición del 2026-09-18, ningún handler de @app llama a MailerService. PRD F13.
 Hecho cuando: un servicio del portal recibe sociedad, tipo de aviso y datos de la factura, y envía el correo a los contactos activos suscritos a ese tipo.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

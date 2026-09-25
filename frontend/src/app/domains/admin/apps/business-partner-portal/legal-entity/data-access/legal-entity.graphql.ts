@@ -102,6 +102,19 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
     mailboxAddress
     isConfigurationComplete
     isActive
+    businessPartners {
+      id
+      rowId
+      externalId
+      type
+      tin
+      email
+      website
+      phone
+      phoneCountryPrefix
+      phoneSanitized
+      meta
+    }
     meta
     createdAt
     updatedAt

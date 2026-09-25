@@ -211,6 +211,55 @@ aggregateProperties:
       Indicates whether the legal entity is operational. Inactive entities are preserved for
       historical documents but cannot be assigned to new invoices or configurations. Used to retire
       companies after mergers or closures without losing document history.
+  - name: businessPartners
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+    relationship:
+      type: many-to-many
+      singularName: businessPartner
+      aggregateName: BusinessPartnerPortalBusinessPartner
+      modulePath: business-partner-portal/business-partner
+      avoidConstraint: false
+      pivot:
+        boundedContextName: business-partner-portal
+        moduleName: business-partner-legal-entity
+        moduleNames: business-partners-legal-entities
+        aggregateName: BusinessPartnerPortalBusinessPartnerLegalEntity
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: businessPartnerId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: BusinessPartnerPortalBusinessPartner
+              modulePath: business-partner-portal/business-partner
+              field: businessPartner
+              avoidConstraint: true
+          - name: legalEntityId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: BusinessPartnerPortalLegalEntity
+              modulePath: business-partner-portal/legal-entity
+              field: legalEntity
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - sum
+          - updateAndIncrement
+          - upsert
+    description: |
+      Inverse many-to-many relationship exposing which suppliers (business partners) are assigned to this legal entity. Populated by the same SAP provider sync (F11) that owns the assignment from the business-partner side, and edited here so the company's configuration screen (F13) can show and correct its own supplier assignment. NULL or empty indicates no supplier assigned to this company yet.
   - name: meta
     type: jsonb
     nullable: true

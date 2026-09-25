@@ -29,7 +29,7 @@ Problema: el PRD ACME (F6 y F10) muestra y envía a SAP una tabla de impuestos p
 Evidencia: mapa de huecos del 2026-09-18, ningún módulo modela el desglose; purchase-invoice-header solo tiene taxAmount.
 Hecho cuando: existe un módulo hijo de la cabecera con una fila por impuesto, su base y su cuota.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/purchase-invoice-tax-breakdown
+Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-tax-breakdown
 
 Files to touch:
 - cliter/business-partner-portal/purchase-invoice-tax-breakdown.aurora.yaml
