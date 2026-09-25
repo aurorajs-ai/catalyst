@@ -1,10 +1,10 @@
 ---
 id: T-198
 title: Puertos propios de backend y frontend en cada worktree
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 07:46'
-updated_date: '2026-09-25 08:27'
+updated_date: '2026-09-25 08:32'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -77,3 +77,12 @@ Barrels lint: 55 avisos previos en main, ninguno en ficheros de este cambio. Pre
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #319
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-25 08:32
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
