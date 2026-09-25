@@ -141,6 +141,55 @@ describe('ReportingExecuteReportReportHandler', () => {
     expect(mockExecuteReportService.executeReport).not.toHaveBeenCalled();
   });
 
+  it('F5 (test quality): missing and invisible reports throw the EXACT SAME message — no existence oracle', async () => {
+    mockFindReportByIdService.main.mockResolvedValueOnce(null);
+    let missingMessage: string | undefined;
+    try {
+      await handler.main({ reportId: 'missing-id' }, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: makeAccount(),
+      } as any);
+    } catch (err) {
+      missingMessage = (err as NotFoundException).message;
+    }
+
+    const privateReport = makeReportRow({ isSystem: false, accountId: 'someone-else' });
+    mockFindReportByIdService.main.mockResolvedValueOnce(privateReport);
+    let invisibleMessage: string | undefined;
+    try {
+      await handler.main({ reportId: privateReport.id }, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: makeAccount(),
+      } as any);
+    } catch (err) {
+      invisibleMessage = (err as NotFoundException).message;
+    }
+
+    expect(missingMessage).toBeDefined();
+    expect(missingMessage).toBe(invisibleMessage);
+  });
+
+  it('F5 (test quality): forwards dPermissions.all as the engine\'s "permissions" argument', async () => {
+    const account = makeAccount();
+    const report = makeReportRow();
+    mockFindReportByIdService.main.mockResolvedValue(report);
+
+    await handler.main({ reportId: report.id }, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      currentAccount: account,
+    } as any);
+
+    expect(mockExecuteReportService.executeReport).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      expect.objectContaining({ permissions: account.dPermissions.all }),
+      expect.anything(),
+    );
+  });
+
   it('reports outside the tenant scope fail with the same not-found error, without calling the engine', async () => {
     const otherTenantReport = makeReportRow({
       tenantId: 'tenant-B',

@@ -175,6 +175,83 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(lastCall.sort?.some((s) => s.id === 'rowId')).toBe(false);
     });
 
+    it('F5 (test quality): refetch on page 2 forwards pagination.page === 2', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const binding = component['tableBinding']() as unknown as {
+        table: { setPageIndex: (i: number) => void };
+      };
+      // TanStack pageIndex is 0-based — pageIndex 1 is the SECOND page.
+      binding.table.setPageIndex(1);
+      await runEffectsAndFlush();
+
+      const lastCall = spy.calls[spy.calls.length - 1];
+      expect(lastCall.pagination?.page).toBe(2);
+    });
+
+    it('F5 (test quality): a sort change resets the page to 1, even from page 2', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const binding = component['tableBinding']() as unknown as {
+        table: { setPageIndex: (i: number) => void; setSorting: (s: unknown) => void };
+        state: () => { pagination: { pageIndex: number } };
+      };
+      binding.table.setPageIndex(1);
+      await runEffectsAndFlush();
+      expect(spy.calls[spy.calls.length - 1].pagination?.page).toBe(2);
+
+      // Real TanStack path (not the atom's own .sort.set — that bypasses the
+      // composable's onSortingChange reset-then-refetch wiring).
+      binding.table.setSorting([{ id: 'total', desc: true }]);
+      await runEffectsAndFlush();
+
+      expect(binding.state().pagination.pageIndex).toBe(0);
+      expect(spy.calls[spy.calls.length - 1].pagination?.page).toBe(1);
+    });
+
+    it('F5 (test quality): Apply resets the page to 1, even from page 2', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const initialBinding = component['tableBinding']() as unknown as {
+        table: { setPageIndex: (i: number) => void };
+      };
+      initialBinding.table.setPageIndex(1);
+      await runEffectsAndFlush();
+      expect(spy.calls[spy.calls.length - 1].pagination?.page).toBe(2);
+
+      component['onFiltersChange']([
+        {
+          id: 'period',
+          operator: 'within' as const,
+          value: { from: '2026-09-01T00:00:00.000Z', to: '2026-09-08T00:00:00.000Z' },
+        },
+      ]);
+      await runEffectsAndFlush();
+
+      expect(spy.calls[spy.calls.length - 1].pagination?.page).toBe(1);
+    });
+
     it('keeps the applied filters across page changes', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);
