@@ -310,6 +310,68 @@ describe('ReportWidgetConfigEditorComponent — confirm gating', () => {
   });
 });
 
+// ── Reconfigure prune (SPEC CONFORMITY) ──────────────────────────────────────
+//
+// A reconfigured widget's stored draft can carry a column the probe no longer
+// returns and a filter key the cube no longer declares as periodable. Before
+// this fix both stayed stuck in the draft forever (no control to remove them),
+// so the validator kept rejecting the draft and Confirm never re-enabled.
+
+describe('ReportWidgetConfigEditorComponent — reconfigure prune (SPEC CONFORMITY)', () => {
+  const staleConfig = {
+    version: 1,
+    reportId: 'r1',
+    filters: {
+      createdAt: { mode: 'rolling', amount: 7, unit: 'day' },
+      staleKey: { mode: 'rolling', amount: 1, unit: 'day' },
+    },
+    mapping: { columns: ['stale', 'billed'], rowIndex: 0, compare: false },
+  };
+
+  it('prunes the stale column and the stale filter key once the probe returns, re-enabling Confirm', () => {
+    const { fixture } = setup('value', staleConfig);
+    fixture.detectChanges();
+
+    // Only the probe's own columns are offered — 'stale' never had a checkbox to begin with,
+    // so its absence from the draft is asserted via Confirm below (a stale key does not
+    // disable the button here since the widget never sees it — it only skews validation).
+    const columnKeys = fixture.debugElement
+      .queryAll(By.css('[data-testid="value-columns"] [data-column-key]'))
+      .map((el) => el.nativeElement.getAttribute('data-column-key'));
+    expect(columnKeys).toEqual(['month', 'billed', 'orders']);
+
+    // The stale filter key no longer renders a period section for it.
+    const filterKeys = fixture.debugElement
+      .queryAll(By.css('[data-filter-key]'))
+      .map((el) => el.nativeElement.getAttribute('data-filter-key'));
+    expect(filterKeys).toEqual(['createdAt']);
+
+    // 'billed' alone is a valid Value draft (>= 1 column) — Confirm re-enables with NO
+    // further user interaction, proving the stale 'stale' entry and 'staleKey' filter were
+    // actually removed from the draft (not just hidden from the UI).
+    expect(confirmButton(fixture).disabled).toBe(false);
+  });
+
+  it('keeps Confirm disabled when pruning empties the only column, until the user picks a valid one', () => {
+    const onlyStaleConfig = {
+      ...staleConfig,
+      mapping: { columns: ['stale'], rowIndex: 0, compare: false },
+    };
+    const { fixture } = setup('value', onlyStaleConfig);
+    fixture.detectChanges();
+
+    expect(confirmButton(fixture).disabled).toBe(true);
+
+    const billedCheckbox = fixture.debugElement.query(
+      By.css('[data-testid="value-columns"] hlm-checkbox[data-column-key="billed"]'),
+    );
+    clickCheckbox(billedCheckbox);
+    fixture.detectChanges();
+
+    expect(confirmButton(fixture).disabled).toBe(false);
+  });
+});
+
 // ── Value comparison toggle ──────────────────────────────────────────────────
 
 describe('ReportWidgetConfigEditorComponent — Value comparison toggle', () => {
