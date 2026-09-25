@@ -98,6 +98,19 @@ import { from, map } from 'rxjs';
   ],
   template: `
     <ng-container *transloco="let t; scope: 'reporting'">
+      <!-- Filter bar — floats, no divider (reference §3.2). Lives OUTSIDE the state
+           switch below: Apply sets state 'loading', and a form nested inside
+           @case('populated') would be destroyed and recreated empty when the
+           result comes back, dropping the values the user just applied. -->
+      @if ((report()?.filterDescriptors ?? []).length > 0) {
+        <div class="pb-3">
+          <au-report-filter-form
+            [filterDescriptors]="report()?.filterDescriptors ?? []"
+            (filtersChange)="onFiltersChange($event)"
+          />
+        </div>
+      }
+
       @switch (viewerKind()) {
         <!-- ── No selection ───────────────────────────────────────────── -->
         @case ('no-selection') {
@@ -265,16 +278,6 @@ import { from, map } from 'rxjs';
                 }
               </div>
             </div>
-
-            <!-- Filter bar — floats, no divider (reference §3.2) -->
-            @if ((report()?.filterDescriptors ?? []).length > 0) {
-              <div class="pb-1">
-                <au-report-filter-form
-                  [filterDescriptors]="report()?.filterDescriptors ?? []"
-                  (filtersChange)="onFiltersChange($event)"
-                />
-              </div>
-            }
 
             <!-- Data table -->
             @if (tableBinding()) {
