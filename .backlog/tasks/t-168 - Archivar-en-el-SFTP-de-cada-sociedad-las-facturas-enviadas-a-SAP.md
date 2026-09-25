@@ -38,7 +38,7 @@ Hecho cuando: un manejador de @app/iag7 escucha envío confirmado, sube el fiche
 
 Va supervisada: añade una dependencia de SFTP a backend/package.json.
 
-Test command: pnpm --filter aurora-back test -- iag7
+Test command: pnpm --filter aurora-back test iag7
 
 Files to touch:
 - backend/src/@app/iag7/

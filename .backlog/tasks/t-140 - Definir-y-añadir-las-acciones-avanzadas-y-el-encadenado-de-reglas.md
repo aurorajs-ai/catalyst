@@ -28,7 +28,7 @@ Problema: la Fase 2 del PRD IAG7 (F8+) reserva 16 h para acciones avanzadas y en
 Evidencia: PRD IAG7 sección 4 y 5.3.
 Hecho cuando: las acciones acordadas con IAG7 están inscritas en el registro sin cambios en el núcleo.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

@@ -46,6 +46,24 @@ export const businessPartnerPortalBusinessPartnerFields: TypedDocumentNode<
     phone
     phoneCountryPrefix
     phoneSanitized
+    legalEntities {
+      id
+      rowId
+      code
+      externalId
+      name
+      legalName
+      tin
+      registrationNumber
+      addressLine1
+      addressLine2
+      city
+      postalCode
+      mailboxAddress
+      isConfigurationComplete
+      isActive
+      meta
+    }
     meta
     createdAt
     updatedAt

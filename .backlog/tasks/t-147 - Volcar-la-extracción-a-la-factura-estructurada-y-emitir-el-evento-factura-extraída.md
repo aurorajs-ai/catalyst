@@ -32,7 +32,7 @@ Problema: la extracción original es inmutable; la revisión humana trabaja sobr
 Evidencia: PRD IAG7 F4 y F5; las reglas de ejemplo de la F8 usan campos no estándar, luego la extensión debe terminar antes del motor de reglas.
 Hecho cuando: de cada documento clasificado como factura nace una cabecera con sus líneas, se emite el evento y el flujo espera a sus manejadores.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

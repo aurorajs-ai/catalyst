@@ -32,7 +32,7 @@ Problema: el PRD IAG7 (F4) casa cada impuesto leído con el catálogo por porcen
 Evidencia: PRD IAG7 F4 y F6, reglas de signo: el IVA suma, las retenciones restan, los suplidos van fuera de la base.
 Hecho cuando: una factura extraída queda con sus impuestos por línea y su desglose, o en revisión con el motivo.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/shared
+Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
 Files to touch:
 - backend/src/@app/business-partner-portal/shared/

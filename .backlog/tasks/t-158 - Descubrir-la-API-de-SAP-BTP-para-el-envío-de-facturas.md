@@ -26,7 +26,7 @@ Problema: el PRD IAG7 (F12) no fija el mecanismo de envío a SAP. Una sesión ac
 Evidencia: PRD IAG7 F12 y sección 7, riesgo API de SAP/BTP.
 Hecho cuando: un documento en .backlog/docs/iag7 describe la API, con una llamada real de prueba y su respuesta.
 
-Test command: pnpm --filter aurora-back test -- sap-integration
+Test command: pnpm --filter aurora-back test sap-integration
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

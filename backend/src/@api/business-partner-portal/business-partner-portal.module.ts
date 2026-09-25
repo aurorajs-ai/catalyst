@@ -22,6 +22,10 @@ import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from 
 /* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
+import {
+  BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
+  BusinessPartnerPortalBusinessPartnerLegalEntityApiResolvers,
+} from './business-partner-legal-entity/index.js';
 import { BusinessPartnerPortalSeeder } from './business-partner-portal.seeder.js';
 import {
   BusinessPartnerPortalBusinessPartnerApiControllers,
@@ -86,6 +90,7 @@ import {
     ...BusinessPartnerPortalSalesInvoicePositionApiControllers,
     ...BusinessPartnerPortalLegalEntityApiControllers,
     ...BusinessPartnerPortalOperationTypeApiControllers,
+    ...BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
     ...BusinessPartnerPortalLegalEntityContactApiControllers,
   ],
   providers: [
@@ -108,6 +113,7 @@ import {
     ...BusinessPartnerPortalSalesInvoicePositionApiResolvers,
     ...BusinessPartnerPortalLegalEntityApiResolvers,
     ...BusinessPartnerPortalOperationTypeApiResolvers,
+    ...BusinessPartnerPortalBusinessPartnerLegalEntityApiResolvers,
     ...BusinessPartnerPortalLegalEntityContactApiResolvers,
   ],
 })

@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
+import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
@@ -153,6 +154,12 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     name: 'isActive',
     type: 'boolean',
     nullable: false,
+  },
+  {
+    name: 'businessPartners',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalBusinessPartnerFieldSchema,
   },
   {
     name: 'meta',
