@@ -88,7 +88,11 @@ Pipeline of `ReportingExecuteReportReportHandler.main(payload, handlerMeta)` (th
    existence oracle).
 4. `executeReportService.executeReport(report.definitionKey, report.selection, reportAccount,
    { filters, sort, pagination })`.
-5. Fire-and-forget cache update with `{ reportId: report.id, rowCount }`.
+5. Fire-and-forget cache update with `{ reportId: report.id, rowCount }` — ONLY when
+   `report.tenantId != null`. A shared row (`tenantId == null`, every system report) is executed by
+   accounts of different tenants; writing its `lastRowCount`/`lastRunAt` would show tenant A's row
+   count and run time to tenant B in the catalog. The decision lives in the execute handler (where
+   the row is known), so the cache handler never receives a shared row.
 
 The visibility rule is extracted from the catalog handler into
 `backend/src/@app/reporting/report/shared/functions/reporting-is-report-visible.function.ts`
@@ -287,7 +291,10 @@ export function compileReportFilters(cube: ReportCube, filters: ReportFilter[]):
 ```
 
 `buildOrderBy` moves from `ServerMode` into the builder unchanged in behavior (primary terms from
-the effective sort, then the first selected dimension as tie-breaker, `1` when none) and uses
+the effective sort, then the first SELECTED dimension as tie-breaker unless it is already a
+primary term). With no selected dimension there is no tie-breaker — a no-dimension aggregate returns
+one row, and any other cube dimension is not in `GROUP BY`, so ordering by it is a Postgres error;
+with no sort either, no `ORDER BY` is emitted) and uses
 `compileMeasureExpression`. `ExecuteReportService` runs: resolve cube → permissions → merge → validate
 → cardinality → tenant predicates → `compileReportFilters` → dispatch. Both `ClientMode.execute` and
 `ServerMode.execute` receive the same compiled `{ where, having, orderBy, binds }` and add only
@@ -396,7 +403,11 @@ branch (a) of `deleteOrphanSystemReports` to EVERY row, system and user-created:
   deletes every orphan; it keeps skipping only the seeding.
 - The method is renamed `deleteOrphanReports` (it is no longer system-only).
 
-Consequences: the catalog needs no registration filter and `resultMode` stays non-null. A row that
+Consequences: the catalog needs no registration filter and `resultMode` stays non-null — no
+`?? 'client'` default anywhere (catalog handler, frontend catalog mapper, viewer): the types
+require the value and a missing one fails compilation where it is introduced (golden rule 2).
+The catalog's cube-permission filter no longer has a "keep the row when the cube is unregistered"
+branch. A row that
 still reaches execution with an unregistered key (created between a boot and a deploy) gets the
 engine's existing `NotFoundException` — no extra guard, because a guard would be a second net over a
 problem the boot already removes.
@@ -404,6 +415,65 @@ problem the boot already removes.
 Alternative rejected: hiding orphans in the catalog. It turns a visible failure into a silent one —
 the row stays in the database, the owner never learns the cube is gone, and the cause is never
 corrected.
+
+### D13 — One cube registry, per-BC contributions
+
+Problem measured after implementation: `ReportEngineModule.forFeature(cubes)`
+(`report-engine.module.ts:74-102`) creates a SEPARATE `AURORA_REPORT` + `ReportRegistry` +
+`ExecuteReportService` per importing module. A cube registered outside the reporting `@api` module
+is invisible to execute, catalog and loader — and with D12 its reports would be deleted as orphans
+on every boot.
+
+Shape:
+
+```ts
+export class ReportCubeContribution {
+  constructor(readonly cubes: readonly ReportCube[]) {}
+}
+
+ReportEngineModule.forRoot(): DynamicModule
+// imported ONCE, by backend/src/@api/reporting/reporting.module.ts
+// imports: [DiscoveryModule]
+// providers + exports: ReportRegistry, ExecuteReportService, ReportPreflightService,
+//   REPORT_DB_POOL, ReportQueryBuilder, ReportTenantScoper, ClientMode, ServerMode, guard tokens
+
+ReportEngineModule.forFeature(cubes: ReportCube[]): DynamicModule
+// imported by each BC's @api module; runs validateCubeRegistration per cube (fail fast at
+// module-definition time) and provides ONLY
+//   { provide: ReportCubeContribution, useValue: new ReportCubeContribution(cubes) }
+```
+
+`ReportRegistry.onModuleInit()` walks `DiscoveryService.getProviders()` and keeps every wrapper whose
+`instance instanceof ReportCubeContribution` (same mechanism as
+`@aurora/modules/handler-registry/keyed-handler-registry.ts`), builds the union, and throws when two
+cubes share a `key` (message names the key) — the per-cube checks already ran in `forFeature`.
+`AURORA_REPORT` disappears: the loader injects `ReportRegistry` and reads `listAll()`, so seeding and
+orphan cleanup always see the union. No `@Global()` (only `BridgesModule` is global by convention):
+nothing needs the registry outside the module that imports `forRoot()`; contributions are found by
+discovery, not by DI visibility.
+
+Ordering guarantee: NestJS instantiates every provider of every module before calling any lifecycle
+hook, and calls `onModuleInit` on ALL modules before `onApplicationBootstrap` on any. The registry
+collects in `onModuleInit`; the loader runs from `ReportingSeeder.onApplicationBootstrap` (already
+its hook); requests arrive after `listen()`. So the loader, the catalog and execute always read the
+complete union. The registry does not use `onApplicationBootstrap` itself because that would race
+with the seeder's hook of the same phase.
+
+Alternative rejected: `@Global()` `AURORA_REPORT` multi-provider — breaks the global-module
+convention and Nest has no native multi-provider aggregation across modules anyway.
+
+### D14 — Cube location: `@app/<bc>/shared/cubes/`, in the BC that owns the fact table
+
+A cube lives at `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`, exported through
+`shared/cubes/index.ts` and re-exported from `shared/index.ts` (two-barrel rule of
+`backend/.claude/skills/catalyst-project-structure/SKILL.md`), in the BC that owns the cube's FACT
+table — even when the cube reads a single module. It is registered with `forFeature` in that BC's
+own `@api` module. `accounts-by-role` (fact table `iam_account`) moves to
+`@app/iam/shared/cubes/accounts-by-role.cube.ts` and is registered in `@api/iam/iam.module.ts`
+(generated: a `MANUALLY MAINTAINED — re-apply after regen` header block names the import and the
+`forFeature` line, HR-CODEGEN-001). Its `key` (`reporting.iam.accounts-by-role`) and system report
+name stay, so its rows are not orphaned. The engine and the reporting BC keep no knowledge of any
+BC's cube (HR-PORTS-001), and this move is the live proof that cross-BC contribution works.
 
 ### D9 — Dead surface
 
@@ -423,7 +493,7 @@ filters, operator table, date-range semantics, execute by id); the gotcha rows "
 
 ### D11 — Rules and harness
 
-Rule actions as declared in the proposal (BR-REPORT-001/002 derogated with replacements, four new
+Rule actions as declared in the proposal (BR-REPORT-001/002 derogated with replacements, six new
 rules; BR-REPORT-003/004 kept). New code may cite the replacement rules with `@rule` after promote
 (optional task). Harness: HR-PORTS-001 (engine and viewer module import no `@app`/`@api`; the only
 new engine import is the `@aurorajs.dev/core-back` package), HR-FLOWS-001 (one composite execute
@@ -431,6 +501,11 @@ handler, shared visibility function), HR-CODEGEN-001 (generated files edited in 
 regenerated by script), HR-ACL-001 (explicit mapper, no double cast).
 
 ### Test strategy
+
+Additional after the first gate pass: the transport mapper is tested with `toStrictEqual` and through
+the real `within.assertValue` (a `toEqual` ignores `undefined` keys and hid F1); the registry is
+tested with a real `TestingModule` spanning two modules; date tests never skip on the machine zone.
+
 
 TDD, red → green per group. Runners:
 
@@ -457,6 +532,10 @@ TDD, red → green per group. Runners:
   `forFeature` by mistake erases every report of that cube on the next boot] → deliberate: the cube
   is the code-owned whitelist, a row without it is unexecutable; every deletion is logged per row so
   the operator sees it, and the fix is restoring the registration (pre-production, no backups owed).
+- [Shared (system) rows never show `lastRunAt`/`lastRowCount` in the catalog] → accepted: the
+  alternative leaks another tenant's usage; per-account or per-tenant caching has no case.
+- [A BC that forgets `forFeature` loses its cube's reports at the next boot (D12 + D13)] → the skill
+  states it; every deletion is logged per row.
 - [Invalid runtime filters surface as a generic error (no 400 mapping)] → accepted; the only UI
   producer is the date-range widget, which cannot emit an invalid value.
 
