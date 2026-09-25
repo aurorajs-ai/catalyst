@@ -10,7 +10,7 @@ description: >
   agrupado por Y" — EVEN IF the words "cubo", "cube" or "reporte" never appear. Also fires
   on mentions of ReportCube, definitionKey, selection, systemReports,
   ReportEngineModule.forFeature, report seed, or files under report-engine/ or
-  infrastructure/cubes/. Does NOT apply to dashboard widgets (use the frontend
+  shared/cubes/. Does NOT apply to dashboard widgets (use the frontend
   catalyst-widget-creator) nor to UI work on the reporting admin CRUD screens.
 license: MIT
 metadata:
@@ -44,10 +44,20 @@ executes reports from two artifacts:
 - A **cube** (`ReportCube`) is a compile-time whitelist written in TypeScript: fact table,
   joins, allowed dimensions, allowed measures (`aggregate` or `ratio`, see below), optional
   declared filters, tenant columns, required permissions. It is code, reviewed by PR — never
-  a DB row. Each BC keeps its cubes in
-  `backend/src/@app/<bc>/<module>/infrastructure/cubes/*.cube.ts` and registers them via
-  `ReportEngineModule.forFeature([...])` in its generated `@api` module (inside the
+  a DB row. A cube lives at `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`, in the BC
+  that owns the cube's FACT table — even when the cube also reads tables from a single other
+  module of that same BC (design D14). It is registered via
+  `ReportEngineModule.forFeature([...])` in THAT BC's own generated `@api` module (inside the
   "MANUALLY MAINTAINED" section of the header — edit it directly, `.origin` reconciles).
+  `ReportEngineModule.forRoot()` is imported ONCE, by `@api/reporting/reporting.module.ts` —
+  it owns the single registry, execution service, read-only pool and preflight; it does NOT
+  need to import any other BC's module (design D13). At boot, the registry collects every
+  BC's `forFeature` contribution by discovery (`DiscoveryService`, no import relationship
+  required between a contributing module and reporting's). **A cube that no module
+  contributes with `forFeature` is simply not registered** — and every report row of an
+  unregistered `definitionKey` is deleted as an orphan at the very next boot (D12), so
+  forgetting to register a cube silently loses its reports, not just makes them
+  unreachable.
 - An **instance** (`ReportingReport` row) is a concrete selection over a cube's whitelist:
   `definitionKey` (the cube key, no physical FK) + `selection` jsonb (`dimensions`,
   `measures`, `filters?`, `sort?`). **System instances are declared on the cube itself**
@@ -82,14 +92,14 @@ of falling back to a fabricated default — fail at registration, not at runtime
 Never triage from memory. List what exists right now:
 
 ```bash
-# All cube definitions (key, dimensions, measures, systemReports)
-rg -l "ReportCube" backend/src/@app --glob '*.cube.ts'
+# All cube definitions (key, dimensions, measures, systemReports) — canonical location
+rg -l "ReportCube" backend/src/@app/*/shared/cubes --glob '*.cube.ts'
 
-# Where each cube is registered
-rg -n "ReportEngineModule.forFeature" backend/src/@api
+# Where each cube is registered — one forFeature per contributing BC, forRoot once (reporting)
+rg -n "ReportEngineModule.forFeature|ReportEngineModule.forRoot" backend/src/@api
 
 # Declared curated instances
-rg -n "systemReports" backend/src/@app --glob '*.cube.ts'
+rg -n "systemReports" backend/src/@app/*/shared/cubes --glob '*.cube.ts'
 ```
 
 Read every cube file the search returns — the inventory is small and each file is short.
@@ -196,7 +206,9 @@ backstop, not the plan):
 Read `references/cube-authoring.md` for the full walkthrough (annotated skeleton, tenant
 columns, cardinality, permissions, display, registration). Condensed checklist:
 
-- [ ] Key `<bc>.<context>.<name>`; file `backend/src/@app/<bc>/<module>/infrastructure/cubes/<name>.cube.ts`
+- [ ] Key `<bc>.<context>.<name>`; file `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`,
+      where `<bc>` is the bounded context that owns the cube's FACT table (D14) — exported
+      through `shared/cubes/index.ts` and re-exported from `shared/index.ts` (two-barrel rule)
 - [ ] `tenantColumns` entry ONLY for the aliases that carry their OWN tenant column,
       verified in the owning BC's Drizzle schema/YAML — a table with none (a pivot, a
       lookup, or a BC declaring `hasTenant: false`) gets no entry at all (D1)
@@ -204,7 +216,12 @@ columns, cardinality, permissions, display, registration). Condensed checklist:
 - [ ] `requiredPermissions` uses only permissions already seeded by the owning BCs
 - [ ] `display` values are serializable only — never functions
 - [ ] New category → add to the `reportCategories` array in `@app/reporting/reporting.seed.ts`
-- [ ] Register in `ReportEngineModule.forFeature([...])` of the BC's `@api` module
+- [ ] Register with `ReportEngineModule.forFeature([...])` in the OWNING BC's OWN generated
+      `@api` module (a MANUALLY MAINTAINED header block, same pattern as `@api/iam/iam.module.ts`
+      for `accounts-by-role`) — NOT in `@api/reporting/reporting.module.ts`, which only imports
+      `forRoot()`. Skipping this step is silent: the cube compiles and its file sits on disk, but
+      nothing discovers it, and any report row already seeded under its key is deleted as an
+      orphan at the next boot (D12/D13)
 - [ ] **MANDATORY**: declare `systemReports: [...]` with ≥1 entry — a cube with zero
       declared instances fails boot (BR-REPORT: system-report-required). For a brand-new
       cube with no explicit instance requested yet, emit the same useful default as
@@ -323,7 +340,8 @@ to smoke the actual SQL.
 ## Resources
 
 - **Cube authoring walkthrough**: `references/cube-authoring.md`
-- Canonical example cube: `backend/src/@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.ts`
+- Canonical example cube: `backend/src/@app/iam/shared/cubes/accounts-by-role.cube.ts`
+  (registered via `ReportEngineModule.forFeature` in `backend/src/@api/iam/iam.module.ts`)
 - Engine types (single source of truth for shapes): `backend/src/@aurora/modules/report-engine/report-cube.types.ts`
 - Boot validation (throws on empty `systemReports`): `backend/src/@aurora/modules/report-engine/report-cube.validator.ts`
 - Category palette (data): `reportCategories` array in `backend/src/@app/reporting/reporting.seed.ts`
