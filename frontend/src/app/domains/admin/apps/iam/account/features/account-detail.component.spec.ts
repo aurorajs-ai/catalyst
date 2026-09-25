@@ -50,7 +50,10 @@ function setup(routeData: { mode: 'new' | 'edit'; item?: AccountResolverData | n
     TestBed.createComponent(AccountDetailComponent);
   fixture.detectChanges();
   const formDebugEl = fixture.debugElement.query(By.directive(AccountFormComponent));
-  return { formComponent: formDebugEl.componentInstance as AccountFormComponent };
+  return {
+    fixture,
+    formComponent: formDebugEl.componentInstance as AccountFormComponent,
+  };
 }
 
 describe('AccountDetailComponent — resolved item reaches the child form (T-2)', () => {
@@ -74,5 +77,45 @@ describe('AccountDetailComponent — resolved item reaches the child form (T-2)'
     const { formComponent } = setup({ mode: 'new' });
 
     expect(formComponent.initial()).toBeNull();
+  });
+});
+
+describe('AccountDetailComponent — managed record lock (T-201 AC #5)', () => {
+  it('hides the Save button and shows the managed notice for a record with a non-null managedBy', () => {
+    const { fixture } = setup({
+      mode: 'edit',
+      item: {
+        item: { ...ACCOUNT, managedBy: 'business-partner-portal' } as IamAccount,
+        tenantOptions: [],
+        roleOptions: [],
+        tagOptions: [],
+        clientOptions: [],
+        langOptions: [],
+      },
+    });
+
+    const saveButton = fixture.debugElement.query(By.css('button[type="submit"]'));
+    const notice = fixture.debugElement.query(By.css('[hlmAlert]'));
+    expect(saveButton).toBeNull();
+    expect(notice).not.toBeNull();
+  });
+
+  it('keeps the Save button and shows no notice for a record with managedBy = null', () => {
+    const { fixture } = setup({
+      mode: 'edit',
+      item: {
+        item: { ...ACCOUNT, managedBy: null } as IamAccount,
+        tenantOptions: [],
+        roleOptions: [],
+        tagOptions: [],
+        clientOptions: [],
+        langOptions: [],
+      },
+    });
+
+    const saveButton = fixture.debugElement.query(By.css('button[type="submit"]'));
+    const notice = fixture.debugElement.query(By.css('[hlmAlert]'));
+    expect(saveButton).not.toBeNull();
+    expect(notice).toBeNull();
   });
 });

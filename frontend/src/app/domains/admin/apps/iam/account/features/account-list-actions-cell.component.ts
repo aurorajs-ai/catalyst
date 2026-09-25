@@ -27,55 +27,61 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
   ],
   template: `
     <ng-container *transloco="let t; scope: 'iam'">
-      <div class="flex">
-        <button
-          class="h-6 w-6 p-0.5"
-          [hlmDropdownMenuTrigger]="menu"
-          align="start"
-          hlmBtn
-          variant="ghost"
-        >
-          <ng-icon name="lucideMoreHorizontal" />
-          <span class="sr-only">{{ t('OpenMenu') }}</span>
-        </button>
-        <ng-template #menu>
-          <hlm-dropdown-menu class="w-40">
-            <button
-              hlmDropdownMenuItem
-              (click)="onEdit()"
-            >
-              <ng-icon
-                name="lucidePencil"
-                class="mr-2"
-              />
-              {{ t('Edit') }}
-            </button>
-            @if (canImpersonate()) {
-              <button
-                hlmDropdownMenuItem
-                (click)="onImpersonate()"
-              >
-                <ng-icon
-                  name="lucideVenetianMask"
-                  class="mr-2"
-                />
-                {{ t('iam.account.Impersonate') }}
-              </button>
-            }
-            <button
-              class="text-destructive"
-              hlmDropdownMenuItem
-              (click)="onDelete()"
-            >
-              <ng-icon
-                name="lucideTrash2"
-                class="mr-2"
-              />
-              {{ t('Delete') }}
-            </button>
-          </hlm-dropdown-menu>
-        </ng-template>
-      </div>
+      @if (hasVisibleActions()) {
+        <div class="flex">
+          <button
+            class="h-6 w-6 p-0.5"
+            [hlmDropdownMenuTrigger]="menu"
+            align="start"
+            hlmBtn
+            variant="ghost"
+          >
+            <ng-icon name="lucideMoreHorizontal" />
+            <span class="sr-only">{{ t('OpenMenu') }}</span>
+          </button>
+          <ng-template #menu>
+            <hlm-dropdown-menu class="w-40">
+              @if (!isManaged()) {
+                <button
+                  hlmDropdownMenuItem
+                  (click)="onEdit()"
+                >
+                  <ng-icon
+                    name="lucidePencil"
+                    class="mr-2"
+                  />
+                  {{ t('Edit') }}
+                </button>
+              }
+              @if (canImpersonate()) {
+                <button
+                  hlmDropdownMenuItem
+                  (click)="onImpersonate()"
+                >
+                  <ng-icon
+                    name="lucideVenetianMask"
+                    class="mr-2"
+                  />
+                  {{ t('iam.account.Impersonate') }}
+                </button>
+              }
+              @if (!isManaged()) {
+                <button
+                  class="text-destructive"
+                  hlmDropdownMenuItem
+                  (click)="onDelete()"
+                >
+                  <ng-icon
+                    name="lucideTrash2"
+                    class="mr-2"
+                  />
+                  {{ t('Delete') }}
+                </button>
+              }
+            </hlm-dropdown-menu>
+          </ng-template>
+        </div>
+      }
     </ng-container>
   `,
 })
@@ -90,7 +96,11 @@ export class AccountListActionsCell {
   readonly onRequestDelete = input.required<(account: IamAccount) => void>();
   readonly onRequestImpersonate = input.required<(account: IamAccount) => void>();
 
+  // A non-null managedBy means another module owns this row (design D7): Edit/Delete hidden.
+  protected readonly isManaged = computed(() => this.context.row.original.managedBy != null);
+
   // Permission-gated, hidden while impersonating, hidden on the operator's own row (design D8).
+  // Independent of `isManaged` — Impersonate keeps its own gating regardless of managed status.
   protected readonly canImpersonate = computed(() =>
     canShowImpersonateAction(this.context.row.original.email, {
       hasImpersonatePermission: this.currentAccount.hasPermission('oAuth.credential.impersonalize'),
@@ -98,6 +108,9 @@ export class AccountListActionsCell {
       currentEmail: this.currentAccount.email(),
     }),
   );
+
+  // The trigger itself is hidden once no action remains behind it.
+  protected readonly hasVisibleActions = computed(() => !this.isManaged() || this.canImpersonate());
 
   onEdit() {
     this.onRequestEdit()(this.context.row.original);

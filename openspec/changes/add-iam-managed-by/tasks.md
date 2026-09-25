@@ -42,10 +42,10 @@
 
 ## 7. IAM screens (T-201 AC #5, design D7)
 
-- [ ] 7.1 Add the `managedBy` column to the hand-written `account.columns.ts` and the `iam.account.ManagedBy` / `iam.tenant.ManagedBy` labels plus the managed-notice text to `frontend/public/i18n/iam/{en,es}.json`; verify the account and tenant lists render the column (`pnpm front:build` passes).
-- [ ] 7.2 In `account-list-actions-cell.component.ts` and `tenant-list-actions-cell.component.ts` add `isManaged = computed(() => row.managedBy != null)`, hide Edit and Delete for managed rows, and hide the tenant menu trigger when no action remains; verify in the running app that a managed row offers neither action and an IAM-managed row keeps both.
-- [ ] 7.3 Add a FAILING test to `account-detail.component.spec.ts`: in edit mode with a non-null `managedBy` the detail shows the managed notice and renders no Save button; with `managedBy = null` Save is present. Verify it fails with `npx ng test --include='src/app/domains/admin/apps/iam/account/**/*.spec.ts' --watch=false` from `frontend/`.
-- [ ] 7.4 Implement the lock in `account-detail.component.ts`; verify 7.3 passes.
+- [x] 7.1 Add the `managedBy` column to the hand-written `account.columns.ts` and the `iam.account.ManagedBy` / `iam.tenant.ManagedBy` labels plus the managed-notice text to `frontend/public/i18n/iam/{en,es}.json`; verify the account and tenant lists render the column (`pnpm front:build` passes).
+- [ ] 7.2 In `account-list-actions-cell.component.ts` and `tenant-list-actions-cell.component.ts` add `isManaged = computed(() => row.managedBy != null)`, hide Edit and Delete for managed rows, and hide the tenant menu trigger when no action remains; verify in the running app that a managed row offers neither action and an IAM-managed row keeps both. Implementation done and `pnpm front:build` compiles clean; left unticked because the running-app visual check was not performed in this session — pending for the owner.
+- [x] 7.3 Add a FAILING test to `account-detail.component.spec.ts`: in edit mode with a non-null `managedBy` the detail shows the managed notice and renders no Save button; with `managedBy = null` Save is present. Verify it fails with `npx ng test --include='src/app/domains/admin/apps/iam/account/**/*.spec.ts' --watch=false` from `frontend/`.
+- [x] 7.4 Implement the lock in `account-detail.component.ts`; verify 7.3 passes.
 
 ## 8. Convention documentation (design D2)
 
