@@ -14,8 +14,13 @@ import type {
   ExecuteReportResultFE,
   ReportColumnMeta,
   ReportDefinition,
+  ReportFilterOperator,
   ReportResultFE,
 } from '@aurora';
+import {
+  ReportingExecuteReportInput,
+  ReportingReportFilterOperatorEnum,
+} from '@src/src/app/aurora.types';
 
 // ---------------------------------------------------------------------------
 // Raw GraphQL response shapes (mirror backend ReportingReportResult)
@@ -57,41 +62,44 @@ export interface GqlTooLargeResult {
 export type GqlReportResult = GqlExecuteReportResult | GqlTooLargeResult;
 
 // ---------------------------------------------------------------------------
-// Payload shape sent to the backend (ReportingExecuteReportInput)
+// Payload builder — execution BY REPORT INSTANCE (design D2)
 // ---------------------------------------------------------------------------
 
 /**
- * Payload sent to `reportingExecuteReportReport`.
- *
- * Matches `ReportingExecuteReportInput` from the backend SDL:
- *   definitionKey: String!
- *   selection: JSON!
- *   params: JSON
- *   pagination: JSON
- *   sort: JSON
- *   filters: JSON
- *
- * No `id` field — the old id-sentinel was a workaround for the obsolete SDL stub
- * and has been removed.
+ * Operator literal (report-viewer.types.ts) -> generated GraphQL enum. The enum
+ * VALUES already equal the literals ('eq' | 'gte' | 'within'), but the lookup
+ * keeps the mapping explicit — the one place that would need a new case if the
+ * two ever diverged.
  */
-export interface GqlExecuteReportPayload {
-  /** Key of the registered ReportCube, e.g. "reporting.pilot". */
-  definitionKey: string;
-  /** ReportSelection as JSON: { dimensions, measures, filters?, sort? } */
-  selection: {
-    dimensions: string[];
-    measures: string[];
-    filters?: Array<{ id: string; value: unknown }>;
-    sort?: Array<{ id: string; desc: boolean }>;
+const OPERATOR_TO_GQL: Record<ReportFilterOperator, ReportingReportFilterOperatorEnum> = {
+  eq: ReportingReportFilterOperatorEnum.eq,
+  gte: ReportingReportFilterOperatorEnum.gte,
+  within: ReportingReportFilterOperatorEnum.within,
+};
+
+/**
+ * Builds the GraphQL payload from a `ReportDefinition` + `ExecuteReportParams`.
+ *
+ * Execution is BY REPORT INSTANCE (design D2): the payload carries only the
+ * report's id plus runtime-only filters/sort/pagination — no definitionKey,
+ * no selection, no id-sentinel workaround.
+ *
+ * Pure function — no DI, no side effects.
+ */
+export function buildExecuteReportPayload(
+  report: ReportDefinition,
+  params: ExecuteReportParams,
+): ReportingExecuteReportInput {
+  return {
+    reportId: report.id,
+    filters: params.filters?.map((filter) => ({
+      id: filter.id,
+      operator: OPERATOR_TO_GQL[filter.operator],
+      value: filter.value,
+    })),
+    sort: params.sort,
+    pagination: params.pagination,
   };
-  /** Optional extra parameters forwarded to the engine (open-ended map). */
-  params?: Record<string, unknown>;
-  /** Optional server-mode pagination: { page, pageSize }. */
-  pagination?: { page: number; pageSize: number };
-  /** Optional sort override: [{ id, desc }]. */
-  sort?: Array<{ id: string; desc: boolean }>;
-  /** Optional client-side filter override: [{ id, value }]. */
-  filters?: Record<string, unknown>;
 }
 
 // ---------------------------------------------------------------------------
@@ -129,34 +137,4 @@ export function mapGqlResultToFE(raw: GqlReportResult): ReportResultFE {
   };
 
   return { columns, rows: normal.rows ?? [], meta };
-}
-
-// ---------------------------------------------------------------------------
-// Payload builder
-// ---------------------------------------------------------------------------
-
-/**
- * Builds the GraphQL payload from a `ReportDefinition` + `ExecuteReportParams`.
- *
- * Emits the V2 shape matching `ReportingExecuteReportInput`:
- *   { definitionKey, selection, params?, pagination?, sort?, filters? }
- *
- * No `id` field — the old id-sentinel has been removed along with the SDL fix.
- *
- * Pure function — no DI, no side effects.
- */
-export function buildExecuteReportPayload(
-  report: ReportDefinition,
-  params: ExecuteReportParams,
-): GqlExecuteReportPayload {
-  return {
-    definitionKey: report.definitionKey,
-    selection: {
-      dimensions: report.selection?.dimensions ?? [],
-      measures: report.selection?.measures ?? [],
-    },
-    pagination: params.pagination,
-    sort: params.sort,
-    filters: params.filters,
-  };
 }

@@ -94,9 +94,21 @@ describe('ReportFetchAdapter', () => {
       adapter.setExecuteFn(fn);
       adapter.setReport(mockServerReport);
 
-      await adapter.fetch({ filters: { region: 'North' } });
+      const filters = [{ id: 'region', operator: 'eq' as const, value: { text: 'North' } }];
+      await adapter.fetch({ filters });
 
-      expect(calls[0].filters).toEqual({ region: 'North' });
+      expect(calls[0].filters).toEqual(filters);
+    });
+
+    it('defaults filters to [] and sort to [] when not provided', async () => {
+      const { fn, calls } = makeExecuteSpy();
+      adapter.setExecuteFn(fn);
+      adapter.setReport(mockServerReport);
+
+      await adapter.fetch({});
+
+      expect(calls[0].filters).toEqual([]);
+      expect(calls[0].sort).toEqual([]);
     });
 
     it('returns null when no executeFn is set', async () => {

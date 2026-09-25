@@ -1,20 +1,25 @@
 /**
  * GraphQL documents for the `reportingGetReportingCatalogReport` query.
  *
- * ## Backend contract (Phase 3 — SDL 2026-07-01)
+ * ## Backend contract (design D8 — harden-report-engine-extension-points)
  * - Operation:   `reportingGetReportingCatalogReport` (Query)
  * - Auth:        @Auth('reporting.report.get')
  * - Variables:   query: QueryStatementInput, constraint: QueryStatementInput
- * - Returns:     [ReportingReport]!
+ * - Returns:     [ReportingCatalogReport]! (dedicated read-model type, NOT
+ *   ReportingReport — no `selection`; adds `resultMode` and `filterDescriptors`)
  *
- * Fields selected cover all metadata needed for the catalog card:
+ * Fields selected cover all metadata needed for the catalog card AND what the
+ * viewer needs to dispatch mode + render the filter bar without re-deriving
+ * anything at runtime:
  *   id, definitionKey, name, description, category { id name color },
- *   owner, updateFrequency, selection, lastRunAt, lastRowCount, isSystem, visibility.
+ *   owner, updateFrequency, lastRunAt, lastRowCount, isSystem, visibility,
+ *   resultMode, filterDescriptors { id label widget operators }.
  *
- * `category` is now a relation (ReportingReportCategory), NOT a scalar string (D4).
- * The backend catalog handler eager-loads the relation via Sequelize `include` so
- * the subfields are always present. GraphQL field selection alone does NOT trigger
- * eager-load (project gotcha) — the handler owns that responsibility.
+ * `category` is a relation (ReportingReportCategory), NOT a scalar string (D4).
+ * The backend catalog handler eager-loads the relation via the Aurora Query DSL
+ * `relations` node so the subfields are always present. GraphQL field selection
+ * alone does NOT trigger eager-load (project gotcha) — the handler owns that
+ * responsibility.
  *
  * Fields NOT selected (irrelevant for card display):
  *   accountId, tenantId — internal partitioning keys, not shown in UI.
@@ -35,13 +40,19 @@ export const GET_REPORT_CATALOG_QUERY = gql`
       }
       owner
       updateFrequency
-      selection
       lastRunAt
       lastRowCount
       isSystem
       visibility
       favorites {
         id
+      }
+      resultMode
+      filterDescriptors {
+        id
+        label
+        widget
+        operators
       }
     }
   }

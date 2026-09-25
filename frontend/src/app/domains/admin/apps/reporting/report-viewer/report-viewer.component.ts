@@ -9,13 +9,14 @@ import {
   untracked,
 } from '@angular/core';
 import type {
-  AppliedFilters,
   DataTableColumnDef,
   DataTableData,
   DataTableResult,
   ExecuteReportResultFE,
   LabeledColumn,
   ReportDefinition,
+  ReportFilter,
+  ReportSort,
   ViewerState,
 } from '@aurora';
 import {
@@ -412,16 +413,37 @@ export class ReportViewerComponent {
     const adapter = this.adapter;
     const totalFromMeta = result.meta.total ?? result.rows.length;
 
-    const binding = runInInjectionContext(this.injector, () =>
+    // `binding` is read INSIDE the `paginate` closure below, but assigned only
+    // after `usePaginatedDataTable` returns. This is safe: `paginate` never runs
+    // synchronously during construction (the initial render is seeded via
+    // `binding.seed(...)`) — it only runs later, on a real TanStack page/sort
+    // change, by which time `binding` is already assigned.
+    let binding!: ReturnType<typeof usePaginatedDataTable<unknown[]>>;
+
+    binding = runInInjectionContext(this.injector, () =>
       usePaginatedDataTable<unknown[]>({
         columns: cols,
         paginate: ({ query }) => {
-          // Map TanStack's {offset, limit, order} back to adapter params.
+          // Pagination still comes from the DSL query (offset/limit) — that part
+          // of query IS correct to read from TanStack's own pagination state.
           const offset = (query['offset'] as number | undefined) ?? 0;
           const limit = (query['limit'] as number | undefined) ?? 50;
           const page = Math.floor(offset / limit) + 1;
 
-          return from(adapter.fetch({ pagination: { page, pageSize: limit } })).pipe(
+          // Sort: read the RAW TanStack SortingState from the binding's own
+          // state — NEVER query.order, whose deterministic `rowId` fallback
+          // column is not a cube key and would fail the engine's whitelist
+          // validation (design D8).
+          const sort: ReportSort[] = binding
+            .state()
+            .sorting.map((s) => ({ id: s.id, desc: s.desc }));
+
+          // Filters: the currently APPLIED report filters (from the filter bar),
+          // forwarded on every page/sort change too (spec: "Server mode keeps
+          // applied filters across page changes").
+          const filters = this.appliedFilters();
+
+          return from(adapter.fetch({ pagination: { page, pageSize: limit }, sort, filters })).pipe(
             map((res) => {
               if (!res || isTooLargeResult(res)) {
                 // Server-mode too-large: surface an empty page — the state machine
@@ -453,6 +475,14 @@ export class ReportViewerComponent {
 
   private readonly adapter = new ReportFetchAdapter();
 
+  /**
+   * Currently applied report filters (from the filter bar). Kept as its OWN
+   * signal — the table binding's `state().columnFilters` is a DIFFERENT,
+   * generic data-table concept (`{ column, columnLabel, operator, value }`),
+   * not the cube-driven `ReportFilter[]` the engine expects.
+   */
+  private readonly appliedFilters = signal<ReportFilter[]>([]);
+
   constructor() {
     effect(() => {
       const r = this.report();
@@ -463,18 +493,19 @@ export class ReportViewerComponent {
         this.rowData = [];
         this.toggleColumns = [];
         this.exportColumns = [];
+        this.appliedFilters.set([]);
 
         if (!r) {
           this.setState({ kind: 'no-selection' });
           return;
         }
         this.adapter.setReport(r);
-        void this.executeReport({});
+        void this.executeReport([]);
       });
     });
   }
 
-  private async executeReport(filters: AppliedFilters): Promise<void> {
+  private async executeReport(filters: ReportFilter[]): Promise<void> {
     if (!this.report()) return;
     this.isLoading.set(true);
     this.setState({ kind: 'loading' });
@@ -514,12 +545,15 @@ export class ReportViewerComponent {
     }
   }
 
-  protected onFiltersChange(filters: AppliedFilters): void {
+  protected onFiltersChange(filters: ReportFilter[]): void {
+    // Applying filters re-executes in BOTH result modes and resets the page to 1
+    // (a fresh executeReport call always starts a fresh table binding).
+    this.appliedFilters.set(filters);
     void this.executeReport(filters);
   }
 
   protected retry(): void {
-    void this.executeReport({});
+    void this.executeReport(this.appliedFilters());
   }
 
   /** Allow parent (catalog) to inject the execute function (Phase 3 wiring point). */

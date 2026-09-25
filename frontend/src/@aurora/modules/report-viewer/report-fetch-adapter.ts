@@ -1,11 +1,11 @@
 import type { Observable } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
-import type { AppliedFilters, ReportDefinition, ReportResultFE } from './report-viewer.types';
+import type { ReportDefinition, ReportFilter, ReportResultFE, ReportSort } from './report-viewer.types';
 
 export interface ExecuteReportParams {
   pagination?: { page: number; pageSize: number };
-  sort?: { id: string; desc: boolean }[];
-  filters?: AppliedFilters;
+  sort?: ReportSort[];
+  filters?: ReportFilter[];
 }
 
 export type ExecuteReportFn = (params: ExecuteReportParams) => Observable<ReportResultFE>;
@@ -52,7 +52,7 @@ export class ReportFetchAdapter {
     const params: ExecuteReportParams = {
       pagination: { page: 1, pageSize: 20 },
       sort: [],
-      filters: {},
+      filters: [],
       ...extraParams,
     };
 

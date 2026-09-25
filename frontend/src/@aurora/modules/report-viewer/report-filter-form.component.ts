@@ -4,18 +4,15 @@ import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
+import { reportDateRange } from './report-date-range';
+import type { FilterDescriptor, ReportFilter } from './report-viewer.types';
 
 /**
- * Generic filter form component (T12).
- *
- * Accepts `[filterDescriptors]` and emits `(filtersChange)` with `AppliedFilters`.
- * No hardcoded field names — driven entirely by the descriptor array.
- *
- * Widget types:
- *  - `text`: plain text input
- *  - `select`: select dropdown (options from descriptor)
- *  - `date-range`: two date inputs (from / to)
+ * Generic filter form component, driven entirely by `filterDescriptors` — no
+ * hardcoded field names. The only widget today is `dateRange` (design D4): two
+ * day pickers converted to instants in the user's own timezone via
+ * `reportDateRange`. A widget comes back as one enum value + one form branch +
+ * one operator-map entry when a new case appears (design D4/D5).
  */
 @Component({
   selector: 'au-report-filter-form',
@@ -34,49 +31,27 @@ import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
         [formGroup]="form"
         (ngSubmit)="onApply()"
       >
-        @for (desc of filterDescriptors(); track desc.field) {
+        @for (desc of filterDescriptors(); track desc.id) {
           <!-- w-auto cancels the w-full of HlmField: this form is a wrapping flex
                toolbar, and full-width fields would put one filter per row. gap-1
                keeps the established density instead of the gap-3 default. -->
           <hlm-field
             class="w-auto min-w-[160px] gap-1"
-            [attr.data-field]="desc.field"
+            [attr.data-field]="desc.id"
           >
-            <label hlmFieldLabel>
+            <label hlmFieldLabel [for]="desc.id + '_from'">
               {{ desc.label }}
             </label>
 
             @switch (desc.widget) {
-              @case ('text') {
-                <input
-                  type="text"
-                  class="h-8 text-sm"
-                  [id]="desc.field"
-                  [formControlName]="desc.field"
-                  hlmInput
-                />
-              }
-              @case ('select') {
-                <select
-                  class="h-8 text-sm"
-                  [id]="desc.field"
-                  [formControlName]="desc.field"
-                  hlmInput
-                >
-                  <option value="">—</option>
-                  @for (opt of desc.options ?? []; track opt.value) {
-                    <option [value]="opt.value">{{ opt.label }}</option>
-                  }
-                </select>
-              }
-              @case ('date-range') {
+              @case ('dateRange') {
                 <div class="flex items-center gap-1">
                   <input
                     type="date"
                     class="h-8 text-sm"
                     [attr.aria-label]="desc.label + ' desde'"
-                    [id]="desc.field + '_from'"
-                    [formControlName]="desc.field + '_from'"
+                    [id]="desc.id + '_from'"
+                    [formControlName]="desc.id + '_from'"
                     hlmInput
                   />
                   <span class="text-muted-foreground text-xs">–</span>
@@ -84,8 +59,8 @@ import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
                     type="date"
                     class="h-8 text-sm"
                     [attr.aria-label]="desc.label + ' hasta'"
-                    [id]="desc.field + '_to'"
-                    [formControlName]="desc.field + '_to'"
+                    [id]="desc.id + '_to'"
+                    [formControlName]="desc.id + '_to'"
                     hlmInput
                   />
                 </div>
@@ -109,7 +84,7 @@ import type { AppliedFilters, FilterDescriptor } from './report-viewer.types';
 })
 export class ReportFilterFormComponent {
   readonly filterDescriptors = input<FilterDescriptor[]>([]);
-  readonly filtersChange = output<AppliedFilters>();
+  readonly filtersChange = output<ReportFilter[]>();
 
   private readonly fb = new FormBuilder();
   form: FormGroup = this.fb.group({});
@@ -120,32 +95,23 @@ export class ReportFilterFormComponent {
       const descriptors = this.filterDescriptors();
       const controls: Record<string, unknown> = {};
       for (const desc of descriptors) {
-        if (desc.widget === 'date-range') {
-          controls[`${desc.field}_from`] = [''];
-          controls[`${desc.field}_to`] = [''];
-        } else {
-          controls[desc.field] = [''];
-        }
+        controls[`${desc.id}_from`] = [''];
+        controls[`${desc.id}_to`] = [''];
       }
       this.form = this.fb.group(controls);
     });
   }
 
   onApply(): void {
-    const raw = this.form.value as Record<string, unknown>;
-    const filters: AppliedFilters = {};
+    const raw = this.form.value as Record<string, string>;
+    const filters: ReportFilter[] = [];
 
     for (const desc of this.filterDescriptors()) {
-      if (desc.widget === 'date-range') {
-        const from = raw[`${desc.field}_from`];
-        const to = raw[`${desc.field}_to`];
-        if (from || to) {
-          filters[desc.field] = { from, to };
+      if (desc.widget === 'dateRange') {
+        const range = reportDateRange(raw[`${desc.id}_from`] ?? '', raw[`${desc.id}_to`] ?? '');
+        if (range) {
+          filters.push({ id: desc.id, operator: 'within', value: range });
         }
-      } else {
-        const val = raw[desc.field];
-        // Always include the field even if empty, so callers know it was cleared
-        filters[desc.field] = val ?? '';
       }
     }
 
