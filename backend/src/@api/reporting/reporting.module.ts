@@ -3,8 +3,11 @@
  * @source cliter/reporting
  *
  * MANUALLY MAINTAINED — re-apply after regen:
- *   - ReportEngineModule.forFeature([...]): registers report cubes inside the engine's
- *     own DI scope so ReportRegistry sees them (NestJS encapsulation fix).
+ *   - ReportEngineModule.forRoot(): imported ONCE here — owns the single ReportRegistry,
+ *     ExecuteReportService, ReportPreflightService and the read-only pool (design D13).
+ *     Cubes owned by OTHER bounded contexts are contributed by THEIR OWN `@api` module
+ *     via `ReportEngineModule.forFeature([...])` (e.g. `@api/iam/iam.module.ts`) — this
+ *     module contributes none of its own; `accounts-by-role` moved to iam (D14).
  *   - DI token bindings: wires services/handlers into the hand-written handlers
  *     that use string injection tokens (REPORTING_*, EXECUTE_REPORT_SERVICE, etc.).
  *   - ReportingUpdateReportExecutionCacheHandler: registered as provider (not in barrel).
@@ -50,9 +53,11 @@ import { ReportingSeeder } from './reporting.seeder.js';
 @Module({
   imports: [
     SharedModule,
-    // Phase-1 engine: ReportRegistry, ExecuteReportService, ReportPreflightService, read-only pool.
-    // forFeature co-locates AURORA_REPORT and ReportRegistry in the same DI scope so the registry
-    // sees the cubes (NestJS encapsulation prevents cross-module token visibility otherwise).
+    // forRoot() (design D13): owns the single ReportRegistry, ExecuteReportService,
+    // ReportPreflightService and the read-only pool. Imported ONCE, here.
+    ReportEngineModule.forRoot(),
+    // TODO(D14, task 10.6): this cube moves to @app/iam/shared/cubes/ and is registered
+    // by @api/iam/iam.module.ts instead — kept here only until that step lands.
     ReportEngineModule.forFeature([accountsByRoleCube]),
   ],
   controllers: [

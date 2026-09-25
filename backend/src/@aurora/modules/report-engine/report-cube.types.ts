@@ -307,7 +307,7 @@ export interface CubeFilter {
  * A curated system-report instance declared by the cube author.
  *
  * Colocated with the cube (not a separate DI token/registry) because the instance
- * is conceptually owned by its cube: it travels through the `AURORA_REPORT` token
+ * is conceptually owned by its cube: it travels through `ReportRegistry.listAll()`,
  * already injected by `ReportingSystemReportLoaderService` — zero new DI wiring.
  *
  * `selection` is validated at registration time (`validateCubeRegistration`) against

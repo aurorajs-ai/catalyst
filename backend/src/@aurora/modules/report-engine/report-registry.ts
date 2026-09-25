@@ -1,34 +1,59 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { DiscoveryService } from '@nestjs/core';
 
-import { AURORA_REPORT } from './aurora-report.token.js';
+import { ReportCubeContribution } from './report-cube-contribution.js';
 import type { ReportCube } from './report-cube.types.js';
 
 /**
- * Holds all registered `ReportCube` definitions, received via DI inversion
- * through the `AURORA_REPORT` string token.
+ * The SINGLE cube registry (design D13). Owned by `ReportEngineModule.forRoot()`,
+ * imported ONCE by the reporting `@api` module.
  *
- * No cube is imported directly — each BC registers its cubes by importing
- * `ReportEngineModule.forFeature([...cubes])`. That dynamic module provides both
- * `AURORA_REPORT` (the cubes array) and this registry in the SAME DI scope, so the
- * registry resolves the cubes. (Providing `AURORA_REPORT` in the consumer module
- * while the registry lives in the engine module does NOT work — NestJS encapsulation
- * hides the importing module's providers from the imported module.)
+ * Cubes never arrive by DI injection of an array — each BC contributes its cubes by
+ * importing `ReportEngineModule.forFeature([...cubes])` in its OWN `@api` module, which
+ * provides a `ReportCubeContribution` scoped to that module. This registry collects
+ * every contribution from the WHOLE application graph in `onModuleInit`, via
+ * `DiscoveryService.getProviders()` — the same mechanism as
+ * `@aurora/modules/handler-registry/keyed-handler-registry.ts`. No DI import relationship
+ * is required between a contributing module and this one: Discovery scans the entire
+ * `ModulesContainer`, not just providers visible through the import graph.
  *
- * `@Optional()` makes the constructor still work when no cube has been registered.
+ * Two cubes sharing a `key`, even from different bounded contexts, fail the boot — the
+ * per-cube shape checks already ran in `forFeature` (`validateCubeRegistration`); this is
+ * the cross-BC uniqueness check that only the union can see.
+ *
+ * Ordering guarantee: NestJS instantiates every provider of every module before calling
+ * any lifecycle hook, and calls `onModuleInit` on ALL modules before `onApplicationBootstrap`
+ * on any. So whatever runs from `onApplicationBootstrap` (the system-report loader) or later
+ * (request handling) always reads the complete union.
  *
  * HR-PORTS-001 COMPLY: no imports from @app or @api.
  */
 @Injectable()
-export class ReportRegistry {
-  private readonly cubeMap: Map<string, ReportCube>;
+export class ReportRegistry implements OnModuleInit {
+  private cubeMap = new Map<string, ReportCube>();
 
-  constructor(
-    @Optional()
-    @Inject(AURORA_REPORT)
-    cubes: ReportCube[] | null,
-  ) {
-    // NestJS delivers null (not []) when no multi-provider is registered and @Optional is used.
-    this.cubeMap = new Map((cubes ?? []).map((c) => [c.key, c]));
+  constructor(private readonly discovery: DiscoveryService) {}
+
+  onModuleInit(): void {
+    const cubeMap = new Map<string, ReportCube>();
+
+    for (const wrapper of this.discovery.getProviders()) {
+      const instance: unknown = wrapper.instance;
+      if (!(instance instanceof ReportCubeContribution)) continue;
+
+      for (const cube of instance.cubes) {
+        if (cubeMap.has(cube.key)) {
+          throw new Error(
+            `[ReportRegistry] Duplicate cube key "${cube.key}": more than one bounded context ` +
+              `registered a cube under the same key via ReportEngineModule.forFeature(). Cube ` +
+              `keys MUST be unique across the whole application.`,
+          );
+        }
+        cubeMap.set(cube.key, cube);
+      }
+    }
+
+    this.cubeMap = cubeMap;
   }
 
   /**
@@ -39,7 +64,7 @@ export class ReportRegistry {
   }
 
   /**
-   * Returns all registered cubes (useful for catalog listing).
+   * Returns all registered cubes (useful for catalog listing and the system-report loader).
    */
   listAll(): ReportCube[] {
     return Array.from(this.cubeMap.values());
