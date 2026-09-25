@@ -2,7 +2,7 @@
 
 ### Requirement: Report aggregate with declared and computed metadata
 
-The `report` aggregate in the `reporting` BC SHALL store declared (cheap, set once) metadata: `definitionKey` (string, FK to a registered cube), `name`, `description`, `category`, `owner`, `updateFrequency`, `selection` (jsonb, the cube instance: `dimensions`, `measures`, default `filters` as `{ id, operator, value }` and default `sort`), `isSystem` (boolean), `accountId` (UUID, owning account for non-system reports), `visibility` (`'public' | 'account'`), `tenantId` (scoping tenant), and standard audit fields. It SHALL also store computed cached metadata updated after each execution: `lastRunAt` (timestamp) and `lastRowCount` (integer). These two fields MUST be updated on the executed report row, identified by its id, in a background write after a successful execution and MUST NOT block the response.
+The `report` aggregate in the `reporting` BC SHALL store declared (cheap, set once) metadata: `definitionKey` (string, FK to a registered cube), `name`, `description`, `category`, `owner`, `updateFrequency`, `selection` (jsonb, the cube instance: `dimensions`, `measures`, default `filters` as `{ id, operator, value }` and default `sort`), `isSystem` (boolean), `accountId` (UUID, owning account for non-system reports), `visibility` (`'public' | 'account'`), `tenantId` (scoping tenant), and standard audit fields. It SHALL also store computed cached metadata updated after each execution: `lastRunAt` (timestamp) and `lastRowCount` (integer). These two fields MUST be updated on the executed report row, identified by its id, in a background write after a successful execution and MUST NOT block the response — EXCEPT for a shared row (`tenantId` null, which includes every system report): a shared row is executed by accounts of different tenants and MUST NOT receive the execution cache, so no tenant sees another tenant's row count or run time.
 
 #### Scenario: System report is visible regardless of accountId
 
@@ -16,12 +16,17 @@ The `report` aggregate in the `reporting` BC SHALL store declared (cheap, set on
 
 #### Scenario: lastRunAt and lastRowCount reflect most recent successful execution
 
-- **WHEN** report R is executed successfully with N rows returned
+- **WHEN** report R with a non-null `tenantId` is executed successfully with N rows returned
 - **THEN** row R's `lastRunAt` is updated to the current timestamp and its `lastRowCount` to N, and no other report row sharing R's `definitionKey` is updated
+
+#### Scenario: Shared row receives no execution cache
+
+- **WHEN** an account of tenant A executes a system report whose `tenantId` is null
+- **THEN** the row's `lastRunAt` and `lastRowCount` are not written, so an account of tenant B listing the catalog sees no value derived from tenant A's execution
 
 ### Requirement: Catalog listing filtered by permission and tenant
 
-The `reporting` BC SHALL expose a catalog query that returns reports filtered simultaneously by: (a) the authenticated account having the reporting-read permission, (b) the report's `tenantId` being null or within `account.dTenants`, (c) report visibility (`isSystem = true` OR `accountId = currentAccount.id`), and (d) the account holding every `requiredPermissions` entry of the report's cube. Rules (b) and (c) together are the report row-visibility rule and SHALL be the single rule also enforced by execution (see "Report execution by instance"). The catalog SHALL apply no cube-registration filter: a row whose cube is not registered cannot survive a boot (see "Boot-time cleanup of reports without a registered cube"), so every listed row resolves its cube. Each listed report SHALL carry its cube's `resultMode` and its `filterDescriptors` — one per declared cube filter, with `id`, `label`, `widget` and `operators`, in declaration order (empty when the cube declares none). The catalog listing MUST include the favorites section (reports favorited by the current account) as a separate group at the top, in addition to the category-grouped listing.
+The `reporting` BC SHALL expose a catalog query that returns reports filtered simultaneously by: (a) the authenticated account having the reporting-read permission, (b) the report's `tenantId` being null or within `account.dTenants`, (c) report visibility (`isSystem = true` OR `accountId = currentAccount.id`), and (d) the account holding every `requiredPermissions` entry of the report's cube. Rules (b) and (c) together are the report row-visibility rule and SHALL be the single rule also enforced by execution (see "Report execution by instance"). The catalog SHALL read `resultMode` from the registered cube with no default value and SHALL apply no cube-registration filter: a row whose cube is not registered cannot survive a boot (see "Boot-time cleanup of reports without a registered cube"), so every listed row resolves its cube. Each listed report SHALL carry its cube's `resultMode` and its `filterDescriptors` — one per declared cube filter, with `id`, `label`, `widget` and `operators`, in declaration order (empty when the cube declares none). The catalog listing MUST include the favorites section (reports favorited by the current account) as a separate group at the top, in addition to the category-grouped listing.
 
 #### Scenario: Account without reporting permission receives empty catalog
 
@@ -108,6 +113,11 @@ At every boot the system-report loader SHALL delete EVERY report row — system 
 
 - **WHEN** the application boots and a system report's `definitionKey` matches no registered cube
 - **THEN** its favorites and the row are deleted and the deletion is logged with its key and id
+
+#### Scenario: Reports of a cube contributed by another bounded context are kept
+
+- **WHEN** the application boots and report rows belong to a cube contributed by a bounded context other than `reporting`
+- **THEN** the loader reads that cube from the single registry, seeds its system reports, and deletes none of its rows
 
 #### Scenario: Reports of registered cubes are kept
 

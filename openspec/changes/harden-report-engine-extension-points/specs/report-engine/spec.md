@@ -49,6 +49,30 @@ A report selection SHALL be validated against the cube before any SQL is built (
 - **WHEN** a cube declares a system report whose selection filter uses an operator the target does not allow
 - **THEN** registration throws naming the cube and the system report, and the application boot fails
 
+### Requirement: Cube registration by dependency inversion
+
+Cubes SHALL reach the engine by inversion: the engine's root module (`forRoot`) is imported ONCE and owns the single cube registry, the execution service, the read-only pool and the preflight; each bounded context contributes its cubes by importing the engine's feature module (`forFeature([cubes])`) in its own `@api` module, which validates each cube and provides only the contribution. At boot, before any application-bootstrap hook runs, the single registry SHALL collect every contribution from every module and SHALL reject two cubes with the same `key`, even when they come from different bounded contexts. Execution, the catalog and the system-report loader SHALL read only that single registry. A cube that no module contributes is not registered. The engine MUST NOT import any cube definition directly from `@app`, and MUST NOT rely on a global module to see contributions. No import `@aurora → @app` is permitted (HR-PORTS-001 COMPLY).
+
+#### Scenario: Engine resolves registered cubes at runtime
+
+- **WHEN** a bounded-context module other than the one importing the root module contributes cube `sales-by-region` via the feature module
+- **THEN** the single registry resolves it and `executeReport('sales-by-region', ...)` executes it
+
+#### Scenario: Engine does not import @app cube modules directly
+
+- **WHEN** the engine source is inspected
+- **THEN** there are no import statements referencing `@app` or any application bounded context from within `@aurora/report-engine`
+
+#### Scenario: Duplicate cube key across bounded contexts fails the boot
+
+- **WHEN** two modules contribute cubes with the same `key`
+- **THEN** the application boot fails with an error naming the duplicated key
+
+#### Scenario: Feature module alone does not create a registry
+
+- **WHEN** a module imports only the feature module
+- **THEN** it contributes cubes but provides no registry, execution service or pool of its own
+
 ### Requirement: executeReport contract
 
 The engine SHALL expose `executeReport(key, selection, account, params)` where `params` carries only runtime values: `filters?: ReportFilter[]`, `sort?: ReportSort[]`, `pagination?: ReportPagination`. A `ReportFilter` is `{ id, operator, value }` where `operator` is one of `eq | gte | within` and `value` is an object with optional `text`, `number`, `boolean`, `from`, `to`. The engine SHALL build the effective selection from the stored selection and the runtime params before validation: a runtime filter replaces the stored filter with the same `id`, stored filters with other ids are kept, and a non-empty runtime sort replaces the stored sort (an absent or empty runtime sort keeps the stored sort). The result shape is `{ columns: ColumnMeta[]; rows: unknown[][]; meta: ResultMeta }` (or the too-large sentinel), with dimensions listed before measures in declaration order of the selection. There is no open-ended `params` map.
@@ -140,6 +164,11 @@ When a cube's `resultMode` is `'server'`, the engine SHALL perform two queries o
 
 - **WHEN** `executeReport` runs in server mode with a sort on a non-unique measure
 - **THEN** the generated SQL includes the first selected dimension as a secondary sort term so that two calls with the same params return the same row order
+
+#### Scenario: No tie-breaker without selected dimensions
+
+- **WHEN** a selection has no dimensions and the effective sort is `[{ id: 'total_accounts', desc: true }]`
+- **THEN** the `ORDER BY` contains only the `total_accounts` aggregate term and no dimension of the cube; with no sort at all no `ORDER BY` is emitted
 
 ### Requirement: Read-only DB connection and boot preflight
 

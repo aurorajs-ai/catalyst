@@ -43,6 +43,15 @@ owner's framing is explicit: extension points yes, features without a case no.
 - **BREAKING** Orphan reports are deleted at their source: at boot the system-report loader deletes
   EVERY report row — system and user-created — whose `definitionKey` has no registered cube, with
   its favorites, logging each deletion. The catalog applies no cube-registration filter.
+- **BREAKING** One cube registry with per-BC contributions: `ReportEngineModule.forRoot()` is imported
+  once (reporting `@api` module) and owns the registry, execution service, pool and preflight; each
+  BC contributes cubes with `ReportEngineModule.forFeature([cubes])`, collected at boot by discovery.
+  Cube keys are unique across all BCs. `AURORA_REPORT` is removed.
+- **BREAKING** Cubes live in `@app/<bc>/shared/cubes/` of the BC that owns the fact table and are
+  registered in that BC's `@api` module; `accounts-by-role` moves to `@app/iam/shared/cubes/` and is
+  registered by the iam module (same key, rows kept).
+- Shared report rows (`tenantId` null, e.g. system reports) receive no execution cache
+  (`lastRunAt`/`lastRowCount`): writing it would expose one tenant's usage to another.
 - `resultMode` travels in the catalog GraphQL type; the viewer dispatches on it and, in server mode,
   forwards TanStack's sort and the applied filters on every page/sort change.
 - The date-range widget converts each picked day into an instant in the user's timezone
@@ -55,7 +64,9 @@ owner's framing is explicit: extension points yes, features without a case no.
   the new contract, followed by a skill-registry regeneration.
 
 **Allowed new artifacts** (explicit owner consent, Architectural Artifact Gate): the `CubeFilter`
-convention, the filter operator registry, the measure-kind union, and execute-by-instance. Everything
+convention, the filter operator registry, the measure-kind union, execute-by-instance, the
+`forRoot`/`forFeature` single-registry contribution pattern, and the `@app/<bc>/shared/cubes/`
+location convention. Everything
 else in this change fills an existing shape.
 
 **Out of scope**: T-196's cube and its three system reports, net kg/h, any operator beyond
@@ -96,6 +107,8 @@ None — every behavior lands in an existing reporting capability.
 - en `reporting/report` — Un informe se ejecuta por id de instancia; el backend carga su `definitionKey` y `selection` y rechaza como no encontrado cualquier informe que la cuenta no vería en el catálogo.
 - en `reporting/report` — Los filtros se compilan igual en modo client y server (WHERE para dimensiones y filtros declarados, HAVING para medidas) y los filtros y el orden guardados siempre se aplican, combinados con los de ejecución.
 - en `reporting/report` — En cada arranque se borra toda fila de informe (de sistema o de usuario) cuyo `definitionKey` no corresponde a ningún cubo registrado, junto con sus favoritos, registrando en el log cada borrado.
+- en `reporting/report` — Un cubo solo es descubrible si su BC lo contribuye con `ReportEngineModule.forFeature`; el registro único reúne todas las contribuciones en el arranque y rechaza dos cubos con la misma `key` aunque vengan de BCs distintos.
+- en `reporting/report` — Una fila de informe compartida (`tenantId` nulo, como los informes de sistema) nunca recibe la caché de ejecución (`lastRunAt`, `lastRowCount`), para no exponer el uso de un tenant a otro.
 - en `reporting/report` — Una medida `ratio` compila `numerador / NULLIF(denominador, 0)` sobre dos medidas `aggregate` y se valida contra el guard de cardinalidad a través de sus medidas base.
 
 > Los identificadores definitivos los asigna `/business-rules:promote` tras `/opsx:archive`,
@@ -103,18 +116,17 @@ None — every behavior lands in an existing reporting capability.
 
 ## Harness rules applicable
 
-- **HR-PORTS-001 — COMPLY**. The engine (`backend/src/@aurora/modules/report-engine/`) and the viewer
+- **HR-PORTS-001 — COMPLY**. Cubes are contributed by each BC (`forFeature` in its own `@api` module) and collected by `DiscoveryService` into the single `@aurora` registry — no `@Global()` module (project convention: only `BridgesModule` is global), no `@aurora → @app` import. The engine (`backend/src/@aurora/modules/report-engine/`) and the viewer
   module (`frontend/src/@aurora/modules/report-viewer/`) import nothing from `@app`/`@api`; the
-  operator vocabulary comes from the `@aurorajs.dev/core-back` package, and cubes keep arriving by DI
-  (`AURORA_REPORT`).
+  operator vocabulary comes from the `@aurorajs.dev/core-back` package.
 - **HR-FLOWS-001 — COMPLY**. Execute stays one composite handler (`ReportingExecuteReportReportHandler`)
   shared by the GraphQL resolver and the REST controller; the visibility rule is extracted to a shared
   function reused by the catalog and execute handlers instead of being duplicated.
 - **HR-CODEGEN-001 — COMPLY**. Generated files (`reporting-report.graphql`, the execute resolver and
-  controller, both hand-applied handlers, `reporting.module.ts`) are edited directly; `@api/graphql.ts`
+  controller, both hand-applied handlers, `reporting.module.ts`, `iam.module.ts`) are edited directly, each with a MANUALLY MAINTAINED header block; `@api/graphql.ts`
   and `frontend/src/app/aurora.types.ts` are regenerated with their `graphql:types` scripts, never
   hand-edited.
-- **HR-ACL-001 — COMPLY**. The transport input is mapped onto engine types in one explicit function;
+- **HR-ACL-001 — COMPLY**. The transport input is mapped onto engine types in one explicit function; the handlers type the report row with the canonical `ReportingReport` from `@api/graphql` (no `as any`), narrowing only the `JSON` `selection` field with a local assertion;
   no `as unknown as` double cast.
 - **HR-BARRELS-004 — COMPLY** (informational). New engine files are exported through the
   report-engine barrel and consumed via `@aurora/modules/index.js`; the new shared function is exported
@@ -136,8 +148,11 @@ None — every behavior lands in an existing reporting capability.
 - **Frontend**: `@aurora/modules/report-viewer` types, filter form, fetch adapter, new date-range
   helper; reporting catalog documents/mappers/fetcher and the viewer component; regenerated
   `aurora.types.ts`.
+- **Backend iam BC**: `@app/iam/shared/cubes/` (new, holds `accounts-by-role`) and the
+  `forFeature` registration in the generated `@api/iam/iam.module.ts`.
 - **Docs/harness**: `cliter/reporting/CONTEXT.md`, `catalyst-report-creator` SKILL.md and
-  `references/cube-authoring.md`, `.claude/skills/REGISTRY.md` (regenerated).
+  `references/cube-authoring.md`, `backend/.claude/skills/catalyst-project-structure/SKILL.md`
+  (placement map), `.claude/skills/REGISTRY.md` (regenerated).
 - **Security surface**: the execute endpoint's authorization changes (row visibility on execute,
   removal of client-supplied selection) and raw SQL compilation of user-supplied filter values — a
   `/security-review` gate applies.
