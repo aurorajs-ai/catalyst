@@ -6,7 +6,7 @@ export {
 } from './report-cell-renderer.registry';
 export type { ReportCellFactory } from './report-cell-renderer.registry';
 export { reportDateRange } from './report-date-range';
-export { ReportFetchAdapter } from './report-fetch-adapter';
+export { REPORT_DEFAULT_PAGE_SIZE, ReportFetchAdapter } from './report-fetch-adapter';
 export type { ExecuteReportParams } from './report-fetch-adapter';
 export { ReportFilterFormComponent } from './report-filter-form.component';
 export {

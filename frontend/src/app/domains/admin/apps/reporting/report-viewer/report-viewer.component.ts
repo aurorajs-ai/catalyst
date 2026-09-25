@@ -24,6 +24,7 @@ import {
   ColumnToggle,
   DataTable,
   isTooLargeResult,
+  REPORT_DEFAULT_PAGE_SIZE,
   ReportFetchAdapter,
   ReportFilterFormComponent,
   TableExport,
@@ -423,6 +424,10 @@ export class ReportViewerComponent {
     binding = runInInjectionContext(this.injector, () =>
       usePaginatedDataTable<unknown[]>({
         columns: cols,
+        // MUST equal the pageSize the initial/Apply fetch uses (ReportFetchAdapter's
+        // default) — otherwise the table starts on a different page size than the
+        // data it was seeded with, and page 2 re-requests rows already shown.
+        defaultPageSize: REPORT_DEFAULT_PAGE_SIZE,
         paginate: ({ query }) => {
           // Pagination still comes from the DSL query (offset/limit) — that part
           // of query IS correct to read from TanStack's own pagination state.
