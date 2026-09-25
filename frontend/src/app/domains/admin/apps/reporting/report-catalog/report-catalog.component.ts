@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import type { ReportDefinition } from '@aurora';
 import { FAVORITES_COLOR, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -356,6 +357,22 @@ export class ReportCatalogComponent {
   private readonly favorites = signal<Set<string>>(new Set());
   protected readonly selectedReport = signal<ReportDefinition | null>(null);
 
+  // ── Catalog link target (Task 5, T-199, design D9) ──────────────────────────
+
+  /**
+   * `ActivatedRoute` for the `?reportId=` catalog link target (Task 5, design D9):
+   * a report widget's "View in reporting" link carries only the report id, and
+   * this screen resolves it against the loaded catalog on first load.
+   */
+  private readonly route = inject(ActivatedRoute);
+
+  /**
+   * Guards the `?reportId=` preselection so it applies exactly once, on the
+   * catalog's first non-empty load, and never fights a later user selection
+   * (clicking a different card, or clearing it).
+   */
+  private hasAppliedInitialReportId = false;
+
   // ── Viewer ref ────────────────────────────────────────────────────────────
 
   /**
@@ -448,6 +465,24 @@ export class ReportCatalogComponent {
       const initialFavorites = new Set(reports.filter((r) => r.isFavorite).map((r) => r.id));
       this.favorites.set(initialFavorites);
       this.seededFromBackend = true;
+    });
+
+    // Task 5.2 (T-199, design D9): preselect the report named by `?reportId=` once the
+    // catalog has loaded, through the exact same path as a card click (`selectReport`),
+    // so the viewer is wired and executed identically either way. Runs at most once —
+    // flips the guard even on a miss, so it never re-applies after the user has made
+    // their own selection.
+    effect(() => {
+      if (this.hasAppliedInitialReportId) return;
+      const reports = this.allReports();
+      if (reports.length === 0) return;
+
+      this.hasAppliedInitialReportId = true;
+      const reportId = this.route.snapshot.queryParamMap.get('reportId');
+      if (!reportId) return;
+
+      const match = reports.find((r) => r.id === reportId);
+      if (match) this.selectReport(match);
     });
   }
 

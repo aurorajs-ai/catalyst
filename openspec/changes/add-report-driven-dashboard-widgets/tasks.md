@@ -50,8 +50,8 @@
 
 ## 5. Catalog link target
 
-- [ ] 5.1 **(test)** Extend `report-catalog.component.spec.ts`: with `?reportId=R` and R in the catalog, R is selected once the catalog loads (same path as a card click); an id not in the catalog selects nothing; no parameter behaves as before. See it fail.
-- [ ] 5.2 Read `reportId` from `ActivatedRoute` in `report-catalog.component.ts` and call `selectReport` for the match after `allReports()` loads; verify 5.1 passes.
+- [x] 5.1 **(test)** Extend `report-catalog.component.spec.ts`: with `?reportId=R` and R in the catalog, R is selected once the catalog loads (same path as a card click); an id not in the catalog selects nothing; no parameter behaves as before. See it fail.
+- [x] 5.2 Read `reportId` from `ActivatedRoute` in `report-catalog.component.ts` and call `selectReport` for the match after `allReports()` loads; verify 5.1 passes.
 
 ## 6. Documentation and harness
 
