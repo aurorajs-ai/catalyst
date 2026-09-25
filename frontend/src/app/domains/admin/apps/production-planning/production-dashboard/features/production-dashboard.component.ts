@@ -75,7 +75,7 @@ import { EventListComponent } from './event-list.component';
       [class]="containerClass"
     >
       <!-- Page header — same icon+title+subtitle pattern as every screen -->
-      <div class="mb-2 flex items-center justify-between">
+      <div class="mb-2 flex items-center justify-between gap-4">
         <div>
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
@@ -101,10 +101,10 @@ import { EventListComponent } from './event-list.component';
         </div>
       </div>
 
-      <div class="flex overflow-hidden rounded-lg border">
+      <div class="flex flex-col overflow-hidden rounded-lg border md:flex-row">
         <!-- Collapsed batch-list toggle rail -->
         @if (!batchListOpen()) {
-          <div class="flex shrink-0 flex-col items-center border-r p-2">
+          <div class="flex shrink-0 items-center border-b p-2 md:flex-col md:border-r md:border-b-0">
             <button
               hlmBtn
               variant="ghost"
@@ -118,7 +118,7 @@ import { EventListComponent } from './event-list.component';
 
         <!-- LEFT: batch list -->
         @if (batchListOpen()) {
-          <div class="flex w-80 shrink-0 flex-col border-r">
+          <div class="flex max-h-[45vh] w-full shrink-0 flex-col border-b md:max-h-none md:w-80 md:border-r md:border-b-0">
             <div class="flex items-center gap-2 border-b p-3">
               <button
                 hlmBtn
