@@ -180,14 +180,14 @@ effect() re-ejecuta refreshEvents()
 ### Implementa
 
 - `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.ts:13`
-  — `buildDashboardEventsConstraint`: constraint `productionOrderPositionId: { in: [...] }` sobre el array de ids vivos + ventana de 72h (`DASHBOARD_DONE_WINDOW_HOURS`).
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.ts:88`
+  — `buildDashboardEventsConstraint`: constraint `productionOrderPositionId: { in: [...] }` sobre el array de ids vivos + ventana de 72h (`DASHBOARD_DONE_WINDOW_HOURS`), y declara la relación anidada `productionOrderPosition.productionOrderHeader.product` (Query DSL) para que cada card resuelva el producto de su propia posición — sin ella el campo viaja `null` aunque el GraphQL lo seleccione.
+- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.ts:103`
   — `formatEventPositionContext`: cada card usa la posición de SU PROPIO evento (`event.productionOrderPosition`), no la posición seleccionada en el panel.
 - `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.service.ts:33`
   — `getEventsForPositions`, sustituye al antiguo `getEventsForPosition` (una sola posición).
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.ts:347-361`
-  — `liveIds`/`liveIdsKey` (computeds sobre `socket.positions()`) + `effect()` que re-ejecuta `refreshEvents()` (línea 438) solo cuando cambia la clave del CONJUNTO, no en cada push de campos.
-- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.ts:373`
+- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.ts:354-371`
+  — `liveIds`/`liveIdsKey` (computeds sobre `socket.positions()`) + `effect()` que re-ejecuta `refreshEvents()` (línea 453) solo cuando cambia la clave del CONJUNTO (lectura de `liveIds()` dentro de `refreshEvents()` envuelta en `untracked()`, para que un push de campos no re-dispare el efecto), y que cancela la petición anterior (`eventsSubscription`) antes de lanzar la siguiente para que una respuesta tardía de un conjunto obsoleto no sobreescriba la última.
+- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.ts:384`
   — `selectBatch` ya no dispara `refreshEvents()`: la selección solo abre el detalle del lote y fija el destino del nuevo evento.
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.graphql.ts`
   — el fragment de evento añade `productionOrderPosition.productionOrderHeader.product` para que cada card resuelva el producto de su propia posición.
@@ -197,7 +197,9 @@ effect() re-ejecuta refreshEvents()
 ### Tests
 
 - `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/data-access/production-dashboard.derive.spec.ts`
-  — `buildDashboardEventsConstraint` (`in` con varios ids y con un solo id) y `formatEventPositionContext` (producto+código, solo uno presente, posición sin cargar).
+  — `buildDashboardEventsConstraint` (`in` con varios ids y con un solo id, y la relación anidada `productionOrderPosition.productionOrderHeader.product`) y `formatEventPositionContext` (producto+código, solo uno presente, posición sin cargar).
+- `frontend/src/app/domains/admin/apps/production-planning/production-dashboard/features/production-dashboard.component.spec.ts`
+  — cubre los casos 1, 3, 4 y 5 de la tabla anterior: relanza la query al cambiar el CONJUNTO de ids, NO la relanza en un push de mismo conjunto (caso 4), limpia la lista y no consulta con conjunto vacío, y una respuesta tardía de un conjunto obsoleto no sobreescribe la última (cancelación de la suscripción anterior).
 
 ### Reglas relacionadas
 

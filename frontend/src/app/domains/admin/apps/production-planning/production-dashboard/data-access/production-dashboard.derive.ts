@@ -25,7 +25,22 @@ export function buildDashboardEventsConstraint(
         { or: [{ endAt: { isNull: true } }, { endAt: { gte: cutoffIso } }] },
       ],
     },
-    relations: { room: true, process: true, equipment: true },
+    relations: {
+      room: true,
+      process: true,
+      equipment: true,
+      // Nested path for the card's " · <product> · <position code>" suffix
+      // (BR-PROD-EVENT-002): event -> position -> header -> product. No field
+      // resolver fills `productionOrderPosition` on its own — it MUST be
+      // declared here or every event arrives with it `null`.
+      productionOrderPosition: {
+        relations: {
+          productionOrderHeader: {
+            relations: { product: true },
+          },
+        },
+      },
+    },
   };
 }
 
