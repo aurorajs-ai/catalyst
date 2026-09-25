@@ -107,7 +107,7 @@ import type { IamUpdateTenantByIdResolver } from '@api/iam/tenant/resolvers/iam-
 
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import { IamAccount, OAuthClientGrantTypeEnum, ToolsKeyValueTypeEnum } from '@api/graphql.js';
-import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { DRIZZLE_CONNECTION, QueryStatement } from '@aurorajs.dev/core-back';
 import { ConflictException, INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
@@ -1407,6 +1407,79 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     it('the IAM delete-account mutation refuses the managed account with 409, unchanged', async () => {
       const rejection = await deleteAccountByIdResolver
         .main(contactResult.accountId as string, undefined, undefined, undefined)
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+      });
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_account WHERE id = ${contactResult.accountId}`,
+      );
+      expect(rows).toHaveLength(1);
+    });
+
+    // T-201 CRITICAL — a client-supplied `constraint.aggregation` bypasses the managed-record
+    // guard: `mergeQueryConstraintStatement` (lodash.merge) ANDs it into the by-id find, and an
+    // `aggregation` block routes that find to the core engine (`buildCoreFallbackSelect`), which
+    // SELECTs only the aggregated fields — the returned row carries no `managedBy`, so
+    // `iamAssertManagedRecordWritable` sees `managedBy == null` and lets the write through.
+    const AGGREGATION_BYPASS_CONSTRAINT: QueryStatement = {
+      aggregation: { fields: [{ fn: 'count', field: 'id', as: 'value' }] },
+    };
+
+    it('BYPASS: update-tenant with a constraint.aggregation must still 409 and leave the row unchanged', async () => {
+      const before = await selectRows(
+        db,
+        sql`SELECT name FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+
+      const rejection = await updateTenantByIdResolver
+        .main(
+          { id: S9_TENANT_ID, name: 'IAM-hijacked name via aggregation' },
+          iamAdminAccount,
+          AGGREGATION_BYPASS_CONSTRAINT,
+          undefined,
+          undefined,
+        )
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+      });
+
+      const after = await selectRows(
+        db,
+        sql`SELECT name FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+      expect(after[0]['name']).toBe(before[0]['name']);
+    });
+
+    it('BYPASS: delete-tenant with a constraint.aggregation must still 409 and leave the row unchanged', async () => {
+      const rejection = await deleteTenantByIdResolver
+        .main(S9_TENANT_ID, AGGREGATION_BYPASS_CONSTRAINT, undefined, undefined)
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+      });
+
+      const rows = await selectRows(db, sql`SELECT id FROM iam_tenant WHERE id = ${S9_TENANT_ID}`);
+      expect(rows).toHaveLength(1);
+    });
+
+    it('BYPASS: delete-account with a constraint.aggregation must still 409 and leave the row unchanged', async () => {
+      const rejection = await deleteAccountByIdResolver
+        .main(
+          contactResult.accountId as string,
+          AGGREGATION_BYPASS_CONSTRAINT,
+          undefined,
+          undefined,
+        )
         .catch((error: unknown) => error);
 
       expect(rejection).toBeInstanceOf(ConflictException);
