@@ -97,6 +97,15 @@ export const BusinessPartnerPortalBusinessPartnerFieldSchema: FieldSchema[] = [
     target: () => BusinessPartnerPortalLegalEntityFieldSchema,
   },
   {
+    name: 'legalEntityIds',
+    type: 'array',
+    nullable: false,
+    rules: {
+      minLength: 1,
+      translationKey: 'business-partner-portal.error.businessPartnerLegalEntitiesRequired',
+    },
+  },
+  {
     name: 'meta',
     type: 'jsonb',
     nullable: true,

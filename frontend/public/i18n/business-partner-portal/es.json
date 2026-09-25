@@ -37,7 +37,8 @@
       "OTHER": "Otro"
     },
     "Website": "Sitio web",
-    "LegalEntities": "Sociedades"
+    "LegalEntities": "Sociedades",
+    "LegalEntityIds": "Sociedades"
   },
   "operation-type": {
     "Code": "Código",
@@ -385,5 +386,8 @@
     "LegalEntityContactDetails": "Detalle del contacto de sociedad",
     "LegalEntityContactDetailsDescription": "Rellena la información del contacto de sociedad.",
     "NoLegalEntityContactsFound": "No se encontraron contactos de sociedad."
+  },
+  "error": {
+    "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada."
   }
 }
