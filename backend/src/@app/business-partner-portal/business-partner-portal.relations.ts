@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal
  */
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
+import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
 import { businessPartnerPortalOperationTypeTable } from '@app/business-partner-portal/operation-type/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
@@ -27,6 +28,7 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
   businessPartnerPortalLegalEntity: businessPartnerPortalLegalEntityTable,
   businessPartnerPortalOperationType: businessPartnerPortalOperationTypeTable,
+  businessPartnerPortalLegalEntityContact: businessPartnerPortalLegalEntityContactTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -104,6 +106,17 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       to: r.businessPartnerPortalSalesInvoiceHeader.id,
     }),
   },
-  businessPartnerPortalLegalEntity: {},
+  businessPartnerPortalLegalEntity: {
+    contacts: r.many.businessPartnerPortalLegalEntityContact({
+      from: r.businessPartnerPortalLegalEntity.id,
+      to: r.businessPartnerPortalLegalEntityContact.legalEntityId,
+    }),
+  },
   businessPartnerPortalOperationType: {},
+  businessPartnerPortalLegalEntityContact: {
+    legalEntity: r.one.businessPartnerPortalLegalEntity({
+      from: r.businessPartnerPortalLegalEntityContact.legalEntityId,
+      to: r.businessPartnerPortalLegalEntity.id,
+    }),
+  },
 }));

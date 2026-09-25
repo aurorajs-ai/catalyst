@@ -8,6 +8,7 @@ import {
   businessPartnerListResolver,
   businessPartnerNewResolver,
 } from './business-partner/data-access';
+import { legalEntityContactListResolver } from './legal-entity-contact/data-access';
 import {
   legalEntityDetailResolver,
   legalEntityListResolver,
@@ -189,5 +190,11 @@ export const businessPartnerPortalRoutes: Routes = [
     loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: operationTypeDetailResolver },
+  },
+  {
+    path: 'legal-entity-contact',
+    loadComponent: () =>
+      import('./legal-entity-contact/features/legal-entity-contact-list.component'),
+    resolve: { pagination: legalEntityContactListResolver },
   },
 ];
