@@ -1,7 +1,68 @@
 /**
  * Core type definitions for the Report Engine.
- * HR-PORTS-001 COMPLY: no imports from @app or @api.
+ * HR-PORTS-001 COMPLY: no imports from @app or @api; the only external import is the
+ * `@aurorajs.dev/core-back` package (the Aurora Query DSL operator vocabulary).
  */
+import { WHERE_OPERATOR } from '@aurorajs.dev/core-back';
+
+// ---------------------------------------------------------------------------
+// Filter contract (D3) — one typed filter shared by engine, GraphQL and frontend
+// ---------------------------------------------------------------------------
+
+/**
+ * Operator vocabulary for report filters. `eq`/`gte` reuse the Aurora Query DSL
+ * (`WHERE_OPERATOR`) so the wire value equals the DSL/engine literal; `within` is a
+ * report-engine-only operator (a half-open interval over TWO expressions — the DSL
+ * `between` is an inclusive tuple on ONE field and is not reused, see design D5).
+ */
+export const REPORT_FILTER_OPERATOR = {
+  EQ: WHERE_OPERATOR.EQ,
+  GTE: WHERE_OPERATOR.GTE,
+  WITHIN: 'within',
+} as const;
+
+export type ReportFilterOperator =
+  (typeof REPORT_FILTER_OPERATOR)[keyof typeof REPORT_FILTER_OPERATOR];
+
+/**
+ * One flat value object (not a per-operator union) because GraphQL input types cannot
+ * express unions — the operator registry entry validates which fields are present.
+ */
+export interface ReportFilterValue {
+  text?: string;
+  number?: number;
+  boolean?: boolean;
+  /** ISO-8601 instant with an explicit offset. */
+  from?: string;
+  /** ISO-8601 instant with an explicit offset. */
+  to?: string;
+}
+
+/** A single effective filter shared by engine, GraphQL and frontend (D3). */
+export interface ReportFilter {
+  id: string;
+  operator: ReportFilterOperator;
+  value: ReportFilterValue;
+}
+
+/** A single sort clause — the engine only ever sorts by ONE column at a time (D3). */
+export interface ReportSort {
+  id: string;
+  desc: boolean;
+}
+
+/** Pagination input from the caller (D3). */
+export interface ReportPagination {
+  page: number;
+  pageSize: number;
+}
+
+/** Runtime-only parameters passed to `executeReport` — no open-ended `params` map (D9). */
+export interface ExecuteReportParams {
+  filters?: ReportFilter[];
+  sort?: ReportSort[];
+  pagination?: ReportPagination;
+}
 
 // ---------------------------------------------------------------------------
 // Cube definition types
@@ -38,14 +99,6 @@ export const AGGREGATE_FUNCTION = {
   AVG: 'AVG',
   MIN: 'MIN',
   MAX: 'MAX',
-} as const;
-
-export type TimeGrain = 'day' | 'month' | 'year';
-
-export const TIME_GRAIN = {
-  DAY: 'day',
-  MONTH: 'month',
-  YEAR: 'year',
 } as const;
 
 export type ColumnType = 'dimension' | 'measure';
@@ -144,8 +197,6 @@ export interface CubeDimension {
   expression: string;
   /** Table alias this dimension belongs to. Used for cardinality checks. */
   tableAlias: string;
-  /** Allowed time grains if this is a temporal column. Omit for non-temporal. */
-  timeGrains?: TimeGrain[];
   /**
    * Optional declarative display config. Absent = current role-based rendering (D5).
    * The human-readable header label is declared as `display.label` (moved from top-level).
@@ -153,8 +204,12 @@ export interface CubeDimension {
   display?: ColumnDisplay;
 }
 
-/** A measure column declaration inside a cube. */
-export interface CubeMeasure {
+/**
+ * A measure that compiles `FN(expression)` over one table's column — today's shape,
+ * discriminated by `kind: 'aggregate'` (D7 in design.md).
+ */
+export interface CubeAggregateMeasure {
+  kind: 'aggregate';
   /** Alias used in selections and result columns. */
   key: string;
   /** SQL expression for the value BEFORE applying the aggregate function. */
@@ -175,10 +230,84 @@ export interface CubeMeasure {
 }
 
 /**
+ * A measure that compiles `(numerator)::numeric / NULLIF((denominator)::numeric, 0)` over
+ * two `aggregate` measures of the SAME cube (D7 in design.md). `numerator` and
+ * `denominator` are measure KEYS, not SQL expressions — no nested ratios (registration
+ * rejects a ratio referencing another ratio).
+ */
+export interface CubeRatioMeasure {
+  kind: 'ratio';
+  /** Alias used in selections and result columns. */
+  key: string;
+  /** Key of an `aggregate` measure of this cube. */
+  numerator: string;
+  /** Key of an `aggregate` measure of this cube. */
+  denominator: string;
+  /** Optional unit label (e.g. '€', '%') for display purposes. */
+  unit?: string;
+  /** Optional declarative display config. Absent = current role-based rendering (D5). */
+  display?: ColumnDisplay;
+}
+
+/** A measure column declaration inside a cube — either `aggregate` or `ratio` (D7). */
+export type CubeMeasure = CubeAggregateMeasure | CubeRatioMeasure;
+
+// ---------------------------------------------------------------------------
+// Declared cube filters (D4) — separate from dimensions, never enter GROUP BY
+// ---------------------------------------------------------------------------
+
+/** The only widget today is `dateRange`, which emits the `within` operator. */
+export const REPORT_FILTER_WIDGET = {
+  DATE_RANGE: 'dateRange',
+} as const;
+
+export type ReportFilterWidget = (typeof REPORT_FILTER_WIDGET)[keyof typeof REPORT_FILTER_WIDGET];
+
+/** Widget → the operator it emits. Boot validation checks the widget's operator is declared. */
+export const REPORT_FILTER_WIDGET_OPERATOR: Record<ReportFilterWidget, ReportFilterOperator> = {
+  dateRange: 'within',
+};
+
+/** A single SQL expression predicate target (`eq`, `gte`). */
+export interface ReportExpressionTarget {
+  kind: 'expression';
+  /** Alias-qualified SQL expression, e.g. `evt.status`. */
+  sql: string;
+}
+
+/** A half-open interval over two SQL expressions (`within`). */
+export interface ReportIntervalTarget {
+  kind: 'interval';
+  /** Alias-qualified SQL expression for the interval start. */
+  startSql: string;
+  /** Alias-qualified SQL expression for the interval end. */
+  endSql: string;
+}
+
+export type ReportFilterTarget = ReportExpressionTarget | ReportIntervalTarget;
+
+/**
+ * A cube-declared filter (D4): separate from dimensions — it contributes only a
+ * `WHERE` predicate, never `GROUP BY` / `SELECT` / result columns.
+ */
+export interface CubeFilter {
+  /** Alias used in selections; must be unique across dimensions ∪ measures ∪ filters. */
+  key: string;
+  /** Display label for the filter bar control. */
+  label: string;
+  /** Which frontend widget renders this filter. */
+  widget: ReportFilterWidget;
+  /** Operators allowed for this filter — each entry's registry acceptance is checked at boot. */
+  operators: ReportFilterOperator[];
+  /** The SQL target this filter's operator compiles against. */
+  target: ReportFilterTarget;
+}
+
+/**
  * A curated system-report instance declared by the cube author.
  *
  * Colocated with the cube (not a separate DI token/registry) because the instance
- * is conceptually owned by its cube: it travels through the `AURORA_REPORT` token
+ * is conceptually owned by its cube: it travels through `ReportRegistry.listAll()`,
  * already injected by `ReportingSystemReportLoaderService` — zero new DI wiring.
  *
  * `selection` is validated at registration time (`validateCubeRegistration`) against
@@ -218,12 +347,6 @@ export interface ReportCube {
   /** Unique identifier string, e.g. `reporting.pilot`. */
   key: string;
   /**
-   * Human-readable display name for the cube. Informational only — each
-   * `systemReports` entry declares its own `name`, which is what the loader
-   * seeds as the report row's name. Not consumed by any runtime fallback.
-   */
-  displayName?: string;
-  /**
    * Catalog category for the seeded report rows of this cube (e.g. 'IAM', 'Sales').
    * If absent, falls back to 'System'.
    */
@@ -241,7 +364,10 @@ export interface ReportCube {
    * Default: `client`.
    */
   resultMode: ResultMode;
-  /** The primary (fact) table alias. Also a key in tenantColumns. */
+  /**
+   * The primary (fact) table alias. May or may not have a `tenantColumns` entry
+   * (D1: an entry per alias is optional — `tenantColumns` MAY be `{}` entirely).
+   */
   primaryTableAlias: string;
   /** SQL fragment for the primary table / FROM clause (e.g. `orders o`). */
   primaryTableSql: string;
@@ -251,6 +377,12 @@ export interface ReportCube {
   measures: CubeMeasure[];
   /** Optional joins. */
   joins?: CubeJoin[];
+  /**
+   * Declared filters (D4): separate from dimensions — narrow rows without adding a
+   * result column. Absent or empty means the cube declares no filter beyond dimension
+   * `eq` and measure `gte` filters resolved through the whitelist.
+   */
+  filters?: CubeFilter[];
   /**
    * Fixed WHERE predicates applied to EVERY execution of this cube.
    *
@@ -272,9 +404,12 @@ export interface ReportCube {
    */
   baseFilter?: string[];
   /**
-   * Tenant column mapping by table alias.
-   * EVERY table referenced by the cube (primary + all joins) MUST have an entry here.
-   * A cube missing any entry is non-executable (BR-REPORT: tenant-scoping-always).
+   * Tenant column mapping by table alias. MAY omit any alias (D1): declare an entry
+   * exactly for the tables that carry a tenant column in their owning bounded context —
+   * a table without its own tenant column (a pivot, a lookup, or a BC with
+   * `hasTenant: false`) gets no entry and no tenant predicate. The fail-closed account
+   * checks (absent account, empty `dTenants`) still run regardless of how many entries
+   * are declared, including none.
    */
   tenantColumns: Record<string, TenantColumnDeclaration>;
   /**
@@ -310,24 +445,6 @@ export interface ReportCube {
 // Selection / Instance types (the runtime jsonb "what to query")
 // ---------------------------------------------------------------------------
 
-/** An applied sort directive. */
-export interface SortingState {
-  id: string;
-  desc: boolean;
-}
-
-/** An applied column filter. */
-export interface ColumnFilter {
-  id: string;
-  value: unknown;
-}
-
-/** Pagination input from the caller. */
-export interface PaginationInput {
-  page: number;
-  pageSize: number;
-}
-
 /**
  * The INSTANCE / selection — the runtime subset of a cube chosen by the report definition.
  * Every field here must be validated against the cube's whitelist before SQL construction.
@@ -337,10 +454,11 @@ export interface ReportSelection {
   dimensions: string[];
   /** Keys of measures to include. */
   measures: string[];
-  /** Default filters to apply. */
-  filters?: ColumnFilter[];
+  /** Default filters to apply — `{ id, operator, value }`, ids resolve against the union
+   * of dimensions ∪ measures ∪ declared filters. */
+  filters?: ReportFilter[];
   /** Default sort. */
-  sort?: SortingState[];
+  sort?: ReportSort[];
 }
 
 // ---------------------------------------------------------------------------
@@ -388,14 +506,6 @@ export interface TooLargeResult {
 }
 
 export type ReportResult = ExecuteReportResult | TooLargeResult;
-
-/** Parameters passed to executeReport. */
-export interface ExecuteReportParams {
-  params?: Record<string, unknown>;
-  pagination?: PaginationInput;
-  sort?: SortingState[];
-  filters?: ColumnFilter[];
-}
 
 /** The authenticated account shape as seen by the engine (port-facing minimal interface). */
 export interface ReportAccount {

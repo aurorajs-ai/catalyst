@@ -21,13 +21,26 @@ const cubeWithManyJoin: ReportCube = {
   ],
   measures: [
     // SUM on the primary (orders) table — UNSAFE through a many join
-    { key: 'total_amount', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total_amount',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
     // COUNT(*) — safe regardless (counts rows, not sums a value that fans out)
-    { key: 'item_count', expression: '*', tableAlias: 'order_items', aggregateFunction: 'COUNT' },
+    {
+      kind: 'aggregate',
+      key: 'item_count',
+      expression: '*',
+      tableAlias: 'order_items',
+      aggregateFunction: 'COUNT',
+    },
     // SUM on the many-join table's OWN column — safe with only ONE many-join:
     // each order_items row appears exactly once, so summing its own value does
     // not fan out (pilot shape — see cross fan-out scenario below for 2+ joins).
     {
+      kind: 'aggregate',
       key: 'item_price_sum',
       expression: 'oi.price',
       tableAlias: 'order_items',
@@ -62,7 +75,13 @@ const cubeWithOneJoin: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'account_name', expression: 'a.name', tableAlias: 'accounts' }],
   measures: [
-    { key: 'total_amount', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total_amount',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   joins: [
     {
@@ -99,6 +118,7 @@ const cubeWithOneAndManyJoin: ReportCube = {
   measures: [
     // SUM on accounts (one-join side) — unsafe because order_items (many) multiplies rows
     {
+      kind: 'aggregate',
       key: 'account_revenue',
       expression: 'a.revenue',
       tableAlias: 'accounts',
@@ -146,6 +166,7 @@ const cubeWithTwoManyJoins: ReportCube = {
     // SUM on order_items — a many-join table. Unsafe ONLY because order_notes
     // (the OTHER many-join) also multiplies rows of the whole result set.
     {
+      kind: 'aggregate',
       key: 'item_qty_total',
       expression: 'oi.qty',
       tableAlias: 'order_items',
@@ -184,13 +205,32 @@ const cubeNoJoins: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
   measures: [
-    { key: 'total_amount', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total_amount',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'tenant_id', isArray: false },
   },
   systemReports: [
     { name: 'Test report', selection: { dimensions: ['status'], measures: ['total_amount'] } },
+  ],
+};
+
+/**
+ * Ratio measure `avg_value` over `total_amount` (unsafe, many-join) and `item_count`
+ * (safe). The guard must resolve the ratio through its base measures (D7).
+ */
+const cubeWithRatioOverUnsafeBase: ReportCube = {
+  ...cubeWithManyJoin,
+  key: 'test.ratio-unsafe-base',
+  measures: [
+    ...cubeWithManyJoin.measures,
+    { kind: 'ratio', key: 'avg_value', numerator: 'total_amount', denominator: 'item_count' },
   ],
 };
 
@@ -289,6 +329,68 @@ describe('checkCardinality', () => {
       const selection: ReportSelection = {
         dimensions: ['item_name'],
         measures: ['item_price_sum'], // SUM on order_items — safe: single many-join only
+      };
+
+      expect(() => checkCardinality(cubeWithManyJoin, selection)).not.toThrow();
+    });
+  });
+
+  describe('Scenario: Unsafe base measure makes the ratio unsafe (D7)', () => {
+    it('rejects a ratio whose numerator is an unsafe SUM through a many join, naming the ratio', () => {
+      const selection: ReportSelection = {
+        dimensions: ['status'],
+        measures: ['avg_value'],
+      };
+
+      expect(() => checkCardinality(cubeWithRatioOverUnsafeBase, selection)).toThrow(/avg_value/);
+    });
+
+    it('does not reject a ratio whose bases are both safe', () => {
+      const cube: ReportCube = {
+        ...cubeWithOneJoin,
+        measures: [
+          ...cubeWithOneJoin.measures,
+          {
+            kind: 'ratio',
+            key: 'safe_ratio',
+            numerator: 'total_amount',
+            denominator: 'total_amount',
+          },
+        ],
+      };
+      const selection: ReportSelection = { dimensions: ['account_name'], measures: ['safe_ratio'] };
+
+      expect(() => checkCardinality(cube, selection)).not.toThrow();
+    });
+  });
+
+  describe('Scenario: Measure used only by a filter or by the sort is cardinality-checked (D7)', () => {
+    it('rejects a gte filter on an unsafe measure not present in selection.measures', () => {
+      const selection: ReportSelection = {
+        dimensions: ['status'],
+        measures: [],
+        filters: [{ id: 'total_amount', operator: 'gte', value: { number: 100 } }],
+      };
+
+      expect(() => checkCardinality(cubeWithManyJoin, selection)).toThrow(/total_amount/);
+    });
+
+    it('rejects a sort on an unsafe measure not present in selection.measures', () => {
+      const selection: ReportSelection = {
+        dimensions: ['status'],
+        measures: [],
+        sort: [{ id: 'total_amount', desc: true }],
+      };
+
+      expect(() => checkCardinality(cubeWithManyJoin, selection)).toThrow(/total_amount/);
+    });
+
+    it('does not throw when a filter/sort references only safe measures', () => {
+      const selection: ReportSelection = {
+        dimensions: ['item_name'],
+        measures: [],
+        filters: [{ id: 'item_count', operator: 'gte', value: { number: 1 } }],
+        sort: [{ id: 'item_price_sum', desc: false }],
       };
 
       expect(() => checkCardinality(cubeWithManyJoin, selection)).not.toThrow();

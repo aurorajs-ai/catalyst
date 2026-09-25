@@ -15,12 +15,20 @@ const scalarTenantCube: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['status'], measures: ['total'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['total'] } },
+  ],
 };
 
 /** Cube with an array (uuid[]) tenant column on the primary table. */
@@ -30,11 +38,21 @@ const arrayTenantCube: ReportCube = {
   primaryTableAlias: 'products',
   primaryTableSql: 'products p',
   dimensions: [{ key: 'category', expression: 'p.category', tableAlias: 'products' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'products', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'products',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     products: { column: 'p.tenant_ids', isArray: true },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['category'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['category'], measures: ['count'] } },
+  ],
 };
 
 /** Cube with a nullable array tenant column (NULL = visible to all). */
@@ -44,11 +62,21 @@ const nullableArrayTenantCube: ReportCube = {
   primaryTableAlias: 'reports',
   primaryTableSql: 'reports r',
   dimensions: [{ key: 'name', expression: 'r.name', tableAlias: 'reports' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'reports', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'reports',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     reports: { column: 'r.tenant_ids', isArray: true, nullable: true },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } },
+  ],
 };
 
 /** Cube with a nullable SCALAR tenant column (NULL = visible to all, global row). */
@@ -59,12 +87,20 @@ const nullableScalarTenantCube: ReportCube = {
   primaryTableSql: 'catalog_items c',
   dimensions: [{ key: 'name', expression: 'c.name', tableAlias: 'catalog_items' }],
   measures: [
-    { key: 'count', expression: '*', tableAlias: 'catalog_items', aggregateFunction: 'COUNT' },
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'catalog_items',
+      aggregateFunction: 'COUNT',
+    },
   ],
   tenantColumns: {
     catalog_items: { column: 'c.tenant_id', isArray: false, nullable: true },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['name'], measures: ['count'] } },
+  ],
 };
 
 /** Cube joining two tables each with their own tenant columns. */
@@ -77,7 +113,15 @@ const twoTableCube: ReportCube = {
     { key: 'status', expression: 'o.status', tableAlias: 'orders' },
     { key: 'category', expression: 'p.category', tableAlias: 'products' },
   ],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   joins: [
     {
       tableAlias: 'products',
@@ -90,7 +134,52 @@ const twoTableCube: ReportCube = {
     orders: { column: 'o.tenant_id', isArray: false },
     products: { column: 'p.tenant_id', isArray: false },
   },
-  systemReports: [{ name: 'Test report', selection: { dimensions: ['status'], measures: ['count'] } }],
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['status'], measures: ['count'] } },
+  ],
+};
+
+/**
+ * Cube with a primary table + TWO joins, but only the PRIMARY alias carries a
+ * tenantColumns entry — mirrors the real `accounts-by-role` shape (D1: an entry per
+ * alias is optional; a predicate on the primary table already scopes every joined row).
+ */
+const primaryPlusTwoJoinsOneEntryCube: ReportCube = {
+  key: 'test.primary-plus-two-joins-one-entry',
+  resultMode: 'client',
+  primaryTableAlias: 'acc',
+  primaryTableSql: 'iam_account acc',
+  dimensions: [{ key: 'role', expression: 'r.name', tableAlias: 'r' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: '*',
+      tableAlias: 'acc',
+      aggregateFunction: 'COUNT',
+    },
+  ],
+  joins: [
+    {
+      tableAlias: 'ra',
+      sql: 'INNER JOIN role_account ra ON ra.account_id = acc.id',
+      type: 'inner',
+      cardinality: 'many',
+    },
+    {
+      tableAlias: 'r',
+      sql: 'INNER JOIN role r ON r.id = ra.role_id',
+      type: 'inner',
+      cardinality: 'one',
+    },
+  ],
+  tenantColumns: {
+    // ONLY the primary alias — `ra` and `r` declare NO entry.
+    acc: { column: 'acc.tenant_id', isArray: false },
+  },
+  systemReports: [
+    { name: 'Test report', selection: { dimensions: ['role'], measures: ['total'] } },
+  ],
 };
 
 const account: ReportAccount = {
@@ -208,6 +297,13 @@ describe('ReportTenantScoper', () => {
       const allPredicates = result.predicates.join(' ');
       expect(allPredicates).toContain('o.tenant_id');
       expect(allPredicates).toContain('p.tenant_id');
+    });
+
+    it('(D1) primary + two joins with ONE tenantColumns entry emits exactly one predicate', () => {
+      const result = scoper.buildPredicates(primaryPlusTwoJoinsOneEntryCube, account);
+
+      expect(result.predicates).toHaveLength(1);
+      expect(result.predicates[0]).toContain('acc.tenant_id');
     });
   });
 

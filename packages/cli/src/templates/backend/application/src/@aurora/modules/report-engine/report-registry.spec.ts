@@ -1,9 +1,11 @@
+import { Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { AURORA_REPORT } from './aurora-report.token.js';
 import { ExecuteReportService } from './execute-report.service.js';
+import { ReportCubeContribution } from './report-cube-contribution.js';
 import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
 import { ReportRegistry } from './report-registry.js';
 
@@ -18,7 +20,13 @@ const clientCube: ReportCube = {
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'region', expression: 'o.region', tableAlias: 'orders' }],
   measures: [
-    { key: 'total', expression: 'o.amount', tableAlias: 'orders', aggregateFunction: 'SUM' },
+    {
+      kind: 'aggregate',
+      key: 'total',
+      expression: 'o.amount',
+      tableAlias: 'orders',
+      aggregateFunction: 'SUM',
+    },
   ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
@@ -34,7 +42,15 @@ const serverCube: ReportCube = {
   primaryTableAlias: 'orders',
   primaryTableSql: 'orders o',
   dimensions: [{ key: 'status', expression: 'o.status', tableAlias: 'orders' }],
-  measures: [{ key: 'count', expression: '*', tableAlias: 'orders', aggregateFunction: 'COUNT' }],
+  measures: [
+    {
+      kind: 'aggregate',
+      key: 'count',
+      expression: '*',
+      tableAlias: 'orders',
+      aggregateFunction: 'COUNT',
+    },
+  ],
   tenantColumns: {
     orders: { column: 'o.tenant_id', isArray: false },
   },
@@ -54,42 +70,95 @@ const mockBuilder = {
     rows: [['north', '100']],
     meta: { mode: 'client', total: null },
   }),
+  buildOrderBy: vi.fn().mockReturnValue(''),
 };
+
+// ---------------------------------------------------------------------------
+// Helper: one `ReportCubeContribution` per module, mirroring how each BC's
+// `@api` module provides its own contribution via `ReportEngineModule.forFeature`.
+// `ReportRegistry` never imports these modules — `DiscoveryService` finds their
+// providers across the WHOLE application graph regardless of the import chain
+// (same mechanism as `@aurora/modules/handler-registry/keyed-handler-registry.ts`).
+// ---------------------------------------------------------------------------
+
+function contributionModule(cubes: ReportCube[]): new () => unknown {
+  @Module({
+    providers: [{ provide: ReportCubeContribution, useValue: new ReportCubeContribution(cubes) }],
+    exports: [ReportCubeContribution],
+  })
+  class ContributionModule {}
+
+  return ContributionModule;
+}
+
+async function buildRegistry(cubeGroups: ReportCube[][]) {
+  const moduleRef = await Test.createTestingModule({
+    imports: [DiscoveryModule, ...cubeGroups.map((cubes) => contributionModule(cubes))],
+    providers: [ReportRegistry],
+  }).compile();
+
+  return moduleRef;
+}
 
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 
 describe('ReportRegistry', () => {
-  let registry: ReportRegistry;
-
-  beforeEach(async () => {
-    vi.clearAllMocks();
-
-    // Provide AURORA_REPORT directly — both cubes in a single useValue array.
-    // This mirrors what ReportEngineModule.forFeature() does internally.
-    const moduleRef = await Test.createTestingModule({
-      providers: [ReportRegistry, { provide: AURORA_REPORT, useValue: [clientCube, serverCube] }],
-    }).compile();
-
-    registry = moduleRef.get(ReportRegistry);
-  });
-
   describe('Scenario: Engine resolves registered cubes at runtime', () => {
-    it('finds a cube by key that was registered via the AURORA_REPORT token', () => {
+    it('finds a cube contributed via a ReportCubeContribution in an unrelated module', async () => {
+      const moduleRef = await buildRegistry([[clientCube, serverCube]]);
+      await moduleRef.init();
+
+      const registry = moduleRef.get(ReportRegistry);
       const cube = registry.findByKey('sales-by-region');
       expect(cube).toBeDefined();
       expect(cube?.key).toBe('sales-by-region');
+
+      await moduleRef.close();
     });
 
-    it('returns undefined for an unknown key', () => {
-      const cube = registry.findByKey('does-not-exist');
-      expect(cube).toBeUndefined();
+    it('returns undefined for an unknown key', async () => {
+      const moduleRef = await buildRegistry([[clientCube]]);
+      await moduleRef.init();
+
+      const registry = moduleRef.get(ReportRegistry);
+      expect(registry.findByKey('does-not-exist')).toBeUndefined();
+
+      await moduleRef.close();
     });
 
-    it('resolves both registered cubes independently', () => {
+    it('resolves cubes contributed from TWO separate modules', async () => {
+      const moduleRef = await buildRegistry([[clientCube], [serverCube]]);
+      await moduleRef.init();
+
+      const registry = moduleRef.get(ReportRegistry);
       expect(registry.findByKey('sales-by-region')).toBeDefined();
       expect(registry.findByKey('orders-by-status')).toBeDefined();
+      expect(registry.listAll()).toHaveLength(2);
+
+      await moduleRef.close();
+    });
+
+    it('returns an empty registry when no module contributes any cube', async () => {
+      const moduleRef = await buildRegistry([]);
+      await moduleRef.init();
+
+      const registry = moduleRef.get(ReportRegistry);
+      expect(registry.listAll()).toEqual([]);
+
+      await moduleRef.close();
+    });
+  });
+
+  describe('Scenario: Duplicate cube key across bounded contexts fails the boot', () => {
+    it('throws naming the key when two modules contribute cubes with the same key', async () => {
+      const duplicate: ReportCube = { ...serverCube, key: clientCube.key };
+      const moduleRef = await buildRegistry([[clientCube], [duplicate]]);
+
+      await expect(moduleRef.init()).rejects.toThrow(
+        new RegExp(clientCube.key.replace(/[.-]/g, '\\$&')),
+      );
     });
   });
 });
@@ -117,7 +186,7 @@ describe('ExecuteReportService', () => {
         mockBuilder as any,
       );
 
-      const params: ExecuteReportParams = { params: {} };
+      const params: ExecuteReportParams = {};
       const selection = { dimensions: ['region'], measures: ['total'] };
 
       const result = await service.executeReport('sales-by-region', selection, account, params);
@@ -171,6 +240,3 @@ describe('ExecuteReportService', () => {
     });
   });
 });
-
-// Static check: AURORA_REPORT token is exported
-void (AURORA_REPORT satisfies string);

@@ -1,13 +1,14 @@
 import { DynamicModule, Inject, Module, OnApplicationShutdown, Optional } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import type { Pool } from 'pg';
 
-import { AURORA_REPORT } from './aurora-report.token.js';
 import {
   CARDINALITY_GUARD_TOKEN,
   ExecuteReportService,
   SELECTION_VALIDATOR_TOKEN,
 } from './execute-report.service.js';
 import { checkCardinality } from './report-cardinality.guard.js';
+import { ReportCubeContribution } from './report-cube-contribution.js';
 import type { ReportCube } from './report-cube.types.js';
 import { validateCubeRegistration } from './report-cube.validator.js';
 import { reportDbPoolProvider } from './report-db-pool.provider.js';
@@ -21,31 +22,30 @@ import { ClientMode } from './result-modes/client-mode.js';
 import { ServerMode } from './result-modes/server-mode.js';
 
 /**
- * NestJS module for the report engine framework primitive.
+ * NestJS module for the report engine framework primitive (design D13).
  *
- * Use the dynamic `forFeature(cubes)` factory — it co-locates `AURORA_REPORT`,
- * `ReportRegistry`, and `ExecuteReportService` in the SAME DI scope so the
- * registry receives the cubes correctly.
+ * `forRoot()` is imported ONCE, by `backend/src/@api/reporting/reporting.module.ts`. It owns
+ * the single `ReportRegistry`, `ExecuteReportService`, the read-only pool and its preflight.
+ * It imports `DiscoveryModule` — required by `ReportRegistry.onModuleInit`, which collects
+ * every `ReportCubeContribution` across the whole application graph.
  *
- * Background: NestJS provider encapsulation means a provider in an IMPORTED
- * module (ReportRegistry) cannot see providers registered by the IMPORTING
- * module (AURORA_REPORT in ReportingModule). `forFeature` solves this by
- * placing both inside the same `ReportEngineModule` DI container.
+ * `forFeature(cubes)` is imported by EACH bounded context that owns cubes, in that BC's own
+ * `@api` module (e.g. `@api/iam/iam.module.ts`). It validates every cube synchronously (fail
+ * fast at module-definition time) and provides ONLY a `ReportCubeContribution` — no registry,
+ * no execution service, no pool. It has no DI relationship with `forRoot()`'s module: the
+ * registry finds it via discovery, not via NestJS provider encapsulation.
  *
- * Exported providers:
- *   - `ReportRegistry`         — find cubes by key, list all.
- *   - `ExecuteReportService`   — full pipeline: resolve → validate → scope → execute.
- *   - `ReportPreflightService` — OnModuleInit boot check (read-only pool verification).
- *   - `AURORA_REPORT`          — the cubes array (so seeders in the consumer module
- *                                can still inject it directly).
+ * A cube that no module contributes with `forFeature` is simply not registered.
  *
- * HR-PORTS-001 COMPLY: no imports from @app or @api.
+ * HR-PORTS-001 COMPLY: no imports from @app or @api. No `@Global()` (project convention:
+ * only `BridgesModule` is global) — nothing needs the registry outside the module that
+ * imports `forRoot()`.
  */
 @Module({})
 export class ReportEngineModule implements OnApplicationShutdown {
   constructor(
-    // @Optional: the bare (non-forFeature) module class carries no provider for
-    // the token — only the DynamicModule returned by forFeature does.
+    // @Optional: only the forRoot()-created module instance carries a provider for this
+    // token — a forFeature()-only instance has no pool of its own.
     @Optional()
     @Inject(REPORT_DB_POOL)
     private readonly reportDbPool: Pool | undefined,
@@ -63,23 +63,14 @@ export class ReportEngineModule implements OnApplicationShutdown {
   }
 
   /**
-   * Creates a dynamic NestJS module that registers the provided cubes inside
-   * the engine's own DI scope — where `ReportRegistry` lives — so the registry
-   * receives them correctly.
-   *
-   * @param cubes - The `ReportCube[]` to register. Each cube is validated via
-   *   `validateCubeRegistration` before the module is created; an invalid cube
-   *   throws synchronously at module-definition time (before DI resolves).
+   * Imported ONCE, by the reporting `@api` module. Owns the registry, execution service,
+   * read-only pool and its boot preflight.
    */
-  static forFeature(cubes: ReportCube[]): DynamicModule {
-    for (const cube of cubes) {
-      validateCubeRegistration(cube);
-    }
-
+  static forRoot(): DynamicModule {
     return {
       module: ReportEngineModule,
+      imports: [DiscoveryModule],
       providers: [
-        { provide: AURORA_REPORT, useValue: cubes },
         reportDbPoolProvider,
         ReportRegistry,
         ReportQueryBuilder,
@@ -99,7 +90,26 @@ export class ReportEngineModule implements OnApplicationShutdown {
         ExecuteReportService,
         ReportPreflightService,
       ],
-      exports: [ReportRegistry, ExecuteReportService, ReportPreflightService, AURORA_REPORT],
+      exports: [ReportRegistry, ExecuteReportService, ReportPreflightService],
+    };
+  }
+
+  /**
+   * Imported by each BC's own `@api` module to contribute its cubes.
+   *
+   * @param cubes - The `ReportCube[]` this BC owns. Each cube is validated via
+   *   `validateCubeRegistration` before the module is created; an invalid cube
+   *   throws synchronously at module-definition time (before DI resolves).
+   */
+  static forFeature(cubes: ReportCube[]): DynamicModule {
+    for (const cube of cubes) {
+      validateCubeRegistration(cube);
+    }
+
+    return {
+      module: ReportEngineModule,
+      providers: [{ provide: ReportCubeContribution, useValue: new ReportCubeContribution(cubes) }],
+      exports: [ReportCubeContribution],
     };
   }
 }
