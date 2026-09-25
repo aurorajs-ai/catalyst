@@ -146,7 +146,10 @@ describe('ValueReportWidgetComponent — comparison', () => {
 
     const delta = fixture.debugElement.query(By.css('[data-testid="delta"]'));
     expect(delta).not.toBeNull();
-    expect(delta!.nativeElement.textContent).toContain('20');
+    // Pinned to the exact formatted string (not a substring match) — `formattedDelta`
+    // renders `+20.0%` for a 120-vs-100 comparison; a substring check like `toContain('20')`
+    // would also pass for a wrong value such as `120%` or `-20.0%`.
+    expect((delta!.nativeElement.textContent as string).trim()).toBe('+20.0%');
   });
 
   it('shows no percentage when the previous value is zero', () => {
@@ -235,6 +238,72 @@ describe('ValueReportWidgetComponent — comparison-unavailable indicator (SPEC 
   });
 });
 
+// ── Comparison matches the SAME entity across periods (SPEC CONFORMITY) ──────
+//
+// Before this fix, the comparison row was picked by POSITION (`rowIndex` into the
+// comparison result), silently comparing the primary row against whatever entity
+// happened to sit at that index in the previous period — not the same entity.
+
+describe('ValueReportWidgetComponent — comparison matches the same entity across periods (SPEC CONFORMITY)', () => {
+  const groupedConfig = {
+    version: 1,
+    reportId: 'r1',
+    filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
+    mapping: { columns: ['customer', 'billed'], rowIndex: 0, compare: true },
+  };
+
+  it('computes the delta against the SAME customer even when it sits at a different index in the comparison result', () => {
+    const primary = rawResult([
+      ['Acme', 120],
+      ['Beta', 80],
+    ]);
+    const comparison = rawResult([
+      ['Beta', 70],
+      ['Acme', 100],
+    ]);
+    const apolloMock = makeApolloMock(primary, comparison);
+    const fixture = setup(groupedConfig, apolloMock);
+    fixture.detectChanges();
+
+    const delta = fixture.debugElement.query(By.css('[data-testid="delta"]'));
+    expect(delta).not.toBeNull();
+    expect((delta!.nativeElement.textContent as string).trim()).toBe('+20.0%');
+  });
+
+  it("shows the comparison-unavailable indicator when the primary row's entity is absent from the comparison result", () => {
+    const primary = rawResult([['Acme', 120]]);
+    const comparison = rawResult([['Beta', 70]]);
+    const apolloMock = makeApolloMock(primary, comparison);
+    const fixture = setup(groupedConfig, apolloMock);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('[data-testid="delta"]'))).toBeNull();
+    expect(
+      fixture.debugElement.query(By.css('[data-testid="comparison-unavailable"]')),
+    ).not.toBeNull();
+  });
+
+  it('matches by column KEY, not position, when the comparison result orders its columns differently', () => {
+    const primary = rawResult([['Acme', 120]]);
+    const comparison = {
+      tooLarge: null,
+      columns: [
+        { key: 'billed', label: 'Billed', type: 'measure', unit: null },
+        { key: 'customer', label: 'Customer', type: 'dimension', unit: null },
+      ],
+      rows: [[100, 'Acme']],
+      meta: { total: null, mode: 'client' },
+    };
+    const apolloMock = makeApolloMock(primary, comparison);
+    const fixture = setup(groupedConfig, apolloMock);
+    fixture.detectChanges();
+
+    const delta = fixture.debugElement.query(By.css('[data-testid="delta"]'));
+    expect(delta).not.toBeNull();
+    expect((delta!.nativeElement.textContent as string).trim()).toBe('+20.0%');
+  });
+});
+
 // ── Refresh re-executes (item 4b, SPEC CONFORMITY) ────────────────────────────
 //
 // The tile's refresh control calls the widget's `RefreshableWidget.refresh()`. The spec
@@ -244,25 +313,40 @@ describe('ValueReportWidgetComponent — comparison-unavailable indicator (SPEC 
 // a second `mutate` call is made, carrying the configured period's filter.
 
 describe('ValueReportWidgetComponent — refresh() re-executes with freshly resolved filters', () => {
-  it('issues a second execution on refresh(), with the period filter present', () => {
-    const configWithPeriod = {
-      version: 1,
-      reportId: 'r1',
-      filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
-      mapping: { columns: ['billed'], rowIndex: 0, compare: false },
-    };
-    const apolloMock = makeApolloMock(rawResult([['Acme', 120]]), rawResult([['Acme', 130]]));
-    const fixture = setup(configWithPeriod, apolloMock);
-    fixture.detectChanges();
-    expect(apolloMock.mutate).toHaveBeenCalledTimes(1);
+  it('issues a second execution on refresh(), re-resolved against the NEW current instant (not cached)', () => {
+    vi.useFakeTimers();
+    try {
+      const firstNow = new Date(2026, 8, 23, 15, 0, 0);
+      vi.setSystemTime(firstNow);
+      const configWithPeriod = {
+        version: 1,
+        reportId: 'r1',
+        filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
+        mapping: { columns: ['billed'], rowIndex: 0, compare: false },
+      };
+      const apolloMock = makeApolloMock(rawResult([['Acme', 120]]), rawResult([['Acme', 130]]));
+      const fixture = setup(configWithPeriod, apolloMock);
+      fixture.detectChanges();
+      expect(apolloMock.mutate).toHaveBeenCalledTimes(1);
+      const firstCallFilters = mutateFilters(apolloMock, 0);
+      expect(firstCallFilters[0].value.to).toBe(firstNow.toISOString());
 
-    fixture.componentInstance.refresh();
-    fixture.detectChanges();
+      const laterNow = new Date(2026, 8, 23, 16, 0, 0);
+      vi.setSystemTime(laterNow);
 
-    expect(apolloMock.mutate).toHaveBeenCalledTimes(2);
-    const secondCallFilters = mutateFilters(apolloMock, 1);
-    expect(secondCallFilters).toHaveLength(1);
-    expect(secondCallFilters[0].id).toBe('createdAt');
+      fixture.componentInstance.refresh();
+      fixture.detectChanges();
+
+      expect(apolloMock.mutate).toHaveBeenCalledTimes(2);
+      const secondCallFilters = mutateFilters(apolloMock, 1);
+      expect(secondCallFilters).toHaveLength(1);
+      expect(secondCallFilters[0].id).toBe('createdAt');
+      // Must fail if the widget cached the interval resolved during the first execution.
+      expect(secondCallFilters[0].value.to).toBe(laterNow.toISOString());
+      expect(secondCallFilters[0].value.to).not.toBe(firstCallFilters[0].value.to);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
