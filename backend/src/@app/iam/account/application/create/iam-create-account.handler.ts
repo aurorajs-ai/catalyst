@@ -15,6 +15,7 @@ import { IamCreateAccountPayload } from '@app/iam/account/application/iam-accoun
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { IamGetRolesService } from '@app/iam/role/index.js';
 import {
+  iamCallerManagedBy,
   iamCreatePermissionsFromRoles,
   IamPermissions,
   iamResolveAccountTenants,
@@ -200,6 +201,7 @@ export class IamCreateAccountHandler {
       dApplicationCodes: computedApplicationCodes,
       dPermissions: computedPermissions,
       dTenants: resolvedTenantIds,
+      managedBy: iamCallerManagedBy(handlerMeta) ?? null,
     };
 
     const accountHandlerMeta: HandlerMeta = {
