@@ -22,8 +22,9 @@
  * HR-ACL-001 COMPLY: account from currentAccount, never from payload.
  * HR-FLOWS-001 COMPLY: single composite handler, no duplicated dispatch across transports.
  */
+import { ReportingReport } from '@api/graphql.js';
 import { reportingIsReportVisible } from '@app/reporting/report/shared/index.js';
-import type { ExecuteReportParams, ReportResult } from '@aurora/modules/index.js';
+import type { ExecuteReportParams, ReportResult, ReportSelection } from '@aurora/modules/index.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 
@@ -78,7 +79,11 @@ export class ReportingExecuteReportReportHandler {
       );
     }
 
-    const report = await this.findReportByIdService.main(payload.reportId, undefined, handlerMeta);
+    const report: ReportingReport = await this.findReportByIdService.main(
+      payload.reportId,
+      undefined,
+      handlerMeta,
+    );
 
     if (!report) {
       throw new NotFoundException(REPORT_NOT_FOUND_MESSAGE);
@@ -86,15 +91,18 @@ export class ReportingExecuteReportReportHandler {
 
     const dTenants: string[] = account.dTenants ?? [];
 
-    if (!reportingIsReportVisible(report as any, { id: account.id, dTenants })) {
+    if (!reportingIsReportVisible(report, { id: account.id, dTenants })) {
       // Same message + type as "missing" — execution must not reveal that a
       // report outside the caller's catalog exists (spec: no existence oracle).
       throw new NotFoundException(REPORT_NOT_FOUND_MESSAGE);
     }
 
+    // HR-ACL-001 case 2: `report` is the canonical ReportingReport (@api/graphql) —
+    // consumed directly, no double-cast. `selection` is the one JSON field, narrowed
+    // LOCALLY here (not via a duplicated local interface).
     const result = await this.executeReportService.executeReport(
-      (report as any).definitionKey,
-      (report as any).selection,
+      report.definitionKey,
+      report.selection as ReportSelection,
       {
         dTenants,
         permissions: account.dPermissions?.all ?? [],
@@ -112,10 +120,10 @@ export class ReportingExecuteReportReportHandler {
     // system report) is executed by accounts of DIFFERENT tenants — writing its
     // lastRunAt/lastRowCount would show tenant A's usage to tenant B in the catalog.
     // Skip the dispatch entirely for a shared row; a tenant-scoped row is unaffected.
-    if ((report as any).tenantId != null) {
+    if (report.tenantId != null) {
       const rowCount = 'tooLarge' in result ? 0 : result.rows.length;
       const cacheInput: UpdateExecutionCacheInput = {
-        reportId: (report as any).id,
+        reportId: report.id,
         rowCount,
       };
       // Intentionally not awaited — fire-and-forget; the cache handler logs internally on error
