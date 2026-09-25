@@ -28,7 +28,7 @@ Problema: el PRD ACME (F7, F8, F13) necesita saber qué proveedores están asign
 Evidencia: mapa de huecos del 2026-09-18, ningún pivote entre business-partner y legal-entity. PRD F11 y F13.
 Hecho cuando: business-partner y legal-entity se relacionan n:m con pivote generada y la ficha de cada uno muestra la asignación.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/business-partner
+Test command: pnpm --filter aurora-back test business-partner-portal/business-partner
 
 Files to touch:
 - cliter/business-partner-portal/business-partner.aurora.yaml

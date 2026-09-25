@@ -31,7 +31,7 @@ Problema: los campos no estándar de cada cliente, en ACME el localizador por l�
 Evidencia: decisión del propietario del 2026-09-18; regla de reparto del PDF por código del documento de requisitos de ACME.
 Hecho cuando: cabecera y línea declaran hasCustomFields, el evento factura extraída y el motor de reglas trabajan con esos valores, y el núcleo del portal sigue sin nombrar ningún campo de cliente.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal
+Test command: pnpm --filter aurora-back test business-partner-portal
 
 Files to touch:
 - cliter/business-partner-portal/purchase-invoice-header.aurora.yaml

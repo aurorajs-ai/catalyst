@@ -28,7 +28,7 @@ Problema: la cabecera de factura no puede representar una factura del PRD ACME: 
 Evidencia: cliter/business-partner-portal/purchase-invoice-header.aurora.yaml, 25 propiedades, sin legalEntityId (su descripción lo cita como enlace futuro). PRD sección 2, F6 y F10.
 Hecho cuando: la cabecera regenerada lleva los campos nuevos y conserva el código escrito a mano del módulo. El campo status no se toca: lo cambia la adopción de la máquina de estados.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/purchase-invoice-header
+Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-header
 
 Files to touch:
 - cliter/business-partner-portal/purchase-invoice-header.aurora.yaml

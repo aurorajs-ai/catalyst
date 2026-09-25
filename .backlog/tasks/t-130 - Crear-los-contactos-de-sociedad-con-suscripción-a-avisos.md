@@ -28,7 +28,7 @@ Problema: el PRD ACME (F13) avisa por correo a los contactos de cada sociedad se
 Evidencia: mapa de huecos del 2026-09-18; cliter/business-partner-portal/partner-contact.aurora.yaml cuelga de business-partner. PRD F13.
 Hecho cuando: cada sociedad tiene N contactos y cada contacto declara a qué tipos de aviso se suscribe, dentro del catálogo cerrado del PRD.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/legal-entity-contact
+Test command: pnpm --filter aurora-back test business-partner-portal/legal-entity-contact
 
 Files to touch:
 - cliter/business-partner-portal/legal-entity-contact.aurora.yaml

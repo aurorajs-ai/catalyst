@@ -31,7 +31,7 @@ Problema: el paso final del PRD ACME (F12): una factura en estado listo para env
 Evidencia: PRD ACME F12; SapClient solo lee. El diseño lo fija el spike de la API.
 Hecho cuando: una factura lista llega a SAP, guarda su acuse, pasa a enviada y emite el evento de envío confirmado.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal
+Test command: pnpm --filter aurora-back test business-partner-portal
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria

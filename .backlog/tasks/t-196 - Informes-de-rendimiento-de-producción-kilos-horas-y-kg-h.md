@@ -29,7 +29,7 @@ Evidencia: el PRD del proyecto, sección Informes. No existe ningún cubo sobre 
 Hecho cuando: los tres informes aparecen en el catálogo de informes y devuelven cifras correctas sobre los eventos del rango de fechas elegido.
 Pendiente declarado (no se construye): kg/h neto, solo máquinas y procesos con peso.
 
-Test command: pnpm --filter aurora-back test -- src/@app/production-planning/production-order-position-event/
+Test command: pnpm --filter aurora-back test src/@app/production-planning/production-order-position-event/
 
 Files to touch:
 - backend/src/@app/production-planning/production-order-position-event/infrastructure/cubes/

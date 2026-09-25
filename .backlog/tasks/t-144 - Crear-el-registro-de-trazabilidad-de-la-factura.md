@@ -28,7 +28,7 @@ Problema: el PRD ACME (F14) exige consultar desde la factura todo lo que le ha o
 Evidencia: PRD ACME F14; ningún módulo del portal registra eventos de la factura.
 Hecho cuando: la ficha de la factura muestra una línea de tiempo con todos esos eventos, y el historial de estados viene de la máquina de estados.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/purchase-invoice-trace
+Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-trace
 
 Files to touch:
 - cliter/business-partner-portal/purchase-invoice-trace.aurora.yaml

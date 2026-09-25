@@ -30,7 +30,7 @@ Problema: cada documento recibido debe pasar por el OCR sin bloquear la ingesta 
 Evidencia: PRD ACME F4, clasificación previa con umbral de confianza; el Queue Manager ya ofrece el patrón Processor de BullMQ.
 Hecho cuando: un documento nuevo encola un job que llama al puerto de OCR, guarda la extracción original y clasifica el documento.
 
-Test command: pnpm --filter aurora-back test -- business-partner-portal/supplier-document
+Test command: pnpm --filter aurora-back test business-partner-portal/supplier-document
 
 Files to touch:
 - backend/src/@app/business-partner-portal/supplier-document/
