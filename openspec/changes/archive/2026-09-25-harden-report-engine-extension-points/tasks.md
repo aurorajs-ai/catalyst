@@ -126,5 +126,5 @@ group 11 re-run in full after this group. Each implementation item is preceded b
 
 ## 12. After archive
 
-- [ ] 12.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the declared rule actions (derogate BR-REPORT-001/002, scaffold the eight new rules) and fill their bodies. Verify: `pnpm br:validate` passes.
-- [ ] 12.2 After archive, update the `## Purpose` of `openspec/specs/report-engine/spec.md` (it still describes a Sequelize builder and a `params` field). Verify: `rg -n "Sequelize|params" openspec/specs/report-engine/spec.md` returns nothing.
+- [x] 12.1 After `/opsx:archive`, run `/business-rules:promote` to crystallize the declared rule actions (derogate BR-REPORT-001/002, scaffold the eight new rules) and fill their bodies. Verify: `pnpm br:validate` passes.
+- [x] 12.2 After archive, update the `## Purpose` of `openspec/specs/report-engine/spec.md` (it still describes a Sequelize builder and a `params` field). Verify: `rg -n "Sequelize|params" openspec/specs/report-engine/spec.md` returns nothing.
