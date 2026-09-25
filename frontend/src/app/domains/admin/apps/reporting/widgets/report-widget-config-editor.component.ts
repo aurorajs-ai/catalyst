@@ -61,6 +61,8 @@ import {
   mappingForKind,
   measureColumns,
   periodableFilterDescriptors,
+  pruneMappingDraft,
+  prunePeriodFilters,
   seedMappingDraft,
   validateDraftForKind,
   type ReportWidgetKind,
@@ -590,6 +592,15 @@ export class ReportWidgetConfigEditorComponent {
           return;
         }
         this.probeColumns.set(result.columns);
+        // D7 phase 3 (SPEC CONFORMITY, reconfigure flow): the probe just told us which
+        // columns/filter keys are ACTUALLY valid for this report. A stored column the
+        // probe no longer returns, or a filter key the cube no longer declares as
+        // periodable, must be dropped from the draft NOW — not left stuck forever with
+        // no control to remove it (the validator would otherwise keep rejecting the
+        // draft even after the user picks a fresh valid selection). Never runs before
+        // the probe returns: `result.columns` is the real, current source of truth.
+        this.mapping.update((m) => pruneMappingDraft(this.kind(), m, result.columns));
+        this.filtersByKey.update((f) => prunePeriodFilters(f, report.filterDescriptors ?? []));
       },
       error: () => {
         if (token !== this.probeToken) {

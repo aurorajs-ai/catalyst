@@ -4,12 +4,15 @@
  */
 import type { FilterDescriptor, ReportColumnMeta } from '@aurora';
 import { describe, expect, it } from 'vitest';
+import type { ReportWidgetFilters } from './report-widget-config.types';
 import {
   dimensionColumns,
   emptyMappingDraft,
   mappingForKind,
   measureColumns,
   periodableFilterDescriptors,
+  pruneMappingDraft,
+  prunePeriodFilters,
   seedMappingDraft,
   validateDraftForKind,
 } from './report-widget-editor.derive';
@@ -104,6 +107,77 @@ describe('seedMappingDraft', () => {
     expect(draft.y).toEqual(['billed', 'orders']);
     expect(draft.chartType).toBe('bar');
     expect(draft.columns).toEqual([]);
+  });
+});
+
+// ── pruneMappingDraft / prunePeriodFilters (SPEC CONFORMITY, reconfigure prune) ─
+//
+// A reconfigured widget's stored draft can carry columns/filter keys the probed
+// report no longer returns/declares (a stale column was dropped from the cube,
+// or the report changed). Before this fix these stale selections stayed in the
+// draft forever — the validator kept rejecting the draft and Confirm never
+// re-enabled, even after the user picked a fresh valid column.
+
+describe('pruneMappingDraft', () => {
+  const columns: ReportColumnMeta[] = [
+    { key: 'month', role: 'dimension' },
+    { key: 'billed', role: 'measure' },
+  ];
+
+  it('drops a Value/Table column no longer present in the probed columns', () => {
+    const draft = { ...emptyMappingDraft(), columns: ['billed', 'stale'] };
+    expect(pruneMappingDraft('value', draft, columns).columns).toEqual(['billed']);
+    expect(pruneMappingDraft('table', draft, columns).columns).toEqual(['billed']);
+  });
+
+  it('keeps every Value/Table column that is still present', () => {
+    const draft = { ...emptyMappingDraft(), columns: ['month', 'billed'] };
+    expect(pruneMappingDraft('value', draft, columns).columns).toEqual(['month', 'billed']);
+  });
+
+  it('clears Series x when its column is gone, respecting the DIMENSION role', () => {
+    const draft = { ...emptyMappingDraft(), x: 'stale' };
+    expect(pruneMappingDraft('series', draft, columns).x).toBe('');
+  });
+
+  it('clears Series x when the stored key still exists but is no longer a dimension', () => {
+    // 'billed' exists in `columns` but as a MEASURE — x must stay a dimension.
+    const draft = { ...emptyMappingDraft(), x: 'billed' };
+    expect(pruneMappingDraft('series', draft, columns).x).toBe('');
+  });
+
+  it('keeps Series x when its column is still a dimension', () => {
+    const draft = { ...emptyMappingDraft(), x: 'month' };
+    expect(pruneMappingDraft('series', draft, columns).x).toBe('month');
+  });
+
+  it('drops a Series y column no longer present or no longer a MEASURE', () => {
+    const draft = { ...emptyMappingDraft(), y: ['billed', 'stale', 'month'] };
+    // 'month' exists but is a dimension, not a measure — dropped too.
+    expect(pruneMappingDraft('series', draft, columns).y).toEqual(['billed']);
+  });
+});
+
+describe('prunePeriodFilters', () => {
+  const descriptors: FilterDescriptor[] = [
+    { id: 'createdAt', label: 'Created at', widget: 'dateRange', operators: ['within'] },
+  ];
+
+  it('drops a stored filter key the cube no longer declares as periodable', () => {
+    const filters: ReportWidgetFilters = {
+      createdAt: { mode: 'rolling', amount: 7, unit: 'day' },
+      staleKey: { mode: 'rolling', amount: 1, unit: 'day' },
+    };
+    expect(prunePeriodFilters(filters, descriptors)).toEqual({
+      createdAt: { mode: 'rolling', amount: 7, unit: 'day' },
+    });
+  });
+
+  it('keeps every filter key that is still periodable', () => {
+    const filters: ReportWidgetFilters = {
+      createdAt: { mode: 'calendar', unit: 'month', offset: 0 },
+    };
+    expect(prunePeriodFilters(filters, descriptors)).toEqual(filters);
   });
 });
 

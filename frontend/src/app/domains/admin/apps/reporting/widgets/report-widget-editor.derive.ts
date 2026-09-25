@@ -13,6 +13,7 @@
  */
 import type { FilterDescriptor, ReportColumnMeta, WidgetConfigValidation } from '@aurora';
 import type {
+  ReportWidgetFilters,
   SeriesChartType,
   SeriesWidgetMapping,
   TableWidgetMapping,
@@ -144,4 +145,55 @@ export function seedMappingDraft(
     draft.limit = mapping['limit'];
   }
   return draft;
+}
+
+/**
+ * Prunes a mapping draft against the report's PROBED columns (design D7 phase 3,
+ * reconfigure flow): a column the probe no longer returns must not stay silently
+ * stuck in the draft with no control to remove it. Respects role — a Series `x`
+ * must remain a DIMENSION key, its `y` entries MEASURE keys — so a column that
+ * still exists but changed role is cleared/dropped exactly like a missing one.
+ *
+ * Called once the probe execution for the (possibly preloaded) report returns;
+ * never before, since `columns` would otherwise be the still-empty initial value
+ * and this would wipe every stored selection before the user gets a chance to see it.
+ */
+export function pruneMappingDraft(
+  kind: ReportWidgetKind,
+  draft: ReportWidgetMappingDraft,
+  columns: ReportColumnMeta[],
+): ReportWidgetMappingDraft {
+  const dimensionKeys = new Set(dimensionColumns(columns).map((c) => c.key));
+  const measureKeys = new Set(measureColumns(columns).map((c) => c.key));
+  const anyKey = new Set(columns.map((c) => c.key));
+
+  if (kind === 'value' || kind === 'table') {
+    return { ...draft, columns: draft.columns.filter((key) => anyKey.has(key)) };
+  }
+  // kind === 'series'
+  return {
+    ...draft,
+    x: dimensionKeys.has(draft.x) ? draft.x : '',
+    y: draft.y.filter((key) => measureKeys.has(key)),
+  };
+}
+
+/**
+ * Prunes stored relative-period filters against the report's currently declared
+ * periodable descriptors (design D7/D8, reconfigure flow): a filter key the cube
+ * no longer declares as periodable (renamed, removed, or no longer a `dateRange`
+ * `within` filter) must not stay stuck in the draft with no control to remove it.
+ */
+export function prunePeriodFilters(
+  filters: ReportWidgetFilters,
+  descriptors: FilterDescriptor[],
+): ReportWidgetFilters {
+  const periodableIds = new Set(periodableFilterDescriptors(descriptors).map((d) => d.id));
+  const pruned: ReportWidgetFilters = {};
+  for (const [key, value] of Object.entries(filters)) {
+    if (periodableIds.has(key)) {
+      pruned[key] = value;
+    }
+  }
+  return pruned;
 }
