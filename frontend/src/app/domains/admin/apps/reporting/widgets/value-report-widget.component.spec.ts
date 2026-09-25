@@ -284,4 +284,16 @@ describe('ValueReportWidgetComponent — no sort', () => {
       expect(call.variables.payload.sort).toBeUndefined();
     }
   });
+
+  // Item 4e (SPEC CONFORMITY): "Report widgets execute the report by id" — no test in this
+  // suite previously asserted the WIRE payload actually carries the configured `reportId`
+  // (only the editor's probe execution did, in a different spec file).
+  it('sends the configured reportId in the execution payload', () => {
+    const apolloMock = makeApolloMock(rawResult([['Acme', 120]]));
+    const fixture = setup(baseConfig, apolloMock);
+    fixture.detectChanges();
+
+    const [call] = apolloMock.mutate.mock.calls[0];
+    expect(call.variables.payload.reportId).toBe('r1');
+  });
 });

@@ -69,6 +69,19 @@ describe('resolveRelativePeriod — calendar, offset 0 (current unit to date)', 
     expect(result.to).toBe(now.toISOString());
   });
 
+  // Item 4c (SPEC CONFORMITY): the ONLY prior week-start coverage used a Wednesday `now`.
+  // `getDay()` returns 0 for Sunday, and `startOfWeek`'s `(getDay() + 6) % 7` offset must
+  // still land on the MONDAY OF THE SAME WEEK (the 21st) — not on the Sunday itself (an
+  // off-by-zero that would treat Sunday as its own week start) and not on the FOLLOWING
+  // Monday (an off-by-one in the other direction).
+  it('a Sunday "now" resolves the current week to the Monday of the SAME week (not next Monday)', () => {
+    const now = new Date(2026, 8, 27, 10, 0, 0); // Sun 2026-09-27 10:00 local
+    const result = resolveRelativePeriod({ mode: 'calendar', unit: 'week', offset: 0 }, now);
+
+    expect(result.from).toBe(new Date(2026, 8, 21, 0, 0, 0).toISOString()); // Monday the 21st
+    expect(result.to).toBe(now.toISOString());
+  });
+
   it('current day to date starts at local midnight', () => {
     const now = new Date(2026, 8, 23, 15, 0, 0);
     const result = resolveRelativePeriod({ mode: 'calendar', unit: 'day', offset: 0 }, now);

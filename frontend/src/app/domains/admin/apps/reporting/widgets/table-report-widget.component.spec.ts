@@ -80,6 +80,12 @@ function bodyRowCount(fixture: ComponentFixture<TableReportWidgetComponent>): nu
   return fixture.debugElement.queryAll(By.css('tbody tr')).length;
 }
 
+function bodyRowTexts(fixture: ComponentFixture<TableReportWidgetComponent>): string[] {
+  return fixture.debugElement
+    .queryAll(By.css('tbody tr'))
+    .map((el) => (el.nativeElement.textContent as string).trim());
+}
+
 // ── Columns and row cap ───────────────────────────────────────────────────────
 
 describe('TableReportWidgetComponent — chosen columns and row cap', () => {
@@ -91,6 +97,24 @@ describe('TableReportWidgetComponent — chosen columns and row cap', () => {
   it('shows at most the configured N rows of a larger result', () => {
     const fixture = setup(baseConfig, rawResult(manyRows(40)));
     expect(bodyRowCount(fixture)).toBe(5);
+  });
+
+  // Item 4d (SPEC CONFORMITY): the prior test only asserted the COUNT (5), which would also
+  // pass for the LAST 5 rows or 5 arbitrarily reordered rows. This asserts the actual cell
+  // values, in the report's OWN row order — the spec's "top N", not "any N".
+  it('keeps the FIRST N rows in the report’s own order, not the last N or a reordered slice', () => {
+    const fixture = setup(baseConfig, rawResult(manyRows(40)));
+    const rows = bodyRowTexts(fixture);
+
+    expect(rows).toHaveLength(5);
+    rows.forEach((text, i) => {
+      expect(text).toContain(`Customer ${i}`);
+      expect(text).toContain(`${i * 10}`);
+    });
+    // Rows beyond the first 5 (e.g. the LAST row of the 40) must be absent from the tile.
+    const rendered = rows.join(' | ');
+    expect(rendered).not.toContain('Customer 5');
+    expect(rendered).not.toContain('Customer 39');
   });
 });
 
