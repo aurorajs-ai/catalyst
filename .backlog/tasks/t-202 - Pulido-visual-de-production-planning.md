@@ -4,7 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-09-25 22:49'
-updated_date: '2026-09-25 23:24'
+updated_date: '2026-09-25 23:36'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -30,15 +30,15 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Cada retoque aceptado está anotado en las notas con su commit
+- [x] #1 Cada retoque aceptado está anotado en las notas con su commit
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -51,4 +51,14 @@ c4f062c45 — production-dashboard: por debajo de md la lista de lotes y los eve
 a50f7878c — event-list: por debajo de md, tarjetas con menos relleno, título 16px, contador 20px, botones h-12, producto/lote del título 14px y Sala/Equipo/Lote 12px.
 
 Derivada T-203 (Medium, m-24): el panel del operador muestra los eventos de todos sus lotes vivos sin elegir lote; regla BR-PROD-EVENT-002. No es pulido visual, sale de esta sesión.
+
+e3abdd876 — production-dashboard: en móvil el contenedor pierde su relleno lateral (hlm(listContainerClass('standalone'), 'px-0')); desde sm sigue sm:px-6.
+
+457f00199 — production-dashboard: texto «Selecciona un lote…» centrado.
+
+65f05082a — event-list: en tarjetas terminadas, Peso y Fin en una fila y el motivo (typeStop) debajo.
+
+4d9a40945 — event-list: tabular-nums en el contador en vivo y la duración; font-mono resuelve a la fuente del sistema y el reloj oscilaba.
+
+PR #328 a main: https://github.com/avvale/aurora-catalyst/pull/328. Tests acotados 20 ficheros / 221 en verde; prettier y hr:lint-barrels limpios. Overlay retirado del navegador (annotate-src borrado).
 <!-- SECTION:NOTES:END -->
