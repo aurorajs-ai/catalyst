@@ -65,7 +65,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/application/update/business-partner-portal-update-legal-entity-by-id.service.ts"
     },
     {
-      "integrity": "sha1:98391fc933f075ad971c2f41e494a9645b76c639",
+      "integrity": "sha1:b84d84d35e701acd3a26b368627ca28cff723b6a",
       "path": "backend/src/@app/business-partner-portal/legal-entity/domain/business-partner-portal-legal-entity.field-schema.ts"
     },
     {
@@ -77,7 +77,7 @@
       "path": "backend/src/@app/business-partner-portal/legal-entity/index.ts"
     },
     {
-      "integrity": "sha1:966ec5505f6f5ccf504baf4765a39d8bce761422",
+      "integrity": "sha1:cdcba27c85b386de5d4e9782c7af4cc3486dc67b",
       "path": "backend/src/@app/business-partner-portal/legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-legal-entity.repository.ts"
     },
     {
@@ -125,19 +125,19 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/controllers/business-partner-portal-update-legal-entity-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:14dd6334ed7e451e7f7c1c80a62f8eb2d76ee787",
+      "integrity": "sha1:5b80c4a28d8826f5c68465f9e0c6a71b6ef29791",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:259ff38e251dcd7641d6a8d204f4fa0a37ed61e1",
+      "integrity": "sha1:ca685df00b78b96bdc11170442c900834515ad0a",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-create-legal-entity.dto.ts"
     },
     {
-      "integrity": "sha1:4bb915af4bfcc53a84e1223e3181c9b5f7244846",
+      "integrity": "sha1:9cc6761e84bff411ae029024eeb10fd6bab1707b",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entity-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:60eb22a655bd1fafb322d2e83c440f14b757a752",
+      "integrity": "sha1:7f27820c7b967633c9e7e4c4ff1021bd6e02afac",
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/business-partner-portal-update-legal-entities.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/business-partner-portal/legal-entity/dto/index.ts"
     },
     {
-      "integrity": "sha1:e9b2e7e82ffc6c5798215d1ce1a823ccb59d45dd",
+      "integrity": "sha1:48601f2f530f4505a186cf7e08060466587143a8",
       "path": "backend/src/@api/business-partner-portal/legal-entity/graphql/business-partner-portal-legal-entity.graphql"
     },
     {
@@ -179,6 +179,214 @@
     {
       "integrity": "sha1:973acafa2cc8144744ea2128c052af9cc55f9f6d",
       "path": "backend/src/@api/business-partner-portal/legal-entity/resolvers/business-partner-portal-update-legal-entity-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1a5215bbe295b81942e34564d87797e372871ee9",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/create/business-partner-portal-create-business-partner-legal-entity.handler.ts"
+    },
+    {
+      "integrity": "sha1:3a1a357a26c6e3114d93af5c1b2bc97981f62d92",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/create/business-partner-portal-create-business-partner-legal-entity.service.ts"
+    },
+    {
+      "integrity": "sha1:1592a9b161cadda00f4a74112ce4a76478cb56ad",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/create/business-partner-portal-create-business-partners-legal-entities.handler.ts"
+    },
+    {
+      "integrity": "sha1:0b3fef7136908ff9041393c830d85acbf02da7d0",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/create/business-partner-portal-create-business-partners-legal-entities.service.ts"
+    },
+    {
+      "integrity": "sha1:5cafe459b1890625624fb8b8cee2483977e38e85",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/delete/business-partner-portal-delete-business-partner-legal-entity-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:a4b8a456b873027a37e241e95f4e859635f1134b",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/delete/business-partner-portal-delete-business-partner-legal-entity-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:cc8012d4edb61098798b60cda81e502cd81ce53b",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/delete/business-partner-portal-delete-business-partners-legal-entities.handler.ts"
+    },
+    {
+      "integrity": "sha1:7e39177d0322d5982da4446f1a93608c3bb8ec43",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/delete/business-partner-portal-delete-business-partners-legal-entities.service.ts"
+    },
+    {
+      "integrity": "sha1:842293d7c40881ee6981265ea823c431dd805210",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/find/business-partner-portal-find-business-partner-legal-entity-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:f970e2e0d0da15ce0490234fbd3fba4f07ddf124",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/find/business-partner-portal-find-business-partner-legal-entity-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:7ed4541425f8ddec1c4796ee71b1fcb97548aceb",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/find/business-partner-portal-find-business-partner-legal-entity.handler.ts"
+    },
+    {
+      "integrity": "sha1:51e3291590f5351fcb7bfa202e1a1397a079d2c0",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/find/business-partner-portal-find-business-partner-legal-entity.service.ts"
+    },
+    {
+      "integrity": "sha1:c41f3c38558d753c83806ad0580e94bb5d134df5",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/get/business-partner-portal-get-business-partners-legal-entities.handler.ts"
+    },
+    {
+      "integrity": "sha1:33d3cab0445e127b1a98a533feb1063e4eed1410",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/get/business-partner-portal-get-business-partners-legal-entities.service.ts"
+    },
+    {
+      "integrity": "sha1:81ae7310cb83e77686e0140c4cc933738afbb90c",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/paginate/business-partner-portal-paginate-business-partners-legal-entities.handler.ts"
+    },
+    {
+      "integrity": "sha1:e8d6ac90cfcdad5e7be37b97792586753772e7c6",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/paginate/business-partner-portal-paginate-business-partners-legal-entities.service.ts"
+    },
+    {
+      "integrity": "sha1:90de116ac9b62eaf2abfd3eee09e6650ff9e542c",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/update/business-partner-portal-update-business-partner-legal-entity-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:3e90cb47c3af25c4f2eebdb057feaac9a6c153ff",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/update/business-partner-portal-update-business-partner-legal-entity-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:078d55df8f143409fff9bcee43351730eb0b1e8f",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/update/business-partner-portal-update-business-partners-legal-entities.handler.ts"
+    },
+    {
+      "integrity": "sha1:33894f5d16dcae78108acc4febd8d03365cde8fa",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/application/update/business-partner-portal-update-business-partners-legal-entities.service.ts"
+    },
+    {
+      "integrity": "sha1:c34084ec6d814bbe64c765b32fb75f9d205eba90",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/domain/business-partner-portal-business-partner-legal-entity.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:ba788c99ddbdb6ef8a32811b6dcb7b948e4131fe",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:71571d79a046328a7c2fce6f6746151a2ce44917",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/index.ts"
+    },
+    {
+      "integrity": "sha1:ef2db6ce5da75c60a9d67df7aff8acc23334d481",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-business-partner-legal-entity.repository.ts"
+    },
+    {
+      "integrity": "sha1:5ee2c4933047a1ac7caf0fb7752b3d64d6ab95a2",
+      "path": "backend/src/@app/business-partner-portal/business-partner-legal-entity/infrastructure/drizzle/business-partner-portal-drizzle-business-partner-legal-entity.schema.ts"
+    },
+    {
+      "integrity": "sha1:bd8ab084a8c6427a25cc0d2b9a79aae17e35dd52",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-create-business-partner-legal-entity.controller.ts"
+    },
+    {
+      "integrity": "sha1:d0611720d31787b4652fa3de826c866812c557d5",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-create-business-partners-legal-entities.controller.ts"
+    },
+    {
+      "integrity": "sha1:77c4800e0b924bd7c6820145407ad0e7b4dedf31",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-delete-business-partner-legal-entity-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:b757277ad4db02c5d98a5cc66ac3b631fe2b19ba",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-delete-business-partners-legal-entities.controller.ts"
+    },
+    {
+      "integrity": "sha1:7404d6f691fda790e05b92b9b4a2bfcee3283be2",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-find-business-partner-legal-entity-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:a1e75abff5fdc56f68b650d3cb7f5a0380ba1847",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-find-business-partner-legal-entity.controller.ts"
+    },
+    {
+      "integrity": "sha1:c063623cecd1d3d74afb4aa0952e4eabffbd5f52",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-get-business-partners-legal-entities.controller.ts"
+    },
+    {
+      "integrity": "sha1:99f78bd804ee6a5ae60ee6a2f659df23127e8fd6",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-paginate-business-partners-legal-entities.controller.ts"
+    },
+    {
+      "integrity": "sha1:62e5c1897bccb45c10add76caa5fb9d75f2c36cd",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-update-business-partner-legal-entity-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:0034b79b46ee56edfd205892b0cfe81eb67f94bf",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/controllers/business-partner-portal-update-business-partners-legal-entities.controller.ts"
+    },
+    {
+      "integrity": "sha1:ef5b31031acf1c633e43870c9732b09bcc9106ec",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/dto/business-partner-portal-business-partner-legal-entity.dto.ts"
+    },
+    {
+      "integrity": "sha1:14ce298029a7cc4bbf3a35897ec5acfd31aca894",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/dto/business-partner-portal-create-business-partner-legal-entity.dto.ts"
+    },
+    {
+      "integrity": "sha1:97392239561c14f0cf7b076ec0ce5e64c4f29897",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/dto/business-partner-portal-update-business-partner-legal-entity-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:1a7190d241d7660a4c7e5a5442f9f4a35131a137",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/dto/business-partner-portal-update-business-partners-legal-entities.dto.ts"
+    },
+    {
+      "integrity": "sha1:f0246f314474e02df8c0d602035374c6c10d0ace",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:57c2487a1815bd461336515cb477549ac37fcc9d",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/graphql/business-partner-portal-business-partner-legal-entity.graphql"
+    },
+    {
+      "integrity": "sha1:c2768ba5d88881ac2d761eafd60741541ae20d3c",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/index.ts"
+    },
+    {
+      "integrity": "sha1:60af1b55b86582a27f11ded6dd14be52415d57d0",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-create-business-partner-legal-entity.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f10dda218f1f829a6e5b3885e66ce07e4a679eee",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-create-business-partners-legal-entities.resolver.ts"
+    },
+    {
+      "integrity": "sha1:648a89eee1a4ada8eebc29567b5fbc5c685af345",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-delete-business-partner-legal-entity-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:187b974fcb41f15ab056490e4c1537a9730d93af",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-delete-business-partners-legal-entities.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2e051fec19bf7a5f773260ccca55fd3c2472c812",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-find-business-partner-legal-entity-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:384f53b2fae2f9802b02870c715cd5f87eba2b2b",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-find-business-partner-legal-entity.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d6fdd90084bb493dc10a07d40bdb115698f8e0fe",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-get-business-partners-legal-entities.resolver.ts"
+    },
+    {
+      "integrity": "sha1:033c2d6780e0565aa7238264394aac31a6b5511f",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-paginate-business-partners-legal-entities.resolver.ts"
+    },
+    {
+      "integrity": "sha1:12b35472c2fd4f309633e2b945a32d2fc1e2af6b",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-update-business-partner-legal-entity-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a62003e3f00ed43c4072fc745b6607b9efb99980",
+      "path": "backend/src/@api/business-partner-portal/business-partner-legal-entity/resolvers/business-partner-portal-update-business-partners-legal-entities.resolver.ts"
     }
   ],
   "version": "0.2.0"

@@ -36,7 +36,8 @@
       "PARTNER": "Socio",
       "OTHER": "Otro"
     },
-    "Website": "Sitio web"
+    "Website": "Sitio web",
+    "LegalEntities": "LegalEntities"
   },
   "operation-type": {
     "Code": "Código",
@@ -363,6 +364,7 @@
     "LegalEntityDetailsDescription": "Rellena la información de la sociedad.",
     "NoLegalEntitiesFound": "No se encontraron sociedades.",
     "ConfigurationIncomplete": "Configuración incompleta",
-    "ConfigurationIncompleteDescription": "A esta sociedad le falta el código de sociedad SAP, la dirección del buzón de recepción o sus credenciales. El proceso automático de ingesta de facturas la omitirá hasta que se complete la configuración."
+    "ConfigurationIncompleteDescription": "A esta sociedad le falta el código de sociedad SAP, la dirección del buzón de recepción o sus credenciales. El proceso automático de ingesta de facturas la omitirá hasta que se complete la configuración.",
+    "BusinessPartners": "BusinessPartners"
   }
 }

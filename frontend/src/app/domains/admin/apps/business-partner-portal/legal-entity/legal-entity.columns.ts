@@ -248,5 +248,26 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       exportable: true,
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
+    {
+      accessorFn: (row) =>
+        (row.businessPartners ?? [])
+          .map((businessPartner) => businessPartner?.tin)
+          .filter(Boolean)
+          .join(', '),
+      id: 'businessPartners.tin',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'businessPartners' },
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.BusinessPartners') ??
+        'BusinessPartners',
+      header: () =>
+        translator?.translate('business-partner-portal.legal-entity.BusinessPartners') ??
+        'BusinessPartners',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

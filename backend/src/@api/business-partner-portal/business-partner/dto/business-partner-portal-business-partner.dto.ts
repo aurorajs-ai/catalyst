@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
+import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeDto } from '@api/business-partner-portal/payment-collection-mode/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
@@ -104,6 +105,13 @@ export class BusinessPartnerPortalBusinessPartnerDto {
       'One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.',
   })
   paymentCollectionModes?: WrapperType<BusinessPartnerPortalPaymentCollectionModeDto>[];
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalLegalEntityDto],
+    description:
+      "Many-to-many relationship with the legal entities (companies of the holding) this supplier is assigned to. SAP owns the assignment: the daily provider sync (F11) casts each business partner's SAP company codes against this bounded context's legal entities and writes this pivot. The \"supplier belongs to legal entity\" condition of the invoice rules engine (F7/F8) and the company's own configuration screen (F13) both read it. Managed through the business_partner_portal_business_partner_legal_entity pivot table. NULL or empty indicates the supplier has not been assigned to any company yet.",
+  })
+  legalEntities?: WrapperType<BusinessPartnerPortalLegalEntityDto>[];
 
   @ApiProperty({
     type: Object,
