@@ -77,16 +77,21 @@ type ValueWidgetState =
 
 /**
  * Builds the display cells for the configured row, computing a delta for every
- * MEASURE column when a comparison row is available. Pure — no DI.
+ * MEASURE column when a comparison row is available. The comparison row's
+ * value is looked up by column KEY in `compareColumns` — never by the primary
+ * row's index — so a comparison result with a different column order still
+ * yields the correct previous value. Pure — no DI.
  */
 function buildCells(
   cfg: ValueWidgetConfig,
   columns: ReportColumnMeta[],
   row: unknown[],
   compareRow: unknown[] | null,
+  compareColumns: ReportColumnMeta[] | null,
 ): ValueCell[] {
   const indexByKey = new Map(columns.map((c, i) => [c.key, i]));
   const metaByKey = new Map(columns.map((c) => [c.key, c]));
+  const compareIndexByKey = new Map((compareColumns ?? []).map((c, i) => [c.key, i]));
 
   return cfg.mapping.columns.map((key) => {
     const idx = indexByKey.get(key);
@@ -94,16 +99,58 @@ function buildCells(
     const meta = metaByKey.get(key);
 
     let delta: number | null = null;
-    if (meta?.role === 'measure' && compareRow && idx !== undefined) {
-      const current = typeof value === 'number' ? value : Number(value);
-      const previous = Number(compareRow[idx]);
-      if (Number.isFinite(current) && Number.isFinite(previous) && previous !== 0) {
-        delta = ((current - previous) / previous) * 100;
+    if (meta?.role === 'measure' && compareRow) {
+      const compareIdx = compareIndexByKey.get(key);
+      if (compareIdx !== undefined) {
+        const current = typeof value === 'number' ? value : Number(value);
+        const previous = Number(compareRow[compareIdx]);
+        if (Number.isFinite(current) && Number.isFinite(previous) && previous !== 0) {
+          delta = ((current - previous) / previous) * 100;
+        }
       }
     }
 
     return { key, label: meta?.label ?? key, value, delta };
   });
+}
+
+/**
+ * Finds the comparison result's row that represents the SAME entity as the
+ * primary `row`, matched by every DIMENSION column of the primary result
+ * (looked up by key in the comparison result's own columns — never by
+ * position, since the previous period can return rows in a different order
+ * or omit an entity entirely). When the primary result has no dimension
+ * columns (an ungrouped report), there is nothing to match on: fall back to
+ * `rowIndex`, the same row picked from the primary result. Returns `null`
+ * when no matching row exists (comparison unavailable). Pure — no DI.
+ */
+function findComparisonRow(
+  primaryColumns: ReportColumnMeta[],
+  primaryRow: unknown[],
+  comparisonResult: { columns: ReportColumnMeta[]; rows: unknown[][] },
+  rowIndex: number,
+): unknown[] | null {
+  const dimensionKeys = primaryColumns.filter((c) => c.role === 'dimension').map((c) => c.key);
+  if (dimensionKeys.length === 0) {
+    return comparisonResult.rows[rowIndex] ?? null;
+  }
+
+  const primaryIndexByKey = new Map(primaryColumns.map((c, i) => [c.key, i]));
+  const comparisonIndexByKey = new Map(comparisonResult.columns.map((c, i) => [c.key, i]));
+  const dimensionMatchers = dimensionKeys.map((key) => ({
+    primaryIdx: primaryIndexByKey.get(key),
+    comparisonIdx: comparisonIndexByKey.get(key),
+  }));
+
+  const match = comparisonResult.rows.find((candidateRow) =>
+    dimensionMatchers.every(
+      ({ primaryIdx, comparisonIdx }) =>
+        primaryIdx !== undefined &&
+        comparisonIdx !== undefined &&
+        candidateRow[comparisonIdx] === primaryRow[primaryIdx],
+    ),
+  );
+  return match ?? null;
 }
 
 @Component({
@@ -126,14 +173,16 @@ function buildCells(
             class="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
           >
             <span>{{ t('reporting.widgetState.OutOfDate') }}</span>
-            <button
-              data-testid="reconfigure-button"
-              type="button"
-              class="text-primary underline"
-              (click)="onReconfigure()"
-            >
-              {{ t('reporting.widgetState.Reconfigure') }}
-            </button>
+            @if (reconfigure()) {
+              <button
+                data-testid="reconfigure-button"
+                type="button"
+                class="text-primary underline"
+                (click)="onReconfigure()"
+              >
+                {{ t('reporting.widgetState.Reconfigure') }}
+              </button>
+            }
           </div>
         }
         @case ('not-found') {
@@ -325,7 +374,7 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
           if (!compare) {
             this._state.set({
               kind: 'data',
-              cells: buildCells(cfg, result.columns, row, null),
+              cells: buildCells(cfg, result.columns, row, null, null),
               comparisonUnavailable: false,
             });
             return;
@@ -342,16 +391,27 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
                 if (isTooLargeResult(comparisonResult)) {
                   this._state.set({
                     kind: 'data',
-                    cells: buildCells(cfg, result.columns, row, null),
+                    cells: buildCells(cfg, result.columns, row, null, null),
                     comparisonUnavailable: true,
                   });
                   return;
                 }
-                const compareRow = comparisonResult.rows[cfg.mapping.rowIndex] ?? null;
+                const compareRow = findComparisonRow(
+                  result.columns,
+                  row,
+                  comparisonResult,
+                  cfg.mapping.rowIndex,
+                );
                 this._state.set({
                   kind: 'data',
-                  cells: buildCells(cfg, result.columns, row, compareRow),
-                  comparisonUnavailable: false,
+                  cells: buildCells(
+                    cfg,
+                    result.columns,
+                    row,
+                    compareRow,
+                    compareRow ? comparisonResult.columns : null,
+                  ),
+                  comparisonUnavailable: compareRow === null,
                 });
               },
               // The comparison run failing does not invalidate the primary value — show it
@@ -360,7 +420,7 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
               error: () => {
                 this._state.set({
                   kind: 'data',
-                  cells: buildCells(cfg, result.columns, row, null),
+                  cells: buildCells(cfg, result.columns, row, null, null),
                   comparisonUnavailable: true,
                 });
               },
