@@ -1,10 +1,10 @@
 ---
 id: T-131
 title: Crear la relación proveedor-sociedad del portal
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-25 08:28'
+updated_date: '2026-09-25 08:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -65,4 +65,24 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 PR 320 abierta a main. Evidencia de los criterios. 1: business-partner.aurora.yaml y legal-entity.aurora.yaml declaran la pivote business-partner-legal-entity con el canon de iam/role, validados con ajv contra aurora-2.0.json. 2: los handlers de business-partner y la provision IAM quedan intactos; e2e business-partner-portal-iam-provisioning 29 de 29 aserciones en verde. 3: catalyst origin list da 0 pendientes, migracion 20260925075840_add-business-partner-legal-entity-pivot y pnpm db:check sin drift. Puertas: security-review, judgment-day con dos jueces y code-review medium; unico hallazgo confirmado, etiquetas i18n sin traducir, corregido en la rama. Riesgo aceptado para decidir al configurar el rol del portal: TenantConstraint solo filtra la raiz, asi que una lectura de partner-contact con relaciones anidadas via legalEntities y businessPartners alcanzaria proveedores de otros tenants que comparten sociedad. Hoy ningun rol de portal tiene partnerContact.get.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #320
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-25 08:37
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
