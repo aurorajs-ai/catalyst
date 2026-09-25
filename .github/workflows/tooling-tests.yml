@@ -99,6 +99,9 @@ jobs:
       - name: Release helpers
         run: pnpm test:release-helpers
 
+      - name: Dev ports
+        run: pnpm test:dev-ports
+
       - name: Cross-side contracts
         run: pnpm test:contracts
 
