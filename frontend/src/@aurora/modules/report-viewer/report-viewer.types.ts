@@ -26,8 +26,8 @@ export type ColumnDisplayType = 'BOOLEAN' | 'DATE' | 'ENUM' | 'NUMBER' | 'STRING
  * referenced by name via `cellRenderer`.
  *
  * Excluded fields and rationale:
- * - `hidden`: not a real `DataTableColumnDef` field and not wired to anything —
- *   the actual mechanism is the table's `columnVisibility` (out of scope here).
+ * - `hidden`: removed — was never a `DataTableColumnDef` field and was never wired.
+ *   The real mechanism is the table's `columnVisibility` (out of scope). Dead hint.
  * - `relation`: not applicable to reports. Report rows are positional `unknown[][]`
  *   with engine-assigned accessors by index; there is no Sequelize `include` to derive.
  * - `sticky`: deferred — depends on the column-pinning quirk; add when a wide report needs it.

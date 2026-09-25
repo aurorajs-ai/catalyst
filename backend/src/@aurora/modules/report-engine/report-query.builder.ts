@@ -147,8 +147,8 @@ export class ReportQueryBuilder {
 
     const dimColumns: ColumnMeta[] = selection.dimensions.map((key) => {
       const dim = dimsByKey.get(key);
-      // label is resolved from display.label — there is no top-level label field;
-      // all presentational config lives in `display`.
+      // label is resolved from display.label; the top-level label field was removed
+      // (design correction: all presentational config lives in display).
       const dimMeta: ColumnMeta = {
         key,
         type: 'dimension' as const,
@@ -162,7 +162,7 @@ export class ReportQueryBuilder {
 
     const measureColumns: ColumnMeta[] = selection.measures.map((key) => {
       const measure = measuresByKey.get(key);
-      // label is resolved from display.label — there is no top-level label field.
+      // label is resolved from display.label; the top-level label field was removed.
       const measureMeta: ColumnMeta = {
         key,
         type: 'measure' as const,
