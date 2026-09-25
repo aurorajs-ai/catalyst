@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 26,
-  "totalRules": 102,
-  "activeRules": 89,
+  "totalRules": 105,
+  "activeRules": 92,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -668,6 +668,42 @@
     "BR-DASHBOARD-LAYOUT-001": {
       "id": "BR-DASHBOARD-LAYOUT-001",
       "title": "Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno",
+      "filePath": "cliter/dashboard/business-rules/layout.md",
+      "bounded_contexts": [
+        "dashboard"
+      ],
+      "aggregates": [
+        "dashboard/layout"
+      ],
+      "paths": [
+        "cliter/dashboard/layout.aurora.yaml",
+        "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
+        "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
+        "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
+        "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts"
+      ],
+      "keywords": [
+        "account XOR role",
+        "accountId roleId",
+        "propietario mutuamente excluyente",
+        "mutually exclusive owner",
+        "invariante de propietario",
+        "owner invariant",
+        "DashboardLayout",
+        "assertXorOwner",
+        "xorOwnerViolation",
+        "BadRequestException",
+        "FKs nullable",
+        "nullable foreign keys",
+        "role-template diferido"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-22"
+    },
+    "BR-DASHBOARD-LAYOUT-002": {
+      "id": "BR-DASHBOARD-LAYOUT-002",
+      "title": "El dashboard guarda y devuelve la config de un widget sin interpretarla",
       "filePath": "cliter/dashboard/business-rules/layout.md",
       "bounded_contexts": [
         "dashboard"
@@ -5315,6 +5351,148 @@
       "severity": "blocking",
       "last_updated": "2026-09-25"
     },
+    "BR-REPORT-013": {
+      "id": "BR-REPORT-013",
+      "title": "Un widget de informe no muestra datos con una config inválida",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@app/reporting/shared/**",
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@app/iam/shared/cubes/**",
+        "backend/src/@api/reporting/report/**",
+        "backend/src/@api/iam/iam.module.ts",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report",
+        "ejecución por instancia",
+        "execute by instance",
+        "reportId",
+        "definitionKey",
+        "visibilidad de informe",
+        "report visibility",
+        "operador de filtro",
+        "filter operator",
+        "filtro declarado",
+        "declared filter",
+        "within",
+        "dateRange",
+        "merge de selección",
+        "selection merge",
+        "registro único de cubos",
+        "single cube registry",
+        "forFeature",
+        "forRoot",
+        "cubo huérfano",
+        "orphan report",
+        "caché de ejecución",
+        "execution cache",
+        "lastRunAt",
+        "lastRowCount",
+        "medida ratio",
+        "ratio measure",
+        "NULLIF",
+        "cardinalidad",
+        "cardinality guard"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-25"
+    },
+    "BR-REPORT-014": {
+      "id": "BR-REPORT-014",
+      "title": "Un periodo relativo se resuelve en cada ejecución, en hora local",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@app/reporting/shared/**",
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@app/iam/shared/cubes/**",
+        "backend/src/@api/reporting/report/**",
+        "backend/src/@api/iam/iam.module.ts",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report",
+        "ejecución por instancia",
+        "execute by instance",
+        "reportId",
+        "definitionKey",
+        "visibilidad de informe",
+        "report visibility",
+        "operador de filtro",
+        "filter operator",
+        "filtro declarado",
+        "declared filter",
+        "within",
+        "dateRange",
+        "merge de selección",
+        "selection merge",
+        "registro único de cubos",
+        "single cube registry",
+        "forFeature",
+        "forRoot",
+        "cubo huérfano",
+        "orphan report",
+        "caché de ejecución",
+        "execution cache",
+        "lastRunAt",
+        "lastRowCount",
+        "medida ratio",
+        "ratio measure",
+        "NULLIF",
+        "cardinalidad",
+        "cardinality guard"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-25"
+    },
     "BR-SAP-EVENT-LOG-001": {
       "id": "BR-SAP-EVENT-LOG-001",
       "title": "El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter).",
@@ -5654,7 +5832,8 @@
       "BR-COMMON-LANG-002"
     ],
     "dashboard": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "hub": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -5786,7 +5965,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "sap-integration": [
       "BR-SAP-EVENT-LOG-001"
@@ -5828,7 +6009,8 @@
       "BR-COMMON-LANG-002"
     ],
     "dashboard/layout": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "hub/app-account": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -6078,7 +6260,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
@@ -6696,43 +6880,56 @@
       "BR-COMMON-LANG-002"
     ],
     "account xor role": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "accountid roleid": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "propietario mutuamente excluyente": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "mutually exclusive owner": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "invariante de propietario": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "owner invariant": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "dashboardlayout": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "assertxorowner": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "xorownerviolation": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "badrequestexception": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "fks nullable": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "nullable foreign keys": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "role-template diferido": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "preferencia de launchpad": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -7851,7 +8048,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "hasaddchildtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -8891,7 +9090,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "scoping por tenant": [
       "BR-REPORT-001",
@@ -8905,7 +9106,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "whitelist de cubo": [
       "BR-REPORT-001",
@@ -8919,7 +9122,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cube whitelist": [
       "BR-REPORT-001",
@@ -8933,7 +9138,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "selección": [
       "BR-REPORT-001",
@@ -8947,7 +9154,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "selection": [
       "BR-REPORT-001",
@@ -8961,7 +9170,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "modo cliente": [
       "BR-REPORT-001",
@@ -8975,7 +9186,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "client mode": [
       "BR-REPORT-001",
@@ -8989,7 +9202,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cap de filas": [
       "BR-REPORT-001",
@@ -9003,7 +9218,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "row cap": [
       "BR-REPORT-001",
@@ -9017,7 +9234,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "resultado demasiado amplio": [
       "BR-REPORT-001",
@@ -9031,7 +9250,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "report engine": [
       "BR-REPORT-001",
@@ -9045,7 +9266,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "motor de reportes": [
       "BR-REPORT-001",
@@ -9059,7 +9282,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "ejecución de reporte": [
       "BR-REPORT-001",
@@ -9073,7 +9298,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "report": [
       "BR-REPORT-001",
@@ -9087,7 +9314,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "ejecución por instancia": [
       "BR-REPORT-001",
@@ -9101,7 +9330,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "execute by instance": [
       "BR-REPORT-001",
@@ -9115,7 +9346,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "reportid": [
       "BR-REPORT-001",
@@ -9129,7 +9362,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "definitionkey": [
       "BR-REPORT-001",
@@ -9143,7 +9378,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "visibilidad de informe": [
       "BR-REPORT-001",
@@ -9157,7 +9394,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "report visibility": [
       "BR-REPORT-001",
@@ -9171,7 +9410,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "operador de filtro": [
       "BR-REPORT-001",
@@ -9185,7 +9426,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "filter operator": [
       "BR-REPORT-001",
@@ -9199,7 +9442,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "filtro declarado": [
       "BR-REPORT-001",
@@ -9213,7 +9458,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "declared filter": [
       "BR-REPORT-001",
@@ -9227,7 +9474,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "within": [
       "BR-REPORT-001",
@@ -9241,7 +9490,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "daterange": [
       "BR-REPORT-001",
@@ -9255,7 +9506,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "merge de selección": [
       "BR-REPORT-001",
@@ -9269,7 +9522,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "selection merge": [
       "BR-REPORT-001",
@@ -9283,7 +9538,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "registro único de cubos": [
       "BR-REPORT-001",
@@ -9297,7 +9554,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "single cube registry": [
       "BR-REPORT-001",
@@ -9311,7 +9570,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "forfeature": [
       "BR-REPORT-001",
@@ -9325,7 +9586,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "forroot": [
       "BR-REPORT-001",
@@ -9339,7 +9602,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cubo huérfano": [
       "BR-REPORT-001",
@@ -9353,7 +9618,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "orphan report": [
       "BR-REPORT-001",
@@ -9367,7 +9634,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "caché de ejecución": [
       "BR-REPORT-001",
@@ -9381,7 +9650,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "execution cache": [
       "BR-REPORT-001",
@@ -9395,7 +9666,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "lastrunat": [
       "BR-REPORT-001",
@@ -9409,7 +9682,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "lastrowcount": [
       "BR-REPORT-001",
@@ -9423,7 +9698,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "medida ratio": [
       "BR-REPORT-001",
@@ -9437,7 +9714,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "ratio measure": [
       "BR-REPORT-001",
@@ -9451,7 +9730,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "nullif": [
       "BR-REPORT-001",
@@ -9465,7 +9746,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cardinalidad": [
       "BR-REPORT-001",
@@ -9479,7 +9762,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cardinality guard": [
       "BR-REPORT-001",
@@ -9493,7 +9778,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "registro durable de eventos": [
       "BR-SAP-EVENT-LOG-001"
@@ -9810,31 +10097,36 @@
     {
       "pattern": "cliter/dashboard/layout.aurora.yaml",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
@@ -11203,7 +11495,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11238,7 +11532,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11255,7 +11551,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11272,7 +11570,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11289,7 +11589,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11306,7 +11608,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11323,7 +11627,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11340,7 +11646,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {

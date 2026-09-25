@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **102**
-  - Activas: 89
+- Reglas totales: **105**
+  - Activas: 92
   - Derogadas: 13
   - Propuestas: 0
 - Archivos: 26
@@ -28,6 +28,7 @@
 | `BR-COMMON-LANG-001` | Los UUIDs del catálogo de idiomas son estables e inmutables | common | lang | `active` | `blocking` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-COMMON-LANG-002` | `environment.lang` gobierna los idiomas de la instalación en build-time | common | lang | `active` | `informational` | 2026-07-17 | [link](../../cliter/common/business-rules/lang.md) |
 | `BR-DASHBOARD-LAYOUT-001` | Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
+| `BR-DASHBOARD-LAYOUT-002` | El dashboard guarda y devuelve la config de un widget sin interpretarla | dashboard | layout | `active` | `blocking` | 2026-06-22 | [link](../../cliter/dashboard/business-rules/layout.md) |
 | `BR-HUB-APP-001` | Provisión OAuth atómica al registrar un HubApp | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-09-03 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-002` | El create-app del HUB es el único dueño de la provisión OAuth de satélites | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `derogated` | `blocking` | 2026-09-03 | [link](../../cliter/hub/business-rules/app.md) |
 | `BR-HUB-APP-003` | El secret de OAuthApplication se genera en backend y se expone una sola vez | hub, o-auth, iam | app, application, client, application-client, bounded-context, permission | `active` | `blocking` | 2026-09-03 | [link](../../cliter/hub/business-rules/app.md) |
@@ -103,6 +104,8 @@
 | `BR-REPORT-010` | Un cubo solo es descubrible si su BC lo contribuye con `ReportEngineModule.forFeature`; el registro único reúne todas las contribuciones en el arranque y rechaza dos cubos con la misma `key` aunque vengan de BCs distintos. | reporting | report | `active` | `blocking` | 2026-09-25 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-011` | Una fila de informe compartida (`tenantId` nulo, como los informes de sistema) nunca recibe la caché de ejecución (`lastRunAt`, `lastRowCount`), para no exponer el uso de un tenant a otro. | reporting | report | `active` | `blocking` | 2026-09-25 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-012` | Una medida `ratio` compila `numerador / NULLIF(denominador, 0)` sobre dos medidas `aggregate` y se valida contra el guard de cardinalidad a través de sus medidas base. | reporting | report | `active` | `blocking` | 2026-09-25 | [link](../../cliter/reporting/business-rules/report.md) |
+| `BR-REPORT-013` | Un widget de informe no muestra datos con una config inválida | reporting | report | `active` | `blocking` | 2026-09-25 | [link](../../cliter/reporting/business-rules/report.md) |
+| `BR-REPORT-014` | Un periodo relativo se resuelve en cada ejecución, en hora local | reporting | report | `active` | `blocking` | 2026-09-25 | [link](../../cliter/reporting/business-rules/report.md) |
 | `BR-REPORT-CATEGORY-001` | El color de una categoría debe ser un hex RGB válido (#rrggbb) | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-CATEGORY-002` | El nombre de una categoría debe ser único | reporting | report-category | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-category.md) |
 | `BR-REPORT-FAVORITE-001` | El favorito de un reporte pertenece exclusivamente a la cuenta del JWT | reporting | report-favorite | `active` | `blocking` | 2026-07-02 | [link](../../cliter/reporting/business-rules/report-favorite.md) |
