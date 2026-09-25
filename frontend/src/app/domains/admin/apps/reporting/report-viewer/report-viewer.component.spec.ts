@@ -196,6 +196,40 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(lastCall.pagination?.page).toBe(2);
     });
 
+    it('the table pageSize equals the initial fetch pageSize, and page 2 requests the SAME pageSize (offset = pageSize)', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      const initialPageSize = spy.calls[0].pagination?.pageSize;
+      expect(initialPageSize).toBeDefined();
+
+      const binding = component['tableBinding']() as unknown as {
+        table: { setPageIndex: (i: number) => void };
+        state: () => { pagination: { pageSize: number } };
+      };
+      // The table's own pagination state must already match the pageSize used to
+      // fetch page 1 — otherwise TanStack starts life on a different page size than
+      // the data it was seeded with.
+      expect(binding.state().pagination.pageSize).toBe(initialPageSize);
+
+      // TanStack pageIndex is 0-based — pageIndex 1 is the SECOND page.
+      binding.table.setPageIndex(1);
+      await runEffectsAndFlush();
+
+      const secondCall = spy.calls[spy.calls.length - 1];
+      // Page 2's pageSize must equal page 1's — otherwise the implied offset
+      // (pageIndex * pageSize) does not equal the number of rows already fetched,
+      // producing an overlapping or duplicate page.
+      expect(secondCall.pagination?.pageSize).toBe(initialPageSize);
+      expect(secondCall.pagination?.page).toBe(2);
+    });
+
     it('a sort change resets the page to 1, even from page 2', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);

@@ -16,6 +16,15 @@ export interface ExecuteReportParams {
 export type ExecuteReportFn = (params: ExecuteReportParams) => Observable<ReportResultFE>;
 
 /**
+ * Single source of truth for the server-mode page size: the initial/Apply fetch
+ * (below) and the table's own pagination state (`usePaginatedDataTable`'s
+ * `defaultPageSize` in `ReportViewerComponent`) MUST agree, or the table starts
+ * on a page size different from the one page 1 was fetched with, and page 2
+ * re-requests rows already shown on page 1.
+ */
+export const REPORT_DEFAULT_PAGE_SIZE = 20;
+
+/**
  * Fetch adapter for the report viewer (T11).
  *
  * - Client mode: single fetch, page/sort changes do NOT re-fetch (TanStack handles in-memory).
@@ -55,7 +64,7 @@ export class ReportFetchAdapter {
     if (!this._executeFn || !this._report) return null;
 
     const params: ExecuteReportParams = {
-      pagination: { page: 1, pageSize: 20 },
+      pagination: { page: 1, pageSize: REPORT_DEFAULT_PAGE_SIZE },
       sort: [],
       filters: [],
       ...extraParams,
