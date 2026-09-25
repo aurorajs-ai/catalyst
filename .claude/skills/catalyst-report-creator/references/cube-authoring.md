@@ -315,8 +315,12 @@ registers it".
 
 ## 12. Verify
 
-Boot the backend (`pnpm --filter aurora-back start:dev`): registration validates
-`tenantColumns` and every `systemReports` selection fail-fast, then the seed logs the
-created instances. Run the reporting suites
+Boot the backend (`pnpm --filter aurora-back start:dev`): registration validates key
+uniqueness, ratio measure references, declared filters, and every `systemReports` selection
+fail-fast, then the seed logs the created instances. `tenantColumns` is NOT part of this
+validation (Non-Goal) — a cube with a wrong or missing tenant predicate boots cleanly and
+looks correct until it leaks or over-filters data. Verify every table with a tenant column
+by hand against the owning BC's model before registering the cube; review is the control
+here, not boot validation. Run the reporting suites
 (`pnpm --filter aurora-back test -- src/@aurora/modules/report-engine/ src/@app/reporting/`)
 and execute the report from `/reporting` to smoke the real SQL against real data.
