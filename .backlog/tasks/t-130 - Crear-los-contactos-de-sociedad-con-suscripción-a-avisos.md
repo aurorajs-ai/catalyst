@@ -1,10 +1,10 @@
 ---
 id: T-130
 title: Crear los contactos de sociedad con suscripción a avisos
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-18 20:30'
+updated_date: '2026-09-25 07:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,7 +18,7 @@ documentation:
   - PRD del portal
 priority: medium
 type: feature
-ordinal: 8001
+ordinal: 1000
 ---
 
 ## Description
