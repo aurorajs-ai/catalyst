@@ -227,7 +227,7 @@ import { EventListComponent } from './event-list.component';
                 name="lucideClipboardList"
                 class="mb-3 text-6xl opacity-40"
               />
-              <p class="text-xl font-semibold">
+              <p class="text-center text-xl font-semibold">
                 {{ t('production-planning.dashboard.SelectABatch') }}
               </p>
             </div>
