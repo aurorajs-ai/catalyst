@@ -4,7 +4,7 @@ title: Exigir al menos una sociedad al crear un proveedor
 status: In Progress
 assignee: []
 created_date: '2026-09-25 11:45'
-updated_date: '2026-09-25 11:46'
+updated_date: '2026-09-25 12:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,10 +39,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El formulario de alta de un proveedor muestra un selector múltiple de sociedades
-- [ ] #2 El formulario no permite guardar un proveedor sin al menos una sociedad
-- [ ] #3 El backend rechaza la creación de un proveedor sin legalEntityIds
-- [ ] #4 Las sociedades elegidas al crear quedan guardadas en la tabla pivote business_partner_portal_business_partner_legal_entity
+- [x] #1 El formulario de alta de un proveedor muestra un selector múltiple de sociedades
+- [x] #2 El formulario no permite guardar un proveedor sin al menos una sociedad
+- [x] #3 El backend rechaza la creación de un proveedor sin legalEntityIds
+- [x] #4 Las sociedades elegidas al crear quedan guardadas en la tabla pivote business_partner_portal_business_partner_legal_entity
 <!-- AC:END -->
 
 ## Definition of Done
@@ -52,3 +52,20 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios: (1) business-partner-form.component.ts, hlm-select-multiple sobre legalEntityIds; (2) required + minLength(1) en el formulario, el botón de guardar se desactiva si el formulario no es válido; (3) field-schema legalEntityIds nullable false y minLength 1, y GraphQL [ID!]!; lo prueba el spec del handler de creación (3/3, falla si se quita la entrada); (4) createdAggregateHook del repositorio; lo prueba la aserción de la pivote en el e2e (30/30, falla si se desactiva la inserción). Límite conocido del framework: un POST REST sin la clave legalEntityIds no se rechaza (sanitize-record salta las claves ausentes), documentado en archive/2026-07-17-enforce-required-many-to-many-relationships.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — sesión interactiva con el dueño; regen con reconciliación grande de `.origin`
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #324
+<!-- SECTION:NOTES:END -->
