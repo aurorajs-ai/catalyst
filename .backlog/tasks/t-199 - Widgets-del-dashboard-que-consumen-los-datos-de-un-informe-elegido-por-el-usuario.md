@@ -1,0 +1,57 @@
+---
+id: T-199
+title: >-
+  Widgets del dashboard que consumen los datos de un informe elegido por el
+  usuario
+status: To Do
+assignee: []
+created_date: '2026-09-25 09:09'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:dashboard'
+dependencies: []
+references:
+  - T-195
+priority: low
+type: feature
+ordinal: 74001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: un widget del dashboard no puede consumir los datos de un informe elegido por el usuario. dashboard/layout-item solo guarda widgetId y la posición, así que una instancia colocada no tiene dónde guardar a qué informe se enlaza.
+Evidencia: cliter/dashboard/layout-item.aurora.yaml (campos id, layoutId, widgetId, x, y, cols, rows, sort). El motor de informes ya cubre su parte desde T-195 (PR #322): ejecución por reportId, filtros declarados del cubo en tiempo real y resultado tipado columns/rows, con la visibilidad del catálogo y los permisos del cubo. La fuente de datos de widget kind observable (widget-data-source-runner.ts) puede llamar a la mutación reportingExecuteReportReport.
+Hecho cuando: un usuario añade al dashboard un widget, elige un informe que ve en el catálogo, y el widget consume sus datos (columna, fila o serie) y sus filtros, sin salir de lo que el informe da.
+Alcance fijado con el responsable: el widget solo opera con lo que devuelve el informe; no elige dimensiones ni medidas.
+Aviso: la configuración por instancia en layout-item es una convención nueva del dashboard y pasa por la puerta de artefactos arquitectónicos antes de construirse.
+
+Test command: pnpm --filter aurora-back test -- src/@app/dashboard/
+
+Files to touch:
+- cliter/dashboard/layout-item.aurora.yaml
+- backend/src/@app/dashboard/layout-item/
+- frontend/src/@aurora/modules/widget/
+- frontend/src/@aurora/modules/dashboard/
+- frontend/src/app/domains/admin/apps/dashboard/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Una instancia de widget en el dashboard guarda su configuración, incluido el reportId del informe que consume
+- [ ] #2 Al añadir el widget, el usuario elige el informe entre los que ve en el catálogo
+- [ ] #3 El widget ejecuta el informe por reportId y consume sus columns y rows
+- [ ] #4 El widget puede aplicar los filtros que declara el cubo del informe
+- [ ] #5 Un informe que el usuario deja de ver no se ejecuta desde el widget (la ejecución aplica la visibilidad del catálogo)
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
