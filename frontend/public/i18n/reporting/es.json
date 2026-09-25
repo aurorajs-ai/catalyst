@@ -36,6 +36,15 @@
   "error": {
     "invalidCategoryColor": "El color de la categoría debe ser un hex válido (p. ej. #f97316)."
   },
+  "widgetState": {
+    "OutOfDate": "Configuración desactualizada.",
+    "Reconfigure": "Reconfigurar",
+    "ReportUnavailable": "Este reporte ya no está disponible.",
+    "NotAllowed": "No tienes permiso para ver este reporte.",
+    "ResultTooLarge": "El resultado es demasiado grande para mostrarlo.",
+    "Error": "Algo ha ido mal al cargar este widget.",
+    "OpenReport": "Abrir en Reportes"
+  },
   "widgetEditor": {
     "Cancel": "Cancelar",
     "CatalogLoadError": "No se pudo cargar el catálogo de reportes. Por favor, inténtalo de nuevo.",

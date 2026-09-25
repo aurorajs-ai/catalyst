@@ -39,6 +39,14 @@
       "ClientsByGrantTypeChartDescription": "Distribución de clientes OAuth por tipo de concesión.",
       "RecentAccessTokensTable": "Tokens de acceso recientes",
       "RecentAccessTokensTableDescription": "Últimos tokens de acceso emitidos con estado y expiración."
+    },
+    "reporting": {
+      "ReportValue": "Valor de un reporte",
+      "ReportValueDescription": "Una fila de un reporte, con comparación opcional frente al periodo anterior.",
+      "ReportSeries": "Serie de un reporte",
+      "ReportSeriesDescription": "Gráfica de líneas o barras a partir de las filas de un reporte.",
+      "ReportTable": "Tabla de un reporte",
+      "ReportTableDescription": "Las primeras filas de un reporte, con las columnas elegidas."
     }
   }
 }

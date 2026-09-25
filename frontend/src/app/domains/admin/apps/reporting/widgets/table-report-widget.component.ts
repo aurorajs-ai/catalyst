@@ -1,6 +1,6 @@
 /**
- * Table report widget (design D6/D9, tasks.md 4.8/4.9, spec: "Table widget shows
- * the top N rows of chosen columns").
+ * Table report widget (design D6/D9, tasks.md 4.8/4.9/4.10/4.11, spec: "Table
+ * widget shows the top N rows of chosen columns").
  *
  * Shows the chosen subset of the report's columns for at most the first N
  * returned rows, reusing `buildReportColumns` (`@aurora`, the same mapper the
@@ -16,12 +16,17 @@
  * state, unlike `usePaginatedDataTable`'s `useTableData` which injects
  * `Injector`) — only `makeExecuteReportFn` does (it injects `Apollo`).
  *
- * Failure-state UI is OUT OF SCOPE for this run (tasks 4.10/4.11): an invalid
- * config or a rejected execution both fall into the generic `'error'` state,
- * the seam 4.11 extends with the classified states.
+ * Failure states (spec: "An invalid configuration renders no data", "Execution
+ * failures are shown, never hidden"): a structural validation failure never
+ * executes; a column validation failure (a chosen column no longer returned)
+ * shows AFTER a successful execution, no table rendered; a classified execution
+ * rejection maps to its own named state (`classifyReportExecutionError`) —
+ * never by matching message text. The catalog link reads `reportId` off the
+ * raw config (`extractReportId`), independent of the config's overall validity.
  */
 import {
   Component,
+  computed,
   DestroyRef,
   inject,
   Injector,
@@ -31,6 +36,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import type { DataTableColumnDef, DataTableResult, RefreshableWidget } from '@aurora';
 import {
   buildReportColumns,
@@ -39,46 +45,118 @@ import {
   resolveLabel,
   useStaticDataTable,
 } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { makeExecuteReportFn } from '../report-catalog/data-access';
 import type { TableWidgetConfig } from './report-widget-config.types';
 import { validateTableWidgetConfig } from './report-widget-config.validators';
-import { parseWidgetConfig, resolvePrimaryFilters } from './report-widget-runtime';
+import {
+  classifyReportExecutionError,
+  extractReportId,
+  parseWidgetConfig,
+  resolvePrimaryFilters,
+} from './report-widget-runtime';
 
-type TableWidgetState = 'loading' | 'error' | 'data';
+type TableWidgetState =
+  'loading' | 'out-of-date' | 'not-found' | 'forbidden' | 'too-large' | 'error' | 'data';
 
 @Component({
   selector: 'au-table-report-widget',
-  imports: [DataTable],
+  imports: [DataTable, RouterLink, TranslocoDirective],
+  providers: [provideTranslocoScope('reporting')],
   host: { class: 'block h-full' },
   template: `
-    @switch (state()) {
-      @case ('loading') {
-        <div class="animate-pulse space-y-1">
-          @for (_ of skeletonRows; track $index) {
-            <div class="bg-muted h-6 w-full rounded"></div>
+    <ng-container *transloco="let t; scope: 'reporting'">
+      @switch (state()) {
+        @case ('loading') {
+          <div class="animate-pulse space-y-1">
+            @for (_ of skeletonRows; track $index) {
+              <div class="bg-muted h-6 w-full rounded"></div>
+            }
+          </div>
+        }
+        @case ('out-of-date') {
+          <div
+            data-testid="out-of-date-state"
+            aria-live="polite"
+            role="alert"
+            class="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
+          >
+            <span>{{ t('reporting.widgetState.OutOfDate') }}</span>
+            <button
+              data-testid="reconfigure-button"
+              type="button"
+              class="text-primary underline"
+              (click)="onReconfigure()"
+            >
+              {{ t('reporting.widgetState.Reconfigure') }}
+            </button>
+          </div>
+        }
+        @case ('not-found') {
+          <div
+            data-testid="not-found-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.ReportUnavailable') }}</span>
+          </div>
+        }
+        @case ('forbidden') {
+          <div
+            data-testid="forbidden-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.NotAllowed') }}</span>
+          </div>
+        }
+        @case ('too-large') {
+          <div
+            data-testid="too-large-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.ResultTooLarge') }}</span>
+          </div>
+        }
+        @case ('error') {
+          <div
+            data-testid="error-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.Error') }}</span>
+          </div>
+        }
+        @case ('data') {
+          @if (tableBinding(); as binding) {
+            <au-data-table
+              data-testid="au-data-table"
+              [table]="binding.table"
+              maxHeight="100%"
+            />
           }
-        </div>
-      }
-      @case ('error') {
-        <div
-          data-testid="error-state"
-          aria-live="polite"
-          role="alert"
-          class="text-destructive flex items-center gap-2 text-sm"
-        >
-          <span aria-hidden="true">⚠</span>
-          <span>Failed to load widget data.</span>
-        </div>
-      }
-      @case ('data') {
-        @if (tableBinding(); as binding) {
-          <au-data-table
-            [table]="binding.table"
-            maxHeight="100%"
-          />
         }
       }
-    }
+      @if (reportId(); as id) {
+        <a
+          data-testid="report-link"
+          class="text-muted-foreground mt-2 inline-block text-xs underline"
+          [queryParams]="{ reportId: id }"
+          routerLink="/reporting"
+        >
+          {{ t('reporting.widgetState.OpenReport') }}
+        </a>
+      }
+    </ng-container>
   `,
 })
 export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
@@ -86,6 +164,9 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
 
   readonly config = input<unknown>(null);
   readonly reconfigure = input<(() => void) | undefined>(undefined);
+
+  /** Read with NO validation (D9) — survives an otherwise out-of-date config. */
+  protected readonly reportId = computed(() => extractReportId(this.config()));
 
   // ─── Private ──────────────────────────────────────────────────────────────
 
@@ -109,12 +190,16 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
     this._run();
   }
 
+  protected onReconfigure(): void {
+    this.reconfigure()?.();
+  }
+
   // ─── Private ──────────────────────────────────────────────────────────────
 
   private _run(): void {
     const cfg = parseWidgetConfig<TableWidgetConfig>(this.config(), validateTableWidgetConfig);
     if (!cfg) {
-      this._state.set('error');
+      this._state.set('out-of-date');
       return;
     }
 
@@ -130,7 +215,14 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
       .subscribe({
         next: (result) => {
           if (isTooLargeResult(result)) {
-            this._state.set('error');
+            this._state.set('too-large');
+            return;
+          }
+
+          // D7 phase 3 — every mapped column must still be present in the result;
+          // the SAME validator the editor uses.
+          if (!validateTableWidgetConfig(cfg, { resultColumns: result.columns }).valid) {
+            this._state.set('out-of-date');
             return;
           }
 
@@ -166,8 +258,8 @@ export class TableReportWidgetComponent implements OnInit, RefreshableWidget {
           );
           this._state.set('data');
         },
-        error: () => {
-          this._state.set('error');
+        error: (err: unknown) => {
+          this._state.set(classifyReportExecutionError(err));
         },
       });
   }

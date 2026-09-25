@@ -1,6 +1,7 @@
 import type { EnvironmentProviders } from '@angular/core';
 import { iamWidgetProviders } from './domains/admin/apps/iam/widgets/iam.widgets';
 import { oAuthWidgetProviders } from './domains/admin/apps/o-auth/widgets/o-auth.widgets';
+import { reportingWidgetProviders } from './domains/admin/apps/reporting/widgets/reporting.widgets';
 
 /**
  * Composition-root aggregator of every bounded context's Aurora widget providers.
@@ -23,4 +24,5 @@ import { oAuthWidgetProviders } from './domains/admin/apps/o-auth/widgets/o-auth
 export const auroraWidgetProviders: EnvironmentProviders[] = [
   ...iamWidgetProviders,
   ...oAuthWidgetProviders,
+  ...reportingWidgetProviders,
 ];
