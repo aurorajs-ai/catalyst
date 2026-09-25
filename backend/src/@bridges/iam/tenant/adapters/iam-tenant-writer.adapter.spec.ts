@@ -4,6 +4,9 @@
 // threaded RepositoryOptions (including transaction). Mirrors
 // tools-key-value-seeder.adapter.spec.ts (forward + threading assertions) and
 // the ESM-mock scaffolding from iam-bounded-context-writer.adapter.spec.ts.
+//
+// Also tests that each method forwards its new `managedBy` argument as
+// `handlerMeta.meta.managedBy` (T-201 design D6).
 
 vi.mock('@api/graphql.js', () => ({}));
 vi.mock('@aurorajs.dev/core-back', () => ({
@@ -29,6 +32,7 @@ import { IamTenantWriterAdapter } from './iam-tenant-writer.adapter.js';
 const TENANT_ID = 'tenant-uuid-1111';
 const PARENT_ID = 'tenant-uuid-parent';
 const FAKE_TX = Symbol('tx') as any;
+const MANAGED_BY = 'test-consumer'; // any caller identity — the adapter is consumer-agnostic
 
 const txOptions = {
   transaction: FAKE_TX,
@@ -66,7 +70,7 @@ describe('IamTenantWriterAdapter', () => {
       createHandler.main.mockResolvedValue(undefined);
 
       const input = { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true };
-      await adapter.create(input as any, txOptions);
+      await adapter.create(input as any, txOptions, MANAGED_BY);
 
       expect(createHandler.main).toHaveBeenCalledTimes(1);
       expect(createHandler.main).toHaveBeenCalledWith(input, undefined, expect.any(Object));
@@ -78,6 +82,7 @@ describe('IamTenantWriterAdapter', () => {
       await adapter.create(
         { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true } as any,
         txOptions,
+        MANAGED_BY,
       );
 
       expect(createHandler.main).toHaveBeenCalledWith(
@@ -96,6 +101,7 @@ describe('IamTenantWriterAdapter', () => {
         await adapter.create(
           { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true } as any,
           txOptions,
+          MANAGED_BY,
         );
 
         expect(createHandler.main).toHaveBeenCalledWith(
@@ -106,6 +112,22 @@ describe('IamTenantWriterAdapter', () => {
       } finally {
         process.env.TZ = previousTz;
       }
+    });
+
+    it('forwards managedBy as handlerMeta.meta.managedBy (T-201 design D6)', async () => {
+      createHandler.main.mockResolvedValue(undefined);
+
+      await adapter.create(
+        { id: TENANT_ID, parentId: PARENT_ID, name: 'Acme Corp', isActive: true } as any,
+        txOptions,
+        MANAGED_BY,
+      );
+
+      expect(createHandler.main).toHaveBeenCalledWith(
+        expect.anything(),
+        undefined,
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
+      );
     });
   });
 
@@ -119,6 +141,7 @@ describe('IamTenantWriterAdapter', () => {
         TENANT_ID,
         { name: 'Renamed Corp', code: 'RENAMED', isActive: false },
         txOptions,
+        MANAGED_BY,
       );
 
       expect(updateByIdHandler.main).toHaveBeenCalledTimes(1);
@@ -133,13 +156,26 @@ describe('IamTenantWriterAdapter', () => {
     it('forwards partial attrs as-is (e.g. only code changing) — would fail if the adapter injected missing keys', async () => {
       updateByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.update(TENANT_ID, { code: 'NEWCODE' } as any, txOptions);
+      await adapter.update(TENANT_ID, { code: 'NEWCODE' } as any, txOptions, MANAGED_BY);
 
       expect(updateByIdHandler.main).toHaveBeenCalledWith(
         { id: TENANT_ID, code: 'NEWCODE' },
         undefined,
         undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+
+    it('forwards managedBy as handlerMeta.meta.managedBy (T-201 design D6)', async () => {
+      updateByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.update(TENANT_ID, { code: 'NEWCODE' } as any, txOptions, MANAGED_BY);
+
+      expect(updateByIdHandler.main).toHaveBeenCalledWith(
+        expect.anything(),
+        undefined,
+        undefined,
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
       );
     });
   });
@@ -150,13 +186,25 @@ describe('IamTenantWriterAdapter', () => {
     it('forwards id to IamDeleteTenantByIdHandler.main, threading repositoryOptions', async () => {
       deleteByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.deleteById(TENANT_ID, txOptions);
+      await adapter.deleteById(TENANT_ID, txOptions, MANAGED_BY);
 
       expect(deleteByIdHandler.main).toHaveBeenCalledTimes(1);
       expect(deleteByIdHandler.main).toHaveBeenCalledWith(
         TENANT_ID,
         undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+
+    it('forwards managedBy as handlerMeta.meta.managedBy (T-201 design D6)', async () => {
+      deleteByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.deleteById(TENANT_ID, txOptions, MANAGED_BY);
+
+      expect(deleteByIdHandler.main).toHaveBeenCalledWith(
+        TENANT_ID,
+        undefined,
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
       );
     });
   });

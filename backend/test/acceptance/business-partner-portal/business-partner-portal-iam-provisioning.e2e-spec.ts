@@ -87,12 +87,23 @@
 // the VALUE import is deferred to a post-`app.init()` `import()`.
 import type { BusinessPartnerPortalCreateBusinessPartnerHandler } from '@app/business-partner-portal/business-partner/application/create/business-partner-portal-create-business-partner.handler.js';
 import type { BusinessPartnerPortalDeleteBusinessPartnerByIdHandler } from '@app/business-partner-portal/business-partner/application/delete/business-partner-portal-delete-business-partner-by-id.handler.js';
+import type { BusinessPartnerPortalUpdateBusinessPartnerByIdHandler } from '@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.js';
 import type { BusinessPartnerPortalCreatePartnerContactHandler } from '@app/business-partner-portal/partner-contact/application/create/business-partner-portal-create-partner-contact.handler.js';
 import type { BusinessPartnerPortalDeletePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/delete/business-partner-portal-delete-partner-contact-by-id.handler.js';
 import type { BusinessPartnerPortalUpdatePartnerContactByIdHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contact-by-id.handler.js';
 import type { BusinessPartnerPortalUpdatePartnerContactsHandler } from '@app/business-partner-portal/partner-contact/application/update/business-partner-portal-update-partner-contacts.handler.js';
 import type { OAuthCreateClientHandler } from '@app/o-auth/client/application/create/o-auth-create-client.handler.js';
 import type { ToolsKeyValueConfigService } from '@app/tools/key-value/shared/services/tools-key-value-config.service.js';
+// T-201 (Scenario 9) — the real GraphQL resolvers, called DIRECTLY (same convention as every
+// other scenario in this file: bypass HTTP/JWT entirely, since @Auth lives on the
+// resolver/controller, never the handler — see file-header comment). Calling the resolver
+// itself, one layer above the handler, is what proves the TRANSPORT never sets
+// meta.managedBy: the resolver builds `{ timezone, repositoryOptions: { auditing } }` exactly
+// as the real GraphQL mutation does.
+import type { IamDeleteAccountByIdResolver } from '@api/iam/account/resolvers/iam-delete-account-by-id.resolver.js';
+import type { IamUpdateAccountByIdResolver } from '@api/iam/account/resolvers/iam-update-account-by-id.resolver.js';
+import type { IamDeleteTenantByIdResolver } from '@api/iam/tenant/resolvers/iam-delete-tenant-by-id.resolver.js';
+import type { IamUpdateTenantByIdResolver } from '@api/iam/tenant/resolvers/iam-update-tenant-by-id.resolver.js';
 
 import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import { IamAccount, OAuthClientGrantTypeEnum, ToolsKeyValueTypeEnum } from '@api/graphql.js';
@@ -178,6 +189,14 @@ const S8_VICTIM_USER_ID = randomUUID();
 const S8_VICTIM_TENANT_ID = randomUUID();
 const S8_VICTIM_CLIENT_ID = randomUUID();
 
+// Scenario 9 (T-201, add-iam-managed-by) — the provisioned child tenant and contact account
+// carry managedBy = 'business-partner-portal'; the IAM GraphQL layer refuses to update/delete
+// them (409), while the portal's OWN sync/delete (rename, then delete the partner) still
+// succeed on the same managed rows.
+const S9_BP_ID = randomUUID();
+const S9_TENANT_ID = randomUUID();
+const S9_CONTACT_ID = randomUUID();
+
 // ---------------------------------------------------------------------------
 // Typed DB query helper
 // ---------------------------------------------------------------------------
@@ -200,7 +219,7 @@ async function selectRows(db: NodePgDatabase, query: SQL): Promise<Row[]> {
  */
 const currentAccount = {
   dPermissions: { all: [] },
-  dTenants: [S2_TENANT_ID, S3_TENANT_ID, S4_TENANT_ID, S6_TENANT_ID, S7_TENANT_ID],
+  dTenants: [S2_TENANT_ID, S3_TENANT_ID, S4_TENANT_ID, S6_TENANT_ID, S7_TENANT_ID, S9_TENANT_ID],
 } as unknown as IamAccount;
 
 /** Shared handlerMeta for calls that do not need `currentAccount`. */
@@ -361,6 +380,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S6_CONTACT_B_ID,
       S7_CONTACT_ID,
       S8_CONTACT_ID,
+      S9_CONTACT_ID,
     ];
     await db.execute(
       sql`DELETE FROM business_partner_portal_partner_contact WHERE id IN ${contactIds}`,
@@ -375,6 +395,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S6_BP_ID,
       S7_BP_ID,
       S8_BP_ID,
+      S9_BP_ID,
     ];
     await db.execute(
       sql`DELETE FROM business_partner_portal_business_partner_legal_entity WHERE business_partner_id IN ${businessPartnerIds}`,
@@ -395,6 +416,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       S6_TENANT_ID,
       S7_TENANT_ID,
       S8_TENANT_ID,
+      S9_TENANT_ID,
     ];
     await db.execute(sql`DELETE FROM iam_tenant WHERE id IN ${tenantIds}`);
 
@@ -1202,6 +1224,240 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
       // via `bcrypt.compareSync`), not just a string-equality check on the stored column.
       expect(bcrypt.compareSync(VICTIM_ORIGINAL_PASSWORD, passwordAfter)).toBe(true);
       expect(bcrypt.compareSync(attackerChosenPassword, passwordAfter)).toBe(false);
+    });
+  });
+
+  // ─── Scenario 9 (T-201) — managedBy guard on the portal's own rows ────────
+
+  describe('Scenario 9 — the provisioned tenant and account are managed by business-partner-portal', () => {
+    let contactResult: Awaited<ReturnType<typeof createPartnerContactHandler.main>>;
+    let updateTenantByIdResolver: IamUpdateTenantByIdResolver;
+    let deleteTenantByIdResolver: IamDeleteTenantByIdResolver;
+    let updateAccountByIdResolver: IamUpdateAccountByIdResolver;
+    let deleteAccountByIdResolver: IamDeleteAccountByIdResolver;
+    let updateBusinessPartnerByIdHandler: BusinessPartnerPortalUpdateBusinessPartnerByIdHandler;
+
+    // Minimal IAM-admin fixture for calling the resolvers directly. A plain, permission-less
+    // account is sufficient: the managed-record guard fires BEFORE any escalation check inside
+    // the by-id handlers, and this scenario's payloads never touch roleIds/tenantIds/accountIds/
+    // parentId, so no escalation guard evaluates it either.
+    const iamAdminAccount = { dPermissions: { all: [] }, dTenants: [] } as unknown as IamAccount;
+
+    beforeAll(async () => {
+      const updateTenantModule =
+        await import('@api/iam/tenant/resolvers/iam-update-tenant-by-id.resolver.js');
+      const deleteTenantModule =
+        await import('@api/iam/tenant/resolvers/iam-delete-tenant-by-id.resolver.js');
+      const updateAccountModule =
+        await import('@api/iam/account/resolvers/iam-update-account-by-id.resolver.js');
+      const deleteAccountModule =
+        await import('@api/iam/account/resolvers/iam-delete-account-by-id.resolver.js');
+      const updateBpModule =
+        await import('@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.handler.js');
+
+      updateTenantByIdResolver = app.get(updateTenantModule.IamUpdateTenantByIdResolver, {
+        strict: false,
+      });
+      deleteTenantByIdResolver = app.get(deleteTenantModule.IamDeleteTenantByIdResolver, {
+        strict: false,
+      });
+      updateAccountByIdResolver = app.get(updateAccountModule.IamUpdateAccountByIdResolver, {
+        strict: false,
+      });
+      deleteAccountByIdResolver = app.get(deleteAccountModule.IamDeleteAccountByIdResolver, {
+        strict: false,
+      });
+      updateBusinessPartnerByIdHandler = app.get(
+        updateBpModule.BusinessPartnerPortalUpdateBusinessPartnerByIdHandler,
+        { strict: false },
+      );
+
+      await createBusinessPartnerHandler.main(
+        {
+          id: S9_BP_ID,
+          tenantId: S9_TENANT_ID,
+          tenant: { id: S9_TENANT_ID, name: 'E2E Partner Co — Scenario 9', isActive: true },
+          type: ['OTHER'],
+          externalId: null,
+          tin: null,
+          email: `partner-s9-${RUN_SUFFIX}@example.com`,
+          website: null,
+          phone: null,
+          phoneCountryPrefix: null,
+          phoneSanitized: null,
+          meta: null,
+          legalEntityIds: [S_LEGAL_ENTITY_ID],
+        },
+        baseHandlerMeta,
+      );
+
+      contactResult = await createPartnerContactHandler.main(
+        {
+          id: S9_CONTACT_ID,
+          tenantId: S9_TENANT_ID,
+          businessPartnerId: S9_BP_ID,
+          firstName: 'Marie',
+          lastName: 'Curie',
+          email: `marie.curie.e2e-s9-${RUN_SUFFIX}@example.com`,
+          position: null,
+          department: null,
+          phone: null,
+          phoneCountryPrefix: null,
+          phoneSanitized: null,
+          mobile: null,
+          mobileCountryPrefix: null,
+          mobileSanitized: null,
+          isPrincipal: false,
+          isActive: true,
+          isUser: true,
+          password: 'S3cur3-E2E-Passw0rd!',
+          notes: null,
+        },
+        currentAccount,
+        baseHandlerMeta,
+      );
+
+      if (contactResult.accountId) provisionedAccountIds.push(contactResult.accountId);
+    });
+
+    it('the provisioned tenant is persisted with managedBy = business-partner-portal', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT managed_by FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['managed_by']).toBe('business-partner-portal');
+    });
+
+    it('the provisioned account is persisted with managedBy = business-partner-portal', async () => {
+      const rows = await selectRows(
+        db,
+        sql`SELECT managed_by FROM iam_account WHERE id = ${contactResult.accountId}`,
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]['managed_by']).toBe('business-partner-portal');
+    });
+
+    it('the IAM update-tenant mutation refuses the managed tenant with 409, unchanged', async () => {
+      const before = await selectRows(
+        db,
+        sql`SELECT name FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+
+      const rejection = await updateTenantByIdResolver
+        .main(
+          { id: S9_TENANT_ID, name: 'IAM-hijacked name' },
+          iamAdminAccount,
+          undefined,
+          undefined,
+          undefined,
+        )
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+        placeholders: { managedBy: 'business-partner-portal' },
+      });
+
+      const after = await selectRows(
+        db,
+        sql`SELECT name FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+      expect(after[0]['name']).toBe(before[0]['name']);
+    });
+
+    it('the IAM delete-tenant mutation refuses the managed tenant with 409, unchanged', async () => {
+      const rejection = await deleteTenantByIdResolver
+        .main(S9_TENANT_ID, undefined, undefined, undefined)
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+      });
+
+      const rows = await selectRows(db, sql`SELECT id FROM iam_tenant WHERE id = ${S9_TENANT_ID}`);
+      expect(rows).toHaveLength(1);
+    });
+
+    it('the IAM update-account mutation refuses the managed account with 409, unchanged', async () => {
+      const rejection = await updateAccountByIdResolver
+        .main(
+          { id: contactResult.accountId as string, isActive: false },
+          iamAdminAccount,
+          undefined,
+          undefined,
+          undefined,
+        )
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+      });
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT is_active FROM iam_account WHERE id = ${contactResult.accountId}`,
+      );
+      expect(rows[0]['is_active']).toBe(true);
+    });
+
+    it('the IAM delete-account mutation refuses the managed account with 409, unchanged', async () => {
+      const rejection = await deleteAccountByIdResolver
+        .main(contactResult.accountId as string, undefined, undefined, undefined)
+        .catch((error: unknown) => error);
+
+      expect(rejection).toBeInstanceOf(ConflictException);
+      expect((rejection as ConflictException).getResponse()).toMatchObject({
+        translation: 'iam.error.managedRecordLocked',
+      });
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_account WHERE id = ${contactResult.accountId}`,
+      );
+      expect(rows).toHaveLength(1);
+    });
+
+    it('renaming the business partner still succeeds — the portal declares its own managing identity', async () => {
+      const renamed = await updateBusinessPartnerByIdHandler.main(
+        {
+          id: S9_BP_ID,
+          tenant: {
+            id: S9_TENANT_ID,
+            name: 'E2E Partner Co — Scenario 9 (Renamed)',
+            isActive: true,
+          },
+        },
+        undefined,
+        baseHandlerMeta,
+      );
+
+      expect(renamed).toBeDefined();
+
+      const rows = await selectRows(
+        db,
+        sql`SELECT name FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+      expect(rows[0]['name']).toBe('E2E Partner Co — Scenario 9 (Renamed)');
+    });
+
+    it('deleting the business partner still succeeds — cascades the managed tenant and account', async () => {
+      await deleteBusinessPartnerByIdHandler.main(S9_BP_ID, undefined, baseHandlerMeta);
+
+      const tenantRows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_tenant WHERE id = ${S9_TENANT_ID}`,
+      );
+      expect(tenantRows).toHaveLength(0);
+
+      const accountRows = await selectRows(
+        db,
+        sql`SELECT id FROM iam_account WHERE id = ${contactResult.accountId}`,
+      );
+      expect(accountRows).toHaveLength(0);
     });
   });
 });

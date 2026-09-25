@@ -28,10 +28,22 @@
  * permission-escalation guard (only actually exercised when `roleIds`
  * changes — this port never sends `roleIds`, but the parameter is mandatory).
  *
+ * `managedBy` (T-201, design D6): every method takes it as a REQUIRED trailing
+ * parameter — the caller's own managing-module identity (a stable string
+ * naming the module that owns the rows being written, e.g.
+ * `business-partner-portal`). The adapter forwards it as
+ * `handlerMeta.meta = { managedBy }` to every handler it calls (including
+ * `IamDeleteUserByIdHandler` in `deprovision`, where it is inert — `iam/user`
+ * has no `managedBy` column). No default value: a caller that forgets the
+ * argument fails to compile at the call site that broke it, per
+ * `iam-managed-by.function.ts`'s convention (`@app/iam/shared/functions/`) —
+ * see that file's JSDoc for the full `meta.managedBy` contract.
+ *
  * Port lives under `@bridges/iam/account/ports/` (supplier territory) — write
  * ports live in the supplier's territory per the cross-BC ports skill.
  *
- * See: openspec/changes/add-bpp-iam-provisioning/design.md — D5, D6.
+ * See: openspec/changes/add-bpp-iam-provisioning/design.md — D5, D6;
+ * openspec/changes/add-iam-managed-by/design.md — D6.
  */
 import type { IamAccount, IamCreateAccountInput } from '@api/graphql.js';
 import type { RepositoryOptions } from '@aurorajs.dev/core-back';
@@ -62,6 +74,7 @@ export interface IIamAccountProvisioner {
     input: IamCreateAccountInput,
     currentAccount: IamAccount,
     options: RepositoryOptions,
+    managedBy: string,
   ): Promise<IamAccount>;
 
   /**
@@ -77,6 +90,7 @@ export interface IIamAccountProvisioner {
     attrs: IamAccountSyncAttrs,
     currentAccount: IamAccount,
     options: RepositoryOptions,
+    managedBy: string,
   ): Promise<void>;
 
   /**
@@ -84,5 +98,10 @@ export interface IIamAccountProvisioner {
    * identified by `accountId` — in that order (leaf-first, FK has no
    * cascade). Threads `options` (carrying the Drizzle transaction).
    */
-  deprovision(accountId: string, userId: string, options: RepositoryOptions): Promise<void>;
+  deprovision(
+    accountId: string,
+    userId: string,
+    options: RepositoryOptions,
+    managedBy: string,
+  ): Promise<void>;
 }

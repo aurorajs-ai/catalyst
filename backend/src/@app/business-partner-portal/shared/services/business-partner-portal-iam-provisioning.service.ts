@@ -149,6 +149,14 @@ const BPP_PARENT_TENANT_ID_KEY = 'BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID';
 const BPP_CONTACT_ROLE_ID_KEY = 'BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID';
 const BPP_OAUTH_CLIENT_ID_KEY = 'BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID';
 
+/**
+ * The portal's own managing-module identity (T-201, design D6). Passed on every write this
+ * service makes through `IIamTenantWriter`/`IIamAccountProvisioner` so IAM records `managedBy`
+ * on the rows this portal provisions — IAM itself never hardcodes this literal; only its
+ * consumer (here) does.
+ */
+const BPP_MANAGED_BY = 'business-partner-portal';
+
 /** Minimal shape `provisionContactAccount` needs from a partner-contact. */
 interface ProvisionableContact {
   firstName?: string | null;
@@ -205,6 +213,7 @@ export class BusinessPartnerPortalIamProvisioningService {
         isActive: tenant.isActive ?? true,
       },
       options,
+      BPP_MANAGED_BY,
     );
 
     payload.tenantId = tenant.id;
@@ -249,6 +258,7 @@ export class BusinessPartnerPortalIamProvisioningService {
       tenantId,
       { name: newTenant.name, code: normalizedCode, isActive: newTenant.isActive },
       options,
+      BPP_MANAGED_BY,
     );
   }
 
@@ -286,7 +296,7 @@ export class BusinessPartnerPortalIamProvisioningService {
     const expectedParentId = await this.resolveRequiredConfig(BPP_PARENT_TENANT_ID_KEY);
     if (tenantParentId !== expectedParentId) return;
 
-    await this.tenantWriter.deleteById(tenantId, options);
+    await this.tenantWriter.deleteById(tenantId, options, BPP_MANAGED_BY);
   }
 
   /**
@@ -468,6 +478,7 @@ export class BusinessPartnerPortalIamProvisioningService {
           },
           currentAccount,
           options,
+          BPP_MANAGED_BY,
         );
       }
       return;
@@ -593,6 +604,7 @@ export class BusinessPartnerPortalIamProvisioningService {
       },
       currentAccount,
       options,
+      BPP_MANAGED_BY,
     );
 
     return account.id;
@@ -629,7 +641,7 @@ export class BusinessPartnerPortalIamProvisioningService {
       });
     }
 
-    await this.accountProvisioner.deprovision(accountId, userId, options);
+    await this.accountProvisioner.deprovision(accountId, userId, options, BPP_MANAGED_BY);
   }
 
   /**
