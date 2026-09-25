@@ -5,8 +5,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { ExecuteReportService } from './execute-report.service.js';
-import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
 import { ReportCubeContribution } from './report-cube-contribution.js';
+import type { ExecuteReportParams, ReportAccount, ReportCube } from './report-cube.types.js';
 import { ReportRegistry } from './report-registry.js';
 
 // ---------------------------------------------------------------------------

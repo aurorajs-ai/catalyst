@@ -241,7 +241,10 @@ describe('ReportingSystemReportLoaderService', () => {
         ],
         tenantColumns: { acc: { column: 'acc.d_tenants', isArray: true } },
         systemReports: [
-          { name: 'Cuentas por rol', selection: { dimensions: ['role'], measures: ['total_accounts'] } },
+          {
+            name: 'Cuentas por rol',
+            selection: { dimensions: ['role'], measures: ['total_accounts'] },
+          },
         ],
       };
       findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
