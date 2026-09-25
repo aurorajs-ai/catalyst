@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -210,28 +211,13 @@ import { EventListComponent } from './event-list.component';
           </div>
         }
 
-        <!-- CENTER: events of the selected batch -->
+        <!-- CENTER: events of ALL the operator's live batches (BR-PROD-EVENT-002) — selecting a batch does not filter this list -->
         <div class="min-h-[60vh] flex-1 overflow-hidden">
-          @if (selectedBatch()) {
-            <production-planning-event-list
-              [batch]="selectedBatch()"
-              [events]="events()"
-              (finishRequested)="onFinishEvent($event)"
-              (deleteRequested)="requestDeleteEvent($event)"
-            />
-          } @else {
-            <div
-              class="text-muted-foreground flex h-full flex-col items-center justify-center py-24"
-            >
-              <ng-icon
-                name="lucideClipboardList"
-                class="mb-3 text-6xl opacity-40"
-              />
-              <p class="text-center text-xl font-semibold">
-                {{ t('production-planning.dashboard.SelectABatch') }}
-              </p>
-            </div>
-          }
+          <production-planning-event-list
+            [events]="events()"
+            (finishRequested)="onFinishEvent($event)"
+            (deleteRequested)="requestDeleteEvent($event)"
+          />
         </div>
       </div>
 
@@ -359,6 +345,24 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     parsePositionEquipments(this.selectedBatch()?.equipments),
   );
 
+  /** All the operator's live position ids (unfiltered by the search box) — the event-list scope (BR-PROD-EVENT-002). */
+  private readonly liveIds = computed(() => this.socket.positions().map((position) => position.id));
+
+  /**
+   * Stable string key for the CURRENT SET of live ids. A `computed()` only
+   * propagates to its consumers when its VALUE changes (`===`), so an effect
+   * reading this key re-runs on a set change (a position joining/leaving the
+   * socket feed) but not on every field-only `positions:refresh` push.
+   */
+  private readonly liveIdsKey = computed(() => [...this.liveIds()].sort().join('|'));
+
+  constructor() {
+    effect(() => {
+      this.liveIdsKey();
+      this.refreshEvents();
+    });
+  }
+
   ngOnInit(): void {
     this.socket.connect();
   }
@@ -367,12 +371,12 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     this.socket.disconnect();
   }
 
+  /** Fixes which batch a new event is created on — it does NOT filter the event list (BR-PROD-EVENT-002). */
   protected selectBatch(position: DashboardPosition): void {
     this.selectedBatch.set(position);
     this.batchSheetOpen.set(false);
     this.eventFormOpen.set(false);
     this.batchDetailOpen.set(true);
-    this.refreshEvents();
   }
 
   protected openEventForm(): void {
@@ -432,14 +436,15 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  /** Reloads the events of ALL the operator's live positions (BR-PROD-EVENT-002). With none, skips the query and clears the list. */
   private refreshEvents(): void {
-    const positionId = this.selectedBatch()?.id;
-    if (!positionId) {
+    const positionIds = this.liveIds();
+    if (positionIds.length === 0) {
       this.events.set([]);
       return;
     }
     this.dashboardService
-      .getEventsForPosition(positionId)
+      .getEventsForPositions(positionIds)
       .subscribe((events) => this.events.set(events));
   }
 }
