@@ -27,10 +27,10 @@
 
 ## 3. Relative periods and config validation (pure, reporting area)
 
-- [ ] 3.1 **(test)** Create failing specs for the relative-period resolver in `frontend/src/app/domains/admin/apps/reporting/widgets/`: rolling per unit (calendar arithmetic for month/quarter/year), calendar offset 0 (starts at local unit start, ends now) and -1 (whole previous unit), Monday week start, quarter/year boundaries, a DST day, and the previous-period shift (rolling → same length immediately before; calendar → offset one more back). Include the spec scenarios' exact dates.
-- [ ] 3.2 Implement the pure resolver and shift (no Angular imports; local `Date` arithmetic like `reportDateRange`) producing `{ from, to }` for a `within` filter; verify 3.1 passes.
-- [ ] 3.3 **(test)** Create failing specs for the three widgets' config validation. Structural (render time): wrong/missing `version`, missing `reportId`, malformed period, empty column lists, Table `limit` outside 1..50, negative `rowIndex`. Columns (after execution): mapped columns absent from the result, Series X not a dimension or Y not a measure. Editor-only: filter key not a declared `dateRange` descriptor with `within`.
-- [ ] 3.4 Implement the config types and one validation function per widget (structural before execution, columns after execution; the filter-descriptor check runs only when the editor supplies descriptors — the widget never fetches them); verify 3.3 passes.
+- [x] 3.1 **(test)** Create failing specs for the relative-period resolver in `frontend/src/app/domains/admin/apps/reporting/widgets/`: rolling per unit (calendar arithmetic for month/quarter/year), calendar offset 0 (starts at local unit start, ends now) and -1 (whole previous unit), Monday week start, quarter/year boundaries, a DST day, and the previous-period shift (rolling → same length immediately before; calendar → offset one more back). Include the spec scenarios' exact dates.
+- [x] 3.2 Implement the pure resolver and shift (no Angular imports; local `Date` arithmetic like `reportDateRange`) producing `{ from, to }` for a `within` filter; verify 3.1 passes.
+- [x] 3.3 **(test)** Create failing specs for the three widgets' config validation. Structural (render time): wrong/missing `version`, missing `reportId`, malformed period, empty column lists, Table `limit` outside 1..50, negative `rowIndex`. Columns (after execution): mapped columns absent from the result, Series X not a dimension or Y not a measure. Editor-only: filter key not a declared `dateRange` descriptor with `within`.
+- [x] 3.4 Implement the config types and one validation function per widget (structural before execution, columns after execution; the filter-descriptor check runs only when the editor supplies descriptors — the widget never fetches them); verify 3.3 passes.
 
 ## 4. Report widgets, editor and registration
 
