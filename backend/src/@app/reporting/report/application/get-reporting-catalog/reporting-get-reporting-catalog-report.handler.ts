@@ -101,21 +101,14 @@ export class ReportingGetReportingCatalogReportHandler {
     );
 
     // (e) Cube-level permission filter — discard reports whose cube declares
-    //     requiredPermissions that the current account does not hold.
-    //     If the cube is not registered, keep the report (no restriction to enforce).
+    //     requiredPermissions that the current account does not hold. D12 removes
+    //     every row whose cube is unregistered at boot, so there is no separate
+    //     "unregistered → keep" branch to write here (F3 gate finding).
     const permissionFilteredReports = visibleReports.filter((r: any) => {
       const cube = this.reportRegistry.findByKey(r.definitionKey);
+      const requiredPermissions = cube?.requiredPermissions ?? [];
 
-      if (!cube?.requiredPermissions?.length) {
-        // No cube registered or no restrictions declared — report is visible
-        return true;
-      }
-
-      const accountHasAllRequired = cube.requiredPermissions.every((permission) =>
-        accountPermissions.includes(permission),
-      );
-
-      return accountHasAllRequired;
+      return requiredPermissions.every((permission) => accountPermissions.includes(permission));
     });
 
     // (d) Favorites enrichment — fetch the current account's favorites and mark
@@ -133,8 +126,9 @@ export class ReportingGetReportingCatalogReportHandler {
     // (f) resultMode + filterDescriptors (D8): derived from the row's own cube,
     // already resolved above for the permission filter. No cube-registration
     // filter is applied here — an orphan row cannot survive a boot (D12), so
-    // every listed row's cube resolves; a cube-less row (a boot/deploy race)
-    // falls back to 'client' with no filters rather than throwing.
+    // every listed row's cube resolves. F3 (gate finding): no `?? 'client'` net —
+    // a cube-less row (a boot/deploy race the design accepts as theoretical) leaves
+    // resultMode undefined instead of silently reporting a mode that may be wrong.
     return permissionFilteredReports.map((r: any) => {
       const isFavorited = favoritedReportIds.has(r.id);
       const plain = typeof r.get === 'function' ? r.get({ plain: true }) : { ...r };
@@ -142,7 +136,7 @@ export class ReportingGetReportingCatalogReportHandler {
       return {
         ...plain,
         favorites: isFavorited ? [{ id: account.id }] : [],
-        resultMode: cube?.resultMode ?? 'client',
+        resultMode: cube?.resultMode,
         filterDescriptors: (cube?.filters ?? []).map(({ key, label, widget, operators }) => ({
           id: key,
           label,

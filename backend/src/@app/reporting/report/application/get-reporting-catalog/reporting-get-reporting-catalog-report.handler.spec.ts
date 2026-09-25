@@ -300,14 +300,19 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
   });
 
   // ────────────────────────────────────────────────────────────────────────
-  // Scenarios 7–9 (per-report cube-permission filter):
+  // Scenarios 7–8 (per-report cube-permission filter):
   // The handler injects ReportRegistry and filters out reports whose cube
   // declares requiredPermissions that the account does not hold.
   //
   // Fixture:
   //   - reportA → cube with requiredPermissions: ['x.read']
   //   - reportB → cube with NO requiredPermissions
-  //   - reportC → definitionKey not in registry (cube unknown) — kept (no restriction)
+  //
+  // F3 (gate finding, design D12): an "unregistered cube" fixture used to sit here
+  // as a THIRD, deliberately-tested case ("kept — no restriction to enforce"). That
+  // framed an orphan row as an intentional, supported catalog state. It is not: D12's
+  // boot-time cleanup deletes every report row whose cube is unregistered, so a listed
+  // row's cube always resolves. Testing "unregistered → kept" no longer belongs here.
   // ────────────────────────────────────────────────────────────────────────
   describe('Cube-level permission filter (ReportRegistry integration)', () => {
     let handlerWithRegistry: ReportingGetReportingCatalogReportHandler;
@@ -331,23 +336,17 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       definitionKey: 'cube.open',
       tenantId: 'tenant-A',
     });
-    // C → cube not registered at all
-    const reportC = makeReport({
-      id: 'report-C',
-      definitionKey: 'cube.unknown',
-      tenantId: 'tenant-A',
-    });
 
     beforeEach(async () => {
       vi.clearAllMocks();
       mockGetFavoritesServiceForRegistry.main.mockResolvedValue([]);
-      mockGetReportsServiceForRegistry.main.mockResolvedValue([reportA, reportB, reportC]);
+      mockGetReportsServiceForRegistry.main.mockResolvedValue([reportA, reportB]);
 
-      // By default: A requires 'x.read', B has no restrictions, C is unknown
+      // A requires 'x.read', B has no restrictions.
       mockRegistryWithPermissions.findByKey.mockImplementation((key: string) => {
         if (key === 'cube.restricted') return { key, requiredPermissions: ['x.read'] };
         if (key === 'cube.open') return { key }; // no requiredPermissions
-        return undefined; // cube.unknown → not registered
+        return undefined;
       });
 
       const moduleRef = await Test.createTestingModule({
@@ -384,7 +383,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       const ids = (result as any[]).map((r) => r.id);
       expect(ids).not.toContain('report-A'); // cube requires 'x.read' — excluded
       expect(ids).toContain('report-B'); // cube has no restrictions — included
-      expect(ids).toContain('report-C'); // cube unknown — kept (no restriction to enforce)
     });
 
     // Scenario 8: account WITH 'x.read' → sees all three
@@ -403,21 +401,6 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       const ids = (result as any[]).map((r) => r.id);
       expect(ids).toContain('report-A'); // has 'x.read' → permitted
       expect(ids).toContain('report-B');
-      expect(ids).toContain('report-C');
-    });
-
-    // Scenario 9: cube not registered → report is kept (no restriction to enforce)
-    it('keeps reports whose cube is not registered in the registry (no restriction to enforce)', async () => {
-      const account = makeAccount({ dTenants: ['tenant-A'] }); // no 'x.read'
-
-      const result = await handlerWithRegistry.main(undefined, undefined, {
-        timezone: 'UTC',
-        repositoryOptions: { auditing: null },
-        currentAccount: account,
-      } as any);
-
-      const ids = (result as any[]).map((r) => r.id);
-      expect(ids).toContain('report-C'); // cube unknown → not filtered out
     });
   });
 
@@ -549,6 +532,27 @@ describe('ReportingGetReportingCatalogReportHandler', () => {
       const byId = Object.fromEntries((result as any[]).map((r) => [r.id, r]));
       expect(byId['r-server'].resultMode).toBe('server');
       expect(byId['r-client'].resultMode).toBe('client');
+    });
+
+    it("F3 (gate finding): resultMode has no '?? client' net — an unresolved cube leaves it undefined, never silently 'client'", async () => {
+      const account = makeAccount({ dTenants: ['tenant-A'] });
+      // Cube resolves to undefined for this definitionKey (mockRegistry's fallback branch).
+      const orphanReport = makeReport({
+        id: 'r-orphan',
+        definitionKey: 'cube.unregistered',
+        tenantId: 'tenant-A',
+      });
+      mockGetReportsServiceForD8.main.mockResolvedValue([orphanReport]);
+
+      const result = await handlerWithRegistry.main(undefined, undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        currentAccount: account,
+      } as any);
+
+      // The OLD `cube?.resultMode ?? 'client'` would silently report 'client' here —
+      // this fails today and passes once the net is removed.
+      expect((result as any[])[0].resultMode).toBeUndefined();
     });
 
     it('filterDescriptors mirror the cube declared filters in declaration order', async () => {

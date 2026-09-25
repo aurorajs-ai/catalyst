@@ -524,8 +524,13 @@ export class ReportViewerComponent {
         return;
       }
 
-      const mode = this.report()?.resultMode ?? 'client';
-      if (mode === 'server') {
+      // F3 (gate finding): no `?? 'client'` net — resultMode is required on
+      // ReportDefinition, so a report that still exists always carries one. If the
+      // report was deselected during the await, bail out instead of guessing a mode.
+      const report = this.report();
+      if (!report) return;
+
+      if (report.resultMode === 'server') {
         this.rebuildPaginatedTable(result);
       } else {
         this.rebuildStaticTable(result);

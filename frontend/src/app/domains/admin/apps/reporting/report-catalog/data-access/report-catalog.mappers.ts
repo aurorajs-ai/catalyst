@@ -13,6 +13,7 @@ import type {
   ReportDefinition,
   ReportFilterOperator,
   ReportFilterWidget,
+  ReportResultMode,
 } from '@aurora';
 
 // ---------------------------------------------------------------------------
@@ -94,7 +95,7 @@ export interface GqlCatalogReport {
    */
   favorites: GqlFavoriteAccount[] | null;
   /** Result mode of the row's cube — drives the viewer's table-mode dispatch (D8). */
-  resultMode: string;
+  resultMode: ReportResultMode;
   /** Filter descriptors derived from the cube's declared filters, in declaration order (D8). */
   filterDescriptors: GqlCatalogFilterDescriptor[];
 }
@@ -171,8 +172,10 @@ function mapSingleRow(row: GqlCatalogReport): ReportDefinition {
     // known once a query actually runs).
     columns: [],
     // resultMode + filterDescriptors travel from the wire now (D8) — no
-    // hardcoded default, no re-derivation once the report executes.
-    resultMode: row.resultMode === 'server' ? 'server' : 'client',
+    // hardcoded default, no re-derivation once the report executes. F3 (gate
+    // finding): a pass-through, not a `=== 'server' ? 'server' : 'client'` net
+    // that would silently normalize a missing/corrupt value to 'client'.
+    resultMode: row.resultMode,
     filterDescriptors: mapFilterDescriptors(row.filterDescriptors ?? []),
     // isFavorite: non-empty favorites array means the current account has favorited this report.
     isFavorite: (row.favorites?.length ?? 0) > 0,
