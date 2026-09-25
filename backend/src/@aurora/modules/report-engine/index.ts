@@ -4,8 +4,8 @@
  * HR-PORTS-001 COMPLY: everything exported here is @aurora-layer only.
  */
 
-// Token
-export { AURORA_REPORT } from './aurora-report.token.js';
+// Cube contribution marker (design D13 — single registry, per-BC contributions)
+export { ReportCubeContribution } from './report-cube-contribution.js';
 
 // Core types
 export type {

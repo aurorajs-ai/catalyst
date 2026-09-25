@@ -54,8 +54,8 @@ import {
   ReportingFindReportService,
   ReportingGetReportsService,
 } from '@app/reporting/report/index.js';
-import { AURORA_REPORT, ReportCube, ReportSelection } from '@aurora/modules/report-engine/index.js';
-import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
+import { ReportCube, ReportRegistry, ReportSelection } from '@aurora/modules/report-engine/index.js';
+import { Injectable, Logger } from '@nestjs/common';
 
 const SYSTEM_CATEGORY_NAME = 'System';
 
@@ -79,9 +79,9 @@ export class ReportingSystemReportLoaderService {
   private readonly logger = new Logger(ReportingSystemReportLoaderService.name);
 
   constructor(
-    @Optional()
-    @Inject(AURORA_REPORT)
-    private readonly cubes: ReportCube[] | null,
+    // Design D13: the single registry, populated by discovery from every BC's
+    // ReportEngineModule.forFeature() contribution — not a per-module token.
+    private readonly registry: ReportRegistry,
     // Concrete classes (not string tokens): report/report-favorite/report-category live
     // in the SAME BC (reporting) as this loader, so this is intra-BC DI, not a cross-BC
     // dependency — see design.md D1. NestJS resolves the token from the parameter's own
@@ -100,8 +100,9 @@ export class ReportingSystemReportLoaderService {
     // SEEDING is skipped then (there is nothing to seed, but every existing
     // report row becomes an orphan and must still be removed).
     const convergedCubeKeys = new Set<string>();
+    const cubes = this.registry.listAll();
 
-    if (!this.cubes || this.cubes.length === 0) {
+    if (cubes.length === 0) {
       this.logger.warn(
         '[ReportingSystemReportLoader] No cubes registered — skipping system report seeding.',
       );
@@ -114,7 +115,7 @@ export class ReportingSystemReportLoaderService {
 
       // Seed the declared system-report instance(s) for each registered cube, tracking
       // which cubes fully converged (all expected instances seeded/verified) this boot.
-      for (const cube of this.cubes) {
+      for (const cube of cubes) {
         const converged = await this.seedCubeSystemReports(cube, categoryIdByName);
         if (converged) {
           convergedCubeKeys.add(cube.key);
@@ -259,7 +260,7 @@ export class ReportingSystemReportLoaderService {
   private async deleteOrphanReports(convergedCubeKeys: Set<string>): Promise<void> {
     try {
       const expectedNamesByKey = new Map<string, Set<string>>(
-        (this.cubes ?? []).map((cube) => [
+        this.registry.listAll().map((cube) => [
           cube.key,
           new Set(cube.systemReports.map((systemReport) => systemReport.name)),
         ]),

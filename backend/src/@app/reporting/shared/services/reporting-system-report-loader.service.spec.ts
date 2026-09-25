@@ -7,7 +7,7 @@ import {
   ReportingGetReportsService,
 } from '@app/reporting/report/index.js';
 import { reportCategories } from '@app/reporting/reporting.seed.js';
-import { AURORA_REPORT, ReportCube } from '@aurora/modules/report-engine/index.js';
+import { ReportCube, ReportRegistry } from '@aurora/modules/report-engine/index.js';
 import { Test } from '@nestjs/testing';
 
 import { ReportingSystemReportLoaderService } from './reporting-system-report-loader.service.js';
@@ -59,10 +59,14 @@ describe('ReportingSystemReportLoaderService', () => {
   async function buildService(
     cubes: ReportCube[] | null,
   ): Promise<ReportingSystemReportLoaderService> {
+    // The loader reads the single registry's listAll() (design D13) — not a per-module
+    // AURORA_REPORT token — so rows of a cube contributed by ANOTHER bounded context
+    // (discovered, never DI-visible to this module) are seeded and never orphaned.
+    const registry = { listAll: () => cubes ?? [] };
     const moduleRef = await Test.createTestingModule({
       providers: [
         ReportingSystemReportLoaderService,
-        { provide: AURORA_REPORT, useValue: cubes },
+        { provide: ReportRegistry, useValue: registry },
         { provide: ReportingCreateReportService, useValue: createReportService },
         { provide: ReportingFindReportService, useValue: findReportService },
         { provide: ReportingGetReportsService, useValue: getReportService },
@@ -209,6 +213,47 @@ describe('ReportingSystemReportLoaderService', () => {
       };
       getReportService.main.mockResolvedValue([userRowOfRegisteredCube]);
       service = await buildService([registeredCube]);
+
+      await service.load();
+
+      expect(deleteReportService.main).not.toHaveBeenCalled();
+      expect(deleteFavoriteService.main).not.toHaveBeenCalled();
+    });
+
+    it('seeds and does NOT orphan a row of a cube contributed by ANOTHER bounded context (design D13, registry union)', async () => {
+      // A cube this BC never imports — as `accounts-by-role` is contributed by iam via
+      // `forFeature` and reaches this loader ONLY through the single registry's union.
+      const crossBcCube: ReportCube = {
+        key: 'reporting.iam.accounts-by-role',
+        category: 'IAM',
+        resultMode: 'client',
+        primaryTableAlias: 'acc',
+        primaryTableSql: 'iam_account acc',
+        dimensions: [{ key: 'role', expression: 'r.name', tableAlias: 'r' }],
+        measures: [
+          {
+            kind: 'aggregate',
+            key: 'total_accounts',
+            expression: '*',
+            tableAlias: 'acc',
+            aggregateFunction: 'COUNT',
+          },
+        ],
+        tenantColumns: { acc: { column: 'acc.d_tenants', isArray: true } },
+        systemReports: [
+          { name: 'Cuentas por rol', selection: { dimensions: ['role'], measures: ['total_accounts'] } },
+        ],
+      };
+      findReportService.main.mockResolvedValue({ id: 'existing-report-id' });
+      const rowOfCrossBcCube = {
+        id: 'cross-bc-row-id',
+        definitionKey: crossBcCube.key,
+        name: 'Cuentas por rol',
+        isSystem: true,
+      };
+      getReportService.main.mockResolvedValue([rowOfCrossBcCube]);
+      // Union of two contributions, as the registry would present after discovery.
+      service = await buildService([registeredCube, crossBcCube]);
 
       await service.load();
 
