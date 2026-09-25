@@ -4,7 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-09-25 22:49'
-updated_date: '2026-09-25 22:56'
+updated_date: '2026-09-25 23:12'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -45,4 +45,8 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 c4f062c45 — production-dashboard: por debajo de md la lista de lotes y los eventos se apilan en vertical (lista a todo el ancho, alto máximo 45vh), la barra plegada pasa a horizontal y la cabecera gana gap-4.
+
+18e885ca8 — production-dashboard: en móvil se ocultan título y subtítulo, y la lista de lotes pasa a un sidebar (hlm-sheet izquierdo) que abre un botón de la cabecera con el código del lote (text-xs, px-4); al elegir un lote el sidebar se cierra. Sustituye al apilado vertical de c4f062c45.
+
+a50f7878c — event-list: por debajo de md, tarjetas con menos relleno, título 16px, contador 20px, botones h-12, producto/lote del título 14px y Sala/Equipo/Lote 12px.
 <!-- SECTION:NOTES:END -->
