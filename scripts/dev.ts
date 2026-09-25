@@ -1,0 +1,51 @@
+import { execFileSync, spawn } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+
+import { computeDevPorts, isSameDirectory } from './dev-ports.ts';
+
+function git(args: string[]): string {
+  return execFileSync('git', args, { encoding: 'utf8' }).trim();
+}
+
+// Mirrors scripts/worktree-link.sh's `MAIN="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"`:
+// `--git-common-dir` prints ".git" (relative to cwd) from the main checkout's own root, and an
+// absolute path from a worktree — `resolve()` against cwd normalizes both before taking dirname.
+const worktreeRoot = git(['rev-parse', '--show-toplevel']);
+const gitCommonDir = resolve(process.cwd(), git(['rev-parse', '--git-common-dir']));
+const mainRoot = dirname(gitCommonDir);
+const isMainCheckout = isSameDirectory(worktreeRoot, mainRoot);
+
+const ports = computeDevPorts(worktreeRoot, mainRoot);
+const frontendOrigin = `http://localhost:${ports.frontend}`;
+
+console.log(`[dev] backend: http://localhost:${ports.backend}   frontend: ${frontendOrigin}`);
+
+// process.env wins over .env in @nestjs/config (no `override` option set in
+// backend/src/@aurora/shared.module.ts), so these values would replace the shared backend/.env —
+// only done for a worktree, whose backend/.env is a symlink to the main checkout's; the main
+// checkout keeps its own .env untouched.
+const backendEnv: NodeJS.ProcessEnv = isMainCheckout
+  ? process.env
+  : {
+      ...process.env,
+      APP_PORT: String(ports.backend),
+      APP_CORS_ORIGIN: frontendOrigin,
+      APP_FRONTEND_URL: frontendOrigin,
+      OAUTH_SIGN_IN_FRONTEND_URL: frontendOrigin,
+      OAUTH_REDIRECT_URI: `${frontendOrigin}/callback`,
+    };
+
+// `pnpm front:dev --port <n> --define KEY=value` (no `--`) forwards the extra flags straight
+// through the nested `pnpm --filter aurora-front start:local` to `ng serve`'s own named options —
+// only needed for a worktree's own port pair; the main checkout uses angular.json's defaults.
+const frontCommand = isMainCheckout
+  ? 'pnpm front:dev'
+  : `pnpm front:dev --port ${ports.frontend} --define AURORA_BACKEND_PORT=${ports.backend}`;
+
+const child = spawn(
+  'concurrently',
+  ['-n', 'core,back,front', '-c', 'magenta,blue,green', 'pnpm core:dev', 'pnpm back:dev', frontCommand],
+  { stdio: 'inherit', env: backendEnv },
+);
+
+child.on('exit', (code) => process.exit(code ?? 0));
