@@ -6,7 +6,9 @@
  *
  *   1. The cube is registered and its seeded system report appears in the catalog.
  *   2. executeReport returns data rows scoped to the authenticated account's tenants.
- *   3. lastRunAt and lastRowCount are updated on the system report row after execution.
+ *   3. The shared (system) report row's lastRunAt/lastRowCount cache is NOT touched by
+ *      execution — it is a shared row (tenantId null), so updating it would leak one
+ *      tenant's usage into the catalog every other tenant sees.
  *
  * PREREQUISITE (operator dependency):
  *   - A running PostgreSQL instance with the reporting_report + iam_account /
@@ -43,14 +45,19 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   let app: INestApplication;
   let db: NodePgDatabase;
 
-  // A minimal fake HandlerMeta carrying all permissions and an empty tenant list
-  // (system reports have null tenantId → they are always visible).
+  // A minimal fake HandlerMeta. `dPermissions.all` MUST carry both the catalog
+  // permission (`reporting.report.get`) and the IAM cube's own `requiredPermissions`
+  // (`iam.account.get`, `iam.role.get` — see accounts-by-role.cube.ts) or the catalog's
+  // cube-level permission filter drops the report before any other assertion runs.
+  // `dTenants` MUST be non-empty — ReportTenantScoper rejects an empty array with a 403
+  // before building any query. The system report itself has tenantId null, so it stays
+  // visible regardless of which tenant id this array holds (reportingIsReportVisible).
   const fakeHandlerMeta = {
     timezone: 'UTC',
     currentAccount: {
       id: '00000000-0000-0000-0000-000000000001',
-      dPermissions: { all: ['reporting.report.get'] },
-      dTenants: [],
+      dPermissions: { all: ['reporting.report.get', 'iam.account.get', 'iam.role.get'] },
+      dTenants: ['00000000-0000-0000-0000-000000000001'],
     },
   };
 
@@ -112,10 +119,32 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
   });
 
   // ---------------------------------------------------------------------------
-  // Test 3 — lastRunAt and lastRowCount are updated after execution
-  //           (fire-and-forget handler has a short settling window)
+  // Test 3 — the SHARED (system) report row's cache is NOT touched by execution
+  //           (handler.ts skips the cache dispatch for tenantId == null rows —
+  //           writing it would leak one tenant's usage to every other tenant
+  //           sharing the same system report in the catalog).
+  //           A short settling window still applies: it proves absence of the
+  //           write, not just its timing (fire-and-forget handler is async).
   // ---------------------------------------------------------------------------
-  it('system report row has lastRunAt and lastRowCount updated after executeReport', async () => {
+  const fetchCacheRow = async (database: NodePgDatabase) => {
+    const { rows } = await database.execute<Row>(sql`
+      SELECT last_run_at, last_row_count FROM reporting_report
+      WHERE definition_key = 'reporting.iam.accounts-by-role' AND is_system = true
+      LIMIT 1
+    `);
+    const row = rows[0] as
+      { last_run_at: string | Date | null; last_row_count: number | null } | undefined;
+    // node-postgres returns timestamp columns as Date objects on some drivers and
+    // ISO strings on others depending on parser config — normalize to epoch millis.
+    return row
+      ? {
+          lastRunAt: row.last_run_at ? new Date(row.last_run_at).getTime() : null,
+          lastRowCount: row.last_row_count,
+        }
+      : undefined;
+  };
+
+  it('shared system report row is NOT updated by executeReport (design D2 step 5)', async () => {
     const catalogHandler = app.get(ReportingGetReportingCatalogReportHandler);
     const executeHandler = app.get(ReportingExecuteReportReportHandler);
 
@@ -125,23 +154,19 @@ describeOrSkip('Reporting pipeline smoke (T19.3) [DB-dependent]', () => {
 
     const input: ExecuteReportInput = { reportId: iamReport!.id };
 
-    const before = new Date();
+    const before = await fetchCacheRow(db);
+    expect(before).toBeDefined();
+
     await executeHandler.main(input, fakeHandlerMeta as any);
 
-    // Give the fire-and-forget cache update time to settle (it is intentionally async)
+    // Give the fire-and-forget cache update time to settle (it is intentionally async) —
+    // if the shared row were (incorrectly) updated, this window is enough to observe it.
     await new Promise((resolve) => setTimeout(resolve, 500));
 
-    const { rows } = await db.execute<Row>(sql`
-      SELECT last_run_at, last_row_count FROM reporting_report
-      WHERE definition_key = 'reporting.iam.accounts-by-role' AND is_system = true
-      LIMIT 1
-    `);
+    const after = await fetchCacheRow(db);
 
-    const row = rows[0] as { last_run_at: Date | null; last_row_count: number | null } | undefined;
-
-    expect(row).toBeDefined();
-    expect(row?.last_run_at).not.toBeNull();
-    expect(new Date(row!.last_run_at!).getTime()).toBeGreaterThanOrEqual(before.getTime() - 1000);
-    expect(typeof row?.last_row_count).toBe('number');
+    expect(after).toBeDefined();
+    expect(after?.lastRunAt).toBe(before?.lastRunAt);
+    expect(after?.lastRowCount).toBe(before?.lastRowCount);
   });
 });
