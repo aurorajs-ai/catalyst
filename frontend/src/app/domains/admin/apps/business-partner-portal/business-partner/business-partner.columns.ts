@@ -141,5 +141,26 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorFn: (row) =>
+        (row.legalEntities ?? [])
+          .map((legalEntity) => legalEntity?.name)
+          .filter(Boolean)
+          .join(', '),
+      id: 'legalEntities.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'legalEntities' },
+      label: () =>
+        translator?.translate('business-partner-portal.business-partner.LegalEntities') ??
+        'LegalEntities',
+      header: () =>
+        translator?.translate('business-partner-portal.business-partner.LegalEntities') ??
+        'LegalEntities',
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

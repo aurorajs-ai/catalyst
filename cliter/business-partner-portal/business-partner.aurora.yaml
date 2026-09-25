@@ -130,6 +130,55 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.
+  - name: legalEntities
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+    relationship:
+      type: many-to-many
+      singularName: legalEntity
+      aggregateName: BusinessPartnerPortalLegalEntity
+      modulePath: business-partner-portal/legal-entity
+      avoidConstraint: false
+      pivot:
+        boundedContextName: business-partner-portal
+        moduleName: business-partner-legal-entity
+        moduleNames: business-partners-legal-entities
+        aggregateName: BusinessPartnerPortalBusinessPartnerLegalEntity
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: businessPartnerId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: BusinessPartnerPortalBusinessPartner
+              modulePath: business-partner-portal/business-partner
+              field: businessPartner
+              avoidConstraint: true
+          - name: legalEntityId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: BusinessPartnerPortalLegalEntity
+              modulePath: business-partner-portal/legal-entity
+              field: legalEntity
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - sum
+          - updateAndIncrement
+          - upsert
+    description: |
+      Many-to-many relationship with the legal entities (companies of the holding) this supplier is assigned to. SAP owns the assignment: the daily provider sync (F11) casts each business partner's SAP company codes against this bounded context's legal entities and writes this pivot. The "supplier belongs to legal entity" condition of the invoice rules engine (F7/F8) and the company's own configuration screen (F13) both read it. Managed through the business_partner_portal_business_partner_legal_entity pivot table. NULL or empty indicates the supplier has not been assigned to any company yet.
   - name: meta
     type: jsonb
     nullable: true

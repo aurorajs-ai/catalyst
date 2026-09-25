@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/business-partner.aurora.yaml
  */
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
@@ -88,6 +89,12 @@ export const BusinessPartnerPortalBusinessPartnerFieldSchema: FieldSchema[] = [
     type: 'relation',
     cardinality: 'many',
     target: () => BusinessPartnerPortalPaymentCollectionModeFieldSchema,
+  },
+  {
+    name: 'legalEntities',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalLegalEntityFieldSchema,
   },
   {
     name: 'meta',

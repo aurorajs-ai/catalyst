@@ -54,6 +54,10 @@ type BusinessPartnerPortalBusinessPartner {
   One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.
   """
   paymentCollectionModes: [BusinessPartnerPortalPaymentCollectionMode]
+  """
+  Many-to-many relationship with the legal entities (companies of the holding) this supplier is assigned to. SAP owns the assignment: the daily provider sync (F11) casts each business partner's SAP company codes against this bounded context's legal entities and writes this pivot. The "supplier belongs to legal entity" condition of the invoice rules engine (F7/F8) and the company's own configuration screen (F13) both read it. Managed through the business_partner_portal_business_partner_legal_entity pivot table. NULL or empty indicates the supplier has not been assigned to any company yet.
+  """
+  legalEntities: [BusinessPartnerPortalLegalEntity]
   meta: JSON
   """
   Timestamp when the business partner record was created. Automatically set on record creation. Part of the audit trail for tracking partner lifecycle and onboarding history. Used for reporting on partner acquisition patterns.
@@ -80,6 +84,7 @@ input BusinessPartnerPortalCreateBusinessPartnerInput {
   phone: GraphQLString
   phoneCountryPrefix: GraphQLString
   phoneSanitized: GraphQLString
+  legalEntityIds: [ID!]
   meta: JSON
 }
 
@@ -94,6 +99,7 @@ input BusinessPartnerPortalUpdateBusinessPartnerByIdInput {
   phone: GraphQLString
   phoneCountryPrefix: GraphQLString
   phoneSanitized: GraphQLString
+  legalEntityIds: [ID!]
   meta: JSON
 }
 
@@ -108,6 +114,7 @@ input BusinessPartnerPortalUpdateBusinessPartnersInput {
   phone: GraphQLString
   phoneCountryPrefix: GraphQLString
   phoneSanitized: GraphQLString
+  legalEntityIds: [ID!]
   meta: JSON
 }
 type Query {

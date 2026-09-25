@@ -30,6 +30,12 @@ vi.mock('@api/graphql.js', () => ({
   BusinessPartnerPortalPartnerContact: class BusinessPartnerPortalPartnerContact {},
   BusinessPartnerPortalUpdatePartnerContactByIdInput: class BusinessPartnerPortalUpdatePartnerContactByIdInput {},
   BusinessPartnerPortalUpdatePartnerContactsInput: class BusinessPartnerPortalUpdatePartnerContactsInput {},
+  // T-131 (business-partner<->legal-entity m2m pivot): the business-partner repository
+  // now imports the pivot module's barrel, which pulls in its handlers and these types.
+  BusinessPartnerPortalCreateBusinessPartnerLegalEntityInput: class BusinessPartnerPortalCreateBusinessPartnerLegalEntityInput {},
+  BusinessPartnerPortalUpdateBusinessPartnerLegalEntityByIdInput: class BusinessPartnerPortalUpdateBusinessPartnerLegalEntityByIdInput {},
+  BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput: class BusinessPartnerPortalUpdateBusinessPartnersLegalEntitiesInput {},
+  BusinessPartnerPortalBusinessPartnerLegalEntity: class BusinessPartnerPortalBusinessPartnerLegalEntity {},
   IamAccount: class IamAccount {},
   Pagination: class Pagination {},
 }));
