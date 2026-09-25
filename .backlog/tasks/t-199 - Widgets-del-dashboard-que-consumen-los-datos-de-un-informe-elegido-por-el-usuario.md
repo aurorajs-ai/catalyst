@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-25 09:09'
-updated_date: '2026-09-25 10:31'
+updated_date: '2026-09-25 11:33'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -56,3 +56,11 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Explore (2026-09-25), decisiones con el responsable: convención config jsonb opaco por instancia en dashboard/layout-item (consentimiento explícito dado en la puerta de artefactos arquitectónicos); contrato versionado + validateConfig(config, reportColumns) en la definición de cada widget, en código (sin catálogo de esquemas en BD); backend no valida config. Widgets: Dato (fila + N columnas, comparación con periodo anterior), Serie (línea o barras), Tabla (top N). Periodos relativos: rolling {amount, unit} o calendar {unit, offset 0|-1}, semana desde lunes. Orden de filas = responsabilidad de quien define el informe, sin red. Enlace al informe (4a): el catálogo lee ?reportId= y lo selecciona al cargar.
+
+Seguimiento aplazado (4b): abrir el informe desde el widget CON el periodo del widget aplicado. Razón: duplica el cálculo del periodo relativo en el visor; solo compensa si hay demanda. Punto de entrada: ReportFilterFormComponent (frontend/src/@aurora/modules/report-viewer/report-filter-form.component.ts:89, sin valor inicial) y la ejecución inicial de report-viewer.component.ts.
+<!-- SECTION:NOTES:END -->
