@@ -13,7 +13,7 @@
     "graphql:types": "graphql-codegen",
     "start:dev": "ng serve --configuration dev",
     "prestart:dev": "pnpm graphql:types",
-    "start:local": "ng serve --configuration local --port 4200",
+    "start:local": "ng serve --configuration local",
     "prestart:local": "pnpm graphql:types"
   },
   "private": true,

@@ -1,12 +1,19 @@
 import type { Environment } from './environment.type';
 
+// Replaced at build/serve time via Angular's `--define` (see angular.json's
+// build.configurations.local for the default, and scripts/dev.ts for the per-worktree
+// override), so each worktree's frontend talks to its own backend instance.
+declare const AURORA_BACKEND_PORT: string;
+
+const backendOrigin = `http://localhost:${AURORA_BACKEND_PORT}`;
+
 export const environment: Environment = {
   production: false,
   debug: true,
   authStrategy: 'password',
   api: {
-    graphql: 'http://localhost:9080/graphql',
-    rest: 'http://localhost:9080/api',
+    graphql: `${backendOrigin}/graphql`,
+    rest: `${backendOrigin}/api`,
   },
   lang: {
     base: 'es',
