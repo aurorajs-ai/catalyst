@@ -63,6 +63,13 @@ export const IamTenantFieldSchema: FieldSchema[] = [
     target: () => IamAccountFieldSchema,
   },
   {
+    name: 'managedBy',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

@@ -44,7 +44,9 @@
       "passwordSpecialCharacter": "Must contain at least one special character",
       "passwordLowerCase": "Must contain at least one lowercase letter",
       "passwordUpperCase": "Must contain at least one uppercase letter"
-    }
+    },
+    "HasAddChildTenants": "HasAddChildTenants",
+    "ManagedBy": "ManagedBy"
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",
@@ -111,7 +113,8 @@
     "Tenant": "Tenant",
     "TenantDetails": "Tenant details",
     "TenantDetailsDescription": "Fill in the tenant information.",
-    "Title": "Tenants"
+    "Title": "Tenants",
+    "ManagedBy": "ManagedBy"
   },
   "user": {
     "AccountId": "AccountId",

@@ -9,7 +9,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.detail-config.ts"
     },
     {
-      "integrity": "sha1:2fd4a2be49c29eba39042cb5e1851dba8b413b7f",
+      "integrity": "sha1:60b8f5a3c9c7c2dac8b29aa147ea186584d1a7d9",
       "path": "frontend/src/app/domains/admin/apps/iam/account/data-access/account.graphql.ts"
     },
     {
@@ -45,7 +45,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.detail-config.ts"
     },
     {
-      "integrity": "sha1:4426f249e7799dd61a8b6b112a56553da2f4fbbe",
+      "integrity": "sha1:7edff8db56a61cb3ab371c80ed8697c3480d1c02",
       "path": "frontend/src/app/domains/admin/apps/iam/role-account/data-access/role-account.graphql.ts"
     },
     {
@@ -61,7 +61,7 @@
       "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.detail-config.ts"
     },
     {
-      "integrity": "sha1:652dad07f7d10ba1f03bda4c9056aa201371ab0c",
+      "integrity": "sha1:2954d61c8c0a9e46b44492aae1e7eb48b8731eb2",
       "path": "frontend/src/app/domains/admin/apps/iam/tenant-account/data-access/tenant-account.graphql.ts"
     },
     {
