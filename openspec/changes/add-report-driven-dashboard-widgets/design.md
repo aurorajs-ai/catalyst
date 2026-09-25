@@ -205,9 +205,11 @@ when that item is built.
 
 ### D9 — Execution, errors and the catalog link
 
-- Each widget execution goes through `makeExecuteReportFn` with the resolved filters, no sort, and
-  a first page sized to what the widget needs (server-mode reports honor it; client mode ignores
-  pagination per BR-REPORT-003), then slices locally.
+- Each widget execution goes through `makeExecuteReportFn` with the resolved filters, no sort and
+  no pagination. A client-mode report returns its full result (BR-REPORT-003), which the widget
+  then slices locally (`rowIndex`, `limit`). A server-mode report would return only its own
+  default first page instead — no server-mode cube exists today, so this is unexercised; revisit
+  once one is declared.
 - The widget calls the fetcher with the stored `reportId` only. `makeExecuteReportFn` and
   `buildExecuteReportPayload` read nothing but `report.id`, so their parameter narrows to
   `Pick<ReportDefinition, 'id'>` (the catalog component keeps passing a full definition) — no
