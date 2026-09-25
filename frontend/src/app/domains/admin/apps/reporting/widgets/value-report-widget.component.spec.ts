@@ -304,6 +304,107 @@ describe('ValueReportWidgetComponent — comparison matches the same entity acro
   });
 });
 
+// ── Comparison matching — ungrouped report (no dimension columns) ───────────
+//
+// `findComparisonRow` falls back to `rows[rowIndex]` only when the primary
+// result has NO dimension columns at all. Every fixture above carries a
+// `customer` dimension, so that fallback branch was never exercised.
+
+function ungroupedRawResult(rows: unknown[][]) {
+  return {
+    tooLarge: null,
+    columns: [{ key: 'billed', label: 'Billed', type: 'measure', unit: null }],
+    rows,
+    meta: { total: null, mode: 'client' },
+  };
+}
+
+describe('ValueReportWidgetComponent — comparison matching on an ungrouped report (no dimensions)', () => {
+  it('falls back to the configured rowIndex on both executions and shows the exact delta', () => {
+    const primary = ungroupedRawResult([[999], [120]]);
+    const comparison = ungroupedRawResult([[500], [100]]);
+    const config = {
+      version: 1,
+      reportId: 'r1',
+      filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
+      mapping: { columns: ['billed'], rowIndex: 1, compare: true },
+    };
+    const apolloMock = makeApolloMock(primary, comparison);
+    const fixture = setup(config, apolloMock);
+    fixture.detectChanges();
+
+    // A broken fallback (e.g. returning null, or always reading index 0) would
+    // either hide the delta or compute it against the wrong row (999 vs 500),
+    // which would NOT format to '+20.0%'.
+    const delta = fixture.debugElement.query(By.css('[data-testid="delta"]'));
+    expect(delta).not.toBeNull();
+    expect((delta!.nativeElement.textContent as string).trim()).toBe('+20.0%');
+  });
+});
+
+// ── Comparison matching — multiple dimension columns ─────────────────────────
+//
+// `findComparisonRow` requires EVERY dimension column to match, not just the
+// first one. All prior grouped fixtures used a single dimension (`customer`),
+// so a bug that matched on only the first dimension key was never exposed.
+
+function twoDimensionRawResult(rows: unknown[][]) {
+  return {
+    tooLarge: null,
+    columns: [
+      { key: 'customer', label: 'Customer', type: 'dimension', unit: null },
+      { key: 'region', label: 'Region', type: 'dimension', unit: null },
+      { key: 'billed', label: 'Billed', type: 'measure', unit: null },
+    ],
+    rows,
+    meta: { total: null, mode: 'client' },
+  };
+}
+
+describe('ValueReportWidgetComponent — comparison matching with two dimension columns', () => {
+  const twoDimensionConfig = {
+    version: 1,
+    reportId: 'r1',
+    filters: { createdAt: { mode: 'rolling', amount: 30, unit: 'day' } },
+    mapping: { columns: ['customer', 'region', 'billed'], rowIndex: 0, compare: true },
+  };
+
+  it('computes the delta against the row that matches BOTH dimensions, not the row matching only the first one', () => {
+    const primary = twoDimensionRawResult([['Acme', 'EU', 120]]);
+    // Index 0 matches `customer` only (region differs); index 1 matches BOTH.
+    // A matcher that stops at the first dimension key would pick index 0 (999)
+    // and produce a delta that is NOT '+20.0%'.
+    const comparison = twoDimensionRawResult([
+      ['Acme', 'US', 999],
+      ['Acme', 'EU', 100],
+    ]);
+    const apolloMock = makeApolloMock(primary, comparison);
+    const fixture = setup(twoDimensionConfig, apolloMock);
+    fixture.detectChanges();
+
+    const delta = fixture.debugElement.query(By.css('[data-testid="delta"]'));
+    expect(delta).not.toBeNull();
+    expect((delta!.nativeElement.textContent as string).trim()).toBe('+20.0%');
+  });
+
+  it('shows the comparison-unavailable indicator when no comparison row matches BOTH dimensions', () => {
+    const primary = twoDimensionRawResult([['Acme', 'EU', 120]]);
+    // Every candidate matches at most one dimension — no full match exists.
+    const comparison = twoDimensionRawResult([
+      ['Acme', 'US', 999],
+      ['Beta', 'EU', 50],
+    ]);
+    const apolloMock = makeApolloMock(primary, comparison);
+    const fixture = setup(twoDimensionConfig, apolloMock);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('[data-testid="delta"]'))).toBeNull();
+    expect(
+      fixture.debugElement.query(By.css('[data-testid="comparison-unavailable"]')),
+    ).not.toBeNull();
+  });
+});
+
 // ── Refresh re-executes (item 4b, SPEC CONFORMITY) ────────────────────────────
 //
 // The tile's refresh control calls the widget's `RefreshableWidget.refresh()`. The spec
