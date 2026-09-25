@@ -70,7 +70,7 @@ Vitest does not type-check: `tsc` runs in group 10, after every contract has mov
 
 ## 9. Docs, skill and rules
 
-- [ ] 9.1 Fix `cliter/reporting/CONTEXT.md`: raw `pg` read-only pool (not Sequelize), optional `tenantColumns` in the D1-bis section, execution by report id. Verify: `rg -n "Sequelize" cliter/reporting/CONTEXT.md` returns only historical operator notes, if any.
+- [x] 9.1 Fix `cliter/reporting/CONTEXT.md`: raw `pg` read-only pool (not Sequelize), optional `tenantColumns` in the D1-bis section, execution by report id. Verify: `rg -n "Sequelize" cliter/reporting/CONTEXT.md` returns only historical operator notes, if any.
 - [ ] 9.2 Rewrite `.claude/skills/catalyst-report-creator/SKILL.md` and `references/cube-authoring.md` to the new contract: tenant rule ("declare an entry for every table that HAS a tenant column, verified in the owning BC's model"), measure kinds with the ratio casts, declared filters, operator table (`eq`/`gte`/`within`, how to add one), `dateRange` semantics incl. NULL `end_at`, execute by id, new selection filter shape in Path A; drop `timeGrains`/`displayName` and the obsolete gotchas. Verify: `rg -n "timeGrains|displayName|HAVING >=" .claude/skills/catalyst-report-creator` returns nothing.
 - [ ] 9.3 Invoke `catalyst-update-skill-registry` to regenerate `.claude/skills/REGISTRY.md`. Verify: the registry entry for `catalyst-report-creator` reflects the edited skill and `git diff --stat .claude/skills/REGISTRY.md` shows the regeneration.
 - [ ] 9.4 (Optional) Add `@rule` JSDoc citations for the replacement rules once `/business-rules:promote` has assigned their ids (scoper, validator, registry, execute handler, loader cleanup).

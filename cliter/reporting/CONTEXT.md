@@ -8,6 +8,12 @@ analytical queries (`ReportCube` definitions) that users can browse, favorite, a
 It consumes the `@aurora/report-engine` framework primitive (Phase 1) and exposes two
 transport surfaces: a GraphQL `executeReport` mutation and a catalog listing query.
 
+`executeReport` runs **by report instance**: the input carries a `reportId` plus runtime-only
+`filters`/`sort`/`pagination` — never a client-supplied `definitionKey` or `selection`. The
+handler loads the stored `ReportingReport` row, applies the same row-visibility rule the
+catalog enforces (`reportingIsReportVisible`), and forwards the row's own `definitionKey` +
+`selection` to the engine, which merges them with the runtime params.
+
 ---
 
 ## Modules
@@ -42,7 +48,7 @@ the inverse navigation property `reports` (no FK on the parent side — Aurora c
 
 | Rule ID                        | Description                                              |
 | ------------------------------ | -------------------------------------------------------- |
-| `BR-REPORT-001`                | Tenant scoping is always applied — no report executes without a valid `account.dTenants` |
+| `BR-REPORT-001`                | *(derogated)* Superseded by "tenant scoping per declared tenant column": the engine adds a tenant predicate only for the table aliases a cube declares in `tenantColumns` — an alias with no entry gets no predicate. Independently of how many entries are declared, an absent account or an empty `account.dTenants` still fails closed before any SQL is built. |
 | `BR-REPORT-002`                | Selection fields are validated against the cube whitelist before SQL is built |
 | `BR-REPORT-003`                | Client-mode reports enforce a hard row cap (`REPORT_CLIENT_ROW_CAP`, default 50 000) |
 | `BR-REPORT-FAVORITE-001`       | `accountId` on a favorite row comes exclusively from the JWT (`@CurrentAccount()`), never from client payload |
@@ -55,8 +61,9 @@ Full rule catalog (after `/business-rules:promote`): `cliter/reporting/business-
 
 ## Read-Only Database Pool — Environment Variables
 
-The report engine executes all queries through a **dedicated read-only Sequelize pool** wired
-via the `REPORT_DB_POOL` DI token. Credentials are injected at boot via environment variables.
+The report engine executes all queries through a **dedicated read-only `pg` pool** (raw SQL,
+not Sequelize/Drizzle) wired via the `REPORT_DB_POOL` DI token. Credentials are injected at
+boot via environment variables.
 
 **OPERATOR ACTION (Production)**: Add these to the SOPS-encrypted environment secrets
 (same mechanism as `DB_PASSWORD`). The application will fail the `ReportPreflightService`
@@ -104,8 +111,12 @@ The design explicitly permits SQL-level cross-BC joins inside a `ReportCube` def
 (read-only, declared in `joins[]`). This is NOT a violation of `HR-BRIDGES-001` which
 governs TypeScript imports, not SQL joins.
 
-Each table referenced in a join MUST declare a `tenantColumns` entry — the engine will
-reject cube registration if any table is missing its tenant column declaration.
+`tenantColumns` is **optional per alias** (harden-report-engine-extension-points, T-195 —
+supersedes the "every table must declare an entry" rule): declare an entry only for a table
+that actually carries its own tenant column in its owning bounded context; a pivot, a lookup,
+or a BC declaring `hasTenant: false` (e.g. `production-planning`) gets NO entry and NO tenant
+predicate. The engine still fails closed independently of how many entries are declared —
+including none: an absent account or an empty `dTenants` is rejected before any SQL is built.
 
 ---
 
