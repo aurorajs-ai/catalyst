@@ -100,7 +100,7 @@ either, so both are conventions inside `description`, each on its own labelled l
 parsed back out mechanically by `scripts/backlog/task-view.ts`:
 
 ```
-Test command: pnpm --filter backend test -- session.spec.ts
+Test command: pnpm --filter aurora-back test src/@app/o-auth/session/
 
 Files to touch:
 - backend/src/@app/o-auth/session/application/refresh.handler.ts
@@ -144,6 +144,18 @@ selector, and it exists for `packages/cli`, which is deliberately not a workspac
 `CLAUDE.md`, D8) so `--filter` matches nothing there; its value must be a RELATIVE path with no `..`
 segment. The command is spawned directly, never through a shell. A line that breaks any rule fails
 the close with `test command no permitido` — it is not silently skipped.
+
+Two traps make a line look valid while it tests nothing it should. `--filter` takes the package
+NAME from `package.json` (`aurora-back`, `aurora-front`), never the directory: `--filter backend`
+selects no project and exits 0 having run nothing. And never put `--` before the arguments: Vitest
+then drops the filter and runs the whole suite, so an unrelated failing test fails the attempt,
+while `ng test` receives the `--` as an argument and fails its option schema before any test runs.
+Pass the arguments straight after the script name:
+
+```
+Test command: pnpm --filter aurora-back test src/@app/<bc>/<module>/
+Test command: pnpm --filter aurora-front test --include=src/app/domains/admin/apps/<bc>/<module>/**/*.spec.ts --watch=false
+```
 
 The same validated line becomes the executor's ONLY `Bash` permission for running tests
 (`Bash(<command>:*)`, granted per launch), so a task that declares no command leaves its worker
@@ -884,7 +896,7 @@ id allocation together with the listing: with `doc-9` archived, the next `backlo
 ```bash
 # Create a Medium direct task, To Do, before the first code change
 backlog task create "Fix session expiry redirect" \
-  --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter backend test -- session.spec.ts\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
+  --desc $'Users are bounced to /login with no message when the session token expires mid-request.\n\nTest command: pnpm --filter aurora-back test src/@app/o-auth/session/\n\nFiles to touch:\n- backend/src/@app/o-auth/session/application/refresh.handler.ts\n- backend/src/@app/o-auth/session/application/refresh.handler.spec.ts' \
   --type bug --priority High \
   -l tier:medium,lane:frontier,path:direct,mode:headless,bc:o-auth \
   --ac "Expired-token requests redirect to /login with a visible message" \
