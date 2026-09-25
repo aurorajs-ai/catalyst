@@ -5,6 +5,8 @@
 //   threading repositoryOptions.
 // - deprovision() calls IamDeleteUserByIdHandler BEFORE IamDeleteAccountByIdHandler
 //   (leaf-first order — IamUser.accountId has no cascade onto IamAccount).
+// - every method forwards its new `managedBy` argument as `handlerMeta.meta.managedBy`
+//   to each handler it calls (T-201 design D6) — including BOTH deletes of deprovision.
 //
 // Mock the generated @api/graphql barrel (4000+ lines) so this unit test does not
 // pay the cost of loading its full generated surface, mirroring
@@ -38,6 +40,7 @@ import { IamAccountProvisionerAdapter } from './iam-account-provisioner.adapter.
 const ACCOUNT_ID = 'account-uuid-1111';
 const USER_ID = 'user-uuid-2222';
 const FAKE_TX = Symbol('tx') as any;
+const MANAGED_BY = 'test-consumer'; // any caller identity — the adapter is consumer-agnostic
 
 const txOptions = {
   transaction: FAKE_TX,
@@ -87,7 +90,7 @@ describe('IamAccountProvisionerAdapter', () => {
       const hydratedAccount = { id: ACCOUNT_ID, username: 'contact-user' };
       createAccountHandler.main.mockResolvedValue(hydratedAccount);
 
-      const result = await adapter.provision(input as any, currentAccount, txOptions);
+      const result = await adapter.provision(input as any, currentAccount, txOptions, MANAGED_BY);
 
       expect(createAccountHandler.main).toHaveBeenCalledTimes(1);
       expect(createAccountHandler.main).toHaveBeenCalledWith(
@@ -101,7 +104,7 @@ describe('IamAccountProvisionerAdapter', () => {
     it('threads the given options as handlerMeta.repositoryOptions (would fail if options are dropped or replaced)', async () => {
       createAccountHandler.main.mockResolvedValue({ id: ACCOUNT_ID });
 
-      await adapter.provision({ id: ACCOUNT_ID } as any, currentAccount, txOptions);
+      await adapter.provision({ id: ACCOUNT_ID } as any, currentAccount, txOptions, MANAGED_BY);
 
       expect(createAccountHandler.main).toHaveBeenCalledWith(
         expect.anything(),
@@ -116,7 +119,7 @@ describe('IamAccountProvisionerAdapter', () => {
       createAccountHandler.main.mockResolvedValue({ id: ACCOUNT_ID });
 
       try {
-        await adapter.provision({ id: ACCOUNT_ID } as any, currentAccount, txOptions);
+        await adapter.provision({ id: ACCOUNT_ID } as any, currentAccount, txOptions, MANAGED_BY);
 
         expect(createAccountHandler.main).toHaveBeenCalledWith(
           expect.anything(),
@@ -126,6 +129,18 @@ describe('IamAccountProvisionerAdapter', () => {
       } finally {
         process.env.TZ = previousTz;
       }
+    });
+
+    it('forwards managedBy as handlerMeta.meta.managedBy (T-201 design D6)', async () => {
+      createAccountHandler.main.mockResolvedValue({ id: ACCOUNT_ID });
+
+      await adapter.provision({ id: ACCOUNT_ID } as any, currentAccount, txOptions, MANAGED_BY);
+
+      expect(createAccountHandler.main).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
+      );
     });
   });
 
@@ -142,7 +157,7 @@ describe('IamAccountProvisionerAdapter', () => {
         callOrder.push('deleteAccount');
       });
 
-      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions);
+      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions, MANAGED_BY);
 
       expect(callOrder).toEqual(['deleteUser', 'deleteAccount']);
     });
@@ -151,7 +166,7 @@ describe('IamAccountProvisionerAdapter', () => {
       deleteUserByIdHandler.main.mockResolvedValue(undefined);
       deleteAccountByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions);
+      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions, MANAGED_BY);
 
       expect(deleteUserByIdHandler.main).toHaveBeenCalledWith(
         USER_ID,
@@ -164,12 +179,30 @@ describe('IamAccountProvisionerAdapter', () => {
       deleteUserByIdHandler.main.mockResolvedValue(undefined);
       deleteAccountByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions);
+      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions, MANAGED_BY);
 
       expect(deleteAccountByIdHandler.main).toHaveBeenCalledWith(
         ACCOUNT_ID,
         undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+
+    it('forwards managedBy as handlerMeta.meta.managedBy to BOTH deletes (T-201 design D6)', async () => {
+      deleteUserByIdHandler.main.mockResolvedValue(undefined);
+      deleteAccountByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.deprovision(ACCOUNT_ID, USER_ID, txOptions, MANAGED_BY);
+
+      expect(deleteUserByIdHandler.main).toHaveBeenCalledWith(
+        USER_ID,
+        undefined,
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
+      );
+      expect(deleteAccountByIdHandler.main).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        undefined,
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
       );
     });
   });
@@ -185,6 +218,7 @@ describe('IamAccountProvisionerAdapter', () => {
         { name: 'Ada', surname: 'Lovelace' },
         currentAccount,
         txOptions,
+        MANAGED_BY,
       );
 
       expect(updateAccountByIdHandler.main).toHaveBeenCalledTimes(1);
@@ -203,6 +237,7 @@ describe('IamAccountProvisionerAdapter', () => {
         { email: 'ada@example.com' },
         currentAccount,
         txOptions,
+        MANAGED_BY,
       );
 
       const [payload] = updateAccountByIdHandler.main.mock.calls[0];
@@ -218,6 +253,7 @@ describe('IamAccountProvisionerAdapter', () => {
         { name: 'Ada', password: 'newpass' },
         currentAccount,
         txOptions,
+        MANAGED_BY,
       );
 
       const [payload] = updateAccountByIdHandler.main.mock.calls[0];
@@ -227,7 +263,7 @@ describe('IamAccountProvisionerAdapter', () => {
     it('omits password from the nested user update when NOT supplied — would fail if password leaked as undefined/empty', async () => {
       updateAccountByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions);
+      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions, MANAGED_BY);
 
       const [payload] = updateAccountByIdHandler.main.mock.calls[0];
       expect(payload.user).not.toHaveProperty('password');
@@ -236,13 +272,26 @@ describe('IamAccountProvisionerAdapter', () => {
     it('threads the given options as handlerMeta.repositoryOptions', async () => {
       updateAccountByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions);
+      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions, MANAGED_BY);
 
       expect(updateAccountByIdHandler.main).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
         undefined,
         expect.objectContaining({ repositoryOptions: txOptions }),
+      );
+    });
+
+    it('forwards managedBy as handlerMeta.meta.managedBy (T-201 design D6)', async () => {
+      updateAccountByIdHandler.main.mockResolvedValue(undefined);
+
+      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions, MANAGED_BY);
+
+      expect(updateAccountByIdHandler.main).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        undefined,
+        expect.objectContaining({ meta: { managedBy: MANAGED_BY } }),
       );
     });
 
@@ -254,6 +303,7 @@ describe('IamAccountProvisionerAdapter', () => {
         { tenantId: 'tenant-uuid-new' },
         currentAccount,
         txOptions,
+        MANAGED_BY,
       );
 
       const [payload] = updateAccountByIdHandler.main.mock.calls[0];
@@ -263,7 +313,7 @@ describe('IamAccountProvisionerAdapter', () => {
     it('omits tenantIds entirely when attrs.tenantId is NOT supplied — would fail if an unrelated sync touched membership', async () => {
       updateAccountByIdHandler.main.mockResolvedValue(undefined);
 
-      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions);
+      await adapter.syncAccount(ACCOUNT_ID, { name: 'Ada' }, currentAccount, txOptions, MANAGED_BY);
 
       const [payload] = updateAccountByIdHandler.main.mock.calls[0];
       expect(payload).not.toHaveProperty('tenantIds');
