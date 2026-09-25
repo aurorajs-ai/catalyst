@@ -108,15 +108,21 @@ export class ReportingExecuteReportReportHandler {
 
     // Fire-and-forget cache update — must NOT block the response. Keyed by the
     // report's OWN id (the row is already resolved) — never by definitionKey.
-    const rowCount = 'tooLarge' in result ? 0 : result.rows.length;
-    const cacheInput: UpdateExecutionCacheInput = {
-      reportId: (report as any).id,
-      rowCount,
-    };
-    // Intentionally not awaited — fire-and-forget; the cache handler logs internally on error
-    void Promise.resolve(this.updateCacheHandler.main(cacheInput, handlerMeta)).catch(() => {
-      // Swallowed — never propagate cache errors to the caller
-    });
+    // F2 (gate finding) / design D2 step 5: a SHARED row (tenantId null, e.g. every
+    // system report) is executed by accounts of DIFFERENT tenants — writing its
+    // lastRunAt/lastRowCount would show tenant A's usage to tenant B in the catalog.
+    // Skip the dispatch entirely for a shared row; a tenant-scoped row is unaffected.
+    if ((report as any).tenantId != null) {
+      const rowCount = 'tooLarge' in result ? 0 : result.rows.length;
+      const cacheInput: UpdateExecutionCacheInput = {
+        reportId: (report as any).id,
+        rowCount,
+      };
+      // Intentionally not awaited — fire-and-forget; the cache handler logs internally on error
+      void Promise.resolve(this.updateCacheHandler.main(cacheInput, handlerMeta)).catch(() => {
+        // Swallowed — never propagate cache errors to the caller
+      });
+    }
 
     return result;
   }
