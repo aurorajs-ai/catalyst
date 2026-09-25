@@ -60,9 +60,9 @@
 
 ## 7. Verification gates
 
-- [ ] 7.1 Run the scoped suites and repo checks: `pnpm --filter aurora-back test -- src/@app/dashboard/`, the frontend `npx ng test --include=...` globs of every spec touched above, `pnpm --filter aurora-front build`, `pnpm db:check`, `pnpm hr:lint-barrels`, and Prettier on the diff; verify all pass.
-- [ ] 7.2 SPEC CONFORMITY — in FRESH context, NOT the implementer, with a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests only): walk EVERY requirement and scenario of the change's delta specs (`report-widgets`, `dashboard-widget-framework`, `dashboard-composition`, `report-viewer`) and classify each as implemented, partial or missing with evidence (file:line and the covering test); also map T-199's five acceptance criteria to that evidence. Checked boxes here are not evidence. Any partial or missing item goes back to implementation before 7.3.
-- [ ] 7.3 FINAL verification — in FRESH context, NOT the implementer: `judgment-day` with two blind judges over the change's diff; the orchestrator verifies every severe finding against the code, fixes verified findings, and runs one scoped re-judge of the fixed hunks. Judges must check test quality ("would this test fail if the logic broke?").
+- [x] 7.1 Run the scoped suites and repo checks: `pnpm --filter aurora-back test -- src/@app/dashboard/`, the frontend `npx ng test --include=...` globs of every spec touched above, `pnpm --filter aurora-front build`, `pnpm db:check`, `pnpm hr:lint-barrels`, and Prettier on the diff; verify all pass.
+- [x] 7.2 SPEC CONFORMITY — in FRESH context, NOT the implementer, with a READ-ONLY verifier (Read/Grep/Glob plus Bash for scoped tests only): walk EVERY requirement and scenario of the change's delta specs (`report-widgets`, `dashboard-widget-framework`, `dashboard-composition`, `report-viewer`) and classify each as implemented, partial or missing with evidence (file:line and the covering test); also map T-199's five acceptance criteria to that evidence. Checked boxes here are not evidence. Any partial or missing item goes back to implementation before 7.3.
+- [x] 7.3 FINAL verification — in FRESH context, NOT the implementer: `judgment-day` with two blind judges over the change's diff; the orchestrator verifies every severe finding against the code, fixes verified findings, and runs one scoped re-judge of the fixed hunks. Judges must check test quality ("would this test fail if the logic broke?").
 
 ## 8. After archive
 
