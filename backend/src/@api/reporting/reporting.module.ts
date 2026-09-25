@@ -6,8 +6,8 @@
  *   - ReportEngineModule.forRoot(): imported ONCE here — owns the single ReportRegistry,
  *     ExecuteReportService, ReportPreflightService and the read-only pool (design D13).
  *     Cubes owned by OTHER bounded contexts are contributed by THEIR OWN `@api` module
- *     via `ReportEngineModule.forFeature([...])` (e.g. `@api/iam/iam.module.ts`) — this
- *     module contributes none of its own; `accounts-by-role` moved to iam (D14).
+ *     via `ReportEngineModule.forFeature([...])` (e.g. `accounts-by-role` is contributed
+ *     by `@api/iam/iam.module.ts` — D14). This module contributes none of its own.
  *   - DI token bindings: wires services/handlers into the hand-written handlers
  *     that use string injection tokens (REPORTING_*, EXECUTE_REPORT_SERVICE, etc.).
  *   - ReportingUpdateReportExecutionCacheHandler: registered as provider (not in barrel).
@@ -34,7 +34,6 @@ import {
   ReportingUpdateReportByIdService,
   ReportingUpdateReportExecutionCacheHandler,
 } from '@app/reporting/report/index.js';
-import { accountsByRoleCube } from '@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.js';
 import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
 import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
@@ -54,11 +53,9 @@ import { ReportingSeeder } from './reporting.seeder.js';
   imports: [
     SharedModule,
     // forRoot() (design D13): owns the single ReportRegistry, ExecuteReportService,
-    // ReportPreflightService and the read-only pool. Imported ONCE, here.
+    // ReportPreflightService and the read-only pool. Imported ONCE, here. This BC
+    // contributes no cube of its own — accounts-by-role moved to iam (D14).
     ReportEngineModule.forRoot(),
-    // TODO(D14, task 10.6): this cube moves to @app/iam/shared/cubes/ and is registered
-    // by @api/iam/iam.module.ts instead — kept here only until that step lands.
-    ReportEngineModule.forFeature([accountsByRoleCube]),
   ],
   controllers: [
     ...ReportingReportApiControllers,

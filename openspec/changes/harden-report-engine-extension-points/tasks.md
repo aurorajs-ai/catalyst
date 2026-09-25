@@ -89,8 +89,8 @@ group 11 re-run in full after this group. Each implementation item is preceded b
 
 ### 10B. Cube location convention (N2, design D14)
 
-- [ ] 10.5 Move `accounts-by-role.cube.ts` to `backend/src/@app/iam/shared/cubes/accounts-by-role.cube.ts` with `shared/cubes/index.ts`, re-exported from `@app/iam/shared/index.ts` (two-barrel rule). Keep `key: 'reporting.iam.accounts-by-role'` and the system report name unchanged. Delete `@app/reporting/report/infrastructure/cubes/`. Verify: `rg -n "infrastructure/cubes" backend/src` returns nothing.
-- [ ] 10.6 Register it with `ReportEngineModule.forFeature([accountsByRoleCube])` in `backend/src/@api/iam/iam.module.ts` (generated: add a `MANUALLY MAINTAINED — re-apply after regen` block to its header naming the import and the `forFeature` line) and remove the cube from `reporting.module.ts`. Verify: boot smoke in 11.3 logs no `Deleted orphan report` line for `reporting.iam.accounts-by-role`, and a test module mirroring the two real modules resolves the cube (covered by 10.1's pattern with the real cube).
+- [x] 10.5 Move `accounts-by-role.cube.ts` to `backend/src/@app/iam/shared/cubes/accounts-by-role.cube.ts` with `shared/cubes/index.ts`, re-exported from `@app/iam/shared/index.ts` (two-barrel rule). Keep `key: 'reporting.iam.accounts-by-role'` and the system report name unchanged. Delete `@app/reporting/report/infrastructure/cubes/`. Verify: `rg -n "infrastructure/cubes" backend/src` returns nothing.
+- [x] 10.6 Register it with `ReportEngineModule.forFeature([accountsByRoleCube])` in `backend/src/@api/iam/iam.module.ts` (generated: add a `MANUALLY MAINTAINED — re-apply after regen` block to its header naming the import and the `forFeature` line) and remove the cube from `reporting.module.ts`. Verify: boot smoke in 11.3 logs no `Deleted orphan report` line for `reporting.iam.accounts-by-role`, and a test module mirroring the two real modules resolves the cube (covered by 10.1's pattern with the real cube).
 
 ### 10C. Gate findings
 

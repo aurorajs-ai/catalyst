@@ -8,11 +8,17 @@
  *             iam_role r         (one  — one role per pivot row, does not multiply further)
  * Mode:       client
  *
- * D1-bis: This cube joins iam_account, iam_role_account, and iam_role — tables that belong
- * to the IAM bounded context. Since the reporting BC owns this cube definition, this is a
- * deliberate, documented relaxation of data-isolation for read-only aggregation (D1-bis).
- * It is NOT a violation of HR-BRIDGES-001, which governs TypeScript imports between @app BCs,
- * not SQL joins. No cross-@app TypeScript imports are made here.
+ * Location (design D14): a cube lives in the bounded context that owns its FACT table —
+ * here `iam_account`, owned by iam — even though the reporting BC still defines the report
+ * engine framework itself. Registered via `ReportEngineModule.forFeature([accountsByRoleCube])`
+ * in `@api/iam/iam.module.ts`. Its `key` and system report name (`Cuentas por rol`) are
+ * UNCHANGED from the reporting-owned version this replaces, so existing rows and favorites
+ * are not orphaned by the move.
+ *
+ * D1-bis: this cube joins iam_account, iam_role_account, and iam_role — all IAM tables, so
+ * the joins below are intra-BC SQL, not a cross-BC concern. No cross-@app TypeScript imports
+ * are made here (HR-PORTS-001 / HR-BRIDGES-001 COMPLY) — the engine finds this cube only
+ * through `ReportEngineModule.forFeature`, never by importing it directly.
  *
  * No soft-delete guard: Aurora IAM uses HARD delete. No model declares Sequelize `paranoid`
  * (verified: zero `paranoid: true` across the backend), so destroy() removes rows physically.
