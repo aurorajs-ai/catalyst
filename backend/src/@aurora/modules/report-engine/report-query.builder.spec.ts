@@ -568,10 +568,10 @@ describe('ReportQueryBuilder', () => {
         expect(orderBy).toBe('SUM(evt.total_weight / 1000.0) DESC, evt.status ASC');
       });
 
-      it('F4 (gate finding): NO tie-breaker when the selection has zero dimensions, even though the cube declares one', () => {
-        // ratioCube.dimensions has "status" — the OLD `cube.dimensions[0]?.key` fallback
+      it('NO tie-breaker when the selection has zero dimensions, even though the cube declares one', () => {
+        // ratioCube.dimensions has "status", but a `cube.dimensions[0]?.key` fallback
         // would order by evt.status even though it is NOT in this query's GROUP BY (only
-        // selection.dimensions is grouped), producing invalid SQL. This fails today.
+        // selection.dimensions is grouped) — that would be invalid SQL.
         const pool = makeMockPgPool([]);
         const builder = new ReportQueryBuilder(pool as any);
         const selection: ReportSelection = { dimensions: [], measures: ['kilos'] };
@@ -582,7 +582,7 @@ describe('ReportQueryBuilder', () => {
         expect(orderBy).not.toContain('evt.status');
       });
 
-      it('F4 (gate finding): NO ORDER BY at all with zero selected dimensions and no sort', () => {
+      it('NO ORDER BY at all with zero selected dimensions and no sort', () => {
         const pool = makeMockPgPool([]);
         const builder = new ReportQueryBuilder(pool as any);
         const selection: ReportSelection = { dimensions: [], measures: ['kilos'] };

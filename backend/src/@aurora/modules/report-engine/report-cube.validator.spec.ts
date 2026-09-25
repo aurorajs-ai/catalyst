@@ -466,7 +466,7 @@ describe('validateCubeRegistration', () => {
       expect(() => validateCubeRegistration(cubeWithDuplicateNames)).toThrow(/Same name/);
     });
 
-    it('F5 (test quality): a systemReports filter with a disallowed operator fails registration', () => {
+    it('a systemReports filter with a disallowed operator fails registration', () => {
       // 'status' is a DIMENSION — only 'eq' is allowed. 'gte' targets a measure/HAVING
       // context, so declaring it on a dimension filter must fail at cube registration,
       // through the SAME whitelist check the runtime applies (validateReportSelection).

@@ -38,20 +38,20 @@ export interface ReportFilterValue {
   to?: string;
 }
 
-/** A single effective filter — replaces the removed `ColumnFilter` (D3). */
+/** A single effective filter shared by engine, GraphQL and frontend (D3). */
 export interface ReportFilter {
   id: string;
   operator: ReportFilterOperator;
   value: ReportFilterValue;
 }
 
-/** A single sort clause — replaces the removed `SortingState` (D3; the engine type is ONE item). */
+/** A single sort clause — the engine only ever sorts by ONE column at a time (D3). */
 export interface ReportSort {
   id: string;
   desc: boolean;
 }
 
-/** Pagination input from the caller — replaces the removed `PaginationInput` (D3). */
+/** Pagination input from the caller (D3). */
 export interface ReportPagination {
   page: number;
   pageSize: number;

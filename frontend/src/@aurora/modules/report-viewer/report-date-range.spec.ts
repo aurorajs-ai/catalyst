@@ -45,7 +45,7 @@ describe('reportDateRange', () => {
     expect(result?.to).toBe(new Date(2026, 8, 2).toISOString());
   });
 
-  // Fixed-zone case (design D4 / spec, F5 gate finding — asserts UNCONDITIONALLY):
+  // Fixed-zone case (design D4 / spec — asserts UNCONDITIONALLY):
   // Node respects a runtime `process.env.TZ` mutation for `Date` objects created
   // AFTER the assignment (verified directly: switching TZ mid-process changes
   // `new Date(y, m, d).toISOString()` on the next call). Pins UTC+2 (DST) regardless

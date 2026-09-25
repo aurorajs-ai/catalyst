@@ -29,14 +29,14 @@ const OPERATOR_ENUM_TO_ENGINE: Record<ReportingReportFilterOperatorEnum, ReportF
 };
 
 /**
- * Copies only the value fields the wire payload actually carries (F1 gate finding).
+ * Copies only the value fields the wire payload actually carries.
  *
  * The naive `{ text: v.text ?? undefined, number: v.number ?? undefined, … }` shape
  * writes EVERY key regardless of presence — `Object.keys()` on the result is always
  * `['text', 'number', 'boolean', 'from', 'to']`, even though the value is `undefined`.
  * `REPORT_FILTER_OPERATORS.within.assertValue` rejects that as "unexpected: text,
  * number, boolean" because it detects extras via `Object.keys`, not `!== undefined`
- * checks — a `toEqual`-based test hid this (it ignores undefined-valued keys).
+ * checks.
  */
 function toEngineFilterValue(value: ReportingReportFilterValueInput): ReportFilterValue {
   const result: ReportFilterValue = {};

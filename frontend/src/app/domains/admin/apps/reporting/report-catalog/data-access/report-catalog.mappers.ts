@@ -171,10 +171,10 @@ function mapSingleRow(row: GqlCatalogReport): ReportDefinition {
     // wire carries no column metadata (that lives on ReportColumnMeta, only
     // known once a query actually runs).
     columns: [],
-    // resultMode + filterDescriptors travel from the wire now (D8) — no
-    // hardcoded default, no re-derivation once the report executes. F3 (gate
-    // finding): a pass-through, not a `=== 'server' ? 'server' : 'client'` net
-    // that would silently normalize a missing/corrupt value to 'client'.
+    // resultMode + filterDescriptors travel from the wire (D8) — no hardcoded
+    // default, no re-derivation once the report executes: a pass-through, not a
+    // `=== 'server' ? 'server' : 'client'` net that would silently normalize a
+    // missing/corrupt value to 'client'.
     resultMode: row.resultMode,
     filterDescriptors: mapFilterDescriptors(row.filterDescriptors ?? []),
     // isFavorite: non-empty favorites array means the current account has favorited this report.

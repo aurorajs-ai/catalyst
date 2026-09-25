@@ -141,7 +141,7 @@ describe('ReportingExecuteReportReportHandler', () => {
     expect(mockExecuteReportService.executeReport).not.toHaveBeenCalled();
   });
 
-  it('F5 (test quality): missing and invisible reports throw the EXACT SAME message — no existence oracle', async () => {
+  it('missing and invisible reports throw the EXACT SAME message — no existence oracle', async () => {
     mockFindReportByIdService.main.mockResolvedValueOnce(null);
     let missingMessage: string | undefined;
     try {
@@ -171,7 +171,7 @@ describe('ReportingExecuteReportReportHandler', () => {
     expect(missingMessage).toBe(invisibleMessage);
   });
 
-  it('F5 (test quality): forwards dPermissions.all as the engine\'s "permissions" argument', async () => {
+  it('forwards dPermissions.all as the engine\'s "permissions" argument', async () => {
     const account = makeAccount();
     const report = makeReportRow();
     mockFindReportByIdService.main.mockResolvedValue(report);
@@ -252,7 +252,7 @@ describe('ReportingExecuteReportReportHandler', () => {
     );
   });
 
-  it('F2 (gate finding): a SHARED row (tenantId null) dispatches NO cache update — would leak usage across tenants', async () => {
+  it('a SHARED row (tenantId null) dispatches NO cache update — would leak usage across tenants', async () => {
     const sharedReport = makeReportRow({ tenantId: null });
     mockFindReportByIdService.main.mockResolvedValue(sharedReport);
 
@@ -267,7 +267,7 @@ describe('ReportingExecuteReportReportHandler', () => {
     expect(mockUpdateCacheHandler.main).not.toHaveBeenCalled();
   });
 
-  it('F2 (gate finding): a TENANT-scoped row dispatches the cache update with { reportId, rowCount }', async () => {
+  it('a TENANT-scoped row dispatches the cache update with { reportId, rowCount }', async () => {
     const tenantReport = makeReportRow({ tenantId: 'tenant-A' });
     mockFindReportByIdService.main.mockResolvedValue(tenantReport);
 

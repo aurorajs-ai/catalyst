@@ -299,7 +299,7 @@ describe('ReportTenantScoper', () => {
       expect(allPredicates).toContain('p.tenant_id');
     });
 
-    it('F5 (test quality, D1): primary + two joins with ONE tenantColumns entry emits exactly one predicate', () => {
+    it('(D1) primary + two joins with ONE tenantColumns entry emits exactly one predicate', () => {
       const result = scoper.buildPredicates(primaryPlusTwoJoinsOneEntryCube, account);
 
       expect(result.predicates).toHaveLength(1);

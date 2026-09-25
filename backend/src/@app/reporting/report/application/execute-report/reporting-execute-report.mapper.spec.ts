@@ -63,7 +63,7 @@ describe('toExecuteReportInput', () => {
     expect(result.pagination).toEqual({ page: 2, pageSize: 25 });
   });
 
-  it('F1 (gate finding): a within filter value carries ONLY {from, to} — no stray undefined keys', () => {
+  it('a within filter value carries ONLY {from, to} — no stray undefined keys', () => {
     const result = toExecuteReportInput({
       reportId: 'r1',
       filters: [
@@ -75,7 +75,7 @@ describe('toExecuteReportInput', () => {
       ],
     });
 
-    // toEqual ignores undefined-valued keys and would hide the bug (F1) — toStrictEqual
+    // toEqual ignores undefined-valued keys and would hide a stray key — toStrictEqual
     // fails if the mapper still writes text/number/boolean: undefined alongside from/to.
     expect(result.filters?.[0].value).toStrictEqual({
       from: '2026-09-01T00:00:00.000Z',
@@ -93,7 +93,7 @@ describe('toExecuteReportInput', () => {
     ).not.toThrow();
   });
 
-  it('F1 (gate finding): an eq filter value carries ONLY {boolean} — no stray undefined keys', () => {
+  it('an eq filter value carries ONLY {boolean} — no stray undefined keys', () => {
     const result = toExecuteReportInput({
       reportId: 'r1',
       filters: [

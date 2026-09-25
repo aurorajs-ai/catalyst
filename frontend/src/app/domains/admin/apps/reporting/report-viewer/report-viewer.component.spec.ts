@@ -175,7 +175,7 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(lastCall.sort?.some((s) => s.id === 'rowId')).toBe(false);
     });
 
-    it('F5 (test quality): refetch on page 2 forwards pagination.page === 2', async () => {
+    it('refetch on page 2 forwards pagination.page === 2', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);
       const component = fixture.componentInstance;
@@ -196,7 +196,7 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(lastCall.pagination?.page).toBe(2);
     });
 
-    it('F5 (test quality): a sort change resets the page to 1, even from page 2', async () => {
+    it('a sort change resets the page to 1, even from page 2', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);
       const component = fixture.componentInstance;
@@ -223,7 +223,7 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(spy.calls[spy.calls.length - 1].pagination?.page).toBe(1);
     });
 
-    it('F5 (test quality): Apply resets the page to 1, even from page 2', async () => {
+    it('Apply resets the page to 1, even from page 2', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);
       const component = fixture.componentInstance;
