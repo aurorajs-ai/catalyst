@@ -74,12 +74,7 @@ export type ColumnRole = 'dimension' | 'measure';
 
 /** Data types carried in ColumnMeta from the engine. */
 export type ColumnDataTypeReporting =
-  | 'STRING'
-  | 'NUMBER'
-  | 'DATE'
-  | 'TIMESTAMP'
-  | 'BOOLEAN'
-  | 'UNKNOWN';
+  'STRING' | 'NUMBER' | 'DATE' | 'TIMESTAMP' | 'BOOLEAN' | 'UNKNOWN';
 
 /** Metadata for a single column in the query result. */
 export interface ReportColumnMeta {
@@ -109,7 +104,8 @@ export const REPORT_FILTER_OPERATOR = {
   WITHIN: 'within',
 } as const;
 
-export type ReportFilterOperator = (typeof REPORT_FILTER_OPERATOR)[keyof typeof REPORT_FILTER_OPERATOR];
+export type ReportFilterOperator =
+  (typeof REPORT_FILTER_OPERATOR)[keyof typeof REPORT_FILTER_OPERATOR];
 
 /** One flat value object (not a per-operator union — GraphQL input types cannot express unions). */
 export interface ReportFilterValue {

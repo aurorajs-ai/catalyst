@@ -39,7 +39,10 @@ import type { FilterDescriptor, ReportFilter } from './report-viewer.types';
             class="w-auto min-w-[160px] gap-1"
             [attr.data-field]="desc.id"
           >
-            <label hlmFieldLabel [for]="desc.id + '_from'">
+            <label
+              [for]="desc.id + '_from'"
+              hlmFieldLabel
+            >
               {{ desc.label }}
             </label>
 

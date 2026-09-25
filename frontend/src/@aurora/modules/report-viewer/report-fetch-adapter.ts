@@ -1,6 +1,11 @@
 import type { Observable } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
-import type { ReportDefinition, ReportFilter, ReportResultFE, ReportSort } from './report-viewer.types';
+import type {
+  ReportDefinition,
+  ReportFilter,
+  ReportResultFE,
+  ReportSort,
+} from './report-viewer.types';
 
 export interface ExecuteReportParams {
   pagination?: { page: number; pageSize: number };

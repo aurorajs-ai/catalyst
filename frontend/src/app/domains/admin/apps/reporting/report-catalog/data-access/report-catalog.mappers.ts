@@ -8,7 +8,12 @@
  * Same pattern as execute-report.mappers.ts.
  */
 
-import type { FilterDescriptor, ReportDefinition, ReportFilterOperator, ReportFilterWidget } from '@aurora';
+import type {
+  FilterDescriptor,
+  ReportDefinition,
+  ReportFilterOperator,
+  ReportFilterWidget,
+} from '@aurora';
 
 // ---------------------------------------------------------------------------
 // Raw GraphQL response shapes (mirror backend ReportingCatalogReport, design D8)

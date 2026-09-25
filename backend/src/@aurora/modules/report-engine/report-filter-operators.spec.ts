@@ -1,9 +1,9 @@
+import type { ReportExpressionTarget, ReportIntervalTarget } from './report-cube.types.js';
 import {
   DIMENSION_FILTER_OPERATORS,
   MEASURE_FILTER_OPERATORS,
   REPORT_FILTER_OPERATORS,
 } from './report-filter-operators.js';
-import type { ReportExpressionTarget, ReportIntervalTarget } from './report-cube.types.js';
 
 const context = { cubeKey: 'test.cube', filterId: 'test_filter' };
 

@@ -71,8 +71,8 @@ export {
   ReportingUpdateReportByIdHandler,
   ReportingUpdateReportExecutionCacheHandler,
   ReportingUpdateReportsHandler,
-  ToggleReportFavoriteInput,
   toExecuteReportInput,
+  ToggleReportFavoriteInput,
 };
 
 export const ReportingReportHandlers = [

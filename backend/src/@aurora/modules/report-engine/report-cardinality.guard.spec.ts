@@ -342,9 +342,7 @@ describe('checkCardinality', () => {
         measures: ['avg_value'],
       };
 
-      expect(() => checkCardinality(cubeWithRatioOverUnsafeBase, selection)).toThrow(
-        /avg_value/,
-      );
+      expect(() => checkCardinality(cubeWithRatioOverUnsafeBase, selection)).toThrow(/avg_value/);
     });
 
     it('does not reject a ratio whose bases are both safe', () => {
@@ -352,7 +350,12 @@ describe('checkCardinality', () => {
         ...cubeWithOneJoin,
         measures: [
           ...cubeWithOneJoin.measures,
-          { kind: 'ratio', key: 'safe_ratio', numerator: 'total_amount', denominator: 'total_amount' },
+          {
+            kind: 'ratio',
+            key: 'safe_ratio',
+            numerator: 'total_amount',
+            denominator: 'total_amount',
+          },
         ],
       };
       const selection: ReportSelection = { dimensions: ['account_name'], measures: ['safe_ratio'] };

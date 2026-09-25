@@ -493,15 +493,11 @@ describe('ReportQueryBuilder', () => {
         { kind: 'ratio', key: 'kg_per_hour', numerator: 'kilos', denominator: 'hours' },
       ],
       tenantColumns: {},
-      systemReports: [
-        { name: 'Test', selection: { dimensions: ['status'], measures: ['kilos'] } },
-      ],
+      systemReports: [{ name: 'Test', selection: { dimensions: ['status'], measures: ['kilos'] } }],
     };
 
     it('compileMeasureExpression renders FN(expression) for an aggregate measure', () => {
-      expect(compileMeasureExpression(ratioCube, 'kilos')).toBe(
-        'SUM(evt.total_weight / 1000.0)',
-      );
+      expect(compileMeasureExpression(ratioCube, 'kilos')).toBe('SUM(evt.total_weight / 1000.0)');
     });
 
     it('compileMeasureExpression renders a zero-safe ratio over its two base measures', () => {
@@ -567,9 +563,7 @@ describe('ReportQueryBuilder', () => {
         const builder = new ReportQueryBuilder(pool as any);
         const selection: ReportSelection = { dimensions: ['status'], measures: ['kilos'] };
 
-        const orderBy = builder.buildOrderBy(ratioCube, selection, [
-          { id: 'kilos', desc: true },
-        ]);
+        const orderBy = builder.buildOrderBy(ratioCube, selection, [{ id: 'kilos', desc: true }]);
 
         expect(orderBy).toBe('SUM(evt.total_weight / 1000.0) DESC, evt.status ASC');
       });

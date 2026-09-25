@@ -281,7 +281,11 @@ export class ReportingSystemReportLoaderService {
         // Branch (b): registered cube, but this SYSTEM row's name is stale. User rows of
         // a registered cube are never orphans by name — only the cube author's declared
         // systemReports names are code-owned.
-        return row.isSystem === true && convergedCubeKeys.has(row.definitionKey) && !expectedNames.has(row.name);
+        return (
+          row.isSystem === true &&
+          convergedCubeKeys.has(row.definitionKey) &&
+          !expectedNames.has(row.name)
+        );
       });
 
       for (const row of rowsToDelete) {
