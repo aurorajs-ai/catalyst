@@ -1,4 +1,4 @@
-import { IamAccount, IamUpdateTenantByIdInput } from '@api/graphql.js';
+import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql.js';
 import { IamPermissions } from '@app/iam/shared/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -15,7 +15,10 @@ const PARENT_NOT_HELD = '22222222-2222-4222-8222-222222222222'; // S, another he
 const ACCOUNT_TO_ADD = 'c1111111-c111-4111-8111-111111111111';
 const CALLER_ID = 'd0000000-0000-4000-8000-000000000000';
 
-const buildExisting = (overrides: Partial<IamUpdateTenantByIdInput> = {}) => ({
+// Represents the PERSISTED tenant `findByIdService.main` returns — typed against `IamTenant`
+// (the read/aggregate shape), not `IamUpdateTenantByIdInput` (the client write contract, which
+// excludes readOnly properties like `managedBy` by design).
+const buildExisting = (overrides: Partial<IamTenant> = {}) => ({
   id: TENANT_ID,
   parentId: PARENT_HELD,
   name: 'Existing tenant',
@@ -218,5 +221,102 @@ describe('IamUpdateTenantByIdHandler — tenant-scope escalation guard', () => {
 
     await expect(handler.main(payload, caller)).resolves.toBeDefined();
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IamUpdateTenantByIdHandler — managed record guard (T-201 design D3)', () => {
+  let handler: IamUpdateTenantByIdHandler;
+  let updateByIdService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
+
+  beforeEach(async () => {
+    updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(buildExisting()) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamUpdateTenantByIdHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: IamUpdateTenantByIdService, useValue: updateByIdService },
+        { provide: IamFindTenantByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
+      ],
+    }).compile();
+
+    handler = module.get<IamUpdateTenantByIdHandler>(IamUpdateTenantByIdHandler);
+  });
+
+  it('rejects an update on a managed record when the caller declares NO identity', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ managedBy: 'business-partner-portal' }),
+    );
+
+    await expect(
+      handler.main(buildPayload({ name: 'Renamed' }), buildCaller()),
+    ).rejects.toMatchObject({
+      response: {
+        translation: 'iam.error.managedRecordLocked',
+        placeholders: { managedBy: 'business-partner-portal' },
+      },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('rejects an update on a managed record when the caller declares a DIFFERENT identity', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ managedBy: 'business-partner-portal' }),
+    );
+
+    await expect(
+      handler.main(buildPayload({ name: 'Renamed' }), buildCaller(), undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        meta: { managedBy: 'other-module' },
+      }),
+    ).rejects.toMatchObject({
+      response: { translation: 'iam.error.managedRecordLocked' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
+  it('proceeds when the caller declares the SAME identity as the managed record', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ managedBy: 'business-partner-portal' }),
+    );
+
+    await handler.main(buildPayload({ name: 'Renamed' }), buildCaller(), undefined, {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      meta: { managedBy: 'business-partner-portal' },
+    });
+
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('proceeds when the record has managedBy = null, regardless of caller identity', async () => {
+    findByIdService.main.mockResolvedValueOnce(buildExisting({ managedBy: null }));
+
+    await handler.main(buildPayload({ name: 'Renamed' }), buildCaller());
+
+    expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  it('fires the managed-record guard BEFORE the tenant-scope escalation guard', async () => {
+    findByIdService.main.mockResolvedValueOnce(
+      buildExisting({ managedBy: 'business-partner-portal' }),
+    );
+    // Would ALSO fail the tenant-scope guard (caller holds nothing) — asserting
+    // managedRecordLocked (not insufficientTenantScope) proves ordering.
+    const payload = buildPayload({ accountIds: [ACCOUNT_TO_ADD] });
+    const caller = buildCaller({ dTenants: [] });
+
+    await expect(handler.main(payload, caller)).rejects.toMatchObject({
+      response: { translation: 'iam.error.managedRecordLocked' },
+    });
+    expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 });
