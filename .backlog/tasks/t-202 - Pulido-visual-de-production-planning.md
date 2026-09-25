@@ -4,6 +4,7 @@ title: Pulido visual de production-planning
 status: In Progress
 assignee: []
 created_date: '2026-09-25 22:49'
+updated_date: '2026-09-25 22:56'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -39,3 +40,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+c4f062c45 — production-dashboard: por debajo de md la lista de lotes y los eventos se apilan en vertical (lista a todo el ancho, alto máximo 45vh), la barra plegada pasa a horizontal y la cabecera gana gap-4.
+<!-- SECTION:NOTES:END -->
