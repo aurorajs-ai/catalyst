@@ -7,7 +7,8 @@
     "AddWidget": "Add widget",
     "SaveLayout": "Save",
     "EmptyTitle": "No widgets",
-    "EmptySubtitle": "Enable edit mode to add widgets to your dashboard."
+    "EmptySubtitle": "Enable edit mode to add widgets to your dashboard.",
+    "Reconfigure": "Reconfigure"
   },
   "catalog": {
     "Title": "Add widget",
@@ -19,7 +20,9 @@
     "TabKpis": "KPIs",
     "TabCharts": "Charts",
     "TabTables": "Tables",
-    "TabSystem": "System"
+    "TabSystem": "System",
+    "ConfigureTitle": "Configure widget",
+    "ConfigureSubtitle": "Set up this widget before adding it to your dashboard."
   },
   "widgets": {
     "SeeFullList": "See full list",
