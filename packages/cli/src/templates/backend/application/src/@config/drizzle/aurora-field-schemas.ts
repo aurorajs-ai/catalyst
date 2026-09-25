@@ -31,6 +31,7 @@
  */
 import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app/business-partner-portal/business-partner-legal-entity/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalOperationTypeFieldSchema } from '@app/business-partner-portal/operation-type/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
@@ -180,4 +181,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   FixtureCustomFieldChildCustomFieldValue: FixtureCustomFieldChildCustomFieldValueFieldSchema,
   BusinessPartnerPortalBusinessPartnerLegalEntity:
     BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema,
+  BusinessPartnerPortalLegalEntityContact: BusinessPartnerPortalLegalEntityContactFieldSchema,
 };

@@ -366,5 +366,24 @@
     "ConfigurationIncomplete": "Configuration incomplete",
     "ConfigurationIncompleteDescription": "This company is missing its SAP company code, reception mailbox address or mailbox credentials. Automatic invoice ingestion will skip it until the configuration is completed.",
     "BusinessPartners": "Business Partners"
+  },
+  "legal-entity-contact": {
+    "RowId": "Row ID",
+    "LegalEntityId": "Legal Entity",
+    "Name": "Name",
+    "Email": "Email",
+    "NotificationTypes": "Notification Types",
+    "IsActive": "Active",
+    "NotificationTypes.DUPLICATE_INVOICE": "Duplicate Invoice",
+    "NotificationTypes.BLOCKED_WITHOUT_SUPPLIER": "Blocked Without Supplier",
+    "NotificationTypes.INVOICE_IN_REVIEW": "Invoice In Review",
+    "NotificationTypes.SAP_SEND_ERROR": "Sap Send Error",
+    "NotificationTypes.HOLD_RELEASED": "Hold Released",
+    "NotificationTypes.INCOMPLETE_LEGAL_ENTITY_CONFIGURATION": "Incomplete Legal Entity Configuration",
+    "Title": "Legal Entity Contacts",
+    "LegalEntityContact": "Legal Entity Contact",
+    "LegalEntityContactDetails": "Legal entity contact details",
+    "LegalEntityContactDetailsDescription": "Fill in the legal entity contact information.",
+    "NoLegalEntityContactsFound": "No legal entity contacts found."
   }
 }

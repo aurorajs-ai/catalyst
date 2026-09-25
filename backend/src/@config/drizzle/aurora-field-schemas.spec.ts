@@ -31,18 +31,19 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 70 registry entries: 60 base + BusinessPartnerPortalLegalEntity (T-129) +
+    // 71 registry entries: 60 base + BusinessPartnerPortalLegalEntity (T-129) +
     // BusinessPartnerPortalOperationType (T-123) + the 3 T-180 administrative-area aggregates +
     // the 2 T-163 fixture aggregates (FixtureCustomFieldParent and FixtureCustomFieldChild) + the
     // 2 T-163 `hasCustomFields` satellites (FixtureCustomFieldParentCustomFieldValue and
     // FixtureCustomFieldChildCustomFieldValue — each has its OWN FieldSchema export, target of the
     // parent's `customFieldValues` relation entry, and its OWN repository `aggregateName`) +
     // BusinessPartnerPortalBusinessPartnerLegalEntity (T-131, the business-partner<->legal-entity
-    // m2m pivot).
+    // m2m pivot) + BusinessPartnerPortalLegalEntityContact (T-130, the legal-entity contact
+    // subscribed to notification types).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(70);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(71);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {

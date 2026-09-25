@@ -4,6 +4,7 @@
  */
 import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
+import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
 import { businessPartnerPortalOperationTypeTable } from '@app/business-partner-portal/operation-type/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
@@ -30,6 +31,7 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalOperationType: businessPartnerPortalOperationTypeTable,
   businessPartnerPortalBusinessPartnerLegalEntity:
     businessPartnerPortalBusinessPartnerLegalEntityTable,
+  businessPartnerPortalLegalEntityContact: businessPartnerPortalLegalEntityContactTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -116,6 +118,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     }),
   },
   businessPartnerPortalLegalEntity: {
+    contacts: r.many.businessPartnerPortalLegalEntityContact({
+      from: r.businessPartnerPortalLegalEntity.id,
+      to: r.businessPartnerPortalLegalEntityContact.legalEntityId,
+    }),
     businessPartners: r.many.businessPartnerPortalBusinessPartner({
       from: r.businessPartnerPortalLegalEntity.id.through(
         r.businessPartnerPortalBusinessPartnerLegalEntity.legalEntityId,
@@ -126,6 +132,12 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     }),
   },
   businessPartnerPortalOperationType: {},
+  businessPartnerPortalLegalEntityContact: {
+    legalEntity: r.one.businessPartnerPortalLegalEntity({
+      from: r.businessPartnerPortalLegalEntityContact.legalEntityId,
+      to: r.businessPartnerPortalLegalEntity.id,
+    }),
+  },
   businessPartnerPortalBusinessPartnerLegalEntity: {
     businessPartner: r.one.businessPartnerPortalBusinessPartner({
       from: r.businessPartnerPortalBusinessPartnerLegalEntity.businessPartnerId,

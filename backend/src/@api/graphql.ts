@@ -17,6 +17,15 @@ export enum BusinessPartnerPortalBusinessPartnerTypeEnum {
     OTHER = "OTHER"
 }
 
+export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
+    DUPLICATE_INVOICE = "DUPLICATE_INVOICE",
+    BLOCKED_WITHOUT_SUPPLIER = "BLOCKED_WITHOUT_SUPPLIER",
+    INVOICE_IN_REVIEW = "INVOICE_IN_REVIEW",
+    SAP_SEND_ERROR = "SAP_SEND_ERROR",
+    HOLD_RELEASED = "HOLD_RELEASED",
+    INCOMPLETE_LEGAL_ENTITY_CONFIGURATION = "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION"
+}
+
 export enum BusinessPartnerPortalPaymentModeTypeEnum {
     ELECTRONIC = "ELECTRONIC",
     CASH = "CASH",
@@ -303,6 +312,33 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
     phoneSanitized?: Nullable<GraphQLString>;
     legalEntityIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalCreateLegalEntityContactInput {
+    id: string;
+    legalEntityId: string;
+    name: GraphQLString;
+    email: GraphQLString;
+    notificationTypes?: Nullable<GraphQLString[]>;
+    isActive: GraphQLBoolean;
+}
+
+export interface BusinessPartnerPortalUpdateLegalEntityContactByIdInput {
+    id: string;
+    legalEntityId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    email?: Nullable<GraphQLString>;
+    notificationTypes?: Nullable<GraphQLString[]>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BusinessPartnerPortalUpdateLegalEntityContactsInput {
+    id?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    email?: Nullable<GraphQLString>;
+    notificationTypes?: Nullable<GraphQLString[]>;
+    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface BusinessPartnerPortalCreateLegalEntityInput {
@@ -2674,6 +2710,10 @@ export interface IQuery {
     businessPartnerPortalFindBusinessPartnerById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalGetBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner>[] | Promise<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     businessPartnerPortalPaginateBusinessPartners(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindLegalEntityContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
+    businessPartnerPortalFindLegalEntityContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
+    businessPartnerPortalGetLegalEntityContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
+    businessPartnerPortalPaginateLegalEntityContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindLegalEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalFindLegalEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalGetLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity>[] | Promise<Nullable<BusinessPartnerPortalLegalEntity>[]>;
@@ -2984,6 +3024,10 @@ export interface IMutation {
     businessPartnerPortalCreateBusinessPartner(payload: BusinessPartnerPortalCreateBusinessPartnerInput): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalUpdateBusinessPartnerById(payload: BusinessPartnerPortalUpdateBusinessPartnerByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
     businessPartnerPortalDeleteBusinessPartnerById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalBusinessPartner> | Promise<Nullable<BusinessPartnerPortalBusinessPartner>>;
+    businessPartnerPortalCreateLegalEntityContact(payload: BusinessPartnerPortalCreateLegalEntityContactInput): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
+    businessPartnerPortalUpdateLegalEntityContactById(payload: BusinessPartnerPortalUpdateLegalEntityContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
+    businessPartnerPortalUpdateLegalEntityContacts(payload: BusinessPartnerPortalUpdateLegalEntityContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact>[] | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
+    businessPartnerPortalDeleteLegalEntityContactById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntityContact> | Promise<Nullable<BusinessPartnerPortalLegalEntityContact>>;
     businessPartnerPortalCreateLegalEntity(payload: BusinessPartnerPortalCreateLegalEntityInput): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
@@ -3320,6 +3364,20 @@ export interface BusinessPartnerPortalBusinessPartner {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface BusinessPartnerPortalLegalEntityContact {
+    id: string;
+    rowId: GraphQLInt;
+    legalEntityId: string;
+    legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
+    name: GraphQLString;
+    email: GraphQLString;
+    notificationTypes?: Nullable<GraphQLString[]>;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface BusinessPartnerPortalLegalEntity {
     id: string;
     rowId: GraphQLInt;
@@ -3347,6 +3405,7 @@ export interface BusinessPartnerPortalLegalEntity {
     isActive: GraphQLBoolean;
     businessPartners?: Nullable<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     meta?: Nullable<JSON>;
+    contacts?: Nullable<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
