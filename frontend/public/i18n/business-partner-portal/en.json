@@ -36,7 +36,8 @@
       "PARTNER": "Partner",
       "OTHER": "Other"
     },
-    "Website": "Website"
+    "Website": "Website",
+    "LegalEntities": "Legal Entities"
   },
   "operation-type": {
     "Code": "Code",
@@ -363,6 +364,7 @@
     "LegalEntityDetailsDescription": "Fill in the legal entity information.",
     "NoLegalEntitiesFound": "No legal entities found.",
     "ConfigurationIncomplete": "Configuration incomplete",
-    "ConfigurationIncompleteDescription": "This company is missing its SAP company code, reception mailbox address or mailbox credentials. Automatic invoice ingestion will skip it until the configuration is completed."
+    "ConfigurationIncompleteDescription": "This company is missing its SAP company code, reception mailbox address or mailbox credentials. Automatic invoice ingestion will skip it until the configuration is completed.",
+    "BusinessPartners": "Business Partners"
   }
 }
