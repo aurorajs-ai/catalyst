@@ -120,6 +120,50 @@ including none: an absent account or an empty `dTenants` is rejected before any 
 
 ---
 
+## Single cube registry, per-BC contributions (D13)
+
+There is ONE `ReportRegistry` in the whole application, owned by
+`ReportEngineModule.forRoot()`, imported EXACTLY ONCE — by
+`backend/src/@api/reporting/reporting.module.ts`. It owns the registry, `ExecuteReportService`,
+the read-only pool and its boot preflight.
+
+Any bounded context contributes its own cubes with `ReportEngineModule.forFeature([...])` in
+its OWN generated `@api` module — there is no import relationship between a `forFeature`
+module and `reporting`'s `forRoot()` module. At boot, `ReportRegistry.onModuleInit` collects
+every contribution across the whole application graph via `DiscoveryService` (same discovery
+mechanism as `@aurora/modules/handler-registry/keyed-handler-registry.ts`, not NestJS provider
+visibility through imports). Two cubes declaring the same `key`, even from different bounded
+contexts, fail the boot naming the key. No module is `@Global()` for this — only
+`BridgesModule` is global by project convention.
+
+## Cube location (D14)
+
+A cube lives at `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`, in the bounded context
+that owns the cube's FACT table — even when the cube's `key` names a different domain
+context (the `reporting.` prefix in every cube key is a fixed namespace, not a file-location
+claim). Example: `accounts-by-role`'s fact table is `iam_account`, so its file lives at
+`@app/iam/shared/cubes/accounts-by-role.cube.ts`, registered by
+`@api/iam/iam.module.ts` — NOT anywhere under `@app/reporting/`. Full walkthrough: skill
+`catalyst-report-creator`.
+
+## Orphan report cleanup at boot (D12)
+
+At every boot, `ReportingSystemReportLoaderService` deletes EVERY report row — system AND
+user-created — whose `definitionKey` matches no cube in the single registry, along with its
+favorites, logging each deletion. This is the direct consequence of forgetting to register a
+cube (skipping the `forFeature` step above): the file compiles and sits on disk, but its rows
+are treated as orphans and removed at the very next boot. The catalog listing applies no
+separate cube-registration filter — an orphan row cannot survive to be listed.
+
+## No execution cache on shared rows (D2)
+
+A report row's `lastRunAt`/`lastRowCount` cache is updated after a successful execution ONLY
+when the row's `tenantId` is non-null. A shared row (`tenantId` null — every system report) is
+executed by accounts of different tenants; writing the cache there would show one tenant's
+row count and run time to another tenant browsing the same catalog entry.
+
+---
+
 ## OPERATOR NOTE — Dev schema reset required (D2)
 
 This BC is **pre-production** (not deployed, no real data). The change from `report.category`

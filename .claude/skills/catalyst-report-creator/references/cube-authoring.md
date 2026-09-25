@@ -1,16 +1,23 @@
 # Cube authoring walkthrough (Path B)
 
 Read this when the triage landed on L3-extend or L4-new-cube. The canonical productive
-example is `backend/src/@app/reporting/report/infrastructure/cubes/accounts-by-role.cube.ts`
-— open it side by side with this guide; every rule below is visible there.
+example is `backend/src/@app/iam/shared/cubes/accounts-by-role.cube.ts`, registered via
+`ReportEngineModule.forFeature` in `backend/src/@api/iam/iam.module.ts` — open it side by
+side with this guide; every rule below is visible there.
 
 ## 1. Naming and placement
 
-- **Key**: `<bc>.<context>.<name>` — e.g. `reporting.iam.accounts-by-role`. The first
-  segment is the BC that OWNS the cube definition (usually `reporting`), the second names
-  the domain context the data comes from.
-- **File**: `backend/src/@app/<bc>/<module>/infrastructure/cubes/<name>.cube.ts`, exporting
-  a single `const <name>Cube: ReportCube`.
+- **Key**: `reporting.<context>.<name>` — e.g. `reporting.iam.accounts-by-role`. `reporting`
+  is a FIXED namespace prefix for every report cube key (not tied to file placement); the
+  second segment names the domain context the data comes from — usually the same BC that
+  owns the file (see below), but the key does not move if that ever diverges.
+- **File** (design D14): `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`, where `<bc>`
+  is the bounded context that owns the cube's FACT table — NOT necessarily `reporting`, and
+  NOT necessarily the BC named in the key's second segment (`accounts-by-role`'s fact table
+  is `iam_account`, so the file lives in `@app/iam/`, not `@app/reporting/`). Export through
+  `shared/cubes/index.ts`, re-exported from `shared/index.ts` (two-barrel rule of
+  `backend/.claude/skills/catalyst-project-structure/SKILL.md`), a single
+  `const <name>Cube: ReportCube`.
 - Import the type from `@aurora/modules` (see the example's import) — the cube is plain
   data, no NestJS decorators, no DI.
 
@@ -276,10 +283,12 @@ See Path A in SKILL.md for the full shape and the seed semantics (find-or-create
 `definitionKey + name`, orphan cleanup on rename/removal — renaming an entry deletes the
 old row and its favorites, so treat `name` as identity).
 
-## 11. Registration
+## 11. Registration (design D13/D14 — single registry, per-BC contributions)
 
-In the BC's generated `@api` module (e.g. `backend/src/@api/reporting/reporting.module.ts`),
-inside `imports`:
+Register the cube with `ReportEngineModule.forFeature([...])` in the generated `@api` module
+of the SAME bounded context that owns its file (step 1) — e.g. `accounts-by-role` (file in
+`@app/iam/shared/cubes/`) is registered in `backend/src/@api/iam/iam.module.ts`, NOT in
+`reporting.module.ts`:
 
 ```ts
 ReportEngineModule.forFeature([accountsByRoleCube, yourNewCube]),
@@ -288,6 +297,21 @@ ReportEngineModule.forFeature([accountsByRoleCube, yourNewCube]),
 The cube import and the `forFeature` line live in the header's "MANUALLY MAINTAINED —
 re-apply after regen" section: edit the generated file directly; `.origin` reconciliation
 preserves your change across regenerations.
+
+`ReportEngineModule.forRoot()` is imported EXACTLY ONCE, by
+`backend/src/@api/reporting/reporting.module.ts` — it owns the single `ReportRegistry`,
+`ExecuteReportService`, the read-only pool and its boot preflight. Your BC's `forFeature`
+module has NO import relationship with reporting's `forRoot()` module: at boot, the registry
+finds every BC's contribution by discovery (`DiscoveryService` scans the whole application
+graph, not just modules reachable through imports) and rejects two cubes sharing a `key`,
+even across different BCs, naming the key.
+
+**If you forget this step**, the cube compiles and its file sits on disk, but nothing
+discovers it — `ReportRegistry.listAll()` never returns it, so the system-report loader
+treats every existing row under its `definitionKey` as an orphan and DELETES it (with its
+favorites) at the very next boot (D12). This is silent until someone notices the report is
+gone from the catalog — there is no boot warning for "a cube file exists but nothing
+registers it".
 
 ## 12. Verify
 
