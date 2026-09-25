@@ -105,6 +105,15 @@ export type BusinessPartnerPortalCreateBusinessPartnerLegalEntityInput = {
   legalEntityId: Scalars['ID']['input'];
 };
 
+export type BusinessPartnerPortalCreateLegalEntityContactInput = {
+  email: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  legalEntityId: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  notificationTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
 export type BusinessPartnerPortalCreateLegalEntityInput = {
   addressLine1?: InputMaybe<Scalars['GraphQLString']['input']>;
   addressLine2?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -326,6 +335,8 @@ export type BusinessPartnerPortalLegalEntity = {
   city?: Maybe<Scalars['GraphQLString']['output']>;
   /** Internal, human-facing business key of the legal entity within the portal (e.g., "ES-MAD-01"). Chosen by the portal, not by SAP — it does not represent the SAP company code (see externalId for that). Used as the readable identifier in listings and manual document assignment. */
   code: Scalars['GraphQLString']['output'];
+  /** One-to-many relationship with the legal entity's contacts (PRD F13). Each contact is arecipient of invoice-processing notices for this legal entity, subscribed to a subset of theclosed notice-type catalog. NULL or empty indicates no contacts registered yet. */
+  contacts?: Maybe<Array<Maybe<BusinessPartnerPortalLegalEntityContact>>>;
   country?: Maybe<CommonCountry>;
   /** Foreign key reference to the country of the legal entity's registered legal address, from the common bounded context. Required field used for fiscal reporting and invoice printing. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts. */
   countryId: Scalars['ID']['output'];
@@ -362,6 +373,40 @@ export type BusinessPartnerPortalLegalEntity = {
   /** Timestamp of the last modification to this legal entity record. Automatically updated on anyfield change. Used for audit compliance and ERP synchronization deltas. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
+
+export type BusinessPartnerPortalLegalEntityContact = {
+  __typename?: 'BusinessPartnerPortalLegalEntityContact';
+  /** Timestamp when the contact record was created. Automatically set on record creation. Part ofthe audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Soft delete timestamp. NULL indicates an active contact. When set, the contact is hidden fromnormal queries but preserved for audit purposes and historical notice-delivery records. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Email address where the subscribed notices are delivered via the platform Mailer. Required —a contact exists only to receive notices. Indexed for lookup. */
+  email: Scalars['GraphQLString']['output'];
+  /** Unique identifier for the legal entity contact. UUID v4 format, generated automatically oncreation. Used as primary key for referencing this contact across the system. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether this contact currently receives notices. When false, the contact ispreserved for audit but skipped by the notification flow. Use instead of hard deletion tokeep the notice-delivery history consistent. Defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  legalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
+  /** Foreign key reference to the legal entity this contact belongs to. Each contact receivesnotices for exactly one legal entity. Required field establishing the many-to-onerelationship. Indexed for efficient queries when loading all contacts of a legal entity.Constraint avoided to stay consistent with this bounded context's other parent-childrelationships (see partner-contact.businessPartnerId). */
+  legalEntityId: Scalars['ID']['output'];
+  /** Full name of the contact person who receives invoice-processing notices for this legalentity. Required to address the notice recipient in outgoing emails. */
+  name: Scalars['GraphQLString']['output'];
+  /** Closed catalog of invoice-processing notice types this contact is subscribed to (PRD F13):DUPLICATE_INVOICE (duplicidad), BLOCKED_WITHOUT_SUPPLIER (factura bloqueada sin proveedor),INVOICE_IN_REVIEW (factura en revisión), SAP_SEND_ERROR (error de envío a SAP), HOLD_RELEASED(retención liberada), INCOMPLETE_LEGAL_ENTITY_CONFIGURATION (configuración de sociedadincompleta). A value outside this catalog is rejected at create and update time by ahand-written guard in the handlers, not by the generated array type handler. NULL or emptyarray means this contact receives no notices. */
+  notificationTypes?: Maybe<Array<Scalars['GraphQLString']['output']>>;
+  /** Auto-incrementing sequential identifier for the contact. Used for internal ordering,human-readable reference, and optimized queries. Not exposed in external APIs. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this contact record. Automatically updated on anyfield change. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
+  BLOCKED_WITHOUT_SUPPLIER = 'BLOCKED_WITHOUT_SUPPLIER',
+  DUPLICATE_INVOICE = 'DUPLICATE_INVOICE',
+  HOLD_RELEASED = 'HOLD_RELEASED',
+  INCOMPLETE_LEGAL_ENTITY_CONFIGURATION = 'INCOMPLETE_LEGAL_ENTITY_CONFIGURATION',
+  INVOICE_IN_REVIEW = 'INVOICE_IN_REVIEW',
+  SAP_SEND_ERROR = 'SAP_SEND_ERROR'
+}
 
 export type BusinessPartnerPortalOperationType = {
   __typename?: 'BusinessPartnerPortalOperationType';
@@ -928,6 +973,24 @@ export type BusinessPartnerPortalUpdateLegalEntityByIdInput = {
   postalCode?: InputMaybe<Scalars['GraphQLString']['input']>;
   registrationNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   tin?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateLegalEntityContactByIdInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notificationTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
+};
+
+export type BusinessPartnerPortalUpdateLegalEntityContactsInput = {
+  email?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  legalEntityId?: InputMaybe<Scalars['ID']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  notificationTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
 };
 
 export type BusinessPartnerPortalUpdateOperationTypeByIdInput = {
@@ -2832,6 +2895,7 @@ export type Mutation = {
   businessPartnerPortalCreateBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalCreateBusinessPartnersLegalEntities: Scalars['Boolean']['output'];
   businessPartnerPortalCreateLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
+  businessPartnerPortalCreateLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalCreateOperationType?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
@@ -2849,6 +2913,7 @@ export type Mutation = {
   businessPartnerPortalDeleteByIdPartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
+  businessPartnerPortalDeleteLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalDeleteOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalDeleteOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -2866,6 +2931,8 @@ export type Mutation = {
   businessPartnerPortalUpdateBusinessPartnersLegalEntities: Array<Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>>;
   businessPartnerPortalUpdateByIdPartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalUpdateLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
+  businessPartnerPortalUpdateLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
+  businessPartnerPortalUpdateLegalEntityContacts: Array<Maybe<BusinessPartnerPortalLegalEntityContact>>;
   businessPartnerPortalUpdateOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalUpdateOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalUpdatePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -3192,6 +3259,11 @@ export type MutationBusinessPartnerPortalCreateLegalEntityArgs = {
 };
 
 
+export type MutationBusinessPartnerPortalCreateLegalEntityContactArgs = {
+  payload: BusinessPartnerPortalCreateLegalEntityContactInput;
+};
+
+
 export type MutationBusinessPartnerPortalCreateOperationTypeArgs = {
   payload: BusinessPartnerPortalCreateOperationTypeInput;
 };
@@ -3281,6 +3353,12 @@ export type MutationBusinessPartnerPortalDeleteByIdSupplierDocumentTenantArgs = 
 
 
 export type MutationBusinessPartnerPortalDeleteLegalEntityByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationBusinessPartnerPortalDeleteLegalEntityContactByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
@@ -3386,6 +3464,19 @@ export type MutationBusinessPartnerPortalUpdateByIdPartnerContactTenantArgs = {
 export type MutationBusinessPartnerPortalUpdateLegalEntityByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateLegalEntityByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateLegalEntityContactByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateLegalEntityContactByIdInput;
+};
+
+
+export type MutationBusinessPartnerPortalUpdateLegalEntityContactsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateLegalEntityContactsInput;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -6222,6 +6313,8 @@ export type Query = {
   businessPartnerPortalFindByIdSupplierDocumentTenant: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
   businessPartnerPortalFindLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
+  businessPartnerPortalFindLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
+  businessPartnerPortalFindLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalFindOperationType?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalFindOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
@@ -6243,6 +6336,7 @@ export type Query = {
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
   businessPartnerPortalGetBusinessPartnersLegalEntities: Array<Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>>;
   businessPartnerPortalGetLegalEntities: Array<Maybe<BusinessPartnerPortalLegalEntity>>;
+  businessPartnerPortalGetLegalEntityContacts: Array<Maybe<BusinessPartnerPortalLegalEntityContact>>;
   businessPartnerPortalGetOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
@@ -6255,6 +6349,7 @@ export type Query = {
   businessPartnerPortalPaginateBusinessPartners: Pagination;
   businessPartnerPortalPaginateBusinessPartnersLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntities: Pagination;
+  businessPartnerPortalPaginateLegalEntityContacts: Pagination;
   businessPartnerPortalPaginateOperationTypes: Pagination;
   businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
@@ -6572,6 +6667,18 @@ export type QueryBusinessPartnerPortalFindLegalEntityByIdArgs = {
 };
 
 
+export type QueryBusinessPartnerPortalFindLegalEntityContactArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalFindLegalEntityContactByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
 export type QueryBusinessPartnerPortalFindOperationTypeArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6698,6 +6805,12 @@ export type QueryBusinessPartnerPortalGetLegalEntitiesArgs = {
 };
 
 
+export type QueryBusinessPartnerPortalGetLegalEntityContactsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
 export type QueryBusinessPartnerPortalGetOperationTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6765,6 +6878,12 @@ export type QueryBusinessPartnerPortalPaginateBusinessPartnersLegalEntitiesArgs 
 
 
 export type QueryBusinessPartnerPortalPaginateLegalEntitiesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryBusinessPartnerPortalPaginateLegalEntityContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -9942,6 +10061,72 @@ export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutationVariables = Ex
 
 
 export type BusinessPartnerPortalDeleteBusinessPartnerByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteBusinessPartnerById?: { __typename?: 'BusinessPartnerPortalBusinessPartner', tenantId: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, legalEntities?: Array<{ __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null> | null } | null };
+
+export type BusinessPartnerPortalLegalEntityContactFieldsFragment = { __typename?: 'BusinessPartnerPortalLegalEntityContact', rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null };
+
+export type BusinessPartnerPortalPaginateLegalEntityContactsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalPaginateLegalEntityContactsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type BusinessPartnerPortalGetLegalEntityContactsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalGetLegalEntityContactsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalLegalEntityContact', id: string, rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalFindLegalEntityContactByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindLegalEntityContactByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalLegalEntityContact', id: string, rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalFindLegalEntityContactQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalFindLegalEntityContactQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalLegalEntityContact', id: string, rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalCreateLegalEntityContactMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateLegalEntityContactInput;
+}>;
+
+
+export type BusinessPartnerPortalCreateLegalEntityContactMutation = { __typename?: 'Mutation', businessPartnerPortalCreateLegalEntityContact?: { __typename?: 'BusinessPartnerPortalLegalEntityContact', rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateLegalEntityContactByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateLegalEntityContactByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateLegalEntityContactByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateLegalEntityContactById?: { __typename?: 'BusinessPartnerPortalLegalEntityContact', rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null };
+
+export type BusinessPartnerPortalUpdateLegalEntityContactsMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateLegalEntityContactsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalUpdateLegalEntityContactsMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateLegalEntityContacts: Array<{ __typename?: 'BusinessPartnerPortalLegalEntityContact', rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null> };
+
+export type BusinessPartnerPortalDeleteLegalEntityContactByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type BusinessPartnerPortalDeleteLegalEntityContactByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteLegalEntityContactById?: { __typename?: 'BusinessPartnerPortalLegalEntityContact', rowId: number, legalEntityId: string, name: string, email: string, notificationTypes?: Array<string> | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null } | null } | null };
 
 export type BusinessPartnerPortalLegalEntityFieldsFragment = { __typename?: 'BusinessPartnerPortalLegalEntity', rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null, businessPartners?: Array<{ __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null> | null };
 
