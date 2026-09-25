@@ -711,3 +711,199 @@ Una medida `kind: 'ratio'` compila `(numerador)::numeric / NULLIF((denominador):
 
 - **BR-REPORT-006** — una medida `ratio` pasa por la misma validación de whitelist que cualquier otra medida.
 
+---
+
+## BR-REPORT-013 — Un widget de informe no muestra datos con una config inválida
+
+| Campo     | Valor                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                                          |
+| Severidad | `blocking`                                                                                        |
+| Origen    | `openspec/changes/archive/2026-09-25-add-report-driven-dashboard-widgets/proposal.md`             |
+
+### Enunciado
+
+Un widget de informe (Value, Series o Table) valida su `config` en dos momentos y nunca muestra datos
+cuando alguno falla: antes de ejecutar, una comprobación **estructural** (forma de
+`{ version, reportId, filters, mapping }` y `version` igual a la del contrato vigente) que, si falla,
+**impide la ejecución** y muestra "configuración desactualizada" con una acción "Reconfigurar"; después
+de ejecutar y antes de renderizar, una comprobación de **columnas** que exige que cada columna mapeada
+siga presente en el resultado con el rol que exige la visualización (Series X debe ser dimensión, Y debe
+ser medida), y que también muestra "configuración desactualizada" si falla, esta vez sin datos. El
+widget nunca consulta el catálogo de informes al renderizar: la visibilidad del informe, el permiso
+sobre el cubo y las claves de filtro las comprueba la propia ejecución. Un rechazo de ejecución se
+clasifica por el código de estado tipado de la excepción (nunca por texto de mensaje): `not-found` →
+"informe no disponible", `forbidden` → "sin permiso", el sentinel `tooLarge` → "resultado demasiado
+grande", y cualquier otro rechazo — incluida la validación de selección del motor cuando un filtro ya
+no está declarado por el cubo (BR-REPORT-006), que no lleva esa extensión tipada — cae en un estado de
+error genérico. En ningún caso hay datos parciales ni una consulta de reintento silenciosa. En el
+widget Value, si la comparación está configurada pero no hay una fila de la misma entidad en el
+resultado desplazado, o esa segunda ejecución falla o devuelve el sentinel `tooLarge`, el widget muestra
+un indicador visible "comparación no disponible" y conserva el valor primario — nunca oculta la fila ni
+finge que no había comparación configurada.
+
+### Diagrama de cascada
+
+```
+config (unknown)
+  │
+  ▼
+validación ESTRUCTURAL (versión + forma) ── D7 fase 1
+  │ inválida                        │ válida
+  ▼                                 ▼
+"configuración desactualizada"    ejecutar informe (reportId, filtros resueltos)
+ + Reconfigurar (SIN ejecutar)       │
+                                     ├─ rechazo not-found  → "informe no disponible"
+                                     ├─ rechazo forbidden  → "sin permiso"
+                                     ├─ sentinel tooLarge  → "resultado demasiado grande"
+                                     ├─ cualquier otro rechazo (incl. selección) → error genérico
+                                     │
+                                     ▼ éxito
+                          columnas mapeadas ⊆ columnas del resultado, con su rol — D7 fase 3
+                                     │ no                    │ sí
+                                     ▼                       ▼
+                          "configuración desactualizada"   renderiza datos
+                           + Reconfigurar (SIN datos)        │
+                                                              ▼ (Value, si compare=true y hay periodo)
+                                                     2ª ejecución desplazada
+                                                        │ falla / tooLarge → "comparación no disponible"
+                                                        │ (valor primario se conserva)
+                                                        ▼ ok
+                                                     delta mostrado
+```
+
+### Casos exhaustivos
+
+| #  | Condición                                                                                          | Resultado                                                                 |
+| -- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1  | `config` estructuralmente inválida (versión distinta de la del contrato, o forma rota)                | "configuración desactualizada" + "Reconfigurar"; NUNCA se ejecuta el informe |
+| 2  | `config` válida, pero una columna mapeada ya no está en el resultado (o no tiene el rol requerido) tras ejecutar | "configuración desactualizada" + "Reconfigurar"; no se renderizan datos    |
+| 3  | Ejecución rechazada con `not-found` (404 — informe ya no visible, BR-REPORT-007)                       | Estado visible "informe no disponible"                                    |
+| 4  | Ejecución rechazada con `forbidden` (403 — sin permiso sobre el cubo)                                  | Estado visible "sin permiso"                                              |
+| 5  | Ejecución devuelve el sentinel `tooLarge` (BR-REPORT-003)                                              | Estado visible "resultado demasiado grande"                               |
+| 6  | Ejecución rechazada por cualquier otro motivo, incluida la validación de selección del motor (filtro ya no declarado, BR-REPORT-006) | Estado de error genérico; nunca se compara el texto del mensaje           |
+| 7  | Widget Value con comparación activada: ninguna fila del resultado desplazado coincide (por dimensiones) con la fila primaria | "comparación no disponible"; el valor primario se muestra igual           |
+| 8  | Widget Value con comparación activada: la segunda ejecución falla o devuelve `tooLarge`                | "comparación no disponible"; el valor primario se muestra igual           |
+| 9  | La acción "Reconfigurar" se pide desde el estado de fuera-de-fecha, pero el input `reconfigure` no está definido (p. ej. por debajo del ancho de escritorio) | No se renderiza ningún botón; el mensaje de fuera-de-fecha se muestra solo |
+| 10 | Renderizado inicial o refresco de un widget con configuración válida                                  | Solo dispara la ejecución del informe (y, con comparación, la desplazada); nunca una consulta al catálogo |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:84-113` — `validateBaseShape()`: fase estructural (`version`, `reportId`, `filters`), corre siempre antes de cualquier `context`.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:145-157` — `validateColumnsPresent()`: fase de columnas, solo cuando `context.resultColumns` está presente.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:171-314` — `validateValueWidgetConfig` / `validateSeriesWidgetConfig` / `validateTableWidgetConfig`: aplican ambas fases y, para Series, el chequeo de rol (`dimension`/`measure`) por columna.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-runtime.ts:92-97` — `parseWidgetConfig()`: aplica la fase estructural sin contexto; `null` en cualquier fallo, que cada widget traduce en "configuración desactualizada" sin ejecutar.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-runtime.ts:59-68` — `classifyReportExecutionError()`: clasifica por `extensions.originalError.statusCode` (404/403); cualquier otro caso (incluida la validación de selección, que no lleva esa extensión) cae en `'error'`.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:337-433` — `_run()`: fase estructural → ejecución → `isTooLargeResult` → fase de columnas → comparación opcional.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:386-427` — segunda ejecución de comparación: un error o `tooLarge` en ELLA se traduce en `comparisonUnavailable: true` conservando la fila primaria (`findComparisonRow`, líneas 127-154, empareja por columnas de dimensión, nunca por posición).
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:331-333` — `onReconfigure()`: invoca el input `reconfigure` solo si está definido.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/series-report-widget.component.ts:217-242` — mismo patrón (`_run`, `isTooLargeResult`, fase de columnas) para el widget Series.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/table-report-widget.component.ts:201-227` — mismo patrón para el widget Table.
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:271` — `'shows "out of date" and never executes when the config is structurally invalid'` (las tres widgets, harness compartido)
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:281` — `'shows "out of date" and no data when a mapped column is missing after execution'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:291` — `'shows "report unavailable" on a not-found (404) execution rejection'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:299` — `'shows "not allowed" on a forbidden (403) execution rejection'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:307` — `'shows "result too large" when execution returns the too-large sentinel'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:315` — `'shows the generic error state for an untyped rejection (selection validation), never matching text'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:326` — `'shows the generic error state for a plain non-GraphQL rejection too'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:334` — `'never calls the catalog fetcher on render or refresh'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:347` — `'invokes the reconfigure input when the "Reconfigure" button is clicked'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-failure-states.spec.ts:367` — `'renders no "Reconfigure" button when the reconfigure input is not wired (e.g. below desktop width)'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:171` — `'does NOT show the comparison-unavailable indicator when the comparison succeeds'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:197` — `'shows the primary value AND a comparison-unavailable indicator when the comparison execution errors'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:217` — `'shows the indicator when the comparison execution returns the too-large sentinel'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:273` — `"shows the comparison-unavailable indicator when the primary row's entity is absent from the comparison result"`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:390` — `'shows the comparison-unavailable indicator when no comparison row matches BOTH dimensions'`
+
+### Reglas relacionadas
+
+- **BR-REPORT-003** — el sentinel `tooLarge` que este widget clasifica es el mismo cap duro de filas del modo `client`.
+- **BR-REPORT-006** — la validación de selección del motor (filtro ya no declarado) es la que produce el rechazo "sin extensión tipada" que este widget muestra como error genérico.
+- **BR-REPORT-007** — el `not-found` que este widget muestra como "informe no disponible" es la misma comprobación de visibilidad por catálogo.
+- **BR-REPORT-014** — los filtros que la ejecución valida y que pueden quedar "fuera de fecha" son los periodos relativos que esa regla resuelve en cada ejecución.
+
+## BR-REPORT-014 — Un periodo relativo se resuelve en cada ejecución, en hora local
+
+| Campo     | Valor                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| Estado    | `active`                                                                                          |
+| Severidad | `blocking`                                                                                        |
+| Origen    | `openspec/changes/archive/2026-09-25-add-report-driven-dashboard-widgets/proposal.md`             |
+
+### Enunciado
+
+Un periodo relativo configurado sobre un filtro de fecha declarado por el cubo es `rolling` (los
+últimos `amount` `unit` hasta ahora) o `calendar` (`offset: 0` el periodo actual hasta ahora, `offset:
+-1` el periodo completo anterior), con `unit` en `day | week | month | quarter | year`. **Nunca se
+almacena resuelto**: se resuelve de nuevo en cada ejecución y en cada refresco, contra el instante
+actual, en hora **local** del usuario, produciendo un intervalo semiabierto `[from, to)` que se envía
+como filtro `within` sobre la clave de filtro del cubo (BR-REPORT-006, BR-REPORT-008). Las semanas
+empiezan en lunes; los trimestres empiezan en enero, abril, julio y octubre. La aritmética de mes,
+trimestre y año es de calendario (usa `new Date(y, m, d, …)`, nunca milisegundos fijos), y clampa el
+día al último día válido del mes destino en vez de desbordar al mes siguiente (31 de marzo menos 1 mes
+da 28 de febrero, no 3 de marzo). Para la comparación con el periodo anterior (widget Value): un
+periodo `rolling` se desplaza reanclando el MISMO periodo en el instante `from` de la ventana primaria
+(la ventana de la misma longitud inmediatamente anterior); un periodo `calendar` decrementa `offset` en
+exactamente uno, resuelto contra el mismo `now`. Una configuración persistida solo admite `offset: 0` o
+`-1`; un desplazamiento más negativo (-2, -3…) solo lo produce la resolución de la comparación en
+tiempo de ejecución, nunca se acepta desde el editor ni se guarda.
+
+### Casos exhaustivos
+
+| #  | Periodo / condición                                                                                | Resultado                                                                                     |
+| -- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1  | `{ mode: 'rolling', amount: 7, unit: 'day' }`, ahora miércoles 15:00 local                              | `to` es el instante actual (15:00); `from` es 7 días naturales antes (mismo hora)                  |
+| 2  | `{ mode: 'rolling', amount: 1, unit: 'month' }` anclado el 31 de marzo                                  | `from` clampa al 28 de febrero (no desborda al 3 de marzo)                                        |
+| 3  | `{ mode: 'calendar', unit: 'week', offset: 0 }`, ahora miércoles                                        | `from` es el lunes 00:00 local de esa semana; `to` es el instante actual                           |
+| 4  | `{ mode: 'calendar', unit: 'week', offset: 0 }`, ahora DOMINGO                                          | `from` es el lunes de la MISMA semana (no el lunes siguiente)                                     |
+| 5  | `{ mode: 'calendar', unit: 'month', offset: -1 }`                                                       | `from`/`to` cubren el mes natural completo anterior, del 1 de ese mes al 1 del mes actual           |
+| 6  | `{ mode: 'calendar', unit: 'quarter', offset: -1 }` cruzando un límite de año                           | El trimestre completo anterior, con los límites en enero/abril/julio/octubre                       |
+| 7  | Un widget con periodo `rolling` se refresca una hora después de su primera ejecución                    | El intervalo enviado en el refresco termina en el NUEVO instante actual, no en el guardado antes    |
+| 8  | Resolución de un periodo `rolling` de 1 día que cruza el cambio de hora de primavera (DST)               | Conserva la misma hora de reloj LOCAL en `from`, no una resta fija de 24 horas                     |
+| 9  | Comparación (Value, `compare: true`) sobre un periodo `rolling`                                          | La ventana de comparación reancla el MISMO periodo en el `from` de la ventana primaria (misma longitud, inmediatamente antes) |
+| 10 | Comparación sobre un periodo `calendar` con `offset: -1`                                                 | La segunda ejecución usa `offset: -2`, resuelto contra el mismo `now`                              |
+| 11 | Un filtro se deja sin periodo en el editor                                                              | No se envía como filtro de ejecución; se aplica el valor por defecto almacenado del informe (BR-REPORT-008) |
+| 12 | Config persistida o recibida del editor con `offset` distinto de `0`/`-1`                                | La validación estructural la rechaza (BR-REPORT-013); solo `resolvePreviousPeriod` produce internamente un `offset` más negativo |
+
+### Implementa
+
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:174-186` — `resolveRelativePeriod()`: rama `rolling` vía `subtractCalendarUnits`, rama `calendar` vía `startOfUnit` + `shiftUnitStart`; función pura de `(period, now)`.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:45-74` — `subtractCalendarUnits()`: día/semana por resta directa de días; mes/trimestre vía `subtractMonthsClamped`; año clampa el día al último válido del mes destino.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:91-106` — `subtractMonthsClamped()`: clamp de día al mes destino (evita el desbordamiento de fin de mes).
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:112-118` — `startOfWeek()`: semana empieza en lunes (`(getDay() + 6) % 7`).
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:124-127` — `startOfQuarter()`: trimestres en enero/abril/julio/octubre.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:194-199` — `previousPeriod()`: `calendar` decrementa `offset`; `rolling` se devuelve sin cambios (su desplazamiento se expresa reanclando, no cambiando su forma).
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.ts:213-219` — `resolvePreviousPeriod()`: `rolling` reancla el MISMO periodo en el `from` de la ventana primaria; `calendar` resuelve `previousPeriod` contra el mismo `now`.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-runtime.ts:100-117` — `resolvePrimaryFilters()` / `resolveComparisonFilters()`: envían cada filtro como `{ id, operator: 'within', value: { from, to } }`, recalculado en cada llamada.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/report-widget-config.validators.ts:61-72` — `isValidRelativePeriod()`: una config persistida solo acepta `offset: 0 | -1`.
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts:346,352,383` — cada ejecución (primaria y de comparación) construye `now = new Date()` de nuevo, tanto en el primer render como en `refresh()`.
+
+### Tests
+
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:17` — `'rolling last 7 days ends at now and starts 7 calendar days earlier'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:34` — `"rolling months clamp the day to the target month's last day instead of overflowing"`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:53` — `"rolling quarters clamp the day to the target month's last day instead of overflowing"`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:62` — `'rolling years clamp Feb 29 to Feb 28 when the target year is not a leap year'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:73` — `'current week to date starts on Monday'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:86` — `'a Sunday "now" resolves the current week to the Monday of the SAME week (not next Monday)'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:110` — `'current quarter to date starts at the quarter boundary (Jul 1)'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:128` — `'previous complete month'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:136` — `'previous complete quarter across a year boundary'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:170` — `'the same rolling period resolved an hour later ends at the new instant'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:193` — `'rolling 1 day across the spring-forward transition keeps the same local wall-clock hour'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:216` — `'offset -1 becomes offset -2'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:221` — `'offset 0 becomes offset -1'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:226` — `'a rolling period is returned unchanged (its "previous" shift is expressed by re-anchoring, not by its shape)'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:233` — `'rolling: the previous window is the same length immediately before the primary window'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/relative-period.spec.ts:245` — `'calendar offset -1: the second execution uses offset -2, resolved against the same "now"'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:133` — `'executes a second time with the period shifted one step further back and shows the delta'`
+- `frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.spec.ts:417` — `'issues a second execution on refresh(), re-resolved against the NEW current instant (not cached)'`
+
+### Reglas relacionadas
+
+- **BR-REPORT-006** — el `within` que transporta el periodo resuelto pasa por la misma validación de selección (clave declarada, operador permitido).
+- **BR-REPORT-008** — el filtro de ejecución con un periodo resuelto sustituye al filtro almacenado con el mismo id, sin eliminar los demás; un filtro sin periodo configurado deja vigente el valor por defecto almacenado.
+- **BR-REPORT-013** — un periodo con forma inválida (p. ej. `offset` fuera de `0`/`-1`) es exactamente el tipo de fallo estructural que esa regla convierte en "configuración desactualizada" sin ejecutar.
