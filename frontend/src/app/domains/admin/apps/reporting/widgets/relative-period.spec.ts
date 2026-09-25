@@ -255,4 +255,20 @@ describe('resolvePreviousPeriod — the shifted comparison window (spec: Value w
     expect(previous.from).toBe(new Date(2026, 6, 1).toISOString());
     expect(previous.to).toBe(new Date(2026, 7, 1).toISOString());
   });
+
+  it('rolling months at a month-end anchor: the previous window immediately precedes the clamped primary window', () => {
+    // Primary: 2026-03-31 minus 1 month clamps to 2026-02-28 (Feb has no 31st).
+    // The previous window must re-anchor at that CLAMPED instant, not at a naive
+    // "one more month back from now" — otherwise it would not immediately
+    // precede the primary window ([previous.to] would not equal [primary.from]).
+    const now = new Date(2026, 2, 31, 9, 0, 0); // 2026-03-31 09:00 local
+    const period = { mode: 'rolling', amount: 1, unit: 'month' } as const;
+
+    const primary = resolveRelativePeriod(period, now);
+    const previous = resolvePreviousPeriod(period, now);
+
+    expect(primary.from).toBe(new Date(2026, 1, 28, 9, 0, 0).toISOString()); // 2026-02-28 09:00
+    expect(previous.to).toBe(primary.from);
+    expect(previous.from).toBe(new Date(2026, 0, 28, 9, 0, 0).toISOString()); // 2026-01-28 09:00
+  });
 });
