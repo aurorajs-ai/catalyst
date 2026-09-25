@@ -21,8 +21,11 @@
  * effects, then wait one micro-tick for the Promise to resolve.
  */
 import '@angular/compiler';
+import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import type { ExecuteReportParams, ExecuteReportResultFE, ReportDefinition } from '@aurora';
+import { ReportFilterFormComponent } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ReportViewerComponent } from './report-viewer.component';
@@ -379,5 +382,104 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(spy.calls.length).toBeGreaterThan(callsAfterInit);
       expect(spy.calls[spy.calls.length - 1].filters).toEqual(appliedFilters);
     });
+  });
+});
+
+// ── Filter form persistence across Apply (full render) ────────────────────────
+//
+// Apply sets state 'loading'. If the filter form only exists inside
+// @case('populated'), Angular destroys it during 'loading' and recreates it
+// empty when 'populated' comes back — dropping whatever the user just applied.
+// These tests render the REAL template (no overrideComponent) so the form's
+// actual lifecycle across the loading/populated transition is exercised.
+describe('ReportViewerComponent — filter form survives the loading round trip', () => {
+  // JSDOM has no ResizeObserver; the real `au-data-table` (rendered here, unlike
+  // the mode-dispatch describe above which strips it) uses one via Spartan/CDK.
+  // A minimal stub is enough — these tests assert on the filter form, not on
+  // any table-sizing behavior.
+  beforeAll(() => {
+    if (typeof globalThis.ResizeObserver === 'undefined') {
+      (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      };
+    }
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        ReportViewerComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: { reporting: {} }, es: { reporting: {} } },
+          translocoConfig: { defaultLang: 'en' },
+        }),
+      ],
+    });
+  });
+
+  function queryFilterForm(
+    fixture: ComponentFixture<ReportViewerComponent>,
+  ): ReportFilterFormComponent {
+    const debug = fixture.debugElement.query(By.directive(ReportFilterFormComponent));
+    expect(debug).not.toBeNull();
+    return debug.componentInstance as ReportFilterFormComponent;
+  }
+
+  it('the form still holds the applied from/to after Apply resolves', async () => {
+    const spy = makeSpy();
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+
+    component.setExecuteFn(spy.fn);
+    fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
+    fixture.detectChanges();
+    await runEffectsAndFlush();
+    fixture.detectChanges();
+
+    const form = queryFilterForm(fixture).form;
+    form.controls['period_from'].setValue('2026-09-01');
+    form.controls['period_to'].setValue('2026-09-07');
+    queryFilterForm(fixture).onApply();
+
+    await runEffectsAndFlush();
+    fixture.detectChanges();
+
+    const formAfter = queryFilterForm(fixture).form;
+    expect(formAfter.value['period_from']).toBe('2026-09-01');
+    expect(formAfter.value['period_to']).toBe('2026-09-07');
+  });
+
+  it('a second Apply with only "to" changed still sends a complete within filter', async () => {
+    const spy = makeSpy();
+    const fixture = TestBed.createComponent(ReportViewerComponent);
+    const component = fixture.componentInstance;
+
+    component.setExecuteFn(spy.fn);
+    fixture.componentRef.setInput('report', makeReport('server', [periodDescriptor]));
+    fixture.detectChanges();
+    await runEffectsAndFlush();
+    fixture.detectChanges();
+
+    const firstForm = queryFilterForm(fixture);
+    firstForm.form.controls['period_from'].setValue('2026-09-01');
+    firstForm.form.controls['period_to'].setValue('2026-09-07');
+    firstForm.onApply();
+    await runEffectsAndFlush();
+    fixture.detectChanges();
+
+    // Only "to" changes on the second Apply — "from" is NOT re-entered.
+    const secondForm = queryFilterForm(fixture);
+    secondForm.form.controls['period_to'].setValue('2026-09-08');
+    secondForm.onApply();
+    await runEffectsAndFlush();
+
+    const lastCall = spy.calls[spy.calls.length - 1];
+    const periodFilter = lastCall.filters?.find((f) => f.id === 'period');
+    expect(periodFilter).toBeDefined();
+    expect(periodFilter?.operator).toBe('within');
+    expect(periodFilter?.value.from).toBeDefined();
+    expect(periodFilter?.value.to).toBeDefined();
   });
 });
