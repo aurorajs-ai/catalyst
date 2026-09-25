@@ -61,6 +61,11 @@ export const DashboardLayoutItemFieldSchema: FieldSchema[] = [
     nullable: true,
   },
   {
+    name: 'config',
+    type: 'jsonb',
+    nullable: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

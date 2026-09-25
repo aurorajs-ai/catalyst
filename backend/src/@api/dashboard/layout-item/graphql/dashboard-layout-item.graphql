@@ -40,6 +40,10 @@ type DashboardLayoutItem {
   """
   sort: GraphQLInt
   """
+  Opaque, widget-owned, per-instance configuration (e.g. a report widget's reportId, filters and column mapping). The dashboard bounded context never reads, validates or migrates its content — it stores and returns it exactly as sent. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: the dashboard holds no id of its own here, because it never interprets what is inside. Any id nested in the value (e.g. a reportId) is a soft reference the OWNING WIDGET resolves at render time, exactly like widgetId above; a dangling reference surfaces as that widget's own visible error state, never as a dashboard-side failure. NULL means the widget instance has no configuration (its default behavior, or a widget with no config contract at all).
+  """
+  config: JSON
+  """
   Timestamp when this item was added to the layout. Automatically set on creation.
   """
   createdAt: GraphQLISODateTime
@@ -62,6 +66,7 @@ input DashboardCreateLayoutItemInput {
   cols: GraphQLInt!
   rows: GraphQLInt!
   sort: GraphQLInt
+  config: JSON
 }
 
 input DashboardUpdateLayoutItemByIdInput {
@@ -73,6 +78,7 @@ input DashboardUpdateLayoutItemByIdInput {
   cols: GraphQLInt
   rows: GraphQLInt
   sort: GraphQLInt
+  config: JSON
 }
 
 input DashboardUpdateLayoutItemsInput {
@@ -84,6 +90,7 @@ input DashboardUpdateLayoutItemsInput {
   cols: GraphQLInt
   rows: GraphQLInt
   sort: GraphQLInt
+  config: JSON
 }
 
 # layout-item exposes NO Query or Mutation operations. It is only read/written through the
