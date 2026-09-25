@@ -146,8 +146,8 @@ missing:
    with widget `dateRange`. A need that maps to one of these needs no new engine code; a
    genuinely new comparison (e.g. `lte`, `in`) is a new registry entry — see "Operator
    registry" below, and treat it as a deliberate extension, not a default.
-4. **Category** — existing one, or new (a new one needs a color in `CATEGORY_PALETTE`,
-   see the seed).
+4. **Category** — existing one, or new (a new one needs an entry, with its color, in
+   the `reportCategories` array of `@app/reporting/reporting.seed.ts`).
 5. **Result mode** — `client` (all rows up to `REPORT_CLIENT_ROW_CAP`, default 50 000;
    over the cap returns a `tooLarge` sentinel with NO partial data) vs `server`
    (paginated). Default: `client` for small/medium aggregated outputs.
@@ -206,7 +206,8 @@ backstop, not the plan):
 Read `references/cube-authoring.md` for the full walkthrough (annotated skeleton, tenant
 columns, cardinality, permissions, display, registration). Condensed checklist:
 
-- [ ] Key `<bc>.<context>.<name>`; file `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`,
+- [ ] Key `reporting.<context>.<name>` (fixed `reporting` prefix — see
+      `references/cube-authoring.md` §1); file `backend/src/@app/<bc>/shared/cubes/<name>.cube.ts`,
       where `<bc>` is the bounded context that owns the cube's FACT table (D14) — exported
       through `shared/cubes/index.ts` and re-exported from `shared/index.ts` (two-barrel rule)
 - [ ] `tenantColumns` entry ONLY for the aliases that carry their OWN tenant column,
