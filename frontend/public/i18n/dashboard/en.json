@@ -39,6 +39,14 @@
       "ClientsByGrantTypeChartDescription": "Distribution of OAuth clients by grant type.",
       "RecentAccessTokensTable": "Recent access tokens",
       "RecentAccessTokensTableDescription": "Latest issued access tokens with status and expiry."
+    },
+    "reporting": {
+      "ReportValue": "Report value",
+      "ReportValueDescription": "One row of a report, with an optional comparison against the previous period.",
+      "ReportSeries": "Report series",
+      "ReportSeriesDescription": "Line or bar chart built from a report's rows.",
+      "ReportTable": "Report table",
+      "ReportTableDescription": "The first rows of a report, with the chosen columns."
     }
   }
 }

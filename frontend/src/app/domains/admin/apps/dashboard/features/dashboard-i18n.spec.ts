@@ -392,3 +392,38 @@ describe('Dashboard i18n — configuration step + Reconfigure action keys exist 
     expect(hasKey(es, dotPath), `es.json is missing "${dotPath}"`).toBe(true);
   });
 });
+
+// ── F. Report widget title/description keys exist in en AND es (task 4.13) ─────
+//
+// `dashboard.widgets.reporting.<Key>` / `<Key>Description` — the catalog card
+// copy for the three widgets `reporting.widgets.ts` registers. Same "missing in
+// EITHER language silently falls back to the raw key" failure class as block E.
+
+describe('Dashboard i18n — reporting widget titles/descriptions exist in en AND es (4.13)', () => {
+  const REPORTING_WIDGET_KEYS = [
+    'widgets.reporting.ReportValue',
+    'widgets.reporting.ReportValueDescription',
+    'widgets.reporting.ReportSeries',
+    'widgets.reporting.ReportSeriesDescription',
+    'widgets.reporting.ReportTable',
+    'widgets.reporting.ReportTableDescription',
+  ];
+
+  it.each(REPORTING_WIDGET_KEYS)(
+    '%s exists as a string in both en.json and es.json',
+    async (dotPath) => {
+      const fs = await readNodeFs();
+      const en = JSON.parse(fs.readFileSync(`${DASHBOARD_I18N_FOLDER}en.json`, 'utf-8')) as Record<
+        string,
+        unknown
+      >;
+      const es = JSON.parse(fs.readFileSync(`${DASHBOARD_I18N_FOLDER}es.json`, 'utf-8')) as Record<
+        string,
+        unknown
+      >;
+
+      expect(hasKey(en, dotPath), `en.json is missing "${dotPath}"`).toBe(true);
+      expect(hasKey(es, dotPath), `es.json is missing "${dotPath}"`).toBe(true);
+    },
+  );
+});

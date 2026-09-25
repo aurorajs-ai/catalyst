@@ -20,6 +20,8 @@ import '@angular/compiler';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -61,8 +63,14 @@ function setup(
   apolloMock: { mutate: ReturnType<typeof vi.fn> },
 ): ComponentFixture<ValueReportWidgetComponent> {
   TestBed.configureTestingModule({
-    imports: [ValueReportWidgetComponent],
-    providers: [{ provide: Apollo, useValue: apolloMock }],
+    imports: [
+      ValueReportWidgetComponent,
+      TranslocoTestingModule.forRoot({
+        langs: { en: { reporting: {} } },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
+    providers: [provideRouter([]), { provide: Apollo, useValue: apolloMock }],
   });
   const fixture = TestBed.createComponent(ValueReportWidgetComponent);
   TestBed.runInInjectionContext(() => {

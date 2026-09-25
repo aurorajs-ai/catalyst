@@ -16,6 +16,8 @@
 import '@angular/compiler';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -81,8 +83,14 @@ async function setup(config: unknown): Promise<ComponentFixture<SeriesReportWidg
   const mutate = vi.fn(() => of({ data: { reportingExecuteReportReport: rawResult } }));
 
   TestBed.configureTestingModule({
-    imports: [SeriesReportWidgetComponent],
-    providers: [{ provide: Apollo, useValue: { mutate } }],
+    imports: [
+      SeriesReportWidgetComponent,
+      TranslocoTestingModule.forRoot({
+        langs: { en: { reporting: {} } },
+        translocoConfig: { defaultLang: 'en', availableLangs: ['en'] },
+      }),
+    ],
+    providers: [provideRouter([]), { provide: Apollo, useValue: { mutate } }],
   });
   const fixture = TestBed.createComponent(SeriesReportWidgetComponent);
   TestBed.runInInjectionContext(() => {

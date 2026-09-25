@@ -1,6 +1,6 @@
 /**
- * Value report widget (design D6/D9, tasks.md 4.4/4.5, spec: "Value widget shows
- * one row and an optional previous-period delta").
+ * Value report widget (design D6/D9, tasks.md 4.4/4.5/4.10/4.11, spec: "Value
+ * widget shows one row and an optional previous-period delta").
  *
  * Shows the chosen columns of ONE row of the executed report, picked by
  * `mapping.rowIndex` (default 0). When `mapping.compare` is enabled and at
@@ -13,11 +13,15 @@
  * express). Implements `RefreshableWidget` so the tile chrome's refresh button
  * re-resolves the periods and re-executes (spec: "never stored resolved").
  *
- * Failure-state UI (out-of-date config, classified execution errors) is OUT OF
- * SCOPE for this run (tasks 4.10/4.11): an invalid config or a rejected
- * execution both fall into the generic `'error'` state below, which 4.11
- * replaces with the classified states without needing to touch `_run()`'s
- * shape (the `ValueWidgetState` union is the seam — 4.11 adds variants to it).
+ * Failure states (spec: "An invalid configuration renders no data", "Execution
+ * failures are shown, never hidden"): a structural validation failure never
+ * executes; a column validation failure (mapped column no longer present)
+ * shows AFTER a successful execution; a classified execution rejection maps to
+ * its own named state (`classifyReportExecutionError`, `report-widget-runtime.ts`)
+ * — never by matching message text. The catalog link (spec: "A report widget
+ * links to the report in the catalog") reads `reportId` straight off the
+ * config (`extractReportId`), independent of the config's overall validity, so
+ * it still works while the widget shows "configuration out of date".
  */
 import {
   Component,
@@ -31,12 +35,16 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import type { RefreshableWidget, ReportColumnMeta } from '@aurora';
 import { isTooLargeResult } from '@aurora';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { makeExecuteReportFn } from '../report-catalog/data-access';
 import type { ValueWidgetConfig } from './report-widget-config.types';
 import { validateValueWidgetConfig } from './report-widget-config.validators';
 import {
+  classifyReportExecutionError,
+  extractReportId,
   parseWidgetConfig,
   resolveComparisonFilters,
   resolvePrimaryFilters,
@@ -53,6 +61,10 @@ interface ValueCell {
 type ValueWidgetState =
   | { kind: 'loading' }
   | { kind: 'empty' }
+  | { kind: 'out-of-date' }
+  | { kind: 'not-found' }
+  | { kind: 'forbidden' }
+  | { kind: 'too-large' }
   | { kind: 'error' }
   | { kind: 'data'; cells: ValueCell[] };
 
@@ -89,57 +101,122 @@ function buildCells(
 
 @Component({
   selector: 'au-value-report-widget',
+  imports: [RouterLink, TranslocoDirective],
+  providers: [provideTranslocoScope('reporting')],
   template: `
-    @switch (state().kind) {
-      @case ('loading') {
-        <div class="animate-pulse space-y-2">
-          <div class="bg-muted h-8 w-24 rounded"></div>
-        </div>
-      }
-      @case ('error') {
-        <div
-          data-testid="error-state"
-          aria-live="polite"
-          role="alert"
-          class="text-destructive flex items-center gap-2 text-sm"
-        >
-          <span aria-hidden="true">⚠</span>
-          <span>Failed to load widget data.</span>
-        </div>
-      }
-      @case ('empty') {
-        <div
-          data-testid="empty-state"
-          class="text-muted-foreground flex h-full items-center text-2xl"
-        >
-          —
-        </div>
-      }
-      @case ('data') {
-        <div class="flex flex-col gap-3">
-          @for (cell of dataCells(); track cell.key) {
-            <div
-              data-testid="value-cell"
-              [attr.data-column-key]="cell.key"
+    <ng-container *transloco="let t; scope: 'reporting'">
+      @switch (state().kind) {
+        @case ('loading') {
+          <div class="animate-pulse space-y-2">
+            <div class="bg-muted h-8 w-24 rounded"></div>
+          </div>
+        }
+        @case ('out-of-date') {
+          <div
+            data-testid="out-of-date-state"
+            aria-live="polite"
+            role="alert"
+            class="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
+          >
+            <span>{{ t('reporting.widgetState.OutOfDate') }}</span>
+            <button
+              data-testid="reconfigure-button"
+              type="button"
+              class="text-primary underline"
+              (click)="onReconfigure()"
             >
-              <div class="text-muted-foreground text-xs">{{ cell.label }}</div>
-              <div class="text-2xl font-bold tabular-nums">{{ cell.value }}</div>
-              @if (cell.delta !== null) {
-                <div
-                  data-testid="delta"
-                  class="text-sm"
-                  [attr.data-delta]="cell.delta"
-                  [class.text-emerald-600]="cell.delta >= 0"
-                  [class.text-destructive]="cell.delta < 0"
-                >
-                  {{ formattedDelta(cell.delta) }}
-                </div>
-              }
-            </div>
-          }
-        </div>
+              {{ t('reporting.widgetState.Reconfigure') }}
+            </button>
+          </div>
+        }
+        @case ('not-found') {
+          <div
+            data-testid="not-found-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.ReportUnavailable') }}</span>
+          </div>
+        }
+        @case ('forbidden') {
+          <div
+            data-testid="forbidden-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.NotAllowed') }}</span>
+          </div>
+        }
+        @case ('too-large') {
+          <div
+            data-testid="too-large-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.ResultTooLarge') }}</span>
+          </div>
+        }
+        @case ('error') {
+          <div
+            data-testid="error-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.Error') }}</span>
+          </div>
+        }
+        @case ('empty') {
+          <div
+            data-testid="empty-state"
+            class="text-muted-foreground flex h-full items-center text-2xl"
+          >
+            —
+          </div>
+        }
+        @case ('data') {
+          <div class="flex flex-col gap-3">
+            @for (cell of dataCells(); track cell.key) {
+              <div
+                data-testid="value-cell"
+                [attr.data-column-key]="cell.key"
+              >
+                <div class="text-muted-foreground text-xs">{{ cell.label }}</div>
+                <div class="text-2xl font-bold tabular-nums">{{ cell.value }}</div>
+                @if (cell.delta !== null) {
+                  <div
+                    data-testid="delta"
+                    class="text-sm"
+                    [attr.data-delta]="cell.delta"
+                    [class.text-emerald-600]="cell.delta >= 0"
+                    [class.text-destructive]="cell.delta < 0"
+                  >
+                    {{ formattedDelta(cell.delta) }}
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
       }
-    }
+      @if (reportId(); as id) {
+        <a
+          data-testid="report-link"
+          class="text-muted-foreground mt-2 inline-block text-xs underline"
+          [queryParams]="{ reportId: id }"
+          routerLink="/reporting"
+        >
+          {{ t('reporting.widgetState.OpenReport') }}
+        </a>
+      }
+    </ng-container>
   `,
 })
 export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
@@ -148,6 +225,9 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
   readonly config = input<unknown>(null);
   /** Passed by `inputsFor` when the mounted widget declares a `config` contract (D5). */
   readonly reconfigure = input<(() => void) | undefined>(undefined);
+
+  /** Read with NO validation (D9) — survives an otherwise out-of-date config. */
+  protected readonly reportId = computed(() => extractReportId(this.config()));
 
   // ─── Private ──────────────────────────────────────────────────────────────
 
@@ -180,12 +260,16 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
     return `${sign}${delta.toFixed(1)}%`;
   }
 
+  protected onReconfigure(): void {
+    this.reconfigure()?.();
+  }
+
   // ─── Private ──────────────────────────────────────────────────────────────
 
   private _run(): void {
     const cfg = parseWidgetConfig<ValueWidgetConfig>(this.config(), validateValueWidgetConfig);
     if (!cfg) {
-      this._state.set({ kind: 'error' });
+      this._state.set({ kind: 'out-of-date' });
       return;
     }
 
@@ -204,7 +288,14 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
       .subscribe({
         next: (result) => {
           if (isTooLargeResult(result)) {
-            this._state.set({ kind: 'error' });
+            this._state.set({ kind: 'too-large' });
+            return;
+          }
+          // D7 phase 3 — every mapped column must still be present in the result;
+          // reuses the SAME validator the editor/structural check use, scoped to
+          // the columns context only.
+          if (!validateValueWidgetConfig(cfg, { resultColumns: result.columns }).valid) {
+            this._state.set({ kind: 'out-of-date' });
             return;
           }
           const row = result.rows[cfg.mapping.rowIndex];
@@ -241,8 +332,8 @@ export class ValueReportWidgetComponent implements OnInit, RefreshableWidget {
               },
             });
         },
-        error: () => {
-          this._state.set({ kind: 'error' });
+        error: (err: unknown) => {
+          this._state.set({ kind: classifyReportExecutionError(err) });
         },
       });
   }

@@ -1,22 +1,27 @@
 /**
- * Series report widget (design D6/D9, tasks.md 4.6/4.7, spec: "Series widget
- * plots measures over a dimension").
+ * Series report widget (design D6/D9, tasks.md 4.6/4.7/4.10/4.11, spec: "Series
+ * widget plots measures over a dimension").
  *
  * Plots, over the chosen dimension column (X), one series per chosen measure
  * column (Y), as a line or bar chart per `mapping.chartType`, in the order of
  * the returned rows (spec: "Row order MUST be the report's own default order").
  *
- * Renders through the existing `AuroraChart` facade (design D6) — reached by a
- * relative import into its sub-barrel (`@aurora/components/chart/index.ts`),
- * the same path `chart-widget.component.ts` uses, because the root
- * `@aurora/components` barrel deliberately excludes it to avoid pulling echarts
- * (~186 KB) into every eager consumer (HR-BARRELS-004 case 2: importing a
- * sub-barrel — a folder with its own `index.ts` — is not a deep-path
- * violation, alias-declared or not).
+ * Renders through the existing `AuroraChart` facade (design D6) — reached via
+ * the `@aurora/components/chart` path alias (declared in `tsconfig.json`
+ * alongside every other `@aurora/components/*` sub-barrel entry), because the
+ * root `@aurora/components` barrel deliberately excludes it to avoid pulling
+ * echarts (~186 KB) into every eager consumer (HR-BARRELS-004 case 2:
+ * importing a sub-barrel — a folder with its own `index.ts` — is not a
+ * deep-path violation, alias-declared or not).
  *
- * Failure-state UI is OUT OF SCOPE for this run (tasks 4.10/4.11): an invalid
- * config or a rejected/malformed execution both fall into the generic
- * `'error'` state, the seam 4.11 extends with the classified states.
+ * Failure states (spec: "An invalid configuration renders no data", "Execution
+ * failures are shown, never hidden"): a structural validation failure never
+ * executes; a column-role failure (X not a dimension, Y not a measure, or
+ * either no longer returned) shows AFTER a successful execution, no chart
+ * rendered; a classified execution rejection maps to its own named state
+ * (`classifyReportExecutionError`) — never by matching message text. The
+ * catalog link reads `reportId` off the raw config (`extractReportId`),
+ * independent of the config's overall validity.
  */
 import {
   Component,
@@ -30,17 +35,30 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import type { RefreshableWidget } from '@aurora';
 import { isTooLargeResult } from '@aurora';
+import { AuroraChart } from '@aurora/components/chart';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import type { EChartsCoreOption } from 'echarts/core';
-import { AuroraChart } from '../../../../../../@aurora/components/chart';
 import { makeExecuteReportFn } from '../report-catalog/data-access';
 import type { SeriesWidgetConfig } from './report-widget-config.types';
 import { validateSeriesWidgetConfig } from './report-widget-config.validators';
-import { parseWidgetConfig, resolvePrimaryFilters } from './report-widget-runtime';
+import {
+  classifyReportExecutionError,
+  extractReportId,
+  parseWidgetConfig,
+  resolvePrimaryFilters,
+} from './report-widget-runtime';
 
 type SeriesWidgetState =
-  { kind: 'loading' } | { kind: 'error' } | { kind: 'data'; options: EChartsCoreOption };
+  | { kind: 'loading' }
+  | { kind: 'out-of-date' }
+  | { kind: 'not-found' }
+  | { kind: 'forbidden' }
+  | { kind: 'too-large' }
+  | { kind: 'error' }
+  | { kind: 'data'; options: EChartsCoreOption };
 
 /**
  * Builds the ECharts option for a category axis with one series per Y measure
@@ -63,31 +81,96 @@ export function buildSeriesChartOptions(
 
 @Component({
   selector: 'au-series-report-widget',
-  imports: [AuroraChart],
+  imports: [AuroraChart, RouterLink, TranslocoDirective],
+  providers: [provideTranslocoScope('reporting')],
   host: { class: 'block h-full' },
   template: `
-    @switch (state().kind) {
-      @case ('loading') {
-        <div class="bg-muted h-full w-full animate-pulse rounded"></div>
+    <ng-container *transloco="let t; scope: 'reporting'">
+      @switch (state().kind) {
+        @case ('loading') {
+          <div class="bg-muted h-full w-full animate-pulse rounded"></div>
+        }
+        @case ('out-of-date') {
+          <div
+            data-testid="out-of-date-state"
+            aria-live="polite"
+            role="alert"
+            class="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
+          >
+            <span>{{ t('reporting.widgetState.OutOfDate') }}</span>
+            <button
+              data-testid="reconfigure-button"
+              type="button"
+              class="text-primary underline"
+              (click)="onReconfigure()"
+            >
+              {{ t('reporting.widgetState.Reconfigure') }}
+            </button>
+          </div>
+        }
+        @case ('not-found') {
+          <div
+            data-testid="not-found-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.ReportUnavailable') }}</span>
+          </div>
+        }
+        @case ('forbidden') {
+          <div
+            data-testid="forbidden-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.NotAllowed') }}</span>
+          </div>
+        }
+        @case ('too-large') {
+          <div
+            data-testid="too-large-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.ResultTooLarge') }}</span>
+          </div>
+        }
+        @case ('error') {
+          <div
+            data-testid="error-state"
+            aria-live="polite"
+            role="alert"
+            class="text-destructive flex items-center gap-2 text-sm"
+          >
+            <span aria-hidden="true">⚠</span>
+            <span>{{ t('reporting.widgetState.Error') }}</span>
+          </div>
+        }
+        @case ('data') {
+          <aurora-chart
+            data-testid="chart-data"
+            class="block h-full"
+            [options]="chartOptions()"
+          />
+        }
       }
-      @case ('error') {
-        <div
-          data-testid="error-state"
-          aria-live="polite"
-          role="alert"
-          class="text-destructive flex items-center gap-2 text-sm"
+      @if (reportId(); as id) {
+        <a
+          data-testid="report-link"
+          class="text-muted-foreground mt-2 inline-block text-xs underline"
+          [queryParams]="{ reportId: id }"
+          routerLink="/reporting"
         >
-          <span aria-hidden="true">⚠</span>
-          <span>Failed to load widget data.</span>
-        </div>
+          {{ t('reporting.widgetState.OpenReport') }}
+        </a>
       }
-      @case ('data') {
-        <aurora-chart
-          class="block h-full"
-          [options]="chartOptions()"
-        />
-      }
-    }
+    </ng-container>
   `,
 })
 export class SeriesReportWidgetComponent implements OnInit, RefreshableWidget {
@@ -95,6 +178,9 @@ export class SeriesReportWidgetComponent implements OnInit, RefreshableWidget {
 
   readonly config = input<unknown>(null);
   readonly reconfigure = input<(() => void) | undefined>(undefined);
+
+  /** Read with NO validation (D9) — survives an otherwise out-of-date config. */
+  protected readonly reportId = computed(() => extractReportId(this.config()));
 
   // ─── Private ──────────────────────────────────────────────────────────────
 
@@ -120,12 +206,16 @@ export class SeriesReportWidgetComponent implements OnInit, RefreshableWidget {
     this._run();
   }
 
+  protected onReconfigure(): void {
+    this.reconfigure()?.();
+  }
+
   // ─── Private ──────────────────────────────────────────────────────────────
 
   private _run(): void {
     const cfg = parseWidgetConfig<SeriesWidgetConfig>(this.config(), validateSeriesWidgetConfig);
     if (!cfg) {
-      this._state.set({ kind: 'error' });
+      this._state.set({ kind: 'out-of-date' });
       return;
     }
 
@@ -141,16 +231,18 @@ export class SeriesReportWidgetComponent implements OnInit, RefreshableWidget {
       .subscribe({
         next: (result) => {
           if (isTooLargeResult(result)) {
-            this._state.set({ kind: 'error' });
+            this._state.set({ kind: 'too-large' });
+            return;
+          }
+          // D7 phase 3 — X must still be a dimension, every Y a measure, and all
+          // of them present in the result; the SAME validator the editor uses.
+          if (!validateSeriesWidgetConfig(cfg, { resultColumns: result.columns }).valid) {
+            this._state.set({ kind: 'out-of-date' });
             return;
           }
           const indexByKey = new Map(result.columns.map((c, i) => [c.key, i]));
           const labelByKey = new Map(result.columns.map((c) => [c.key, c.label ?? c.key]));
-          const xIndex = indexByKey.get(cfg.mapping.x);
-          if (xIndex === undefined) {
-            this._state.set({ kind: 'error' });
-            return;
-          }
+          const xIndex = indexByKey.get(cfg.mapping.x)!;
 
           const categories = result.rows.map((row) => String(row[xIndex]));
           const series = cfg.mapping.y.map((key) => {
@@ -170,8 +262,8 @@ export class SeriesReportWidgetComponent implements OnInit, RefreshableWidget {
             options: buildSeriesChartOptions(categories, series, cfg.mapping.chartType),
           });
         },
-        error: () => {
-          this._state.set({ kind: 'error' });
+        error: (err: unknown) => {
+          this._state.set({ kind: classifyReportExecutionError(err) });
         },
       });
   }
