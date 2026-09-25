@@ -18,13 +18,12 @@
  * (verified: zero `paranoid: true` across the backend), so destroy() removes rows physically.
  * The deleted_at column is vestigial and never populated — no deleted_at filter is needed.
  *
- * tenantColumns: The scoper interpolates the column expression literally into the WHERE clause.
- * For multi-table cubes the expression must be fully qualified with the table alias.
- * Neither the pivot (ra) nor the lookup (r) carries its own tenant column; they are scoped
- * transitively through the fact table (acc). All three entries point to acc.d_tenants.
- *   - acc: primary — holds d_tenants (uuid[] array, never null for real accounts).
- *   - ra:  pivot   — no tenant column; points to acc.d_tenants (transitive scoping).
- *   - r:   lookup  — no tenant column; points to acc.d_tenants (transitive scoping).
+ * tenantColumns (D1 — optional per alias, supersedes BR-REPORT-001): only `iam_account`
+ * carries its own tenant column (`d_tenants`, uuid[]) among `iam_account`, `iam_role_account`,
+ * and `iam_role` — verified in `iam-drizzle-account.schema.ts`; the other two tables'
+ * owning YAMLs declare `hasTenant: false`. Only `acc` gets an entry; `ra` and `r` get none —
+ * the generated row set is identical to declaring the same `acc.d_tenants` predicate three
+ * times, because a predicate on the primary table already scopes every joined row.
  *
  * HR-PORTS-001 COMPLY: no imports from any other @app BC.
  * HR-BRIDGES-001 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
@@ -101,19 +100,10 @@ export const accountsByRoleCube: ReportCube = {
 
   tenantColumns: {
     // Primary fact table — holds d_tenants as uuid[] (not nullable for real accounts).
+    // `ra` (pivot) and `r` (lookup) declare NO entry (D1): neither carries its own
+    // tenant column, and this predicate on the primary table already scopes every
+    // row the joins produce — an entry per alias is no longer required.
     acc: {
-      column: 'acc.d_tenants',
-      isArray: true,
-      nullable: false,
-    },
-    // Pivot table — no own tenant column; scoped transitively via acc.d_tenants.
-    ra: {
-      column: 'acc.d_tenants',
-      isArray: true,
-      nullable: false,
-    },
-    // Lookup table — no own tenant column; scoped transitively via acc.d_tenants.
-    r: {
       column: 'acc.d_tenants',
       isArray: true,
       nullable: false,
