@@ -66,4 +66,4 @@
 
 ## 8. After archive
 
-- [ ] 8.1 After `/opsx:archive`, run `/business-rules:promote` (with `--dry-run` first) to crystallize the three new rules declared in the proposal (`dashboard/layout` and `reporting/report` with prefix `BR-REPORT`); fill each scaffold's body, set it `active`, and verify `pnpm br:generate && pnpm br:validate` leaves zero `proposed` rules.
+- [x] 8.1 After `/opsx:archive`, run `/business-rules:promote` (with `--dry-run` first) to crystallize the three new rules declared in the proposal (`dashboard/layout` and `reporting/report` with prefix `BR-REPORT`); fill each scaffold's body, set it `active`, and verify `pnpm br:generate && pnpm br:validate` leaves zero `proposed` rules.
