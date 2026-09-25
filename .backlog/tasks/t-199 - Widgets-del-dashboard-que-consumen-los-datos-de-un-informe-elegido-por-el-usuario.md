@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-25 09:09'
-updated_date: '2026-09-25 19:46'
+updated_date: '2026-09-25 20:19'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -51,10 +51,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -67,4 +67,6 @@ Seguimiento aplazado (4b): abrir el informe desde el widget CON el periodo del w
 Evidencia de los criterios (rama task/T-199, verificación de conformidad 7.2 + judgment-day aprobado en 3 rondas): #1 config jsonb en layout-item (migración 20260925115936_add-dashboard-layout-item-config), el handler save-my-layout reenvía config (test del handler), my-layout lo devuelve; #2 paso de configuración del diálogo del catálogo + editor con informes de queryReportCatalog (widget-catalog-dialog.component.spec, report-widget-config-editor.component.spec); #3 los tres widgets ejecutan makeExecuteReportFn({ id: reportId }) y pintan columns/rows (value/series/table-report-widget.component.spec, test del reportId en la petición); #4 periodos relativos sobre los filtros dateRange/within del cubo (relative-period.spec, editor spec); #5 la ejecución aplica la visibilidad del catálogo (404) y el widget muestra 'informe no disponible' (report-widget-failure-states.spec).
 
 Límite conocido (teórico, sin incidente): la comparación del widget Dato empareja la fila anterior por TODAS sus dimensiones; en un informe agrupado por una dimensión de tiempo (p. ej. mes) nunca coincide y se ve 'comparación no disponible'. Hoy no existe ningún cubo con dimensión temporal. Punto de entrada: findComparisonRow en frontend/src/app/domains/admin/apps/reporting/widgets/value-report-widget.component.ts.
+
+PR #326 abierta a main (https://github.com/avvale/aurora-catalyst/pull/326). DoD: tests acotados en verde (backend con `npx vitest run src/@app/dashboard/` desde backend/, porque `pnpm --filter aurora-back test -- ruta` ejecuta la suite entera); Prettier limpio en los ficheros escritos a mano (solo fallan 4 generados); hr:lint-barrels sin violaciones nuevas; espejo del packager regenerado y test:packager 264/264. Pendiente tras el merge: archivar el change y promover sus 3 reglas (tarea 8.1) en una PR aparte.
 <!-- SECTION:NOTES:END -->
