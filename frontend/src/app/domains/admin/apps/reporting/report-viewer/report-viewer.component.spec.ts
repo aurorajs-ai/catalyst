@@ -389,6 +389,81 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(component['tableBinding']()).toBe(bindingAfterNewer);
       expect(bindingAfterNewer.data().rows).toEqual([['B', 2]]);
     });
+
+    it('an error from a stale (superseded) request does not override the newer populated state', async () => {
+      const spy = makeControllableSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      TestBed.flushEffects();
+
+      // Resolve the initial fetch (call 0) so the viewer reaches 'populated'.
+      spy.subjects[0].next({ ...mockResult, rows: [['Initial', 0]] });
+      spy.subjects[0].complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      // Apply #1 (call 1) — left pending.
+      component['onFiltersChange']([]);
+      // Apply #2 (call 2) — started while call 1 is STILL in flight.
+      component['onFiltersChange']([]);
+      expect(spy.calls.length).toBe(3);
+
+      // Resolve the NEWER request (call 2) first, with success.
+      spy.subjects[2].next({ ...mockResult, rows: [['B', 2]] });
+      spy.subjects[2].complete();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(component['viewerKind']()).toBe('populated');
+
+      // Now the OLDER, stale request (call 1) rejects — MUST be ignored: without
+      // the catch-path sequence guard, this would flip the viewer to 'error' even
+      // though the newer request already succeeded.
+      spy.subjects[1].error({ status: 500 });
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(component['viewerKind']()).toBe('populated');
+      const binding = component['tableBinding']() as unknown as {
+        data: () => { rows: unknown[] };
+      };
+      expect(binding.data().rows).toEqual([['B', 2]]);
+    });
+
+    it('an error from a request superseded by deselecting the report does not override no-selection', async () => {
+      const spy = makeControllableSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('server'));
+      fixture.detectChanges();
+      TestBed.flushEffects();
+
+      // Initial fetch (call 0) — left pending.
+      expect(spy.calls.length).toBe(1);
+      expect(component['viewerKind']()).toBe('loading');
+
+      // Deselect the report while the fetch is still in flight.
+      fixture.componentRef.setInput('report', null);
+      fixture.detectChanges();
+      TestBed.flushEffects();
+
+      expect(component['viewerKind']()).toBe('no-selection');
+
+      // The stale, now-superseded request rejects — MUST be ignored: without the
+      // `requestSeq++` bump on the no-selection branch, this would flip the
+      // viewer away from 'no-selection'.
+      spy.subjects[0].error({ status: 500 });
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(component['viewerKind']()).toBe('no-selection');
+    });
   });
 
   // ── Client mode ─────────────────────────────────────────────────────────────
@@ -531,8 +606,7 @@ describe('ReportViewerComponent — filter form survives the loading round trip'
 
     // Render the genuinely-active 'loading' branch. If the filter form were
     // nested inside @case('populated'), THIS detectChanges() call destroys it
-    // and the query below returns null — proven in the discrimination check
-    // documented in this describe's handback report.
+    // and the query below returns null.
     const formWhileLoading = queryFilterForm(fixture);
     expect(formWhileLoading.form.value['period_from']).toBe('2026-09-01');
     expect(formWhileLoading.form.value['period_to']).toBe('2026-09-07');
