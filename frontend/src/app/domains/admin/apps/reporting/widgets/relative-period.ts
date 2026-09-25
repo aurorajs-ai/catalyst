@@ -62,20 +62,47 @@ function subtractCalendarUnits(date: Date, amount: number, unit: PeriodUnit): Da
         ms,
       );
     case 'month':
-      return new Date(date.getFullYear(), date.getMonth() - amount, date.getDate(), h, mi, s, ms);
+      return subtractMonthsClamped(date, amount, h, mi, s, ms);
     case 'quarter':
-      return new Date(
-        date.getFullYear(),
-        date.getMonth() - amount * 3,
-        date.getDate(),
-        h,
-        mi,
-        s,
-        ms,
-      );
-    case 'year':
-      return new Date(date.getFullYear() - amount, date.getMonth(), date.getDate(), h, mi, s, ms);
+      return subtractMonthsClamped(date, amount * 3, h, mi, s, ms);
+    case 'year': {
+      const targetYear = date.getFullYear() - amount;
+      const day = clampDayToMonth(targetYear, date.getMonth(), date.getDate());
+      return new Date(targetYear, date.getMonth(), day, h, mi, s, ms);
+    }
   }
+}
+
+/** Number of days in `year`/`monthIndex` (0-based month). */
+function daysInMonth(year: number, monthIndex: number): number {
+  return new Date(year, monthIndex + 1, 0).getDate();
+}
+
+/** `day` clamped to the last valid day of `year`/`monthIndex`. */
+function clampDayToMonth(year: number, monthIndex: number, day: number): number {
+  return Math.min(day, daysInMonth(year, monthIndex));
+}
+
+/**
+ * Subtracts `months` whole calendar months from `date`, clamping the day to the
+ * target month's last day instead of overflowing into the following month
+ * (e.g. 2026-03-31 minus 1 month lands on 2026-02-28, not 2026-03-03).
+ */
+function subtractMonthsClamped(
+  date: Date,
+  months: number,
+  h: number,
+  mi: number,
+  s: number,
+  ms: number,
+): Date {
+  const targetMonthStart = new Date(date.getFullYear(), date.getMonth() - months, 1);
+  const day = clampDayToMonth(
+    targetMonthStart.getFullYear(),
+    targetMonthStart.getMonth(),
+    date.getDate(),
+  );
+  return new Date(targetMonthStart.getFullYear(), targetMonthStart.getMonth(), day, h, mi, s, ms);
 }
 
 function startOfDay(date: Date): Date {
