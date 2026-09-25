@@ -200,4 +200,12 @@ describe('buildExecuteReportPayload', () => {
     expect(payload.sort).toBeUndefined();
     expect(payload.pagination).toBeUndefined();
   });
+
+  it('accepts a bare { id } input — the parameter is narrowed to Pick<ReportDefinition, "id">, no cast (task 4.1)', () => {
+    // A report-widget probe execution (task 4.2) only ever has the stored reportId, never a
+    // full ReportDefinition. If this ever regresses to requiring the whole entity, TypeScript
+    // rejects this literal (missing name/columns/... properties) before the assertion runs.
+    const payload = buildExecuteReportPayload({ id: 'rep-999' }, {});
+    expect(payload.reportId).toBe('rep-999');
+  });
 });

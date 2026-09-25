@@ -84,10 +84,15 @@ const OPERATOR_TO_GQL: Record<ReportFilterOperator, ReportingReportFilterOperato
  * report's id plus runtime-only filters/sort/pagination — no definitionKey,
  * no selection, no id-sentinel workaround.
  *
+ * The `report` parameter is narrowed to `Pick<ReportDefinition, 'id'>` (task 4.1):
+ * this function reads nothing else off it, and a report widget's probe/refresh
+ * execution (task 4.2+) only ever has the stored `reportId`, never a full
+ * `ReportDefinition` — no cast, no catalog lookup to reconstruct one.
+ *
  * Pure function — no DI, no side effects.
  */
 export function buildExecuteReportPayload(
-  report: ReportDefinition,
+  report: Pick<ReportDefinition, 'id'>,
   params: ExecuteReportParams,
 ): ReportingExecuteReportInput {
   return {

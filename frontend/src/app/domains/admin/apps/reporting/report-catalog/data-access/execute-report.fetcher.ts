@@ -36,7 +36,13 @@ export {
 } from './execute-report.mappers';
 
 /**
- * Returns an `ExecuteReportFn` bound to a specific `ReportDefinition`.
+ * Returns an `ExecuteReportFn` bound to a specific report.
+ *
+ * The `report` parameter is narrowed to `Pick<ReportDefinition, 'id'>` (task 4.1) —
+ * `buildExecuteReportPayload` reads nothing else off it, and a report widget only
+ * ever has the stored `reportId` (never a full `ReportDefinition`) for its probe
+ * and refresh executions (task 4.2+). The catalog component keeps passing a full
+ * `ReportDefinition`, which is structurally assignable — no cast either side.
  *
  * MUST be called from an Angular injection context (component constructor,
  * `inject()` call, or `runInInjectionContext`).
@@ -49,7 +55,7 @@ export {
  * ```
  */
 export function makeExecuteReportFn(
-  report: ReportDefinition,
+  report: Pick<ReportDefinition, 'id'>,
 ): (params: ExecuteReportParams) => Observable<ReportResultFE> {
   const apollo = inject(Apollo);
 
