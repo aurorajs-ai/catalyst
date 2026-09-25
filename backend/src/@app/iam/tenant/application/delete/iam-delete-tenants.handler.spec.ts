@@ -84,6 +84,15 @@ describe('IamDeleteTenantsHandler', () => {
       await handler.main({ where: { id: { in: ['x'] } } });
 
       expect(deleteService.main).toHaveBeenCalledTimes(1);
+      // Removing or bypassing the guard would collapse this into a SINGLE getService call (the
+      // final read alone) — asserting the FIRST call's exact shape proves the offender check ran.
+      expect(getService.main).toHaveBeenNthCalledWith(
+        1,
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] }, limit: 1 },
+        undefined,
+        undefined,
+      );
+      expect(getService.main).toHaveBeenCalledTimes(2);
     });
 
     it('proceeds when the caller declares the SAME identity as every matched managed row', async () => {

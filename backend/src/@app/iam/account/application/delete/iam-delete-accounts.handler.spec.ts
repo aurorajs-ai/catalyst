@@ -76,6 +76,20 @@ describe('IamDeleteAccountsHandler', () => {
         response: { translation: 'iam.error.managedRecordLockedBulk' },
       });
       expect(deleteService.main).not.toHaveBeenCalled();
+
+      // The decide step ($count) compiles WHERE only, so it is immune to limit/offset from
+      // either channel — the handler forwards `constraint` to it unmodified, on purpose. Only
+      // the describe read (below) must strip the windowing keys before using it.
+      expect(countService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] } },
+        { limit: 0 },
+        undefined,
+      );
+      expect(getService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] }, limit: 1 },
+        {},
+        undefined,
+      );
     });
 
     it('still rejects with a large constraint offset — pagination cannot hide a managed record', async () => {
@@ -90,6 +104,17 @@ describe('IamDeleteAccountsHandler', () => {
         response: { translation: 'iam.error.managedRecordLockedBulk' },
       });
       expect(deleteService.main).not.toHaveBeenCalled();
+
+      expect(countService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] } },
+        { offset: 999999 },
+        undefined,
+      );
+      expect(getService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] }, limit: 1 },
+        {},
+        undefined,
+      );
     });
 
     it('proceeds when the filter matches only IAM-managed rows (managedBy = null)', async () => {
@@ -99,6 +124,13 @@ describe('IamDeleteAccountsHandler', () => {
       await handler.main({ where: { id: { in: ['x'] } } });
 
       expect(deleteService.main).toHaveBeenCalledTimes(1);
+      // `deleteService` alone would still pass with the guard removed entirely — asserting the
+      // offender check ran with the expected filter proves the guard actually fired.
+      expect(countService.main).toHaveBeenCalledWith(
+        { where: { and: [{ id: { in: ['x'] } }, { managedBy: { isNull: false } }] } },
+        undefined,
+        undefined,
+      );
     });
 
     it('proceeds when the caller declares the SAME identity as every matched managed row', async () => {
