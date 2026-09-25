@@ -4,7 +4,7 @@ title: Base sólida y extensible del motor de informes
 status: In Progress
 assignee: []
 created_date: '2026-09-24 22:40'
-updated_date: '2026-09-25 08:40'
+updated_date: '2026-09-25 08:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -84,4 +84,15 @@ Files to touch:
 Además del alcance inicial, con acuerdo del responsable: registro único de cubos (forRoot/forFeature con DiscoveryService), cubos en @app/<bc>/shared/cubes/ (accounts-by-role movido a iam), borrado de informes huérfanos en el arranque y sin caché de ejecución en filas compartidas.
 
 Verificación: backend 479 tests, frontend 132 tests, e2e del pipeline 3/3 contra la base de desarrollo, arranque real y ejecución desde /reporting. Revisión de seguridad sin hallazgos; judgment-day aprobado tras tres iteraciones de corrección; conformidad con la spec completa.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambia el motor de informes del framework y toca `.claude/skills/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 14 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #322
 <!-- SECTION:NOTES:END -->

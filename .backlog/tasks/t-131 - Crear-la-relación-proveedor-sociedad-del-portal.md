@@ -68,12 +68,12 @@ PR 320 abierta a main. Evidencia de los criterios. 1: business-partner.aurora.ya
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — regeneración de business-partner con conciliación de `.origin` que protege la provisión IAM (BR-BPP-001)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #320
 <!-- SECTION:NOTES:END -->
