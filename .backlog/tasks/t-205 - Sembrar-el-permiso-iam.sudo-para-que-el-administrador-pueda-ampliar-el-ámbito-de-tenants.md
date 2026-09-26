@@ -3,10 +3,10 @@ id: T-205
 title: >-
   Sembrar el permiso iam.sudo para que el administrador pueda ampliar el ámbito
   de tenants
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-26 07:53'
-updated_date: '2026-09-26 08:17'
+updated_date: '2026-09-26 09:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -70,4 +70,24 @@ Base de datos de desarrollo: la cuenta de administrador de arranque no existe y 
 Revisión: juez ciego con conformidad 4/4; revisión de seguridad sin hallazgos explotables en un proyecto por defecto. Tests: pnpm --filter aurora-back test src/@app/iam/ → 19 ficheros, 164 tests OK. Prettier OK; lint de barrels sin avisos en los ficheros tocados (55 avisos previos en main).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/329
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #329
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-26 09:06
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
