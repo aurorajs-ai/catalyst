@@ -1,10 +1,10 @@
 ---
 id: T-202
 title: Pulido visual de production-planning
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 22:49'
-updated_date: '2026-09-25 23:36'
+updated_date: '2026-09-26 06:31'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -61,4 +61,24 @@ e3abdd876 — production-dashboard: en móvil el contenedor pierde su relleno la
 4d9a40945 — event-list: tabular-nums en el contador en vivo y la duración; font-mono resuelve a la fuente del sistema y el reloj oscilaba.
 
 PR #328 a main: https://github.com/avvale/aurora-catalyst/pull/328. Tests acotados 20 ficheros / 221 en verde; prettier y hr:lint-barrels limpios. Overlay retirado del navegador (annotate-src borrado).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #328
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-26 06:31
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
