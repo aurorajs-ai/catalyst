@@ -19,6 +19,14 @@ export const permissions = [
     boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
     roleIds: [],
   },
+  {
+    // uuidv5('iam.sudo', '3eb6ecd7-2f06-4d41-934c-3f813c96982a'). Hand-written: the YAML has no key
+    // for a non-CRUD permission, and regen only appends module blocks, so this entry survives it.
+    id: 'b2c358d9-c9bf-5080-a9b1-bf11d899c9cd',
+    name: 'iam.sudo',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
 
   /* #region iam.user */
   {
