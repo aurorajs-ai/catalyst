@@ -3,9 +3,10 @@ id: T-204
 title: >-
   El panel del operador recibe por websocket todos los cambios de sus lotes y se
   recupera tras caducar el token
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-26 06:32'
+updated_date: '2026-09-26 20:50'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
