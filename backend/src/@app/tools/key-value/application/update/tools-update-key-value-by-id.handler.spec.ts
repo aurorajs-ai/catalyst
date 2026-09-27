@@ -34,13 +34,13 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
   let handler: ToolsUpdateKeyValueByIdHandler;
   let updateByIdService: { main: Mock };
   let findByIdService: { main: Mock };
-  let configService: { serializeValueByType: Mock };
+  let configService: { serializeValueByType: Mock; invalidateCache: Mock };
   let eventEmitter: { emit: Mock };
 
   beforeEach(async () => {
     updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
     findByIdService = { main: vi.fn() };
-    configService = { serializeValueByType: vi.fn() };
+    configService = { serializeValueByType: vi.fn(), invalidateCache: vi.fn() };
     eventEmitter = { emit: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -165,6 +165,70 @@ describe('ToolsUpdateKeyValueByIdHandler — SECRET type edge case', () => {
       'new-plaintext',
       ToolsKeyValueTypeEnum.SECRET,
     );
+  });
+
+  // ─── Cache invalidation (T-207) ───────────────────────────────────────────
+
+  describe('cache invalidation', () => {
+    it('invalidates the cache entry for the OLD key after a successful update', async () => {
+      const existingRecord = buildFakeKeyValue({
+        key: 'app.feature.enabled',
+        type: ToolsKeyValueTypeEnum.BOOLEAN,
+        value: 'true',
+        isCached: true,
+      });
+      const updatedRecord = buildFakeKeyValue({
+        key: 'app.feature.enabled',
+        type: ToolsKeyValueTypeEnum.BOOLEAN,
+        value: 'false',
+        isCached: true,
+      });
+
+      findByIdService.main
+        .mockResolvedValueOnce(existingRecord)
+        .mockResolvedValueOnce(updatedRecord);
+
+      const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+      await handler.main({ id: KV_ID, value: 'false' }, undefined, handlerMeta);
+
+      expect(configService.invalidateCache).toHaveBeenCalledWith('app.feature.enabled');
+    });
+
+    it('invalidates the PREVIOUS key entry when the payload renames the key', async () => {
+      const existingRecord = buildFakeKeyValue({
+        key: 'app.old.key',
+        type: ToolsKeyValueTypeEnum.STRING,
+        value: 'old-value',
+        isCached: true,
+      });
+      const updatedRecord = buildFakeKeyValue({
+        key: 'app.new.key',
+        type: ToolsKeyValueTypeEnum.STRING,
+        value: 'old-value',
+        isCached: true,
+      });
+
+      findByIdService.main
+        .mockResolvedValueOnce(existingRecord)
+        .mockResolvedValueOnce(updatedRecord);
+
+      const handlerMeta = { timezone: 'UTC', repositoryOptions: { auditing: null } };
+
+      await handler.main({ id: KV_ID, key: 'app.new.key' }, undefined, handlerMeta);
+
+      expect(configService.invalidateCache).toHaveBeenCalledWith('app.old.key');
+    });
+
+    it('does not invalidate the cache when the record is not found', async () => {
+      findByIdService.main.mockResolvedValue(null);
+
+      await expect(
+        handler.main({ id: 'nonexistent-id', value: 'x' }, undefined, undefined),
+      ).rejects.toThrow();
+
+      expect(configService.invalidateCache).not.toHaveBeenCalled();
+    });
   });
 
   // ─── Sentinel: non-tautological test ─────────────────────────────────────

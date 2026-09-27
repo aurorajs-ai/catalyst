@@ -513,6 +513,16 @@ describe('ToolsKeyValueConfigService', () => {
     });
   });
 
+  // ─── invalidateCache (T-207) ──────────────────────────────────────────────
+
+  describe('invalidateCache', () => {
+    it('deletes the "tools:kv:<key>" cache entry for the given key', async () => {
+      await service.invalidateCache('app.feature.enabled');
+
+      expect(cacheManager.del).toHaveBeenCalledWith('tools:kv:app.feature.enabled');
+    });
+  });
+
   // ─── Non-tautological sentinel ────────────────────────────────────────────
 
   describe('sentinel: confirms tests are non-tautological', () => {
