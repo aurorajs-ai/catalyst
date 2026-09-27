@@ -69,6 +69,12 @@ export class ToolsUpdateKeyValueByIdHandler {
       handlerMeta,
     );
 
+    // Invalidate the OLD key's cache entry (T-207): the record may have changed
+    // value/type/isCached, or been renamed — in every case the entry keyed by the
+    // key it had BEFORE this update can no longer be trusted. The next
+    // getKeyValue() call falls through to the DB and repopulates if isCached.
+    await this.configService.invalidateCache(keyValue.key);
+
     return await this.findByIdService.main(payload.id, constraint, handlerMeta);
   }
 }
