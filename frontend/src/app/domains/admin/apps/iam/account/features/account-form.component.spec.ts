@@ -996,6 +996,10 @@ describe('AccountFormComponent (Signal Forms)', () => {
         .map((debugEl) => debugEl.componentInstance as MultipleSearchSelect);
     }
 
+    function passwordStrength(): Element | null {
+      return (fixture.nativeElement as HTMLElement).querySelector('au-hlm-password-strength');
+    }
+
     it('disables every rendered control when locked = true', async () => {
       await renderLocked(true);
 
@@ -1006,8 +1010,6 @@ describe('AccountFormComponent (Signal Forms)', () => {
       expect((nativeControl('user-name') as HTMLInputElement)?.disabled).toBe(true);
       expect((nativeControl('user-surname') as HTMLInputElement)?.disabled).toBe(true);
       expect(nativeControl('user-langId')?.hasAttribute('disabled')).toBe(true);
-      expect(passwordInput()?.disabled).toBe(true);
-      expect((nativeControl('user-repeatPassword') as HTMLInputElement)?.disabled).toBe(true);
 
       const switches = switchButtons();
       expect(switches.length).toBeGreaterThan(0);
@@ -1027,11 +1029,45 @@ describe('AccountFormComponent (Signal Forms)', () => {
       expect((nativeControl('user-name') as HTMLInputElement)?.disabled).toBe(false);
       expect((nativeControl('user-surname') as HTMLInputElement)?.disabled).toBe(false);
       expect(nativeControl('user-langId')?.hasAttribute('disabled')).toBe(false);
-      expect(passwordInput()?.disabled).toBe(false);
-      expect((nativeControl('user-repeatPassword') as HTMLInputElement)?.disabled).toBe(false);
 
       switchButtons().forEach((btn) => expect(btn.disabled).toBe(false));
       multiSelectInstances().forEach((instance) => expect(instance.disabled()).toBe(false));
+    });
+
+    // ─── Password block hidden when read-only (T-201 follow-up) ────────────
+    //
+    // A locked (managed, read-only) view offers no Save, so the password field, the
+    // repeat-password field and the strength/requirements indicator (min length, digit,
+    // special character, lowercase, uppercase) are meaningless there — hide them instead
+    // of merely disabling them.
+    describe('Password block visibility', () => {
+      it('locked = true: renders no password input, no repeat-password input, and no strength indicator', async () => {
+        await renderLocked(true);
+
+        expect(passwordInput()).toBeNull();
+        expect(nativeControl('user-repeatPassword')).toBeNull();
+        expect(passwordStrength()).toBeNull();
+      });
+
+      it('locked = false in edit mode: password input, repeat-password input, and strength indicator are present', async () => {
+        await renderLocked(false);
+
+        expect(passwordInput()).not.toBeNull();
+        expect(passwordInput()?.disabled).toBe(false);
+        expect(nativeControl('user-repeatPassword')).not.toBeNull();
+        expect((nativeControl('user-repeatPassword') as HTMLInputElement)?.disabled).toBe(false);
+        expect(passwordStrength()).not.toBeNull();
+      });
+
+      it('locked = false (default) in new mode: password input, repeat-password input, and strength indicator are present', () => {
+        fixture.componentRef.setInput('mode', 'new');
+        setField(() => component.signalForm.type, IamAccountTypeEnum.USER);
+        fixture.detectChanges();
+
+        expect(passwordInput()).not.toBeNull();
+        expect(nativeControl('user-repeatPassword')).not.toBeNull();
+        expect(passwordStrength()).not.toBeNull();
+      });
     });
   });
 });

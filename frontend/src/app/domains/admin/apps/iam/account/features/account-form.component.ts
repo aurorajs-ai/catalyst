@@ -457,57 +457,62 @@ interface AccountFormModel {
             </hlm-field>
           }
 
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('iam.account.Password') }}
-              @if (mode() === 'new') {
-                <span
-                  aria-hidden="true"
-                  class="text-muted-foreground/70 align-top text-xs"
-                >
-                  *
-                </span>
+          <!-- T-201 follow-up: a locked (read-only, managed) view offers no Save, so the
+               password field, its repeat field and the strength/requirements indicator are
+               meaningless there — hide the whole block instead of merely disabling it. -->
+          @if (!locked()) {
+            <hlm-field class="col-span-12 md:col-span-6">
+              <label hlmFieldLabel>
+                {{ t('iam.account.Password') }}
+                @if (mode() === 'new') {
+                  <span
+                    aria-hidden="true"
+                    class="text-muted-foreground/70 align-top text-xs"
+                  >
+                    *
+                  </span>
+                }
+              </label>
+              <aurora-password-input
+                [inputId]="'user-password'"
+                [formField]="signalForm.user.password"
+                [showPasswordLabel]="t('ShowPassword')"
+                [hidePasswordLabel]="t('HidePassword')"
+                [generatePasswordLabel]="t('GeneratePassword')"
+                (generated)="onGeneratePassword($event)"
+              />
+              @for (error of signalForm.user.password().errors(); track error.kind) {
+                <hlm-field-error [validator]="error.kind">
+                  {{ error | validationMessage }}
+                </hlm-field-error>
               }
-            </label>
-            <aurora-password-input
-              [inputId]="'user-password'"
-              [formField]="signalForm.user.password"
-              [showPasswordLabel]="t('ShowPassword')"
-              [hidePasswordLabel]="t('HidePassword')"
-              [generatePasswordLabel]="t('GeneratePassword')"
-              (generated)="onGeneratePassword($event)"
-            />
-            @for (error of signalForm.user.password().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
+            </hlm-field>
 
-          <div class="col-span-12 md:col-span-6">
-            <au-hlm-password-strength
-              [password]="model().user.password"
-              [rules]="passwordRules"
-            />
-          </div>
+            <div class="col-span-12 md:col-span-6">
+              <au-hlm-password-strength
+                [password]="model().user.password"
+                [rules]="passwordRules"
+              />
+            </div>
 
-          <hlm-field class="col-span-12 md:col-span-6">
-            <label hlmFieldLabel>
-              {{ t('iam.account.RepeatPassword') }}
-            </label>
-            <input
-              id="user-repeatPassword"
-              type="password"
-              [formField]="signalForm.user.repeatPassword"
-              hlmInput
-              autocomplete="new-password"
-            />
-            @for (error of signalForm.user.repeatPassword().errors(); track error.kind) {
-              <hlm-field-error [validator]="error.kind">
-                {{ error | validationMessage }}
-              </hlm-field-error>
-            }
-          </hlm-field>
+            <hlm-field class="col-span-12 md:col-span-6">
+              <label hlmFieldLabel>
+                {{ t('iam.account.RepeatPassword') }}
+              </label>
+              <input
+                id="user-repeatPassword"
+                type="password"
+                [formField]="signalForm.user.repeatPassword"
+                hlmInput
+                autocomplete="new-password"
+              />
+              @for (error of signalForm.user.repeatPassword().errors(); track error.kind) {
+                <hlm-field-error [validator]="error.kind">
+                  {{ error | validationMessage }}
+                </hlm-field-error>
+              }
+            </hlm-field>
+          }
         }
         <!-- #endregion USER block -->
       </form>
@@ -718,7 +723,10 @@ export class AccountFormComponent {
     });
 
     // T-201: managed record lock — every other field disabled when `locked()` (View mode).
-    // `type` is handled above (combined with the D3 edit-mode lock).
+    // `type` is handled above (combined with the D3 edit-mode lock). user.password and
+    // user.repeatPassword are NOT listed here: the template hides that whole block instead
+    // of disabling it (T-201 follow-up, see the `@if (!locked())` around it) — a disabled()
+    // declaration on a control the template never renders would be dead code.
     disabled(path.code, { when: () => this.locked() });
     disabled(path.clientId, { when: () => this.locked() });
     disabled(path.email, { when: () => this.locked() });
@@ -732,8 +740,6 @@ export class AccountFormComponent {
     disabled(path.user.name, { when: () => this.locked() });
     disabled(path.user.surname, { when: () => this.locked() });
     disabled(path.user.langId, { when: () => this.locked() });
-    disabled(path.user.password, { when: () => this.locked() });
-    disabled(path.user.repeatPassword, { when: () => this.locked() });
   });
 
   // ─── Derived state ───────────────────────────────────────────────────────
