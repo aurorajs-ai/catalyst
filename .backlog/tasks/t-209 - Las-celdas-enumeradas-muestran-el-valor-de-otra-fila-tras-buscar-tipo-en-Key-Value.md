@@ -3,10 +3,10 @@ id: T-209
 title: >-
   Las celdas enumeradas muestran el valor de otra fila tras buscar (tipo en
   Key-Value)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-27 17:11'
-updated_date: '2026-09-27 17:59'
+updated_date: '2026-09-27 20:02'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,6 +62,17 @@ Causa confirmada leyendo @tanstack/angular-table: FlexRenderDirective reutiliza 
 
 <!-- SECTION:NOTES:BEGIN -->
 AC1: nuevo test frontend/src/@aurora/components/data-table/cells/enum-cell.component.spec.ts. Falla en rojo con el computed() original (confirmado revirtiendo el fix y re-ejecutando: 'expected Texto to be Array (JSON)'); pasa en verde con el getter. Causa medida leyendo el codigo fuente de @tanstack/angular-table (flex-render.ts, view.ts): FlexRenderDirective reutiliza la MISMA instancia de EnumCell entre filas y solo llama ChangeDetectorRef.markForCheck() (markAsDirty); el computed() de EnumCell.label solo trackeaba la signal languageLoaded(), nunca context.getValue() (metodo plano de un proxy, no signal), asi que se quedaba con la etiqueta de la fila anterior. AC2: key-value.columns.ts usa flexRenderComponent(EnumCell, { prefix: 'tools.key-value.Type' }) para la columna Tipo; al arreglarse el componente compartido, esa columna ya muestra el tipo real de cada fila tras buscar. AC3: el arreglo vive unicamente en frontend/src/@aurora/components/data-table/cells/enum-cell.component.ts (computed -> getter, mismo patron ya documentado en DateCell), sin tocar ningun listado concreto, asi que cubre toda columna enumerada que use EnumCell. Test command declarado ejecutado (pnpm --filter aurora-front test --include=... --watch=false): 11 ficheros, 101 tests, todos en verde.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-209/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -70,5 +81,10 @@ AC1: nuevo test frontend/src/@aurora/components/data-table/cells/enum-cell.compo
 created: 2026-09-27 17:59
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/335
+---
+
+created: 2026-09-27 20:02
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
