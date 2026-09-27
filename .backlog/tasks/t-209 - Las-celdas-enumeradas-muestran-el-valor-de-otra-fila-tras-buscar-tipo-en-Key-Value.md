@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-27 17:11'
-updated_date: '2026-09-27 17:58'
+updated_date: '2026-09-27 17:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,8 +48,8 @@ Files to touch:
 <!-- DOD:BEGIN -->
 - [x] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -63,3 +63,12 @@ Causa confirmada leyendo @tanstack/angular-table: FlexRenderDirective reutiliza 
 <!-- SECTION:NOTES:BEGIN -->
 AC1: nuevo test frontend/src/@aurora/components/data-table/cells/enum-cell.component.spec.ts. Falla en rojo con el computed() original (confirmado revirtiendo el fix y re-ejecutando: 'expected Texto to be Array (JSON)'); pasa en verde con el getter. Causa medida leyendo el codigo fuente de @tanstack/angular-table (flex-render.ts, view.ts): FlexRenderDirective reutiliza la MISMA instancia de EnumCell entre filas y solo llama ChangeDetectorRef.markForCheck() (markAsDirty); el computed() de EnumCell.label solo trackeaba la signal languageLoaded(), nunca context.getValue() (metodo plano de un proxy, no signal), asi que se quedaba con la etiqueta de la fila anterior. AC2: key-value.columns.ts usa flexRenderComponent(EnumCell, { prefix: 'tools.key-value.Type' }) para la columna Tipo; al arreglarse el componente compartido, esa columna ya muestra el tipo real de cada fila tras buscar. AC3: el arreglo vive unicamente en frontend/src/@aurora/components/data-table/cells/enum-cell.component.ts (computed -> getter, mismo patron ya documentado en DateCell), sin tocar ningun listado concreto, asi que cubre toda columna enumerada que use EnumCell. Test command declarado ejecutado (pnpm --filter aurora-front test --include=... --watch=false): 11 ficheros, 101 tests, todos en verde.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-27 17:59
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/335
+---
+<!-- COMMENTS:END -->
