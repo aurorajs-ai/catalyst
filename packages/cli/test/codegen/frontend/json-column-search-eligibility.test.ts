@@ -7,12 +7,15 @@
  * argument types" — because `iLike` has no `json` overload. Reproduced on
  * `common/country.administrativeAreas` (`cliter/common/country.aurora.yaml`).
  *
- * `jsonb` keeps `UNACCENT_MAP.jsonb: true` — out of this fix's approved
- * scope; only `json` is corrected here.
+ * Measured defect (T-208): `UNACCENT_MAP.jsonb` was left `true` — out of
+ * T-183's approved scope — and the same class of error hit `jsonb` columns:
+ * `operator does not exist: jsonb ~~* unknown` (error 42883), reproduced on
+ * `iam/tenant.logo` (`cliter/iam/tenant.aurora.yaml`). Both `json` and
+ * `jsonb` are corrected here.
  *
  * Fixture: `__fixtures__/cliter/iam/json-column-search-eligibility.aurora.yaml`
- * — one `varchar` control (must stay searchable) and one `json` control
- * (must NOT be searchable).
+ * — one `varchar` control (must stay searchable), one `json` control and one
+ * `jsonb` control (neither may be searchable).
  */
 
 import { expect } from 'chai';
@@ -75,7 +78,7 @@ function captureColumn(rendered: string, id: string): string {
   return rendered.slice(start, end);
 }
 
-describe('frontend codegen — json scalar column search eligibility (T-183)', () => {
+describe('frontend codegen — json/jsonb scalar column search eligibility (T-183, T-208)', () => {
   const out = withFixturesCwd(() => {
     const schema = loadSchema('iam', 'json-column-search-eligibility');
     return render(TEMPLATE_COLUMNS, buildTemplateData(schema));
@@ -83,6 +86,12 @@ describe('frontend codegen — json scalar column search eligibility (T-183)', (
 
   it('a type: json scalar column is NOT emitted searchable', () => {
     const column = captureColumn(out, 'administrativeAreas');
+
+    expect(column).to.not.include('searchable: true');
+  });
+
+  it('a type: jsonb scalar column is NOT emitted searchable', () => {
+    const column = captureColumn(out, 'logoMeta');
 
     expect(column).to.not.include('searchable: true');
   });

@@ -67,7 +67,6 @@ export const getTenantStandaloneColumns = (properties?: {
       minSize: 120,
       label: () => translator?.translate('iam.tenant.Logo') ?? 'Logo',
       sortable: true,
-      searchable: true,
       filterable: true,
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
