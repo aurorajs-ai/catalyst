@@ -2,6 +2,7 @@ import {
   buildDashboardEventsConstraint,
   computeLiveCounters,
   DASHBOARD_DONE_WINDOW_HOURS,
+  formatEventPositionContext,
   sortDashboardEvents,
   type DashboardEvent,
 } from './production-dashboard.derive';
@@ -11,39 +12,91 @@ function event(overrides: Partial<DashboardEvent>): DashboardEvent {
 }
 
 describe('buildDashboardEventsConstraint', () => {
-  it('should scope the query to the given production order position id', () => {
-    const constraint = buildDashboardEventsConstraint('pos-1', new Date('2026-01-10T12:00:00Z'));
+  it('should scope the query to the given production order position ids with an IN clause', () => {
+    const constraint = buildDashboardEventsConstraint(
+      ['pos-1', 'pos-2'],
+      new Date('2026-01-10T12:00:00Z'),
+    );
     const andClauses = (constraint.where as { and: unknown[] }).and;
-    expect(andClauses[0]).toEqual({ productionOrderPositionId: { eq: 'pos-1' } });
+    expect(andClauses[0]).toEqual({ productionOrderPositionId: { in: ['pos-1', 'pos-2'] } });
+  });
+
+  it('should scope a single id the same way', () => {
+    const constraint = buildDashboardEventsConstraint(['pos-1'], new Date('2026-01-10T12:00:00Z'));
+    const andClauses = (constraint.where as { and: unknown[] }).and;
+    expect(andClauses[0]).toEqual({ productionOrderPositionId: { in: ['pos-1'] } });
   });
 
   it('should OR a null endAt (live) with endAt >= cutoff (recently done)', () => {
     const now = new Date('2026-01-10T12:00:00Z');
-    const constraint = buildDashboardEventsConstraint('pos-1', now);
-    const cutoffIso = new Date(now.getTime() - DASHBOARD_DONE_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
+    const constraint = buildDashboardEventsConstraint(['pos-1', 'pos-2'], now);
+    const cutoffIso = new Date(
+      now.getTime() - DASHBOARD_DONE_WINDOW_HOURS * 60 * 60 * 1000,
+    ).toISOString();
 
     expect(constraint.where).toEqual({
       and: [
-        { productionOrderPositionId: { eq: 'pos-1' } },
+        { productionOrderPositionId: { in: ['pos-1', 'pos-2'] } },
         { or: [{ endAt: { isNull: true } }, { endAt: { gte: cutoffIso } }] },
       ],
     });
   });
 
-  it('should declare the relations needed by the event-list cards', () => {
-    const constraint = buildDashboardEventsConstraint('pos-1', new Date());
+  it('should declare the relations needed by the event-list cards, including the nested product path', () => {
+    const constraint = buildDashboardEventsConstraint(['pos-1'], new Date());
     expect(constraint.relations).toEqual({
       room: true,
       process: true,
       equipment: true,
+      productionOrderPosition: {
+        relations: {
+          productionOrderHeader: {
+            relations: { product: true },
+          },
+        },
+      },
     });
+  });
+});
+
+describe('formatEventPositionContext', () => {
+  it('should join the product name and the position code, each prefixed by " · "', () => {
+    const position = {
+      code: '2026/0003/1',
+      productionOrderHeader: { product: { name: 'SILISOL HD' } },
+    };
+    expect(formatEventPositionContext(position)).toBe(' · SILISOL HD · 2026/0003/1');
+  });
+
+  it('should omit the product name when the header or product is missing', () => {
+    expect(formatEventPositionContext({ code: '2026/0003/1', productionOrderHeader: null })).toBe(
+      ' · 2026/0003/1',
+    );
+  });
+
+  it('should omit the position code when missing', () => {
+    const position = {
+      code: null,
+      productionOrderHeader: { product: { name: 'SILISOL HD' } },
+    };
+    expect(formatEventPositionContext(position)).toBe(' · SILISOL HD');
+  });
+
+  it('should return an empty string when the position has not loaded', () => {
+    expect(formatEventPositionContext(null)).toBe('');
+    expect(formatEventPositionContext(undefined)).toBe('');
   });
 });
 
 describe('sortDashboardEvents', () => {
   it('should put live events (endAt null) before terminated ones', () => {
     const done = event({ id: 'done', status: 'DONE', endAt: '2026-01-01T00:00:00Z' });
-    const live = event({ id: 'live', status: 'IN_PROGRESS', startAt: '2026-01-01T00:00:00Z', endAt: null });
+    const live = event({
+      id: 'live',
+      status: 'IN_PROGRESS',
+      startAt: '2026-01-01T00:00:00Z',
+      endAt: null,
+    });
     expect(sortDashboardEvents([done, live]).map((e) => e.id)).toEqual(['live', 'done']);
   });
 

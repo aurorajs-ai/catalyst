@@ -14,17 +14,18 @@ import {
 } from '../../shared';
 import {
   computeLiveCounters,
+  formatEventPositionContext,
   sortDashboardEvents,
 } from '../data-access/production-dashboard.derive';
-import type {
-  DashboardPosition,
-  DashboardPositionEvent,
-} from '../data-access/production-dashboard.types';
+import type { DashboardPositionEvent } from '../data-access/production-dashboard.types';
 
 /**
- * Events of the selected batch: live (`IN_PROGRESS`) cards first with a
+ * Events of ALL the operator's live batches (BR-PROD-EVENT-002 — selecting a
+ * batch does not filter this list): live (`IN_PROGRESS`) cards first with a
  * shared 1-second timer driving every counter, then terminated (`DONE`)
  * cards with their fixed duration, stop reason, weight and observations.
+ * Each card's product/code/batch come from the EVENT'S OWN position
+ * (`event.productionOrderPosition`), since cards span multiple batches.
  */
 @Component({
   selector: 'production-planning-event-list',
@@ -58,9 +59,9 @@ import type {
                 <div class="flex min-w-0 flex-col">
                   <span class="text-base font-bold md:text-lg">
                     {{ event.process?.name }}
-                    @if (titleContext()) {
+                    @if (eventPositionContext(event); as context) {
                       <span class="text-muted-foreground text-sm font-normal md:text-base">
-                        {{ titleContext() }}
+                        {{ context }}
                       </span>
                     }
                   </span>
@@ -74,7 +75,7 @@ import type {
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
                     </span>
                   }
-                  @if (batch()?.batch; as lot) {
+                  @if (event.productionOrderPosition?.batch; as lot) {
                     <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
@@ -124,9 +125,9 @@ import type {
                 <div class="flex min-w-0 flex-col">
                   <span class="text-muted-foreground text-base font-medium md:text-lg">
                     {{ event.process?.name }}
-                    @if (titleContext()) {
+                    @if (eventPositionContext(event); as context) {
                       <span class="text-muted-foreground text-sm font-normal md:text-base">
-                        {{ titleContext() }}
+                        {{ context }}
                       </span>
                     }
                   </span>
@@ -140,7 +141,7 @@ import type {
                       {{ t('production-planning.dashboard.Equipment') }}: {{ event.equipment.name }}
                     </span>
                   }
-                  @if (batch()?.batch; as lot) {
+                  @if (event.productionOrderPosition?.batch; as lot) {
                     <span class="text-muted-foreground text-xs md:text-sm">
                       {{ t('production-planning.dashboard.Batch') }}: {{ lot }}
                     </span>
@@ -205,7 +206,6 @@ import type {
 })
 export class EventListComponent implements OnDestroy {
   readonly events = input<DashboardPositionEvent[]>([]);
-  readonly batch = input<DashboardPosition | null>(null);
   readonly finishRequested = output<DashboardPositionEvent>();
   readonly deleteRequested = output<DashboardPositionEvent>();
 
@@ -214,13 +214,10 @@ export class EventListComponent implements OnDestroy {
 
   protected readonly sortedEvents = computed(() => sortDashboardEvents(this.events()));
 
-  // product and batch code appended to the process name in every card title, e.g. " · SILISOL HD · 2026/0003/1"
-  protected readonly titleContext = computed(() =>
-    [this.batch()?.productionOrderHeader?.product?.name, this.batch()?.code]
-      .filter((part) => !!part)
-      .map((part) => ` · ${part}`)
-      .join(''),
-  );
+  // product name + position code appended to the process name in every card title, e.g. " · SILISOL HD · 2026/0003/1"
+  protected eventPositionContext(event: DashboardPositionEvent): string {
+    return formatEventPositionContext(event.productionOrderPosition);
+  }
 
   /** Map eventId -> HH:MM:SS, refreshed by ONE shared interval for all live events. */
   protected readonly counterDisplay = signal<Record<string, string>>({});

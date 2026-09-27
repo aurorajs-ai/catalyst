@@ -47,6 +47,16 @@ export const productionPlanningProductionOrderPositionEventFields: TypedDocument
       totalWeight
       totalProcessedWeight
       totalDuration
+      # region AI customizations — operator dashboard card needs its own position's product (BR-PROD-EVENT-002, T-203)
+      productionOrderHeaderId
+      productionOrderHeader {
+        id
+        product {
+          id
+          name
+        }
+      }
+      # endregion
     }
     accountId
     account {

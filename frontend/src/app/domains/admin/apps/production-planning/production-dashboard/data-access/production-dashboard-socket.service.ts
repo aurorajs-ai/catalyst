@@ -90,6 +90,9 @@ export class ProductionDashboardSocketService implements OnDestroy {
       this.socket.disconnect();
       this.socket = null;
       this.connected.set(false);
+      // Service is an app-wide singleton (@Service()): without this reset, the next operator to
+      // open production-dashboard would query events for the PREVIOUS operator's live batch ids.
+      this.positions.set([]);
     }
   }
 
