@@ -177,7 +177,7 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
               variant="outline"
               (click)="ctx.close()"
             >
-              {{ t('Cancel') }}
+              {{ dialogIsManaged() ? t('Back') : t('Cancel') }}
             </button>
             @if (!dialogIsManaged()) {
               <button
