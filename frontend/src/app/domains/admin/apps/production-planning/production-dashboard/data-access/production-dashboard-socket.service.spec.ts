@@ -153,6 +153,8 @@ describe('ProductionDashboardSocketService', () => {
       recoverForOperation.mockReturnValue(of('retry' as const));
       service.connect();
       simulateAuthAttempt();
+      // A later identity change must not leak into the stamp of the rejected attempt.
+      generation = 8;
 
       handlers['connect_error'](new Error('unauthorized'));
 
