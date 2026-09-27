@@ -98,5 +98,17 @@ export const getTenantStandaloneColumns = (properties?: {
       exportable: true,
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
+    {
+      accessorKey: 'managedBy',
+      id: 'managedBy',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('iam.tenant.ManagedBy') ?? 'ManagedBy',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
   ];
 };

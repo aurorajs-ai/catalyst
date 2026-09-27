@@ -3,10 +3,15 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamAccount, IamCreateTenantInput, IamTenant } from '@api/graphql.js';
-import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared/index.js';
+import {
+  iamCallerManagedBy,
+  IamPermissions,
+  iamResolveAccountTenants,
+} from '@app/iam/shared/index.js';
 import { IamCreateTenantService } from '@app/iam/tenant/application/create/iam-create-tenant.service.js';
 import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service.js';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
+import { IamCreateTenantPayload } from '@app/iam/tenant/application/iam-tenant.payload-types.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { ApplySchema, Arr, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
@@ -98,7 +103,16 @@ export class IamCreateTenantHandler {
     }
     // #endregion
 
-    await this.createService.main(payload, handlerMeta);
+    // managedBy is set ONLY from the in-process caller's declared identity (design D5) —
+    // the public IamCreateTenantInput type does not declare it, so it is assigned on the
+    // internal IamCreateTenantPayload, the same mechanism as dApplicationCodes/dPermissions/
+    // dTenants on the account side.
+    const enrichedPayload: IamCreateTenantPayload = {
+      ...payload,
+      managedBy: iamCallerManagedBy(handlerMeta) ?? null,
+    };
+
+    await this.createService.main(enrichedPayload, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
   }

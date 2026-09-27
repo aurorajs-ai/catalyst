@@ -22,6 +22,8 @@
         "typeImmutableBulkUnidentified": "El tipo de la cuenta no se puede modificar una vez creada para al menos una de las cuentas seleccionadas",
         "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants no se puede modificar mediante una actualización masiva — actualice la cuenta de forma individual",
         "tenantIdReusedAsParent": "El id de tenant {id} ya está referenciado como el padre de un tenant existente",
-        "insufficientHasAddChildTenantsScope": "No tiene permisos suficientes para conceder hasAddChildTenants en esta cuenta"
+        "insufficientHasAddChildTenantsScope": "No tiene permisos suficientes para conceder hasAddChildTenants en esta cuenta",
+        "managedRecordLocked": "Este registro está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo",
+        "managedRecordLockedBulk": "El registro {id} está gestionado por \"{managedBy}\" y solo ese módulo puede actualizarlo o eliminarlo"
     }
 }

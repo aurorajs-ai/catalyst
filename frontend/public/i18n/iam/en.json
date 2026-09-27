@@ -44,7 +44,11 @@
       "passwordSpecialCharacter": "Must contain at least one special character",
       "passwordLowerCase": "Must contain at least one lowercase letter",
       "passwordUpperCase": "Must contain at least one uppercase letter"
-    }
+    },
+    "HasAddChildTenants": "HasAddChildTenants",
+    "ManagedBy": "Managed by",
+    "ManagedNoticeTitle": "Managed record",
+    "ManagedNoticeDescription": "This account is managed by {{managedBy}}. Edit and delete it from that module."
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",
@@ -111,7 +115,10 @@
     "Tenant": "Tenant",
     "TenantDetails": "Tenant details",
     "TenantDetailsDescription": "Fill in the tenant information.",
-    "Title": "Tenants"
+    "Title": "Tenants",
+    "ManagedBy": "Managed by",
+    "ManagedNoticeTitle": "Managed record",
+    "ManagedNoticeDescription": "This tenant is managed by {{managedBy}}. Edit and delete it from that module."
   },
   "user": {
     "AccountId": "AccountId",

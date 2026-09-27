@@ -22,6 +22,8 @@
         "typeImmutableBulkUnidentified": "The account type cannot be changed once created for at least one of the matched accounts",
         "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants cannot be changed through a bulk update — update the account individually",
         "tenantIdReusedAsParent": "Tenant id {id} is already referenced as the parent of an existing tenant",
-        "insufficientHasAddChildTenantsScope": "Insufficient permissions to grant hasAddChildTenants on this account"
+        "insufficientHasAddChildTenantsScope": "Insufficient permissions to grant hasAddChildTenants on this account",
+        "managedRecordLocked": "This record is managed by \"{managedBy}\" and can only be updated or deleted by that module",
+        "managedRecordLockedBulk": "Record {id} is managed by \"{managedBy}\" and can only be updated or deleted by that module"
     }
 }

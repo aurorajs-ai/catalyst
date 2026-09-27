@@ -247,6 +247,13 @@ aggregateProperties:
       modulePath: iam/user
     description: |
       One-to-one relationship to the user profile containing personal information. For USER type accounts, this links to the associated user profile with name, surname, password, and other personal details. NULL for SERVICE type accounts which don't have user profiles. The user entity contains authentication credentials and personal data.
+  - name: managedBy
+    type: varchar
+    maxLength: 64
+    nullable: true
+    readOnly: true
+    description: |
+      Identity of the module that governs this account, if any. NULL means IAM manages the record directly through its own screens and API. A non-null value (e.g. "business-partner-portal") names the bounded context that created the account on IAM's behalf; only a caller declaring that same identity may update or delete it. Written server-side only, never supplied by a client.
   - name: createdAt
     type: dateTime
     nullable: true

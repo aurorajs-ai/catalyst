@@ -118,6 +118,13 @@ export const IamAccountFieldSchema: FieldSchema[] = [
     target: () => IamUserFieldSchema,
   },
   {
+    name: 'managedBy',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+    readOnly: true,
+  },
+  {
     name: 'createdAt',
     type: 'dateTime',
     nullable: true,

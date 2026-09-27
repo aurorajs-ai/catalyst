@@ -44,7 +44,11 @@
       "passwordSpecialCharacter": "Debe contener al menos un carácter especial",
       "passwordLowerCase": "Debe contener al menos una minúscula",
       "passwordUpperCase": "Debe contener al menos una mayúscula"
-    }
+    },
+    "HasAddChildTenants": "HasAddChildTenants",
+    "ManagedBy": "Gestionado por",
+    "ManagedNoticeTitle": "Registro gestionado",
+    "ManagedNoticeDescription": "Esta cuenta está gestionada por {{managedBy}}. Edítala o elimínala desde ese módulo."
   },
   "bounded-context": {
     "BoundedContext": "Bounded Context",
@@ -111,7 +115,10 @@
     "Tenant": "Tenant",
     "TenantDetails": "Detalles del inquilino",
     "TenantDetailsDescription": "Rellena la información del inquilino.",
-    "Title": "Tenants"
+    "Title": "Tenants",
+    "ManagedBy": "Gestionado por",
+    "ManagedNoticeTitle": "Registro gestionado",
+    "ManagedNoticeDescription": "Este tenant está gestionado por {{managedBy}}. Edítalo o elimínalo desde ese módulo."
   },
   "user": {
     "AccountId": "AccountId",

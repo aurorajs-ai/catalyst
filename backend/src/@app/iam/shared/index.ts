@@ -1,5 +1,6 @@
 export * from './cubes/index.js';
 export * from './functions/iam-create-permissions-from-roles.function.js';
+export * from './functions/iam-managed-by.function.js';
 export * from './functions/iam-resolve-account-tenants.function.js';
 export * from './iam-bootstrap.constants.js';
 export * from './iam-shared.types.js';

@@ -132,6 +132,19 @@ updateByIdService.main(payload, constraint, handlerMeta)  ← unchanged passthro
 The handler never mutates `handlerMeta`. It only forwards it. Any auditing/timezone effect happens
 at the repository layer by reading the meta on the way in.
 
+### Managed records (`meta.managedBy`)
+
+`HandlerMeta.meta.managedBy` names the module that owns the rows being written — see
+`backend/src/@app/iam/shared/functions/iam-managed-by.function.ts` for the read/assert/filter
+helpers and their JSDoc (the canonical statement of the convention). What belongs in it: a stable
+bounded-context identity (e.g. `business-partner-portal`), set only by a
+`@bridges/<supplier-bc>/…/adapters/*.adapter.ts` that receives it explicitly from its consumer.
+What does not: anything derived from the request (headers, body, arguments, JWT claims), a user or
+permission identity (that is `@Auth` / `dPermissions` / `currentAccount`), or tenant scope
+(`dTenants`). A REST controller or a GraphQL resolver never sets `meta.managedBy` — transports build
+`HandlerMeta` server-side and forward only `{ timezone, repositoryOptions: { auditing } }`, so a
+client can never smuggle a managing identity through the wire.
+
 ## Archetype-specific anti-patterns
 
 - **Sending the full payload to the update service.** Use `Obj.diffAtomic()`. Writing all fields,

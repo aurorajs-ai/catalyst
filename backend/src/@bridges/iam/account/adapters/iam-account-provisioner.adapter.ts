@@ -51,10 +51,12 @@ export class IamAccountProvisionerAdapter implements IIamAccountProvisioner {
     input: IamCreateAccountInput,
     currentAccount: IamAccount,
     options: RepositoryOptions,
+    managedBy: string,
   ): Promise<IamAccount> {
     return this.createAccountHandler.main(input, currentAccount, {
       timezone: process.env.TZ,
       repositoryOptions: options,
+      meta: { managedBy },
     });
   }
 
@@ -63,6 +65,7 @@ export class IamAccountProvisionerAdapter implements IIamAccountProvisioner {
     attrs: IamAccountSyncAttrs,
     currentAccount: IamAccount,
     options: RepositoryOptions,
+    managedBy: string,
   ): Promise<void> {
     const payload: IamUpdateAccountByIdInput = { id: accountId };
 
@@ -104,13 +107,20 @@ export class IamAccountProvisionerAdapter implements IIamAccountProvisioner {
     await this.updateAccountByIdHandler.main(payload, currentAccount, undefined, {
       timezone: process.env.TZ,
       repositoryOptions: options,
+      meta: { managedBy },
     });
   }
 
-  async deprovision(accountId: string, userId: string, options: RepositoryOptions): Promise<void> {
+  async deprovision(
+    accountId: string,
+    userId: string,
+    options: RepositoryOptions,
+    managedBy: string,
+  ): Promise<void> {
     const handlerMeta = {
       timezone: process.env.TZ,
       repositoryOptions: options,
+      meta: { managedBy },
     };
 
     // Leaf-first: IamUser.accountId → IamAccount has no cascade; delete the

@@ -3,7 +3,11 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamAccount, IamTenant, IamUpdateTenantsInput } from '@api/graphql.js';
-import { IamPermissions } from '@app/iam/shared/index.js';
+import {
+  iamForeignManagedWhere,
+  IamPermissions,
+  iamStripWindowingKeys,
+} from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
 import { IamUpdateTenantsService } from '@app/iam/tenant/application/update/iam-update-tenants.service.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
@@ -28,6 +32,29 @@ export class IamUpdateTenantsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenant[]> {
+    // #region managed record guard (T-201 design D4) — runs BEFORE any other read or write
+    // `iam/tenant` has no count service (`count` is in `excludedOperations`), so the verdict IS
+    // this bounded (limit: 1) read — the caller's own filter AND the foreign-managed predicate,
+    // with the caller constraint's windowing keys stripped so pagination cannot hide an offender.
+    const managedOffenderWhere = queryStatement?.where
+      ? { and: [queryStatement.where, iamForeignManagedWhere(handlerMeta)] }
+      : iamForeignManagedWhere(handlerMeta);
+
+    const [managedOffender] = await this.getService.main(
+      { where: managedOffenderWhere, limit: 1 },
+      iamStripWindowingKeys(constraint),
+      handlerMeta,
+    );
+
+    if (managedOffender) {
+      throw new ConflictException({
+        message: `Record ${managedOffender.id} is managed by "${managedOffender.managedBy}" and can only be updated or deleted by that module`,
+        translation: 'iam.error.managedRecordLockedBulk',
+        placeholders: { id: managedOffender.id, managedBy: managedOffender.managedBy },
+      });
+    }
+    // #endregion
+
     // #region tenant-scope escalation guard (bulk)
     // Bulk update writes `parentId` (a real column) to EVERY row matched by `queryStatement` in
     // one SET clause, with no way to verify per-row scope without a pre-fetch. Rather than
