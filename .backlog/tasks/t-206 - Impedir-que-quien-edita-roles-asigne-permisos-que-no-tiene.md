@@ -1,10 +1,10 @@
 ---
 id: T-206
 title: Impedir la escalada de privilegios al escribir roles y permisos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-26 09:30'
-updated_date: '2026-09-27 08:21'
+updated_date: '2026-09-27 08:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -77,4 +77,24 @@ Tests: pnpm --filter aurora-back test src/@app/iam/ → 23 ficheros, 198 tests O
 Revisión: dos jueces ciegos + revisión de seguridad, re-juicio acotado + segunda revisión de seguridad. Fuera por decisión del dueño (regla de oro 3, sin incidente): reutilizar ids borrados con filas pivote huérfanas, reset de contraseña por iam.account/user.update, CRUD de pivotes, SQL de tools por REST. Las filas huérfanas de la base de datos de desarrollo se borraron a mano (25 pivote + 5 iam_user).
 
 PR: https://github.com/avvale/aurora-catalyst/pull/330
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #330
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-27 08:56
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
