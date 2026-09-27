@@ -1,10 +1,10 @@
 ---
 id: T-207
 title: Invalidar la caché de Key-Value al actualizar o borrar una clave
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-27 17:06'
-updated_date: '2026-09-27 17:17'
+updated_date: '2026-09-27 17:28'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,10 +37,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Actualizar por id una clave con isCached true hace que la siguiente lectura con getKeyValue devuelva el valor nuevo sin reiniciar
-- [ ] #2 Borrar una clave (por id y en masa) elimina su entrada de la caché
-- [ ] #3 Cambiar el campo key invalida también la entrada de la clave anterior
-- [ ] #4 Cada caso tiene un test que falla si se quita la invalidación
+- [x] #1 Actualizar por id una clave con isCached true hace que la siguiente lectura con getKeyValue devuelva el valor nuevo sin reiniciar
+- [x] #2 Borrar una clave (por id y en masa) elimina su entrada de la caché
+- [x] #3 Cambiar el campo key invalida también la entrada de la clave anterior
+- [x] #4 Cada caso tiene un test que falla si se quita la invalidación
 <!-- AC:END -->
 
 ## Definition of Done
@@ -50,3 +50,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Añadir invalidateCache(key) a ToolsKeyValueConfigService (cacheManager.del con el mismo prefijo tools:kv:). Llamarlo desde ToolsUpdateKeyValueByIdHandler tras persistir (invalida la clave ANTIGUA, cubre valor/tipo/isCached/rename), y desde ToolsDeleteKeyValueByIdHandler y ToolsDeleteKeyValuesHandler tras borrar (usando el registro ya cargado antes del delete). TDD: tests primero en los spec ya existentes de config service y update handler, mas specs nuevos para los dos delete handlers (no existian). Sin cambios en create (sin entrada de cache que invalidar).
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia: pnpm --filter aurora-back test src/@app/tools/key-value/ -> 6 ficheros, 51 tests, todos en verde. Se anadio ToolsKeyValueConfigService.invalidateCache(key), llamado desde ToolsUpdateKeyValueByIdHandler tras persistir (invalida la clave anterior, cubre AC1 y AC3, test en tools-update-key-value-by-id.handler.spec.ts), desde ToolsDeleteKeyValueByIdHandler y ToolsDeleteKeyValuesHandler tras borrar (AC2, tests nuevos tools-delete-key-value-by-id.handler.spec.ts y tools-delete-key-values.handler.spec.ts). TDD: los 5 tests nuevos se vieron fallar en rojo antes de escribir la implementacion (invalidateCache is not a function / mock sin llamadas), luego en verde tras el cambio minimo, cumpliendo AC4.
+<!-- SECTION:NOTES:END -->
