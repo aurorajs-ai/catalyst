@@ -4,7 +4,7 @@ title: Proteger en IAM las cuentas y tenants que gestiona otro módulo (managedB
 status: In Progress
 assignee: []
 created_date: '2026-09-25 18:24'
-updated_date: '2026-09-27 16:38'
+updated_date: '2026-09-27 20:28'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -47,11 +47,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 iam/account e iam/tenant tienen el campo managedBy (varchar, admite nulo) declarado en su YAML y migrado
-- [ ] #2 El portal rellena managedBy al crear el tenant de un business partner y la cuenta de un contacto
-- [ ] #3 La API de IAM rechaza actualizar o borrar una cuenta o un tenant con managedBy informado
-- [ ] #4 El portal sigue pudiendo actualizar y borrar sus propias cuentas y tenants
-- [ ] #5 Las pantallas de IAM muestran el origen y no ofrecen editar ni borrar esos registros
+- [x] #1 iam/account e iam/tenant tienen el campo managedBy (varchar, admite nulo) declarado en su YAML y migrado
+- [x] #2 El portal rellena managedBy al crear el tenant de un business partner y la cuenta de un contacto
+- [x] #3 La API de IAM rechaza actualizar o borrar una cuenta o un tenant con managedBy informado
+- [x] #4 El portal sigue pudiendo actualizar y borrar sus propias cuentas y tenants
+- [x] #5 Las pantallas de IAM muestran el origen y no ofrecen editar ni borrar esos registros
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,6 +61,17 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios de aceptación (rama task/T-201):
+- #1: managedBy (varchar(64), admite nulo, readOnly) en cliter/iam/account.aurora.yaml y tenant.aurora.yaml; migración 20260925203016_add-iam-managed-by (dos ADD COLUMN "managed_by"); pnpm db:check sin deriva.
+- #2: e2e Scenario 9 de business-partner-portal-iam-provisioning.e2e-spec.ts (managed_by = business-partner-portal en tenant y cuenta); comprobado en desarrollo el 2026-09-27 con el partner NIKE y el contacto mike@nike.com.
+- #3: bloqueo en los 8 handlers de @app (por id y masivos) con tests unitarios y prueba de mutación; e2e Scenario 9 (409 en las cuatro mutaciones por id, también con constraint.aggregation); judgment-day APPROVED en dos rondas.
+- #4: e2e Scenario 9 (renombrar y borrar el partner siguen funcionando), Scenarios 3, 4 y 7 sobre registros gestionados.
+- #5: acción Ver y vista en solo lectura en cuentas y tenants (tests del front 106/106 con prueba de mutación); comprobación visual del dueño el 2026-09-27.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
