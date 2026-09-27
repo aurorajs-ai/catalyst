@@ -72,4 +72,4 @@
 
 ## 10. After archive
 
-- [ ] 10.1 After `/opsx:archive`, run `/business-rules:promote` to scaffold the two new rules (`iam/account`, and `iam/tenant` with prefix `BR-IAM-TENANT`); fill their bodies, set them `active`, add `@rule` citations in the guarded handlers, and verify `pnpm br:generate && pnpm br:validate` passes.
+- [x] 10.1 After `/opsx:archive`, run `/business-rules:promote` to scaffold the two new rules (`iam/account`, and `iam/tenant` with prefix `BR-IAM-TENANT`); fill their bodies, set them `active`, add `@rule` citations in the guarded handlers, and verify `pnpm br:generate && pnpm br:validate` passes. Evidence: `BR-IAM-ACCOUNT-005` filled in `cliter/iam/business-rules/account.md` (Estado `active`); `cliter/iam/business-rules/tenant.md` created with `BR-IAM-TENANT-001` (Estado `active`); `@rule` citations added to the 5 account + 5 tenant guarded handlers' `main()`; `pnpm br:generate && pnpm br:validate` → "27 archivos analizados, 0 errores, 0 warnings"; `pnpm --filter aurora-back test src/@app/iam/` → 271 tests passed (28 files).
