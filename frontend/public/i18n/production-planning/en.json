@@ -65,7 +65,8 @@
     "Title": "Equipment Formats"
   },
   "error": {
-    "equipmentProcessesRequired": "Equipment must have at least one process assigned."
+    "equipmentProcessesRequired": "Equipment must have at least one process assigned.",
+    "processEquipmentRequiredInUse": "Cannot uncheck \"Equipment required\": the process is assigned to one or more equipment. Remove it from that equipment first."
   },
   "issue-type": {
     "IssueType": "Issue Type",

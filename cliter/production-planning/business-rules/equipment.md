@@ -3,7 +3,8 @@ bounded_contexts:
   - production-planning
 aggregates:
   - production-planning/equipment
-last_updated: 2026-07-16
+  - production-planning/process
+last_updated: 2026-09-27
 keywords:
   - equipment
   - equipo de producción
@@ -12,9 +13,14 @@ keywords:
   - required process
   - many-to-many processes
   - relación many-to-many procesos
+  - isEquipmentRequired
+  - proceso sin equipo
+  - equipment-process pivot
 paths:
   - backend/src/@app/production-planning/equipment/**
   - backend/src/@api/production-planning/equipment/**
+  - backend/src/@app/production-planning/process/**
+  - backend/src/@app/production-planning/equipment-process/**
   - frontend/src/app/domains/admin/apps/production-planning/equipment/**
   - frontend/public/i18n/production-planning/**
 ---
@@ -163,4 +169,98 @@ persistir cambios + reconciliar pivote con processIds
 
 ### Reglas relacionadas
 
-- Ninguna otra regla activa afecta hoy al agregado `equipment`.
+- **BR-PROD-EQUIPMENT-002** — dispara desde `production-planning/process`, efecto sobre la
+  relación pivote `equipment-process` que también cubre esta regla.
+
+---
+
+## BR-PROD-EQUIPMENT-002 — Un process con equipos asignados no puede dejar de requerir equipo
+
+| Campo      | Valor                                                                   |
+| ---------- | ------------------------------------------------------------------------ |
+| Estado     | `active`                                                                |
+| Severidad  | `blocking`                                                              |
+| Origen     | retro-documentada (PRD: un process con `isEquipmentRequired = false` no puede estar cubierto por ningún equipment) |
+| Trigger en | production-planning/process (actualización por id)                     |
+| Efecto en  | production-planning/equipment-process (tabla pivote, solo lectura — la validación bloquea, no reconcilia) |
+
+### Enunciado
+
+Un `process` cuyo flag `isEquipmentRequired` pasa de `true` a `false` al actualizarlo por id no
+puede seguir asignado a ningún `equipment` — si la tabla pivote `equipment-process` tiene al menos
+una fila con ese `processId`, la actualización se rechaza con `400 BadRequest` y no persiste
+ningún cambio. Solo se guarda la **transición** `true → false`; un `process` que ya vale
+`isEquipmentRequired = false` permanece editable en cualquier otro campo aunque tenga asignaciones
+de equipment preexistentes (ver "Asunciones a verificar" — 14 filas inválidas heredadas en la base
+de datos de desarrollo).
+
+### Diagrama de cascada
+
+```
+update(process, by id)
+  │
+  ▼
+payload.isEquipmentRequired === false
+  AND process.isEquipmentRequired === true (valor persistido, antes del update) ?
+  │
+  ├─ no ──▶ continúa el flujo normal (incluye el caso "ya es false", editable)
+  ▼ sí
+¿existe alguna fila en equipment-process con processId = process.id ?
+  │
+  ├─ sí ──▶ 400 BadRequest, no se persiste nada
+  ▼ no
+persiste el cambio (incluida la transición a isEquipmentRequired=false)
+```
+
+### Casos exhaustivos
+
+| # | `process.isEquipmentRequired` (persistido) | `payload.isEquipmentRequired` | ¿Equipment asignado? | Resultado |
+| - | ------------------------------------------- | ------------------------------- | ---------------------- | --------- |
+| 1 | `true`                                       | `false`                          | sí                      | **rechazado** — 400 BadRequest, no se persiste nada |
+| 2 | `true`                                       | `false`                          | no                      | aceptado — se persiste la transición |
+| 3 | `false`                                      | (ausente, otro campo cambia)     | sí (legado inválido)    | aceptado — la transición ya no ocurre, el guard no evalúa |
+| 4 | `true`                                       | (ausente, otro campo cambia)     | sí                      | aceptado — no hay transición `true → false` |
+| 5 | `true`                                       | `true`                           | sí                      | aceptado — no hay transición |
+| 6 | `false`                                      | `false`                          | sí (legado inválido)    | aceptado — no hay transición `true → false`, el guard no evalúa |
+
+### Asunciones a verificar
+
+- **[ASUNCIÓN]** La base de datos de desarrollo tiene 14 asignaciones `equipment-process` sobre
+  processes con `isEquipmentRequired = false` (legado, previo a esta regla). Por eso el guard solo
+  bloquea la transición `true → false`, nunca un `process` que ya vale `false`: bloquear también
+  ese caso dejaría esas 14 filas legado inconsistentes sin poder editar el `process` en absoluto.
+
+### Implementa
+
+- `backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.handler.ts`
+  — guarda la transición antes de calcular el delta de persistencia; consulta
+  `ProductionPlanningFindEquipmentProcessService` (agregado `equipment-process`, mismo BC, mismo
+  módulo de composición `ProductionPlanningModule`) con `where: { processId: { eq } }, limit: 1`. El
+  rechazo lanza `BadRequestException({ statusCode, message, translation })` con
+  `statusCode: HttpStatus.BAD_REQUEST` (obligatorio: `HttpException.createBody` pasa el objeto
+  literal sin rellenarlo, y sin él `@nestjs/apollo` no publica `extensions.originalError` — el
+  frontend descarta el error y muestra el toast genérico) y
+  `translation: 'production-planning.error.processEquipmentRequiredInUse'` (mismo patrón que
+  `tools.error.customFieldOptionCodeImmutable`, ver
+  `tools-update-custom-field-option-by-id.handler.ts`).
+- `frontend/public/i18n/production-planning/en.json` y `.../es.json` — bloque `error` con la clave
+  `processEquipmentRequiredInUse`, resuelta igual que `equipmentProcessesRequired` (la traducción
+  del toast se resuelve en el FRONTEND vía Transloco, nunca en `backend/src/i18n/**`).
+- La validación de creación/actualización de `equipment` (rechazar `processIds` que referencien un
+  process con `isEquipmentRequired = false`) queda **fuera de alcance** de esta regla — solo se
+  implementó el lado `process`. Ver PR #314 para el enforcement existente en el formulario de
+  equipment (frontend only).
+
+### Tests
+
+- `backend/src/@app/production-planning/process/application/update/production-planning-update-process-by-id.handler.spec.ts`
+  — casos 1, 2, 5, 6 (el payload real de la UI siempre envía `isEquipmentRequired`, ver
+  `frontend/src/app/domains/admin/apps/production-planning/process/features/process-form.component.ts`),
+  más `NotFoundException` cuando el process no existe.
+
+### Reglas relacionadas
+
+- **BR-PROD-EQUIPMENT-001** — invariante hermano en sentido inverso: `equipment` siempre necesita
+  al menos un `process`; esta regla impide que un `process` sin equipo requerido conserve equipos.
+- **BR-PROD-POSITION-006** — consume `isEquipmentRequired` para componer el catálogo de procesos
+  disponibles en un `position`; no se modifica por esta regla.
