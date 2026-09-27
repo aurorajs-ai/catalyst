@@ -3,10 +3,10 @@ id: T-204
 title: >-
   El panel del operador recibe por websocket todos los cambios de sus lotes y se
   recupera tras caducar el token
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-26 06:32'
-updated_date: '2026-09-27 15:47'
+updated_date: '2026-09-27 15:51'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -79,4 +79,24 @@ Revisiones: conformidad con el spec OK; /security-review sin hallazgos; judgment
 Fuera de alcance observado en la prueba: el planificador quita la etiqueta del operario aunque el servidor rechace la desasignación por permisos (sin revertir).
 
 PR #331 a main: https://github.com/avvale/aurora-catalyst/pull/331 (incluye 0881488bf, formato del spec del gateway).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #331
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-27 15:51
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
