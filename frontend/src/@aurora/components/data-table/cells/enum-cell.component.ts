@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { type CellContext, injectFlexRenderContext } from '@tanstack/angular-table';
 import { deriveLanguageLoadedSignal, resolveEnumLabel } from '../../../lib/resolve-enum-label';
@@ -6,7 +6,7 @@ import { deriveLanguageLoadedSignal, resolveEnumLabel } from '../../../lib/resol
 @Component({
   selector: 'au-enum-cell',
   template: `
-    {{ label() }}
+    {{ label }}
   `,
 })
 export class EnumCell<T = unknown> {
@@ -16,8 +16,17 @@ export class EnumCell<T = unknown> {
   private readonly context = injectFlexRenderContext<CellContext<T, string | null | undefined>>();
   private readonly languageLoaded = deriveLanguageLoadedSignal(this.translator, this.prefix);
 
-  protected readonly label = computed(() => {
-    this.languageLoaded(); // reactive dependency: recompute once the active scope's language (re)loads
+  /**
+   * A getter, NOT a `computed()`. `injectFlexRenderContext()` returns a Proxy whose `getValue()`
+   * is a plain method rather than a signal, so a `computed` tracks no dependency on the row's
+   * value — it only tracks `languageLoaded()` — and caches the FIRST label forever. FlexRender
+   * reuses this same component instance across rows and only marks it dirty for a fresh change
+   * detection pass, so a cached `computed()` kept showing the previous row's label after a
+   * search or a page change (T-209). The getter re-runs on every render flexRender triggers, and
+   * still reads `languageLoaded()` so a runtime language switch keeps recomputing it too.
+   */
+  protected get label(): string {
+    this.languageLoaded();
     return resolveEnumLabel(this.translator, this.prefix(), this.context.getValue());
-  });
+  }
 }
