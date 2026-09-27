@@ -6,9 +6,9 @@
  * `max-w-*` pattern used by role/bounded-context detail.
  * See `openspec/specs/iam-account-form/spec.md` for the behavioral contract.
  */
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, type Signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { useAggregateShell, useBreadcrumbs } from '@aurora';
+import { type Breadcrumb, useAggregateShell, useBreadcrumbs } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLock, lucideUserCog2 } from '@ng-icons/lucide';
@@ -153,11 +153,10 @@ export default class AccountDetailComponent {
   // IAM shows it read-only, no Save action.
   readonly isManaged = computed(() => this.shell.initial()?.managedBy != null);
 
-  // breadcrumb
-  private readonly breadcrumb = useBreadcrumbs([
-    { translation: 'navigation.Accounts', link: '/iam/account' },
-    { translation: this.mode() === 'new' ? 'Create' : 'Edit' },
-  ]);
+  // breadcrumb — built in the constructor (not a field initializer) because it
+  // must reflect `isManaged()`, which only settles once `shell.setInitial()` below
+  // runs; `useBreadcrumbs` itself is a one-shot setter (see its JSDoc), not reactive.
+  private readonly breadcrumb: Signal<Breadcrumb[]>;
 
   constructor() {
     // Routes resolve different keys: `new` → `init`, `edit/:id` → `item`
@@ -173,6 +172,11 @@ export default class AccountDetailComponent {
     this.tagOptions.set(resolved?.tagOptions ?? []);
     this.clientOptions.set(resolved?.clientOptions ?? []);
     this.langOptions.set(resolved?.langOptions ?? []);
+
+    this.breadcrumb = useBreadcrumbs([
+      { translation: 'navigation.Accounts', link: '/iam/account' },
+      { translation: this.isManaged() ? 'View' : this.mode() === 'new' ? 'Create' : 'Edit' },
+    ]);
   }
 
   async onSave(value: IamAccount): Promise<void> {
