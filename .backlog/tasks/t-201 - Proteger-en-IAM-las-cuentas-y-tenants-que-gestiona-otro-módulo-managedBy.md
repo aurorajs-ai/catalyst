@@ -1,10 +1,10 @@
 ---
 id: T-201
 title: Proteger en IAM las cuentas y tenants que gestiona otro módulo (managedBy)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 18:24'
-updated_date: '2026-09-27 20:53'
+updated_date: '2026-09-27 21:02'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -105,5 +105,10 @@ PR mergeado: tarea completada.
 created: 2026-09-27 20:53
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-201 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-09-27 21:02
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
