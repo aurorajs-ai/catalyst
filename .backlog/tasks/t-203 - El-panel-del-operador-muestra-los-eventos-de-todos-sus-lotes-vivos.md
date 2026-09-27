@@ -1,10 +1,10 @@
 ---
 id: T-203
 title: El panel del operador muestra los eventos de todos sus lotes vivos
-status: Blocked
+status: In Progress
 assignee: []
 created_date: '2026-09-25 23:23'
-updated_date: '2026-09-26 23:27'
+updated_date: '2026-09-27 15:51'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,5 +55,10 @@ Files to touch:
 created: 2026-09-26 23:27
 ---
 In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.json, sin carpeta de intento .backlog/.dispatch/T-203/, y con updated_date de hace 24.0h (umbral 24.0h). Si era una sesión interactiva viva, corrígelo a mano y refresca la tarea.
+---
+
+created: 2026-09-27 15:51
+---
+Retomada en sesión interactiva el 2026-09-27: la rama task/T-203 tiene el trabajo commiteado; falta rebase sobre main, verificación, criterios y PR.
 ---
 <!-- COMMENTS:END -->
