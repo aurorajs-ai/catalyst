@@ -191,7 +191,7 @@ effect() re-ejecuta refreshEvents()
   — `selectBatch` ya no dispara `refreshEvents()`: la selección solo abre el detalle del lote y fija el destino del nuevo evento.
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/data-access/production-order-position-event.graphql.ts`
   — el fragment de evento añade `productionOrderPosition.productionOrderHeader.product` para que cada card resuelva el producto de su propia posición.
-- `backend/src/@api/production-planning/production-dashboard/gateways/production-planning-production-dashboard.gateway.ts:143`
+- `backend/src/@api/production-planning/production-dashboard/gateways/production-planning-production-dashboard.gateway.ts:189`
   — `getLivePositions`: única fuente del conjunto vivo (header en `PROVISIONED`/`IN_PROGRESS`/`ON_HOLD` + relación m2m `accounts`); no modificado por esta regla, solo consumido.
 
 ### Tests
