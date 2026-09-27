@@ -1,9 +1,10 @@
 ---
 id: T-207
 title: Invalidar la caché de Key-Value al actualizar o borrar una clave
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-27 17:06'
+updated_date: '2026-09-27 17:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -15,7 +16,7 @@ references:
   - T-201
 priority: medium
 type: bug
-ordinal: 82001
+ordinal: 3000
 ---
 
 ## Description
