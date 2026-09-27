@@ -79,21 +79,29 @@ A bulk update or bulk delete of accounts or tenants SHALL be rejected with `409`
 - **WHEN** an IAM admin bulk-updates accounts with a filter that matches only records with `managedBy = null`
 - **THEN** the write proceeds under the existing rules
 
-### Requirement: IAM screens show the origin and do not offer edit or delete on managed rows
-The IAM account and tenant lists SHALL show `managedBy` as the record's origin. For a row whose `managedBy` is non-null, the row actions SHALL NOT offer Edit or Delete. The account detail SHALL NOT allow saving a record whose `managedBy` is non-null. Rows with `managedBy = null` SHALL keep their current actions.
+### Requirement: IAM screens show the origin and open a managed row in a read-only view
+The IAM account and tenant lists SHALL show `managedBy` as the record's origin. For a row whose `managedBy` is non-null, the row actions SHALL offer a single View action in place of Edit and Delete; the account row's Impersonate action SHALL keep its own independent gating, unaffected by `managedBy`. Selecting View SHALL open the same detail surface Edit would open (the account detail page, or the tenant dialog), in read-only mode: it SHALL show the "managed by …" notice, every field SHALL be disabled, and no Save action SHALL be offered. The read-only lock SHALL be derived from the loaded record's `managedBy`, so opening that same detail surface directly (not through View) locks it identically. Rows with `managedBy = null` SHALL keep their current actions and an editable, saveable detail.
 
-#### Scenario: A managed account row hides edit and delete
+#### Scenario: A managed account row offers only View
 - **WHEN** the account list renders a row whose `managedBy` is `business-partner-portal`
-- **THEN** the row shows the origin and its actions menu offers neither Edit nor Delete
+- **THEN** the row shows the origin and its actions menu offers View, neither Edit nor Delete, and Impersonate follows its own gating
 
-#### Scenario: A managed tenant row hides edit and delete
+#### Scenario: A managed tenant row offers only View
 - **WHEN** the tenant list renders a row whose `managedBy` is `business-partner-portal`
-- **THEN** the row shows the origin and its actions menu offers neither Edit nor Delete
+- **THEN** the row shows the origin and its actions menu offers View and neither Edit nor Delete
+
+#### Scenario: View opens the account detail read-only
+- **WHEN** a user selects View on an account whose `managedBy` is `business-partner-portal`
+- **THEN** the account detail page opens showing the managed notice, every field disabled, and no Save button
+
+#### Scenario: View opens the tenant dialog read-only
+- **WHEN** a user selects View on a tenant whose `managedBy` is `business-partner-portal`
+- **THEN** the tenant dialog opens showing the managed notice, every field disabled, and no Save button
 
 #### Scenario: Opening a managed account detail by URL cannot save
 - **WHEN** a user navigates directly to the edit route of an account whose `managedBy` is non-null
-- **THEN** the detail shows the record as managed by that module and offers no save action
+- **THEN** the detail shows the record as managed by that module, every field disabled, and offers no save action
 
 #### Scenario: IAM-managed rows keep their actions
 - **WHEN** the account or tenant list renders a row whose `managedBy` is `null`
-- **THEN** Edit and Delete are offered as today
+- **THEN** Edit and Delete are offered as today, and the opened detail is fully editable with a Save action
