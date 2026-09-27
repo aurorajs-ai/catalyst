@@ -51,7 +51,8 @@ import { AccountFormComponent } from './account-form.component';
               name="lucideUserCog2"
               class="text-[1em]"
             />
-            {{ mode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.account.Account') }}
+            {{ isManaged() ? t('View') : mode() === 'new' ? t('Create') : t('Edit') }}
+            {{ t('iam.account.Account') }}
           </h1>
         </div>
 
@@ -113,6 +114,7 @@ import { AccountFormComponent } from './account-form.component';
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
+              [locked]="isManaged()"
               [tenantOptions]="tenantOptions()"
               [roleOptions]="roleOptions()"
               [tagOptions]="tagOptions()"

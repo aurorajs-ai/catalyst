@@ -116,7 +116,9 @@
     "TenantDetails": "Detalles del inquilino",
     "TenantDetailsDescription": "Rellena la información del inquilino.",
     "Title": "Tenants",
-    "ManagedBy": "Gestionado por"
+    "ManagedBy": "Gestionado por",
+    "ManagedNoticeTitle": "Registro gestionado",
+    "ManagedNoticeDescription": "Este tenant está gestionado por {{managedBy}}. Edítalo o elimínalo desde ese módulo."
   },
   "user": {
     "AccountId": "AccountId",
