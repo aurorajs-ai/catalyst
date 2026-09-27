@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-27 17:07'
-updated_date: '2026-09-27 17:17'
+updated_date: '2026-09-27 17:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,9 +39,9 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Buscar texto en el listado de tenants de IAM devuelve resultados sin error
-- [ ] #2 La plantilla de columnas del CLI no emite searchable true para propiedades jsonb, con un test que falla si vuelve a emitirlo
-- [ ] #3 Las columnas ya generadas en el repo con el mismo problema quedan corregidas o listadas en la tarea
+- [x] #1 Buscar texto en el listado de tenants de IAM devuelve resultados sin error
+- [x] #2 La plantilla de columnas del CLI no emite searchable true para propiedades jsonb, con un test que falla si vuelve a emitirlo
+- [x] #3 Las columnas ya generadas en el repo con el mismo problema quedan corregidas o listadas en la tarea
 <!-- AC:END -->
 
 ## Definition of Done
