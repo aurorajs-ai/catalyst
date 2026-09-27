@@ -3,8 +3,8 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **109**
-  - Activas: 96
+- Reglas totales: **110**
+  - Activas: 97
   - Derogadas: 13
   - Propuestas: 0
 - Archivos: 27
@@ -76,7 +76,8 @@
 | `BR-OAUTH-CREDENTIAL-003` | Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas | o-auth | credential | `active` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
-| `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment | `active` | `blocking` | 2026-07-16 | [link](../../cliter/production-planning/business-rules/equipment.md) |
+| `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment, process | `active` | `blocking` | 2026-09-27 | [link](../../cliter/production-planning/business-rules/equipment.md) |
+| `BR-PROD-EQUIPMENT-002` | Un process con equipos asignados no puede dejar de requerir equipo | production-planning | equipment, process | `active` | `blocking` | 2026-09-27 | [link](../../cliter/production-planning/business-rules/equipment.md) |
 | `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-09-26 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
 | `BR-PROD-EVENT-002` | Alcance del panel del operador: posiciones vivas, no la seleccionada | production-planning | production-order-position-event | `active` | `blocking` | 2026-09-26 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
 | `BR-PROD-HEADER-001` | Cascada de IN_PROGRESS al crear el primer evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
