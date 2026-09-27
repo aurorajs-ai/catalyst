@@ -2,9 +2,9 @@
 
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
-- Generado: `2026-09-27T08:21:13.115Z`
-- Reglas totales: **106**
-  - Activas: 93
+- Generado: `2026-09-27T16:00:39.587Z`
+- Reglas totales: **107**
+  - Activas: 94
   - Derogadas: 13
   - Propuestas: 0
 - Archivos: 26
@@ -75,7 +75,8 @@
 | `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
 | `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment | `active` | `blocking` | 2026-07-16 | [link](../../cliter/production-planning/business-rules/equipment.md) |
-| `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
+| `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-09-26 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
+| `BR-PROD-EVENT-002` | Alcance del panel del operador: posiciones vivas, no la seleccionada | production-planning | production-order-position-event | `active` | `blocking` | 2026-09-26 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |
 | `BR-PROD-HEADER-001` | Cascada de IN_PROGRESS al crear el primer evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
 | `BR-PROD-HEADER-002` | Revert por borrado del último evento | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |
 | `BR-PROD-HEADER-003` | Cascada al finalizar evento (transición a DONE) | production-planning | production-order-header, production-order-position, production-order-position-event | `active` | `blocking` | 2026-07-13 | [link](../../cliter/production-planning/business-rules/production-order-header.md) |

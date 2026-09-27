@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-27T08:21:13.115Z",
+  "generatedAt": "2026-09-27T16:00:39.587Z",
   "totalFiles": 26,
-  "totalRules": 106,
-  "activeRules": 93,
+  "totalRules": 107,
+  "activeRules": 94,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -4173,7 +4173,9 @@
       "paths": [
         "backend/src/@app/production-planning/production-order-position-event/**",
         "backend/src/@api/production-planning/production-order-position-event/**",
-        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+        "backend/src/@api/production-planning/production-dashboard/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**"
       ],
       "keywords": [
         "production order position event",
@@ -4183,11 +4185,50 @@
         "create event",
         "crear evento",
         "finish event",
-        "finalizar evento"
+        "finalizar evento",
+        "operator dashboard",
+        "panel del operador",
+        "live positions",
+        "posiciones vivas"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-09-26"
+    },
+    "BR-PROD-EVENT-002": {
+      "id": "BR-PROD-EVENT-002",
+      "title": "Alcance del panel del operador: posiciones vivas, no la seleccionada",
+      "filePath": "cliter/production-planning/business-rules/production-order-position-event.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-dashboard/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**"
+      ],
+      "keywords": [
+        "production order position event",
+        "evento de producción",
+        "delete event",
+        "borrar evento",
+        "create event",
+        "crear evento",
+        "finish event",
+        "finalizar evento",
+        "operator dashboard",
+        "panel del operador",
+        "live positions",
+        "posiciones vivas"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-26"
     },
     "BR-PROD-POSITION-001": {
       "id": "BR-PROD-POSITION-001",
@@ -6015,6 +6056,7 @@
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
       "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002",
       "BR-PROD-POSITION-001",
       "BR-PROD-POSITION-002",
       "BR-PROD-POSITION-003",
@@ -6321,7 +6363,8 @@
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
@@ -9012,28 +9055,52 @@
       "BR-PROD-HEADER-008"
     ],
     "production order position event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "evento de producción": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "delete event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "borrar evento": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "create event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "crear evento": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "finish event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "finalizar evento": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "operator dashboard": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "panel del operador": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "live positions": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "posiciones vivas": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "production order position": [
       "BR-PROD-POSITION-001",
@@ -11520,6 +11587,7 @@
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
         "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -11543,6 +11611,7 @@
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
         "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -11600,7 +11669,22 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
-        "BR-PROD-EVENT-001"
+        "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/production-planning/production-dashboard/**",
+      "ruleIds": [
+        "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**",
+      "ruleIds": [
+        "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002"
       ]
     },
     {

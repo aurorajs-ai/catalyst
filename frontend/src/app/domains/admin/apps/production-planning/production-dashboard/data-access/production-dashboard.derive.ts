@@ -3,26 +3,44 @@ import type { QueryStatement } from '@aurora';
 export const DASHBOARD_DONE_WINDOW_HOURS = 72;
 
 /**
- * Query DSL constraint for the dashboard's event-list: events of ONE
- * production order position (the operator's selected batch — a deliberate
- * scoping the legacy dashboard's unfiltered global feed lacked, see design
- * adaptation notes) that are either still live (`endAt IS NULL`) or were
- * terminated within the last `DASHBOARD_DONE_WINDOW_HOURS`.
+ * Query DSL constraint for the dashboard's event-list: events of the
+ * operator's LIVE production order positions (their ids from the socket —
+ * BR-PROD-EVENT-002) that are either still live (`endAt IS NULL`) or were
+ * terminated within the last `DASHBOARD_DONE_WINDOW_HOURS`. Precondition:
+ * `productionOrderPositionIds` is non-empty — the caller skips the query
+ * entirely when the operator has no live positions.
  */
 export function buildDashboardEventsConstraint(
-  productionOrderPositionId: string,
+  productionOrderPositionIds: readonly string[],
   now: Date = new Date(),
 ): QueryStatement {
-  const cutoffIso = new Date(now.getTime() - DASHBOARD_DONE_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
+  const cutoffIso = new Date(
+    now.getTime() - DASHBOARD_DONE_WINDOW_HOURS * 60 * 60 * 1000,
+  ).toISOString();
 
   return {
     where: {
       and: [
-        { productionOrderPositionId: { eq: productionOrderPositionId } },
+        { productionOrderPositionId: { in: [...productionOrderPositionIds] } },
         { or: [{ endAt: { isNull: true } }, { endAt: { gte: cutoffIso } }] },
       ],
     },
-    relations: { room: true, process: true, equipment: true },
+    relations: {
+      room: true,
+      process: true,
+      equipment: true,
+      // Nested path for the card's " · <product> · <position code>" suffix
+      // (BR-PROD-EVENT-002): event -> position -> header -> product. No field
+      // resolver fills `productionOrderPosition` on its own — it MUST be
+      // declared here or every event arrives with it `null`.
+      productionOrderPosition: {
+        relations: {
+          productionOrderHeader: {
+            relations: { product: true },
+          },
+        },
+      },
+    },
   };
 }
 
@@ -68,4 +86,25 @@ export function computeLiveCounters<T extends DashboardEvent>(
     result[event.id] = Math.floor((nowMs - startMs) / 1000);
   }
   return result;
+}
+
+/** Minimal shape of `event.productionOrderPosition` needed for the card title — duck-typed so it stays testable without the full GraphQL type. */
+export interface DashboardEventPosition {
+  code?: string | null;
+  productionOrderHeader?: { product?: { name?: string | null } | null } | null;
+}
+
+/**
+ * " · <product name> · <position code>" appended to the process name on
+ * every card — each part loaded from the event's OWN position (BR-PROD-EVENT-002),
+ * not the globally selected batch. Missing parts are dropped; an unloaded
+ * position yields an empty string.
+ */
+export function formatEventPositionContext(
+  position: DashboardEventPosition | null | undefined,
+): string {
+  return [position?.productionOrderHeader?.product?.name, position?.code]
+    .filter((part): part is string => !!part)
+    .map((part) => ` · ${part}`)
+    .join('');
 }

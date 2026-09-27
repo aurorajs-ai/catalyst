@@ -129,6 +129,16 @@ describe('ProductionDashboardSocketService', () => {
     expect(service.connected()).toBe(false);
   });
 
+  it('clears the positions signal on disconnect() so the next operator never sees stale batch ids', () => {
+    service.connect();
+    handlers['positions:initial'](positionsBatch(['pos-1', 'pos-2']));
+    expect(service.positions()).not.toEqual([]);
+
+    service.disconnect();
+
+    expect(service.positions()).toEqual([]);
+  });
+
   it('reads the current token from TokenStore on every invocation of the auth callback', () => {
     service.connect();
 
