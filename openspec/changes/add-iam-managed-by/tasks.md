@@ -68,7 +68,7 @@
 - [x] 9.2 SPEC CONFORMITY — in FRESH context, a READ-ONLY verifier (not the implementer) walks every requirement and scenario of `specs/iam-managed-records/spec.md` and `specs/business-partner-portal-iam-provisioning/spec.md`, classifying each as implemented / partial / missing with file:line and the covering test. Any partial or missing item returns to implementation before 9.3.
 - [x] 9.3 SECURITY REVIEW — run `/security-review` over the change's diff in FRESH context (IAM write handlers and bridges are an authorization boundary); in particular confirm no REST controller or GraphQL resolver sets or forwards `meta.managedBy`. Fix confirmed findings before 9.4.
 - [x] 9.4 FINAL VERIFICATION — `judgment-day` with two blind judges in FRESH context; the orchestrator verifies every severe finding against the code, fixes, and runs one scoped re-judge. Judges must check that each new guard test fails if the comparison is inverted or removed.
-- [ ] 9.5 Tick every T-201 acceptance criterion with its evidence (test name or command output) before opening the PR to `main`.
+- [x] 9.5 Tick every T-201 acceptance criterion with its evidence (test name or command output) before opening the PR to `main`.
 
 ## 10. After archive
 
