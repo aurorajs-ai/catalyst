@@ -64,7 +64,7 @@ import { AccountFormComponent } from './account-form.component';
             size="sm"
             (click)="onCancel()"
           >
-            {{ t('Cancel') }}
+            {{ isManaged() ? t('Back') : t('Cancel') }}
           </button>
           @if (!isManaged()) {
             <button
