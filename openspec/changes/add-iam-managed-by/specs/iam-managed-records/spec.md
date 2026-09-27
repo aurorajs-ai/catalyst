@@ -80,7 +80,7 @@ A bulk update or bulk delete of accounts or tenants SHALL be rejected with `409`
 - **THEN** the write proceeds under the existing rules
 
 ### Requirement: IAM screens show the origin and open a managed row in a read-only view
-The IAM account and tenant lists SHALL show `managedBy` as the record's origin. For a row whose `managedBy` is non-null, the row actions SHALL offer a single View action in place of Edit and Delete; the account row's Impersonate action SHALL keep its own independent gating, unaffected by `managedBy`. Selecting View SHALL open the same detail surface Edit would open (the account detail page, or the tenant dialog), in read-only mode: it SHALL show the "managed by …" notice, every field SHALL be disabled, and no Save action SHALL be offered. The read-only lock SHALL be derived from the loaded record's `managedBy`, so opening that same detail surface directly (not through View) locks it identically. Rows with `managedBy = null` SHALL keep their current actions and an editable, saveable detail.
+The IAM account and tenant lists SHALL show `managedBy` as the record's origin. For a row whose `managedBy` is non-null, the row actions SHALL offer a single View action in place of Edit and Delete; the account row's Impersonate action SHALL keep its own independent gating, unaffected by `managedBy`. Selecting View SHALL open the same detail surface Edit would open (the account detail page, or the tenant dialog), in read-only mode: it SHALL show the "managed by …" notice, every field SHALL be disabled, and no Save action SHALL be offered. The read-only lock SHALL be derived from the loaded record's `managedBy`, so opening that same detail surface directly (not through View) locks it identically. Rows with `managedBy = null` SHALL keep their current actions and an editable, saveable detail. In the account detail's read-only view, the password field, the repeat-password field and the password strength/requirements indicator SHALL NOT be rendered, since no Save is offered there; they SHALL keep rendering as today in every editable view (create and edit of an IAM-managed account).
 
 #### Scenario: A managed account row offers only View
 - **WHEN** the account list renders a row whose `managedBy` is `business-partner-portal`
@@ -101,6 +101,7 @@ The IAM account and tenant lists SHALL show `managedBy` as the record's origin. 
 #### Scenario: Opening a managed account detail by URL cannot save
 - **WHEN** a user navigates directly to the edit route of an account whose `managedBy` is non-null
 - **THEN** the detail shows the record as managed by that module, every field disabled, and offers no save action
+- **AND** the read-only account view does not render the password field, the repeat-password field, or the password strength/requirements indicator
 
 #### Scenario: IAM-managed rows keep their actions
 - **WHEN** the account or tenant list renders a row whose `managedBy` is `null`
