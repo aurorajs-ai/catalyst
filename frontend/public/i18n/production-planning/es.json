@@ -65,7 +65,8 @@
     "Title": "Formatos de equipo"
   },
   "error": {
-    "equipmentProcessesRequired": "El equipo debe tener al menos un proceso asignado."
+    "equipmentProcessesRequired": "El equipo debe tener al menos un proceso asignado.",
+    "processEquipmentRequiredInUse": "No se puede desmarcar «Requiere equipo»: el proceso está asignado a uno o más equipos. Quítalo de esos equipos primero."
   },
   "issue-type": {
     "IssueType": "Tipo de incidencia",
