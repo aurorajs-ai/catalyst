@@ -1,10 +1,10 @@
 ---
 id: T-201
 title: Proteger en IAM las cuentas y tenants que gestiona otro módulo (managedBy)
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 18:24'
-updated_date: '2026-09-27 20:28'
+updated_date: '2026-09-27 20:42'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -95,5 +95,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-09-27 16:38
 ---
 Sesión interactiva viva: T-201 sigue en curso en .claude/worktrees/T-201 (supervisada).
+---
+
+created: 2026-09-27 20:42
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
