@@ -71,6 +71,17 @@ Evidencia de los criterios de aceptación (rama task/T-201):
 - #3: bloqueo en los 8 handlers de @app (por id y masivos) con tests unitarios y prueba de mutación; e2e Scenario 9 (409 en las cuatro mutaciones por id, también con constraint.aggregation); judgment-day APPROVED en dos rondas.
 - #4: e2e Scenario 9 (renombrar y borrar el partner siguen funcionando), Scenarios 3, 4 y 7 sobre registros gestionados.
 - #5: acción Ver y vista en solo lectura en cuentas y tenants (tests del front 106/106 con prueba de mutación); comprobación visual del dueño el 2026-09-27.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — cambia la frontera de autorización de IAM y crea la convención meta.managedBy, decidida con el dueño en sesión
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 4 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 6 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #336
 <!-- SECTION:NOTES:END -->
 
 ## Comments
