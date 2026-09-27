@@ -1,8 +1,8 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 27,
-  "totalRules": 109,
-  "activeRules": 96,
+  "totalRules": 110,
+  "activeRules": 97,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -4029,11 +4029,14 @@
         "production-planning"
       ],
       "aggregates": [
-        "production-planning/equipment"
+        "production-planning/equipment",
+        "production-planning/process"
       ],
       "paths": [
         "backend/src/@app/production-planning/equipment/**",
         "backend/src/@api/production-planning/equipment/**",
+        "backend/src/@app/production-planning/process/**",
+        "backend/src/@app/production-planning/equipment-process/**",
         "frontend/src/app/domains/admin/apps/production-planning/equipment/**",
         "frontend/public/i18n/production-planning/**"
       ],
@@ -4044,11 +4047,49 @@
         "proceso requerido",
         "required process",
         "many-to-many processes",
-        "relación many-to-many procesos"
+        "relación many-to-many procesos",
+        "isEquipmentRequired",
+        "proceso sin equipo",
+        "equipment-process pivot"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-16"
+      "last_updated": "2026-09-27"
+    },
+    "BR-PROD-EQUIPMENT-002": {
+      "id": "BR-PROD-EQUIPMENT-002",
+      "title": "Un process con equipos asignados no puede dejar de requerir equipo",
+      "filePath": "cliter/production-planning/business-rules/equipment.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/equipment",
+        "production-planning/process"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/equipment/**",
+        "backend/src/@api/production-planning/equipment/**",
+        "backend/src/@app/production-planning/process/**",
+        "backend/src/@app/production-planning/equipment-process/**",
+        "frontend/src/app/domains/admin/apps/production-planning/equipment/**",
+        "frontend/public/i18n/production-planning/**"
+      ],
+      "keywords": [
+        "equipment",
+        "equipo de producción",
+        "processIds",
+        "proceso requerido",
+        "required process",
+        "many-to-many processes",
+        "relación many-to-many procesos",
+        "isEquipmentRequired",
+        "proceso sin equipo",
+        "equipment-process pivot"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-27"
     },
     "BR-PROD-HEADER-001": {
       "id": "BR-PROD-HEADER-001",
@@ -6228,6 +6269,7 @@
     ],
     "production-planning": [
       "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002",
       "BR-PROD-HEADER-001",
       "BR-PROD-HEADER-002",
       "BR-PROD-HEADER-003",
@@ -6509,7 +6551,12 @@
       "BR-OAUTH-HUBSESSION-002"
     ],
     "production-planning/equipment": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
+    ],
+    "production-planning/process": [
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "production-planning/production-order-header": [
       "BR-PROD-HEADER-001",
@@ -9257,25 +9304,44 @@
       "BR-OAUTH-HUBSESSION-002"
     ],
     "equipment": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "equipo de producción": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "processids": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "proceso requerido": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "required process": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "many-to-many processes": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "relación many-to-many procesos": [
-      "BR-PROD-EQUIPMENT-001"
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
+    ],
+    "isequipmentrequired": [
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
+    ],
+    "proceso sin equipo": [
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
+    ],
+    "equipment-process pivot": [
+      "BR-PROD-EQUIPMENT-001",
+      "BR-PROD-EQUIPMENT-002"
     ],
     "production order header": [
       "BR-PROD-HEADER-001",
@@ -11859,25 +11925,43 @@
     {
       "pattern": "backend/src/@app/production-planning/equipment/**",
       "ruleIds": [
-        "BR-PROD-EQUIPMENT-001"
+        "BR-PROD-EQUIPMENT-001",
+        "BR-PROD-EQUIPMENT-002"
       ]
     },
     {
       "pattern": "backend/src/@api/production-planning/equipment/**",
       "ruleIds": [
-        "BR-PROD-EQUIPMENT-001"
+        "BR-PROD-EQUIPMENT-001",
+        "BR-PROD-EQUIPMENT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/production-planning/process/**",
+      "ruleIds": [
+        "BR-PROD-EQUIPMENT-001",
+        "BR-PROD-EQUIPMENT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/production-planning/equipment-process/**",
+      "ruleIds": [
+        "BR-PROD-EQUIPMENT-001",
+        "BR-PROD-EQUIPMENT-002"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/production-planning/equipment/**",
       "ruleIds": [
-        "BR-PROD-EQUIPMENT-001"
+        "BR-PROD-EQUIPMENT-001",
+        "BR-PROD-EQUIPMENT-002"
       ]
     },
     {
       "pattern": "frontend/public/i18n/production-planning/**",
       "ruleIds": [
-        "BR-PROD-EQUIPMENT-001"
+        "BR-PROD-EQUIPMENT-001",
+        "BR-PROD-EQUIPMENT-002"
       ]
     },
     {
