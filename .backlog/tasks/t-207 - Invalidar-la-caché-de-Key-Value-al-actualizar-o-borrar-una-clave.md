@@ -1,10 +1,10 @@
 ---
 id: T-207
 title: Invalidar la caché de Key-Value al actualizar o borrar una clave
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-27 17:06'
-updated_date: '2026-09-27 17:50'
+updated_date: '2026-09-27 20:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -61,6 +61,17 @@ Añadir invalidateCache(key) a ToolsKeyValueConfigService (cacheManager.del con 
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia: pnpm --filter aurora-back test src/@app/tools/key-value/ -> 6 ficheros, 51 tests, todos en verde. Se anadio ToolsKeyValueConfigService.invalidateCache(key), llamado desde ToolsUpdateKeyValueByIdHandler tras persistir (invalida la clave anterior, cubre AC1 y AC3, test en tools-update-key-value-by-id.handler.spec.ts), desde ToolsDeleteKeyValueByIdHandler y ToolsDeleteKeyValuesHandler tras borrar (AC2, tests nuevos tools-delete-key-value-by-id.handler.spec.ts y tools-delete-key-values.handler.spec.ts). TDD: los 5 tests nuevos se vieron fallar en rojo antes de escribir la implementacion (invalidateCache is not a function / mock sin llamadas), luego en verde tras el cambio minimo, cumpliendo AC4.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-207/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -69,5 +80,10 @@ Evidencia: pnpm --filter aurora-back test src/@app/tools/key-value/ -> 6 fichero
 created: 2026-09-27 17:49
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/334
+---
+
+created: 2026-09-27 20:42
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
