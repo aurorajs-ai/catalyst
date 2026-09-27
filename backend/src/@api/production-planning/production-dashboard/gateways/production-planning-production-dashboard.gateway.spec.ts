@@ -74,6 +74,7 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
       expect(hubSessionManager.verifyAccessToken).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
       expect(socket.data.accountId).toBeUndefined();
+      expect(getPositionsService.main).not.toHaveBeenCalled();
     });
 
     it('rejects with unauthorized when the token fails verification', () => {
@@ -87,6 +88,7 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
       expect(hubSessionManager.verifyAccessToken).toHaveBeenCalledWith('bad-token');
       expect(next).toHaveBeenCalledWith(expect.objectContaining({ message: 'unauthorized' }));
       expect(socket.data.accountId).toBeUndefined();
+      expect(getPositionsService.main).not.toHaveBeenCalled();
     });
 
     it('accepts a valid token from handshake.auth.token: stores accountId and calls next with no argument', () => {
@@ -230,7 +232,7 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
 
       await gateway.refreshConnectedAccounts();
 
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('a'), expect.anything());
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('for account a'), expect.anything());
       expect(to).toHaveBeenCalledWith('account:b');
       expect(emit).toHaveBeenCalledWith('positions:refresh', [{ id: 'pos-2' }]);
       expect(to).not.toHaveBeenCalledWith('account:a');
