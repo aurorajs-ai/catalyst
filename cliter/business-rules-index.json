@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-27T16:39:43.505Z",
-  "totalFiles": 26,
-  "totalRules": 107,
-  "activeRules": 94,
+  "generatedAt": "2026-09-27T20:48:25.084Z",
+  "totalFiles": 27,
+  "totalRules": 109,
+  "activeRules": 96,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -2690,7 +2690,11 @@
         "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
         "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
         "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
-        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**"
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
       ],
       "keywords": [
         "dTenants",
@@ -2740,11 +2744,18 @@
         "readonly-property-semantics",
         "sanitizeRecord",
         "contrato público de escritura",
-        "public write contract"
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-002": {
       "id": "BR-IAM-ACCOUNT-002",
@@ -2779,7 +2790,11 @@
         "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
         "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
         "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
-        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**"
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
       ],
       "keywords": [
         "dTenants",
@@ -2829,11 +2844,18 @@
         "readonly-property-semantics",
         "sanitizeRecord",
         "contrato público de escritura",
-        "public write contract"
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-003": {
       "id": "BR-IAM-ACCOUNT-003",
@@ -2868,7 +2890,11 @@
         "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
         "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
         "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
-        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**"
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
       ],
       "keywords": [
         "dTenants",
@@ -2918,11 +2944,18 @@
         "readonly-property-semantics",
         "sanitizeRecord",
         "contrato público de escritura",
-        "public write contract"
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-004": {
       "id": "BR-IAM-ACCOUNT-004",
@@ -2957,7 +2990,11 @@
         "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
         "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
         "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
-        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**"
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
       ],
       "keywords": [
         "dTenants",
@@ -3007,11 +3044,118 @@
         "readonly-property-semantics",
         "sanitizeRecord",
         "contrato público de escritura",
-        "public write contract"
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-16"
+      "last_updated": "2026-09-27"
+    },
+    "BR-IAM-ACCOUNT-005": {
+      "id": "BR-IAM-ACCOUNT-005",
+      "title": "Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona",
+      "filePath": "cliter/iam/business-rules/account.md",
+      "bounded_contexts": [
+        "iam",
+        "o-auth"
+      ],
+      "aggregates": [
+        "iam/account",
+        "iam/tenant",
+        "iam/tenant-account",
+        "o-auth/application"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
+        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
+        "backend/src/@app/o-auth/flows/application/create-token/services/**",
+        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
+        "cliter/iam/account.aurora.yaml",
+        "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
+        "backend/src/@app/iam/account/domain/iam-account.field-schema.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts",
+        "backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
+        "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
+        "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
+        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
+      ],
+      "keywords": [
+        "dTenants",
+        "hasAddChildTenants",
+        "alcance de tenants",
+        "tenant scope",
+        "subárbol",
+        "subtree",
+        "escalada de privilegios",
+        "privilege escalation",
+        "iamResolveAccountTenants",
+        "adopción de huérfanos",
+        "orphan adoption",
+        "re-parentar",
+        "re-parenting",
+        "refreshTenants",
+        "membresía directa",
+        "direct membership",
+        "dPermissions",
+        "permisos denormalizados",
+        "denormalized permissions",
+        "emisión de token",
+        "token issuance",
+        "recompute",
+        "recálculo de permisos",
+        "permission refresh",
+        "write-only-if-changed",
+        "fail-soft",
+        "snapshot",
+        "iamCreatePermissionsFromRoles",
+        "IAccountLoader",
+        "IamAccountLoaderAdapter",
+        "orphan key",
+        "clave huérfana",
+        "tipo de cuenta inmutable",
+        "immutable account type",
+        "USER vs SERVICE",
+        "cuenta de servicio",
+        "service account",
+        "fila de usuario huérfana",
+        "orphan user row",
+        "columnas derivadas",
+        "derived columns",
+        "solo lectura",
+        "readonly",
+        "dApplicationCodes",
+        "readonly-property-semantics",
+        "sanitizeRecord",
+        "contrato público de escritura",
+        "public write contract",
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ROLE-001": {
       "id": "BR-IAM-ROLE-001",
@@ -3164,6 +3308,40 @@
         "redirectURL",
         "impersonación",
         "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-27"
+    },
+    "BR-IAM-TENANT-001": {
+      "id": "BR-IAM-TENANT-001",
+      "title": "Un tenant con `managedBy` informado solo lo modifica o borra el módulo que lo gestiona",
+      "filePath": "cliter/iam/business-rules/tenant.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/tenant"
+      ],
+      "paths": [
+        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+        "backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts",
+        "backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts",
+        "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
+        "backend/src/@app/iam/tenant/application/delete/iam-delete-tenants.handler.ts",
+        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts",
+        "cliter/iam/tenant.aurora.yaml"
+      ],
+      "keywords": [
+        "managedBy",
+        "managed_by",
+        "registro gestionado",
+        "managed record",
+        "iamAssertManagedRecordWritable",
+        "iamForeignManagedWhere",
+        "iamCallerManagedBy",
+        "business-partner-portal"
       ],
       "state": "active",
       "severity": "blocking",
@@ -5998,9 +6176,11 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
+      "BR-IAM-TENANT-001",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002"
     ],
@@ -6026,6 +6206,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
       "BR-OAUTH-APPLICATION-001",
@@ -6165,6 +6346,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -6191,6 +6373,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-OAUTH-APPLICATION-001"
     ],
     "o-auth/client": [
@@ -6276,13 +6459,16 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
     ],
     "iam/tenant-account": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
@@ -6676,7 +6862,8 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "alcance de tenant": [
       "BR-BPP-003",
@@ -8079,7 +8266,8 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "migración idempotente": [
       "BR-HUB-APP-001",
@@ -8162,6 +8350,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-REPORT-001",
       "BR-REPORT-002",
       "BR-REPORT-003",
@@ -8181,31 +8370,36 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "alcance de tenants": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "subárbol": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "subtree": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "escalada de privilegios": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -8215,6 +8409,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -8223,235 +8418,330 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "adopción de huérfanos": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "orphan adoption": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "re-parentar": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "re-parenting": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "refreshtenants": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "membresía directa": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "direct membership": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "permisos denormalizados": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "denormalized permissions": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "emisión de token": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "token issuance": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "recompute": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "recálculo de permisos": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "permission refresh": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "write-only-if-changed": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "fail-soft": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "snapshot": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "iamcreatepermissionsfromroles": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "iaccountloader": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "iamaccountloaderadapter": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "orphan key": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "tipo de cuenta inmutable": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "immutable account type": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "user vs service": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "cuenta de servicio": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "service account": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "fila de usuario huérfana": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "orphan user row": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "columnas derivadas": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "derived columns": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "solo lectura": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "readonly": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "dapplicationcodes": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "readonly-property-semantics": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "sanitizerecord": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "contrato público de escritura": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
     ],
     "public write contract": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005"
+    ],
+    "managedby": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
+    ],
+    "managed_by": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
+    ],
+    "registro gestionado": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
+    ],
+    "managed record": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
+    ],
+    "iamassertmanagedrecordwritable": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
+    ],
+    "iamforeignmanagedwhere": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
+    ],
+    "iamcallermanagedby": [
+      "BR-IAM-ACCOUNT-001",
+      "BR-IAM-ACCOUNT-002",
+      "BR-IAM-ACCOUNT-003",
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ACCOUNT-005",
+      "BR-IAM-TENANT-001"
     ],
     "iam.sudo": [
       "BR-IAM-ROLE-001",
@@ -8548,6 +8838,9 @@
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003"
+    ],
+    "business-partner-portal": [
+      "BR-IAM-TENANT-001"
     ],
     "campos sensibles": [
       "BR-IAM-USER-001",
@@ -10903,7 +11196,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10912,7 +11206,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10921,7 +11216,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10931,6 +11227,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
         "BR-OAUTH-AUTHCODE-001",
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
@@ -10944,7 +11241,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10953,7 +11251,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10962,7 +11261,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10971,7 +11271,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10980,7 +11281,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10989,7 +11291,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -10998,7 +11301,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -11007,7 +11311,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -11016,7 +11321,9 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-TENANT-001"
       ]
     },
     {
@@ -11025,7 +11332,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -11034,7 +11342,9 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-TENANT-001"
       ]
     },
     {
@@ -11043,7 +11353,9 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-TENANT-001"
       ]
     },
     {
@@ -11052,7 +11364,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -11061,7 +11374,8 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -11070,7 +11384,50 @@
         "BR-IAM-ACCOUNT-001",
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
-        "BR-IAM-ACCOUNT-004"
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-TENANT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts",
+      "ruleIds": [
+        "BR-IAM-ACCOUNT-001",
+        "BR-IAM-ACCOUNT-002",
+        "BR-IAM-ACCOUNT-003",
+        "BR-IAM-ACCOUNT-004",
+        "BR-IAM-ACCOUNT-005",
+        "BR-IAM-TENANT-001"
       ]
     },
     {
@@ -11167,6 +11524,24 @@
         "BR-IAM-ROLE-001",
         "BR-IAM-ROLE-002",
         "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/tenant/application/delete/iam-delete-tenant-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-TENANT-001"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/tenant/application/delete/iam-delete-tenants.handler.ts",
+      "ruleIds": [
+        "BR-IAM-TENANT-001"
+      ]
+    },
+    {
+      "pattern": "cliter/iam/tenant.aurora.yaml",
+      "ruleIds": [
+        "BR-IAM-TENANT-001"
       ]
     },
     {
