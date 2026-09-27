@@ -36,14 +36,14 @@ Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-
 
 Runner: `pnpm --filter aurora-front test --include=src/app/domains/admin/apps/production-planning/production-dashboard/**/*.spec.ts --watch=false`
 
-- [ ] 5.1 RED — in `production-dashboard-socket.service.spec.ts` (with `io` mocked): `auth` is a function; invoking it twice after changing the `TokenStore` token yields the current token each time. Verify it fails.
-- [ ] 5.2 GREEN — pass `auth: (cb) => cb({ token })` reading `TokenStore.accessToken()` and recording `identityGeneration()` for the attempt (design D7). Verify 5.1 passes.
-- [ ] 5.3 RED — recovery: `connect_error` `unauthorized` calls `SessionRecoveryCoordinatorService.recoverForOperation` once with the attempt's generation; `'retry'` → `socket.connect()` called; `'terminate'` → socket disconnected and no further `connect()`; a second `unauthorized` after a `'retry'` → no second coordinator call and the socket stops; a successful `connect` between them resets the guard; a non-`unauthorized` `connect_error` → coordinator not called. Verify it fails.
-- [ ] 5.4 GREEN — implement the `connect_error` handling and loop guard, importing `TokenStore` and `SessionRecoveryCoordinatorService` from `@aurora` (HR-BARRELS-004); update the service JSDoc. Verify 5.3 passes.
+- [x] 5.1 RED — in `production-dashboard-socket.service.spec.ts` (with `io` mocked): `auth` is a function; invoking it twice after changing the `TokenStore` token yields the current token each time. Verify it fails.
+- [x] 5.2 GREEN — pass `auth: (cb) => cb({ token })` reading `TokenStore.accessToken()` and recording `identityGeneration()` for the attempt (design D7). Verify 5.1 passes.
+- [x] 5.3 RED — recovery: `connect_error` `unauthorized` calls `SessionRecoveryCoordinatorService.recoverForOperation` once with the attempt's generation; `'retry'` → `socket.connect()` called; `'terminate'` → socket disconnected and no further `connect()`; a second `unauthorized` after a `'retry'` → no second coordinator call and the socket stops; a successful `connect` between them resets the guard; a non-`unauthorized` `connect_error` → coordinator not called. Verify it fails.
+- [x] 5.4 GREEN — implement the `connect_error` handling and loop guard, importing `TokenStore` and `SessionRecoveryCoordinatorService` from `@aurora` (HR-BARRELS-004); update the service JSDoc. Verify 5.3 passes.
 
 ## 6. Documentation
 
-- [ ] 6.1 Update the "Realtime — gateway `production-dashboard`" section of `cliter/production-planning/CONTEXT.md` to the present state: handshake rejected in a namespace middleware with `unauthorized`, refresh of every connected account on the listed trigger events, client recovery through the session-recovery coordinator. Verify the section no longer mentions `notifyPositionChange(accountIds)`.
+- [x] 6.1 Update the "Realtime — gateway `production-dashboard`" section of `cliter/production-planning/CONTEXT.md` to the present state: handshake rejected in a namespace middleware with `unauthorized`, refresh of every connected account on the listed trigger events, client recovery through the session-recovery coordinator. Verify the section no longer mentions `notifyPositionChange(accountIds)`.
 
 ## 7. Spec conformity (fresh context, read-only verifier)
 
