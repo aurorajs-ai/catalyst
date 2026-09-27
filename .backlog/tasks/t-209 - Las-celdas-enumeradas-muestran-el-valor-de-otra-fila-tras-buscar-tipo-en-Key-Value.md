@@ -3,10 +3,10 @@ id: T-209
 title: >-
   Las celdas enumeradas muestran el valor de otra fila tras buscar (tipo en
   Key-Value)
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-27 17:11'
-updated_date: '2026-09-27 17:16'
+updated_date: '2026-09-27 17:49'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
