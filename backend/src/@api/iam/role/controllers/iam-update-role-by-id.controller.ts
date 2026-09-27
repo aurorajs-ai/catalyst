@@ -2,10 +2,17 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
+import { IamAccount } from '@api/graphql.js';
 import { IamRoleDto, IamUpdateRoleByIdDto } from '@api/iam/role/index.js';
 import { IamUpdateRoleByIdHandler } from '@app/iam/role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import {
+  Auditing,
+  AuditingMeta,
+  CurrentAccount,
+  QueryStatement,
+  Timezone,
+} from '@aurorajs.dev/core-back';
 import { Body, Controller, Put } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
@@ -20,11 +27,12 @@ export class IamUpdateRoleByIdController {
   @ApiOkResponse({ description: 'The record has been successfully updated.', type: IamRoleDto })
   async main(
     @Body() payload: IamUpdateRoleByIdDto,
+    @CurrentAccount() currentAccount: IamAccount,
     @Body('constraint') constraint?: QueryStatement,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ) {
-    return await this.handler.main(payload, constraint, {
+    return await this.handler.main(payload, currentAccount, constraint, {
       timezone,
       repositoryOptions: { auditing },
     });
