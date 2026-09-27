@@ -117,6 +117,17 @@ export class ToolsKeyValueConfigService {
     }
   }
 
+  /**
+   * Invalidate the cache entry for `key`, regardless of whether it is currently
+   * cached. Called by every write path that does not itself repopulate the
+   * cache (update/delete) so the next `getKeyValue()` call falls through to
+   * the DB and reads the current row. Deleting a non-existent cache entry is
+   * a no-op, so this needs no `isCached` guard.
+   */
+  async invalidateCache(key: string): Promise<void> {
+    await this.cacheManager.del(this.buildCacheKey(key));
+  }
+
   // ─── Private helpers ───────────────────────────────────────────────────────
 
   private buildCacheKey(key: string): string {
