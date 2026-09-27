@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-25T20:54:15.442Z",
+  "generatedAt": "2026-09-27T08:21:13.115Z",
   "totalFiles": 26,
-  "totalRules": 105,
-  "activeRules": 92,
+  "totalRules": 106,
+  "activeRules": 93,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -3021,7 +3021,9 @@
         "iam"
       ],
       "aggregates": [
-        "iam/role"
+        "iam/role",
+        "iam/permission",
+        "iam/account"
       ],
       "paths": [
         "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
@@ -3031,9 +3033,18 @@
         "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
         "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
         "frontend/src/app/domains/auth/sign-in/login-form.ts",
-        "cliter/iam/role.aurora.yaml"
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
       ],
       "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
         "defaultRedirection",
         "redirección predeterminada",
         "default redirection",
@@ -3052,7 +3063,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ROLE-002": {
       "id": "BR-IAM-ROLE-002",
@@ -3062,7 +3073,9 @@
         "iam"
       ],
       "aggregates": [
-        "iam/role"
+        "iam/role",
+        "iam/permission",
+        "iam/account"
       ],
       "paths": [
         "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
@@ -3072,9 +3085,18 @@
         "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
         "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
         "frontend/src/app/domains/auth/sign-in/login-form.ts",
-        "cliter/iam/role.aurora.yaml"
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
       ],
       "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
         "defaultRedirection",
         "redirección predeterminada",
         "default redirection",
@@ -3093,7 +3115,59 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-27"
+    },
+    "BR-IAM-ROLE-003": {
+      "id": "BR-IAM-ROLE-003",
+      "title": "Nadie concede un permiso que no tiene al escribir roles o permisos",
+      "filePath": "cliter/iam/business-rules/role.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/role",
+        "iam/permission",
+        "iam/account"
+      ],
+      "paths": [
+        "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
+        "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
+        "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
+        "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
+        "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
+        "frontend/src/app/domains/auth/sign-in/login-form.ts",
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
+      ],
+      "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
+        "defaultRedirection",
+        "redirección predeterminada",
+        "default redirection",
+        "landing route",
+        "ruta de aterrizaje",
+        "hasHiddenVerticalNavigation",
+        "navegación vertical oculta",
+        "vertical navigation",
+        "sidebar",
+        "barra lateral",
+        "materialización de sesión",
+        "session materialization",
+        "redirectURL",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-USER-001": {
       "id": "BR-IAM-USER-001",
@@ -5885,6 +5959,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002"
     ],
@@ -6047,7 +6122,10 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "o-auth/application": [
       "BR-HUB-APP-001",
@@ -6147,7 +6225,10 @@
       "BR-HUB-APP-014",
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+      "BR-HUB-APP-017",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "iam/tenant": [
       "BR-IAM-ACCOUNT-001",
@@ -6163,7 +6244,8 @@
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "iam/user": [
       "BR-IAM-USER-001",
@@ -8080,13 +8162,19 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "privilege escalation": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "iamresolveaccounttenants": [
       "BR-IAM-ACCOUNT-001",
@@ -8322,61 +8410,90 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004"
     ],
+    "iam.sudo": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
+    ],
+    "conceder permisos": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
+    ],
+    "grant permissions": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
+    ],
     "defaultredirection": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "redirección predeterminada": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "default redirection": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "landing route": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "ruta de aterrizaje": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "hashiddenverticalnavigation": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "navegación vertical oculta": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "vertical navigation": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "sidebar": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "barra lateral": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "materialización de sesión": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "session materialization": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "redirecturl": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "impersonación": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003"
@@ -8384,6 +8501,7 @@
     "impersonation": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003"
@@ -10892,56 +11010,96 @@
       "pattern": "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/auth/sign-in/login-form.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "cliter/iam/role.aurora.yaml",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {

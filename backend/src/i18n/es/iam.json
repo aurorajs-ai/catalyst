@@ -13,6 +13,8 @@
         "uniqueUsername": "El nombre de usuario {username} ya está en uso",
         "uniqueCode": "El código {code} ya está en uso",
         "insufficientPermissions": "No tiene permisos suficientes para asignar estos roles",
+        "insufficientRolePermissions": "No tiene permisos suficientes para conceder estos permisos al rol",
+        "insufficientPermissionGrant": "No tiene permisos suficientes para conceder este permiso",
         "insufficientTenantScope": "No tiene permisos suficientes para asignar estos tenants",
         "userBlockRequired": "El bloque de usuario es obligatorio para cuentas de tipo USER",
         "typeImmutable": "El tipo de la cuenta no se puede modificar una vez creada (actual: {type})",
