@@ -1,12 +1,8 @@
 /**
- * T-201: the tenant dialog must read-lock a managed tenant (managedBy != null). The dialog's
- * own read-only wiring (`[locked]`, notice, no Save) is a declarative template binding on
- * `dialogIsManaged()` — this spec proves the computed derives correctly from the loaded
- * record, the same convention `production-order-position-list.component.spec.ts` uses for this
- * class of component (list + dialog + data-table): the full template is never rendered here
- * (no `detectChanges`) because `usePaginatedDataTable`/`useAggregateShell` need a live GraphQL
- * round trip and a `ResizeObserver` to render their data-table shell, which the existing sibling
- * specs mock at the METHOD/computed level, not via DOM assertions.
+ * T-201: the tenant dialog must read-lock a managed tenant (managedBy != null). The first
+ * describe proves `dialogIsManaged()` derives from the loaded record; the second renders the
+ * real edit dialog (read from the CDK overlay container, because Spartan's dialog portals its
+ * content to `document.body`) and asserts the template wiring on it.
  */
 import { OverlayContainer } from '@angular/cdk/overlay';
 import '@angular/compiler';
