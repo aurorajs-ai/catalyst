@@ -4,7 +4,7 @@ title: El panel del operador muestra los eventos de todos sus lotes vivos
 status: In Progress
 assignee: []
 created_date: '2026-09-25 23:23'
-updated_date: '2026-09-27 15:51'
+updated_date: '2026-09-27 16:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -34,20 +34,34 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Al entrar en production-dashboard se ven los eventos en curso y los finalizados en las últimas 72 h de todos los lotes vivos del operador, sin elegir lote
-- [ ] #2 Elegir un lote no filtra la lista de eventos; solo fija el lote sobre el que se crea un evento
-- [ ] #3 Cuando un lote sale del socket (cerrado por un perfil administrativo), sus eventos desaparecen del listado del operador
-- [ ] #4 Cada tarjeta muestra el producto y el código de su propio lote
-- [ ] #5 BR-PROD-EVENT-002 está documentada en cliter/production-planning/business-rules/production-order-position-event.md y pnpm br:validate pasa
+- [x] #1 Al entrar en production-dashboard se ven los eventos en curso y los finalizados en las últimas 72 h de todos los lotes vivos del operador, sin elegir lote
+- [x] #2 Elegir un lote no filtra la lista de eventos; solo fija el lote sobre el que se crea un evento
+- [x] #3 Cuando un lote sale del socket (cerrado por un perfil administrativo), sus eventos desaparecen del listado del operador
+- [x] #4 Cada tarjeta muestra el producto y el código de su propio lote
+- [x] #5 BR-PROD-EVENT-002 está documentada en cliter/production-planning/business-rules/production-order-position-event.md y pnpm br:validate pasa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de criterios (rama task/T-203, rebasada sobre main el 2026-09-27):
+- #1: production-dashboard.component.ts, effect sobre liveIdsKey que llama a refreshEvents() al entrar; buildDashboardEventsConstraint en production-dashboard.derive.ts consulta IN(ids vivos) con ventana de 72 h o endAt nulo.
+- #2: selectBatch ya no llama a refreshEvents(); onCreateEvent usa selectedBatch solo como destino; event-list se pinta sin la entrada batch.
+- #3: el cambio del conjunto de ids vivos relanza refreshEvents con el conjunto reducido; conjunto vacio = lista vacia sin consulta; specs de production-dashboard.component.spec.ts lo cubren. disconnect() del servicio del socket vacia positions (commit 1b46f0601) para que el siguiente operador no consulte los lotes del anterior.
+- #4: event-list.component.ts resuelve producto y codigo desde event.productionOrderPosition; el fragment de evento anade productionOrderHeader.product.
+- #5: BR-PROD-EVENT-002 en cliter/production-planning/business-rules/production-order-position-event.md; pnpm br:validate: 26 archivos, 0 errores, 0 warnings.
+Verificacion: tests acotados 4 ficheros / 45 tests en verde; Prettier limpio en el diff salvo aurora.types.ts (codegen, tampoco cumple en main); hr:lint-barrels sin violaciones en el diff. Revision: judgment-day (un juez) con conformidad 5/5 y un aviso real verificado y corregido, re-juicio aprobado; /code-review medium sin hallazgos.
+
+PR abierto: https://github.com/avvale/aurora-catalyst/pull/332
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
