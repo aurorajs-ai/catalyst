@@ -1,8 +1,11 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
   viewChild,
   type OnDestroy,
   type OnInit,
@@ -24,6 +27,9 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { hlm } from '@spartan-ng/helm/utils';
+import type { Subscription } from 'rxjs';
 import {
   FinishEventFlowService,
   GramsToKgPipe,
@@ -57,11 +63,13 @@ import { EventListComponent } from './event-list.component';
     }),
   ],
   imports: [
+    NgTemplateOutlet,
     TranslocoDirective,
     NgIcon,
     HlmButtonImports,
     HlmInputImports,
     HlmAlertDialogImports,
+    HlmSheetImports,
     GramsToKgPipe,
     StatusBadge,
     BatchDetailSheetComponent,
@@ -75,8 +83,8 @@ import { EventListComponent } from './event-list.component';
       [class]="containerClass"
     >
       <!-- Page header — same icon+title+subtitle pattern as every screen -->
-      <div class="mb-2 flex items-center justify-between">
-        <div>
+      <div class="mb-2 flex items-center justify-between gap-4">
+        <div class="hidden md:block">
           <h1 class="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <ng-icon
               name="lucideKanbanSquare"
@@ -88,8 +96,20 @@ import { EventListComponent } from './event-list.component';
             {{ t('production-planning.dashboard.Subtitle') }}
           </p>
         </div>
+        <!-- Mobile: the batch list lives in a sheet so the events take the whole screen -->
+        <button
+          class="min-w-0 px-4 md:hidden"
+          hlmBtn
+          variant="outline"
+          (click)="batchSheetOpen.set(true)"
+        >
+          <ng-icon name="lucidePanelLeftOpen" />
+          <span class="truncate text-xs">
+            {{ selectedBatch()?.code ?? t('production-planning.dashboard.Batches') }}
+          </span>
+        </button>
         <div
-          class="flex shrink-0 items-center gap-1.5 text-sm"
+          class="ml-auto flex shrink-0 items-center gap-1.5 text-sm"
           [class.text-muted-foreground]="!socket.connected()"
         >
           <ng-icon [name]="socket.connected() ? 'lucideWifi' : 'lucideWifiOff'" />
@@ -101,10 +121,69 @@ import { EventListComponent } from './event-list.component';
         </div>
       </div>
 
+      <ng-template #batchList>
+        <div class="border-b p-3">
+          <div class="relative">
+            <ng-icon
+              name="lucideSearch"
+              class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-sm"
+            />
+            <input
+              class="pl-8"
+              [placeholder]="t('production-planning.dashboard.SearchBatch')"
+              [value]="searchQuery()"
+              hlmInput
+              (input)="searchQuery.set($any($event.target).value)"
+            />
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+          @for (position of filteredPositions(); track position.id) {
+            <button
+              class="hover:bg-muted/60 flex w-full items-center gap-3 border-b px-4 py-4 text-left"
+              [class.bg-muted]="selectedBatch()?.id === position.id"
+              (click)="selectBatch(position)"
+            >
+              <span
+                class="bg-muted text-muted-foreground flex size-14 shrink-0 items-center justify-center rounded-full text-center text-xs font-semibold"
+              >
+                {{ position.totalEstimatedWeight | gramsToKg }} kg
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-base font-semibold">{{ position.code }}</span>
+                <span class="text-muted-foreground block truncate text-sm">
+                  {{ position.productionOrderHeader?.product?.name }}
+                </span>
+                @if (position.batch) {
+                  <span class="text-muted-foreground block truncate text-xs">
+                    {{ t('production-planning.dashboard.Batch') }}: {{ position.batch }}
+                  </span>
+                }
+              </span>
+              @if (position.status) {
+                <au-status-badge
+                  [status]="position.status"
+                  [colors]="statusColors"
+                  prefix="production-planning.production-order-position.Status"
+                />
+              }
+            </button>
+          } @empty {
+            <div class="text-muted-foreground flex flex-col items-center py-12 text-sm">
+              <ng-icon
+                name="lucideClipboardList"
+                class="mb-2 text-4xl opacity-40"
+              />
+              {{ t('production-planning.dashboard.NoBatches') }}
+            </div>
+          }
+        </div>
+      </ng-template>
+
       <div class="flex overflow-hidden rounded-lg border">
         <!-- Collapsed batch-list toggle rail -->
         @if (!batchListOpen()) {
-          <div class="flex shrink-0 flex-col items-center border-r p-2">
+          <div class="hidden shrink-0 flex-col items-center border-r p-2 md:flex">
             <button
               hlmBtn
               variant="ghost"
@@ -118,7 +197,7 @@ import { EventListComponent } from './event-list.component';
 
         <!-- LEFT: batch list -->
         @if (batchListOpen()) {
-          <div class="flex w-80 shrink-0 flex-col border-r">
+          <div class="hidden w-80 shrink-0 flex-col border-r md:flex">
             <div class="flex items-center gap-2 border-b p-3">
               <button
                 hlmBtn
@@ -130,88 +209,36 @@ import { EventListComponent } from './event-list.component';
               </button>
               <span class="font-semibold">{{ t('production-planning.dashboard.Batches') }}</span>
             </div>
-            <div class="border-b p-3">
-              <div class="relative">
-                <ng-icon
-                  name="lucideSearch"
-                  class="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-sm"
-                />
-                <input
-                  class="pl-8"
-                  [placeholder]="t('production-planning.dashboard.SearchBatch')"
-                  hlmInput
-                  (input)="searchQuery.set($any($event.target).value)"
-                />
-              </div>
-            </div>
-            <div class="flex-1 overflow-y-auto">
-              @for (position of filteredPositions(); track position.id) {
-                <button
-                  class="hover:bg-muted/60 flex w-full items-center gap-3 border-b px-4 py-4 text-left"
-                  [class.bg-muted]="selectedBatch()?.id === position.id"
-                  (click)="selectBatch(position)"
-                >
-                  <span
-                    class="bg-muted text-muted-foreground flex size-14 shrink-0 items-center justify-center rounded-full text-center text-xs font-semibold"
-                  >
-                    {{ position.totalEstimatedWeight | gramsToKg }} kg
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate text-base font-semibold">{{ position.code }}</span>
-                    <span class="text-muted-foreground block truncate text-sm">
-                      {{ position.productionOrderHeader?.product?.name }}
-                    </span>
-                    @if (position.batch) {
-                      <span class="text-muted-foreground block truncate text-xs">
-                        {{ t('production-planning.dashboard.Batch') }}: {{ position.batch }}
-                      </span>
-                    }
-                  </span>
-                  @if (position.status) {
-                    <au-status-badge
-                      [status]="position.status"
-                      [colors]="statusColors"
-                      prefix="production-planning.production-order-position.Status"
-                    />
-                  }
-                </button>
-              } @empty {
-                <div class="text-muted-foreground flex flex-col items-center py-12 text-sm">
-                  <ng-icon
-                    name="lucideClipboardList"
-                    class="mb-2 text-4xl opacity-40"
-                  />
-                  {{ t('production-planning.dashboard.NoBatches') }}
-                </div>
-              }
-            </div>
+            <ng-container [ngTemplateOutlet]="batchList" />
           </div>
         }
 
-        <!-- CENTER: events of the selected batch -->
+        <!-- CENTER: events of ALL the operator's live batches (BR-PROD-EVENT-002) — selecting a batch does not filter this list -->
         <div class="min-h-[60vh] flex-1 overflow-hidden">
-          @if (selectedBatch()) {
-            <production-planning-event-list
-              [batch]="selectedBatch()"
-              [events]="events()"
-              (finishRequested)="onFinishEvent($event)"
-              (deleteRequested)="requestDeleteEvent($event)"
-            />
-          } @else {
-            <div
-              class="text-muted-foreground flex h-full flex-col items-center justify-center py-24"
-            >
-              <ng-icon
-                name="lucideClipboardList"
-                class="mb-3 text-6xl opacity-40"
-              />
-              <p class="text-xl font-semibold">
-                {{ t('production-planning.dashboard.SelectABatch') }}
-              </p>
-            </div>
-          }
+          <production-planning-event-list
+            [events]="events()"
+            (finishRequested)="onFinishEvent($event)"
+            (deleteRequested)="requestDeleteEvent($event)"
+          />
         </div>
       </div>
+
+      <!-- Batch list sheet (mobile) -->
+      <hlm-sheet
+        [state]="batchSheetOpen() ? 'open' : 'closed'"
+        side="left"
+        (closed)="batchSheetOpen.set(false)"
+      >
+        <hlm-sheet-content
+          *hlmSheetPortal="let ctx"
+          class="flex w-full flex-col gap-0 p-0"
+        >
+          <hlm-sheet-header class="border-b">
+            <h2 hlmSheetTitle>{{ t('production-planning.dashboard.Batches') }}</h2>
+          </hlm-sheet-header>
+          <ng-container [ngTemplateOutlet]="batchList" />
+        </hlm-sheet-content>
+      </hlm-sheet>
 
       <!-- Batch detail sheet (left) -->
       <production-planning-batch-detail-sheet
@@ -273,7 +300,8 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
   private readonly transloco = inject(TranslocoService);
   protected readonly socket = inject(ProductionDashboardSocketService);
 
-  protected readonly containerClass = listContainerClass('standalone');
+  // No side padding on mobile: the layout's own gutter is enough, the events need the width.
+  protected readonly containerClass = hlm(listContainerClass('standalone'), 'px-0');
   protected readonly statusColors = PRODUCTION_ORDER_STATUS_COLORS;
   protected readonly resolvedData = this.route.snapshot.data[
     'data'
@@ -284,11 +312,15 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
   protected readonly events = signal<DashboardPositionEvent[]>([]);
   protected readonly processes = signal<DashboardProcess[]>([]);
   protected readonly batchListOpen = signal(true);
+  protected readonly batchSheetOpen = signal(false);
   protected readonly batchDetailOpen = signal(false);
   protected readonly eventFormOpen = signal(false);
   protected readonly eventPendingDelete = signal<DashboardPositionEvent | null>(null);
 
   private readonly deleteDialog = viewChild(HlmAlertDialog);
+
+  /** In-flight `getEventsForPositions` request, so a late response for a stale id set can never overwrite a newer one. */
+  private eventsSubscription: Subscription | undefined;
 
   private readonly breadcrumb = useBreadcrumbs([
     { translation: 'navigation.ProductionPlanning' },
@@ -318,6 +350,28 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     parsePositionEquipments(this.selectedBatch()?.equipments),
   );
 
+  /** All the operator's live position ids (unfiltered by the search box) — the event-list scope (BR-PROD-EVENT-002). */
+  private readonly liveIds = computed(() => this.socket.positions().map((position) => position.id));
+
+  /**
+   * Stable string key for the CURRENT SET of live ids. A `computed()` only
+   * propagates to its consumers when its VALUE changes (`===`), so an effect
+   * reading this key re-runs on a set change (a position joining/leaving the
+   * socket feed) but not on every field-only `positions:refresh` push.
+   */
+  private readonly liveIdsKey = computed(() => [...this.liveIds()].sort().join('|'));
+
+  constructor() {
+    effect(() => {
+      this.liveIdsKey();
+      // The effect must re-run ONLY on a set change (liveIdsKey, tracked above) —
+      // refreshEvents() also reads liveIds() to build the query, and that read
+      // must NOT be tracked, or every `positions:refresh` push (a new array,
+      // same set) would re-trigger this effect too.
+      untracked(() => this.refreshEvents());
+    });
+  }
+
   ngOnInit(): void {
     this.socket.connect();
   }
@@ -326,11 +380,12 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     this.socket.disconnect();
   }
 
+  /** Fixes which batch a new event is created on — it does NOT filter the event list (BR-PROD-EVENT-002). */
   protected selectBatch(position: DashboardPosition): void {
     this.selectedBatch.set(position);
+    this.batchSheetOpen.set(false);
     this.eventFormOpen.set(false);
     this.batchDetailOpen.set(true);
-    this.refreshEvents();
   }
 
   protected openEventForm(): void {
@@ -390,14 +445,21 @@ export default class ProductionDashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Reloads the events of ALL the operator's live positions (BR-PROD-EVENT-002).
+   * With none, skips the query and clears the list. Cancels any in-flight request
+   * first — otherwise a late response for a stale id set could overwrite a newer one.
+   */
   private refreshEvents(): void {
-    const positionId = this.selectedBatch()?.id;
-    if (!positionId) {
+    this.eventsSubscription?.unsubscribe();
+    const positionIds = this.liveIds();
+    if (positionIds.length === 0) {
+      this.eventsSubscription = undefined;
       this.events.set([]);
       return;
     }
-    this.dashboardService
-      .getEventsForPosition(positionId)
+    this.eventsSubscription = this.dashboardService
+      .getEventsForPositions(positionIds)
       .subscribe((events) => this.events.set(events));
   }
 }

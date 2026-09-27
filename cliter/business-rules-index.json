@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-25T10:07:07.020Z",
+  "generatedAt": "2026-09-27T16:39:43.505Z",
   "totalFiles": 26,
-  "totalRules": 102,
-  "activeRules": 89,
+  "totalRules": 107,
+  "activeRules": 94,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -668,6 +668,42 @@
     "BR-DASHBOARD-LAYOUT-001": {
       "id": "BR-DASHBOARD-LAYOUT-001",
       "title": "Un `DashboardLayout` pertenece a una account XOR a un role: propietario único, nunca ambos ni ninguno",
+      "filePath": "cliter/dashboard/business-rules/layout.md",
+      "bounded_contexts": [
+        "dashboard"
+      ],
+      "aggregates": [
+        "dashboard/layout"
+      ],
+      "paths": [
+        "cliter/dashboard/layout.aurora.yaml",
+        "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
+        "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
+        "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
+        "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts"
+      ],
+      "keywords": [
+        "account XOR role",
+        "accountId roleId",
+        "propietario mutuamente excluyente",
+        "mutually exclusive owner",
+        "invariante de propietario",
+        "owner invariant",
+        "DashboardLayout",
+        "assertXorOwner",
+        "xorOwnerViolation",
+        "BadRequestException",
+        "FKs nullable",
+        "nullable foreign keys",
+        "role-template diferido"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-06-22"
+    },
+    "BR-DASHBOARD-LAYOUT-002": {
+      "id": "BR-DASHBOARD-LAYOUT-002",
+      "title": "El dashboard guarda y devuelve la config de un widget sin interpretarla",
       "filePath": "cliter/dashboard/business-rules/layout.md",
       "bounded_contexts": [
         "dashboard"
@@ -2985,7 +3021,9 @@
         "iam"
       ],
       "aggregates": [
-        "iam/role"
+        "iam/role",
+        "iam/permission",
+        "iam/account"
       ],
       "paths": [
         "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
@@ -2995,9 +3033,18 @@
         "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
         "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
         "frontend/src/app/domains/auth/sign-in/login-form.ts",
-        "cliter/iam/role.aurora.yaml"
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
       ],
       "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
         "defaultRedirection",
         "redirección predeterminada",
         "default redirection",
@@ -3016,7 +3063,7 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ROLE-002": {
       "id": "BR-IAM-ROLE-002",
@@ -3026,7 +3073,9 @@
         "iam"
       ],
       "aggregates": [
-        "iam/role"
+        "iam/role",
+        "iam/permission",
+        "iam/account"
       ],
       "paths": [
         "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
@@ -3036,9 +3085,18 @@
         "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
         "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
         "frontend/src/app/domains/auth/sign-in/login-form.ts",
-        "cliter/iam/role.aurora.yaml"
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
       ],
       "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
         "defaultRedirection",
         "redirección predeterminada",
         "default redirection",
@@ -3057,7 +3115,59 @@
       ],
       "state": "active",
       "severity": "informational",
-      "last_updated": "2026-09-04"
+      "last_updated": "2026-09-27"
+    },
+    "BR-IAM-ROLE-003": {
+      "id": "BR-IAM-ROLE-003",
+      "title": "Nadie concede un permiso que no tiene al escribir roles o permisos",
+      "filePath": "cliter/iam/business-rules/role.md",
+      "bounded_contexts": [
+        "iam"
+      ],
+      "aggregates": [
+        "iam/role",
+        "iam/permission",
+        "iam/account"
+      ],
+      "paths": [
+        "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
+        "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
+        "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
+        "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
+        "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
+        "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
+        "frontend/src/app/domains/auth/sign-in/login-form.ts",
+        "cliter/iam/role.aurora.yaml",
+        "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+        "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+        "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+        "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts"
+      ],
+      "keywords": [
+        "escalada de privilegios",
+        "privilege escalation",
+        "iam.sudo",
+        "conceder permisos",
+        "grant permissions",
+        "defaultRedirection",
+        "redirección predeterminada",
+        "default redirection",
+        "landing route",
+        "ruta de aterrizaje",
+        "hasHiddenVerticalNavigation",
+        "navegación vertical oculta",
+        "vertical navigation",
+        "sidebar",
+        "barra lateral",
+        "materialización de sesión",
+        "session materialization",
+        "redirectURL",
+        "impersonación",
+        "impersonation"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-USER-001": {
       "id": "BR-IAM-USER-001",
@@ -4063,7 +4173,9 @@
       "paths": [
         "backend/src/@app/production-planning/production-order-position-event/**",
         "backend/src/@api/production-planning/production-order-position-event/**",
-        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**"
+        "backend/src/@api/production-planning/production-dashboard/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**"
       ],
       "keywords": [
         "production order position event",
@@ -4073,11 +4185,50 @@
         "create event",
         "crear evento",
         "finish event",
-        "finalizar evento"
+        "finalizar evento",
+        "operator dashboard",
+        "panel del operador",
+        "live positions",
+        "posiciones vivas"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-07-13"
+      "last_updated": "2026-09-26"
+    },
+    "BR-PROD-EVENT-002": {
+      "id": "BR-PROD-EVENT-002",
+      "title": "Alcance del panel del operador: posiciones vivas, no la seleccionada",
+      "filePath": "cliter/production-planning/business-rules/production-order-position-event.md",
+      "bounded_contexts": [
+        "production-planning"
+      ],
+      "aggregates": [
+        "production-planning/production-order-position-event"
+      ],
+      "paths": [
+        "backend/src/@app/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-order-position-event/**",
+        "backend/src/@api/production-planning/production-dashboard/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-order-position-event/**",
+        "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**"
+      ],
+      "keywords": [
+        "production order position event",
+        "evento de producción",
+        "delete event",
+        "borrar evento",
+        "create event",
+        "crear evento",
+        "finish event",
+        "finalizar evento",
+        "operator dashboard",
+        "panel del operador",
+        "live positions",
+        "posiciones vivas"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-26"
     },
     "BR-PROD-POSITION-001": {
       "id": "BR-PROD-POSITION-001",
@@ -5315,6 +5466,148 @@
       "severity": "blocking",
       "last_updated": "2026-09-25"
     },
+    "BR-REPORT-013": {
+      "id": "BR-REPORT-013",
+      "title": "Un widget de informe no muestra datos con una config inválida",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@app/reporting/shared/**",
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@app/iam/shared/cubes/**",
+        "backend/src/@api/reporting/report/**",
+        "backend/src/@api/iam/iam.module.ts",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report",
+        "ejecución por instancia",
+        "execute by instance",
+        "reportId",
+        "definitionKey",
+        "visibilidad de informe",
+        "report visibility",
+        "operador de filtro",
+        "filter operator",
+        "filtro declarado",
+        "declared filter",
+        "within",
+        "dateRange",
+        "merge de selección",
+        "selection merge",
+        "registro único de cubos",
+        "single cube registry",
+        "forFeature",
+        "forRoot",
+        "cubo huérfano",
+        "orphan report",
+        "caché de ejecución",
+        "execution cache",
+        "lastRunAt",
+        "lastRowCount",
+        "medida ratio",
+        "ratio measure",
+        "NULLIF",
+        "cardinalidad",
+        "cardinality guard"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-25"
+    },
+    "BR-REPORT-014": {
+      "id": "BR-REPORT-014",
+      "title": "Un periodo relativo se resuelve en cada ejecución, en hora local",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@app/reporting/shared/**",
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@app/iam/shared/cubes/**",
+        "backend/src/@api/reporting/report/**",
+        "backend/src/@api/iam/iam.module.ts",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report",
+        "ejecución por instancia",
+        "execute by instance",
+        "reportId",
+        "definitionKey",
+        "visibilidad de informe",
+        "report visibility",
+        "operador de filtro",
+        "filter operator",
+        "filtro declarado",
+        "declared filter",
+        "within",
+        "dateRange",
+        "merge de selección",
+        "selection merge",
+        "registro único de cubos",
+        "single cube registry",
+        "forFeature",
+        "forRoot",
+        "cubo huérfano",
+        "orphan report",
+        "caché de ejecución",
+        "execution cache",
+        "lastRunAt",
+        "lastRowCount",
+        "medida ratio",
+        "ratio measure",
+        "NULLIF",
+        "cardinalidad",
+        "cardinality guard"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-25"
+    },
     "BR-SAP-EVENT-LOG-001": {
       "id": "BR-SAP-EVENT-LOG-001",
       "title": "El registro durable de un evento refleja el número real de intentos de procesamiento y el instante del último intento terminal; el campo `status` es el único discriminador del resultado (procesado vs dead-letter).",
@@ -5654,7 +5947,8 @@
       "BR-COMMON-LANG-002"
     ],
     "dashboard": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "hub": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -5706,6 +6000,7 @@
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003",
       "BR-IAM-USER-001",
       "BR-IAM-USER-002"
     ],
@@ -5761,6 +6056,7 @@
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
       "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002",
       "BR-PROD-POSITION-001",
       "BR-PROD-POSITION-002",
       "BR-PROD-POSITION-003",
@@ -5786,7 +6082,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "sap-integration": [
       "BR-SAP-EVENT-LOG-001"
@@ -5828,7 +6126,8 @@
       "BR-COMMON-LANG-002"
     ],
     "dashboard/layout": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "hub/app-account": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -5865,7 +6164,10 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "o-auth/application": [
       "BR-HUB-APP-001",
@@ -5965,7 +6267,10 @@
       "BR-HUB-APP-014",
       "BR-HUB-APP-015",
       "BR-HUB-APP-016",
-      "BR-HUB-APP-017"
+      "BR-HUB-APP-017",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "iam/tenant": [
       "BR-IAM-ACCOUNT-001",
@@ -5981,7 +6286,8 @@
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "iam/user": [
       "BR-IAM-USER-001",
@@ -6057,7 +6363,8 @@
       "BR-PROD-HEADER-006",
       "BR-PROD-HEADER-007",
       "BR-PROD-HEADER-008",
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "reporting/report-category": [
       "BR-REPORT-CATEGORY-001",
@@ -6078,7 +6385,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
@@ -6696,43 +7005,56 @@
       "BR-COMMON-LANG-002"
     ],
     "account xor role": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "accountid roleid": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "propietario mutuamente excluyente": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "mutually exclusive owner": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "invariante de propietario": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "owner invariant": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "dashboardlayout": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "assertxorowner": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "xorownerviolation": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "badrequestexception": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "fks nullable": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "nullable foreign keys": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "role-template diferido": [
-      "BR-DASHBOARD-LAYOUT-001"
+      "BR-DASHBOARD-LAYOUT-001",
+      "BR-DASHBOARD-LAYOUT-002"
     ],
     "preferencia de launchpad": [
       "BR-HUB-APP-ACCOUNT-001",
@@ -7851,7 +8173,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "hasaddchildtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -7881,13 +8205,19 @@
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "privilege escalation": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
-      "BR-IAM-ACCOUNT-004"
+      "BR-IAM-ACCOUNT-004",
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "iamresolveaccounttenants": [
       "BR-IAM-ACCOUNT-001",
@@ -8123,61 +8453,90 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004"
     ],
+    "iam.sudo": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
+    ],
+    "conceder permisos": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
+    ],
+    "grant permissions": [
+      "BR-IAM-ROLE-001",
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
+    ],
     "defaultredirection": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "redirección predeterminada": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "default redirection": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "landing route": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "ruta de aterrizaje": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "hashiddenverticalnavigation": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "navegación vertical oculta": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "vertical navigation": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "sidebar": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "barra lateral": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "materialización de sesión": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "session materialization": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "redirecturl": [
       "BR-IAM-ROLE-001",
-      "BR-IAM-ROLE-002"
+      "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003"
     ],
     "impersonación": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003"
@@ -8185,6 +8544,7 @@
     "impersonation": [
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
+      "BR-IAM-ROLE-003",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003"
@@ -8695,28 +9055,52 @@
       "BR-PROD-HEADER-008"
     ],
     "production order position event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "evento de producción": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "delete event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "borrar evento": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "create event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "crear evento": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "finish event": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "finalizar evento": [
-      "BR-PROD-EVENT-001"
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "operator dashboard": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "panel del operador": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "live positions": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
+    ],
+    "posiciones vivas": [
+      "BR-PROD-EVENT-001",
+      "BR-PROD-EVENT-002"
     ],
     "production order position": [
       "BR-PROD-POSITION-001",
@@ -8891,7 +9275,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "scoping por tenant": [
       "BR-REPORT-001",
@@ -8905,7 +9291,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "whitelist de cubo": [
       "BR-REPORT-001",
@@ -8919,7 +9307,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cube whitelist": [
       "BR-REPORT-001",
@@ -8933,7 +9323,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "selección": [
       "BR-REPORT-001",
@@ -8947,7 +9339,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "selection": [
       "BR-REPORT-001",
@@ -8961,7 +9355,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "modo cliente": [
       "BR-REPORT-001",
@@ -8975,7 +9371,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "client mode": [
       "BR-REPORT-001",
@@ -8989,7 +9387,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cap de filas": [
       "BR-REPORT-001",
@@ -9003,7 +9403,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "row cap": [
       "BR-REPORT-001",
@@ -9017,7 +9419,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "resultado demasiado amplio": [
       "BR-REPORT-001",
@@ -9031,7 +9435,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "report engine": [
       "BR-REPORT-001",
@@ -9045,7 +9451,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "motor de reportes": [
       "BR-REPORT-001",
@@ -9059,7 +9467,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "ejecución de reporte": [
       "BR-REPORT-001",
@@ -9073,7 +9483,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "report": [
       "BR-REPORT-001",
@@ -9087,7 +9499,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "ejecución por instancia": [
       "BR-REPORT-001",
@@ -9101,7 +9515,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "execute by instance": [
       "BR-REPORT-001",
@@ -9115,7 +9531,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "reportid": [
       "BR-REPORT-001",
@@ -9129,7 +9547,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "definitionkey": [
       "BR-REPORT-001",
@@ -9143,7 +9563,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "visibilidad de informe": [
       "BR-REPORT-001",
@@ -9157,7 +9579,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "report visibility": [
       "BR-REPORT-001",
@@ -9171,7 +9595,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "operador de filtro": [
       "BR-REPORT-001",
@@ -9185,7 +9611,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "filter operator": [
       "BR-REPORT-001",
@@ -9199,7 +9627,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "filtro declarado": [
       "BR-REPORT-001",
@@ -9213,7 +9643,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "declared filter": [
       "BR-REPORT-001",
@@ -9227,7 +9659,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "within": [
       "BR-REPORT-001",
@@ -9241,7 +9675,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "daterange": [
       "BR-REPORT-001",
@@ -9255,7 +9691,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "merge de selección": [
       "BR-REPORT-001",
@@ -9269,7 +9707,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "selection merge": [
       "BR-REPORT-001",
@@ -9283,7 +9723,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "registro único de cubos": [
       "BR-REPORT-001",
@@ -9297,7 +9739,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "single cube registry": [
       "BR-REPORT-001",
@@ -9311,7 +9755,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "forfeature": [
       "BR-REPORT-001",
@@ -9325,7 +9771,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "forroot": [
       "BR-REPORT-001",
@@ -9339,7 +9787,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cubo huérfano": [
       "BR-REPORT-001",
@@ -9353,7 +9803,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "orphan report": [
       "BR-REPORT-001",
@@ -9367,7 +9819,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "caché de ejecución": [
       "BR-REPORT-001",
@@ -9381,7 +9835,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "execution cache": [
       "BR-REPORT-001",
@@ -9395,7 +9851,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "lastrunat": [
       "BR-REPORT-001",
@@ -9409,7 +9867,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "lastrowcount": [
       "BR-REPORT-001",
@@ -9423,7 +9883,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "medida ratio": [
       "BR-REPORT-001",
@@ -9437,7 +9899,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "ratio measure": [
       "BR-REPORT-001",
@@ -9451,7 +9915,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "nullif": [
       "BR-REPORT-001",
@@ -9465,7 +9931,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cardinalidad": [
       "BR-REPORT-001",
@@ -9479,7 +9947,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "cardinality guard": [
       "BR-REPORT-001",
@@ -9493,7 +9963,9 @@
       "BR-REPORT-009",
       "BR-REPORT-010",
       "BR-REPORT-011",
-      "BR-REPORT-012"
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014"
     ],
     "registro durable de eventos": [
       "BR-SAP-EVENT-LOG-001"
@@ -9810,31 +10282,36 @@
     {
       "pattern": "cliter/dashboard/layout.aurora.yaml",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/domain/dashboard-layout.field-schema.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/application/save-my-layout/dashboard-save-my-layout-layout.handler.spec.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
       "pattern": "backend/src/@app/dashboard/layout/infrastructure/drizzle/dashboard-drizzle-layout.schema.ts",
       "ruleIds": [
-        "BR-DASHBOARD-LAYOUT-001"
+        "BR-DASHBOARD-LAYOUT-001",
+        "BR-DASHBOARD-LAYOUT-002"
       ]
     },
     {
@@ -10600,56 +11077,96 @@
       "pattern": "frontend/src/@aurora/modules/authentication/shared/landing-resolver.service.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/authentication/shared/resolve-landing-route.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/authentication/shared/safe-redirect-path.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/@aurora/modules/authentication/shared/current-account.service.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/apps/iam/account/adapters/current-account.adapter.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/admin/layout/sidebar/app-sidebar.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/auth/sign-in/login-form.ts",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
       "pattern": "cliter/iam/role.aurora.yaml",
       "ruleIds": [
         "BR-IAM-ROLE-001",
-        "BR-IAM-ROLE-002"
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/role/application/create/iam-create-role.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/role/application/update/iam-update-role-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/permission/application/create/iam-create-permission.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/iam/permission/application/update/iam-update-permission-by-id.handler.ts",
+      "ruleIds": [
+        "BR-IAM-ROLE-001",
+        "BR-IAM-ROLE-002",
+        "BR-IAM-ROLE-003"
       ]
     },
     {
@@ -11070,6 +11587,7 @@
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
         "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -11093,6 +11611,7 @@
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
         "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002",
         "BR-PROD-POSITION-001",
         "BR-PROD-POSITION-002",
         "BR-PROD-POSITION-003",
@@ -11150,7 +11669,22 @@
         "BR-PROD-HEADER-006",
         "BR-PROD-HEADER-007",
         "BR-PROD-HEADER-008",
-        "BR-PROD-EVENT-001"
+        "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002"
+      ]
+    },
+    {
+      "pattern": "backend/src/@api/production-planning/production-dashboard/**",
+      "ruleIds": [
+        "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002"
+      ]
+    },
+    {
+      "pattern": "frontend/src/app/domains/admin/apps/production-planning/production-dashboard/**",
+      "ruleIds": [
+        "BR-PROD-EVENT-001",
+        "BR-PROD-EVENT-002"
       ]
     },
     {
@@ -11203,7 +11737,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11238,7 +11774,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11255,7 +11793,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11272,7 +11812,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11289,7 +11831,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11306,7 +11850,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11323,7 +11869,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {
@@ -11340,7 +11888,9 @@
         "BR-REPORT-009",
         "BR-REPORT-010",
         "BR-REPORT-011",
-        "BR-REPORT-012"
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014"
       ]
     },
     {

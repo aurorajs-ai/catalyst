@@ -1,19 +1,40 @@
+import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
-import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/index.js';
 import { ProductionPlanningProductionDashboardGateway } from '../gateways/production-planning-production-dashboard.gateway.js';
 import { ProductionPlanningPositionLivePushSubscriber } from './production-planning-position-live-push.subscriber.js';
 
+// One topic per trigger event this change adds (D1): the payload shape never matters any more —
+// every trigger, whatever its payload, just calls gateway.refreshConnectedAccounts().
+const TRIGGER_TOPICS = [
+  ['productionOrderPosition.created', 'onPositionCreated'],
+  ['productionOrderPosition.updated', 'onPositionUpdated'],
+  ['productionOrderPosition.deleted', 'onPositionDeleted'],
+  ['accountProductionOrderPosition.created', 'onAccountProductionOrderPositionCreated'],
+  ['accountProductionOrderPosition.deleted', 'onAccountProductionOrderPositionDeleted'],
+  ['productionOrderHeader.updated', 'onProductionOrderHeaderUpdated'],
+  ['productionOrderHeader.deleted', 'onProductionOrderHeaderDeleted'],
+] as const;
+
+// Payload shapes a caller could plausibly emit: a full entity, a bare id, a bulk array, or an
+// empty array. The subscriber must not care — it never reads `event.payload` any more.
+const PAYLOAD_SHAPES = [
+  ['a full entity', { id: 'pos-1' }],
+  ['a bare id', 'pos-1'],
+  ['a bulk array', [{ id: 'pos-1' }, { id: 'pos-2' }]],
+  ['an empty array', []],
+] as const;
+
 describe('ProductionPlanningPositionLivePushSubscriber', () => {
   let subscriber: ProductionPlanningPositionLivePushSubscriber;
-  const getPositionsService = { main: vi.fn() };
-  const gateway = { notifyPositionChange: vi.fn() };
+  const gateway = { refreshConnectedAccounts: vi.fn() };
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    gateway.refreshConnectedAccounts.mockResolvedValue(undefined);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         ProductionPlanningPositionLivePushSubscriber,
-        { provide: ProductionPlanningGetProductionOrderPositionsService, useValue: getPositionsService },
         { provide: ProductionPlanningProductionDashboardGateway, useValue: gateway },
       ],
     }).compile();
@@ -21,119 +42,48 @@ describe('ProductionPlanningPositionLivePushSubscriber', () => {
     subscriber = moduleRef.get(ProductionPlanningPositionLivePushSubscriber);
   });
 
-  it('re-resolves the affected accounts from the position id and notifies the gateway (created event, full-entity payload)', async () => {
-    getPositionsService.main.mockResolvedValue([
-      { id: 'pos-1', accounts: [{ id: 'acc-1' }, { id: 'acc-2' }] },
-    ]);
+  describe.each(TRIGGER_TOPICS)('%s', (topic, methodName) => {
+    it(`is registered as an @OnEvent handler for productionPlanning.${topic}`, () => {
+      const reflector = new Reflector();
+      // @OnEvent's metadata shape (verified against @nestjs/event-emitter's own
+      // `on-event.decorator.js`): an ARRAY of `{ event, options }` entries, not bare strings.
+      const listeners = reflector.get<{ event: string | string[] }[]>(
+        'EVENT_LISTENER_METADATA',
+        (subscriber as unknown as Record<string, (...args: unknown[]) => unknown>)[methodName],
+      );
 
-    await subscriber.onPositionCreated({ payload: { id: 'pos-1' }, meta: {} });
-
-    expect(getPositionsService.main).toHaveBeenCalledWith({
-      where: { id: { eq: 'pos-1' } },
-      relations: { accounts: true },
-    });
-    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-1', 'acc-2']);
-  });
-
-  it('accepts a bare position id payload (close/finish-production emission shape)', async () => {
-    getPositionsService.main.mockResolvedValue([{ id: 'pos-2', accounts: [{ id: 'acc-3' }] }]);
-
-    await subscriber.onPositionUpdated({ payload: 'pos-2', meta: {} });
-
-    expect(getPositionsService.main).toHaveBeenCalledWith({
-      where: { id: { eq: 'pos-2' } },
-      relations: { accounts: true },
-    });
-    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-3']);
-  });
-
-  it('does not notify when the position has no assigned operators', async () => {
-    getPositionsService.main.mockResolvedValue([{ id: 'pos-3', accounts: [] }]);
-
-    await subscriber.onPositionUpdated({ payload: 'pos-3', meta: {} });
-
-    expect(gateway.notifyPositionChange).not.toHaveBeenCalled();
-  });
-
-  it('does not notify when the position is not found (deleted race)', async () => {
-    getPositionsService.main.mockResolvedValue([]);
-
-    await subscriber.onPositionUpdated({ payload: 'missing-id', meta: {} });
-
-    expect(gateway.notifyPositionChange).not.toHaveBeenCalled();
-  });
-
-  it('normalizes an ARRAY payload (bulk create-positions, returnInputPayload: true) into a SINGLE deduplicated notify covering every affected account (round 2 INFO fix + code-review batching)', async () => {
-    getPositionsService.main.mockImplementation(({ where }: { where: { id: { eq: string } } }) => {
-      const byId: Record<string, unknown[]> = {
-        'pos-bulk-1': [{ id: 'pos-bulk-1', accounts: [{ id: 'acc-1' }] }],
-        'pos-bulk-2': [{ id: 'pos-bulk-2', accounts: [{ id: 'acc-2' }] }],
-      };
-      return Promise.resolve(byId[where.id.eq] ?? []);
+      expect(listeners).toEqual([{ event: `productionPlanning.${topic}` }]);
     });
 
-    await subscriber.onPositionCreated({
-      payload: [{ id: 'pos-bulk-1' }, { id: 'pos-bulk-2' }],
-      meta: {},
-    });
+    it.each(PAYLOAD_SHAPES)(
+      'calls gateway.refreshConnectedAccounts() exactly once regardless of payload shape (%s)',
+      async (_label, payload) => {
+        const handler = (
+          subscriber as unknown as Record<string, (event: unknown) => Promise<void>>
+        )[methodName];
 
-    expect(getPositionsService.main).toHaveBeenCalledWith({
-      where: { id: { eq: 'pos-bulk-1' } },
-      relations: { accounts: true },
-    });
-    expect(getPositionsService.main).toHaveBeenCalledWith({
-      where: { id: { eq: 'pos-bulk-2' } },
-      relations: { accounts: true },
-    });
-    // ONE notify with the UNION of affected accounts — not one notify per position.
-    expect(gateway.notifyPositionChange).toHaveBeenCalledTimes(1);
-    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-1', 'acc-2']);
-  });
+        await handler.call(subscriber, { payload, meta: {} });
 
-  it('deduplicates accounts across a bulk payload: N positions of the same operator produce ONE refresh for that account (code-review finding 2)', async () => {
-    getPositionsService.main.mockImplementation(({ where }: { where: { id: { eq: string } } }) =>
-      Promise.resolve([{ id: where.id.eq, accounts: [{ id: 'acc-shared' }] }]),
+        expect(gateway.refreshConnectedAccounts).toHaveBeenCalledTimes(1);
+        expect(gateway.refreshConnectedAccounts).toHaveBeenCalledWith();
+      },
     );
 
-    await subscriber.onPositionCreated({
-      payload: [{ id: 'pos-1' }, { id: 'pos-2' }, { id: 'pos-3' }],
-      meta: {},
-    });
+    it('propagates a rejection of gateway.refreshConnectedAccounts() out of the handler', async () => {
+      gateway.refreshConnectedAccounts.mockRejectedValueOnce(new Error('socket push failed'));
+      const handler = (subscriber as unknown as Record<string, (event: unknown) => Promise<void>>)[
+        methodName
+      ];
 
-    expect(gateway.notifyPositionChange).toHaveBeenCalledTimes(1);
-    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-shared']);
+      await expect(
+        handler.call(subscriber, { payload: { id: 'pos-1' }, meta: {} }),
+      ).rejects.toThrow('socket push failed');
+    });
   });
 
-  it('per-id resilience: one position id whose account resolution rejects does not prevent the push for the remaining ids, and the failure is logged (code-review finding 1)', async () => {
-    const errorSpy = vi
-      .spyOn(
-        (subscriber as unknown as { logger: { error: (...args: unknown[]) => void } }).logger,
-        'error',
-      )
-      .mockImplementation(() => undefined);
-    getPositionsService.main.mockImplementation(({ where }: { where: { id: { eq: string } } }) => {
-      if (where.id.eq === 'pos-broken') {
-        return Promise.reject(new Error('db unreachable'));
-      }
-      return Promise.resolve([{ id: where.id.eq, accounts: [{ id: 'acc-ok' }] }]);
-    });
-
-    await subscriber.onPositionCreated({
-      payload: [{ id: 'pos-broken' }, { id: 'pos-ok' }],
-      meta: {},
-    });
-
-    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('pos-broken'), expect.anything());
-    expect(gateway.notifyPositionChange).toHaveBeenCalledTimes(1);
-    expect(gateway.notifyPositionChange).toHaveBeenCalledWith(['acc-ok']);
-  });
-
-  it('awaits gateway.notifyPositionChange so a rejection propagates to the OnEvent wrapper instead of being floated (round 2 INFO fix)', async () => {
-    getPositionsService.main.mockResolvedValue([{ id: 'pos-1', accounts: [{ id: 'acc-1' }] }]);
-    gateway.notifyPositionChange.mockRejectedValue(new Error('socket push failed'));
-
-    await expect(
-      subscriber.onPositionUpdated({ payload: { id: 'pos-1' }, meta: {} }),
-    ).rejects.toThrow('socket push failed');
+  it('performs no position or account query itself (payload-agnostic per D1)', () => {
+    expect(
+      (subscriber as unknown as { getPositionsService?: unknown }).getPositionsService,
+    ).toBeUndefined();
   });
 });

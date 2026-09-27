@@ -340,3 +340,90 @@ describe('DashboardComponent — linkFor: link.label explicit override', () => {
     expect(link!.label).toBeUndefined();
   });
 });
+
+// ── E. Configuration step + Reconfigure action i18n keys exist in BOTH languages (task 2.9) ──
+//
+// Reads the real `public/i18n/dashboard/{en,es}.json` files from disk — the same "duck-typed
+// dynamic node:fs import" pattern used by
+// `custom-field-catalog.service.spec.ts`, because this browser-targeted test bundle has no
+// `@types/node` and a literal `'node:fs'` specifier would fail compile-time module resolution.
+// Fails if a key is missing from EITHER file (a key present in only one language is exactly the
+// "silently falls back to the raw key string" bug this class of test exists to catch).
+
+interface MinimalNodeFs {
+  readFileSync(path: string, encoding: string): string;
+}
+
+async function readNodeFs(): Promise<MinimalNodeFs> {
+  const specifier = ['node', 'fs'].join(':');
+  return (await import(specifier)) as unknown as MinimalNodeFs;
+}
+
+// Relative to the Vitest process cwd (the `frontend/` project root, per `ng test`).
+const DASHBOARD_I18N_FOLDER = 'public/i18n/dashboard/';
+
+/** Reads a dot-path (e.g. `'catalog.ConfigureTitle'`) out of a parsed JSON translation tree. */
+function hasKey(tree: Record<string, unknown>, dotPath: string): boolean {
+  let node: unknown = tree;
+  for (const segment of dotPath.split('.')) {
+    if (typeof node !== 'object' || node === null || !(segment in node)) {
+      return false;
+    }
+    node = (node as Record<string, unknown>)[segment];
+  }
+  return typeof node === 'string';
+}
+
+describe('Dashboard i18n — configuration step + Reconfigure action keys exist in en AND es (2.9)', () => {
+  const NEW_KEYS = ['page.Reconfigure', 'catalog.ConfigureTitle', 'catalog.ConfigureSubtitle'];
+
+  it.each(NEW_KEYS)('%s exists as a string in both en.json and es.json', async (dotPath) => {
+    const fs = await readNodeFs();
+    const en = JSON.parse(fs.readFileSync(`${DASHBOARD_I18N_FOLDER}en.json`, 'utf-8')) as Record<
+      string,
+      unknown
+    >;
+    const es = JSON.parse(fs.readFileSync(`${DASHBOARD_I18N_FOLDER}es.json`, 'utf-8')) as Record<
+      string,
+      unknown
+    >;
+
+    expect(hasKey(en, dotPath), `en.json is missing "${dotPath}"`).toBe(true);
+    expect(hasKey(es, dotPath), `es.json is missing "${dotPath}"`).toBe(true);
+  });
+});
+
+// ── F. Report widget title/description keys exist in en AND es (task 4.13) ─────
+//
+// `dashboard.widgets.reporting.<Key>` / `<Key>Description` — the catalog card
+// copy for the three widgets `reporting.widgets.ts` registers. Same "missing in
+// EITHER language silently falls back to the raw key" failure class as block E.
+
+describe('Dashboard i18n — reporting widget titles/descriptions exist in en AND es (4.13)', () => {
+  const REPORTING_WIDGET_KEYS = [
+    'widgets.reporting.ReportValue',
+    'widgets.reporting.ReportValueDescription',
+    'widgets.reporting.ReportSeries',
+    'widgets.reporting.ReportSeriesDescription',
+    'widgets.reporting.ReportTable',
+    'widgets.reporting.ReportTableDescription',
+  ];
+
+  it.each(REPORTING_WIDGET_KEYS)(
+    '%s exists as a string in both en.json and es.json',
+    async (dotPath) => {
+      const fs = await readNodeFs();
+      const en = JSON.parse(fs.readFileSync(`${DASHBOARD_I18N_FOLDER}en.json`, 'utf-8')) as Record<
+        string,
+        unknown
+      >;
+      const es = JSON.parse(fs.readFileSync(`${DASHBOARD_I18N_FOLDER}es.json`, 'utf-8')) as Record<
+        string,
+        unknown
+      >;
+
+      expect(hasKey(en, dotPath), `en.json is missing "${dotPath}"`).toBe(true);
+      expect(hasKey(es, dotPath), `es.json is missing "${dotPath}"`).toBe(true);
+    },
+  );
+});

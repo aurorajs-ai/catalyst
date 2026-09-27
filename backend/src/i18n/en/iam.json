@@ -1,27 +1,29 @@
 {
-  "PasswordRecovery": "Password Recovery",
-  "ForgotPasswordEmailTemplate": {
-    "Phrase1": "We received a request to recover the password for user {username} with email {email}",
-    "Phrase2": "Reset your password by clicking the button below:",
-    "Phrase3": "Reset Password",
-    "Phrase4": "Or open the following link:",
-    "Phrase5": "The reset password link / button will expire in {validHours} hour/s.",
-    "Phrase6": "If you didn't request a password recovery you can disregard this email."
-  },
-  "error": {
-    "uniqueEmail": "Email {email} already in use",
-    "uniqueUsername": "Username {username} already in use",
-    "uniqueCode": "Code {code} already in use",
-    "insufficientPermissions": "Insufficient permissions to assign these roles",
-    "insufficientTenantScope": "Insufficient permissions to assign these tenants",
-    "userBlockRequired": "User block is required for accounts of type USER",
-    "typeImmutable": "The account type cannot be changed once created (current: {type})",
-    "typeImmutableBulk": "The account type cannot be changed once created (affected account: {id}, current: {type})",
-    "typeImmutableBulkUnidentified": "The account type cannot be changed once created for at least one of the matched accounts",
-    "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants cannot be changed through a bulk update — update the account individually",
-    "tenantIdReusedAsParent": "Tenant id {id} is already referenced as the parent of an existing tenant",
-    "insufficientHasAddChildTenantsScope": "Insufficient permissions to grant hasAddChildTenants on this account",
-    "managedRecordLocked": "This record is managed by \"{managedBy}\" and can only be updated or deleted by that module",
-    "managedRecordLockedBulk": "Record {id} is managed by \"{managedBy}\" and can only be updated or deleted by that module"
-  }
+    "PasswordRecovery": "Password Recovery",
+    "ForgotPasswordEmailTemplate": {
+        "Phrase1": "We received a request to recover the password for user {username} with email {email}",
+        "Phrase2": "Reset your password by clicking the button below:",
+        "Phrase3": "Reset Password",
+        "Phrase4": "Or open the following link:",
+        "Phrase5": "The reset password link / button will expire in {validHours} hour/s.",
+        "Phrase6": "If you didn't request a password recovery you can disregard this email."
+    },
+    "error": {
+        "uniqueEmail": "Email {email} already in use",
+        "uniqueUsername": "Username {username} already in use",
+        "uniqueCode": "Code {code} already in use",
+        "insufficientPermissions": "Insufficient permissions to assign these roles",
+        "insufficientRolePermissions": "Insufficient permissions to grant these permissions to the role",
+        "insufficientPermissionGrant": "Insufficient permissions to grant this permission",
+        "insufficientTenantScope": "Insufficient permissions to assign these tenants",
+        "userBlockRequired": "User block is required for accounts of type USER",
+        "typeImmutable": "The account type cannot be changed once created (current: {type})",
+        "typeImmutableBulk": "The account type cannot be changed once created (affected account: {id}, current: {type})",
+        "typeImmutableBulkUnidentified": "The account type cannot be changed once created for at least one of the matched accounts",
+        "hasAddChildTenantsBulkNotAllowed": "hasAddChildTenants cannot be changed through a bulk update — update the account individually",
+        "tenantIdReusedAsParent": "Tenant id {id} is already referenced as the parent of an existing tenant",
+        "insufficientHasAddChildTenantsScope": "Insufficient permissions to grant hasAddChildTenants on this account",
+        "managedRecordLocked": "This record is managed by \"{managedBy}\" and can only be updated or deleted by that module",
+        "managedRecordLockedBulk": "Record {id} is managed by \"{managedBy}\" and can only be updated or deleted by that module"
+    }
 }

@@ -1203,6 +1203,7 @@ export interface DashboardCreateLayoutItemInput {
     cols: GraphQLInt;
     rows: GraphQLInt;
     sort?: Nullable<GraphQLInt>;
+    config?: Nullable<JSON>;
 }
 
 export interface DashboardUpdateLayoutItemByIdInput {
@@ -1214,6 +1215,7 @@ export interface DashboardUpdateLayoutItemByIdInput {
     cols?: Nullable<GraphQLInt>;
     rows?: Nullable<GraphQLInt>;
     sort?: Nullable<GraphQLInt>;
+    config?: Nullable<JSON>;
 }
 
 export interface DashboardUpdateLayoutItemsInput {
@@ -1225,6 +1227,7 @@ export interface DashboardUpdateLayoutItemsInput {
     cols?: Nullable<GraphQLInt>;
     rows?: Nullable<GraphQLInt>;
     sort?: Nullable<GraphQLInt>;
+    config?: Nullable<JSON>;
 }
 
 export interface DashboardCreateLayoutInput {
@@ -1256,6 +1259,7 @@ export interface DashboardSaveMyLayoutItemInput {
     cols: GraphQLInt;
     rows: GraphQLInt;
     sort?: Nullable<GraphQLInt>;
+    config?: Nullable<JSON>;
 }
 
 export interface DashboardSaveMyLayoutInput {
@@ -3752,6 +3756,7 @@ export interface DashboardLayoutItem {
     cols: GraphQLInt;
     rows: GraphQLInt;
     sort?: Nullable<GraphQLInt>;
+    config?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

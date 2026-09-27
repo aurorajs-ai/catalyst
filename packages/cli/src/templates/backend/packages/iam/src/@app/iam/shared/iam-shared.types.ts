@@ -11,10 +11,10 @@ export interface AccountPermissions {
 
 /**
  * Well-known permission identifiers consumed by orchestration handlers.
- * `SUDO` is a documented escape hatch for callers that should bypass the
- * "no privilege escalation" check when assigning roles. It is intentionally
- * NOT seeded by default — projects that need the escape hatch must seed
- * `iam.sudo` explicitly and grant it through a role.
+ * `SUDO` lets a caller bypass the "no privilege escalation" checks: roles,
+ * tenant scope and `hasAddChildTenants`. `iam.seed.ts` seeds `iam.sudo`, so
+ * the bootstrap seeder grants it to the administrator role like every other
+ * seeded permission. Any other role receives it only by explicit assignment.
  */
 export const IamPermissions = {
   SUDO: 'iam.sudo',

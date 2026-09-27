@@ -16,6 +16,12 @@ export interface DashboardLayoutItem {
   cols: number;
   rows: number;
   sort?: number | null;
+  /**
+   * Opaque, widget-owned, per-instance configuration (design D1/D2). The dashboard never reads,
+   * validates or migrates this value — it stores and returns it exactly as sent. `null`/`undefined`
+   * means the instance has no configuration (a widget with no config contract, or one not yet set).
+   */
+  config?: unknown;
 }
 
 export interface DashboardLayout {
@@ -36,6 +42,11 @@ export interface DashboardSaveLayoutItem {
   cols: number;
   rows: number;
   sort?: number | null;
+  /**
+   * Opaque, widget-owned, per-instance configuration (design D1/D2). Always sent explicitly —
+   * `null` for an item with no configuration — so the backend persists exactly what is on screen.
+   */
+  config: unknown;
 }
 
 export interface DashboardSaveMyLayoutInput {
