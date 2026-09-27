@@ -3,9 +3,10 @@ id: T-209
 title: >-
   Las celdas enumeradas muestran el valor de otra fila tras buscar (tipo en
   Key-Value)
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-27 17:11'
+updated_date: '2026-09-27 17:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - T-201
 priority: medium
 type: bug
-ordinal: 84001
+ordinal: 1000
 ---
 
 ## Description

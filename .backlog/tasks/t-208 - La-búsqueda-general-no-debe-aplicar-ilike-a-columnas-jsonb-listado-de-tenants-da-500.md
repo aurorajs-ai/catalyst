@@ -3,9 +3,10 @@ id: T-208
 title: >-
   La búsqueda general no debe aplicar ilike a columnas jsonb (listado de tenants
   da 500)
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-27 17:07'
+updated_date: '2026-09-27 17:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -17,7 +18,7 @@ references:
   - T-201
 priority: medium
 type: bug
-ordinal: 83001
+ordinal: 2000
 ---
 
 ## Description
