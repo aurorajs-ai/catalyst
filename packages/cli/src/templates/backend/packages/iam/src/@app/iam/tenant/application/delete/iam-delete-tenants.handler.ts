@@ -19,6 +19,9 @@ export class IamDeleteTenantsHandler {
     private readonly getService: IamGetTenantsService,
   ) {}
 
+  /**
+   * @rule BR-IAM-TENANT-001 — a bulk delete whose filter matches a foreign-managed record refuses as a whole.
+   */
   @EmitEvent('iam.tenant.deleted')
   @Format(IamTenantFieldSchema)
   async main(

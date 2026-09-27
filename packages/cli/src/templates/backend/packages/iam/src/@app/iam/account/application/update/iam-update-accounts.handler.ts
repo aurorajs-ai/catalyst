@@ -23,6 +23,7 @@ export class IamUpdateAccountsHandler {
 
   /**
    * @rule BR-IAM-ACCOUNT-003 — dApplicationCodes/dPermissions/dTenants are readonly for clients.
+   * @rule BR-IAM-ACCOUNT-005 — a bulk update whose filter matches a foreign-managed record refuses as a whole.
    */
   @EmitEvent('iam.account.updated')
   @ApplySchema({ schema: IamAccountFieldSchema, operation: 'update' })
