@@ -230,7 +230,10 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
 
       await gateway.refreshConnectedAccounts();
 
-      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('for account a'), expect.anything());
+      expect(errorSpy).toHaveBeenCalledWith(
+        expect.stringContaining('for account a'),
+        expect.anything(),
+      );
       expect(to).toHaveBeenCalledWith('account:b');
       expect(emit).toHaveBeenCalledWith('positions:refresh', [{ id: 'pos-2' }]);
       expect(to).not.toHaveBeenCalledWith('account:a');
