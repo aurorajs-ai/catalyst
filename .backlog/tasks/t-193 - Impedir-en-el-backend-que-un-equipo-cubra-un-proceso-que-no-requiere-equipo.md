@@ -1,10 +1,10 @@
 ---
 id: T-193
 title: Impedir en el backend que un equipo cubra un proceso que no requiere equipo
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-24 20:58'
-updated_date: '2026-09-24 20:58'
+updated_date: '2026-09-27 21:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,7 +42,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Decidido qué validaciones se implementan (solo la 2, o la 1 y la 2)
+- [x] #1 Decidido qué validaciones se implementan (solo la 2, o la 1 y la 2)
 - [ ] #2 Validación 2: cambiar isEquipmentRequired a false en un proceso asignado a algún equipo devuelve 400 y no persiste el cambio
 - [ ] #3 Validación 1 (si se decide): crear o editar un equipo con un processId cuyo isEquipmentRequired es false devuelve 400
 - [ ] #4 Regla de negocio nueva en cliter/production-planning/business-rules/equipment.md, citada con @rule en los handlers
@@ -55,3 +55,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión 2026-09-27 (propietario): solo la validación 2. La validación 1 queda fuera: el formulario ya filtra desde la PR #314 y no hay incidente por llamada directa a la API. Las 14 asignaciones del legacy no las corrige ninguna validación.
+<!-- SECTION:NOTES:END -->
