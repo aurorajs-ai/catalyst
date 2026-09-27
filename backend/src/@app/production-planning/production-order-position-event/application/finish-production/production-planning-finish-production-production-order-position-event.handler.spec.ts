@@ -1,6 +1,7 @@
-import { BadRequestException } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Test } from '@nestjs/testing';
+import {
+  ProductionPlanningFindProductionOrderHeaderByIdService,
+  ProductionPlanningUpdateProductionOrderHeaderByIdService,
+} from '@app/production-planning/production-order-header/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionEventByIdService,
   ProductionPlanningUpdateProductionOrderPositionEventByIdService,
@@ -10,10 +11,9 @@ import {
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
 } from '@app/production-planning/production-order-position/index.js';
-import {
-  ProductionPlanningFindProductionOrderHeaderByIdService,
-  ProductionPlanningUpdateProductionOrderHeaderByIdService,
-} from '@app/production-planning/production-order-header/index.js';
+import { BadRequestException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
 import { ProductionPlanningFinishProductionProductionOrderPositionEventHandler } from './production-planning-finish-production-production-order-position-event.handler.js';
 
 describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler', () => {
@@ -35,18 +35,30 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
       providers: [
         ProductionPlanningFinishProductionProductionOrderPositionEventHandler,
         { provide: EventEmitter2, useValue: eventEmitter },
-        { provide: ProductionPlanningFindProductionOrderPositionEventByIdService, useValue: findEventByIdService },
+        {
+          provide: ProductionPlanningFindProductionOrderPositionEventByIdService,
+          useValue: findEventByIdService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderPositionEventByIdService,
           useValue: updateEventByIdService,
         },
-        { provide: ProductionPlanningFindProductionOrderPositionByIdService, useValue: findPositionByIdService },
-        { provide: ProductionPlanningGetProductionOrderPositionsService, useValue: getPositionsService },
+        {
+          provide: ProductionPlanningFindProductionOrderPositionByIdService,
+          useValue: findPositionByIdService,
+        },
+        {
+          provide: ProductionPlanningGetProductionOrderPositionsService,
+          useValue: getPositionsService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderPositionByIdService,
           useValue: updatePositionByIdService,
         },
-        { provide: ProductionPlanningFindProductionOrderHeaderByIdService, useValue: findHeaderByIdService },
+        {
+          provide: ProductionPlanningFindProductionOrderHeaderByIdService,
+          useValue: findHeaderByIdService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderHeaderByIdService,
           useValue: updateHeaderByIdService,
@@ -62,9 +74,9 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
   });
 
   it('BR-PROD-EVENT-001: rejects ISSUE without issueTypeId or non-empty observations', async () => {
-    await expect(
-      handler.main({ id: 'event-1', typeStop: 'ISSUE' as never }),
-    ).rejects.toThrow(BadRequestException);
+    await expect(handler.main({ id: 'event-1', typeStop: 'ISSUE' as never })).rejects.toThrow(
+      BadRequestException,
+    );
     expect(findEventByIdService.main).not.toHaveBeenCalled();
   });
 
@@ -82,7 +94,11 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
       totalWeight: 0,
       totalDuration: 0,
     });
-    findHeaderByIdService.main.mockResolvedValue({ id: 'header-1', totalWeight: 0, totalDuration: 0 });
+    findHeaderByIdService.main.mockResolvedValue({
+      id: 'header-1',
+      totalWeight: 0,
+      totalDuration: 0,
+    });
     getPositionsService.main.mockResolvedValue([]);
 
     await expect(
@@ -146,13 +162,22 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
       totalWeight: 1000,
       totalDuration: 500,
     });
-    findHeaderByIdService.main.mockResolvedValue({ id: 'header-1', totalWeight: 2000, totalDuration: 1500 });
+    findHeaderByIdService.main.mockResolvedValue({
+      id: 'header-1',
+      totalWeight: 2000,
+      totalDuration: 1500,
+    });
     getPositionsService.main.mockResolvedValue([{ id: 'pos-2', status: 'IN_PROGRESS' }]);
 
     await handler.main({ id: 'event-1', totalWeight: 500, typeStop: 'PROCESS_COMPLETED' as never });
 
     expect(updatePositionByIdService.main).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'pos-1', status: 'ON_HOLD', totalWeight: 1500, totalDuration: 2300 }),
+      expect.objectContaining({
+        id: 'pos-1',
+        status: 'ON_HOLD',
+        totalWeight: 1500,
+        totalDuration: 2300,
+      }),
       undefined,
       undefined,
     );
@@ -218,11 +243,78 @@ describe('ProductionPlanningFinishProductionProductionOrderPositionEventHandler'
       totalWeight: 0,
       totalDuration: 0,
     });
-    findHeaderByIdService.main.mockResolvedValue({ id: 'header-1', totalWeight: 0, totalDuration: 0 });
+    findHeaderByIdService.main.mockResolvedValue({
+      id: 'header-1',
+      totalWeight: 0,
+      totalDuration: 0,
+    });
     getPositionsService.main.mockResolvedValue([]);
 
     await handler.main({ id: 'event-1', totalWeight: 500, typeStop: 'PROCESS_COMPLETED' as never });
 
+    expect(eventEmitter.emit).toHaveBeenCalledWith(
+      'productionPlanning.productionOrderPosition.updated',
+      expect.objectContaining({ payload: 'pos-1' }),
+    );
+  });
+
+  it('emits productionPlanning.productionOrderPosition.updated AFTER the header accumulation/cascade update, so the live-push refresh re-query never reads a stale header (D4)', async () => {
+    findEventByIdService.main.mockResolvedValue({
+      id: 'event-1',
+      productionOrderPositionId: 'pos-1',
+      processId: '25ba9fdc-f748-4e03-bbb8-8d9596a6e2be',
+      startAt: '2026-07-12T10:00:00.000Z',
+      totalWeight: null,
+    });
+    findPositionByIdService.main.mockResolvedValue({
+      id: 'pos-1',
+      productionOrderHeaderId: 'header-1',
+      totalWeight: 0,
+      totalDuration: 0,
+    });
+    findHeaderByIdService.main.mockResolvedValue({
+      id: 'header-1',
+      totalWeight: 0,
+      totalDuration: 0,
+    });
+    getPositionsService.main.mockResolvedValue([]);
+
+    await handler.main({ id: 'event-1', totalWeight: 500, typeStop: 'PROCESS_COMPLETED' as never });
+
+    expect(updateHeaderByIdService.main).toHaveBeenCalled();
+    expect(eventEmitter.emit).toHaveBeenCalled();
+    const headerUpdateOrder = updateHeaderByIdService.main.mock.invocationCallOrder[0];
+    const emitOrder = eventEmitter.emit.mock.invocationCallOrder[0];
+    expect(headerUpdateOrder).toBeLessThan(emitOrder);
+  });
+
+  it('still emits the live-push signal when the header cascade rejects (event + position are already persisted), propagating the failure (D4)', async () => {
+    findEventByIdService.main.mockResolvedValue({
+      id: 'event-1',
+      productionOrderPositionId: 'pos-1',
+      processId: '25ba9fdc-f748-4e03-bbb8-8d9596a6e2be',
+      startAt: '2026-07-12T10:00:00.000Z',
+      totalWeight: null,
+    });
+    findPositionByIdService.main.mockResolvedValue({
+      id: 'pos-1',
+      productionOrderHeaderId: 'header-1',
+      totalWeight: 0,
+      totalDuration: 0,
+    });
+    findHeaderByIdService.main.mockResolvedValue({
+      id: 'header-1',
+      totalWeight: 0,
+      totalDuration: 0,
+    });
+    getPositionsService.main.mockResolvedValue([]);
+    updateHeaderByIdService.main.mockRejectedValueOnce(new Error('header update failed'));
+
+    await expect(
+      handler.main({ id: 'event-1', totalWeight: 500, typeStop: 'PROCESS_COMPLETED' as never }),
+    ).rejects.toThrow('header update failed');
+
+    expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
     expect(eventEmitter.emit).toHaveBeenCalledWith(
       'productionPlanning.productionOrderPosition.updated',
       expect.objectContaining({ payload: 'pos-1' }),

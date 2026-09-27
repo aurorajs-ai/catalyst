@@ -13,12 +13,14 @@ import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/p
 // closes a circular require — the class arrives undefined and NestJS crashes at boot with
 // "can't resolve dependencies ... at index [2]".
 import { ProductionPlanningGetProductionOrderPositionsService } from '@app/production-planning/production-order-position/application/get/production-planning-get-production-order-positions.service.js';
-import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ProductionPlanningProvisionProductionOrderHeaderHandler {
   constructor(
+    private readonly eventEmitter: EventEmitter2,
     private readonly findByIdService: ProductionPlanningFindProductionOrderHeaderByIdService,
     private readonly updateByIdService: ProductionPlanningUpdateProductionOrderHeaderByIdService,
     private readonly getPositionsService: ProductionPlanningGetProductionOrderPositionsService,
@@ -38,7 +40,15 @@ export class ProductionPlanningProvisionProductionOrderHeaderHandler {
    * pattern needed, unlike the legacy Sequelize `Aggregate.register(...)` factory).
    *
    * @rule BR-PROD-HEADER-008 — Provision with targetStatus parameterized by historical DONE positions.
+   *
+   * Emits `productionPlanning.productionOrderHeader.updated` (D3 live push) once the status
+   * transition persists — same topic the header update-by-id handler emits, so the D1 live-push
+   * subscriber reacts identically regardless of which flow changed the header. `returnInputPayload`
+   * carries the header id (`main`'s argument 0), the bare-id convention the hand-written
+   * position flows already use; a rejected guard above never reaches the decorator, so it emits
+   * nothing.
    */
+  @EmitEvent('productionPlanning.productionOrderHeader.updated', { returnInputPayload: true })
   async main(id: string, handlerMeta?: HandlerMeta): Promise<boolean> {
     const header = await this.findByIdService.main(id);
 

@@ -16,10 +16,19 @@
  *     report whose category.color is '#123456'.
  */
 
+import '@angular/compiler';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import type { ReportCategory, ReportDefinition } from '@aurora';
 import { CATEGORY_COLORS } from '@aurora';
-import { describe, expect, it } from 'vitest';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { Apollo } from 'apollo-angular';
+import { Subject } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { ReportViewerComponent } from '../report-viewer';
+import type { GqlCatalogReport } from './data-access/report-catalog.mappers';
 import { categoryColorFromReport, filterReports } from './report-catalog-logic';
+import { ReportCatalogComponent } from './report-catalog.component';
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -154,5 +163,132 @@ describe('categoryColorFromReport', () => {
   it('does not throw when category is null', () => {
     const repNoCategory = { ...repVentas, category: null as unknown as ReportCategory };
     expect(() => categoryColorFromReport(repNoCategory)).not.toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Task 5.1 (T-199, design D9) — preselect the report named by `?reportId=`
+// ---------------------------------------------------------------------------
+//
+// `selectReport` is `protected` on the component — narrow, typed escape hatch
+// for the spy, mirroring the host-interface convention used elsewhere in this
+// codebase (e.g. production-order-position-list.component.spec.ts).
+interface SelectReportHost {
+  selectReport: (report: ReportDefinition) => void;
+}
+
+function catalogRow(id: string, name: string): GqlCatalogReport {
+  return {
+    id,
+    definitionKey: `reporting.${id}`,
+    name,
+    description: '',
+    category: null,
+    owner: null,
+    updateFrequency: null,
+    lastRunAt: null,
+    lastRowCount: null,
+    isSystem: false,
+    visibility: 'private',
+    favorites: null,
+    resultMode: 'client',
+    filterDescriptors: [],
+  };
+}
+
+/**
+ * Renders `ReportCatalogComponent` with a stubbed `ActivatedRoute` (carrying the
+ * given query params) and a mocked `Apollo` whose catalog query resolves to
+ * `[r1, r2]` only once the caller emits on the returned subject.
+ *
+ * The resolution is deliberately deferred, not synchronous (`of(...)`): a
+ * synchronous resolve would let the `allReports` `toSignal` update DURING the
+ * very first `fixture.detectChanges()`, before that same change-detection pass
+ * finishes initializing the view — the `#viewer` view-child (required by
+ * `selectReport`) would then not exist yet, and the preselection would throw
+ * NG0951 in the test despite being unreachable in production (there, Apollo's
+ * real HTTP round-trip always resolves after the initial view has stabilized).
+ * Emitting through the subject only AFTER the first `detectChanges()` call
+ * reproduces that real ordering.
+ *
+ * `ReportViewerComponent` is shallow-rendered (`overrideComponent` strips its
+ * template, same technique as `report-viewer.component.spec.ts`'s mode-dispatch
+ * suite) so JSDOM never has to mount the real DataTable/Spartan tree — only the
+ * `#viewer` view-child reference itself matters here.
+ */
+function setup(queryParams: Record<string, string>): {
+  fixture: ComponentFixture<ReportCatalogComponent>;
+  component: ReportCatalogComponent;
+  selectReportSpy: ReturnType<typeof vi.spyOn>;
+} {
+  const catalogQuery = new Subject<{ data: Record<string, GqlCatalogReport[]> }>();
+
+  TestBed.configureTestingModule({
+    imports: [
+      ReportCatalogComponent,
+      TranslocoTestingModule.forRoot({
+        langs: { en: { reporting: {} }, es: { reporting: {} } },
+        translocoConfig: { defaultLang: 'en' },
+      }),
+    ],
+    providers: [
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+      },
+      {
+        provide: Apollo,
+        useValue: {
+          query: vi.fn().mockReturnValue(catalogQuery.asObservable()),
+          mutate: vi.fn(),
+        },
+      },
+    ],
+  });
+  TestBed.overrideComponent(ReportViewerComponent, { set: { imports: [], template: '' } });
+
+  const fixture = TestBed.createComponent(ReportCatalogComponent);
+  const component = fixture.componentInstance;
+  const selectReportSpy = vi.spyOn(component as unknown as SelectReportHost, 'selectReport');
+
+  // Initial render: `allReports()` is still `[]` (no catalog data yet), so this
+  // is exactly when the view — and the `#viewer` child — actually initializes.
+  fixture.detectChanges();
+
+  catalogQuery.next({
+    data: {
+      reportingGetReportingCatalogReport: [
+        catalogRow('r1', 'Report One'),
+        catalogRow('r2', 'Report Two'),
+      ],
+    },
+  });
+  catalogQuery.complete();
+  TestBed.flushEffects();
+
+  return { fixture, component, selectReportSpy };
+}
+
+describe('ReportCatalogComponent — preselect the report named by `?reportId=` (T-199 task 5.1)', () => {
+  it('selects the matching report once the catalog loads, via the same path as a card click', () => {
+    const { component, selectReportSpy } = setup({ reportId: 'r2' });
+
+    expect(selectReportSpy).toHaveBeenCalledTimes(1);
+    expect(selectReportSpy).toHaveBeenCalledWith(expect.objectContaining({ id: 'r2' }));
+    expect(component['selectedReport']()?.id).toBe('r2');
+  });
+
+  it('selects nothing when the id is not in the catalog', () => {
+    const { component, selectReportSpy } = setup({ reportId: 'does-not-exist' });
+
+    expect(selectReportSpy).not.toHaveBeenCalled();
+    expect(component['selectedReport']()).toBeNull();
+  });
+
+  it('behaves as before when no reportId parameter is present', () => {
+    const { component, selectReportSpy } = setup({});
+
+    expect(selectReportSpy).not.toHaveBeenCalled();
+    expect(component['selectedReport']()).toBeNull();
   });
 });

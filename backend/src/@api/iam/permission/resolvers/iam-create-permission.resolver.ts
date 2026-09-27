@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/permission.aurora.yaml
  */
-import { IamCreatePermissionInput, IamPermission } from '@api/graphql.js';
+import { IamAccount, IamCreatePermissionInput, IamPermission } from '@api/graphql.js';
 import { IamCreatePermissionHandler } from '@app/iam/permission/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -16,10 +16,11 @@ export class IamCreatePermissionResolver {
   @Mutation('iamCreatePermission')
   async main(
     @Args('payload') payload: IamCreatePermissionInput,
+    @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamPermission> {
-    return await this.handler.main(payload, {
+    return await this.handler.main(payload, currentAccount, {
       timezone,
       repositoryOptions: { auditing },
     });

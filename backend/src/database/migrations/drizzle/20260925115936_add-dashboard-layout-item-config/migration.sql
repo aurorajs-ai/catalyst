@@ -1,0 +1,1 @@
+ALTER TABLE "dashboard_layout_item" ADD COLUMN "config" jsonb;

@@ -41,6 +41,7 @@ const CONTRACT_SDL = /* GraphQL */ `
   scalar GraphQLString
   scalar GraphQLInt
   scalar GraphQLISODateTime
+  scalar JSON
 
   type IamAccount {
     id: ID!
@@ -60,6 +61,7 @@ const CONTRACT_SDL = /* GraphQL */ `
     cols: GraphQLInt!
     rows: GraphQLInt!
     sort: GraphQLInt
+    config: JSON
     createdAt: GraphQLISODateTime
     updatedAt: GraphQLISODateTime
     deletedAt: GraphQLISODateTime
@@ -87,6 +89,7 @@ const CONTRACT_SDL = /* GraphQL */ `
     cols: GraphQLInt!
     rows: GraphQLInt!
     sort: GraphQLInt
+    config: JSON
   }
 
   input DashboardSaveMyLayoutInput {
@@ -130,6 +133,19 @@ describe('dashboard layout GraphQL documents — schema-aware contract', () => {
     const body = myLayoutQuery.loc!.source.body;
     expect(body).toContain('dashboardMyLayoutLayout');
     expect(body).not.toMatch(/dashboardMyLayout\b(?!Layout)/);
+  });
+
+  // Task 2.1 (RED → GREEN): each item's opaque per-instance `config` (design D1/D2) must be
+  // fetched so the page can pass it to the mounted widget. A previous drift class (this file's
+  // own header) shows contract mismatches are invisible to the mocked-Apollo suite — this guards
+  // the SELECTION itself, not just that the field exists on the schema.
+  it('selects config on each layout item (per-instance widget configuration, design D1)', () => {
+    const body = myLayoutQuery.loc!.source.body;
+    const itemsSelection = body.slice(
+      body.indexOf('items {'),
+      body.indexOf('}', body.indexOf('items {')),
+    );
+    expect(itemsSelection).toContain('config');
   });
 
   it('mutates the suffixed operation name dashboardSaveMyLayoutLayout with no object subselection', () => {

@@ -9,11 +9,7 @@
  * The page itself is verified by code-review + the component spec's flow tests
  * (LayoutService mocked, grid stubbed).
  */
-import type { AuroraWidgetDef } from '@aurora';
-import type {
-  DashboardGridItem,
-  DashboardGridItemGeometry,
-} from '@aurora';
+import type { AuroraWidgetDef, DashboardGridItem, DashboardGridItemGeometry } from '@aurora';
 import type { DashboardSaveLayoutItem, DashboardSaveMyLayoutInput } from '../layout';
 import { findNextPosition } from './dashboard.helpers';
 
@@ -119,6 +115,7 @@ export function removeItem(items: DashboardGridItem[], id: string): DashboardGri
 export function toSaveItem(
   item: DashboardGridItem,
   widgetIdById: ReadonlyMap<string, string>,
+  configById: ReadonlyMap<string, unknown>,
 ): DashboardSaveLayoutItem | null {
   const widgetId = widgetIdById.get(item.id);
   if (widgetId === undefined) {
@@ -131,6 +128,9 @@ export function toSaveItem(
     y: item.y,
     cols: item.cols,
     rows: item.rows,
+    // Opaque, per-instance config (design D1/D2): resolved by grid-item id, sent explicitly as
+    // `null` when the instance has none, so the backend persists exactly what is on screen.
+    config: configById.get(item.id) ?? null,
   };
 }
 
@@ -144,14 +144,16 @@ export function toSaveItem(
  *
  * @param items - Current placed grid items.
  * @param widgetIdById - Map from grid-item id → widget id (built by the page).
+ * @param configById - Map from grid-item id → opaque per-instance config (design D1/D2).
  * @returns The mutation payload ready for `LayoutService.saveMyLayout`.
  */
 export function buildSavePayload(
   items: DashboardGridItem[],
   widgetIdById: ReadonlyMap<string, string>,
+  configById: ReadonlyMap<string, unknown>,
 ): DashboardSaveMyLayoutInput {
   const saveItems = items.flatMap((item) => {
-    const saveItem = toSaveItem(item, widgetIdById);
+    const saveItem = toSaveItem(item, widgetIdById, configById);
     return saveItem === null ? [] : [saveItem];
   });
 

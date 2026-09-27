@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/role.aurora.yaml
  */
-import { IamCreateRoleInput, IamRole } from '@api/graphql.js';
+import { IamAccount, IamCreateRoleInput, IamRole } from '@api/graphql.js';
 import { IamCreateRoleHandler } from '@app/iam/role/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -16,10 +16,11 @@ export class IamCreateRoleResolver {
   @Mutation('iamCreateRole')
   async main(
     @Args('payload') payload: IamCreateRoleInput,
+    @CurrentAccount() currentAccount: IamAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<IamRole> {
-    return await this.handler.main(payload, {
+    return await this.handler.main(payload, currentAccount, {
       timezone,
       repositoryOptions: { auditing },
     });

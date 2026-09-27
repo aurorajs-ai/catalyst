@@ -17,6 +17,9 @@
  *  - Items are replaced wholesale: existing items for the resolved layout are deleted, then the
  *    incoming list is inserted through DashboardCreateLayoutItemHandler.main so @ApplySchema /
  *    @Sanitize / @EmitEvent run on every item (range + length validation, event emission).
+ *  - config is forwarded opaquely (`item.config ?? null`): no shape, size or content check runs
+ *    here — the dashboard never interprets it, only the owning widget does (see
+ *    dashboard/layout-item.aurora.yaml).
  *  - Defense in depth: the item count is capped and per-item geometry/widgetId is range-checked
  *    in this handler before any DB work, so a hostile payload is rejected up-front (DoS guard).
  */
@@ -208,6 +211,7 @@ export class DashboardSaveMyLayoutLayoutHandler {
           cols: item.cols,
           rows: item.rows,
           sort: item.sort ?? null,
+          config: item.config ?? null,
         },
         handlerMeta,
       );

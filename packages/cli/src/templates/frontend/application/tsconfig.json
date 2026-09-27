@@ -15,6 +15,7 @@
     "paths": {
       "@aurora": ["./src/@aurora/index.ts"],
       "@aurora/components": ["./src/@aurora/components/index.ts"],
+      "@aurora/components/chart": ["./src/@aurora/components/chart/index.ts"],
       "@aurora/components/custom-field-capture-form": [
         "./src/@aurora/components/custom-field-capture-form/index.ts"
       ],

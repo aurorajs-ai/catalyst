@@ -7,7 +7,8 @@
     "AddWidget": "Añadir widget",
     "SaveLayout": "Guardar",
     "EmptyTitle": "Sin widgets",
-    "EmptySubtitle": "Activa el modo de edición para añadir widgets a tu dashboard."
+    "EmptySubtitle": "Activa el modo de edición para añadir widgets a tu dashboard.",
+    "Reconfigure": "Reconfigurar"
   },
   "catalog": {
     "Title": "Añadir widget",
@@ -19,7 +20,9 @@
     "TabKpis": "KPIs",
     "TabCharts": "Gráficas",
     "TabTables": "Tablas",
-    "TabSystem": "Sistema"
+    "TabSystem": "Sistema",
+    "ConfigureTitle": "Configurar widget",
+    "ConfigureSubtitle": "Configura este widget antes de añadirlo a tu dashboard."
   },
   "widgets": {
     "SeeFullList": "Ver listado completo",
@@ -36,6 +39,14 @@
       "ClientsByGrantTypeChartDescription": "Distribución de clientes OAuth por tipo de concesión.",
       "RecentAccessTokensTable": "Tokens de acceso recientes",
       "RecentAccessTokensTableDescription": "Últimos tokens de acceso emitidos con estado y expiración."
+    },
+    "reporting": {
+      "ReportValue": "Valor de un reporte",
+      "ReportValueDescription": "Una fila de un reporte, con comparación opcional frente al periodo anterior.",
+      "ReportSeries": "Serie de un reporte",
+      "ReportSeriesDescription": "Gráfica de líneas o barras a partir de las filas de un reporte.",
+      "ReportTable": "Tabla de un reporte",
+      "ReportTableDescription": "Las primeras filas de un reporte, con las columnas elegidas."
     }
   }
 }

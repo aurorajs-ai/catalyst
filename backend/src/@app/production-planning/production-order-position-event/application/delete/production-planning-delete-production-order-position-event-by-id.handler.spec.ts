@@ -1,6 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Test } from '@nestjs/testing';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
 import {
   ProductionPlanningDeleteProductionOrderPositionEventByIdService,
   ProductionPlanningFindProductionOrderPositionEventByIdService,
@@ -11,7 +9,9 @@ import {
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
 } from '@app/production-planning/production-order-position/index.js';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
 import { ProductionPlanningDeleteProductionOrderPositionEventByIdHandler } from './production-planning-delete-production-order-position-event-by-id.handler.js';
 
 describe('ProductionPlanningDeleteProductionOrderPositionEventByIdHandler', () => {
@@ -47,8 +47,14 @@ describe('ProductionPlanningDeleteProductionOrderPositionEventByIdHandler', () =
           provide: ProductionPlanningGetProductionOrderPositionEventsService,
           useValue: getEventsService,
         },
-        { provide: ProductionPlanningFindProductionOrderPositionByIdService, useValue: findPositionByIdService },
-        { provide: ProductionPlanningGetProductionOrderPositionsService, useValue: getPositionsService },
+        {
+          provide: ProductionPlanningFindProductionOrderPositionByIdService,
+          useValue: findPositionByIdService,
+        },
+        {
+          provide: ProductionPlanningGetProductionOrderPositionsService,
+          useValue: getPositionsService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderPositionByIdService,
           useValue: updatePositionByIdService,
@@ -154,5 +160,97 @@ describe('ProductionPlanningDeleteProductionOrderPositionEventByIdHandler', () =
       undefined,
       undefined,
     );
+  });
+
+  it('emits productionPlanning.productionOrderPosition.updated AFTER the header PENDING revert, so the live-push refresh re-query never reads a stale header (D4)', async () => {
+    findEventByIdService.main.mockResolvedValue({
+      id: EVENT_ID,
+      status: 'IN_PROGRESS',
+      productionOrderPositionId: POSITION_ID,
+    });
+    getEventsService.main.mockResolvedValue([]);
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+    });
+    getPositionsService.main.mockResolvedValue([]);
+
+    await handler.main(EVENT_ID);
+
+    expect(updateHeaderByIdService.main).toHaveBeenCalled();
+    expect(eventEmitter.emit).toHaveBeenCalledWith(
+      'productionPlanning.productionOrderPosition.updated',
+      expect.objectContaining({ payload: POSITION_ID }),
+    );
+    const headerUpdateOrder = updateHeaderByIdService.main.mock.invocationCallOrder[0];
+    const liveEmitOrder = eventEmitter.emit.mock.invocationCallOrder.find(
+      (order, index) =>
+        eventEmitter.emit.mock.calls[index][0] ===
+        'productionPlanning.productionOrderPosition.updated',
+    );
+    expect(headerUpdateOrder).toBeLessThan(liveEmitOrder as number);
+  });
+
+  it('with a sibling still active: exactly one emit after the sibling query and no header update (D4)', async () => {
+    findEventByIdService.main.mockResolvedValue({
+      id: EVENT_ID,
+      status: 'IN_PROGRESS',
+      productionOrderPositionId: POSITION_ID,
+    });
+    getEventsService.main.mockResolvedValue([]);
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+    });
+    getPositionsService.main.mockResolvedValue([{ id: 'sibling', status: 'IN_PROGRESS' }]);
+
+    await handler.main(EVENT_ID);
+
+    expect(updateHeaderByIdService.main).not.toHaveBeenCalled();
+    const liveCalls = eventEmitter.emit.mock.calls.filter(
+      ([topic]) => topic === 'productionPlanning.productionOrderPosition.updated',
+    );
+    expect(liveCalls).toHaveLength(1);
+  });
+
+  it('with remaining events on the position: no header cascade AND no live-push emit (unchanged)', async () => {
+    findEventByIdService.main.mockResolvedValue({
+      id: EVENT_ID,
+      status: 'IN_PROGRESS',
+      productionOrderPositionId: POSITION_ID,
+    });
+    getEventsService.main.mockResolvedValue([{ id: 'other-event' }]);
+
+    await handler.main(EVENT_ID);
+
+    expect(updatePositionByIdService.main).not.toHaveBeenCalled();
+    expect(updateHeaderByIdService.main).not.toHaveBeenCalled();
+    const liveCalls = eventEmitter.emit.mock.calls.filter(
+      ([topic]) => topic === 'productionPlanning.productionOrderPosition.updated',
+    );
+    expect(liveCalls).toHaveLength(0);
+  });
+
+  it('still emits once when the header PENDING revert rejects (the position change already persisted), propagating the failure (D4)', async () => {
+    findEventByIdService.main.mockResolvedValue({
+      id: EVENT_ID,
+      status: 'IN_PROGRESS',
+      productionOrderPositionId: POSITION_ID,
+    });
+    getEventsService.main.mockResolvedValue([]);
+    findPositionByIdService.main.mockResolvedValue({
+      id: POSITION_ID,
+      productionOrderHeaderId: HEADER_ID,
+    });
+    getPositionsService.main.mockResolvedValue([]);
+    updateHeaderByIdService.main.mockRejectedValueOnce(new Error('header update failed'));
+
+    await expect(handler.main(EVENT_ID)).rejects.toThrow('header update failed');
+
+    const liveCalls = eventEmitter.emit.mock.calls.filter(
+      ([topic]) => topic === 'productionPlanning.productionOrderPosition.updated',
+    );
+    expect(liveCalls).toHaveLength(1);
+    expect(liveCalls[0][1]).toEqual(expect.objectContaining({ payload: POSITION_ID }));
   });
 });
