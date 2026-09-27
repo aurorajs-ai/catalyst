@@ -193,3 +193,67 @@ describe('IamCreateTenantHandler — orphan-adoption integrity guard', () => {
     expect(createService.main).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('IamCreateTenantHandler — managedBy (T-201 design D5)', () => {
+  let handler: IamCreateTenantHandler;
+  let createService: { main: Mock };
+  let findByIdService: { main: Mock };
+  let getTenantsService: { main: Mock };
+  let eventEmitter: { emit: Mock };
+
+  beforeEach(async () => {
+    createService = { main: vi.fn().mockResolvedValue(undefined) };
+    findByIdService = { main: vi.fn().mockResolvedValue(buildPayload()) };
+    getTenantsService = { main: vi.fn().mockResolvedValue([]) };
+    eventEmitter = { emit: vi.fn() };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        IamCreateTenantHandler,
+        { provide: EventEmitter2, useValue: eventEmitter },
+        { provide: IamCreateTenantService, useValue: createService },
+        { provide: IamFindTenantByIdService, useValue: findByIdService },
+        { provide: IamGetTenantsService, useValue: getTenantsService },
+      ],
+    }).compile();
+
+    handler = module.get<IamCreateTenantHandler>(IamCreateTenantHandler);
+  });
+
+  it('persists managedBy from handlerMeta.meta.managedBy when the caller declares one', async () => {
+    await handler.main(buildPayload(), buildCaller(), {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+      meta: { managedBy: 'business-partner-portal' },
+    });
+
+    const persisted = createService.main.mock.calls[0][0];
+    expect(persisted.managedBy).toBe('business-partner-portal');
+  });
+
+  it('persists managedBy = null when no caller identity is declared', async () => {
+    await handler.main(buildPayload(), buildCaller(), {
+      timezone: 'UTC',
+      repositoryOptions: { auditing: null },
+    });
+
+    const persisted = createService.main.mock.calls[0][0];
+    expect(persisted.managedBy).toBeNull();
+  });
+
+  it('rejects a client-supplied managedBy on create', async () => {
+    const payload = {
+      ...buildPayload(),
+      managedBy: 'client-hacked',
+    } as IamCreateTenantInput;
+
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject({
+      response: {
+        message: expect.arrayContaining([
+          expect.stringMatching(/^managedBy: property is readonly/),
+        ]),
+      },
+    });
+    expect(createService.main).not.toHaveBeenCalled();
+  });
+});

@@ -7,6 +7,7 @@ import { CurrentAccountService, TokenStore } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideEye,
   lucideMoreHorizontal,
   lucidePencil,
   lucideTrash2,
@@ -22,7 +23,13 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
   selector: 'au-account-list-actions-cell',
   imports: [TranslocoDirective, NgIcon, HlmButtonImports, HlmDropdownMenuImports],
   providers: [
-    provideIcons({ lucideMoreHorizontal, lucidePencil, lucideTrash2, lucideVenetianMask }),
+    provideIcons({
+      lucideEye,
+      lucideMoreHorizontal,
+      lucidePencil,
+      lucideTrash2,
+      lucideVenetianMask,
+    }),
     provideTranslocoScope('iam'),
   ],
   template: `
@@ -40,18 +47,39 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
         </button>
         <ng-template #menu>
           <hlm-dropdown-menu class="w-40">
-            <button
-              hlmDropdownMenuItem
-              (click)="onEdit()"
-            >
-              <ng-icon
-                name="lucidePencil"
-                class="mr-2"
-              />
-              {{ t('Edit') }}
-            </button>
+            <!-- #region AI customizations — managed row opens read-only View instead of
+            Edit/Delete (T-201): View reuses the SAME onRequestEdit callback, since it opens
+            the identical route and the read-only lock is derived from the loaded record's
+            managedBy, not from which action opened the detail. -->
+            @if (isManaged()) {
+              <button
+                data-testid="view-menu-item"
+                hlmDropdownMenuItem
+                (click)="onView()"
+              >
+                <ng-icon
+                  name="lucideEye"
+                  class="mr-2"
+                />
+                {{ t('View') }}
+              </button>
+            } @else {
+              <button
+                data-testid="edit-menu-item"
+                hlmDropdownMenuItem
+                (click)="onEdit()"
+              >
+                <ng-icon
+                  name="lucidePencil"
+                  class="mr-2"
+                />
+                {{ t('Edit') }}
+              </button>
+            }
+            <!-- #endregion -->
             @if (canImpersonate()) {
               <button
+                data-testid="impersonate-menu-item"
                 hlmDropdownMenuItem
                 (click)="onImpersonate()"
               >
@@ -62,17 +90,20 @@ import { canShowImpersonateAction } from '../data-access/account.derive';
                 {{ t('iam.account.Impersonate') }}
               </button>
             }
-            <button
-              class="text-destructive"
-              hlmDropdownMenuItem
-              (click)="onDelete()"
-            >
-              <ng-icon
-                name="lucideTrash2"
-                class="mr-2"
-              />
-              {{ t('Delete') }}
-            </button>
+            @if (!isManaged()) {
+              <button
+                data-testid="delete-menu-item"
+                class="text-destructive"
+                hlmDropdownMenuItem
+                (click)="onDelete()"
+              >
+                <ng-icon
+                  name="lucideTrash2"
+                  class="mr-2"
+                />
+                {{ t('Delete') }}
+              </button>
+            }
           </hlm-dropdown-menu>
         </ng-template>
       </div>
@@ -90,7 +121,12 @@ export class AccountListActionsCell {
   readonly onRequestDelete = input.required<(account: IamAccount) => void>();
   readonly onRequestImpersonate = input.required<(account: IamAccount) => void>();
 
+  // A non-null managedBy means another module owns this row (design D7): the menu offers
+  // View instead of Edit/Delete — the detail is otherwise unreachable for a managed record.
+  protected readonly isManaged = computed(() => this.context.row.original.managedBy != null);
+
   // Permission-gated, hidden while impersonating, hidden on the operator's own row (design D8).
+  // Independent of `isManaged` — Impersonate keeps its own gating regardless of managed status.
   protected readonly canImpersonate = computed(() =>
     canShowImpersonateAction(this.context.row.original.email, {
       hasImpersonatePermission: this.currentAccount.hasPermission('oAuth.credential.impersonalize'),
@@ -100,6 +136,12 @@ export class AccountListActionsCell {
   );
 
   onEdit() {
+    this.onRequestEdit()(this.context.row.original);
+  }
+
+  // View opens the SAME account detail route Edit would; the route derives its own
+  // read-only lock from the loaded record's managedBy (T-201).
+  onView() {
     this.onRequestEdit()(this.context.row.original);
   }
 

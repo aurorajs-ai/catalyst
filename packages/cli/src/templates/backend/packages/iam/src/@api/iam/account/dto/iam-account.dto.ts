@@ -150,6 +150,13 @@ export class IamAccountDto {
   @ApiProperty({
     type: String,
     description:
+      'Identity of the module that governs this account, if any. NULL means IAM manages the record directly through its own screens and API. A non-null value (e.g. "business-partner-portal") names the bounded context that created the account on IAM\'s behalf; only a caller declaring that same identity may update or delete it. Written server-side only, never supplied by a client.',
+  })
+  managedBy?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       'Timestamp when the account was created. Automatically set on record insertion. Part of audit trail.',
   })
   createdAt?: string;

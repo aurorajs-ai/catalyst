@@ -472,4 +472,39 @@ describe('IamCreateAccountHandler', () => {
     );
     expect(eventEmitter.emit).not.toHaveBeenCalled();
   });
+
+  describe('managedBy (T-201 design D5)', () => {
+    it('persists managedBy from handlerMeta.meta.managedBy when the caller declares one', async () => {
+      await handler.main(buildPayload(), buildCurrentAccount(), {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        meta: { managedBy: 'business-partner-portal' },
+      });
+
+      const persisted = createService.main.mock.calls[0][0];
+      expect(persisted.managedBy).toBe('business-partner-portal');
+    });
+
+    it('persists managedBy = null when no caller identity is declared', async () => {
+      await handler.main(buildPayload(), buildCurrentAccount(), {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+      });
+
+      const persisted = createService.main.mock.calls[0][0];
+      expect(persisted.managedBy).toBeNull();
+    });
+
+    it('rejects a client-supplied managedBy on create', async () => {
+      const payload = {
+        ...buildPayload(),
+        managedBy: 'client-hacked',
+      } as IamCreateAccountInput;
+
+      await expect(handler.main(payload, buildCurrentAccount())).rejects.toMatchObject(
+        readonlyRejection('managedBy'),
+      );
+      expect(createService.main).not.toHaveBeenCalled();
+    });
+  });
 });

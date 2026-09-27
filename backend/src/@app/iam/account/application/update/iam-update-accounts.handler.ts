@@ -7,23 +7,10 @@ import { IamCountAccountService } from '@app/iam/account/application/count/iam-c
 import { IamGetAccountsService } from '@app/iam/account/application/get/iam-get-accounts.service.js';
 import { IamUpdateAccountsService } from '@app/iam/account/application/update/iam-update-accounts.service.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
+import { iamForeignManagedWhere, iamStripWindowingKeys } from '@app/iam/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-
-// `mergeQueryConstraintStatement` deep-merges `constraint` OVER `queryStatement` (last source
-// wins on scalar keys), and this endpoint's resolver/controller take `constraint` straight from
-// the caller — it is NOT purely server-side scope here. A read used to DESCRIBE an offender must
-// therefore not carry the caller's `constraint.limit`/`offset`/`order`/`aggregation` into its own
-// bounded window. `@aurorajs.dev/core-back` only uses lodash's `omit` for this internally
-// (`drizzle-base.repository.ts`) and does not re-export it, and lodash is not a direct dependency
-// of this app — plain destructuring avoids adding one. `where` is deliberately NOT stripped: it
-// is the caller's legitimate scope and the write honours it, so the description read must too.
-function stripWindowingKeys(statement?: QueryStatement): QueryStatement | undefined {
-  if (!statement) return statement;
-  const { limit, offset, order, aggregation, ...rest } = statement;
-  return rest;
-}
 
 @Injectable()
 export class IamUpdateAccountsHandler {
@@ -45,6 +32,41 @@ export class IamUpdateAccountsHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamAccount[]> {
+    // #region managed record guard (T-201 design D4) — runs BEFORE any other read or write
+    // Same decide/describe split as the type-immutability guard below: the verdict comes from
+    // IamCountAccountService (WHERE-only, immune to either pagination channel), and only once it
+    // proves an offender exists does a SEPARATELY bounded (limit: 1) read describe it, with the
+    // caller's constraint windowing keys stripped.
+    const managedOffenderWhere = queryStatement?.where
+      ? { and: [queryStatement.where, iamForeignManagedWhere(handlerMeta)] }
+      : iamForeignManagedWhere(handlerMeta);
+
+    const managedOffenderCount = await this.countService.main(
+      { where: managedOffenderWhere },
+      constraint,
+      handlerMeta,
+    );
+
+    if (managedOffenderCount > 0) {
+      const [managedOffender] = await this.getService.main(
+        { where: managedOffenderWhere, limit: 1 },
+        iamStripWindowingKeys(constraint),
+        handlerMeta,
+      );
+
+      throw new ConflictException({
+        message: managedOffender
+          ? `Record ${managedOffender.id} is managed by "${managedOffender.managedBy}" and can only be updated or deleted by that module`
+          : 'At least one matched account is managed by another module and can only be updated or deleted by it',
+        translation: 'iam.error.managedRecordLockedBulk',
+        placeholders: {
+          id: managedOffender?.id ?? '',
+          managedBy: managedOffender?.managedBy ?? '',
+        },
+      });
+    }
+    // #endregion
+
     // #region reject hasAddChildTenants on bulk updates
     // Unlike create/update-by-id, a bulk update has no single "existing" account to recompute
     // dTenants against — one payload is applied to every matched row. Letting this flag through
@@ -102,7 +124,7 @@ export class IamUpdateAccountsHandler {
       if (offenderCount > 0) {
         const [mismatched] = await this.getService.main(
           { where: mismatchWhere, limit: 1 },
-          stripWindowingKeys(constraint),
+          iamStripWindowingKeys(constraint),
           handlerMeta,
         );
 

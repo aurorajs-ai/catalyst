@@ -84,6 +84,8 @@ const TARGET_PARTNER_TENANT_ID = 'tenant-uuid-target-6666';
 
 const FAKE_TX = Symbol('tx') as any;
 const txOptions = { transaction: FAKE_TX, auditing: null };
+// T-201 design D6 — the literal the service is expected to declare on every port call.
+const BPP_MANAGED_BY = 'business-partner-portal';
 
 // dTenants includes TENANT_ID — the caller is in scope for PARTNER_ID by default. Every
 // out-of-scope case below targets FOREIGN_PARTNER_ID (tenant FOREIGN_PARTNER_TENANT_ID)
@@ -200,6 +202,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
           isActive: true,
         },
         txOptions,
+        BPP_MANAGED_BY,
       );
 
       // payload.tenantId MUST be set to the CLIENT-supplied tenant.id — would
@@ -266,6 +269,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         TENANT_ID,
         { name: 'New Name', code: 'NEW', isActive: false },
         txOptions,
+        BPP_MANAGED_BY,
       );
     });
 
@@ -284,6 +288,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         TENANT_ID,
         { name: 'Same Name', code: 'NEW', isActive: true },
         txOptions,
+        BPP_MANAGED_BY,
       );
     });
 
@@ -302,6 +307,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         TENANT_ID,
         { name: 'Same Name', code: 'SAME', isActive: false },
         txOptions,
+        BPP_MANAGED_BY,
       );
     });
 
@@ -351,6 +357,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         TENANT_ID,
         { name: 'Same Name', code: null, isActive: true },
         txOptions,
+        BPP_MANAGED_BY,
       );
     });
 
@@ -438,11 +445,16 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
 
       // Only the contact WITH an account is deprovisioned.
       expect(accountProvisioner.deprovision).toHaveBeenCalledTimes(1);
-      expect(accountProvisioner.deprovision).toHaveBeenCalledWith(ACCOUNT_ID, USER_ID, txOptions);
+      expect(accountProvisioner.deprovision).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        USER_ID,
+        txOptions,
+        BPP_MANAGED_BY,
+      );
 
       // Tenant delete happens AFTER account deprovision — would fail if reordered.
       expect(callOrder).toEqual(['loadUser', 'deprovisionAccount', 'deleteTenant']);
-      expect(tenantWriter.deleteById).toHaveBeenCalledWith(TENANT_ID, txOptions);
+      expect(tenantWriter.deleteById).toHaveBeenCalledWith(TENANT_ID, txOptions, BPP_MANAGED_BY);
     });
 
     it('deletes the tenant even when no contact has an account (no deprovision calls)', async () => {
@@ -457,7 +469,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       );
 
       expect(accountProvisioner.deprovision).not.toHaveBeenCalled();
-      expect(tenantWriter.deleteById).toHaveBeenCalledWith(TENANT_ID, txOptions);
+      expect(tenantWriter.deleteById).toHaveBeenCalledWith(TENANT_ID, txOptions, BPP_MANAGED_BY);
     });
 
     // ── security: F2 — refuse to delete a non-BPP-child tenant ─────────────
@@ -562,7 +574,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       );
 
       expect(accountProvisioner.provision).toHaveBeenCalledTimes(1);
-      const [input, calledCurrentAccount, calledOptions] =
+      const [input, calledCurrentAccount, calledOptions, calledManagedBy] =
         accountProvisioner.provision.mock.calls[0];
       expect(input).toMatchObject({
         type: IamAccountTypeEnum.USER,
@@ -578,6 +590,8 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       expect(input).not.toHaveProperty('dTenants');
       expect(calledCurrentAccount).toBe(currentAccount);
       expect(calledOptions).toBe(txOptions);
+      // T-201 design D6 — the portal declares its own managing identity.
+      expect(calledManagedBy).toBe(BPP_MANAGED_BY);
 
       expect(payload.tenantId).toBe(TENANT_ID);
       expect(payload.accountId).toBe(ACCOUNT_ID);
@@ -740,7 +754,12 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       );
 
       expect(accountProvisioner.provision).not.toHaveBeenCalled();
-      expect(accountProvisioner.deprovision).toHaveBeenCalledWith(ACCOUNT_ID, USER_ID, txOptions);
+      expect(accountProvisioner.deprovision).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        USER_ID,
+        txOptions,
+        BPP_MANAGED_BY,
+      );
       expect(callOrder).toEqual(['loadUser', 'deprovisionAccount']);
       expect(payload.accountId).toBeNull();
     });
@@ -789,6 +808,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         { name: 'Grace', surname: 'Hopper', email: 'grace@example.com', password: undefined },
         currentAccount,
         txOptions,
+        BPP_MANAGED_BY,
       );
     });
 
@@ -1127,6 +1147,7 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
         expect.objectContaining({ tenantId: TARGET_PARTNER_TENANT_ID }),
         targetPartnerTenantCaller,
         txOptions,
+        BPP_MANAGED_BY,
       );
       expect(payload.tenantId).toBe(TARGET_PARTNER_TENANT_ID);
     });
@@ -1281,7 +1302,12 @@ describe('BusinessPartnerPortalIamProvisioningService', () => {
       await service.deprovisionAccountForPartnerContactDelete(contact as any, txOptions);
 
       expect(callOrder).toEqual(['loadUser', 'deprovisionAccount']);
-      expect(accountProvisioner.deprovision).toHaveBeenCalledWith(ACCOUNT_ID, USER_ID, txOptions);
+      expect(accountProvisioner.deprovision).toHaveBeenCalledWith(
+        ACCOUNT_ID,
+        USER_ID,
+        txOptions,
+        BPP_MANAGED_BY,
+      );
     });
 
     it('does nothing when the contact has no account', async () => {

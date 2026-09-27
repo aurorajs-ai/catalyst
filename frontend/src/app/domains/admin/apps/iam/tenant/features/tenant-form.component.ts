@@ -3,7 +3,7 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
+import { disabled, form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -133,6 +133,10 @@ export class TenantFormComponent {
   readonly save = output<IamTenant>();
   readonly cancel = output<void>();
   readonly parentOptions = input<IamTenant[]>([]);
+  // T-201: a managed tenant (managedBy != null) is shown read-only — every field disabled,
+  // no Save. Defaulted (not required): the schema's `disabled()` calls read this eagerly at
+  // form construction, before inputs bind (same reasoning as account-form.component.ts).
+  readonly locked = input<boolean>(false);
 
   // form
   protected readonly model = linkedSignal<{
@@ -158,6 +162,12 @@ export class TenantFormComponent {
     required(path.name);
     maxLength(path.name, 128);
     maxLength(path.code, 64);
+
+    // T-201: managed record lock — every field disabled when `locked()` (View mode).
+    disabled(path.parentId, { when: () => this.locked() });
+    disabled(path.name, { when: () => this.locked() });
+    disabled(path.code, { when: () => this.locked() });
+    disabled(path.isActive, { when: () => this.locked() });
   });
 
   submit(): void {

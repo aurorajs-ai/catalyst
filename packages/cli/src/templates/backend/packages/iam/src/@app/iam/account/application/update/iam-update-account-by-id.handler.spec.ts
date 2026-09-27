@@ -226,6 +226,20 @@ describe('IamUpdateAccountByIdHandler', () => {
     expect(updateByIdService.main).not.toHaveBeenCalled();
   });
 
+  // managedBy is a derived, server-only column (T-201 design D2) — a client cannot reassign it
+  // through an update-by-id request either.
+  it('rejects a client-supplied managedBy on update', async () => {
+    const payload = {
+      ...buildPayload(),
+      managedBy: 'client-hacked',
+    } as IamUpdateAccountByIdInput;
+
+    await expect(handler.main(payload, buildCaller())).rejects.toMatchObject(
+      readonlyRejection('managedBy'),
+    );
+    expect(updateByIdService.main).not.toHaveBeenCalled();
+  });
+
   it('persists only the direct tenantIds and expands descendants into dTenants when hasAddChildTenants is true', async () => {
     getTenantsService.main.mockResolvedValueOnce([
       { id: T_ROOT, parentId: null },
@@ -676,5 +690,75 @@ describe('IamUpdateAccountByIdHandler', () => {
     );
 
     expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+  });
+
+  describe('managed record guard (T-201 design D3)', () => {
+    it('rejects an update on a managed record when the caller declares NO identity', async () => {
+      findByIdService.main.mockResolvedValueOnce(
+        buildExisting({ managedBy: 'business-partner-portal' }),
+      );
+
+      await expect(
+        handler.main(buildPayload({ email: 'new@example.com' }), buildCaller()),
+      ).rejects.toMatchObject({
+        response: {
+          translation: 'iam.error.managedRecordLocked',
+          placeholders: { managedBy: 'business-partner-portal' },
+        },
+      });
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('rejects an update on a managed record when the caller declares a DIFFERENT identity', async () => {
+      findByIdService.main.mockResolvedValueOnce(
+        buildExisting({ managedBy: 'business-partner-portal' }),
+      );
+
+      await expect(
+        handler.main(buildPayload({ email: 'new@example.com' }), buildCaller(), undefined, {
+          timezone: 'UTC',
+          repositoryOptions: { auditing: null },
+          meta: { managedBy: 'other-module' },
+        }),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.managedRecordLocked' },
+      });
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+
+    it('proceeds when the caller declares the SAME identity as the managed record', async () => {
+      findByIdService.main.mockResolvedValueOnce(
+        buildExisting({ managedBy: 'business-partner-portal' }),
+      );
+
+      await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller(), undefined, {
+        timezone: 'UTC',
+        repositoryOptions: { auditing: null },
+        meta: { managedBy: 'business-partner-portal' },
+      });
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('proceeds when the record has managedBy = null, regardless of caller identity', async () => {
+      findByIdService.main.mockResolvedValueOnce(buildExisting({ managedBy: null }));
+
+      await handler.main(buildPayload({ email: 'new@example.com' }), buildCaller());
+
+      expect(updateByIdService.main).toHaveBeenCalledTimes(1);
+    });
+
+    it('fires the managed-record guard BEFORE the type-immutability check', async () => {
+      findByIdService.main.mockResolvedValueOnce(
+        buildExisting({ managedBy: 'business-partner-portal', type: IamAccountTypeEnum.USER }),
+      );
+
+      await expect(
+        handler.main(buildPayload({ type: IamAccountTypeEnum.SERVICE }), buildCaller()),
+      ).rejects.toMatchObject({
+        response: { translation: 'iam.error.managedRecordLocked' },
+      });
+      expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
   });
 });

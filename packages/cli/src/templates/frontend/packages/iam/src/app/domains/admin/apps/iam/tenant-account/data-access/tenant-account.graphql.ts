@@ -39,6 +39,7 @@ export const iamTenantAccountFields: TypedDocumentNode<IamTenantAccountFieldsFra
         logo
         isActive
         meta
+        managedBy
       }
       account {
         id
@@ -55,6 +56,7 @@ export const iamTenantAccountFields: TypedDocumentNode<IamTenantAccountFieldsFra
         dTenants
         hasAddChildTenants
         meta
+        managedBy
       }
     }
   `;

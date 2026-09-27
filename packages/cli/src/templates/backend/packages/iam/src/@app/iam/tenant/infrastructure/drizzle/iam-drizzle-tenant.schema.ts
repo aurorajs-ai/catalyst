@@ -24,6 +24,7 @@ export const iamTenantTable = pgTable(
     logo: jsonb('logo'),
     isActive: boolean('is_active').notNull().default(false),
     meta: jsonb('meta'),
+    managedBy: varchar('managed_by', { length: 64 }),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
     deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),

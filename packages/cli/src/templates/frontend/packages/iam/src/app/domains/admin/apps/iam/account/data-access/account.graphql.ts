@@ -84,6 +84,7 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
       logo
       isActive
       meta
+      managedBy
     }
     user {
       id
@@ -96,6 +97,7 @@ export const iamAccountFields: TypedDocumentNode<IamAccountFieldsFragment, unkno
       isTwoFactorAuthenticationEnabled
       meta
     }
+    managedBy
     createdAt
     updatedAt
   }
