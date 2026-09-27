@@ -138,41 +138,46 @@ export class ProductionPlanningFinishProductionProductionOrderPositionEventHandl
       undefined,
     );
 
-    // Manual emit (not `@EmitEvent`): the positionId is computed INSIDE main(), not derivable
-    // from an argument or the (unrelated, boolean) return value — so the declarative decorator
-    // doesn't fit here. Same event topic/shape the standard update handler emits, so
-    // `ProductionPlanningPositionLivePushSubscriber` (D7) reacts identically regardless of
-    // which flow triggered the position change.
-    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
-      payload: positionId,
-      meta: { timestamp: new Date().toISOString() },
-    });
+    // 7. Read the header, check for IN_PROGRESS siblings, and accumulate/cascade. Wrapped in
+    //    try/finally (D4) so the emit ALWAYS follows this header cascade — never fires while it
+    //    is still stale — even when the header update rejects (the event + position changes
+    //    above already persisted).
+    try {
+      const header = await this.findHeaderByIdService.main(headerId);
 
-    // 7. Read the header, check for IN_PROGRESS siblings, and accumulate/cascade.
-    const header = await this.findHeaderByIdService.main(headerId);
+      const inProgressSiblings = await this.getPositionsService.main({
+        where: {
+          productionOrderHeaderId: { eq: headerId },
+          status: { eq: ProductionPlanningProductionOrderPositionStatusEnum.IN_PROGRESS },
+        },
+      });
 
-    const inProgressSiblings = await this.getPositionsService.main({
-      where: {
-        productionOrderHeaderId: { eq: headerId },
-        status: { eq: ProductionPlanningProductionOrderPositionStatusEnum.IN_PROGRESS },
-      },
-    });
+      await this.updateHeaderByIdService.main(
+        {
+          id: headerId,
+          ...this.buildHeaderWeightPayload(processId, weight, header),
+          // TODO: replace this read-modify-write sum with an atomic-sum API once available.
+          totalDuration: (header.totalDuration ?? 0) + durationSeconds,
+          ...(inProgressSiblings.length === 0
+            ? { status: ProductionPlanningProductionOrderHeaderStatusEnum.ON_HOLD }
+            : {}),
+        },
+        undefined,
+        undefined,
+      );
 
-    await this.updateHeaderByIdService.main(
-      {
-        id: headerId,
-        ...this.buildHeaderWeightPayload(processId, weight, header),
-        // TODO: replace this read-modify-write sum with an atomic-sum API once available.
-        totalDuration: (header.totalDuration ?? 0) + durationSeconds,
-        ...(inProgressSiblings.length === 0
-          ? { status: ProductionPlanningProductionOrderHeaderStatusEnum.ON_HOLD }
-          : {}),
-      },
-      undefined,
-      undefined,
-    );
-
-    return true;
+      return true;
+    } finally {
+      // Manual emit (not `@EmitEvent`): the positionId is computed INSIDE main(), not derivable
+      // from an argument or the (unrelated, boolean) return value — so the declarative decorator
+      // doesn't fit here. Same event topic/shape the standard update handler emits, so
+      // `ProductionPlanningPositionLivePushSubscriber` (D1) reacts identically regardless of
+      // which flow triggered the position change.
+      this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
+        payload: positionId,
+        meta: { timestamp: new Date().toISOString() },
+      });
+    }
   }
 
   /**
