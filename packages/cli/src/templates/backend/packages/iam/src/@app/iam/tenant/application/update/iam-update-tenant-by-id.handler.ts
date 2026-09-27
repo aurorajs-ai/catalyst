@@ -3,7 +3,12 @@
  * @source cliter/iam/tenant.aurora.yaml
  */
 import { IamAccount, IamTenant, IamUpdateTenantByIdInput } from '@api/graphql.js';
-import { IamPermissions, iamResolveAccountTenants } from '@app/iam/shared/index.js';
+import {
+  iamAssertManagedRecordWritable,
+  IamPermissions,
+  iamResolveAccountTenants,
+  iamStripWindowingKeys,
+} from '@app/iam/shared/index.js';
 import { IamFindTenantByIdService } from '@app/iam/tenant/application/find/iam-find-tenant-by-id.service.js';
 import { IamGetTenantsService } from '@app/iam/tenant/application/get/iam-get-tenants.service.js';
 import { IamUpdateTenantByIdService } from '@app/iam/tenant/application/update/iam-update-tenant-by-id.service.js';
@@ -36,11 +41,25 @@ export class IamUpdateTenantByIdHandler {
     constraint?: QueryStatement,
     handlerMeta?: HandlerMeta,
   ): Promise<IamTenant> {
-    const tenant = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+    // The guard's own lookup must never let a client-supplied `constraint.aggregation` (or
+    // limit/offset/order) route this find to the core engine's aggregate-only SELECT — that
+    // row carries no `managedBy`, which would let iamAssertManagedRecordWritable below treat a
+    // managed record as unmanaged (T-201 CRITICAL). `where`/`relations` stay — they are the
+    // caller's legitimate scope. The re-fetch at the end of this method builds the RESPONSE, not
+    // the guard's decision, so it keeps the original `constraint` untouched.
+    const tenant = await this.findByIdService.main(
+      payload.id,
+      iamStripWindowingKeys(constraint),
+      handlerMeta,
+    );
 
     if (!tenant) {
       throw new NotFoundException(`IamTenant with id: ${payload.id}, not found`);
     }
+
+    // A record managed by another module (T-201) refuses this write with a 409 — checked
+    // before every other guard, so a managed record never reaches them.
+    iamAssertManagedRecordWritable(tenant, handlerMeta);
 
     // #region tenant-scope escalation guard
     // `dTenants` is the authorization boundary (see iam-account-loader.adapter.ts). Writing the

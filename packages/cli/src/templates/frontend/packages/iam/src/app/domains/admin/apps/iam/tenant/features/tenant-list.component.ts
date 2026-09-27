@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/iam/tenant.aurora.yaml
  */
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import {
   ColumnToggle,
@@ -28,8 +28,9 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGitFork, lucidePlus } from '@ng-icons/lucide';
+import { lucideGitFork, lucideLock, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
@@ -53,13 +54,17 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
     TableFilters,
     TablePagination,
     TableSearch,
+    HlmAlertImports,
     HlmAlertDialogImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmSpinnerImports,
     TenantFormComponent,
   ],
-  providers: [provideIcons({ lucidePlus, lucideGitFork }), provideTranslocoScope('iam')],
+  providers: [
+    provideIcons({ lucidePlus, lucideGitFork, lucideLock }),
+    provideTranslocoScope('iam'),
+  ],
   host: { class: 'block' },
   template: `
     <div
@@ -132,14 +137,35 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
         >
           <hlm-dialog-header>
             <h3 hlmDialogTitle>
-              {{ dialogMode() === 'new' ? t('Create') : t('Edit') }} {{ t('iam.tenant.Tenant') }}
+              {{ dialogIsManaged() ? t('View') : dialogMode() === 'new' ? t('Create') : t('Edit') }}
+              {{ t('iam.tenant.Tenant') }}
             </h3>
             <p hlmDialogDescription>{{ t('iam.tenant.TenantDetailsDescription') }}</p>
           </hlm-dialog-header>
+
+          <!-- A managed record is governed by another module: IAM shows it read-only, no Save. -->
+          @if (dialogIsManaged()) {
+            <div hlmAlert>
+              <ng-icon
+                name="lucideLock"
+                class="text-[1em]"
+              />
+              <h5 hlmAlertTitle>{{ t('iam.tenant.ManagedNoticeTitle') }}</h5>
+              <p hlmAlertDescription>
+                {{
+                  t('iam.tenant.ManagedNoticeDescription', {
+                    managedBy: dialogInitial()?.managedBy,
+                  })
+                }}
+              </p>
+            </div>
+          }
+
           <au-tenant-form
             #form
             [initial]="dialogInitial()"
             [mode]="dialogMode()"
+            [locked]="dialogIsManaged()"
             [parentOptions]="parentOptions()"
             (save)="onDialogSave($event)"
             (cancel)="ctx.close()"
@@ -151,21 +177,23 @@ import { TenantListActionsCell } from './tenant-list-actions-cell.component';
               variant="outline"
               (click)="ctx.close()"
             >
-              {{ t('Cancel') }}
+              {{ dialogIsManaged() ? t('Back') : t('Cancel') }}
             </button>
-            <button
-              type="submit"
-              [disabled]="
-                form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
-              "
-              form="tenant-form"
-              hlmBtn
-            >
-              @if (shell.loading()) {
-                <hlm-spinner class="text-sm" />
-              }
-              {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
-            </button>
+            @if (!dialogIsManaged()) {
+              <button
+                type="submit"
+                [disabled]="
+                  form.signalForm().invalid() || !form.signalForm().dirty() || shell.loading()
+                "
+                form="tenant-form"
+                hlmBtn
+              >
+                @if (shell.loading()) {
+                  <hlm-spinner class="text-sm" />
+                }
+                {{ dialogMode() === 'new' ? t('Create') : t('Save') }}
+              </button>
+            }
           </hlm-dialog-footer>
         </hlm-dialog-content>
       </hlm-dialog>
@@ -221,6 +249,11 @@ export default class TenantListComponent {
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<IamTenant | null>(null);
   readonly parentOptions = signal<IamTenant[]>(this.dataResolved?.parentOptions ?? []);
+
+  // A non-null managedBy means another module owns this record (T-201): the dialog opens
+  // read-only — notice, every field disabled, no Save. Derived from the LOADED record, so it
+  // locks the same way whether the dialog was reached via Edit or via the new View action.
+  readonly dialogIsManaged = computed(() => this.dialogInitial()?.managedBy != null);
 
   // columns
   private readonly baseColumns = getTenantStandaloneColumns({ translator: this.transloco });

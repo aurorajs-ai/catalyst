@@ -28,7 +28,11 @@ export class IamTenantWriterAdapter implements IIamTenantWriter {
     private readonly deleteByIdHandler: IamDeleteTenantByIdHandler,
   ) {}
 
-  async create(input: IamCreateTenantInput, options: RepositoryOptions): Promise<void> {
+  async create(
+    input: IamCreateTenantInput,
+    options: RepositoryOptions,
+    managedBy: string,
+  ): Promise<void> {
     // No currentAccount: this write never carries accountIds (BPP's provisioning input is
     // {id, parentId, name, code, isActive} only — see provisionTenantForBusinessPartnerCreate),
     // so IamCreateTenantHandler's tenant-scope guard never evaluates it. Passing undefined here
@@ -36,6 +40,7 @@ export class IamTenantWriterAdapter implements IIamTenantWriter {
     await this.createHandler.main(input, undefined, {
       timezone: process.env.TZ,
       repositoryOptions: options,
+      meta: { managedBy },
     });
   }
 
@@ -43,6 +48,7 @@ export class IamTenantWriterAdapter implements IIamTenantWriter {
     id: string,
     attrs: IamTenantWriterUpdateAttrs,
     options: RepositoryOptions,
+    managedBy: string,
   ): Promise<void> {
     // Pass-through: IamUpdateTenantByIdHandler already runs Obj.diff against
     // the persisted row, so forwarding a partial/unchanged attrs bag is safe.
@@ -51,13 +57,15 @@ export class IamTenantWriterAdapter implements IIamTenantWriter {
     await this.updateByIdHandler.main({ id, ...attrs }, undefined, undefined, {
       timezone: process.env.TZ,
       repositoryOptions: options,
+      meta: { managedBy },
     });
   }
 
-  async deleteById(id: string, options: RepositoryOptions): Promise<void> {
+  async deleteById(id: string, options: RepositoryOptions, managedBy: string): Promise<void> {
     await this.deleteByIdHandler.main(id, undefined, {
       timezone: process.env.TZ,
       repositoryOptions: options,
+      meta: { managedBy },
     });
   }
 }
