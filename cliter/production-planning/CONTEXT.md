@@ -154,11 +154,31 @@ el snapshot.
 
 ### Realtime — gateway `production-dashboard`
 
-Primer gateway WebSocket del repo (namespace `/production-dashboard`). Auth JWT RS256 en el
-handshake (`handleConnection`), sala `account:<id>`. Emite `positions:initial` al conectar;
-`positions:refresh` cuando un suscriptor a los eventos de dominio `created`/`updated` de
-`production-order-position` invoca `notifyPositionChange(accountIds)`. El push real se cablea en
-este change — el legacy nunca lo conectó (bug heredado, corregido).
+Primer gateway WebSocket del repo (namespace `/production-dashboard`). Auth JWT RS256 en un
+middleware de namespace (`afterInit`/`server.use`), ANTES de aceptar la conexión: un token
+ausente o inválido se rechaza con `next(new Error('unauthorized'))`, que el cliente recibe como
+`connect_error` con mensaje `unauthorized` (distinguible de cualquier otra desconexión). Con
+token válido, `handleConnection` une el socket a la sala `account:<id>` y emite
+`positions:initial`; la query del snapshot va envuelta en try/catch — si falla, se loguea con el
+account id y se desconecta ese socket sin que la promesa de `handleConnection` rechace.
+
+El push en vivo refresca TODAS las cuentas con socket abierto (rooms `account:<id>` de
+`server.adapter.rooms`) ante cualquiera de estos eventos de dominio: `productionOrderPosition`
+`created`/`updated`/`deleted`; `accountProductionOrderPosition` `created`/`deleted` (individual y
+masivo); `productionOrderHeader` `updated`/`deleted`. Para cada cuenta conectada recalcula sus
+positions activas con la misma query del snapshot inicial y emite `positions:refresh` con el
+array completo; una cuenta sin socket no genera consulta, y el fallo de una cuenta no impide el
+refresco de las demás (try/catch por cuenta, con log). `provision` emite
+`productionOrderHeader.updated` tras su transición de estado, y así dispara el refresco; `close`,
+`finish-production` y el `delete` de position-event emiten `productionOrderPosition.updated` en
+un `finally` DESPUÉS de su cascada de header (mismo patrón que `create`), para que el refresco
+nunca lea un header pre-cascada.
+
+En el cliente, `ProductionDashboardSocketService` lee el token de `TokenStore` en cada intento de
+conexión (`auth` como callback, no un objeto estático) y, ante un `connect_error` con mensaje
+`unauthorized`, delega en `SessionRecoveryCoordinatorService.recoverForOperation` una vez por
+intento: `retry` reconecta con el token refrescado, `terminate` detiene el socket; un segundo
+rechazo `unauthorized` consecutivo tras un `retry` detiene el socket sin pedir otra recuperación.
 
 ### Excluded Operations
 
