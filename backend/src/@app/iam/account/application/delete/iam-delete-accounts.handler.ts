@@ -21,6 +21,9 @@ export class IamDeleteAccountsHandler {
     private readonly countService: IamCountAccountService,
   ) {}
 
+  /**
+   * @rule BR-IAM-ACCOUNT-005 — a bulk delete whose filter matches a foreign-managed record refuses as a whole.
+   */
   @EmitEvent('iam.account.deleted')
   @Format(IamAccountFieldSchema)
   async main(

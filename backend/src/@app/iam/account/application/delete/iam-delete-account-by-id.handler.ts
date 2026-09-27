@@ -19,6 +19,9 @@ export class IamDeleteAccountByIdHandler {
     private readonly findByIdService: IamFindAccountByIdService,
   ) {}
 
+  /**
+   * @rule BR-IAM-ACCOUNT-005 — a record managed by another module refuses this delete with a 409.
+   */
   @EmitEvent('iam.account.deleted')
   @Format(IamAccountFieldSchema)
   async main(
