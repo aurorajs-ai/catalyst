@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-27 17:11'
-updated_date: '2026-09-27 17:49'
+updated_date: '2026-09-27 17:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -51,3 +51,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Causa confirmada leyendo @tanstack/angular-table: FlexRenderDirective reutiliza la MISMA instancia de EnumCell entre filas (solo llama markAsDirty en dirtyCheck cuando el contenido no cambia de tipo). EnumCell.label es un computed() cuya unica dependencia de signal es languageLoaded(); this.context.getValue() no es una signal, asi que computed() nunca invalida cuando la fila cambia y se queda con la etiqueta antigua. DateCell ya documenta y resuelve el mismo patron con un getter (no computed) porque injectFlexRenderContext() devuelve un proxy cuyo getValue() es un metodo plano. Plan: 1) TDD - anadir enum-cell.component.spec.ts que mockea injectFlexRenderContext de '@tanstack/angular-table' (el token real FlexRenderComponentProps no es importable fuera de la libreria, ya documentado en resolve-enum-label.spec.ts) para reproducir la reutilizacion de instancia: value=STRING, detectChanges, luego mutar a ARRAY_JSON y detectChanges de nuevo; el test falla en rojo porque la etiqueta se queda en la traduccion de STRING. 2) Fix: convertir EnumCell.label de computed() a un getter, igual que DateCell, manteniendo la lectura de languageLoaded() dentro del getter para que un cambio de idioma en caliente siga disparando el rerender. 3) Confirmar con test en verde. 4) Verificar prettier y barrels sobre el diff. Alcance: unicamente frontend/src/@aurora/components/data-table/cells/enum-cell.component.ts + su nuevo spec; no toca key-value.columns.ts porque el arreglo es del componente compartido.
+<!-- SECTION:PLAN:END -->
