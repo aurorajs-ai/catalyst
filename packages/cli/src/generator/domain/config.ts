@@ -219,10 +219,12 @@ export const UNACCENT_MAP: Record<string, boolean> = {
   float: false,
   id: false,
   int: false,
-  // json has no Postgres `~~*`/iLike operator (42883); jsonb keeps `true`
-  // pending a separate measured incident — see T-183.
+  // Neither json nor jsonb has a Postgres `~~*`/iLike operator (42883).
+  // json fixed in T-183; jsonb was deliberately left `true` pending a
+  // separate measured incident — that incident is T-208 (iam/tenant.logo),
+  // now fixed alongside it.
   json: false,
-  jsonb: true,
+  jsonb: false,
   manyToMany: false,
   password: false,
   // secret is omitted from the read/search surface entirely (design.md D3) —

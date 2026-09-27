@@ -21,3 +21,6 @@ aggregateProperties:
   - name: administrativeAreas
     type: json
     nullable: true
+  - name: logoMeta
+    type: jsonb
+    nullable: true
