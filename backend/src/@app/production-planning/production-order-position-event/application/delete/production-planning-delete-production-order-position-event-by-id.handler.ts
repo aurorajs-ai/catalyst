@@ -55,7 +55,10 @@ export class ProductionPlanningDeleteProductionOrderPositionEventByIdHandler {
    *
    * Emits `productionPlanning.productionOrderPosition.updated` manually when the position
    * reverts (Drizzle service call bypasses the `@EmitEvent`-decorated standard update handler)
-   * so the D7 live-push subscriber refreshes the affected operators' dashboards.
+   * so the D1 live-push subscriber refreshes every connected dashboard. Steps 5-7 (including
+   * the early return taken when an active sibling remains) run inside try/finally (D4) so the
+   * emit ALWAYS follows the header revert — never fires while it is still stale — even when the
+   * header update rejects (the position revert above is already persisted).
    *
    * @rule BR-PROD-HEADER-002 — Revert por borrado del último evento (cascada al header).
    * @rule BR-PROD-POSITION-004 — Reset de position.startDate al borrar el último evento (regla hermana).
@@ -115,40 +118,45 @@ export class ProductionPlanningDeleteProductionOrderPositionEventByIdHandler {
       undefined,
     );
 
-    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
-      payload: positionId,
-      meta: { timestamp: new Date().toISOString() },
-    });
+    // Steps 5-7 (including the early return taken when an active sibling remains) run inside
+    // try/finally so the emit ALWAYS follows the header revert below — never reordered ahead of
+    // it — even when the header update rejects.
+    try {
+      // 5. Header-level cascade: load the position to resolve its header.
+      const position = await this.findPositionByIdService.main(positionId);
+      const headerId = position.productionOrderHeaderId;
 
-    // 5. Header-level cascade: load the position to resolve its header.
-    const position = await this.findPositionByIdService.main(positionId);
-    const headerId = position.productionOrderHeaderId;
+      // 6. Look for sibling positions of this header outside PENDING. The position we just
+      //    reverted is filtered out naturally because it is now PENDING.
+      const activeSiblings = await this.getPositionsService.main({
+        where: {
+          productionOrderHeaderId: { eq: headerId },
+          status: { ne: ProductionPlanningProductionOrderPositionStatusEnum.PENDING },
+        },
+      });
 
-    // 6. Look for sibling positions of this header outside PENDING. The position we just
-    //    reverted is filtered out naturally because it is now PENDING.
-    const activeSiblings = await this.getPositionsService.main({
-      where: {
-        productionOrderHeaderId: { eq: headerId },
-        status: { ne: ProductionPlanningProductionOrderPositionStatusEnum.PENDING },
-      },
-    });
+      if (activeSiblings.length > 0) {
+        return productionOrderPositionEvent;
+      }
 
-    if (activeSiblings.length > 0) {
+      // 7. Every sibling is back to PENDING: revert the header and clear startDate.
+      //    Read-modify-write without a lock is acceptable: production runs at low concurrency.
+      await this.updateHeaderByIdService.main(
+        {
+          id: headerId,
+          status: ProductionPlanningProductionOrderHeaderStatusEnum.PENDING,
+          startDate: null,
+        },
+        undefined,
+        undefined,
+      );
+
       return productionOrderPositionEvent;
+    } finally {
+      this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
+        payload: positionId,
+        meta: { timestamp: new Date().toISOString() },
+      });
     }
-
-    // 7. Every sibling is back to PENDING: revert the header and clear startDate.
-    //    Read-modify-write without a lock is acceptable: production runs at low concurrency.
-    await this.updateHeaderByIdService.main(
-      {
-        id: headerId,
-        status: ProductionPlanningProductionOrderHeaderStatusEnum.PENDING,
-        startDate: null,
-      },
-      undefined,
-      undefined,
-    );
-
-    return productionOrderPositionEvent;
   }
 }
