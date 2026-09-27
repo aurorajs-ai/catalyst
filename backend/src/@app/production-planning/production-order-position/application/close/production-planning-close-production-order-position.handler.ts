@@ -36,7 +36,10 @@ export class ProductionPlanningCloseProductionOrderPositionHandler {
    * Emits `productionPlanning.productionOrderPosition.updated` manually (bare position id, not
    * via `@EmitEvent` — this handler calls the Drizzle service directly, bypassing the standard
    * `@EmitEvent`-decorated update handler) so `ProductionPlanningPositionLivePushSubscriber`
-   * (D7) re-pushes the affected operators' dashboards.
+   * (D1) re-pushes every connected dashboard. Emitted in a `finally` AFTER the sibling
+   * check/header cascade (D4), covering the early return taken when active siblings remain, so
+   * exactly one emit happens on every path that updated the position, and the live-push refresh
+   * re-query never reads a stale (pre-cascade) header.
    *
    * @rule BR-PROD-POSITION-005 — Manual close of the position (ON_HOLD → DONE).
    * @rule BR-PROD-HEADER-005 — Cascade of DONE to the header when the last position closes.
@@ -70,45 +73,50 @@ export class ProductionPlanningCloseProductionOrderPositionHandler {
       undefined,
     );
 
-    this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
-      payload: id,
-      meta: { timestamp: new Date().toISOString() },
-    });
-
-    // 4. Look for sibling positions of the parent header still in a non-terminal state. The
-    //    just-closed position is excluded by id to avoid a race where the update above is not
-    //    yet visible to the query layer.
-    const activeSiblings = await this.getPositionsService.main({
-      where: {
-        productionOrderHeaderId: { eq: position.productionOrderHeaderId },
-        id: { ne: id },
-        status: {
-          in: [
-            ProductionPlanningProductionOrderPositionStatusEnum.PENDING,
-            ProductionPlanningProductionOrderPositionStatusEnum.IN_PROGRESS,
-            ProductionPlanningProductionOrderPositionStatusEnum.ON_HOLD,
-          ],
+    // Steps 4-5 (including the early return) run inside try/finally so the emit ALWAYS follows
+    // the sibling check / header cascade — never reordered ahead of it — even when the header
+    // update rejects (the position change above is already persisted).
+    try {
+      // 4. Look for sibling positions of the parent header still in a non-terminal state. The
+      //    just-closed position is excluded by id to avoid a race where the update above is not
+      //    yet visible to the query layer.
+      const activeSiblings = await this.getPositionsService.main({
+        where: {
+          productionOrderHeaderId: { eq: position.productionOrderHeaderId },
+          id: { ne: id },
+          status: {
+            in: [
+              ProductionPlanningProductionOrderPositionStatusEnum.PENDING,
+              ProductionPlanningProductionOrderPositionStatusEnum.IN_PROGRESS,
+              ProductionPlanningProductionOrderPositionStatusEnum.ON_HOLD,
+            ],
+          },
         },
-      },
-    });
+      });
 
-    if (activeSiblings.length > 0) {
+      if (activeSiblings.length > 0) {
+        return true;
+      }
+
+      // 5. Cascade: every sibling is terminal. Close the header too. `endDate` is overwritten
+      //    unconditionally: closure of the last position is the real "end" of the campaign even
+      //    if the field had a previous value.
+      await this.updateHeaderByIdService.main(
+        {
+          id: position.productionOrderHeaderId,
+          status: ProductionPlanningProductionOrderHeaderStatusEnum.DONE,
+          endDate: closedAt,
+        },
+        undefined,
+        undefined,
+      );
+
       return true;
+    } finally {
+      this.eventEmitter.emit('productionPlanning.productionOrderPosition.updated', {
+        payload: id,
+        meta: { timestamp: new Date().toISOString() },
+      });
     }
-
-    // 5. Cascade: every sibling is terminal. Close the header too. `endDate` is overwritten
-    //    unconditionally: closure of the last position is the real "end" of the campaign even
-    //    if the field had a previous value.
-    await this.updateHeaderByIdService.main(
-      {
-        id: position.productionOrderHeaderId,
-        status: ProductionPlanningProductionOrderHeaderStatusEnum.DONE,
-        endDate: closedAt,
-      },
-      undefined,
-      undefined,
-    );
-
-    return true;
   }
 }

@@ -1,12 +1,12 @@
-import { NotFoundException, BadRequestException } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Test } from '@nestjs/testing';
+import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
 import {
   ProductionPlanningFindProductionOrderPositionByIdService,
   ProductionPlanningGetProductionOrderPositionsService,
   ProductionPlanningUpdateProductionOrderPositionByIdService,
 } from '@app/production-planning/production-order-position/index.js';
-import { ProductionPlanningUpdateProductionOrderHeaderByIdService } from '@app/production-planning/production-order-header/index.js';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Test } from '@nestjs/testing';
 import { ProductionPlanningCloseProductionOrderPositionHandler } from './production-planning-close-production-order-position.handler.js';
 
 describe('ProductionPlanningCloseProductionOrderPositionHandler', () => {
@@ -27,7 +27,10 @@ describe('ProductionPlanningCloseProductionOrderPositionHandler', () => {
           provide: ProductionPlanningFindProductionOrderPositionByIdService,
           useValue: findPositionByIdService,
         },
-        { provide: ProductionPlanningGetProductionOrderPositionsService, useValue: getPositionsService },
+        {
+          provide: ProductionPlanningGetProductionOrderPositionsService,
+          useValue: getPositionsService,
+        },
         {
           provide: ProductionPlanningUpdateProductionOrderPositionByIdService,
           useValue: updatePositionByIdService,
@@ -116,6 +119,59 @@ describe('ProductionPlanningCloseProductionOrderPositionHandler', () => {
       expect.objectContaining({ id: 'header-1', status: 'DONE' }),
       undefined,
       undefined,
+    );
+  });
+
+  it('emits productionPlanning.productionOrderPosition.updated AFTER the header DONE update, so the live-push refresh re-query never reads a stale header (D4)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: 'pos-1',
+      status: 'ON_HOLD',
+      productionOrderHeaderId: 'header-1',
+    });
+    getPositionsService.main.mockResolvedValue([]);
+
+    await handler.main('pos-1');
+
+    expect(updateHeaderByIdService.main).toHaveBeenCalled();
+    expect(eventEmitter.emit).toHaveBeenCalled();
+    const headerUpdateOrder = updateHeaderByIdService.main.mock.invocationCallOrder[0];
+    const emitOrder = eventEmitter.emit.mock.invocationCallOrder[0];
+    expect(headerUpdateOrder).toBeLessThan(emitOrder);
+  });
+
+  it('with active siblings: exactly one emit after the sibling query and no header update (D4)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: 'pos-1',
+      status: 'ON_HOLD',
+      productionOrderHeaderId: 'header-1',
+    });
+    getPositionsService.main.mockResolvedValue([{ id: 'pos-2', status: 'IN_PROGRESS' }]);
+
+    await handler.main('pos-1');
+
+    expect(updateHeaderByIdService.main).not.toHaveBeenCalled();
+    expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+    expect(getPositionsService.main).toHaveBeenCalled();
+    const siblingsQueryOrder = getPositionsService.main.mock.invocationCallOrder[0];
+    const emitOrder = eventEmitter.emit.mock.invocationCallOrder[0];
+    expect(siblingsQueryOrder).toBeLessThan(emitOrder);
+  });
+
+  it('still emits once when the header DONE cascade rejects (the position change already persisted), propagating the failure (D4)', async () => {
+    findPositionByIdService.main.mockResolvedValue({
+      id: 'pos-1',
+      status: 'ON_HOLD',
+      productionOrderHeaderId: 'header-1',
+    });
+    getPositionsService.main.mockResolvedValue([]);
+    updateHeaderByIdService.main.mockRejectedValueOnce(new Error('header update failed'));
+
+    await expect(handler.main('pos-1')).rejects.toThrow('header update failed');
+
+    expect(eventEmitter.emit).toHaveBeenCalledTimes(1);
+    expect(eventEmitter.emit).toHaveBeenCalledWith(
+      'productionPlanning.productionOrderPosition.updated',
+      expect.objectContaining({ payload: 'pos-1' }),
     );
   });
 });

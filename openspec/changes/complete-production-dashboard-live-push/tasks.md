@@ -2,35 +2,35 @@
 
 Runner: `pnpm --filter aurora-back test src/@api/production-planning/production-dashboard/`
 
-- [ ] 1.1 RED — in `production-planning-production-dashboard.gateway.spec.ts`, capture the middleware passed to a mocked `server.use` from `afterInit(server)` and assert: no token → `next` called with an `Error` whose message is `unauthorized`; token failing `verifyAccessToken` → same; valid token (from `handshake.auth.token` and from the `Authorization: Bearer` fallback) → `socket.data.accountId` set and `next()` called with no argument. Replace the existing "disconnects the client" `handleConnection` cases accordingly. Verify the new cases fail.
-- [ ] 1.2 GREEN — implement `OnGatewayInit.afterInit` registering the namespace middleware (design D5); `handleConnection` reads `socket.data.accountId` and no longer verifies the token; extend the structural `ProductionDashboardSocket` with `data` (no double cast, HR-ACL-001). Verify 1.1 passes.
-- [ ] 1.3 RED — `handleConnection` resilience: when `getLivePositions` rejects, the handler resolves (does not reject), logs with the account id, calls `client.disconnect(true)` and emits no `positions:initial`. Verify it fails.
-- [ ] 1.4 GREEN — wrap join + snapshot + emit in try/catch (design D6). Verify 1.3 passes.
-- [ ] 1.5 RED — replace the `notifyPositionChange` describe with `refreshConnectedAccounts()`: given a mocked `server.adapter.rooms` containing `account:a`, `account:b` and a bare socket-id room, it queries live positions for `a` and `b` only (same filter/relations as the snapshot) and emits `positions:refresh` to each room; no rooms → no query; one account rejecting still refreshes the other and logs that account id. Verify it fails.
-- [ ] 1.6 GREEN — implement `refreshConnectedAccounts()` over the `account:` rooms of `server.adapter.rooms` (design D1/D2), keeping the per-account try/catch; remove `notifyPositionChange`; extend `ProductionDashboardServer` with `adapter.rooms`; update the class JSDoc. Verify 1.5 passes.
+- [x] 1.1 RED — in `production-planning-production-dashboard.gateway.spec.ts`, capture the middleware passed to a mocked `server.use` from `afterInit(server)` and assert: no token → `next` called with an `Error` whose message is `unauthorized`; token failing `verifyAccessToken` → same; valid token (from `handshake.auth.token` and from the `Authorization: Bearer` fallback) → `socket.data.accountId` set and `next()` called with no argument. Replace the existing "disconnects the client" `handleConnection` cases accordingly. Verify the new cases fail.
+- [x] 1.2 GREEN — implement `OnGatewayInit.afterInit` registering the namespace middleware (design D5); `handleConnection` reads `socket.data.accountId` and no longer verifies the token; extend the structural `ProductionDashboardSocket` with `data` (no double cast, HR-ACL-001). Verify 1.1 passes.
+- [x] 1.3 RED — `handleConnection` resilience: when `getLivePositions` rejects, the handler resolves (does not reject), logs with the account id, calls `client.disconnect(true)` and emits no `positions:initial`. Verify it fails.
+- [x] 1.4 GREEN — wrap join + snapshot + emit in try/catch (design D6). Verify 1.3 passes.
+- [x] 1.5 RED — replace the `notifyPositionChange` describe with `refreshConnectedAccounts()`: given a mocked `server.adapter.rooms` containing `account:a`, `account:b` and a bare socket-id room, it queries live positions for `a` and `b` only (same filter/relations as the snapshot) and emits `positions:refresh` to each room; no rooms → no query; one account rejecting still refreshes the other and logs that account id. Verify it fails.
+- [x] 1.6 GREEN — implement `refreshConnectedAccounts()` over the `account:` rooms of `server.adapter.rooms` (design D1/D2), keeping the per-account try/catch; remove `notifyPositionChange`; extend `ProductionDashboardServer` with `adapter.rooms`; update the class JSDoc. Verify 1.5 passes.
 
 ## 2. Live-push subscriber: full trigger set
 
 Runner: `pnpm --filter aurora-back test src/@api/production-planning/production-dashboard/`
 
-- [ ] 2.1 RED — rewrite `production-planning-position-live-push.subscriber.spec.ts`: each of the seven topics (`productionOrderPosition.created/.updated/.deleted`, `accountProductionOrderPosition.created/.deleted`, `productionOrderHeader.updated/.deleted`) calls `gateway.refreshConnectedAccounts()` exactly once, whatever the payload shape (entity, bare id, array, empty); a rejection of `refreshConnectedAccounts` propagates out of the handler; the subscriber performs no position/account query. Assert the `@OnEvent` topic metadata per handler so a wrong topic string fails the test. Verify it fails.
-- [ ] 2.2 GREEN — implement one `@OnEvent` handler per topic delegating to `refreshConnectedAccounts()`; drop payload normalization and the `ProductionPlanningGetProductionOrderPositionsService` dependency (design D1). Verify 2.1 passes and the backend type-check is clean for the touched files.
+- [x] 2.1 RED — rewrite `production-planning-position-live-push.subscriber.spec.ts`: each of the seven topics (`productionOrderPosition.created/.updated/.deleted`, `accountProductionOrderPosition.created/.deleted`, `productionOrderHeader.updated/.deleted`) calls `gateway.refreshConnectedAccounts()` exactly once, whatever the payload shape (entity, bare id, array, empty); a rejection of `refreshConnectedAccounts` propagates out of the handler; the subscriber performs no position/account query. Assert the `@OnEvent` topic metadata per handler so a wrong topic string fails the test. Verify it fails.
+- [x] 2.2 GREEN — implement one `@OnEvent` handler per topic delegating to `refreshConnectedAccounts()`; drop payload normalization and the `ProductionPlanningGetProductionOrderPositionsService` dependency (design D1). Verify 2.1 passes and the backend type-check is clean for the touched files.
 
 ## 3. Provision emits the header update event
 
 Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-header/application/provision/`
 
-- [ ] 3.1 RED — in the provision handler spec, assert that a successful provision emits `productionPlanning.productionOrderHeader.updated` with `{ payload: <headerId>, meta: { timestamp } }` AFTER `updateByIdService.main`, and that a rejected guard (not found / not `PENDING`) emits nothing. Verify it fails.
-- [ ] 3.2 GREEN — inject `EventEmitter2` and decorate `main` with `@EmitEvent('productionPlanning.productionOrderHeader.updated', { returnInputPayload: true })` (design D3), editing the generated handler in place. Verify 3.1 passes.
+- [x] 3.1 RED — in the provision handler spec, assert that a successful provision emits `productionPlanning.productionOrderHeader.updated` with `{ payload: <headerId>, meta: { timestamp } }` AFTER `updateByIdService.main`, and that a rejected guard (not found / not `PENDING`) emits nothing. Verify it fails.
+- [x] 3.2 GREEN — inject `EventEmitter2` and decorate `main` with `@EmitEvent('productionPlanning.productionOrderHeader.updated', { returnInputPayload: true })` (design D3), editing the generated handler in place. Verify 3.1 passes.
 
 ## 4. Emit ordering after the header cascade
 
-- [ ] 4.1 RED — close: in the close-position handler spec, assert with `invocationCallOrder` that the header `DONE` update precedes `productionPlanning.productionOrderPosition.updated`; with active siblings, exactly one emit after the sibling query and no header update; header update rejecting → emit still called once and the error propagates. Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-position/application/close/`. Verify it fails.
-- [ ] 4.2 GREEN — close: wrap steps 4-5 (sibling query + header update, including the early return) in `try { } finally { emit }` (design D4). Verify 4.1 passes.
-- [ ] 4.3 RED — finish-production: same ordering + failure assertions for the header accumulation/cascade update. Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-position-event/application/finish-production/`. Verify it fails.
-- [ ] 4.4 GREEN — finish-production: move the emit into a `finally` around step 7. Verify 4.3 passes.
-- [ ] 4.5 RED — delete-event: header `PENDING` revert precedes the emit; siblings still active → one emit, no header update; remaining events → no emit (unchanged); header update rejecting → emit still called and the error propagates. Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-position-event/application/delete/`. Verify it fails.
-- [ ] 4.6 GREEN — delete-event: wrap steps 5-7 (including the early return) in `try { } finally { emit }`. Verify 4.5 passes.
+- [x] 4.1 RED — close: in the close-position handler spec, assert with `invocationCallOrder` that the header `DONE` update precedes `productionPlanning.productionOrderPosition.updated`; with active siblings, exactly one emit after the sibling query and no header update; header update rejecting → emit still called once and the error propagates. Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-position/application/close/`. Verify it fails.
+- [x] 4.2 GREEN — close: wrap steps 4-5 (sibling query + header update, including the early return) in `try { } finally { emit }` (design D4). Verify 4.1 passes.
+- [x] 4.3 RED — finish-production: same ordering + failure assertions for the header accumulation/cascade update. Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-position-event/application/finish-production/`. Verify it fails.
+- [x] 4.4 GREEN — finish-production: move the emit into a `finally` around step 7. Verify 4.3 passes.
+- [x] 4.5 RED — delete-event: header `PENDING` revert precedes the emit; siblings still active → one emit, no header update; remaining events → no emit (unchanged); header update rejecting → emit still called and the error propagates. Runner: `pnpm --filter aurora-back test src/@app/production-planning/production-order-position-event/application/delete/`. Verify it fails.
+- [x] 4.6 GREEN — delete-event: wrap steps 5-7 (including the early return) in `try { } finally { emit }`. Verify 4.5 passes.
 
 ## 5. Frontend socket client: token per attempt and recovery
 
