@@ -1,10 +1,10 @@
 ---
 id: T-203
 title: El panel del operador muestra los eventos de todos sus lotes vivos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-25 23:23'
-updated_date: '2026-09-27 16:01'
+updated_date: '2026-09-27 16:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -61,6 +61,17 @@ Evidencia de criterios (rama task/T-203, rebasada sobre main el 2026-09-27):
 Verificacion: tests acotados 4 ficheros / 45 tests en verde; Prettier limpio en el diff salvo aurora.types.ts (codegen, tampoco cumple en main); hr:lint-barrels sin violaciones en el diff. Revision: judgment-day (un juez) con conformidad 5/5 y un aviso real verificado y corregido, re-juicio aprobado; /code-review medium sin hallazgos.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/332
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #332
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -74,5 +85,10 @@ In Progress huérfano: sin lock en .backlog/.dispatch/locks/, sin slot en slots.
 created: 2026-09-27 15:51
 ---
 Retomada en sesión interactiva el 2026-09-27: la rama task/T-203 tiene el trabajo commiteado; falta rebase sobre main, verificación, criterios y PR.
+---
+
+created: 2026-09-27 16:27
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
