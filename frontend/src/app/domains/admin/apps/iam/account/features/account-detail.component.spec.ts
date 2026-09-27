@@ -9,6 +9,7 @@ import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
+import { BreadcrumbService } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { type IamAccount } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
@@ -82,7 +83,7 @@ describe('AccountDetailComponent — resolved item reaches the child form (T-2)'
 
 describe('AccountDetailComponent — managed record lock (T-201 AC #5)', () => {
   it('hides the Save button and shows the managed notice for a record with a non-null managedBy', () => {
-    const { fixture } = setup({
+    const { fixture, formComponent } = setup({
       mode: 'edit',
       item: {
         item: { ...ACCOUNT, managedBy: 'business-partner-portal' } as IamAccount,
@@ -97,14 +98,23 @@ describe('AccountDetailComponent — managed record lock (T-201 AC #5)', () => {
     const saveButton = fixture.debugElement.query(By.css('button[type="submit"]'));
     const notice = fixture.debugElement.query(By.css('[hlmAlert]'));
     const title = fixture.debugElement.query(By.css('h1'));
+    const cancelButton = fixture.debugElement.query(By.css('button:not([type="submit"])'));
+    const breadcrumb = TestBed.inject(BreadcrumbService);
     expect(saveButton).toBeNull();
     expect(notice).not.toBeNull();
     expect(title.nativeElement.textContent).toContain('View');
     expect(title.nativeElement.textContent).not.toContain('Edit');
+    // `[locked]` on the child form is how the managed lock actually reaches the fields.
+    expect(formComponent.locked()).toBe(true);
+    expect(cancelButton.nativeElement.textContent).toContain('Back');
+    expect(cancelButton.nativeElement.textContent).not.toContain('Cancel');
+    // The breadcrumb is built once in the constructor from `isManaged()` (T-201 fix):
+    // it must read "View" for a managed record, not "Edit".
+    expect(breadcrumb.items()[1].translation).toBe('View');
   });
 
   it('keeps the Save button and shows no notice for a record with managedBy = null', () => {
-    const { fixture } = setup({
+    const { fixture, formComponent } = setup({
       mode: 'edit',
       item: {
         item: { ...ACCOUNT, managedBy: null } as IamAccount,
@@ -119,8 +129,14 @@ describe('AccountDetailComponent — managed record lock (T-201 AC #5)', () => {
     const saveButton = fixture.debugElement.query(By.css('button[type="submit"]'));
     const notice = fixture.debugElement.query(By.css('[hlmAlert]'));
     const title = fixture.debugElement.query(By.css('h1'));
+    const cancelButton = fixture.debugElement.query(By.css('button:not([type="submit"])'));
+    const breadcrumb = TestBed.inject(BreadcrumbService);
     expect(saveButton).not.toBeNull();
     expect(notice).toBeNull();
     expect(title.nativeElement.textContent).toContain('Edit');
+    expect(formComponent.locked()).toBe(false);
+    expect(cancelButton.nativeElement.textContent).toContain('Cancel');
+    expect(cancelButton.nativeElement.textContent).not.toContain('Back');
+    expect(breadcrumb.items()[1].translation).toBe('Edit');
   });
 });
