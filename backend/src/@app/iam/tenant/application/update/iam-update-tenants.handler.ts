@@ -23,6 +23,9 @@ export class IamUpdateTenantsHandler {
     private readonly getService: IamGetTenantsService,
   ) {}
 
+  /**
+   * @rule BR-IAM-TENANT-001 — a bulk update whose filter matches a foreign-managed record refuses as a whole.
+   */
   @EmitEvent('iam.tenant.updated')
   @ApplySchema({ schema: IamTenantFieldSchema, operation: 'update' })
   async main(

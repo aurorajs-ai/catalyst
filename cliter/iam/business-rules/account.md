@@ -7,7 +7,7 @@ aggregates:
   - iam/tenant
   - iam/tenant-account
   - o-auth/application
-last_updated: 2026-09-16
+last_updated: 2026-09-27
 keywords:
   - dTenants
   - hasAddChildTenants
@@ -57,6 +57,13 @@ keywords:
   - sanitizeRecord
   - contrato público de escritura
   - public write contract
+  - managedBy
+  - managed_by
+  - registro gestionado
+  - managed record
+  - iamAssertManagedRecordWritable
+  - iamForeignManagedWhere
+  - iamCallerManagedBy
 paths:
   - backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts
   - backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts
@@ -77,6 +84,10 @@ paths:
   - backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts
   - backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts
   - backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**
+  - backend/src/@app/iam/shared/functions/iam-managed-by.function.ts
+  - backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts
+  - backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts
+  - backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts
 ---
 
 # Reglas de IamAccount
@@ -445,3 +456,63 @@ pueden comprobar en vez de aplicarlo sin control.
 - **BR-IAM-ACCOUNT-001** — el mismo puerto `IAccountLoader.loadById` y el mismo adaptador refrescan `dPermissions`; ambos refrescos son independientes en fallo (caso 7).
 - **BR-IAM-ACCOUNT-003** — `dTenants` y `hasAddChildTenants` no son parte del contrato público de escritura del cliente; esta regla gobierna cómo se computan y quién puede ampliarlos, no si el cliente puede enviarlos crudos (eso ya lo cubre BR-IAM-ACCOUNT-003).
 - **BR-BPP-005** — el mismo principio de contención de alcance ("el llamante no puede conceder lo que no posee") se aplica, del lado de business-partner-portal, a la provisión de `partner-contact` contra el tenant autoritativo del business-partner destino.
+
+---
+
+## BR-IAM-ACCOUNT-005 — Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                             |
+| Origen    | `openspec/changes/archive/2026-09-27-add-iam-managed-by/proposal.md`   |
+
+### Enunciado
+
+`managedBy` identifica el módulo que gestiona la cuenta; `null` significa que la gestiona IAM. Si
+tiene valor, solo un llamante que declare esa misma identidad en `HandlerMeta.meta.managedBy` puede
+actualizarla o borrarla, por id o en masa; cualquier otro recibe 409
+(`iam.error.managedRecordLocked` / `iam.error.managedRecordLockedBulk`). El valor solo se escribe al
+crear, desde `meta`; el cliente nunca lo envía (400). Los transportes REST y GraphQL nunca escriben
+`meta.managedBy`; solo lo hacen los adaptadores de `@bridges/iam` del módulo dueño.
+
+### Casos exhaustivos
+
+| # | `managedBy` del registro | `meta.managedBy` del llamante | Operación | Resultado |
+| - | ------------------------- | ------------------------------ | --------- | --------- |
+| 1 | `null`                     | cualquiera o ninguno            | actualizar o borrar | Se permite |
+| 2 | `X`                        | ninguno (API de IAM)            | actualizar o borrar por id | 409 |
+| 3 | `X`                        | `Y` distinto de `X`             | actualizar o borrar por id | 409 |
+| 4 | `X`                        | `X`                              | actualizar o borrar por id | Se permite |
+| 5 | el filtro incluye al menos un registro con `X` | distinto de `X` | actualizar o borrar en masa | 409, sin escribir nada |
+| 6 | —                          | el cliente envía `managedBy`    | crear o actualizar | 400 |
+| 7 | —                          | declara `X`                     | crear | Se guarda `managedBy = X` |
+
+### Implementa
+
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:22` — `iamCallerManagedBy`: extrae `handlerMeta.meta.managedBy` sin confiar en un valor no-string.
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:33` — `iamAssertManagedRecordWritable`: lanza 409 si el registro pertenece a un módulo distinto del llamante (casos 2, 3, 4).
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:54` — `iamForeignManagedWhere`: construye el WHERE que detecta registros ajenos dentro de un filtro masivo (caso 5).
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.ts:71` — `iamStripWindowingKeys`: despoja `limit/offset/order/aggregation` de la lectura de guarda para que la paginación del llamante no oculte un infractor.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.ts:204` — escribe `managedBy` desde `meta.managedBy` (o `null`) al crear (caso 7).
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts:81` — invoca la guarda antes de cualquier otro chequeo al actualizar por id.
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts:45` — invoca la guarda antes de borrar por id.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts:41` — compone el WHERE de detección de infractores en la actualización masiva.
+- `backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts:37` — compone el WHERE de detección de infractores en el borrado masivo.
+- `backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts:158` — declara `business-partner-portal` como identidad que el portal pasa en cada escritura contra IAM.
+
+### Tests
+
+- `backend/src/@app/iam/shared/functions/iam-managed-by.function.spec.ts` — `'throws a 409 ConflictException (iam.error.managedRecordLocked) when the caller declares a DIFFERENT identity'`, `'throws when the record is managed and the caller declares NO identity at all'`, `'matches managed records NOT owned by the caller when the caller declares an identity'`.
+- `backend/src/@app/iam/account/application/create/iam-create-account.handler.spec.ts` — `'persists managedBy from handlerMeta.meta.managedBy when the caller declares one'`, `'persists managedBy = null when no caller identity is declared'`, `'rejects a client-supplied managedBy on create'`.
+- `backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.spec.ts` — `'rejects an update on a managed record when the caller declares a DIFFERENT identity'`, `'proceeds when the caller declares the SAME identity as the managed record'`, `'rejects a client-supplied managedBy on update'`.
+- `backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.spec.ts` — `'rejects a delete on a managed record when the caller declares NO identity'`, `'proceeds when the record has managedBy = null, regardless of caller identity'`.
+- `backend/src/@app/iam/account/application/update/iam-update-accounts.handler.spec.ts` — `'rejects a bulk update whose filter matches a foreign-managed account'`, `'still rejects with constraint: { limit: 0 } — pagination cannot hide a managed record'`, `'rejects a client-supplied managedBy on bulk update'`.
+- `backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.spec.ts` — `'rejects a bulk delete whose filter matches a foreign-managed account'`, `'proceeds when the caller declares the SAME identity as every matched managed row'`.
+- `backend/test/acceptance/business-partner-portal/business-partner-portal-iam-provisioning.e2e-spec.ts` — Scenario 9: `'the provisioned tenant is persisted with managedBy = business-partner-portal'`, `'the provisioned account is persisted with managedBy = business-partner-portal'`.
+
+### Reglas relacionadas
+
+- **BR-IAM-TENANT-001** — la misma regla aplicada a `iam/tenant`; vive en [`tenant.md`](./tenant.md).
+- **BR-IAM-ACCOUNT-003** — mismo patrón de columna no escribible por el cliente (readonly en el field schema, asignada server-side en el payload interno); `managedBy` es una columna más que sigue ese contrato.
+

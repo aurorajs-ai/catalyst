@@ -19,6 +19,9 @@ export class IamDeleteTenantByIdHandler {
     private readonly findByIdService: IamFindTenantByIdService,
   ) {}
 
+  /**
+   * @rule BR-IAM-TENANT-001 — a record managed by another module refuses this delete with a 409.
+   */
   @EmitEvent('iam.tenant.deleted')
   @Format(IamTenantFieldSchema)
   async main(
