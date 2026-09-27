@@ -96,8 +96,11 @@ describe('AccountDetailComponent — managed record lock (T-201 AC #5)', () => {
 
     const saveButton = fixture.debugElement.query(By.css('button[type="submit"]'));
     const notice = fixture.debugElement.query(By.css('[hlmAlert]'));
+    const title = fixture.debugElement.query(By.css('h1'));
     expect(saveButton).toBeNull();
     expect(notice).not.toBeNull();
+    expect(title.nativeElement.textContent).toContain('View');
+    expect(title.nativeElement.textContent).not.toContain('Edit');
   });
 
   it('keeps the Save button and shows no notice for a record with managedBy = null', () => {
@@ -115,7 +118,9 @@ describe('AccountDetailComponent — managed record lock (T-201 AC #5)', () => {
 
     const saveButton = fixture.debugElement.query(By.css('button[type="submit"]'));
     const notice = fixture.debugElement.query(By.css('[hlmAlert]'));
+    const title = fixture.debugElement.query(By.css('h1'));
     expect(saveButton).not.toBeNull();
     expect(notice).toBeNull();
+    expect(title.nativeElement.textContent).toContain('Edit');
   });
 });

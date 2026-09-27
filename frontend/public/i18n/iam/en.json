@@ -116,7 +116,9 @@
     "TenantDetails": "Tenant details",
     "TenantDetailsDescription": "Fill in the tenant information.",
     "Title": "Tenants",
-    "ManagedBy": "Managed by"
+    "ManagedBy": "Managed by",
+    "ManagedNoticeTitle": "Managed record",
+    "ManagedNoticeDescription": "This tenant is managed by {{managedBy}}. Edit and delete it from that module."
   },
   "user": {
     "AccountId": "AccountId",

@@ -530,6 +530,10 @@ export class AccountFormComponent {
   readonly tagOptions = input<IamTag[]>([]);
   readonly clientOptions = input<OAuthClient[]>([]);
   readonly langOptions = input<CoreLang[]>([]);
+  // T-201: a managed account (managedBy != null) is shown read-only — every field disabled,
+  // no Save. Same defaulted-input reasoning as `mode` above: the schema's `disabled()` calls
+  // read this eagerly at form construction, before inputs bind.
+  readonly locked = input<boolean>(false);
 
   // outputs
   readonly save = output<IamAccount>();
@@ -599,7 +603,7 @@ export class AccountFormComponent {
     // required input throws NG0950 and blanks the form. Neither flag strips the
     // value from the model, so it stays present and is submitted regardless.
     required(path.type);
-    disabled(path.type, { when: () => this.mode() === 'edit' });
+    disabled(path.type, { when: () => this.mode() === 'edit' || this.locked() });
 
     // code
     maxLength(path.code, 64);
@@ -712,6 +716,24 @@ export class AccountFormComponent {
       if (pw !== repeat) return [{ kind: 'matchOther' }];
       return [];
     });
+
+    // T-201: managed record lock — every other field disabled when `locked()` (View mode).
+    // `type` is handled above (combined with the D3 edit-mode lock).
+    disabled(path.code, { when: () => this.locked() });
+    disabled(path.clientId, { when: () => this.locked() });
+    disabled(path.email, { when: () => this.locked() });
+    disabled(path.username, { when: () => this.locked() });
+    disabled(path.tenantIds, { when: () => this.locked() });
+    disabled(path.hasAddChildTenants, { when: () => this.locked() });
+    disabled(path.tags, { when: () => this.locked() });
+    disabled(path.scopes, { when: () => this.locked() });
+    disabled(path.roleIds, { when: () => this.locked() });
+    disabled(path.isActive, { when: () => this.locked() });
+    disabled(path.user.name, { when: () => this.locked() });
+    disabled(path.user.surname, { when: () => this.locked() });
+    disabled(path.user.langId, { when: () => this.locked() });
+    disabled(path.user.password, { when: () => this.locked() });
+    disabled(path.user.repeatPassword, { when: () => this.locked() });
   });
 
   // ─── Derived state ───────────────────────────────────────────────────────
