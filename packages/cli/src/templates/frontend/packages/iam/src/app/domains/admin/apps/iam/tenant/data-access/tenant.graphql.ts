@@ -44,6 +44,7 @@ export const iamTenantFields: TypedDocumentNode<IamTenantFieldsFragment, unknown
       logo
       isActive
       meta
+      managedBy
     }
     name
     code
@@ -65,7 +66,9 @@ export const iamTenantFields: TypedDocumentNode<IamTenantFieldsFragment, unknown
       dTenants
       hasAddChildTenants
       meta
+      managedBy
     }
+    managedBy
     createdAt
     updatedAt
   }

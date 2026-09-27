@@ -1,16 +1,33 @@
 import '@angular/compiler';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MultipleSearchSelect } from '@aurora';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 // TestBed.tick() flushes Angular's zoneless scheduler (effects, computed); no zone required.
 import {
   IamAccountTypeEnum,
+  type CoreLang,
   type IamAccount,
+  type IamRole,
+  type IamTag,
   type IamTenant,
   type OAuthClient,
 } from '@src/src/app/aurora.types';
 import { Apollo } from 'apollo-angular';
 import { of } from 'rxjs';
 import { AccountFormComponent } from './account-form.component';
+
+// JSDOM has no ResizeObserver; `au-multiple-search-select`'s underlying `hlm-combobox-multiple`
+// needs one to position its popover. Only the "Managed record lock" suite below renders it (it
+// needs tenantIds/tags/roleIds visible to assert their `disabled()` forwarding) — every other
+// suite in this file keeps those inputs empty, so this stub was never needed before. Same pattern
+// as `series-report-widget.component.spec.ts`.
+class NoopResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+globalThis.ResizeObserver = NoopResizeObserver as unknown as typeof ResizeObserver;
 
 // ---------------------------------------------------------------------------
 // Apollo mocks
@@ -909,6 +926,148 @@ describe('AccountFormComponent (Signal Forms)', () => {
 
       const probe = component as unknown as ScopeProbe;
       expect(probe.scopeOptions()).toEqual(['scope-a']);
+    });
+  });
+
+  // ─── Managed record lock (T-201) ────────────────────────────────────────
+  //
+  // Renders the form (not just the schema) because several controls are non-native
+  // (hlm-select, hlm-switch, au-multiple-search-select): Signal Forms only forwards
+  // `disabled()` to the DOM through `host.setInputOnDirectives`, which requires the
+  // host element's directive to declare a `disabled` input under that exact name
+  // (see the `readonly()` vs `disabled()` note on the `type` field above). A
+  // schema-only assertion would stay green even if that forwarding broke.
+  describe('Managed record lock (locked input, T-201)', () => {
+    async function renderLocked(locked: boolean): Promise<void> {
+      fixture.componentRef.setInput('mode', 'edit');
+      fixture.componentRef.setInput('initial', {
+        id: 'acc-locked',
+        type: IamAccountTypeEnum.USER,
+        code: 'ACC1',
+        email: 'j@example.com',
+        username: 'jdoe',
+        isActive: true,
+        clientId: null,
+        tags: ['tag-a'],
+        scopes: [],
+        tenants: [{ id: 'tenant-1' }],
+        hasAddChildTenants: false,
+        roles: [{ id: 'role-1' }],
+        user: {
+          id: 'user-1',
+          name: 'John',
+          surname: 'Doe',
+          langId: 'lang-1',
+          isTwoFactorAuthenticationEnabled: false,
+        },
+      } as unknown as IamAccount);
+      fixture.componentRef.setInput('tenantOptions', [
+        { id: 'tenant-1', name: 'Tenant 1' } as IamTenant,
+        { id: 'tenant-2', name: 'Tenant 2' } as IamTenant,
+      ]);
+      fixture.componentRef.setInput('roleOptions', [{ id: 'role-1', name: 'Role 1' } as IamRole]);
+      fixture.componentRef.setInput('tagOptions', [{ name: 'tag-a' } as IamTag]);
+      fixture.componentRef.setInput('langOptions', [{ id: 'lang-1', name: 'English' } as CoreLang]);
+      fixture.componentRef.setInput('locked', locked);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    function nativeControl(id: string): (HTMLInputElement | HTMLButtonElement) | null {
+      return (fixture.nativeElement as HTMLElement).querySelector(`#${id}`);
+    }
+
+    // `<aurora-password-input>` lets `BrnLabelable` assign its OWN auto-generated id to the
+    // inner native `<input>`, overriding the `[inputId]="'user-password'"` binding — a
+    // pre-existing quirk unrelated to this lock, so select it structurally instead of by id.
+    function passwordInput(): HTMLInputElement | null {
+      return (fixture.nativeElement as HTMLElement).querySelector('aurora-password-input input');
+    }
+
+    function switchButtons(): HTMLButtonElement[] {
+      return Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button[role="switch"]'),
+      );
+    }
+
+    function multiSelectInstances(): MultipleSearchSelect[] {
+      return fixture.debugElement
+        .queryAll(By.directive(MultipleSearchSelect))
+        .map((debugEl) => debugEl.componentInstance as MultipleSearchSelect);
+    }
+
+    function passwordStrength(): Element | null {
+      return (fixture.nativeElement as HTMLElement).querySelector('au-hlm-password-strength');
+    }
+
+    it('disables every rendered control when locked = true', async () => {
+      await renderLocked(true);
+
+      expect(nativeControl('type')?.hasAttribute('disabled')).toBe(true);
+      expect((nativeControl('code') as HTMLInputElement)?.disabled).toBe(true);
+      expect((nativeControl('email') as HTMLInputElement)?.disabled).toBe(true);
+      expect((nativeControl('username-user') as HTMLInputElement)?.disabled).toBe(true);
+      expect((nativeControl('user-name') as HTMLInputElement)?.disabled).toBe(true);
+      expect((nativeControl('user-surname') as HTMLInputElement)?.disabled).toBe(true);
+      expect(nativeControl('user-langId')?.hasAttribute('disabled')).toBe(true);
+
+      const switches = switchButtons();
+      expect(switches.length).toBeGreaterThan(0);
+      switches.forEach((btn) => expect(btn.disabled).toBe(true));
+
+      const multiSelects = multiSelectInstances();
+      expect(multiSelects.length).toBeGreaterThan(0);
+      multiSelects.forEach((instance) => expect(instance.disabled()).toBe(true));
+    });
+
+    it('locked = false leaves fields enabled (today behavior)', async () => {
+      await renderLocked(false);
+
+      expect((nativeControl('code') as HTMLInputElement)?.disabled).toBe(false);
+      expect((nativeControl('email') as HTMLInputElement)?.disabled).toBe(false);
+      expect((nativeControl('username-user') as HTMLInputElement)?.disabled).toBe(false);
+      expect((nativeControl('user-name') as HTMLInputElement)?.disabled).toBe(false);
+      expect((nativeControl('user-surname') as HTMLInputElement)?.disabled).toBe(false);
+      expect(nativeControl('user-langId')?.hasAttribute('disabled')).toBe(false);
+
+      switchButtons().forEach((btn) => expect(btn.disabled).toBe(false));
+      multiSelectInstances().forEach((instance) => expect(instance.disabled()).toBe(false));
+    });
+
+    // ─── Password block hidden when read-only (T-201 follow-up) ────────────
+    //
+    // A locked (managed, read-only) view offers no Save, so the password field, the
+    // repeat-password field and the strength/requirements indicator (min length, digit,
+    // special character, lowercase, uppercase) are meaningless there — hide them instead
+    // of merely disabling them.
+    describe('Password block visibility', () => {
+      it('locked = true: renders no password input, no repeat-password input, and no strength indicator', async () => {
+        await renderLocked(true);
+
+        expect(passwordInput()).toBeNull();
+        expect(nativeControl('user-repeatPassword')).toBeNull();
+        expect(passwordStrength()).toBeNull();
+      });
+
+      it('locked = false in edit mode: password input, repeat-password input, and strength indicator are present', async () => {
+        await renderLocked(false);
+
+        expect(passwordInput()).not.toBeNull();
+        expect(passwordInput()?.disabled).toBe(false);
+        expect(nativeControl('user-repeatPassword')).not.toBeNull();
+        expect((nativeControl('user-repeatPassword') as HTMLInputElement)?.disabled).toBe(false);
+        expect(passwordStrength()).not.toBeNull();
+      });
+
+      it('locked = false (default) in new mode: password input, repeat-password input, and strength indicator are present', () => {
+        fixture.componentRef.setInput('mode', 'new');
+        setField(() => component.signalForm.type, IamAccountTypeEnum.USER);
+        fixture.detectChanges();
+
+        expect(passwordInput()).not.toBeNull();
+        expect(nativeControl('user-repeatPassword')).not.toBeNull();
+        expect(passwordStrength()).not.toBeNull();
+      });
     });
   });
 });

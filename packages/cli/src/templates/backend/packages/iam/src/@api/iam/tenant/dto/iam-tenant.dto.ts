@@ -81,6 +81,13 @@ export class IamTenantDto {
   @ApiProperty({
     type: String,
     description:
+      'Identity of the module that governs this tenant, if any. NULL means IAM manages the record directly through its own screens and API. A non-null value (e.g. "business-partner-portal") names the bounded context that created the tenant on IAM\'s behalf; only a caller declaring that same identity may update or delete it. Written server-side only, never supplied by a client.',
+  })
+  managedBy?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       'Timestamp when the tenant was created. Automatically set on record creation. Part of the audit trail for tracking organizational onboarding and lifecycle. Used for tenant age calculations, subscription start dates, and compliance reporting.',
   })
   createdAt?: string;
