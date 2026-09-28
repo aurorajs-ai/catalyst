@@ -4,7 +4,7 @@ title: Crear el bounded context fiscal con el catálogo de impuestos
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 15:03'
+updated_date: '2026-09-28 16:35'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -49,10 +49,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El BC fiscal declara tax-group (maestro de grupos), tax (código, nombre, porcentaje, grupo por FK sin nombre copiado, categoría funcional de 14 valores, ámbito PURCHASES o SALES de un solo valor, país, externalId como código de impuesto de SAP e isActive) y position (posiciones fiscales); ningún módulo tiene campo de deducibilidad
-- [ ] #2 La relación de tax con common/country es many-to-one, cruza de BC y está en el inventario del test (15 tablas, 22 entradas); el listado muestra el país y el grupo
+- [ ] #1 El BC fiscal declara tax-group (maestro de grupos), tax (código, nombre, porcentaje, grupo por FK sin nombre copiado, categoría funcional de 14 valores, ámbito PURCHASES o SALES de un solo valor, país, territorio opcional por área administrativa de nivel 1, externalId como código de impuesto de SAP e isActive) y position (posiciones fiscales); ningún módulo tiene campo de deducibilidad
+- [ ] #2 Las relaciones de tax con common/country y con common/administrative-area-level-1 son many-to-one, cruzan de BC y están en el inventario del test (15 tablas, 23 entradas); el listado muestra el país, la región y el grupo
 - [ ] #3 La relación n:m entre impuesto y posición fiscal sigue el canon m2m con pivote (tax-position, en el BC fiscal) y valida con ajv
-- [ ] #4 El módulo operation-type de business-partner-portal ya no existe: ni YAML, ni código, ni permisos sembrados, ni traducciones; una sola migración borra su tabla y crea las cuatro tablas fiscales
+- [ ] #4 El módulo operation-type de business-partner-portal ya no existe: ni YAML, ni código, ni permisos sembrados, ni traducciones; la migración borra su tabla y crea las cuatro tablas fiscales, y una segunda migración añade el territorio
 - [ ] #5 catalyst generate emite backend y frontend sin ficheros .origin pendientes, pnpm db:check pasa y el registro de field schemas cuenta 74 agregados
 <!-- AC:END -->
 
