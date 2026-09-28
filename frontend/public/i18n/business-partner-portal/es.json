@@ -38,7 +38,8 @@
     },
     "Website": "Sitio web",
     "LegalEntities": "Sociedades",
-    "LegalEntityIds": "Sociedades"
+    "LegalEntityIds": "Sociedades",
+    "PurchasesFiscalPositionId": "Posición fiscal de compras"
   },
   "partner-contact": {
     "Account": "Cuenta",

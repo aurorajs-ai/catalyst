@@ -296,6 +296,7 @@ export interface BusinessPartnerPortalCreateBusinessPartnerInput {
     externalId?: Nullable<GraphQLString>;
     type: GraphQLString[];
     tin?: Nullable<GraphQLString>;
+    purchasesFiscalPositionId?: Nullable<string>;
     email?: Nullable<GraphQLString>;
     website?: Nullable<GraphQLString>;
     phone?: Nullable<GraphQLString>;
@@ -312,6 +313,7 @@ export interface BusinessPartnerPortalUpdateBusinessPartnerByIdInput {
     externalId?: Nullable<GraphQLString>;
     type?: Nullable<GraphQLString[]>;
     tin?: Nullable<GraphQLString>;
+    purchasesFiscalPositionId?: Nullable<string>;
     email?: Nullable<GraphQLString>;
     website?: Nullable<GraphQLString>;
     phone?: Nullable<GraphQLString>;
@@ -327,6 +329,7 @@ export interface BusinessPartnerPortalUpdateBusinessPartnersInput {
     externalId?: Nullable<GraphQLString>;
     type?: Nullable<GraphQLString[]>;
     tin?: Nullable<GraphQLString>;
+    purchasesFiscalPositionId?: Nullable<string>;
     email?: Nullable<GraphQLString>;
     website?: Nullable<GraphQLString>;
     phone?: Nullable<GraphQLString>;
@@ -3494,6 +3497,8 @@ export interface BusinessPartnerPortalBusinessPartner {
     externalId?: Nullable<GraphQLString>;
     type: GraphQLString[];
     tin?: Nullable<GraphQLString>;
+    purchasesFiscalPositionId?: Nullable<string>;
+    purchasesFiscalPosition?: Nullable<FiscalPosition>;
     email?: Nullable<GraphQLString>;
     website?: Nullable<GraphQLString>;
     phone?: Nullable<GraphQLString>;

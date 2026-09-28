@@ -75,6 +75,22 @@ export const getBusinessPartnerStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorFn: (row) => row.purchasesFiscalPosition?.name ?? '',
+      id: 'purchasesFiscalPosition.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'purchasesFiscalPosition' },
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.business-partner.PurchasesFiscalPositionId',
+        ) ?? 'Purchases fiscal position',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'email',
       id: 'email',
       size: 300,

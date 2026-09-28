@@ -15,14 +15,17 @@ import {
 import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
+  type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { forkJoin, map } from 'rxjs';
+import { POSITION_LIST_CONFIG } from '../../../fiscal/position';
 import { LEGAL_ENTITY_LIST_CONFIG } from '../../legal-entity';
 import { getBusinessPartnerStandaloneColumns } from '../business-partner.columns';
 import { BUSINESS_PARTNER_DETAIL_CONFIG } from './business-partner.detail-config';
 import { BUSINESS_PARTNER_LIST_CONFIG } from './business-partner.list-config';
 export const businessPartnerListResolver: ResolveFn<{
   pagination: DataTableData<BusinessPartnerPortalBusinessPartner>;
+  purchasesFiscalPositionOptions: FiscalPosition[];
   legalEntityOptions: BusinessPartnerPortalLegalEntity[];
 }> = () => {
   const { queryPagination, paginationKey } = BUSINESS_PARTNER_LIST_CONFIG;
@@ -40,28 +43,47 @@ export const businessPartnerListResolver: ResolveFn<{
       constraint: { relations: { legalEntities: true } },
     },
   );
+  const purchasesFiscalPositionOptions$ = queryGet(
+    POSITION_LIST_CONFIG.queryGet,
+    POSITION_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as FiscalPosition[]));
   const legalEntityOptions$ = queryGet(
     LEGAL_ENTITY_LIST_CONFIG.queryGet,
     LEGAL_ENTITY_LIST_CONFIG.getKey,
     { query: { order: buildSortOrder([]) } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalLegalEntity[]));
-  return forkJoin({ pagination: pagination$, legalEntityOptions: legalEntityOptions$ });
+  return forkJoin({
+    pagination: pagination$,
+    purchasesFiscalPositionOptions: purchasesFiscalPositionOptions$,
+    legalEntityOptions: legalEntityOptions$,
+  });
 };
 
 export const businessPartnerNewResolver: ResolveFn<{
+  purchasesFiscalPositionOptions: FiscalPosition[];
   legalEntityOptions: BusinessPartnerPortalLegalEntity[];
 }> = () => {
+  const purchasesFiscalPositionOptions$ = queryGet(
+    POSITION_LIST_CONFIG.queryGet,
+    POSITION_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as FiscalPosition[]));
   const legalEntityOptions$ = queryGet(
     LEGAL_ENTITY_LIST_CONFIG.queryGet,
     LEGAL_ENTITY_LIST_CONFIG.getKey,
     { query: { order: buildSortOrder([]) } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalLegalEntity[]));
-  return forkJoin({ legalEntityOptions: legalEntityOptions$ });
+  return forkJoin({
+    purchasesFiscalPositionOptions: purchasesFiscalPositionOptions$,
+    legalEntityOptions: legalEntityOptions$,
+  });
 };
 
 export const businessPartnerDetailResolver: ResolveFn<
   {
     item: BusinessPartnerPortalBusinessPartner | null;
+    purchasesFiscalPositionOptions: FiscalPosition[];
     legalEntityOptions: BusinessPartnerPortalLegalEntity[];
   } | null
 > = (route) => {
@@ -71,10 +93,19 @@ export const businessPartnerDetailResolver: ResolveFn<
   const item$ = queryFindById(queryObject, objectKey, id, {
     constraint: { relations: { legalEntities: true } },
   }).pipe(map((item) => (item ?? null) as BusinessPartnerPortalBusinessPartner | null));
+  const purchasesFiscalPositionOptions$ = queryGet(
+    POSITION_LIST_CONFIG.queryGet,
+    POSITION_LIST_CONFIG.getKey,
+    { query: { order: buildSortOrder([]) } },
+  ).pipe(map((rows) => rows as FiscalPosition[]));
   const legalEntityOptions$ = queryGet(
     LEGAL_ENTITY_LIST_CONFIG.queryGet,
     LEGAL_ENTITY_LIST_CONFIG.getKey,
     { query: { order: buildSortOrder([]) } },
   ).pipe(map((rows) => rows as BusinessPartnerPortalLegalEntity[]));
-  return forkJoin({ item: item$, legalEntityOptions: legalEntityOptions$ });
+  return forkJoin({
+    item: item$,
+    purchasesFiscalPositionOptions: purchasesFiscalPositionOptions$,
+    legalEntityOptions: legalEntityOptions$,
+  });
 };

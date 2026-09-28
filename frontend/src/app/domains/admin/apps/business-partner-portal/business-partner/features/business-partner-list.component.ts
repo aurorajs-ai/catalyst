@@ -35,6 +35,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
+  type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
@@ -169,6 +170,7 @@ export default class BusinessPartnerListComponent {
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
         pagination: DataTableData<BusinessPartnerPortalBusinessPartner>;
+        purchasesFiscalPositionOptions: FiscalPosition[];
         legalEntityOptions: BusinessPartnerPortalLegalEntity[];
       }
     | undefined;
