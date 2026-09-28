@@ -1,10 +1,10 @@
 ---
 id: T-124
 title: Crear el catálogo de impuestos por país del portal
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-18 16:18'
+updated_date: '2026-09-28 08:16'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
