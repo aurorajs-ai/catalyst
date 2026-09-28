@@ -3,10 +3,10 @@ id: T-213
 title: >-
   Sembrar el catálogo fiscal por defecto: España, Portugal e Italia con sus
   territorios
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 16:49'
-updated_date: '2026-09-28 20:35'
+updated_date: '2026-09-28 20:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -99,3 +99,12 @@ Comando declarado: pnpm --filter aurora-back test fiscal, 18 tests en verde. tes
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #344
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 20:58
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
