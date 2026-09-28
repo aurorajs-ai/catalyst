@@ -66,7 +66,13 @@ export function getExportableColumns<T>(columns: DataTableColumnDef<T>[]): Label
       (col): col is DataTableColumnDef<T> & { id: string; label: string | (() => string) } =>
         !!col.exportable && !!col.id && !!col.label,
     )
-    .map((col) => ({ key: col.id, label: resolveLabel(col.label) }));
+    .map((col) => ({
+      key: col.id,
+      label: resolveLabel(col.label),
+      // numeric: propagated only when true — feeds the CSV/XLS export generator
+      // (generateExportCsv), which writes it as an unquoted number instead of quoted text.
+      ...(col.numeric ? { numeric: true } : {}),
+    }));
 }
 
 export function getToggleableColumns<T>(columns: DataTableColumnDef<T>[]): LabeledColumn[] {

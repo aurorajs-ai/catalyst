@@ -485,7 +485,7 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(typeof binding?.['refetch']).not.toBe('function');
     });
 
-    it('marks the measure column as numeric and the dimension column as not, in exportColumns (T-196)', async () => {
+    it('marks the measure column as numeric and the dimension column as not, in exportColumns', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);
       const component = fixture.componentInstance;

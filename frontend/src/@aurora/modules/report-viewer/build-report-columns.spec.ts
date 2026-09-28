@@ -365,7 +365,7 @@ describe('buildReportColumns', () => {
     });
   });
 
-  // ── numeric flag for the CSV/XLS export generator (T-196) ─────────────────
+  // ── numeric flag for the CSV/XLS export generator ─────────────────────────
   //
   // The export generator (generateExportCsv) needs to know which columns hold
   // a genuine NUMBER so it can write them unquoted and es-ES rounded instead
