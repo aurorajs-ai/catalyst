@@ -31,9 +31,9 @@
  */
 import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app/business-partner-portal/business-partner-legal-entity/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalFiscalPositionFieldSchema } from '@app/business-partner-portal/fiscal-position/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
-import { BusinessPartnerPortalOperationTypeFieldSchema } from '@app/business-partner-portal/operation-type/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
 import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
@@ -42,6 +42,9 @@ import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/bu
 import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/business-partner-portal/sales-invoice-header/domain/index.js';
 import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { BusinessPartnerPortalTaxFiscalPositionFieldSchema } from '@app/business-partner-portal/tax-fiscal-position/domain/index.js';
+import { BusinessPartnerPortalTaxGroupFieldSchema } from '@app/business-partner-portal/tax-group/domain/index.js';
+import { BusinessPartnerPortalTaxFieldSchema } from '@app/business-partner-portal/tax/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
 import { CommonAdministrativeAreaLevel3FieldSchema } from '@app/common/administrative-area-level-3/domain/index.js';
@@ -109,7 +112,6 @@ import { FieldSchema } from '@aurorajs.dev/core-back';
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
   BusinessPartnerPortalLegalEntity: BusinessPartnerPortalLegalEntityFieldSchema,
-  BusinessPartnerPortalOperationType: BusinessPartnerPortalOperationTypeFieldSchema,
   BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
   BusinessPartnerPortalPaymentCollectionMode: BusinessPartnerPortalPaymentCollectionModeFieldSchema,
   BusinessPartnerPortalPaymentMode: BusinessPartnerPortalPaymentModeFieldSchema,
@@ -182,4 +184,8 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartnerLegalEntity:
     BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema,
   BusinessPartnerPortalLegalEntityContact: BusinessPartnerPortalLegalEntityContactFieldSchema,
+  BusinessPartnerPortalTax: BusinessPartnerPortalTaxFieldSchema,
+  BusinessPartnerPortalFiscalPosition: BusinessPartnerPortalFiscalPositionFieldSchema,
+  BusinessPartnerPortalTaxFiscalPosition: BusinessPartnerPortalTaxFiscalPositionFieldSchema,
+  BusinessPartnerPortalTaxGroup: BusinessPartnerPortalTaxGroupFieldSchema,
 };
