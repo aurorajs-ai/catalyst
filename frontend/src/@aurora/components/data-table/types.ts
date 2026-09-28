@@ -118,6 +118,14 @@ export type DataTableColumnDef<T> = ColumnDef<T> & {
    * marker, not consumed by `buildSearchWhere`/`buildFilterWhere` directly.
    */
   readonly customField?: ColumnCustomField;
+  /**
+   * Declares the column's cell value as a NUMBER for the CSV/XLS export
+   * generator (`generateExportCsv` in `use-table-export.ts`). NEVER inferred
+   * from the runtime value — a text code that happens to look numeric (e.g.
+   * `'00123'`) must stay text, so only the caller's declaration decides.
+   * Absent/false keeps the historical quoted-text export cell.
+   */
+  readonly numeric?: boolean;
 };
 
 /**
@@ -175,6 +183,12 @@ export interface DataTableData<T = any> {
 export interface LabeledColumn {
   key: string;
   label: string;
+  /**
+   * Declares the column as NUMERIC for the CSV/XLS export generator — see
+   * `DataTableColumnDef.numeric` for the full contract. Never inferred from
+   * the value; absent/false keeps the historical quoted-text export cell.
+   */
+  numeric?: boolean;
 }
 
 export interface ColumnFilter {
