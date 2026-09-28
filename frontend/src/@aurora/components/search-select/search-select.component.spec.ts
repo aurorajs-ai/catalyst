@@ -2,6 +2,7 @@ import '@angular/compiler';
 import { ComponentRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { HlmComboboxInput } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 import { SearchSelect } from './search-select.component';
 
@@ -76,6 +77,23 @@ describe('SearchSelect', () => {
       // binding is removed (no listener → handler never runs).
       fixture.debugElement.query(By.css('hlm-combobox')).triggerEventHandler('closed');
       expect(emittedCount).toBe(1);
+    });
+  });
+
+  describe('showClear input', () => {
+    const comboboxInput = () =>
+      fixture.debugElement.query(By.directive(HlmComboboxInput))
+        .componentInstance as HlmComboboxInput;
+
+    it('should not offer the clear button by default', () => {
+      fixture.detectChanges();
+      expect(comboboxInput().showClear()).toBe(false);
+    });
+
+    it('should forward showClear to the combobox input so a nullable field can be emptied', () => {
+      componentRef.setInput('showClear', true);
+      fixture.detectChanges();
+      expect(comboboxInput().showClear()).toBe(true);
     });
   });
 });
