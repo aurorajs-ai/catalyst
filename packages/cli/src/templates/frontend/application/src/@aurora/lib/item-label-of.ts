@@ -13,7 +13,7 @@ import { expandDisplayFieldTemplate } from './expand-display-field-template';
  * Defaults to `'{name}'`.
  *
  * @example
- * // Default — T must have `name: string`
+ * // Default — T must have `name: string | null | undefined` (a nullish name expands to '')
  * protected readonly clientItemToString = itemLabelOf(this.clientOptions);
  *
  * @example
@@ -24,7 +24,7 @@ import { expandDisplayFieldTemplate } from './expand-display-field-template';
  * // Template label
  * protected readonly permissionItemToString = itemLabelOf(this.permissionOptions, '{code} - {name}');
  */
-export function itemLabelOf<T extends { id: string; name: string }>(
+export function itemLabelOf<T extends { id: string; name?: string | null }>(
   options: () => T[],
 ): (id: string | null) => string;
 export function itemLabelOf<T extends { id: string }>(

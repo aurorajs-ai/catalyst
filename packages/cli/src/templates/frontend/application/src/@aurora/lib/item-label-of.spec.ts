@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { itemLabelOf } from './item-label-of';
 
 describe('itemLabelOf', () => {
@@ -6,6 +7,17 @@ describe('itemLabelOf', () => {
     const toString = itemLabelOf(options);
 
     expect(toString('a')).toBe('Foo');
+  });
+
+  it('accepts a nullable `name` in the default-template overload, matching an i18n-embedded entity', () => {
+    const options = signal<{ id: string; name?: string | null }[]>([
+      { id: 'a', name: 'Foo' },
+      { id: 'b', name: null },
+    ]);
+    const toString = itemLabelOf(options);
+
+    expect(toString('a')).toBe('Foo');
+    expect(toString('b')).toBe('');
   });
 
   it('interpolates a multi-placeholder template, substituting each field and the separator between them', () => {
