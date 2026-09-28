@@ -38,7 +38,8 @@
     },
     "Website": "Website",
     "LegalEntities": "Legal Entities",
-    "LegalEntityIds": "Legal Entities"
+    "LegalEntityIds": "Legal Entities",
+    "PurchasesFiscalPositionId": "Purchases fiscal position"
   },
   "partner-contact": {
     "Account": "Account",
