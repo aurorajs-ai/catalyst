@@ -1,0 +1,213 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0b2922fadae586503b1149116b7a0dd48bbb3a76",
+      "path": "backend/src/@app/fiscal/fiscal.seed.ts"
+    },
+    {
+      "integrity": "sha1:62f433d42bbfcb7a2c2924b2395211afb65b7a5a",
+      "path": "backend/src/@app/fiscal/tax-group/application/create/fiscal-create-tax-group.handler.ts"
+    },
+    {
+      "integrity": "sha1:1ff4c489332d7c41f405854d7367fef2ed2bdce0",
+      "path": "backend/src/@app/fiscal/tax-group/application/create/fiscal-create-tax-group.service.ts"
+    },
+    {
+      "integrity": "sha1:97c42b5ab20bec6d51064325831d211e6bbb7c39",
+      "path": "backend/src/@app/fiscal/tax-group/application/delete/fiscal-delete-tax-group-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c95f5df2cc98f52980c73c25910beaee288416f3",
+      "path": "backend/src/@app/fiscal/tax-group/application/delete/fiscal-delete-tax-group-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f1ae356df8061e1f8f420a1459dabf96f7f65740",
+      "path": "backend/src/@app/fiscal/tax-group/application/delete/fiscal-delete-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:31af56e17079ba48da74b1aa8e6d399e4d30430a",
+      "path": "backend/src/@app/fiscal/tax-group/application/delete/fiscal-delete-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:cefd7e5c6d5a161ef64c5365ae2ee69bc67238ac",
+      "path": "backend/src/@app/fiscal/tax-group/application/find/fiscal-find-tax-group-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:2ac2e7543bc03fa138f3035ebb641246dfe7a6b7",
+      "path": "backend/src/@app/fiscal/tax-group/application/find/fiscal-find-tax-group-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f3769ce9db220f161e35de1a3ec70383ba9e88e4",
+      "path": "backend/src/@app/fiscal/tax-group/application/find/fiscal-find-tax-group.handler.ts"
+    },
+    {
+      "integrity": "sha1:ba6e9987e02d475b13bda1f20c22aa05680c1f92",
+      "path": "backend/src/@app/fiscal/tax-group/application/find/fiscal-find-tax-group.service.ts"
+    },
+    {
+      "integrity": "sha1:e4dd22ceff52e7de83fa40622fa60a435a13aaa2",
+      "path": "backend/src/@app/fiscal/tax-group/application/get/fiscal-get-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:38ae7f5bf2a13418fc42f73079b9b7f5ee6bf62f",
+      "path": "backend/src/@app/fiscal/tax-group/application/get/fiscal-get-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:64177535fb2e247bb047301e61c9ce5ffa3d233a",
+      "path": "backend/src/@app/fiscal/tax-group/application/paginate/fiscal-paginate-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:d922b0e6ff4eb740cabb50e30165444732aeb95c",
+      "path": "backend/src/@app/fiscal/tax-group/application/paginate/fiscal-paginate-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:fff095ec84dc4f84529328d68c5b7f814abd6e2a",
+      "path": "backend/src/@app/fiscal/tax-group/application/update/fiscal-update-tax-group-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:d62b533eee9180b0853e543b699ea9583486f8bd",
+      "path": "backend/src/@app/fiscal/tax-group/application/update/fiscal-update-tax-group-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:9014dea44ce8c5b2a694c942b8d7079d29c0eb7f",
+      "path": "backend/src/@app/fiscal/tax-group/application/update/fiscal-update-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:624dbcf651ec4a489d1c921a7ca71ad0566da36c",
+      "path": "backend/src/@app/fiscal/tax-group/application/update/fiscal-update-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:210f76448684d717b5d7eae00811b52a7d2f38bc",
+      "path": "backend/src/@app/fiscal/tax-group/domain/fiscal-tax-group.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:6a374c83a32ef79d4dbeb32dee00055d9c4183a8",
+      "path": "backend/src/@app/fiscal/tax-group/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:6d3dd0d8a6300dc924a09face2107d54111961f0",
+      "path": "backend/src/@app/fiscal/tax-group/index.ts"
+    },
+    {
+      "integrity": "sha1:a1475bb1a896283a58fd264d4ae2bc991e45e9c8",
+      "path": "backend/src/@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.repository.ts"
+    },
+    {
+      "integrity": "sha1:7f04a8d00c9a28c672b9da2c3ce3bede62f0485b",
+      "path": "backend/src/@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.schema.ts"
+    },
+    {
+      "integrity": "sha1:0f773324592c6f52e9450e53c2b634f757dfc698",
+      "path": "backend/src/@app/fiscal/index.ts"
+    },
+    {
+      "integrity": "sha1:bacafe3624a10d2853cf408070797f1fabe2420f",
+      "path": "backend/src/@api/fiscal/fiscal.module.ts"
+    },
+    {
+      "integrity": "sha1:c37787693e6dbb9a881a9bca943e81175f22140f",
+      "path": "backend/src/@api/fiscal/fiscal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:f1cbba0e4f0385d27d2f8fae1d90b8fd692a2cf3",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-create-tax-group.controller.ts"
+    },
+    {
+      "integrity": "sha1:87ebef681680cf33bb7502eaca4c7dc1483343b0",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-delete-tax-group-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:1d00934e47c5704a57022266e7111528478ccd94",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-delete-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:bbc718b4cb2521b52852ca2789f2c686a89a78bc",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-find-tax-group-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8bb0645d39e4d8257abd65ed86856ce373a250e6",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-find-tax-group.controller.ts"
+    },
+    {
+      "integrity": "sha1:6d8a61bd08ce6e045892ca44a4e9caaca8061e5d",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-get-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:2f9fc6c8dde077f77f41215b9a19fdabcbb5fb0d",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-paginate-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:1c11280182358bbd29d1bd8cd6a422f357b9be79",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-update-tax-group-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:a902425810696b45ebee066792e59007dac758a6",
+      "path": "backend/src/@api/fiscal/tax-group/controllers/fiscal-update-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:97af739d08f4f9858a9b60fa6d1ffe72ded4f89e",
+      "path": "backend/src/@api/fiscal/tax-group/dto/fiscal-tax-group.dto.ts"
+    },
+    {
+      "integrity": "sha1:1ebe0d960698ebf5357055c4fa7c9f3b387ee61e",
+      "path": "backend/src/@api/fiscal/tax-group/dto/fiscal-create-tax-group.dto.ts"
+    },
+    {
+      "integrity": "sha1:9f6b2c92d6924d84d580bbed6731dc932719506d",
+      "path": "backend/src/@api/fiscal/tax-group/dto/fiscal-update-tax-group-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:454afb3a856316a15ed7fc953d6adb365957618e",
+      "path": "backend/src/@api/fiscal/tax-group/dto/fiscal-update-tax-groups.dto.ts"
+    },
+    {
+      "integrity": "sha1:6884ed13343267e6700d74f26f12fd526ba8ab1d",
+      "path": "backend/src/@api/fiscal/tax-group/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:78f1d84472ecf87544cc3abc9cbd2bf58ae8d208",
+      "path": "backend/src/@api/fiscal/tax-group/graphql/fiscal-tax-group.graphql"
+    },
+    {
+      "integrity": "sha1:1a59f863be3403e7797159182178250bea70f8dc",
+      "path": "backend/src/@api/fiscal/tax-group/index.ts"
+    },
+    {
+      "integrity": "sha1:b9b54e425b2fdbf8192a7858528cb9949360ecfb",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-create-tax-group.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b07e13720aff21fc449df71c59d0e21868ff9f44",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-delete-tax-group-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ba565af9461f781e1785f8ed96ac27125d29399c",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-delete-tax-groups.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ed6489d02ad54a97111e68901e406b0990c3c3dc",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-find-tax-group-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:734c8ba3a7b403ce4e10d0a48f663f983f4776c1",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-find-tax-group.resolver.ts"
+    },
+    {
+      "integrity": "sha1:263268b14b9030f2e82240a579f482c838736059",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-get-tax-groups.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f8a421ba2a43a88d23f361de34558f2aea9f2549",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-paginate-tax-groups.resolver.ts"
+    },
+    {
+      "integrity": "sha1:36e1259c8247ded581e3a1c6f49c151b63a5f2a6",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-update-tax-group-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b3b54c65dd45a2ac118cd3536764519cd94ae1d1",
+      "path": "backend/src/@api/fiscal/tax-group/resolvers/fiscal-update-tax-groups.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -117,6 +117,28 @@ export enum CommonLangDirEnum {
     RTL = "RTL"
 }
 
+export enum FiscalTaxCategoryEnum {
+    STANDARD_VAT = "STANDARD_VAT",
+    EXEMPT_VAT = "EXEMPT_VAT",
+    INTRA_COMMUNITY = "INTRA_COMMUNITY",
+    REVERSE_CHARGE = "REVERSE_CHARGE",
+    EQUIVALENCE_SURCHARGE = "EQUIVALENCE_SURCHARGE",
+    WITHHOLDING = "WITHHOLDING",
+    RENTAL_WITHHOLDING = "RENTAL_WITHHOLDING",
+    PASS_THROUGH = "PASS_THROUGH",
+    EXPORT = "EXPORT",
+    EU_CONSUMER_VAT = "EU_CONSUMER_VAT",
+    IMPORT_CUSTOMS = "IMPORT_CUSTOMS",
+    IMPORT_SERVICES = "IMPORT_SERVICES",
+    IMPORT_PENDING_CUSTOMS = "IMPORT_PENDING_CUSTOMS",
+    AGRICULTURE = "AGRICULTURE"
+}
+
+export enum FiscalTaxScopeEnum {
+    PURCHASES = "PURCHASES",
+    SALES = "SALES"
+}
+
 export enum IamAccountTypeEnum {
     USER = "USER",
     SERVICE = "SERVICE"
@@ -408,30 +430,6 @@ export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
     isActive?: Nullable<GraphQLBoolean>;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
-}
-
-export interface BusinessPartnerPortalCreateOperationTypeInput {
-    id: string;
-    code: GraphQLString;
-    name: GraphQLString;
-    description?: Nullable<GraphQLString>;
-    isActive: GraphQLBoolean;
-}
-
-export interface BusinessPartnerPortalUpdateOperationTypeByIdInput {
-    id: string;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    description?: Nullable<GraphQLString>;
-    isActive?: Nullable<GraphQLBoolean>;
-}
-
-export interface BusinessPartnerPortalUpdateOperationTypesInput {
-    id?: Nullable<string>;
-    code?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
-    description?: Nullable<GraphQLString>;
-    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface BusinessPartnerPortalCreatePartnerContactInput {
@@ -1266,6 +1264,111 @@ export interface DashboardSaveMyLayoutInput {
     id?: Nullable<string>;
     name?: Nullable<GraphQLString>;
     items: DashboardSaveMyLayoutItemInput[];
+}
+
+export interface FiscalCreatePositionInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+}
+
+export interface FiscalUpdatePositionByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface FiscalUpdatePositionsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    description?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface FiscalCreateTaxGroupInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    isActive: GraphQLBoolean;
+}
+
+export interface FiscalUpdateTaxGroupByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface FiscalUpdateTaxGroupsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface FiscalCreateTaxPositionInput {
+    taxId: string;
+    positionId: string;
+}
+
+export interface FiscalUpdateTaxPositionByIdInput {
+    taxId: string;
+    positionId: string;
+}
+
+export interface FiscalUpdateTaxesPositionsInput {
+    taxId?: Nullable<string>;
+    positionId?: Nullable<string>;
+}
+
+export interface FiscalCreateTaxInput {
+    id: string;
+    externalId?: Nullable<GraphQLString>;
+    code: GraphQLString;
+    name: GraphQLString;
+    percentage: GraphQLFloat;
+    taxGroupId: string;
+    category: FiscalTaxCategoryEnum;
+    scope: FiscalTaxScopeEnum;
+    countryId: string;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    positionIds?: Nullable<string[]>;
+    isActive: GraphQLBoolean;
+}
+
+export interface FiscalUpdateTaxByIdInput {
+    id: string;
+    externalId?: Nullable<GraphQLString>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    taxGroupId?: Nullable<string>;
+    category?: Nullable<FiscalTaxCategoryEnum>;
+    scope?: Nullable<FiscalTaxScopeEnum>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    positionIds?: Nullable<string[]>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface FiscalUpdateTaxesInput {
+    id?: Nullable<string>;
+    externalId?: Nullable<GraphQLString>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    taxGroupId?: Nullable<string>;
+    category?: Nullable<FiscalTaxCategoryEnum>;
+    scope?: Nullable<FiscalTaxScopeEnum>;
+    countryId?: Nullable<string>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    positionIds?: Nullable<string[]>;
+    isActive?: Nullable<GraphQLBoolean>;
 }
 
 export interface FixtureCustomFieldChildCustomFieldValueInput {
@@ -2722,10 +2825,6 @@ export interface IQuery {
     businessPartnerPortalFindLegalEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalGetLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity>[] | Promise<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     businessPartnerPortalPaginateLegalEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    businessPartnerPortalFindOperationType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
-    businessPartnerPortalFindOperationTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
-    businessPartnerPortalGetOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
-    businessPartnerPortalPaginateOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindPartnerContact(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalFindPartnerContactById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalGetPartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -2784,6 +2883,22 @@ export interface IQuery {
     commonGetLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang>[] | Promise<Nullable<CommonLang>[]>;
     commonPaginateLangs(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     dashboardMyLayoutLayout(): Nullable<DashboardLayout> | Promise<Nullable<DashboardLayout>>;
+    fiscalFindPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition> | Promise<Nullable<FiscalPosition>>;
+    fiscalFindPositionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition> | Promise<Nullable<FiscalPosition>>;
+    fiscalGetPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition>[] | Promise<Nullable<FiscalPosition>[]>;
+    fiscalPaginatePositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fiscalFindTaxGroup(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup> | Promise<Nullable<FiscalTaxGroup>>;
+    fiscalFindTaxGroupById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup> | Promise<Nullable<FiscalTaxGroup>>;
+    fiscalGetTaxGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup>[] | Promise<Nullable<FiscalTaxGroup>[]>;
+    fiscalPaginateTaxGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fiscalFindTaxPosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition> | Promise<Nullable<FiscalTaxPosition>>;
+    fiscalFindTaxPositionById(taxId?: Nullable<string>, positionId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition> | Promise<Nullable<FiscalTaxPosition>>;
+    fiscalGetTaxesPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition>[] | Promise<Nullable<FiscalTaxPosition>[]>;
+    fiscalPaginateTaxesPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    fiscalFindTax(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax> | Promise<Nullable<FiscalTax>>;
+    fiscalFindTaxById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax> | Promise<Nullable<FiscalTax>>;
+    fiscalGetTaxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax>[] | Promise<Nullable<FiscalTax>[]>;
+    fiscalPaginateTaxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     fixtureFindCustomFieldChild(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
     fixtureFindCustomFieldChildById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
     fixtureGetCustomFieldChildren(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild>[] | Promise<Nullable<FixtureCustomFieldChild>[]>;
@@ -3035,11 +3150,6 @@ export interface IMutation {
     businessPartnerPortalCreateLegalEntity(payload: BusinessPartnerPortalCreateLegalEntityInput): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalUpdateLegalEntityById(payload: BusinessPartnerPortalUpdateLegalEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
     businessPartnerPortalDeleteLegalEntityById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalLegalEntity> | Promise<Nullable<BusinessPartnerPortalLegalEntity>>;
-    businessPartnerPortalCreateOperationType(payload: BusinessPartnerPortalCreateOperationTypeInput): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
-    businessPartnerPortalUpdateOperationTypeById(payload: BusinessPartnerPortalUpdateOperationTypeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
-    businessPartnerPortalUpdateOperationTypes(payload: BusinessPartnerPortalUpdateOperationTypesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
-    businessPartnerPortalDeleteOperationTypeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType> | Promise<Nullable<BusinessPartnerPortalOperationType>>;
-    businessPartnerPortalDeleteOperationTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalOperationType>[] | Promise<Nullable<BusinessPartnerPortalOperationType>[]>;
     businessPartnerPortalCreatePartnerContact(payload: BusinessPartnerPortalCreatePartnerContactInput): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContactById(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact> | Promise<Nullable<BusinessPartnerPortalPartnerContact>>;
     businessPartnerPortalUpdatePartnerContacts(payload: BusinessPartnerPortalUpdatePartnerContactsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
@@ -3098,6 +3208,27 @@ export interface IMutation {
     commonUpdateLangById(payload: CommonUpdateLangByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     commonDeleteLangById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<CommonLang> | Promise<Nullable<CommonLang>>;
     dashboardSaveMyLayoutLayout(payload: DashboardSaveMyLayoutInput): boolean | Promise<boolean>;
+    fiscalCreatePosition(payload: FiscalCreatePositionInput): Nullable<FiscalPosition> | Promise<Nullable<FiscalPosition>>;
+    fiscalUpdatePositionById(payload: FiscalUpdatePositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition> | Promise<Nullable<FiscalPosition>>;
+    fiscalUpdatePositions(payload: FiscalUpdatePositionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition>[] | Promise<Nullable<FiscalPosition>[]>;
+    fiscalDeletePositionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition> | Promise<Nullable<FiscalPosition>>;
+    fiscalDeletePositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalPosition>[] | Promise<Nullable<FiscalPosition>[]>;
+    fiscalCreateTaxGroup(payload: FiscalCreateTaxGroupInput): Nullable<FiscalTaxGroup> | Promise<Nullable<FiscalTaxGroup>>;
+    fiscalUpdateTaxGroupById(payload: FiscalUpdateTaxGroupByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup> | Promise<Nullable<FiscalTaxGroup>>;
+    fiscalUpdateTaxGroups(payload: FiscalUpdateTaxGroupsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup>[] | Promise<Nullable<FiscalTaxGroup>[]>;
+    fiscalDeleteTaxGroupById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup> | Promise<Nullable<FiscalTaxGroup>>;
+    fiscalDeleteTaxGroups(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxGroup>[] | Promise<Nullable<FiscalTaxGroup>[]>;
+    fiscalCreateTaxPosition(payload: FiscalCreateTaxPositionInput): Nullable<FiscalTaxPosition> | Promise<Nullable<FiscalTaxPosition>>;
+    fiscalCreateTaxesPositions(payload: Nullable<FiscalCreateTaxPositionInput>[]): boolean | Promise<boolean>;
+    fiscalUpdateTaxPositionById(payload: FiscalUpdateTaxPositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition> | Promise<Nullable<FiscalTaxPosition>>;
+    fiscalUpdateTaxesPositions(payload: FiscalUpdateTaxesPositionsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition>[] | Promise<Nullable<FiscalTaxPosition>[]>;
+    fiscalDeleteTaxPositionById(taxId: string, positionId: string, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition> | Promise<Nullable<FiscalTaxPosition>>;
+    fiscalDeleteTaxesPositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTaxPosition>[] | Promise<Nullable<FiscalTaxPosition>[]>;
+    fiscalCreateTax(payload: FiscalCreateTaxInput): Nullable<FiscalTax> | Promise<Nullable<FiscalTax>>;
+    fiscalUpdateTaxById(payload: FiscalUpdateTaxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax> | Promise<Nullable<FiscalTax>>;
+    fiscalUpdateTaxes(payload: FiscalUpdateTaxesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax>[] | Promise<Nullable<FiscalTax>[]>;
+    fiscalDeleteTaxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax> | Promise<Nullable<FiscalTax>>;
+    fiscalDeleteTaxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FiscalTax>[] | Promise<Nullable<FiscalTax>[]>;
     fixtureCreateCustomFieldChild(payload: FixtureCreateCustomFieldChildInput): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
     fixtureCreateCustomFieldChildren(payload: Nullable<FixtureCreateCustomFieldChildInput>[]): boolean | Promise<boolean>;
     fixtureUpdateCustomFieldChildById(payload: FixtureUpdateCustomFieldChildByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldChild> | Promise<Nullable<FixtureCustomFieldChild>>;
@@ -3410,18 +3541,6 @@ export interface BusinessPartnerPortalLegalEntity {
     businessPartners?: Nullable<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     meta?: Nullable<JSON>;
     contacts?: Nullable<Nullable<BusinessPartnerPortalLegalEntityContact>[]>;
-    createdAt?: Nullable<GraphQLISODateTime>;
-    updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
-}
-
-export interface BusinessPartnerPortalOperationType {
-    id: string;
-    rowId: GraphQLInt;
-    code: GraphQLString;
-    name: GraphQLString;
-    description?: Nullable<GraphQLString>;
-    isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -3771,6 +3890,58 @@ export interface DashboardLayout {
     role?: Nullable<IamRole>;
     name?: Nullable<GraphQLString>;
     items?: Nullable<Nullable<DashboardLayoutItem>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FiscalPosition {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    description?: Nullable<GraphQLString>;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FiscalTaxGroup {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    isActive: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface FiscalTaxPosition {
+    taxId: string;
+    tax?: Nullable<FiscalTax>;
+    positionId: string;
+    position?: Nullable<FiscalPosition>;
+}
+
+export interface FiscalTax {
+    id: string;
+    rowId: GraphQLInt;
+    externalId?: Nullable<GraphQLString>;
+    code: GraphQLString;
+    name: GraphQLString;
+    percentage: GraphQLFloat;
+    taxGroupId: string;
+    taxGroup?: Nullable<FiscalTaxGroup>;
+    category: FiscalTaxCategoryEnum;
+    scope: FiscalTaxScopeEnum;
+    countryId: string;
+    country?: Nullable<CommonCountry>;
+    administrativeAreaLevel1Id?: Nullable<string>;
+    administrativeAreaLevel1?: Nullable<CommonAdministrativeAreaLevel1>;
+    positions?: Nullable<Nullable<FiscalPosition>[]>;
+    isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

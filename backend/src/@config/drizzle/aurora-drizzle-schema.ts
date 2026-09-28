@@ -33,6 +33,7 @@ import {
 } from '@app/business-partner-portal/business-partner-portal.relations.js';
 import { commonRelations, commonSchema } from '@app/common/common.relations.js';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
+import { fiscalRelations, fiscalSchema } from '@app/fiscal/fiscal.relations.js';
 import { fixtureRelations, fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
@@ -65,6 +66,7 @@ export const auroraDrizzleSchema = {
   ...businessPartnerPortalSchema,
   ...productionPlanningSchema,
   ...fixtureSchema,
+  ...fiscalSchema,
 };
 
 /**
@@ -145,6 +147,16 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
     }),
     country: r.one.commonCountry({
       from: r.businessPartnerPortalLegalEntity.countryId,
+      to: r.commonCountry.id,
+    }),
+  },
+  fiscalTax: {
+    administrativeAreaLevel1: r.one.commonAdministrativeAreaLevel1({
+      from: r.fiscalTax.administrativeAreaLevel1Id,
+      to: r.commonAdministrativeAreaLevel1.id,
+    }),
+    country: r.one.commonCountry({
+      from: r.fiscalTax.countryId,
       to: r.commonCountry.id,
     }),
   },
@@ -260,6 +272,14 @@ export const auroraDrizzleRelations = {
   ...businessPartnerPortalRelations,
   ...productionPlanningRelations,
   ...fixtureRelations,
+  ...fiscalRelations,
+  fiscalTax: {
+    ...fiscalRelations.fiscalTax,
+    relations: {
+      ...fiscalRelations.fiscalTax.relations,
+      ...crossBcRelations.fiscalTax.relations,
+    },
+  },
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
   // replace the whole tablesConfig entry (hubApp keeps its per-BC relations).
   hubApp: {

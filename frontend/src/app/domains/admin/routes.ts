@@ -79,6 +79,10 @@ export default [
         path: 'fixture',
         loadChildren: () => import('./apps/fixture/fixture.routes').then((m) => m.fixtureRoutes),
       },
+      {
+        path: 'fiscal',
+        loadChildren: () => import('./apps/fiscal/fiscal.routes').then((m) => m.fiscalRoutes),
+      },
     ],
   },
 ] satisfies Routes;
