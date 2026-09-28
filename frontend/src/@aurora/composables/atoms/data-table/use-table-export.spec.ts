@@ -137,9 +137,10 @@ describe('useTableExport', () => {
     const blob = createObjectURLSpy.mock.calls[0][0] as Blob;
     expect(blob.type).toContain('text/csv');
     // Reads the actual blob content — a quoted-only generator would fail this
-    // (it would produce `"0.00027777777777777778"` instead of the unquoted `0`).
+    // (it would produce `"0.00027777777777777778"` instead of the unquoted `0`),
+    // and so would an unquoted but unrounded `0.00027777777777777778`.
     const text = await blob.text();
-    expect(text).toContain('"Ratio"\n0');
+    expect(text.endsWith('"Ratio"\n0')).toBe(true);
   });
 
   it('exportXls downloads a .xls file with the numeric cell unquoted and es-ES rounded — same generator as generateExportCsv', async () => {
