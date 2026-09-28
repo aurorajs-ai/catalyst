@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-27T21:26:52.694Z",
+  "generatedAt": "2026-09-28T17:38:13.307Z",
   "totalFiles": 27,
-  "totalRules": 110,
-  "activeRules": 97,
+  "totalRules": 111,
+  "activeRules": 98,
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
@@ -4851,6 +4851,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -4898,11 +4901,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-002": {
       "id": "BR-REPORT-002",
@@ -4922,6 +4933,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -4969,11 +4983,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-003": {
       "id": "BR-REPORT-003",
@@ -4993,6 +5015,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5040,11 +5065,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-004": {
       "id": "BR-REPORT-004",
@@ -5064,6 +5097,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5111,11 +5147,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-005": {
       "id": "BR-REPORT-005",
@@ -5135,6 +5179,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5182,11 +5229,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-006": {
       "id": "BR-REPORT-006",
@@ -5206,6 +5261,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5253,11 +5311,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-007": {
       "id": "BR-REPORT-007",
@@ -5277,6 +5343,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5324,11 +5393,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-008": {
       "id": "BR-REPORT-008",
@@ -5348,6 +5425,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5395,11 +5475,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-009": {
       "id": "BR-REPORT-009",
@@ -5419,6 +5507,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5466,11 +5557,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-010": {
       "id": "BR-REPORT-010",
@@ -5490,6 +5589,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5537,11 +5639,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-011": {
       "id": "BR-REPORT-011",
@@ -5561,6 +5671,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5608,11 +5721,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-012": {
       "id": "BR-REPORT-012",
@@ -5632,6 +5753,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5679,11 +5803,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-013": {
       "id": "BR-REPORT-013",
@@ -5703,6 +5835,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5750,11 +5885,19 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
     },
     "BR-REPORT-014": {
       "id": "BR-REPORT-014",
@@ -5774,6 +5917,9 @@
         "backend/src/@app/iam/shared/cubes/**",
         "backend/src/@api/reporting/report/**",
         "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
         "cliter/reporting/report.aurora.yaml"
       ],
       "keywords": [
@@ -5821,11 +5967,101 @@
         "ratio measure",
         "NULLIF",
         "cardinalidad",
-        "cardinality guard"
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-09-25"
+      "last_updated": "2026-09-28"
+    },
+    "BR-REPORT-015": {
+      "id": "BR-REPORT-015",
+      "title": "Una columna numérica de un informe se exporta a CSV/Excel como número, redondeada igual que en pantalla",
+      "filePath": "cliter/reporting/business-rules/report.md",
+      "bounded_contexts": [
+        "reporting"
+      ],
+      "aggregates": [
+        "reporting/report"
+      ],
+      "paths": [
+        "backend/src/@aurora/modules/report-engine/**",
+        "backend/src/@app/reporting/report/**",
+        "backend/src/@app/reporting/shared/**",
+        "backend/src/@app/reporting/report-favorite/**",
+        "backend/src/@app/iam/shared/cubes/**",
+        "backend/src/@api/reporting/report/**",
+        "backend/src/@api/iam/iam.module.ts",
+        "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+        "frontend/src/@aurora/components/data-table/**",
+        "frontend/src/@aurora/modules/report-viewer/**",
+        "cliter/reporting/report.aurora.yaml"
+      ],
+      "keywords": [
+        "tenant scoping",
+        "scoping por tenant",
+        "dTenants",
+        "whitelist de cubo",
+        "cube whitelist",
+        "selección",
+        "selection",
+        "modo cliente",
+        "client mode",
+        "cap de filas",
+        "row cap",
+        "resultado demasiado amplio",
+        "report engine",
+        "motor de reportes",
+        "ejecución de reporte",
+        "Report",
+        "ejecución por instancia",
+        "execute by instance",
+        "reportId",
+        "definitionKey",
+        "visibilidad de informe",
+        "report visibility",
+        "operador de filtro",
+        "filter operator",
+        "filtro declarado",
+        "declared filter",
+        "within",
+        "dateRange",
+        "merge de selección",
+        "selection merge",
+        "registro único de cubos",
+        "single cube registry",
+        "forFeature",
+        "forRoot",
+        "cubo huérfano",
+        "orphan report",
+        "caché de ejecución",
+        "execution cache",
+        "lastRunAt",
+        "lastRowCount",
+        "medida ratio",
+        "ratio measure",
+        "NULLIF",
+        "cardinalidad",
+        "cardinality guard",
+        "exportación",
+        "export",
+        "Excel",
+        "CSV",
+        "redondeo",
+        "rounding",
+        "columna numérica",
+        "numeric column"
+      ],
+      "state": "active",
+      "severity": "informational",
+      "last_updated": "2026-09-28"
     },
     "BR-SAP-EVENT-LOG-001": {
       "id": "BR-SAP-EVENT-LOG-001",
@@ -6307,7 +6543,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "sap-integration": [
       "BR-SAP-EVENT-LOG-001"
@@ -6620,7 +6857,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "sap-integration/sap-event-log": [
       "BR-SAP-EVENT-LOG-001"
@@ -8411,7 +8649,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "hasaddchildtenants": [
       "BR-IAM-ACCOUNT-001",
@@ -9636,7 +9875,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "scoping por tenant": [
       "BR-REPORT-001",
@@ -9652,7 +9892,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "whitelist de cubo": [
       "BR-REPORT-001",
@@ -9668,7 +9909,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "cube whitelist": [
       "BR-REPORT-001",
@@ -9684,7 +9926,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "selección": [
       "BR-REPORT-001",
@@ -9700,7 +9943,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "selection": [
       "BR-REPORT-001",
@@ -9716,7 +9960,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "modo cliente": [
       "BR-REPORT-001",
@@ -9732,7 +9977,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "client mode": [
       "BR-REPORT-001",
@@ -9748,7 +9994,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "cap de filas": [
       "BR-REPORT-001",
@@ -9764,7 +10011,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "row cap": [
       "BR-REPORT-001",
@@ -9780,7 +10028,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "resultado demasiado amplio": [
       "BR-REPORT-001",
@@ -9796,7 +10045,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "report engine": [
       "BR-REPORT-001",
@@ -9812,7 +10062,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "motor de reportes": [
       "BR-REPORT-001",
@@ -9828,7 +10079,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "ejecución de reporte": [
       "BR-REPORT-001",
@@ -9844,7 +10096,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "report": [
       "BR-REPORT-001",
@@ -9860,7 +10113,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "ejecución por instancia": [
       "BR-REPORT-001",
@@ -9876,7 +10130,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "execute by instance": [
       "BR-REPORT-001",
@@ -9892,7 +10147,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "reportid": [
       "BR-REPORT-001",
@@ -9908,7 +10164,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "definitionkey": [
       "BR-REPORT-001",
@@ -9924,7 +10181,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "visibilidad de informe": [
       "BR-REPORT-001",
@@ -9940,7 +10198,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "report visibility": [
       "BR-REPORT-001",
@@ -9956,7 +10215,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "operador de filtro": [
       "BR-REPORT-001",
@@ -9972,7 +10232,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "filter operator": [
       "BR-REPORT-001",
@@ -9988,7 +10249,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "filtro declarado": [
       "BR-REPORT-001",
@@ -10004,7 +10266,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "declared filter": [
       "BR-REPORT-001",
@@ -10020,7 +10283,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "within": [
       "BR-REPORT-001",
@@ -10036,7 +10300,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "daterange": [
       "BR-REPORT-001",
@@ -10052,7 +10317,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "merge de selección": [
       "BR-REPORT-001",
@@ -10068,7 +10334,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "selection merge": [
       "BR-REPORT-001",
@@ -10084,7 +10351,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "registro único de cubos": [
       "BR-REPORT-001",
@@ -10100,7 +10368,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "single cube registry": [
       "BR-REPORT-001",
@@ -10116,7 +10385,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "forfeature": [
       "BR-REPORT-001",
@@ -10132,7 +10402,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "forroot": [
       "BR-REPORT-001",
@@ -10148,7 +10419,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "cubo huérfano": [
       "BR-REPORT-001",
@@ -10164,7 +10436,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "orphan report": [
       "BR-REPORT-001",
@@ -10180,7 +10453,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "caché de ejecución": [
       "BR-REPORT-001",
@@ -10196,7 +10470,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "execution cache": [
       "BR-REPORT-001",
@@ -10212,7 +10487,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "lastrunat": [
       "BR-REPORT-001",
@@ -10228,7 +10504,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "lastrowcount": [
       "BR-REPORT-001",
@@ -10244,7 +10521,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "medida ratio": [
       "BR-REPORT-001",
@@ -10260,7 +10538,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "ratio measure": [
       "BR-REPORT-001",
@@ -10276,7 +10555,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "nullif": [
       "BR-REPORT-001",
@@ -10292,7 +10572,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "cardinalidad": [
       "BR-REPORT-001",
@@ -10308,7 +10589,8 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "cardinality guard": [
       "BR-REPORT-001",
@@ -10324,7 +10606,144 @@
       "BR-REPORT-011",
       "BR-REPORT-012",
       "BR-REPORT-013",
-      "BR-REPORT-014"
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "exportación": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "export": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "excel": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "csv": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "redondeo": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "rounding": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "columna numérica": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
+    ],
+    "numeric column": [
+      "BR-REPORT-001",
+      "BR-REPORT-002",
+      "BR-REPORT-003",
+      "BR-REPORT-004",
+      "BR-REPORT-005",
+      "BR-REPORT-006",
+      "BR-REPORT-007",
+      "BR-REPORT-008",
+      "BR-REPORT-009",
+      "BR-REPORT-010",
+      "BR-REPORT-011",
+      "BR-REPORT-012",
+      "BR-REPORT-013",
+      "BR-REPORT-014",
+      "BR-REPORT-015"
     ],
     "registro durable de eventos": [
       "BR-SAP-EVENT-LOG-001"
@@ -12198,7 +12617,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12235,7 +12655,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12254,7 +12675,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12273,7 +12695,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12292,7 +12715,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12311,7 +12735,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12330,7 +12755,68 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004",
+        "BR-REPORT-005",
+        "BR-REPORT-006",
+        "BR-REPORT-007",
+        "BR-REPORT-008",
+        "BR-REPORT-009",
+        "BR-REPORT-010",
+        "BR-REPORT-011",
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014",
+        "BR-REPORT-015"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/components/data-table/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004",
+        "BR-REPORT-005",
+        "BR-REPORT-006",
+        "BR-REPORT-007",
+        "BR-REPORT-008",
+        "BR-REPORT-009",
+        "BR-REPORT-010",
+        "BR-REPORT-011",
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014",
+        "BR-REPORT-015"
+      ]
+    },
+    {
+      "pattern": "frontend/src/@aurora/modules/report-viewer/**",
+      "ruleIds": [
+        "BR-REPORT-001",
+        "BR-REPORT-002",
+        "BR-REPORT-003",
+        "BR-REPORT-004",
+        "BR-REPORT-005",
+        "BR-REPORT-006",
+        "BR-REPORT-007",
+        "BR-REPORT-008",
+        "BR-REPORT-009",
+        "BR-REPORT-010",
+        "BR-REPORT-011",
+        "BR-REPORT-012",
+        "BR-REPORT-013",
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
@@ -12349,7 +12835,8 @@
         "BR-REPORT-011",
         "BR-REPORT-012",
         "BR-REPORT-013",
-        "BR-REPORT-014"
+        "BR-REPORT-014",
+        "BR-REPORT-015"
       ]
     },
     {
