@@ -164,11 +164,13 @@ cross-BC nuevo, `IFiscalGeographyReader`
 `CommonGeographyReaderAdapter` en `@bridges/common/geography/adapters/`, variante zero-leak), según
 el patrón de la skill `catalyst-cross-bounded-context-ports`.
 
-**Precondición de instalación:** ningún código carga los países ni las regiones de `common` (las
-migraciones solo crean las tablas; los arrays `countries` y `administrativeAreasLevel1` de
-`common.seed.ts` no los usa ningún seeder). En una base nueva hay que cargar esa geografía ANTES del
-primer arranque; si no, el arranque falla con el error del seeder que nombra el país o la región que
-falta.
+**Geografía resuelta por `common`:** `CommonGeographySeeder`
+(`backend/src/@app/common/shared/services/common-geography.seeder.ts`) siembra `common/country` y
+`common/administrative-area-level-1` desde `common.seed.ts` solo cuando su tabla está vacía:
+comprueba `common_country` y `common_administrative_area_level_1` por separado, cada una con su
+propia transacción, y una tabla con datos no se toca. Corre antes que este seeder
+porque `CommonModule` está más profundo en el árbol de módulos — lo importa el `BridgesModule`
+global.
 
 ## Por qué es un BC propio
 
