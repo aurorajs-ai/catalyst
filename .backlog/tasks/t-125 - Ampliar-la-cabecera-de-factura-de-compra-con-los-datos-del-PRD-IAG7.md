@@ -4,7 +4,7 @@ title: Ampliar la cabecera de factura de compra con los datos del PRD IAG7
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 13:01'
+updated_date: '2026-09-28 22:13'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -14,6 +14,7 @@ labels:
 milestone: m-13
 dependencies:
   - T-123
+  - T-216
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: high
@@ -53,6 +54,7 @@ Files to touch:
 - [ ] #5 La migración está generada y pnpm db:check pasa
 - [ ] #6 La cabecera tiene la propiedad meta (jsonb, nullable) como plan de reserva de los campos no estándar; ningún código la lee ni la escribe mientras los campos personalizados sean la vía activa
 - [ ] #7 La cabecera guarda una copia desnormalizada de los datos fiscales del proveedor (razón social, CIF, dirección de facturación completa y país) y de la sociedad receptora (razón social y CIF); businessPartnerId y legalEntityId se conservan como referencia al maestro
+- [ ] #8 La forma de pago se guarda como paymentMethodLabel (texto que imprime la factura, siempre con valor) y paymentMethodId (many-to-one opcional a business-partner-portal/payment-method, solo métodos OUTGOING), vacío cuando el texto no casa con el catálogo
 <!-- AC:END -->
 
 ## Definition of Done
@@ -67,4 +69,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-28 (sesión de T-124): operation-type pasa a llamarse fiscal-position (módulo, tabla business_partner_portal_fiscal_position y permisos businessPartnerPortal.fiscalPosition.*). La posición fiscal de la cabecera se propone desde el proveedor (T-210) y se puede editar.
+
+2026-09-29: decisión del propietario. La forma de pago sigue el mismo principio que los impuestos de T-126: la factura guarda el texto leído y una FK opcional al catálogo. Depende de T-216, que renombra payment-mode a payment-method y le añade direction.
 <!-- SECTION:NOTES:END -->
