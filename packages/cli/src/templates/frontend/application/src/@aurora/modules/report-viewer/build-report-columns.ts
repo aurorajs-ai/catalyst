@@ -24,6 +24,38 @@ function buildNumericCell(unit: string) {
 }
 
 /**
+ * Whether the column renders through the numeric cell (vs. plain text) —
+ * NUMBER columnType, else measure role, with BOOLEAN (either via columnType
+ * or `meta.dataType`) always excluded. This is the SINGLE source of truth
+ * for that decision: `buildCellFn` calls it directly for its own NUMBER/text
+ * branch, and `buildReportColumns` also reads it to set the `numeric` flag
+ * the CSV/XLS export generator (`generateExportCsv`) uses to decide unquoted
+ * number formatting vs. the default quoted text.
+ */
+function isNumericColumn(meta: ReportColumnMeta, display: ColumnDisplay | undefined): boolean {
+  if (display?.columnType !== undefined) {
+    return display.columnType === 'NUMBER';
+  }
+  if (meta.dataType === 'BOOLEAN') {
+    return false;
+  }
+  return meta.role !== 'dimension';
+}
+
+/**
+ * Whether the column renders through the BOOLEAN cell — `display.columnType`
+ * takes priority when present (ignoring `meta.dataType` entirely, same as
+ * the rest of `buildCellFn`'s columnType-vs-role priority), else falls back
+ * to `meta.dataType`.
+ */
+function isBooleanColumn(meta: ReportColumnMeta, display: ColumnDisplay | undefined): boolean {
+  if (display?.columnType !== undefined) {
+    return display.columnType === 'BOOLEAN';
+  }
+  return meta.dataType === 'BOOLEAN';
+}
+
+/**
  * Picks the `cell` function based on `display.cellRenderer`, `display.columnType`, and role.
  * Priority: registered cellRenderer > columnType > role fallback.
  *
@@ -32,7 +64,7 @@ function buildNumericCell(unit: string) {
  * D5 (design.md): absent display → current role-based rendering unchanged.
  *
  * Alignment is no longer carried in the cell HTML — it is delegated to the component via
- * `colDef.align`. The `isRightAligned` flag now only drives `colDef.align` assignment.
+ * `colDef.align`. The `isRightAligned` flag only drives `colDef.align` assignment.
  */
 function buildCellFn(meta: ReportColumnMeta, display: ColumnDisplay | undefined, unit: string) {
   // 1. Try cellRenderer registry (D4)
@@ -44,46 +76,23 @@ function buildCellFn(meta: ReportColumnMeta, display: ColumnDisplay | undefined,
     // Unregistered — fall through to columnType/role (D4: graceful degradation)
   }
 
-  // 2. columnType selection (D3 — extends existing BOOLEAN case)
-  const columnType = display?.columnType;
-  if (columnType !== undefined) {
-    switch (columnType) {
-      case 'BOOLEAN':
-        return () => flexRenderComponent(BooleanCell, { inputs: {} });
-
-      case 'NUMBER':
-        return buildNumericCell(unit);
-
-      case 'DATE':
-      case 'TIMESTAMP':
-      case 'STRING':
-      case 'ENUM':
-      default:
-        // For STRING/DATE/ENUM/unknown: plain text cell (alignment via colDef.align)
-        return (info: { getValue: () => unknown }): string => {
-          const val = info.getValue();
-          if (val === null || val === undefined) return '';
-          return String(val);
-        };
-    }
-  }
-
-  // 3. Role fallback — existing behavior (D5)
-  if (meta.dataType === 'BOOLEAN') {
+  // 2. BOOLEAN — its own renderer, independent of the NUMBER/text decision below.
+  if (isBooleanColumn(meta, display)) {
     return () => flexRenderComponent(BooleanCell, { inputs: {} });
   }
 
-  if (meta.role === 'dimension') {
-    // Plain text cell — alignment is handled by the component via colDef.align
-    return (info: { getValue: () => unknown }): string => {
-      const val = info.getValue();
-      if (val === null || val === undefined) return '';
-      return String(val);
-    };
+  // 3. NUMBER vs. text — isNumericColumn is the single source of truth (also drives the
+  // `numeric` flag the CSV/XLS export generator reads; see its doc comment).
+  if (isNumericColumn(meta, display)) {
+    return buildNumericCell(unit);
   }
 
-  // Measure: es-ES numeric formatting with tabular-nums (alignment via colDef.align)
-  return buildNumericCell(unit);
+  // DATE/TIMESTAMP/STRING/ENUM/unknown/dimension: plain text cell (alignment via colDef.align)
+  return (info: { getValue: () => unknown }): string => {
+    const val = info.getValue();
+    if (val === null || val === undefined) return '';
+    return String(val);
+  };
 }
 
 /**
@@ -159,6 +168,7 @@ export function buildReportColumns(
     const unit = meta.unit ?? '';
 
     const cell = buildCellFn(meta, display, unit);
+    const numeric = isNumericColumn(meta, display);
 
     // Conditional fields are assembled via spread so readonly declarations are respected.
     // Each field is included only when it was being set before; absent === left as undefined.
@@ -180,6 +190,8 @@ export function buildReportColumns(
       ...(filterable !== undefined ? { filterable } : {}),
       // searchable: only set when explicitly declared in display
       ...(searchable !== undefined ? { searchable } : {}),
+      // numeric: only set when true — feeds the CSV/XLS export generator
+      ...(numeric ? { numeric } : {}),
       cell,
     };
   });
