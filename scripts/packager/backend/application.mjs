@@ -30,6 +30,8 @@ async function copyApplication() {
       '!public/**',
       '!src/@api/**',
       '!src/@app/**',
+      '!src/@bridges/common',
+      '!src/@bridges/fiscal',
       '!src/@bridges/iam',
       '!src/@bridges/o-auth',
       '!src/@bridges/partner',
@@ -279,11 +281,13 @@ function cleanBridgesModule() {
     'bridges.module.ts',
   ]);
 
+  codeWriter.removeImport(sourceFile, '@api/common/common.module.js');
   codeWriter.removeImport(sourceFile, '@api/iam/iam.module.js');
   codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module.js');
   codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
   codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
 
+  codeWriter.removeImport(sourceFile, '@bridges/fiscal/geography/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/client/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/permission/index.js');
@@ -298,6 +302,7 @@ function cleanBridgesModule() {
   codeWriter.removeImport(sourceFile, '@aurora/modules/index.js');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AuthenticationModule');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'CommonModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'OAuthModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'PartnerModule');
@@ -307,6 +312,7 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'businessPartnerProjectorBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'fiscalGeographyReaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextSeederBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextWriterBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamClientReaderBridge');
@@ -318,6 +324,7 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_CACHE_INVALIDATOR');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'FISCAL_GEOGRAPHY_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_WRITER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
