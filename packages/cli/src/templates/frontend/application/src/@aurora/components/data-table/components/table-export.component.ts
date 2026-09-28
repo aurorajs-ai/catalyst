@@ -5,6 +5,7 @@ import { lucideDownload } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import type { Table } from '@tanstack/angular-table';
+import { generateExportCsv } from '../../../composables/atoms/data-table/use-table-export';
 import type { LabeledColumn } from '../types';
 
 @Component({
@@ -55,26 +56,19 @@ export class TableExport<T> {
   readonly filename = input('export');
 
   exportCSV() {
-    this.downloadFile(this.generateCSV(), `${this.filename()}.csv`, 'text/csv');
+    this.downloadFile(
+      generateExportCsv(this.table(), this.columns()),
+      `${this.filename()}.csv`,
+      'text/csv',
+    );
   }
 
   exportExcel() {
-    this.downloadFile(this.generateCSV(), `${this.filename()}.xls`, 'application/vnd.ms-excel');
-  }
-
-  private generateCSV(): string {
-    const cols = this.columns();
-    const rows = this.table().getRowModel().rows;
-    const header = cols.map((c) => `"${c.label}"`).join(';');
-    const body = rows.map((row) =>
-      cols
-        .map((c) => {
-          const value = String(row.getValue(c.key) ?? '').replace(/"/g, '""');
-          return `"${value}"`;
-        })
-        .join(';'),
+    this.downloadFile(
+      generateExportCsv(this.table(), this.columns()),
+      `${this.filename()}.xls`,
+      'application/vnd.ms-excel',
     );
-    return [header, ...body].join('\n');
   }
 
   private downloadFile(content: string, filename: string, mimeType: string) {

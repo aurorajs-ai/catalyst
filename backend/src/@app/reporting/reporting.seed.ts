@@ -31,6 +31,7 @@ export const reportCategories = [
   { id: '46ecd5b0-245b-5325-88cb-8e8a1da7e151', name: 'Marketing', color: '#ec4899' },
   { id: '5ab00feb-0a17-5320-aa73-1ebecf6d46b1', name: 'System', color: '#71717a' },
   { id: '4ee211c8-0643-5cb2-b37b-19342e6b7f0e', name: 'IAM', color: '#6366f1' },
+  { id: '1914c70a-1c66-5650-a3bb-27a4e9e72464', name: 'Producción', color: '#0d9488' },
 ];
 /* #endregion customizations */
 
