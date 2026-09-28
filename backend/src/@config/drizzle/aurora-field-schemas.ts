@@ -33,7 +33,6 @@ import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
-import { BusinessPartnerPortalOperationTypeFieldSchema } from '@app/business-partner-portal/operation-type/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
 import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
@@ -49,6 +48,10 @@ import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { DashboardLayoutItemFieldSchema } from '@app/dashboard/layout-item/domain/index.js';
 import { DashboardLayoutFieldSchema } from '@app/dashboard/layout/domain/index.js';
+import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
+import { FiscalTaxGroupFieldSchema } from '@app/fiscal/tax-group/domain/index.js';
+import { FiscalTaxPositionFieldSchema } from '@app/fiscal/tax-position/domain/index.js';
+import { FiscalTaxFieldSchema } from '@app/fiscal/tax/domain/index.js';
 import {
   FixtureCustomFieldChildCustomFieldValueFieldSchema,
   FixtureCustomFieldChildFieldSchema,
@@ -109,7 +112,6 @@ import { FieldSchema } from '@aurorajs.dev/core-back';
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
   BusinessPartnerPortalLegalEntity: BusinessPartnerPortalLegalEntityFieldSchema,
-  BusinessPartnerPortalOperationType: BusinessPartnerPortalOperationTypeFieldSchema,
   BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
   BusinessPartnerPortalPaymentCollectionMode: BusinessPartnerPortalPaymentCollectionModeFieldSchema,
   BusinessPartnerPortalPaymentMode: BusinessPartnerPortalPaymentModeFieldSchema,
@@ -182,4 +184,8 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartnerLegalEntity:
     BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema,
   BusinessPartnerPortalLegalEntityContact: BusinessPartnerPortalLegalEntityContactFieldSchema,
+  FiscalTaxGroup: FiscalTaxGroupFieldSchema,
+  FiscalPosition: FiscalPositionFieldSchema,
+  FiscalTax: FiscalTaxFieldSchema,
+  FiscalTaxPosition: FiscalTaxPositionFieldSchema,
 };

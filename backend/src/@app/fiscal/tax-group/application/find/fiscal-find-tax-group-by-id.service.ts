@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fiscal/tax-group.aurora.yaml
+ */
+import { FiscalTaxGroup } from '@api/graphql.js';
+import { FiscalDrizzleTaxGroupRepository } from '@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class FiscalFindTaxGroupByIdService {
+  constructor(private readonly repository: FiscalDrizzleTaxGroupRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<FiscalTaxGroup> {
+    const taxGroup = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    return taxGroup;
+  }
+}

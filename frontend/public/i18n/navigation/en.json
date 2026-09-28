@@ -77,7 +77,6 @@
   "Members": "Members",
   "Migrations": "Migrations",
   "OAuth": "OAuth",
-  "OperationTypes": "Operation Types",
   "Overview": "Overview",
   "PartnerContacts": "Partner Contacts",
   "PaymentCollectionModes": "Payment Collection Modes",
@@ -87,7 +86,7 @@
   "Planner": "Planner",
   "Platform": "Platform",
   "PositionEvents": "Position Events",
-  "Positions": "Positions",
+  "Positions": "Fiscal Positions",
   "PostMortem": "Post-mortem",
   "Procedures": "Procedures",
   "Processes": "Processes",
@@ -140,5 +139,8 @@
   "Triage": "Triage inbox",
   "Users": "Users",
   "WatchlistItems": "Watchlist Items",
-  "LegalEntityContacts": "Legal Entity Contacts"
+  "LegalEntityContacts": "Legal Entity Contacts",
+  "TaxGroups": "Tax Groups",
+  "Taxes": "Taxes",
+  "Fiscal": "Fiscal"
 }

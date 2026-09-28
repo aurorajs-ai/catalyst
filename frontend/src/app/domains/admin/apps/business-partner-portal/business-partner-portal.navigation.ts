@@ -71,13 +71,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         permission: 'businessPartnerPortal.paymentMode.access',
       },
       {
-        title: 'OperationTypes',
-        translation: 'navigation.OperationTypes',
-        url: '/business-partner-portal/operation-type',
-        icon: 'lucideGlobe',
-        permission: 'businessPartnerPortal.operationType.access',
-      },
-      {
         title: 'LegalEntityContacts',
         translation: 'navigation.LegalEntityContacts',
         url: '/business-partner-portal/legal-entity-contact',

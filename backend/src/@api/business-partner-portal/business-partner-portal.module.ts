@@ -40,10 +40,6 @@ import {
   BusinessPartnerPortalLegalEntityApiResolvers,
 } from './legal-entity/index.js';
 import {
-  BusinessPartnerPortalOperationTypeApiControllers,
-  BusinessPartnerPortalOperationTypeApiResolvers,
-} from './operation-type/index.js';
-import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,
 } from './partner-contact/index.js';
@@ -89,7 +85,6 @@ import {
     ...BusinessPartnerPortalSalesInvoiceHeaderApiControllers,
     ...BusinessPartnerPortalSalesInvoicePositionApiControllers,
     ...BusinessPartnerPortalLegalEntityApiControllers,
-    ...BusinessPartnerPortalOperationTypeApiControllers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
     ...BusinessPartnerPortalLegalEntityContactApiControllers,
   ],
@@ -112,7 +107,6 @@ import {
     ...BusinessPartnerPortalSalesInvoiceHeaderApiResolvers,
     ...BusinessPartnerPortalSalesInvoicePositionApiResolvers,
     ...BusinessPartnerPortalLegalEntityApiResolvers,
-    ...BusinessPartnerPortalOperationTypeApiResolvers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiResolvers,
     ...BusinessPartnerPortalLegalEntityContactApiResolvers,
   ],
