@@ -3,10 +3,10 @@ id: T-217
 title: >-
   Cargar las opciones de relación en el resolver de listado solo con formulario
   en diálogo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 22:21'
-updated_date: '2026-09-28 22:54'
+updated_date: '2026-09-28 23:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,6 +57,17 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Cambio en la plantilla resolvers.ts.eta: la variable listLoadsOptions es dialogEmitted y hasRelational, la misma condicion que dialogNeedsRelational del componente de listado. Con formulario de pagina el ListResolver conserva la forma con pagination y omite cargadores, campos del tipo y entradas del forkJoin. New y Detail no cambian. Test nuevo list-resolver-options-dialog-gate.test.ts con 4 casos. Ejecutado pnpm cli:test con 3429 pasando. Comprobacion de mutacion: con listLoadsOptions igual a hasRelational la suite sale con codigo 2 y fallan los casos de formulario de pagina. Un juez ciego de judgment-day en modo de juez unico confirmo AC1 a AC4 presentes sin hallazgos.
+
+## Registro de ejecución
+
+- **Modo:** headless — lane:frontier
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** .backlog/.dispatch/T-217/intento-1
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -65,5 +76,10 @@ Cambio en la plantilla resolvers.ts.eta: la variable listLoadsOptions es dialogE
 created: 2026-09-28 22:54
 ---
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/347
+---
+
+created: 2026-09-28 23:03
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
