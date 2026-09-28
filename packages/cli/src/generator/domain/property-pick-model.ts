@@ -23,15 +23,13 @@ export function getPickModelDefault(property: Property): string {
     }
 
     case 'bigint':
-    case 'date':
-    case 'dateTime':
     case 'decimal':
-    case 'enum':
     case 'float':
     case 'int':
-    case 'smallint':
-    case 'timestamp': {
-      return 'null';
+    case 'smallint': {
+      return typeof property.defaultValue === 'number'
+        ? String(property.defaultValue)
+        : 'null';
     }
 
     case 'boolean': {
@@ -45,6 +43,13 @@ export function getPickModelDefault(property: Property): string {
     case 'text':
     case 'varchar': {
       return "''";
+    }
+
+    case 'date':
+    case 'dateTime':
+    case 'enum':
+    case 'timestamp': {
+      return 'null';
     }
 
     case 'id': {

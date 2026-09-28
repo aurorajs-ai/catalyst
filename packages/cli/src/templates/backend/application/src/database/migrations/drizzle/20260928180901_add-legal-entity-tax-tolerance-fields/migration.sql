@@ -1,0 +1,3 @@
+ALTER TABLE "business_partner_portal_legal_entity" ADD COLUMN "send_with_unmatched_taxes" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_legal_entity" ADD COLUMN "row_amount_tolerance" numeric(12,2) DEFAULT '0.02' NOT NULL;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_legal_entity" ADD COLUMN "total_amount_tolerance" numeric(12,2) DEFAULT '0.1' NOT NULL;

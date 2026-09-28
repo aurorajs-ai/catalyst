@@ -107,6 +107,16 @@ describe('property-mappers', () => {
       });
       expect(getDefaultValue(prop)).to.equal('["a","b"]');
     });
+
+    it('quotes a decimal default — the underlying Drizzle `numeric` column builder only accepts a string default, never a bare number', () => {
+      const prop = makeProperty({ decimals: [12, 2], defaultValue: 0.02, type: 'decimal' });
+      expect(getDefaultValue(prop)).to.equal("'0.02'");
+    });
+
+    it('quotes an integer-valued decimal default too — 0 renders as the string \'0\', not the bare number 0', () => {
+      const prop = makeProperty({ decimals: [12, 2], defaultValue: 0, type: 'decimal' });
+      expect(getDefaultValue(prop)).to.equal("'0'");
+    });
   });
 
   describe('getJavascriptType', () => {
