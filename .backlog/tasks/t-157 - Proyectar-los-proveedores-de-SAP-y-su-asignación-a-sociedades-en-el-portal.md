@@ -4,7 +4,7 @@ title: Proyectar los proveedores de SAP y su asignación a sociedades en el port
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-23 14:58'
+updated_date: '2026-09-28 22:22'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -62,3 +62,12 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 22:22
+---
+T-210 añade a business-partner la columna purchasesFiscalPositionId (posición fiscal de compras por defecto), propia del portal. La proyección de proveedores desde SAP no debe escribirla ni borrarla: si actualiza la fila entera, conserva ese campo, y el test de la proyección lo comprueba.
+---
+<!-- COMMENTS:END -->
