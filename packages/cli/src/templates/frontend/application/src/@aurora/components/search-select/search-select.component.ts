@@ -1,4 +1,4 @@
-import { Component, computed, input, model, output } from '@angular/core';
+import { booleanAttribute, Component, computed, input, model, output } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import type { Option } from '../types';
 
@@ -38,6 +38,7 @@ import type { Option } from '../types';
       <hlm-combobox-input
         [inputId]="inputId()"
         [placeholder]="placeholder()"
+        [showClear]="showClear()"
       />
       <hlm-combobox-content *hlmComboboxPortal>
         <hlm-combobox-empty>{{ emptyMessage() }}</hlm-combobox-empty>
@@ -66,6 +67,8 @@ export class SearchSelect {
   readonly placeholder = input<string>('Search...');
   readonly disabled = input<boolean>(false);
   readonly emptyMessage = input<string>('No results');
+  // Opt-in clear button, for nullable relations whose value the user must be able to unset.
+  readonly showClear = input<boolean, unknown>(false, { transform: booleanAttribute });
 
   readonly touch = output<void>();
 

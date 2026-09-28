@@ -39,14 +39,20 @@ describe('businessPartnerListResolver', () => {
 
     // T-200: the resolver now ALSO fetches the `legalEntities` options list (for the
     // create/edit form's multiple-select) via a second Apollo query, in parallel with
-    // pagination — the pagination query is still the FIRST call.
-    expect(query).toHaveBeenCalledTimes(2);
+    // pagination — the pagination query is still the FIRST call. The default purchases fiscal
+    // position select adds a third options query.
+    expect(query).toHaveBeenCalledTimes(3);
     const variables = query.mock.calls[0][0]?.variables as {
       query?: { relations?: Record<string, unknown> };
     };
 
     // T-131: `legalEntities.name` (the business-partner<->legal-entity m2m column)
     // joined the same `getRelationsNode` derivation, so it must eager-load too.
-    expect(variables?.query?.relations).toEqual({ tenant: true, legalEntities: true });
+    // The `purchasesFiscalPosition.name` column joins the same derivation.
+    expect(variables?.query?.relations).toEqual({
+      tenant: true,
+      purchasesFiscalPosition: true,
+      legalEntities: true,
+    });
   });
 });

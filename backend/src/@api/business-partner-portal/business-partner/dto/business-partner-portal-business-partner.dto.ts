@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeDto } from '@api/business-partner-portal/payment-collection-mode/index.js';
+import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
@@ -59,6 +60,20 @@ export class BusinessPartnerPortalBusinessPartnerDto {
       'Tax identification number or VAT number for the business partner. Format varies by country (e.g., EIN in US, VAT in EU, RFC in Mexico). Used for tax reporting, invoice generation, and legal compliance. NULL indicates no tax ID registered (may be required based on business rules). Must be validated against country-specific formats where applicable.',
   })
   tin?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Default fiscal position applied to the purchase invoices received from this supplier, from the fiscal bounded context. It is the fiscal relation between the company and this supplier, and it decides the tax treatment of every invoice the supplier issues. The country of the supplier and of the company cannot tell it: a self-employed professional with withholding and a company, a reverse-charge subcontractor and one without reverse charge, or an intra-community supplier with and without VIES registration share the same countries but need different fiscal positions. Without a default, the reviewer corrects the fiscal position in the header by hand on every invoice of the same supplier. Mirrors FacturaDirecta Contact.fiscalPositions.purchases. Portal-owned: the SAP synchronization never writes nor clears it, only users of the portal set it. Purchases only, there is no sales counterpart. NULL means the supplier has no default and the fiscal position is chosen per invoice. Constraint avoided to prevent circular dependencies across bounded contexts.',
+    example: '31ae6da9-a70b-5b92-9284-655f8a228130',
+  })
+  purchasesFiscalPositionId?: string;
+
+  @ApiProperty({
+    type: () => FiscalPositionDto,
+    description: 'FiscalPosition [input here api field description]',
+  })
+  purchasesFiscalPosition?: WrapperType<FiscalPositionDto>;
 
   @ApiProperty({
     type: String,

@@ -23,7 +23,7 @@ import {
   required,
   submit,
 } from '@angular/forms/signals';
-import { itemLabelOf, ValidationMessagePipe } from '@aurora';
+import { itemLabelOf, SearchSelect, ToOptionsPipe, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -33,6 +33,7 @@ import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
+  type FiscalPosition,
 } from '@src/src/app/aurora.types';
 
 /* #region AI customizations — tenant group model (D4) */
@@ -53,6 +54,7 @@ interface BusinessPartnerFormModel {
   externalId: string;
   type: string[];
   tin: string;
+  purchasesFiscalPositionId: string | null;
   email: string;
   website: string;
   phone: string;
@@ -71,6 +73,8 @@ interface BusinessPartnerFormModel {
     HlmInputGroupImports,
     HlmInputImports,
     HlmSelectImports,
+    SearchSelect,
+    ToOptionsPipe,
     HlmSwitchImports,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
@@ -206,6 +210,24 @@ interface BusinessPartnerFormModel {
             hlmInput
           />
           @for (error of signalForm.tin().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.business-partner.PurchasesFiscalPositionId') }}
+          </label>
+          <au-search-select
+            [inputId]="'purchasesFiscalPositionId'"
+            [formField]="signalForm.purchasesFiscalPositionId"
+            [options]="purchasesFiscalPositionOptions() | toOptions: '{name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+            [showClear]="true"
+          />
+          @for (error of signalForm.purchasesFiscalPositionId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -359,6 +381,7 @@ export class BusinessPartnerFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalBusinessPartner>();
   readonly cancel = output<void>();
+  readonly purchasesFiscalPositionOptions = input<FiscalPosition[]>([]);
   readonly legalEntityOptions = input<BusinessPartnerPortalLegalEntity[]>([]);
 
   protected readonly legalEntityItemToString = itemLabelOf(this.legalEntityOptions);
@@ -384,6 +407,7 @@ export class BusinessPartnerFormComponent {
       externalId: init?.externalId ?? '',
       type: init?.type ?? [],
       tin: init?.tin ?? '',
+      purchasesFiscalPositionId: init?.purchasesFiscalPositionId ?? null,
       email: init?.email ?? '',
       website: init?.website ?? '',
       phone: init?.phone ?? '',

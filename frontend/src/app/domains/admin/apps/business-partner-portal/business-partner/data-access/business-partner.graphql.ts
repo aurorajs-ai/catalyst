@@ -41,6 +41,15 @@ export const businessPartnerPortalBusinessPartnerFields: TypedDocumentNode<
     externalId
     type
     tin
+    purchasesFiscalPositionId
+    purchasesFiscalPosition {
+      id
+      rowId
+      code
+      name
+      description
+      isActive
+    }
     email
     website
     phone
