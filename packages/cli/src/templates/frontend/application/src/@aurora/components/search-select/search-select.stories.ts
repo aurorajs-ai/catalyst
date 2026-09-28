@@ -32,6 +32,11 @@ const meta: Meta<SearchSelect> = {
     },
     placeholder: { control: 'text' },
     disabled: { control: 'boolean' },
+    showClear: {
+      control: 'boolean',
+      description:
+        'Shows a clear button that sets `value` to `null`. Opt-in: enable it only for a nullable relation whose value the user must be able to unset.',
+    },
     emptyMessage: {
       control: 'text',
       description:
@@ -44,6 +49,7 @@ const meta: Meta<SearchSelect> = {
     options: fewOptions,
     placeholder: 'Select client...',
     disabled: false,
+    showClear: false,
     emptyMessage: 'No results',
   },
   parameters: {
@@ -71,6 +77,23 @@ export const WithPreselected: Story = {
       description: {
         story:
           'Component initializes with a value already set (typical edit mode). The trigger shows the label of the pre-selected option via `itemToString`.',
+      },
+    },
+  },
+};
+
+export const Clearable: Story = {
+  name: 'Clearable (nullable relation)',
+  args: {
+    value: 'c2',
+    options: fewOptions,
+    showClear: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `showClear`, the trigger shows a clear button while a value is selected. Clicking it emits `valueChange(null)`, so the host form sends `null` for the relation.',
       },
     },
   },
