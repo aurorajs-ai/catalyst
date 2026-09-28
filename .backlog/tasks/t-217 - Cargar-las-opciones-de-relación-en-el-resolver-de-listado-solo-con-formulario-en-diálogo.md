@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-28 22:21'
-updated_date: '2026-09-28 22:35'
+updated_date: '2026-09-28 22:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -39,16 +39,31 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Con formulario de página, el ListResolver generado no emite cargadores <rel>Options ni sus campos en el tipo y el forkJoin
-- [ ] #2 Con formulario en diálogo, el ListResolver generado sigue emitiendo los cargadores de opciones que lee el componente de listado
-- [ ] #3 Los resolvers New y Detail generados no cambian en ninguno de los dos modos
-- [ ] #4 Un test sobre la plantilla falla si el ListResolver vuelve a emitir opciones con formulario de página
+- [x] #1 Con formulario de página, el ListResolver generado no emite cargadores <rel>Options ni sus campos en el tipo y el forkJoin
+- [x] #2 Con formulario en diálogo, el ListResolver generado sigue emitiendo los cargadores de opciones que lee el componente de listado
+- [x] #3 Los resolvers New y Detail generados no cambian en ninguno de los dos modos
+- [x] #4 Un test sobre la plantilla falla si el ListResolver vuelve a emitir opciones con formulario de página
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Cambio en la plantilla resolvers.ts.eta: la variable listLoadsOptions es dialogEmitted y hasRelational, la misma condicion que dialogNeedsRelational del componente de listado. Con formulario de pagina el ListResolver conserva la forma con pagination y omite cargadores, campos del tipo y entradas del forkJoin. New y Detail no cambian. Test nuevo list-resolver-options-dialog-gate.test.ts con 4 casos. Ejecutado pnpm cli:test con 3429 pasando. Comprobacion de mutacion: con listLoadsOptions igual a hasRelational la suite sale con codigo 2 y fallan los casos de formulario de pagina. Un juez ciego de judgment-day en modo de juez unico confirmo AC1 a AC4 presentes sin hallazgos.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 22:54
+---
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/347
+---
+<!-- COMMENTS:END -->
