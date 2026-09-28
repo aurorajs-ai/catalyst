@@ -1,10 +1,10 @@
 ---
 id: T-211
 title: Añadir a la sociedad la configuración de validación de impuestos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 12:22'
-updated_date: '2026-09-28 20:13'
+updated_date: '2026-09-28 20:53'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,4 +74,24 @@ Cambio en el generador (packages/cli, revisión humana): getDefaultValue entreco
 Revisión: dos jueces judgment-day y /code-review medium; dos hallazgos verificados y corregidos (default numérico en el formulario, clave i18n Contacts sobrante), re-juicio limpio.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/343
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #343
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 20:53
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
