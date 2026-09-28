@@ -4,7 +4,7 @@ title: Proteger en la plantilla del formulario los selectores cuyo nombre admite
 status: In Progress
 assignee: []
 created_date: '2026-09-28 17:36'
-updated_date: '2026-09-28 17:47'
+updated_date: '2026-09-28 17:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -41,8 +41,8 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La plantilla emite para cada selector de relación un itemLabelOf que compila tanto si el name de la entidad relacionada admite null como si no (guard siempre, o solo cuando admite null: decidir y dejarlo escrito en el PR)
-- [ ] #2 Un test de la plantilla genera los dos casos (name nullable y no nullable) y falla si se quita el guard (TDD sobre la plantilla, no sobre el fichero generado)
+- [ ] #1 La sobrecarga de itemLabelOf sin plantilla acepta opciones cuyo name admite null (frontend/src/@aurora/lib/item-label-of.ts y su copia del andamio del CLI), y la plantilla .eta del formulario no cambia
+- [ ] #2 Un test de item-label-of falla si la firma vuelve a exigir name: string (TDD sobre la firma, visto en rojo antes del cambio)
 - [ ] #3 legal-entity-form.component.ts y tax-form.component.ts quedan como los genera la plantilla: sin el parche a mano ni su región customizations para el país, y regenerar esos módulos no deja ningún .origin por este motivo
 - [ ] #4 tsc --noEmit del frontend sin errores y pnpm cli:test en verde
 - [ ] #5 El espejo del packager está regenerado y pnpm test:packager pasa
@@ -55,3 +55,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del propietario 2026-09-28: la causa es la firma de itemLabelOf (name: string en la sobrecarga sin plantilla), no la plantilla. En ejecución expandDisplayFieldTemplate ya convierte null en cadena vacía. Se corrige la firma en frontend/src/@aurora/lib/item-label-of.ts y en packages/cli/src/templates/frontend/application/src/@aurora/lib/item-label-of.ts; la plantilla .eta no se toca.
+<!-- SECTION:NOTES:END -->
