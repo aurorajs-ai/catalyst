@@ -241,11 +241,23 @@ _%>
     : m2mRelationEntries;
   const listRelationsLiteral = '{ ' + listRelationEntries.join(', ') + ' }';
   const needsListRelations = hasM2mInclude || hasCustomFields;
+
+  /* The list component reads the relation options only to feed the dialog
+     form, so the ListResolver loads them under the SAME condition as the
+     component (`dialogNeedsRelational` in the list component template):
+     dialog mode with at least one create/update affordance left. New and
+     Detail always load them. */
+  const isDialog = it.schema.front?.detailMode === 'dialog';
+  const dialogEmitted = isDialog
+    && (!it.filters.isOperationExcluded(it.schema, 'create') || !it.filters.isOperationExcluded(it.schema, 'updateById'));
+  const listLoadsOptions = dialogEmitted && hasRelational;
 _%>
 <% if (hasRelational) { -%>
 export const <%= modCamel %>ListResolver: ResolveFn<{
   pagination: DataTableData<<%= aggregate %>>;
+<% if (listLoadsOptions) { -%>
 <%= emitOptionsTypeFields() %>
+<% } -%>
 }> = () => {
   const { queryPagination, paginationKey } = <%= modUpperSnake %>_LIST_CONFIG;
 <% if (hasForeignKey) { -%>
@@ -264,8 +276,12 @@ export const <%= modCamel %>ListResolver: ResolveFn<{
     constraint: { relations: <%= listRelationsLiteral %> },
 <% } -%>
   });
+<% if (listLoadsOptions) { -%>
 <%~ emitOptionLoaders('  ') -%>
   return forkJoin({ pagination: pagination$, <%= emitOptionsForkJoinFields() %> });
+<% } else { -%>
+  return forkJoin({ pagination: pagination$ });
+<% } -%>
 };
 
 <% if (it.isI18n) { -%>
