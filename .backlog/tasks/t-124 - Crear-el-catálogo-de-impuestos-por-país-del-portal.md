@@ -4,7 +4,7 @@ title: Crear el catálogo de impuestos por país del portal
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 12:24'
+updated_date: '2026-09-28 13:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -78,4 +78,6 @@ Test command cambiado a aurora-drizzle-schema (42/42): el anterior, business-par
 Revisión: judgment-day con dos jueces en dos rondas (hallazgos verificados y corregidos, re-juicio aprobado) y /code-review medium sin errores de corrección. Espejo del packager regenerado; pnpm test:packager 264/264.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/339
+
+2026-09-28, decisión posterior del propietario: la deducibilidad del IVA no se modela en el portal, ni en el desglose (T-127) ni en la cabecera (T-125). La factura del proveedor no la indica; la decide la contabilidad en SAP. Anula la nota anterior que la llevaba al desglose.
 <!-- SECTION:NOTES:END -->
