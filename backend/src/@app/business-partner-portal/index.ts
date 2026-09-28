@@ -19,11 +19,6 @@ import {
   BusinessPartnerPortalLegalEntityServices,
 } from './legal-entity/index.js';
 import {
-  BusinessPartnerPortalDrizzleOperationTypeRepository,
-  BusinessPartnerPortalOperationTypeHandlers,
-  BusinessPartnerPortalOperationTypeServices,
-} from './operation-type/index.js';
-import {
   BusinessPartnerPortalDrizzlePartnerContactRepository,
   BusinessPartnerPortalPartnerContactHandlers,
   BusinessPartnerPortalPartnerContactServices,
@@ -79,7 +74,6 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalSalesInvoiceHeaderHandlers,
   ...BusinessPartnerPortalSalesInvoicePositionHandlers,
   ...BusinessPartnerPortalLegalEntityHandlers,
-  ...BusinessPartnerPortalOperationTypeHandlers,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityHandlers,
   ...BusinessPartnerPortalLegalEntityContactHandlers,
 ];
@@ -94,7 +88,6 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalSalesInvoiceHeaderServices,
   ...BusinessPartnerPortalSalesInvoicePositionServices,
   ...BusinessPartnerPortalLegalEntityServices,
-  ...BusinessPartnerPortalOperationTypeServices,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityServices,
   ...BusinessPartnerPortalLegalEntityContactServices,
 ];
@@ -109,7 +102,6 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository,
   BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
   BusinessPartnerPortalDrizzleLegalEntityRepository,
-  BusinessPartnerPortalDrizzleOperationTypeRepository,
   BusinessPartnerPortalDrizzleBusinessPartnerLegalEntityRepository,
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
 ];

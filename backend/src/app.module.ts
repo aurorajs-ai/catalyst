@@ -2,6 +2,7 @@ import { AuthorizationCodeModule } from '@api/authorization-code/authorization-c
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
 import { CommonModule } from '@api/common/common.module.js';
 import { DashboardModule } from '@api/dashboard/dashboard.module.js';
+import { FiscalModule } from '@api/fiscal/fiscal.module.js';
 import { FixtureModule } from '@api/fixture/fixture.module.js';
 import { HubModule } from '@api/hub/hub.module.js';
 import { IamModule } from '@api/iam/iam.module.js';
@@ -68,6 +69,7 @@ import { AppService } from './app.service.js';
     ProductionPlanningModule,
     CommonModule,
     FixtureModule,
+    FiscalModule,
   ],
   controllers: [AppController],
   providers: [AppService],
