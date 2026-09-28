@@ -6,7 +6,6 @@ import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/busin
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
-import { businessPartnerPortalOperationTypeTable } from '@app/business-partner-portal/operation-type/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
 import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode/index.js';
 import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode/index.js';
@@ -28,7 +27,6 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalSalesInvoiceHeader: businessPartnerPortalSalesInvoiceHeaderTable,
   businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
   businessPartnerPortalLegalEntity: businessPartnerPortalLegalEntityTable,
-  businessPartnerPortalOperationType: businessPartnerPortalOperationTypeTable,
   businessPartnerPortalBusinessPartnerLegalEntity:
     businessPartnerPortalBusinessPartnerLegalEntityTable,
   businessPartnerPortalLegalEntityContact: businessPartnerPortalLegalEntityContactTable,
@@ -131,7 +129,6 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       ),
     }),
   },
-  businessPartnerPortalOperationType: {},
   businessPartnerPortalLegalEntityContact: {
     legalEntity: r.one.businessPartnerPortalLegalEntity({
       from: r.businessPartnerPortalLegalEntityContact.legalEntityId,

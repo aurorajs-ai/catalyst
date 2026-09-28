@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fiscal/tax-group.aurora.yaml
+ */
+import {
+  FiscalCreateTaxGroupInput,
+  FiscalTaxGroup,
+  FiscalUpdateTaxGroupByIdInput,
+  FiscalUpdateTaxGroupsInput,
+} from '@api/graphql.js';
+import { fiscalTaxGroupTable } from '@app/fiscal/tax-group/infrastructure/drizzle/fiscal-drizzle-tax-group.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class FiscalDrizzleTaxGroupRepository extends DrizzleCatalystRepository<
+  typeof fiscalTaxGroupTable.$inferSelect,
+  FiscalTaxGroup,
+  FiscalCreateTaxGroupInput,
+  FiscalUpdateTaxGroupByIdInput,
+  FiscalUpdateTaxGroupsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = fiscalTaxGroupTable;
+    this.queryKey = 'fiscalTaxGroup';
+    this.aggregateName = 'FiscalTaxGroup';
+  }
+}

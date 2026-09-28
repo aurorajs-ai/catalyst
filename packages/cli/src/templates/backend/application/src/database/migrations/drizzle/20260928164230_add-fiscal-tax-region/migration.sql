@@ -1,0 +1,2 @@
+ALTER TABLE "fiscal_tax" ADD COLUMN "administrative_area_level_1_id" uuid;--> statement-breakpoint
+CREATE INDEX "fiscal_tax_administrative_area_level_1_id" ON "fiscal_tax" ("administrative_area_level_1_id");

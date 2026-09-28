@@ -137,14 +137,6 @@ export type BusinessPartnerPortalCreateLegalEntityInput = {
   tin: Scalars['GraphQLString']['input'];
 };
 
-export type BusinessPartnerPortalCreateOperationTypeInput = {
-  code: Scalars['GraphQLString']['input'];
-  description?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  isActive: Scalars['GraphQLBoolean']['input'];
-  name: Scalars['GraphQLString']['input'];
-};
-
 export type BusinessPartnerPortalCreatePartnerContactInput = {
   accountId?: InputMaybe<Scalars['ID']['input']>;
   businessPartnerId: Scalars['ID']['input'];
@@ -407,28 +399,6 @@ export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
   INVOICE_IN_REVIEW = 'INVOICE_IN_REVIEW',
   SAP_SEND_ERROR = 'SAP_SEND_ERROR'
 }
-
-export type BusinessPartnerPortalOperationType = {
-  __typename?: 'BusinessPartnerPortalOperationType';
-  /** Unique operation type code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "NATIONAL", "INTRA_COMMUNITY", "EXTRA_COMMUNITY"). Required and unique across all operation types because tax eligibility rules and integrations reference the type by this stable key instead of by its display name. */
-  code: Scalars['GraphQLString']['output'];
-  /** Timestamp when the operation type was created. Set automatically on record creation. Part of the audit trail of the catalog, used to know when each classification became available. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Deletion timestamp required by the module contract of the framework. NULL indicates the operation type has not been deleted. Kept for schema consistency with the rest of the bounded context. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Free-text explanation of the operation type, such as when it applies and which tax treatment it usually implies. NULL indicates no explanation was provided. Meant as guidance for users choosing an operation type; it is never used for business logic. */
-  description?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Unique identifier for the operation type. UUID v4 format, generated automatically on creation. Used as primary key for referencing this operation type from any document or configuration that needs to classify a transaction. */
-  id: Scalars['ID']['output'];
-  /** Indicates whether the operation type is currently available for use. When false, the operation type should not be offered for new documents, while records that already reference it stay valid. Prefer deactivating over deleting so historical invoices keep their classification. Required field, defaults to true. */
-  isActive: Scalars['GraphQLBoolean']['output'];
-  /** Human-readable name of the operation type displayed in user interfaces and reports (e.g., "National", "Intra-community", "Extra-community"). Required so users can tell operation types apart in selection lists and on invoices, where the code alone is not descriptive enough. */
-  name: Scalars['GraphQLString']['output'];
-  /** Auto-incrementing sequential identifier for the operation type. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last modification to this operation type. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
 
 export type BusinessPartnerPortalPartnerContact = {
   __typename?: 'BusinessPartnerPortalPartnerContact';
@@ -991,22 +961,6 @@ export type BusinessPartnerPortalUpdateLegalEntityContactsInput = {
   legalEntityId?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   notificationTypes?: InputMaybe<Array<Scalars['GraphQLString']['input']>>;
-};
-
-export type BusinessPartnerPortalUpdateOperationTypeByIdInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  description?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type BusinessPartnerPortalUpdateOperationTypesInput = {
-  code?: InputMaybe<Scalars['GraphQLString']['input']>;
-  description?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type BusinessPartnerPortalUpdatePartnerContactByIdInput = {
@@ -1990,6 +1944,222 @@ export type DashboardUpdateLayoutsInput = {
   roleId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type FiscalCreatePositionInput = {
+  code: Scalars['GraphQLString']['input'];
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type FiscalCreateTaxGroupInput = {
+  code: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
+export type FiscalCreateTaxInput = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  category: FiscalTaxCategoryEnum;
+  code: Scalars['GraphQLString']['input'];
+  countryId: Scalars['ID']['input'];
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+  percentage: Scalars['GraphQLFloat']['input'];
+  positionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scope: FiscalTaxScopeEnum;
+  taxGroupId: Scalars['ID']['input'];
+};
+
+export type FiscalCreateTaxPositionInput = {
+  positionId: Scalars['ID']['input'];
+  taxId: Scalars['ID']['input'];
+};
+
+export type FiscalPosition = {
+  __typename?: 'FiscalPosition';
+  /** Unique fiscal position code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "NATIONAL_COMPANY", "INTRA_COMMUNITY_COMPANY", "EXTRA_COMMUNITY_COMPANY", "NATIONAL_COMPANY_REVERSE_CHARGE"). Required and unique across all fiscal positions because tax eligibility and integrations reference the fiscal position by this stable key instead of by its display name. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the fiscal position was created. Set automatically on record creation. Part of the audit trail of the catalog, used to know when each classification became available. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Deletion timestamp required by the module contract of the framework. NULL indicates the fiscal position has not been deleted. Kept for schema consistency with the rest of the bounded context. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Free-text explanation of the fiscal position, such as when it applies and which tax treatment it implies. NULL indicates no explanation was provided. Meant as guidance for users choosing a fiscal position; it is never used for business logic. */
+  description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the fiscal position. UUID v4 format, generated automatically on creation. Used as primary key for referencing this fiscal position from any document or configuration that needs to classify the fiscal relation of a transaction. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the fiscal position is currently available for use. When false, the fiscal position should not be offered for new documents, while records that already reference it stay valid. Prefer deactivating over deleting so historical invoices keep their classification. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the fiscal position displayed in user interfaces and reports (e.g., "National company", "Intra-community company"). Required so users can tell fiscal positions apart in selection lists and on invoices, where the code alone is not descriptive enough. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the fiscal position. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this fiscal position. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FiscalTax = {
+  __typename?: 'FiscalTax';
+  administrativeAreaLevel1?: Maybe<CommonAdministrativeAreaLevel1>;
+  /** Foreign key reference to the first-level administrative division (region, state, province) of the country where this tax applies, from the common bounded context (e.g., ES-CN Islas Canarias for IGIC, ES-CE/ES-ML for IPSI, PT-MA/PT-AC for the Madeira/Azores regional VAT). NULL means the tax applies to the whole country, except the territories that have their own tax with a region set. Not the country-level catalog itself: IGIC, IPSI and the Madeira/Azores VAT share their country's ISO code with the mainland, so the country alone cannot tell them apart — the region does. Must belong to the tax's own country; the schema does not enforce this, the YAML only declares the relation. Constraint avoided to prevent circular dependencies across bounded contexts. */
+  administrativeAreaLevel1Id?: Maybe<Scalars['ID']['output']>;
+  /** Functional category that says HOW the tax works, and so how it affects the invoice total and which SAP tax code applies when the percentage alone is ambiguous (the same 0% can be exempt, intra-community or reverse charge). STANDARD_VAT: standard, reduced or super-reduced VAT, IGIC or IPSI, added to the total. EXEMPT_VAT: operation exempt from VAT. INTRA_COMMUNITY: intra-community operation. REVERSE_CHARGE: the buyer settles the tax instead of the seller. EQUIVALENCE_SURCHARGE: equivalence surcharge for retailers, added to the total. WITHHOLDING: personal income tax withholding, subtracted from the total. RENTAL_WITHHOLDING: withholding on urban property rent, subtracted from the total. PASS_THROUGH: reimbursable expenses paid on behalf of a third party, outside the taxable base. EXPORT: sale to a country outside the EU (sales only). EU_CONSUMER_VAT: VAT of the destination country for sales to EU final consumers under OSS (sales only). IMPORT_CUSTOMS: import of goods cleared through customs, VAT paid at customs (purchases only). IMPORT_SERVICES: import of services from outside the EU (purchases only). IMPORT_PENDING_CUSTOMS: import pending customs clearance (purchases only). AGRICULTURE: compensation to farms under the special agriculture regime (purchases only). Required field. */
+  category: FiscalTaxCategoryEnum;
+  /** Unique tax code used for identification and system integrations. Should be uppercase and alphanumeric, and should include the country and the side to stay unique across countries and scopes (e.g., "ES_VAT_21_P" and "ES_VAT_21_S", "ES_IRPF_15_P", "PT_VAT_23_P"). Required and unique across all taxes because integrations and matching rules reference the tax by this stable key instead of by its display name. */
+  code: Scalars['GraphQLString']['output'];
+  country?: Maybe<CommonCountry>;
+  /** Foreign key reference to the country that levies this tax, from the common bounded context. Required, because each country has its own taxes and the country is one of the keys used to match a tax read from an invoice. Links to common/country module for standardized country data. Constraint avoided to prevent circular dependencies across bounded contexts. */
+  countryId: Scalars['ID']['output'];
+  /** Timestamp when the tax was created. Set automatically on record creation. Part of the audit trail of the catalog. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Deletion timestamp required by the module contract of the framework. NULL indicates the tax has not been deleted. Kept for schema consistency with the rest of the bounded context. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Tax code of this tax in SAP (e.g., "S1"), the same externalId pattern used elsewhere in the platform to mirror an external system's own identifier. Sent to SAP on each invoice tax line, because SAP identifies a tax by its own code and not by its percentage. NULL indicates the tax is not yet mapped to a SAP tax code, so an invoice that uses it cannot be sent to SAP. */
+  externalId?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Unique identifier for the tax. UUID v4 format, generated automatically on creation. Used as primary key for referencing this tax from invoice lines and tax breakdowns. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the tax is currently available for use. When false, the tax should not be offered for new invoices and does not take part in matching, while records that already reference it stay valid. Prefer deactivating over deleting so historical invoices keep their taxes. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the tax displayed in user interfaces and reports (e.g., "VAT 21%", "Personal income tax withholding 15%"). Required so users can tell taxes apart in selection lists and on invoices. */
+  name: Scalars['GraphQLString']['output'];
+  /** Rate of the tax as a percentage of the taxable base (e.g., 21.00 for 21%). Always positive: the sign of the tax on the invoice total comes from the category, not from this value. Supports two decimal places for reduced and surcharge rates (e.g., 5.20, 1.75, 0.26). Required, and one of the keys used to match a tax read from an invoice against this catalog. */
+  percentage: Scalars['GraphQLFloat']['output'];
+  /** Many-to-many relationship defining the fiscal positions this tax is eligible for (e.g., Spanish VAT 21% applies to a national company but not to an intra-community company). It is the configurable form of the rules that invoicing applications apply internally: the fiscal position of an invoice narrows which taxes of the catalog can match its lines. Managed through the tax-position pivot module. NULL or empty indicates a tax not eligible for any fiscal position yet. */
+  positions?: Maybe<Array<Maybe<FiscalPosition>>>;
+  /** Auto-incrementing sequential identifier for the tax. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Side of the business where the tax applies: PURCHASES (input tax, on invoices received from suppliers) or SALES (output tax, on invoices issued to customers). Exactly one side per tax, as in SAP, where each tax code is either input or output tax (field MWART of table T007A) and so has its own code: the same 21% VAT is two taxes, one per side, each with its own externalId. Some categories only exist on one side (e.g., EXPORT only in sales, IMPORT_CUSTOMS only in purchases). Required field. */
+  scope: FiscalTaxScopeEnum;
+  taxGroup?: Maybe<FiscalTaxGroup>;
+  /** Foreign key reference to the tax group that says WHICH tax this is (e.g., VAT, equivalence surcharge, IGIC, IPSI, personal income tax withholding). The group organizes the tax selector of an invoice line in sections. A master instead of free text, so one group cannot exist under two spellings. The group name is read through this relation and never copied into the tax. Required field. */
+  taxGroupId: Scalars['ID']['output'];
+  /** Timestamp of the last modification to this tax. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export enum FiscalTaxCategoryEnum {
+  AGRICULTURE = 'AGRICULTURE',
+  EQUIVALENCE_SURCHARGE = 'EQUIVALENCE_SURCHARGE',
+  EU_CONSUMER_VAT = 'EU_CONSUMER_VAT',
+  EXEMPT_VAT = 'EXEMPT_VAT',
+  EXPORT = 'EXPORT',
+  IMPORT_CUSTOMS = 'IMPORT_CUSTOMS',
+  IMPORT_PENDING_CUSTOMS = 'IMPORT_PENDING_CUSTOMS',
+  IMPORT_SERVICES = 'IMPORT_SERVICES',
+  INTRA_COMMUNITY = 'INTRA_COMMUNITY',
+  PASS_THROUGH = 'PASS_THROUGH',
+  RENTAL_WITHHOLDING = 'RENTAL_WITHHOLDING',
+  REVERSE_CHARGE = 'REVERSE_CHARGE',
+  STANDARD_VAT = 'STANDARD_VAT',
+  WITHHOLDING = 'WITHHOLDING'
+}
+
+export type FiscalTaxGroup = {
+  __typename?: 'FiscalTaxGroup';
+  /** Unique tax group code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "IVA", "IVA_RE", "IGIC", "IPSI", "IRPF", "OTHER"). Required and unique across all tax groups because integrations reference the group by this stable key instead of by its display name. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the tax group was created. Set automatically on record creation. Part of the audit trail of the catalog. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Deletion timestamp required by the module contract of the framework. NULL indicates the tax group has not been deleted. Kept for schema consistency with the rest of the bounded context. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the tax group. UUID v4 format, generated automatically on creation. Used as primary key for referencing this group from the taxes of the catalog. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the tax group is currently available for use. When false, the group should not be offered for new taxes, while taxes that already reference it stay valid. Prefer deactivating over deleting so existing taxes keep their group. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the tax group displayed in user interfaces, such as the section titles of the tax selector of an invoice line (e.g., "VAT", "Equivalence surcharge", "Withholdings", "Other"). Required so users can tell the groups apart. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the tax group. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this tax group. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type FiscalTaxPosition = {
+  __typename?: 'FiscalTaxPosition';
+  position?: Maybe<FiscalPosition>;
+  positionId: Scalars['ID']['output'];
+  tax?: Maybe<FiscalTax>;
+  taxId: Scalars['ID']['output'];
+};
+
+export enum FiscalTaxScopeEnum {
+  PURCHASES = 'PURCHASES',
+  SALES = 'SALES'
+}
+
+export type FiscalUpdatePositionByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FiscalUpdatePositionsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FiscalUpdateTaxByIdInput = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  category?: InputMaybe<FiscalTaxCategoryEnum>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  percentage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  positionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scope?: InputMaybe<FiscalTaxScopeEnum>;
+  taxGroupId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FiscalUpdateTaxGroupByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FiscalUpdateTaxGroupsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type FiscalUpdateTaxPositionByIdInput = {
+  positionId: Scalars['ID']['input'];
+  taxId: Scalars['ID']['input'];
+};
+
+export type FiscalUpdateTaxesInput = {
+  administrativeAreaLevel1Id?: InputMaybe<Scalars['ID']['input']>;
+  category?: InputMaybe<FiscalTaxCategoryEnum>;
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  countryId?: InputMaybe<Scalars['ID']['input']>;
+  externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  percentage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
+  positionIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  scope?: InputMaybe<FiscalTaxScopeEnum>;
+  taxGroupId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type FiscalUpdateTaxesPositionsInput = {
+  positionId?: InputMaybe<Scalars['ID']['input']>;
+  taxId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type FixtureCreateCustomFieldChildInput = {
   code: Scalars['GraphQLString']['input'];
   customFieldValues?: InputMaybe<Array<FixtureCustomFieldChildCustomFieldValueInput>>;
@@ -2906,7 +3076,6 @@ export type Mutation = {
   businessPartnerPortalCreateBusinessPartnersLegalEntities: Scalars['Boolean']['output'];
   businessPartnerPortalCreateLegalEntity?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalCreateLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
-  businessPartnerPortalCreateOperationType?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
   businessPartnerPortalCreatePaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -2924,8 +3093,6 @@ export type Mutation = {
   businessPartnerPortalDeleteByIdSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalDeleteLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
-  businessPartnerPortalDeleteOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
-  businessPartnerPortalDeleteOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalDeletePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
   businessPartnerPortalDeletePaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
@@ -2943,8 +3110,6 @@ export type Mutation = {
   businessPartnerPortalUpdateLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalUpdateLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalUpdateLegalEntityContacts: Array<Maybe<BusinessPartnerPortalLegalEntityContact>>;
-  businessPartnerPortalUpdateOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
-  businessPartnerPortalUpdateOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalUpdatePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalUpdatePartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalUpdatePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -2980,6 +3145,27 @@ export type Mutation = {
   commonUpdateCountryById?: Maybe<CommonCountry>;
   commonUpdateLangById?: Maybe<CommonLang>;
   dashboardSaveMyLayoutLayout: Scalars['Boolean']['output'];
+  fiscalCreatePosition?: Maybe<FiscalPosition>;
+  fiscalCreateTax?: Maybe<FiscalTax>;
+  fiscalCreateTaxGroup?: Maybe<FiscalTaxGroup>;
+  fiscalCreateTaxPosition?: Maybe<FiscalTaxPosition>;
+  fiscalCreateTaxesPositions: Scalars['Boolean']['output'];
+  fiscalDeletePositionById?: Maybe<FiscalPosition>;
+  fiscalDeletePositions: Array<Maybe<FiscalPosition>>;
+  fiscalDeleteTaxById?: Maybe<FiscalTax>;
+  fiscalDeleteTaxGroupById?: Maybe<FiscalTaxGroup>;
+  fiscalDeleteTaxGroups: Array<Maybe<FiscalTaxGroup>>;
+  fiscalDeleteTaxPositionById?: Maybe<FiscalTaxPosition>;
+  fiscalDeleteTaxes: Array<Maybe<FiscalTax>>;
+  fiscalDeleteTaxesPositions: Array<Maybe<FiscalTaxPosition>>;
+  fiscalUpdatePositionById?: Maybe<FiscalPosition>;
+  fiscalUpdatePositions: Array<Maybe<FiscalPosition>>;
+  fiscalUpdateTaxById?: Maybe<FiscalTax>;
+  fiscalUpdateTaxGroupById?: Maybe<FiscalTaxGroup>;
+  fiscalUpdateTaxGroups: Array<Maybe<FiscalTaxGroup>>;
+  fiscalUpdateTaxPositionById?: Maybe<FiscalTaxPosition>;
+  fiscalUpdateTaxes: Array<Maybe<FiscalTax>>;
+  fiscalUpdateTaxesPositions: Array<Maybe<FiscalTaxPosition>>;
   fixtureCreateCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
   fixtureCreateCustomFieldChildren: Scalars['Boolean']['output'];
   fixtureCreateCustomFieldParent?: Maybe<FixtureCustomFieldParent>;
@@ -3274,11 +3460,6 @@ export type MutationBusinessPartnerPortalCreateLegalEntityContactArgs = {
 };
 
 
-export type MutationBusinessPartnerPortalCreateOperationTypeArgs = {
-  payload: BusinessPartnerPortalCreateOperationTypeInput;
-};
-
-
 export type MutationBusinessPartnerPortalCreatePartnerContactArgs = {
   payload: BusinessPartnerPortalCreatePartnerContactInput;
 };
@@ -3371,18 +3552,6 @@ export type MutationBusinessPartnerPortalDeleteLegalEntityByIdArgs = {
 export type MutationBusinessPartnerPortalDeleteLegalEntityContactByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
-};
-
-
-export type MutationBusinessPartnerPortalDeleteOperationTypeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationBusinessPartnerPortalDeleteOperationTypesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -3486,19 +3655,6 @@ export type MutationBusinessPartnerPortalUpdateLegalEntityContactByIdArgs = {
 export type MutationBusinessPartnerPortalUpdateLegalEntityContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateLegalEntityContactsInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationBusinessPartnerPortalUpdateOperationTypeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateOperationTypeByIdInput;
-};
-
-
-export type MutationBusinessPartnerPortalUpdateOperationTypesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdateOperationTypesInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -3699,6 +3855,132 @@ export type MutationCommonUpdateLangByIdArgs = {
 
 export type MutationDashboardSaveMyLayoutLayoutArgs = {
   payload: DashboardSaveMyLayoutInput;
+};
+
+
+export type MutationFiscalCreatePositionArgs = {
+  payload: FiscalCreatePositionInput;
+};
+
+
+export type MutationFiscalCreateTaxArgs = {
+  payload: FiscalCreateTaxInput;
+};
+
+
+export type MutationFiscalCreateTaxGroupArgs = {
+  payload: FiscalCreateTaxGroupInput;
+};
+
+
+export type MutationFiscalCreateTaxPositionArgs = {
+  payload: FiscalCreateTaxPositionInput;
+};
+
+
+export type MutationFiscalCreateTaxesPositionsArgs = {
+  payload: Array<InputMaybe<FiscalCreateTaxPositionInput>>;
+};
+
+
+export type MutationFiscalDeletePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationFiscalDeletePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalDeleteTaxByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationFiscalDeleteTaxGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationFiscalDeleteTaxGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalDeleteTaxPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  positionId: Scalars['ID']['input'];
+  taxId: Scalars['ID']['input'];
+};
+
+
+export type MutationFiscalDeleteTaxesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalDeleteTaxesPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalUpdatePositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdatePositionByIdInput;
+};
+
+
+export type MutationFiscalUpdatePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdatePositionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalUpdateTaxByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdateTaxByIdInput;
+};
+
+
+export type MutationFiscalUpdateTaxGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdateTaxGroupByIdInput;
+};
+
+
+export type MutationFiscalUpdateTaxGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdateTaxGroupsInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalUpdateTaxPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdateTaxPositionByIdInput;
+};
+
+
+export type MutationFiscalUpdateTaxesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdateTaxesInput;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationFiscalUpdateTaxesPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: FiscalUpdateTaxesPositionsInput;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -6325,8 +6607,6 @@ export type Query = {
   businessPartnerPortalFindLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalFindLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalFindLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
-  businessPartnerPortalFindOperationType?: Maybe<BusinessPartnerPortalOperationType>;
-  businessPartnerPortalFindOperationTypeById?: Maybe<BusinessPartnerPortalOperationType>;
   businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
@@ -6347,7 +6627,6 @@ export type Query = {
   businessPartnerPortalGetBusinessPartnersLegalEntities: Array<Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>>;
   businessPartnerPortalGetLegalEntities: Array<Maybe<BusinessPartnerPortalLegalEntity>>;
   businessPartnerPortalGetLegalEntityContacts: Array<Maybe<BusinessPartnerPortalLegalEntityContact>>;
-  businessPartnerPortalGetOperationTypes: Array<Maybe<BusinessPartnerPortalOperationType>>;
   businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
   businessPartnerPortalGetPaymentModes: Array<Maybe<BusinessPartnerPortalPaymentMode>>;
@@ -6360,7 +6639,6 @@ export type Query = {
   businessPartnerPortalPaginateBusinessPartnersLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntities: Pagination;
   businessPartnerPortalPaginateLegalEntityContacts: Pagination;
-  businessPartnerPortalPaginateOperationTypes: Pagination;
   businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
   businessPartnerPortalPaginatePaymentCollectionModes: Pagination;
@@ -6397,6 +6675,22 @@ export type Query = {
   coreGetLangs: Array<Maybe<CoreLang>>;
   coreGetSearchKeyLang?: Maybe<CoreSearchKeyLang>;
   dashboardMyLayoutLayout?: Maybe<DashboardLayout>;
+  fiscalFindPosition?: Maybe<FiscalPosition>;
+  fiscalFindPositionById?: Maybe<FiscalPosition>;
+  fiscalFindTax?: Maybe<FiscalTax>;
+  fiscalFindTaxById?: Maybe<FiscalTax>;
+  fiscalFindTaxGroup?: Maybe<FiscalTaxGroup>;
+  fiscalFindTaxGroupById?: Maybe<FiscalTaxGroup>;
+  fiscalFindTaxPosition?: Maybe<FiscalTaxPosition>;
+  fiscalFindTaxPositionById?: Maybe<FiscalTaxPosition>;
+  fiscalGetPositions: Array<Maybe<FiscalPosition>>;
+  fiscalGetTaxGroups: Array<Maybe<FiscalTaxGroup>>;
+  fiscalGetTaxes: Array<Maybe<FiscalTax>>;
+  fiscalGetTaxesPositions: Array<Maybe<FiscalTaxPosition>>;
+  fiscalPaginatePositions: Pagination;
+  fiscalPaginateTaxGroups: Pagination;
+  fiscalPaginateTaxes: Pagination;
+  fiscalPaginateTaxesPositions: Pagination;
   fixtureCountCustomFieldChild?: Maybe<Scalars['Int']['output']>;
   fixtureCountCustomFieldParent?: Maybe<Scalars['Int']['output']>;
   fixtureFindCustomFieldChild?: Maybe<FixtureCustomFieldChild>;
@@ -6689,18 +6983,6 @@ export type QueryBusinessPartnerPortalFindLegalEntityContactByIdArgs = {
 };
 
 
-export type QueryBusinessPartnerPortalFindOperationTypeArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryBusinessPartnerPortalFindOperationTypeByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
 export type QueryBusinessPartnerPortalFindPartnerContactArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6821,12 +7103,6 @@ export type QueryBusinessPartnerPortalGetLegalEntityContactsArgs = {
 };
 
 
-export type QueryBusinessPartnerPortalGetOperationTypesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
 export type QueryBusinessPartnerPortalGetPartnerContactsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6894,12 +7170,6 @@ export type QueryBusinessPartnerPortalPaginateLegalEntitiesArgs = {
 
 
 export type QueryBusinessPartnerPortalPaginateLegalEntityContactsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryBusinessPartnerPortalPaginateOperationTypesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -7094,6 +7364,103 @@ export type QueryCommonPaginateLangsArgs = {
 export type QueryCoreGetBase64FromFileArgs = {
   filename: Scalars['GraphQLString']['input'];
   relativePathSegments: Array<Scalars['GraphQLString']['input']>;
+};
+
+
+export type QueryFiscalFindPositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalFindPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryFiscalFindTaxArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalFindTaxByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryFiscalFindTaxGroupArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalFindTaxGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryFiscalFindTaxPositionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalFindTaxPositionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  positionId?: InputMaybe<Scalars['ID']['input']>;
+  taxId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryFiscalGetPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalGetTaxGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalGetTaxesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalGetTaxesPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalPaginatePositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalPaginateTaxGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalPaginateTaxesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryFiscalPaginateTaxesPositionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -10195,80 +10562,6 @@ export type BusinessPartnerPortalDeleteLegalEntityByIdMutationVariables = Exact<
 
 export type BusinessPartnerPortalDeleteLegalEntityByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteLegalEntityById?: { __typename?: 'BusinessPartnerPortalLegalEntity', rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, countryId: string, administrativeAreaLevel1Id?: string | null, administrativeAreaLevel2Id?: string | null, administrativeAreaLevel3Id?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, administrativeAreaLevel2?: { __typename?: 'CommonAdministrativeAreaLevel2', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel2MapTypeEnum | null } | null, administrativeAreaLevel3?: { __typename?: 'CommonAdministrativeAreaLevel3', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel3MapTypeEnum | null } | null, businessPartners?: Array<{ __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null> | null } | null };
 
-export type BusinessPartnerPortalOperationTypeFieldsFragment = { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
-
-export type BusinessPartnerPortalPaginateOperationTypesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalPaginateOperationTypesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type BusinessPartnerPortalGetOperationTypesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalGetOperationTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalOperationType', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type BusinessPartnerPortalFindOperationTypeByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalFindOperationTypeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalOperationType', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type BusinessPartnerPortalFindOperationTypeQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalFindOperationTypeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalOperationType', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type BusinessPartnerPortalCreateOperationTypeMutationVariables = Exact<{
-  payload: BusinessPartnerPortalCreateOperationTypeInput;
-}>;
-
-
-export type BusinessPartnerPortalCreateOperationTypeMutation = { __typename?: 'Mutation', businessPartnerPortalCreateOperationType?: { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type BusinessPartnerPortalUpdateOperationTypeByIdMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateOperationTypeByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalUpdateOperationTypeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateOperationTypeById?: { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type BusinessPartnerPortalUpdateOperationTypesMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdateOperationTypesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalUpdateOperationTypesMutation = { __typename?: 'Mutation', businessPartnerPortalUpdateOperationTypes: Array<{ __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type BusinessPartnerPortalDeleteOperationTypeByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalDeleteOperationTypeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteOperationTypeById?: { __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type BusinessPartnerPortalDeleteOperationTypesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type BusinessPartnerPortalDeleteOperationTypesMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteOperationTypes: Array<{ __typename?: 'BusinessPartnerPortalOperationType', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
-
 export type BusinessPartnerPortalPartnerContactFieldsFragment = { __typename?: 'BusinessPartnerPortalPartnerContact', rowId: number, tenantId: string, businessPartnerId: string, firstName: string, lastName: string, position?: string | null, department?: string | null, email: string, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, mobile?: string | null, mobileCountryPrefix?: string | null, mobileSanitized?: string | null, isPrincipal: boolean, isActive: boolean, isUser: boolean, accountId?: string | null, notes?: string | null, createdAt?: string | null, updatedAt?: string | null, tenant?: { __typename?: 'IamTenant', id: string, rowId: number, name: string, code?: string | null, logo?: any | null, isActive: boolean, meta?: any | null } | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, account?: { __typename?: 'IamAccount', id: string, rowId: number, type: IamAccountTypeEnum, code?: string | null, email?: string | null, username: string, isActive: boolean, tags?: Array<string> | null, scopes?: Array<string> | null, dApplicationCodes: Array<string>, dPermissions: any, dTenants: Array<string>, meta?: any | null } | null };
 
 export type BusinessPartnerPortalPaginatePartnerContactsQueryVariables = Exact<{
@@ -11200,6 +11493,311 @@ export type DashboardSaveMyLayoutMutationVariables = Exact<{
 
 
 export type DashboardSaveMyLayoutMutation = { __typename?: 'Mutation', saved: boolean };
+
+export type FiscalPositionFieldsFragment = { __typename?: 'FiscalPosition', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type FiscalPaginatePositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalPaginatePositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type FiscalGetPositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalGetPositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type FiscalFindPositionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindPositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalFindPositionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindPositionQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalCreatePositionMutationVariables = Exact<{
+  payload: FiscalCreatePositionInput;
+}>;
+
+
+export type FiscalCreatePositionMutation = { __typename?: 'Mutation', fiscalCreatePosition?: { __typename?: 'FiscalPosition', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalUpdatePositionByIdMutationVariables = Exact<{
+  payload: FiscalUpdatePositionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdatePositionByIdMutation = { __typename?: 'Mutation', fiscalUpdatePositionById?: { __typename?: 'FiscalPosition', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalUpdatePositionsMutationVariables = Exact<{
+  payload: FiscalUpdatePositionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdatePositionsMutation = { __typename?: 'Mutation', fiscalUpdatePositions: Array<{ __typename?: 'FiscalPosition', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type FiscalDeletePositionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeletePositionByIdMutation = { __typename?: 'Mutation', fiscalDeletePositionById?: { __typename?: 'FiscalPosition', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalDeletePositionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeletePositionsMutation = { __typename?: 'Mutation', fiscalDeletePositions: Array<{ __typename?: 'FiscalPosition', rowId: number, code: string, name: string, description?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type FiscalTaxGroupFieldsFragment = { __typename?: 'FiscalTaxGroup', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type FiscalPaginateTaxGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalPaginateTaxGroupsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type FiscalGetTaxGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalGetTaxGroupsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type FiscalFindTaxGroupByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindTaxGroupByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalFindTaxGroupQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindTaxGroupQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalCreateTaxGroupMutationVariables = Exact<{
+  payload: FiscalCreateTaxGroupInput;
+}>;
+
+
+export type FiscalCreateTaxGroupMutation = { __typename?: 'Mutation', fiscalCreateTaxGroup?: { __typename?: 'FiscalTaxGroup', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalUpdateTaxGroupByIdMutationVariables = Exact<{
+  payload: FiscalUpdateTaxGroupByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdateTaxGroupByIdMutation = { __typename?: 'Mutation', fiscalUpdateTaxGroupById?: { __typename?: 'FiscalTaxGroup', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalUpdateTaxGroupsMutationVariables = Exact<{
+  payload: FiscalUpdateTaxGroupsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdateTaxGroupsMutation = { __typename?: 'Mutation', fiscalUpdateTaxGroups: Array<{ __typename?: 'FiscalTaxGroup', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type FiscalDeleteTaxGroupByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeleteTaxGroupByIdMutation = { __typename?: 'Mutation', fiscalDeleteTaxGroupById?: { __typename?: 'FiscalTaxGroup', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type FiscalDeleteTaxGroupsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeleteTaxGroupsMutation = { __typename?: 'Mutation', fiscalDeleteTaxGroups: Array<{ __typename?: 'FiscalTaxGroup', rowId: number, code: string, name: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type FiscalTaxPositionFieldsFragment = { __typename?: 'FiscalTaxPosition', tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null };
+
+export type FiscalPaginateTaxesPositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalPaginateTaxesPositionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type FiscalGetTaxesPositionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalGetTaxesPositionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FiscalTaxPosition', taxId: string, positionId: string, tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null> };
+
+export type FiscalFindTaxPositionByIdQueryVariables = Exact<{
+  taxId?: InputMaybe<Scalars['ID']['input']>;
+  positionId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindTaxPositionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalTaxPosition', taxId: string, positionId: string, tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null };
+
+export type FiscalFindTaxPositionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindTaxPositionQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalTaxPosition', taxId: string, positionId: string, tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null };
+
+export type FiscalCreateTaxPositionMutationVariables = Exact<{
+  payload: FiscalCreateTaxPositionInput;
+}>;
+
+
+export type FiscalCreateTaxPositionMutation = { __typename?: 'Mutation', fiscalCreateTaxPosition?: { __typename?: 'FiscalTaxPosition', tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null };
+
+export type FiscalCreateTaxesPositionsMutationVariables = Exact<{
+  payload: Array<InputMaybe<FiscalCreateTaxPositionInput>> | InputMaybe<FiscalCreateTaxPositionInput>;
+}>;
+
+
+export type FiscalCreateTaxesPositionsMutation = { __typename?: 'Mutation', fiscalCreateTaxesPositions: boolean };
+
+export type FiscalUpdateTaxPositionByIdMutationVariables = Exact<{
+  payload: FiscalUpdateTaxPositionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdateTaxPositionByIdMutation = { __typename?: 'Mutation', fiscalUpdateTaxPositionById?: { __typename?: 'FiscalTaxPosition', tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null };
+
+export type FiscalUpdateTaxesPositionsMutationVariables = Exact<{
+  payload: FiscalUpdateTaxesPositionsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdateTaxesPositionsMutation = { __typename?: 'Mutation', fiscalUpdateTaxesPositions: Array<{ __typename?: 'FiscalTaxPosition', tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null> };
+
+export type FiscalDeleteTaxPositionByIdMutationVariables = Exact<{
+  taxId: Scalars['ID']['input'];
+  positionId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeleteTaxPositionByIdMutation = { __typename?: 'Mutation', fiscalDeleteTaxPositionById?: { __typename?: 'FiscalTaxPosition', tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null };
+
+export type FiscalDeleteTaxesPositionsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeleteTaxesPositionsMutation = { __typename?: 'Mutation', fiscalDeleteTaxesPositions: Array<{ __typename?: 'FiscalTaxPosition', tax?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, isActive: boolean } | null, position?: { __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null } | null> };
+
+export type FiscalTaxFieldsFragment = { __typename?: 'FiscalTax', rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null };
+
+export type FiscalPaginateTaxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalPaginateTaxesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type FiscalGetTaxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalGetTaxesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null> };
+
+export type FiscalFindTaxByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindTaxByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null };
+
+export type FiscalFindTaxQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalFindTaxQuery = { __typename?: 'Query', object?: { __typename?: 'FiscalTax', id: string, rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null };
+
+export type FiscalCreateTaxMutationVariables = Exact<{
+  payload: FiscalCreateTaxInput;
+}>;
+
+
+export type FiscalCreateTaxMutation = { __typename?: 'Mutation', fiscalCreateTax?: { __typename?: 'FiscalTax', rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null };
+
+export type FiscalUpdateTaxByIdMutationVariables = Exact<{
+  payload: FiscalUpdateTaxByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdateTaxByIdMutation = { __typename?: 'Mutation', fiscalUpdateTaxById?: { __typename?: 'FiscalTax', rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null };
+
+export type FiscalUpdateTaxesMutationVariables = Exact<{
+  payload: FiscalUpdateTaxesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalUpdateTaxesMutation = { __typename?: 'Mutation', fiscalUpdateTaxes: Array<{ __typename?: 'FiscalTax', rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null> };
+
+export type FiscalDeleteTaxByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeleteTaxByIdMutation = { __typename?: 'Mutation', fiscalDeleteTaxById?: { __typename?: 'FiscalTax', rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null };
+
+export type FiscalDeleteTaxesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type FiscalDeleteTaxesMutation = { __typename?: 'Mutation', fiscalDeleteTaxes: Array<{ __typename?: 'FiscalTax', rowId: number, externalId?: string | null, code: string, name: string, percentage: number, taxGroupId: string, category: FiscalTaxCategoryEnum, scope: FiscalTaxScopeEnum, countryId: string, administrativeAreaLevel1Id?: string | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, taxGroup?: { __typename?: 'FiscalTaxGroup', id: string, rowId: number, code: string, name: string, isActive: boolean } | null, country?: { __typename?: 'CommonCountry', id: string, rowId: number, iso3166Alpha2: string, iso3166Alpha3: string, iso3166Numeric: string, externalId?: string | null, prefix?: string | null, image?: string | null, sort?: number | null, administrativeAreas?: any | null, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonCountryMapTypeEnum | null, name?: string | null, slug?: string | null, administrativeAreaLevel1?: string | null, administrativeAreaLevel2?: string | null, administrativeAreaLevel3?: string | null } | null, administrativeAreaLevel1?: { __typename?: 'CommonAdministrativeAreaLevel1', id: string, rowId: number, code: string, externalId?: string | null, name: string, slug: string, latitude?: number | null, longitude?: number | null, zoom?: number | null, mapType?: CommonAdministrativeAreaLevel1MapTypeEnum | null } | null, positions?: Array<{ __typename?: 'FiscalPosition', id: string, rowId: number, code: string, name: string, description?: string | null, isActive: boolean } | null> | null } | null> };
 
 export type FixtureCustomFieldChildFieldsFragment = { __typename?: 'FixtureCustomFieldChild', rowId: number, parentId: string, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, parent?: { __typename?: 'FixtureCustomFieldParent', id: string, rowId: number, code: string, name?: string | null } | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldChildCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null };
 

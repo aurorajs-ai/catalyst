@@ -29,6 +29,7 @@ import {
 } from '@app/business-partner-portal/business-partner-portal.relations.js';
 import { commonSchema } from '@app/common/common.relations.js';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
+import { fiscalRelations, fiscalSchema } from '@app/fiscal/fiscal.relations.js';
 import { fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
@@ -47,7 +48,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 21
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **15 tables, 23
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -151,6 +152,14 @@ const CROSS_BC_INVENTORY: {
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
     tableKey: 'businessPartnerPortalLegalEntity',
   },
+  {
+    crossBc: [
+      { label: 'administrativeAreaLevel1', targetKey: 'commonAdministrativeAreaLevel1' },
+      { label: 'country', targetKey: 'commonCountry' },
+    ],
+    ownRelations: fiscalRelations.fiscalTax,
+    tableKey: 'fiscalTax',
+  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -168,6 +177,7 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
     businessPartnerPortalSchema,
     productionPlanningSchema,
     fixtureSchema,
+    fiscalSchema,
   ];
 
   it('merges every BC schema without key collisions', () => {
@@ -235,13 +245,19 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // when legal-entity was first generated. 18 -> 21 adds
   // `administrativeAreaLevel1/2/3 -> commonAdministrativeAreaLevel1/2/3`, wired
   // once common/administrative-area-level-1/2/3 were generated (T-180) and
-  // legal-entity's bare id columns were turned into real relationships. The
-  // count is pinned so a FURTHER change has to be deliberate, not so it can
-  // never move.
-  it('pins the TOTAL cross-BC entry count at 21 across 14 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(14);
+  // legal-entity's bare id columns were turned into real relationships. 21 ->
+  // 22 across 14 -> 15 tables adds `fiscalTax.country -> commonCountry`
+  // (add-fiscal-bounded-context). 22 -> 23, same 15 tables, adds
+  // `fiscalTax.administrativeAreaLevel1 -> commonAdministrativeAreaLevel1`
+  // (add-fiscal-bounded-context, owner-approved scope addition, design.md D10):
+  // the optional tax territory for IGIC/IPSI/regional-VAT taxes that share
+  // their country's code with the mainland. Both are declarative cross-BC
+  // relations (HR-BRIDGES-002 exceptions E1/E2). The count is pinned so a
+  // FURTHER change has to be deliberate, not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 23 across 15 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(15);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(21);
+    expect(totalEntries).toBe(23);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

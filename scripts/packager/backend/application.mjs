@@ -224,6 +224,10 @@ function cleanAppModule() {
   codeWriter.removeImport(sourceFile, '@api/fixture/fixture.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'FixtureModule');
 
+  // remove FiscalModule (reference-app BC, not part of the base template)
+  codeWriter.removeImport(sourceFile, '@api/fiscal/fiscal.module.js');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'FiscalModule');
+
   // Currently no modules to remove in catalyst — placeholder for future use
   sourceFile.saveSync();
   console.log('✓ Cleaned app.module.ts');

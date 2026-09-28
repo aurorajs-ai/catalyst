@@ -1,0 +1,213 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:0b2922fadae586503b1149116b7a0dd48bbb3a76",
+      "path": "backend/src/@app/fiscal/fiscal.seed.ts"
+    },
+    {
+      "integrity": "sha1:f89a9b4086eb4ffeca506f49868cff36c36e76a5",
+      "path": "backend/src/@app/fiscal/position/application/create/fiscal-create-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:eebe7b0db9daeb7b9a80750444250e5292105732",
+      "path": "backend/src/@app/fiscal/position/application/create/fiscal-create-position.service.ts"
+    },
+    {
+      "integrity": "sha1:471b4b7b543d49bd0c1f71be43023008e4754a8d",
+      "path": "backend/src/@app/fiscal/position/application/delete/fiscal-delete-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:f6131a0e15b41c92c34ec293186dc9036981b71f",
+      "path": "backend/src/@app/fiscal/position/application/delete/fiscal-delete-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:d14b4120218ebf9ba23d46b975e81c1e3d9fb83e",
+      "path": "backend/src/@app/fiscal/position/application/delete/fiscal-delete-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:1c736a74fa8a4a94c93c351f69a24396905d226c",
+      "path": "backend/src/@app/fiscal/position/application/delete/fiscal-delete-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:18f1f13769ceb017d047c6464508cb8c46cc4348",
+      "path": "backend/src/@app/fiscal/position/application/find/fiscal-find-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:e4a39ebf34956d58d0064f9915cb8fe778525600",
+      "path": "backend/src/@app/fiscal/position/application/find/fiscal-find-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:ea7571ea4e8d1cb602321f05672caf393789e45b",
+      "path": "backend/src/@app/fiscal/position/application/find/fiscal-find-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:9e39bda7e92ce5123fdd57ef79afd8fcc60a7cd0",
+      "path": "backend/src/@app/fiscal/position/application/find/fiscal-find-position.service.ts"
+    },
+    {
+      "integrity": "sha1:f7e98a2b46efe4c2b865fbac3abbde0072fc47d4",
+      "path": "backend/src/@app/fiscal/position/application/get/fiscal-get-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:9e2911a940aaaca4fa514e5b418b05fe973818cf",
+      "path": "backend/src/@app/fiscal/position/application/get/fiscal-get-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:4d5a9a8085adc596b041afc1273deeda05da9f60",
+      "path": "backend/src/@app/fiscal/position/application/paginate/fiscal-paginate-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:6a234eb5b97673acec1c3865cb52eb6c8acd9c95",
+      "path": "backend/src/@app/fiscal/position/application/paginate/fiscal-paginate-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:e441e412306b3194dc71c907ab0114149bc1b8b1",
+      "path": "backend/src/@app/fiscal/position/application/update/fiscal-update-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:48fad4395b96e569d0b4361b6883365ebe484bba",
+      "path": "backend/src/@app/fiscal/position/application/update/fiscal-update-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:29c6c179cd095d66c76a8057bcbe2fe7b8d47dda",
+      "path": "backend/src/@app/fiscal/position/application/update/fiscal-update-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:a133b4fe3db2b9766d2e4e7d4280c4b498fae591",
+      "path": "backend/src/@app/fiscal/position/application/update/fiscal-update-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:ef97175b521eabfab746f4832c1ddb46dc9e3eed",
+      "path": "backend/src/@app/fiscal/position/domain/fiscal-position.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:c88184a48a784892f9e0512dd74a430e825113ab",
+      "path": "backend/src/@app/fiscal/position/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:044bba0b88c33d8fe4f00cb237a451c69a61ad0a",
+      "path": "backend/src/@app/fiscal/position/index.ts"
+    },
+    {
+      "integrity": "sha1:cbe8a43993c0cc314cb04f0905c859be1d19f346",
+      "path": "backend/src/@app/fiscal/position/infrastructure/drizzle/fiscal-drizzle-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:67319d24e880c7310cd21885430be584f6ab294d",
+      "path": "backend/src/@app/fiscal/position/infrastructure/drizzle/fiscal-drizzle-position.schema.ts"
+    },
+    {
+      "integrity": "sha1:0f773324592c6f52e9450e53c2b634f757dfc698",
+      "path": "backend/src/@app/fiscal/index.ts"
+    },
+    {
+      "integrity": "sha1:bacafe3624a10d2853cf408070797f1fabe2420f",
+      "path": "backend/src/@api/fiscal/fiscal.module.ts"
+    },
+    {
+      "integrity": "sha1:c37787693e6dbb9a881a9bca943e81175f22140f",
+      "path": "backend/src/@api/fiscal/fiscal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:9ccbfc21d89141bf93a1eea1c8895a5d56f3181c",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-create-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:3f583a6eb265b6e868b36b3849a5e84b5f6a48be",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-delete-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:124d5805b3fad65374d79e32a435aef5d1dea224",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-delete-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:e5b09c29bfe0b66d0169e5c13c04a31d797aad2f",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-find-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:6057fc1dc439059cad567382c9b6c17b763d3d05",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-find-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:5460c667e1a4bb201f297e8f72dbefd4f7f88836",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-get-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:908011c40e9361ed7702ebd891909447e93c78aa",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-paginate-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:eaa8b2a8ea838066e535b76a780f65af55ff3620",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-update-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:a82d1ed92948a9d494458185804c14fee7396926",
+      "path": "backend/src/@api/fiscal/position/controllers/fiscal-update-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:b22bdb6f6b6a0f56fca96b0f04769ed050c1548c",
+      "path": "backend/src/@api/fiscal/position/dto/fiscal-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:85a6d15c0e2512550f0e88246342fc7b2cd442bf",
+      "path": "backend/src/@api/fiscal/position/dto/fiscal-create-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:4806e2bf4eb769564b7788b005a8a93e130603dd",
+      "path": "backend/src/@api/fiscal/position/dto/fiscal-update-position-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:1add8bfe71eee543f59203f194000c396c96653e",
+      "path": "backend/src/@api/fiscal/position/dto/fiscal-update-positions.dto.ts"
+    },
+    {
+      "integrity": "sha1:56f941243b6d5e789dab36f3032338d07b9a3e59",
+      "path": "backend/src/@api/fiscal/position/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:ee05b7a9ed69359663e6d627bcf031a467326721",
+      "path": "backend/src/@api/fiscal/position/graphql/fiscal-position.graphql"
+    },
+    {
+      "integrity": "sha1:bdd7986b4aff7ce3739e603861b6f1aabdf6671d",
+      "path": "backend/src/@api/fiscal/position/index.ts"
+    },
+    {
+      "integrity": "sha1:dea56c30657b24ef2d26e0fbcc5fd35795f80ec8",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-create-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8b27b3b43c66b015c252f4d4fd5d90e0ac2d9bbf",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-delete-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:073cd947ff1b5891b8712a4005efbed097e2351e",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-delete-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:915fa1adb03f42dbeea52b267f98a1f195e31b84",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-find-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f8db3f3ea9250e6bdacc48f301770d9526477f56",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-find-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1130d87a6451b1200df824487fa457c1de2a4e11",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-get-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:621c0a306bd9bbbf1db684c93df8de36a24ce5cc",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-paginate-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:659d31d02485ff2544b518ed369c0554f0e2c60a",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-update-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:266fbace8cad3a64136c69a6bc073d32f876a003",
+      "path": "backend/src/@api/fiscal/position/resolvers/fiscal-update-positions.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
