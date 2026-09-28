@@ -38,6 +38,16 @@ Shared infrastructure domain providing reusable entities for geographic data, in
 - **Uses**: None (foundational domain)
 - **Used by**: iam (user language preference), message (localized notifications), all bounded contexts (attachment system, geographic data)
 
+## Geography seed
+
+`CommonGeographySeeder` (`backend/src/@app/common/shared/services/common-geography.seeder.ts`)
+seeds `country` (every language row) and `administrative-area-level-1` from the literal data in
+`common.seed.ts` — two independent empty-table gates, each its own transaction: a table already
+holding data is left untouched even while the other seeds. No dependency on `CommonLangSeeder`:
+country i18n's `langId` carries no FK, and the write language comes from the JSON-adapter
+`common/langs` cache. `administrative-area-level-2` stays inside a block comment in
+`common.seed.ts`, out of scope.
+
 ## Technical Notes
 
 - **Map Integration**: Countries and administrative areas store lat/lng/zoom/mapType for Google Maps integration.
