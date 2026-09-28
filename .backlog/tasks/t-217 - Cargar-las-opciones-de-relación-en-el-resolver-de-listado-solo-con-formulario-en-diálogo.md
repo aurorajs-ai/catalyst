@@ -3,10 +3,10 @@ id: T-217
 title: >-
   Cargar las opciones de relación en el resolver de listado solo con formulario
   en diálogo
-status: Queued
+status: In Progress
 assignee: []
 created_date: '2026-09-28 22:21'
-updated_date: '2026-09-28 22:33'
+updated_date: '2026-09-28 22:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
