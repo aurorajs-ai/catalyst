@@ -2,6 +2,7 @@ export * from './account-cache-invalidator.bridge.js';
 export * from './account-loader.bridge.js';
 export * from './business-partner-projector.bridge.js';
 export * from './credential-verifier.bridge.js';
+export * from './fiscal-geography-reader.bridge.js';
 export * from './iam-account-provisioner.bridge.js';
 export * from './iam-bounded-context-seeder.bridge.js';
 export * from './iam-bounded-context-writer.bridge.js';
