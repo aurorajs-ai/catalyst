@@ -4,7 +4,7 @@ title: Crear el catálogo de impuestos por país del portal
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 08:16'
+updated_date: '2026-09-28 09:09'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,7 +45,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El YAML declara código, nombre, porcentaje, categoría (IVA, retención, otros), país, deducible y flag de activo
+- [ ] #1 El YAML declara código, nombre, porcentaje, categoría (IVA, retención, otros), país, deducible, flag de activo y externalId (código de impuesto de SAP)
 - [ ] #2 La relación con common/country es many-to-one y el listado muestra el país
 - [ ] #3 La relación n:m con tipos de operación sigue el canon m2m con pivote y valida con ajv
 - [ ] #4 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
@@ -58,3 +58,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-28: el propietario reorienta el catálogo. No es un registro legal de tipos por país: refleja los indicadores de impuesto que la empresa ya tiene en SAP, y cada impuesto lleva su código de SAP en externalId. El casado por porcentaje solo propone un impuesto; el revisor puede cambiarlo.
+<!-- SECTION:NOTES:END -->
