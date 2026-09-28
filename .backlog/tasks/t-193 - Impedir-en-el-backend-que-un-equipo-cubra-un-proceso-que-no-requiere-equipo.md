@@ -1,10 +1,10 @@
 ---
 id: T-193
 title: Impedir en el backend que un equipo cubra un proceso que no requiere equipo
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 20:58'
-updated_date: '2026-09-27 21:27'
+updated_date: '2026-09-27 21:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -69,4 +69,24 @@ Evidencia (commit bebe3a958, rama task/T-193):
 - Textos i18n en frontend/public/i18n/production-planning/{en,es}.json. Sin statusCode en el cuerpo, Apollo no publica originalError y el frontend muestra 'SomethingWentWrong' (medido en @nestjs/apollo y graphql.ts).
 - Verificación: 130 tests de production-planning en verde, prettier y tsc limpios, hr:lint-barrels sin violaciones en los ficheros staged, la app arranca (sonda test/app.e2e-spec.ts).
 - Revisión: /code-review medium sin hallazgos. judgment-day en 3 rondas, APROBADO.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #338
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-27 21:42
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
