@@ -1,10 +1,10 @@
 ---
 id: T-124
 title: Crear el bounded context fiscal con el catálogo de impuestos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 17:14'
+updated_date: '2026-09-28 17:47'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -96,4 +96,24 @@ Verificación: arranque desde el worktree (migración y seed sin errores, 25 per
 Hallazgo durante la prueba: el tipo decimal es asimétrico entre lectura y escritura en todo el framework, registrado como T-212.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/340 (sustituye al #339, cerrado).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #340
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 17:47
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

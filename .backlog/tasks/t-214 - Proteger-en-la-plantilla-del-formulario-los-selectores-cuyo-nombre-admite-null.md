@@ -1,9 +1,10 @@
 ---
 id: T-214
 title: Proteger en la plantilla del formulario los selectores cuyo nombre admite null
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-28 17:36'
+updated_date: '2026-09-28 17:47'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
