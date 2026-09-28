@@ -71,6 +71,6 @@
 
 ## 11. Mirror, acceptance and PR
 
-- [ ] 11.1 Regenerate the packager mirror (`node scripts/packager/publish.mjs`) and run `pnpm test:packager`; verify it passes and the mirror diff only reflects this change
+- [x] 11.1 Regenerate the packager mirror (`node scripts/packager/publish.mjs`) and run `pnpm test:packager`; verify it passes and the mirror diff only reflects this change
 - [ ] 11.2 Record the deploy notes for the PR body: orphaned `businessPartnerPortal.operationType.*` permissions stay in already-seeded databases; the new `fiscal.*` permissions must be assigned to roles by hand; booting the branch drops the old table in the shared dev database
 - [ ] 11.3 Tick every T-124 acceptance criterion (as reworded in 1.3) with its evidence, then commit (conventional commits) and open the PR to `main` from `task/T-124`, marked for human review because it touches `packages/cli/`
