@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-28 16:49'
-updated_date: '2026-09-28 20:34'
+updated_date: '2026-09-28 20:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -65,10 +65,10 @@ Files to touch:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -87,4 +87,15 @@ Evidencia de los criterios (2026-09-28):
 - #6: tipos no validados retirados del seed; su ausencia la fija un test.
 - #7: seccion Catalogo por defecto en cliter/fiscal/CONTEXT.md, con la precondicion de la geografia (T-215).
 Comando declarado: pnpm --filter aurora-back test fiscal, 18 tests en verde. test:packager 264/0 tras excluir los puentes fiscal y common de la plantilla.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; tipos fiscales a validar por el propietario
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 5 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #344
 <!-- SECTION:NOTES:END -->
