@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/fiscal/tax.aurora.yaml
  */
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -381,16 +381,7 @@ export class TaxFormComponent {
   readonly administrativeAreaLevel1Options = input<CommonAdministrativeAreaLevel1[]>([]);
 
   protected readonly taxGroupItemToString = itemLabelOf(this.taxGroupOptions);
-
-  /* #region customizations */
-  // CommonCountry.name is nullable (i18n-embedded: null when the row has no
-  // translation for the active language), but itemLabelOf requires a
-  // non-optional `name`. Coerced to '' at the call site, mirroring
-  // legal-entity-form.component.ts.
-  protected readonly countryItemToString = itemLabelOf(
-    computed(() => this.countryOptions().map((option) => ({ ...option, name: option.name ?? '' }))),
-  );
-  /* #endregion customizations */
+  protected readonly countryItemToString = itemLabelOf(this.countryOptions);
   protected readonly administrativeAreaLevel1ItemToString = itemLabelOf(
     this.administrativeAreaLevel1Options,
   );

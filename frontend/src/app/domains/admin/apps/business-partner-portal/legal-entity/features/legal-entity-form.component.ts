@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/legal-entity.aurora.yaml
  */
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { AuroraPasswordInput, itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
@@ -407,15 +407,7 @@ export class LegalEntityFormComponent {
   readonly administrativeAreaLevel2Options = input<CommonAdministrativeAreaLevel2[]>([]);
   readonly administrativeAreaLevel3Options = input<CommonAdministrativeAreaLevel3[]>([]);
 
-  /* #region customizations */
-  // CommonCountry.name is nullable (i18n-embedded: null when the row has no
-  // translation for the active language), but itemLabelOf requires a
-  // non-optional `name`. Coerced to '' at the call site — the first frontend
-  // consumer of common/country as select options, so this gap was latent.
-  protected readonly countryItemToString = itemLabelOf(
-    computed(() => this.countryOptions().map((option) => ({ ...option, name: option.name ?? '' }))),
-  );
-  /* #endregion customizations */
+  protected readonly countryItemToString = itemLabelOf(this.countryOptions);
   protected readonly administrativeAreaLevel1ItemToString = itemLabelOf(
     this.administrativeAreaLevel1Options,
   );
