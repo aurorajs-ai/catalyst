@@ -1,13 +1,25 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/production-planning
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *   - ReportEngineModule.forFeature([productionPerformanceCube]): contributes
+ *     production-planning's report cube to the single registry owned by
+ *     `@api/reporting/reporting.module.ts`'s `forRoot()` (design D13/D14). The cube
+ *     lives in `@app/production-planning/shared/cubes/` — the BC that owns its fact
+ *     table (`production_planning_production_order_position_event`) — NOT in
+ *     reporting. production-planning has no DI relationship with reporting's module:
+ *     `ReportRegistry` finds this contribution via discovery. If this import is ever
+ *     removed, `production-performance`'s report rows are deleted as orphans at the
+ *     next boot (see `ReportingSystemReportLoaderService`).
  */
 import {
   ProductionPlanningHandlers,
   ProductionPlanningRepositories,
   ProductionPlanningServices,
 } from '@app/production-planning/index.js';
-import { AuthenticationModule } from '@aurora/modules/index.js';
+import { productionPerformanceCube } from '@app/production-planning/shared/index.js';
+import { AuthenticationModule, ReportEngineModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
 import {
@@ -69,7 +81,11 @@ import {
   // production-dashboard gateway can @Inject(HUB_SESSION_MANAGER). BridgesModule must NOT
   // re-export this token — a NestJS module can only export providers it registers itself,
   // and per HR-BRIDGES-001 its export surface is restricted to bridge tokens it provides.
-  imports: [SharedModule, AuthenticationModule],
+  imports: [
+    SharedModule,
+    AuthenticationModule,
+    ReportEngineModule.forFeature([productionPerformanceCube]),
+  ],
   controllers: [
     ...ProductionPlanningProductionCenterApiControllers,
     ...ProductionPlanningRoomApiControllers,
