@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-28 12:46'
+updated_date: '2026-09-28 12:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,12 +55,12 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 La regla de candidatos filtra por scope PURCHASES, país de la sociedad receptora, isActive, porcentaje leído y posición fiscal de la cabecera (si la tiene): 1 candidato casa, 0 deja la fila sin casar y aplica legalEntity.sendWithUnmatchedTaxes (false: revisión TAX_UNMATCHED; true: sigue y la trazabilidad lo registra), 2 o más van siempre a revisión TAX_AMBIGUOUS con los códigos de los candidatos
 - [ ] #2 Un impuesto leído sin casar queda en la factura con su porcentaje, su importe y su texto, y taxId vacío
-- [ ] #3 Cada fila de impuesto cumple cuota = redondear(base × porcentaje / 100, 2) dentro de la tolerancia; si no, revisión TAX_AMOUNT_MISMATCH, aunque el impuesto no case
-- [ ] #4 Se valida suma de líneas igual a base, y base más IVA menos retenciones más suplidos igual a total, con la misma tolerancia de redondeo configurable
-- [ ] #5 Los importes se redondean a la escala del campo antes de comparar y antes de persistir
-- [ ] #6 Las reglas se ejecutan todas y la factura va a revisión con todos los motivos a la vez
-- [ ] #7 El mismo validador es el que usa la pantalla de edición al guardar
-- [ ] #8 Tests con los casos: 21 % nacional casado; base 100, 0 % y cuota 21 (TAX_AMOUNT_MISMATCH); 0 % sin posición fiscal (TAX_AMBIGUOUS); 7 % sin candidato con el flag a false (TAX_UNMATCHED) y a true (sigue); base 33,33 al 21 % con cuota 7,00 (casa por redondeo); retención de IRPF; suplido; factura sin impuestos
+- [ ] #3 Los importes se redondean a la escala del campo antes de comparar y antes de persistir
+- [ ] #4 Las reglas se ejecutan todas y la factura va a revisión con todos los motivos a la vez
+- [ ] #5 El mismo validador es el que usa la pantalla de edición al guardar
+- [ ] #6 Tests con los casos: 21 % nacional casado; base 100, 0 % y cuota 21 (TAX_AMOUNT_MISMATCH); 0 % sin posición fiscal (TAX_AMBIGUOUS); 7 % sin candidato con el flag a false (TAX_UNMATCHED) y a true (sigue); base 33,33 al 21 % con cuota 7,00 (casa por redondeo); retención de IRPF; suplido; factura sin impuestos
+- [ ] #7 Cada fila de impuesto cumple cuota = redondear(base × porcentaje / 100, 2) dentro de legalEntity.rowAmountTolerance; si no, revisión TAX_AMOUNT_MISMATCH, aunque el impuesto no case
+- [ ] #8 Se valida suma de líneas igual a base, y base más IVA menos retenciones más suplidos igual a total, dentro de legalEntity.totalAmountTolerance
 <!-- AC:END -->
 
 ## Definition of Done

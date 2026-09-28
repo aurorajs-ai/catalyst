@@ -4,7 +4,7 @@ title: Enviar las facturas listas a SAP por la API de BTP y registrar el acuse
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
-updated_date: '2026-09-18 20:56'
+updated_date: '2026-09-28 12:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -43,6 +43,7 @@ Test command: pnpm --filter aurora-back test business-partner-portal
 - [ ] #5 Una factura no se envía dos veces aunque el job se repita, con test de idempotencia
 - [ ] #6 La confirmación emite el evento de envío confirmado, que es el punto de extensión del archivado
 - [ ] #7 /security-review ejecutado en contexto fresco y sus hallazgos confirmados corregidos
+- [ ] #8 Cada impuesto de la factura viaja como fije T-158: con tax.externalId cuando el impuesto está casado, y con el porcentaje y legalEntity.externalId cuando no lo está y la sociedad tiene sendWithUnmatchedTaxes = true; una factura con impuestos ambiguos nunca se envía
 <!-- AC:END -->
 
 ## Definition of Done
