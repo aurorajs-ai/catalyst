@@ -312,7 +312,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Planned (not yet declared)
 
 - **fiscal/position**: T-125 anadira a `purchase-invoice-header` una referencia a la posicion fiscal
-  de la factura, sustituyendo al catalogo de clasificacion de operaciones retirado de este BC. T-126
+  de la factura. T-126
   y T-127 anadiran
   referencias nullable a `fiscal/tax` desde las lineas de factura y el desglose de impuestos. T-210
   anadira a `business-partner` la posicion fiscal de compras por defecto. Ninguna de estas relaciones

@@ -391,7 +391,6 @@ export class TaxFormComponent {
     computed(() => this.countryOptions().map((option) => ({ ...option, name: option.name ?? '' }))),
   );
   /* #endregion customizations */
-  // CommonAdministrativeAreaLevel1.name is non-nullable, unlike CommonCountry.name — no guard needed here.
   protected readonly administrativeAreaLevel1ItemToString = itemLabelOf(
     this.administrativeAreaLevel1Options,
   );
