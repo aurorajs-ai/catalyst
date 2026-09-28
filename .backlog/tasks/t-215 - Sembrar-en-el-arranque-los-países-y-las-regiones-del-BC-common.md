@@ -1,10 +1,10 @@
 ---
 id: T-215
 title: Sembrar en el arranque los países y las regiones del BC common
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 19:24'
-updated_date: '2026-09-28 21:47'
+updated_date: '2026-09-28 22:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -74,3 +74,12 @@ Comando declarado: pnpm --filter aurora-back test src/@app/common/shared/, 11 te
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #345
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 22:23
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
