@@ -387,6 +387,9 @@ export class ReportViewerComponent {
       .map((c) => ({
         key: c.id ?? '',
         label: typeof c.label === 'function' ? c.label() : (c.label ?? c.id ?? ''),
+        // numeric: propagated from buildReportColumns' own measure/NUMBER-columnType
+        // decision (T-196) so the CSV/XLS export writes it as an unquoted number.
+        ...(c.numeric ? { numeric: true } : {}),
       }));
   }
 
