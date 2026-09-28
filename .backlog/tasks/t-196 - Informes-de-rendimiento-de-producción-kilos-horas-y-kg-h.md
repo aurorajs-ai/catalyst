@@ -4,7 +4,7 @@ title: 'Informes de rendimiento de producción (kilos, horas y kg/h)'
 status: In Progress
 assignee: []
 created_date: '2026-09-24 22:40'
-updated_date: '2026-09-28 15:45'
+updated_date: '2026-09-28 17:38'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -50,18 +50,34 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Existe un cubo sobre production-order-position-event con tenantColumns vacío y permiso productionPlanning.productionOrderPositionEvent.get
-- [ ] #2 El cubo expone las dimensiones producto, lote (batch), usuario (nombre y apellidos), equipo y proceso
-- [ ] #3 Medidas: kilos = SUM(total_weight)/1000, horas = SUM(total_duration)/3600, y kg/h bruto como ratio de ambas sobre todos los eventos
-- [ ] #4 Filtro de fechas: un evento entra solo si desde <= start_at y end_at <= hasta, con hasta incluyendo el día completo
-- [ ] #5 Tres systemReports: producto|lote|usuario|equipo|proceso, producto|equipo|proceso y usuario|equipo|proceso
-- [ ] #6 Los informes pertenecen a una categoría nueva Producción y usan resultMode client
+- [x] #1 Existe un cubo sobre production-order-position-event con tenantColumns vacío y permiso productionPlanning.productionOrderPositionEvent.get
+- [x] #2 El cubo expone las dimensiones producto, lote (batch), usuario (nombre y apellidos), equipo y proceso
+- [x] #3 Medidas: kilos = SUM(total_weight)/1000, horas = SUM(total_duration)/3600, y kg/h bruto como ratio de ambas sobre todos los eventos
+- [x] #4 Filtro de fechas: un evento entra solo si desde <= start_at y end_at <= hasta, con hasta incluyendo el día completo
+- [x] #5 Tres systemReports: producto|lote|usuario|equipo|proceso, producto|equipo|proceso y usuario|equipo|proceso
+- [x] #6 Los informes pertenecen a una categoría nueva Producción y usan resultMode client
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencias de los criterios de aceptación (rama task/T-196):
+- #1: production-performance.cube.ts, tenantColumns vacío y requiredPermissions productionPlanning.productionOrderPositionEvent.get (el permiso existe en production-planning.seed.ts:460). Test: 'declares no tenant scoping' y 'requires exactly the production-order-position-event read permission'.
+- #2: dimensiones product (evento, posición, cabecera, producto), batch (pos.batch), user (TRIM de name y surname de iam_user, LEFT JOIN por evt.account_id), equipment y process. Test: golden buildSql del informe más amplio.
+- #3: kilos = SUM(total_weight / 1000.0), hours = SUM(total_duration / 3600.0), kg_per_hour ratio con NULLIF(hours, 0); sin baseFilter, cuentan todos los eventos. Tests compileMeasureExpression.
+- #4: filtro declarado period con within sobre evt.start_at y evt.end_at, que compila a start_at >= from AND end_at < to. report-date-range.ts:29 envía to = medianoche local del día siguiente, así que el día 'hasta' entra completo.
+- #5: tres systemReports: producto|lote|usuario|equipo|proceso, producto|equipo|proceso y usuario|equipo|proceso.
+- #6: categoría Producción añadida en reporting.seed.ts; resultMode client.
+Ampliación acordada con el responsable (opción A): la exportación CSV/Excel escribe las columnas numéricas como número (sin comillas, 3 decimales como máximo, coma decimal, sin separador de miles), documentada en BR-REPORT-015.
+Revisiones: /security-review sin hallazgos; dos jueces más /code-review medium sobre el cubo; un juez más /code-review medium sobre la exportación; todos los hallazgos verificados están corregidos y la segunda revisión de cada parte queda aprobada.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/341
+<!-- SECTION:NOTES:END -->
