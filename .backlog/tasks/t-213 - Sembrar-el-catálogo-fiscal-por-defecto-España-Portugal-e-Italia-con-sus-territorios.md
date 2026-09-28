@@ -1,0 +1,71 @@
+---
+id: T-213
+title: >-
+  Sembrar el catálogo fiscal por defecto: España, Portugal e Italia con sus
+  territorios
+status: To Do
+assignee: []
+created_date: '2026-09-28 16:49'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:fiscal'
+milestone: m-13
+dependencies:
+  - T-124
+documentation:
+  - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
+priority: high
+type: feature
+ordinal: 85001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: una instalación nueva arranca con el catálogo fiscal vacío. Decisión del propietario (2026-09-28, sesión de T-124): el BC fiscal trae un catálogo por defecto de España, Portugal e Italia, compras y ventas, con sus territorios fiscales.
+Evidencia del patrón: backend/src/@app/common/shared/services/common-lang.seeder.ts carga los idiomas al arrancar buscando cada fila y creándola solo si falta, sin upsert (el módulo lo excluye, igual que los módulos fiscales). Se registra a mano en common.module.ts con el comentario «re-apply after regen».
+Hecho cuando: un FiscalCatalogSeeder, al arrancar, crea los grupos, las posiciones, los impuestos y las filas del pivote que falten, buscando por code, y nunca modifica una fila existente: los tipos, el externalId de SAP y el isActive que cambie una instalación se conservan.
+
+Datos (propuesta de la sesión de T-124; los tipos marcados ⚠ se validan con un asesor fiscal antes del merge; externalId queda vacío):
+- Grupos: VAT (IVA), VAT_RE (Recargo de equivalencia), IGIC, IPSI, WITHHOLDING (Retenciones), OTHER (Otros).
+- Posiciones: NATIONAL_COMPANY, NATIONAL_COMPANY_REVERSE_CHARGE, INTRA_COMMUNITY_COMPANY, EXTRA_COMMUNITY_COMPANY, PROFESSIONAL_WITH_WITHHOLDING, LANDLORD_WITH_WITHHOLDING, NATIONAL_CONSUMER, EXTRA_COMMUNITY_CONSUMER, RETAILER_EQUIVALENCE_SURCHARGE.
+- Pivote por categoría, igual en todos los países: empresa nacional → STANDARD_VAT, EXEMPT_VAT, PASS_THROUGH; con ISP → REVERSE_CHARGE, PASS_THROUGH; intracomunitaria → INTRA_COMMUNITY, PASS_THROUGH; extracomunitaria → IMPORT_SERVICES (compras), EXPORT (ventas), PASS_THROUGH; profesional con retención → STANDARD_VAT, EXEMPT_VAT, WITHHOLDING, PASS_THROUGH; arrendador → STANDARD_VAT, RENTAL_WITHHOLDING; consumidor nacional → STANDARD_VAT, EXEMPT_VAT; consumidor extracomunitario → EXPORT; minorista en recargo → STANDARD_VAT, EQUIVALENCE_SURCHARGE.
+- España: IVA 21, 10, 4; exento; intracomunitario; ISP; exportación (ventas); importación de servicios (compras); recargo 5,2 / 1,4 / 0,5 (ventas); IRPF 15, 7, 1, 2 (compras); alquiler 19.
+- Canarias (ES-CN, grupo IGIC): 7, 3, 0 (tipo cero), 9,5 ⚠, 15 ⚠, 20 ⚠; exento; ISP.
+- Ceuta (ES-CE) y Melilla (ES-ML), grupo IPSI: solo si los tipos vigentes se confirman ⚠; si no, se omiten.
+- Portugal continente: IVA 23, 13, 6; exento; intracomunitario; autoliquidação; exportación; importación de servicios; retención IRS categoría B 23 ⚠ (antes 25); rentas 25.
+- Madeira (PT-MA): 22, 12, 5 ⚠ (el reducido pudo pasar al 4). Azores (PT-AC): 16, 9, 4. Exento en cada uno.
+- Italia: IVA 22, 10, 5, 4; esente; intracomunitaria; inversione contabile; non imponibile (exportación); importación de servicios; ritenuta 20.
+- Suplido (OTHER, PASS_THROUGH) en los tres países.
+- Ámbito C+V son dos filas (sufijos _P y _S); code con país, territorio y lado (p. ej. ES_VAT_21_P, ES_CN_IGIC_7_S).
+Fuera: OSS (ventas a consumidores de la UE), importación de bienes con DUA, intracomunitaria sin VIES, separación intracomunitaria bienes/servicios (se añade si el SAP de IAG7 tiene dos indicadores; ver T-158).
+
+Test command: pnpm --filter aurora-back test fiscal
+
+Files to touch:
+- backend/src/@app/fiscal/shared/
+- backend/src/@api/fiscal/fiscal.module.ts
+- cliter/fiscal/CONTEXT.md
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un FiscalCatalogSeeder en backend/src/@app/fiscal/shared/ se ejecuta al arrancar y está registrado a mano en fiscal.module.ts con el comentario de re-aplicar tras regenerar, como CommonLangSeeder
+- [ ] #2 Busca cada grupo, posición e impuesto por code y la relación del pivote por (taxId, positionId), y crea solo lo que falta; nunca modifica una fila existente
+- [ ] #3 Las regiones se resuelven por su code ISO 3166-2 (ES-CN, ES-CE, ES-ML, PT-MA, PT-AC) y los países por iso3166Alpha2; si una región o un país no existe, el arranque falla con un mensaje que lo nombra
+- [ ] #4 El pivote se genera con la regla por categoría; ninguna posición admite dos impuestos del mismo país, territorio, ámbito y porcentaje, salvo los casos conocidos documentados (tipo cero frente a exento del IGIC)
+- [ ] #5 Tests (TDD): primer arranque crea todo; segundo arranque no crea ni cambia nada; una fila editada (porcentaje, externalId, isActive) se conserva; una fila borrada se vuelve a crear
+- [ ] #6 Los tipos marcados ⚠ están validados por el propietario o un asesor fiscal antes del merge, o se retiran del seed
+- [ ] #7 cliter/fiscal/CONTEXT.md describe el catálogo por defecto, qué incluye y qué deja fuera
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
