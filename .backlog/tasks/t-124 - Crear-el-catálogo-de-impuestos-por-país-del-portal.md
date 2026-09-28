@@ -1,16 +1,16 @@
 ---
 id: T-124
-title: Crear el catálogo de impuestos por país del portal
+title: Crear el bounded context fiscal con el catálogo de impuestos
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 13:01'
+updated_date: '2026-09-28 15:03'
 labels:
-  - 'tier:medium'
+  - 'tier:complex'
   - 'lane:frontier'
-  - 'path:direct'
-  - 'mode:headless'
-  - 'bc:business-partner-portal'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:fiscal'
 milestone: m-13
 dependencies:
   - T-123
@@ -26,39 +26,42 @@ ordinal: 2001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD ACME (F6) exige un catálogo de impuestos multi-país para casar los impuestos leídos de una factura. Hoy la factura solo guarda un importe de impuesto plano.
 Evidencia: mapa de huecos del 2026-09-18, ningún YAML de cliter/ modela impuestos; purchase-invoice-header solo tiene taxAmount. PRD sección 2, F6.
-Hecho cuando: el catálogo existe generado desde sus YAML (impuesto, grupo de impuesto y posición fiscal), con la relación n:m entre impuesto y posición fiscal y con su país.
+Decisión del propietario (2026-09-28): el catálogo vive en un bounded context propio, fiscal, con el modelo de impuestos de FacturaDirecta. El módulo operation-type de business-partner-portal se retira y su tabla se borra (0 filas en desarrollo; ACME sin desplegar). Change de OpenSpec: add-fiscal-bounded-context. El intento anterior dentro de business-partner-portal (PR #339, cerrado sin fusionar) está en la etiqueta local backup/T-124-bpp-catalog.
+Hecho cuando: el BC fiscal existe generado desde sus YAML (tax-group, tax, position y el pivote tax-position), operation-type ya no existe, y una sola migración borra la tabla antigua y crea las cuatro nuevas.
 
-Test command: pnpm --filter aurora-back test aurora-drizzle-schema
+Test command: pnpm --filter aurora-back test aurora-drizzle-schema aurora-field-schemas
 
 Files to touch:
-- cliter/business-partner-portal/tax.aurora.yaml
-- cliter/business-partner-portal/tax-group.aurora.yaml
-- cliter/business-partner-portal/fiscal-position.aurora.yaml
-- cliter/business-partner-portal/CONTEXT.md
+- cliter/fiscal/
+- cliter/business-partner-portal/
+- backend/src/@app/fiscal/
+- backend/src/@api/fiscal/
 - backend/src/@app/business-partner-portal/
 - backend/src/@api/business-partner-portal/
 - backend/src/@config/drizzle/
 - backend/src/database/migrations/drizzle/
-- frontend/src/app/domains/admin/apps/business-partner-portal/
+- backend/src/app.module.ts
+- frontend/src/app/domains/admin/
 - frontend/public/i18n/
-- packages/cli/src/templates/backend/
+- openspec/changes/add-fiscal-bounded-context/
+- packages/cli/src/templates/
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 El YAML de impuesto declara código, nombre, porcentaje, grupo (FK al maestro tax-group, sin nombre copiado), categoría funcional (enum de FacturaDirecta), ámbito compras o ventas (un solo valor), país, externalId (código de impuesto de SAP) y flag de activo; el deducible no está en el maestro
-- [x] #2 La relación con common/country es many-to-one y el listado muestra el país
-- [x] #3 El módulo operation-type pasa a llamarse fiscal-position con una migración RENAME (tabla, índices y secuencia de row_id), sin DROP ni pérdida de datos, y sin referencias al nombre antiguo fuera de las migraciones
-- [x] #4 La relación n:m entre impuesto y posición fiscal sigue el canon m2m con pivote y valida con ajv
-- [x] #5 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
+- [ ] #1 El BC fiscal declara tax-group (maestro de grupos), tax (código, nombre, porcentaje, grupo por FK sin nombre copiado, categoría funcional de 14 valores, ámbito PURCHASES o SALES de un solo valor, país, externalId como código de impuesto de SAP e isActive) y position (posiciones fiscales); ningún módulo tiene campo de deducibilidad
+- [ ] #2 La relación de tax con common/country es many-to-one, cruza de BC y está en el inventario del test (15 tablas, 22 entradas); el listado muestra el país y el grupo
+- [ ] #3 La relación n:m entre impuesto y posición fiscal sigue el canon m2m con pivote (tax-position, en el BC fiscal) y valida con ajv
+- [ ] #4 El módulo operation-type de business-partner-portal ya no existe: ni YAML, ni código, ni permisos sembrados, ni traducciones; una sola migración borra su tabla y crea las cuatro tablas fiscales
+- [ ] #5 catalyst generate emite backend y frontend sin ficheros .origin pendientes, pnpm db:check pasa y el registro de field schemas cuenta 74 agregados
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [x] #1 Scoped tests pass with the command declared in the task
-- [x] #2 Prettier and barrels lint pass on the diff
-- [x] #3 Every acceptance criterion is checked with evidence
-- [x] #4 PR opened to main or to the parent branch
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -80,4 +83,6 @@ Revisión: judgment-day con dos jueces en dos rondas (hallazgos verificados y co
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/339
 
 2026-09-28, decisión posterior del propietario: la deducibilidad del IVA no se modela en el portal, ni en el desglose (T-127) ni en la cabecera (T-125). La factura del proveedor no la indica; la decide la contabilidad en SAP. Anula la nota anterior que la llevaba al desglose.
+
+2026-09-28: T-124 pasa a Complex por SDD (change add-fiscal-bounded-context). Criterios reescritos al alcance decidido; las casillas anteriores eran del intento en business-partner-portal (PR #339 cerrado).
 <!-- SECTION:NOTES:END -->
