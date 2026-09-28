@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-28 16:49'
-updated_date: '2026-09-28 17:57'
+updated_date: '2026-09-28 19:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,4 +75,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Decision del propietario 2026-09-28: los tipos marcados como no validados se retiran del seed. Fuera: IGIC 9,5 15 y 20; todo el IPSI de Ceuta y Melilla; retencion IRS categoria B de Portugal; tipo reducido de Madeira. Una instalacion los crea desde la interfaz cuando un asesor los confirme.
+
+Decision del propietario 2026-09-28, tras la revision: el seed solo siembra cuando el catalogo esta vacio (ningun grupo fiscal). Sustituye la ultima clausula del criterio 5: una fila borrada ya no vuelve a crearse; un borrado, un renombrado o un vinculo quitado por la instalacion se conserva. Coste aceptado: una ampliacion futura del catalogo por defecto no llega a instalaciones con datos.
 <!-- SECTION:NOTES:END -->
