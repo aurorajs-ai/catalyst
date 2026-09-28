@@ -1,10 +1,10 @@
 ---
 id: T-196
 title: 'Informes de rendimiento de producción (kilos, horas y kg/h)'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-24 22:40'
-updated_date: '2026-09-25 10:15'
+updated_date: '2026-09-28 15:45'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
