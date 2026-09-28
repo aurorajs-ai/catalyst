@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-28 22:25'
+updated_date: '2026-09-28 22:34'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -42,20 +42,19 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do]
   T-176 [To Do]
   T-178 [To Do]
-  T-210 [In Progress]
   T-212 [In Progress]
-  T-217 [To Do]
+  T-216 [To Do]
+  T-217 [Queued]
 EN ESPERA
+  T-125 [To Do]  espera a: T-216
   T-134 [To Do]  espera a: T-133
   T-151 [To Do]  espera a: T-132, T-150
   T-157 [To Do]  espera a: T-156, T-171
   T-162 [To Do]  espera a: T-161
-  T-216 [To Do]  espera a: T-210
-  T-125 [To Do]  espera a: T-216
+  T-127 [To Do]  espera a: T-125
   T-136 [To Do]  espera a: T-134
   T-138 [To Do]  espera a: T-134
   T-139 [To Do]  espera a: T-134
-  T-127 [To Do]  espera a: T-125
   T-141 [To Do]  espera a: T-125, T-132, T-133
   T-165 [To Do]  espera a: T-125, T-126, T-164
   T-166 [To Do]  espera a: T-125, T-126

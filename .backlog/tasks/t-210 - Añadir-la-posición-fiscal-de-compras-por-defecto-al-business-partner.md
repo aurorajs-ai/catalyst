@@ -1,10 +1,10 @@
 ---
 id: T-210
 title: Añadir la posición fiscal de compras por defecto al business partner
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 10:13'
-updated_date: '2026-09-28 22:25'
+updated_date: '2026-09-28 22:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,3 +80,12 @@ Evidencia de los criterios (rama task/T-210):
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #346
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 22:33
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
