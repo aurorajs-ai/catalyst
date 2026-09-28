@@ -215,6 +215,10 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
     }),
   },
   businessPartnerPortalBusinessPartner: {
+    purchasesFiscalPosition: r.one.fiscalPosition({
+      from: r.businessPartnerPortalBusinessPartner.purchasesFiscalPositionId,
+      to: r.fiscalPosition.id,
+    }),
     tenant: r.one.iamTenant({
       from: r.businessPartnerPortalBusinessPartner.tenantId,
       to: r.iamTenant.id,
