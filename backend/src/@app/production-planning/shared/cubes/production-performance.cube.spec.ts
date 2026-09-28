@@ -43,7 +43,7 @@ describe('productionPerformanceCube', () => {
     });
     expect(byKey.get('process')).toMatchObject({ expression: 'proc.name', tableAlias: 'proc' });
 
-    // "user" combines name + surname from iam/user, resolved through a LEFT-joined
+    // "user" combines name + surname from iam/user, LEFT-joined on the event's
     // account — no account means no user, so the expression must read from `usr`,
     // never require a non-null account (that would demand an INNER join instead).
     const userDim = byKey.get('user');
