@@ -7,6 +7,7 @@ import {
   boolean,
   index,
   jsonb,
+  numeric,
   pgTable,
   text,
   timestamp,
@@ -37,6 +38,13 @@ export const businessPartnerPortalLegalEntityTable = pgTable(
     mailboxAddress: varchar('mailbox_address', { length: 128 }),
     mailboxCredentials: text('mailbox_credentials'),
     isConfigurationComplete: boolean('is_configuration_complete').notNull().default(false),
+    sendWithUnmatchedTaxes: boolean('send_with_unmatched_taxes').notNull().default(false),
+    rowAmountTolerance: numeric('row_amount_tolerance', { precision: 12, scale: 2 })
+      .notNull()
+      .default('0.02'),
+    totalAmountTolerance: numeric('total_amount_tolerance', { precision: 12, scale: 2 })
+      .notNull()
+      .default('0.1'),
     isActive: boolean('is_active').notNull().default(true),
     meta: jsonb('meta'),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
