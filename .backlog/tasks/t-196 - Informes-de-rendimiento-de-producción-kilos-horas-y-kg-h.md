@@ -1,10 +1,10 @@
 ---
 id: T-196
 title: 'Informes de rendimiento de producción (kilos, horas y kg/h)'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-24 22:40'
-updated_date: '2026-09-28 17:38'
+updated_date: '2026-09-28 17:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -80,4 +80,24 @@ Ampliación acordada con el responsable (opción A): la exportación CSV/Excel e
 Revisiones: /security-review sin hallazgos; dos jueces más /code-review medium sobre el cubo; un juez más /code-review medium sobre la exportación; todos los hallazgos verificados están corregidos y la segunda revisión de cada parte queda aprobada.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/341
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #341
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-28 17:58
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
