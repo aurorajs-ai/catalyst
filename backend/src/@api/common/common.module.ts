@@ -3,7 +3,7 @@
  * @source cliter/common
  */
 import { CommonHandlers, CommonRepositories, CommonServices } from '@app/common/index.js';
-import { CommonLangSeeder } from '@app/common/shared/index.js';
+import { CommonGeographySeeder, CommonLangSeeder } from '@app/common/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { CommonGeographyReaderAdapter } from '@bridges/common/geography/adapters/index.js';
 import { Module } from '@nestjs/common';
@@ -38,6 +38,12 @@ import { CommonLangApiControllers, CommonLangApiResolvers } from './lang/index.j
     // (design D4) — preserves the coreLangs UUIDs; distinct from CommonSeeder above,
     // which only seeds IAM bounded-context/permission rows.
     CommonLangSeeder,
+    // manually maintained, re-apply after regen: boot-time data seed for CommonCountry (with
+    // every language row) and CommonAdministrativeAreaLevel1 from common.seed.ts. No dependency
+    // on CommonLangSeeder: country i18n's langId carries no FK, and the write language comes
+    // from the JSON-adapter common/langs cache. Runs before FiscalCatalogSeeder because
+    // CommonModule is deeper in the module tree — the global BridgesModule imports it.
+    CommonGeographySeeder,
     ...CommonHandlers,
     ...CommonServices,
     ...CommonRepositories,

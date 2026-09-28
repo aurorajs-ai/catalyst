@@ -2,6 +2,14 @@
  * @aurora-catalyst-generated
  * @source cliter/common
  */
+// manually maintained, re-apply after regen: `countries` and `administrativeAreasLevel1` below
+// are live data, read by `CommonGeographySeeder`
+// (@app/common/shared/services/common-geography.seeder.ts). `administrativeAreasLevel2` stays
+// inside a block comment — nothing reads it, so it stays out of the parsed module.
+import {
+  CommonAdministrativeAreaLevel1MapTypeEnum,
+  CommonCountryMapTypeEnum,
+} from '@api/graphql.js';
 
 export const boundedContexts = [
   {
@@ -217,7 +225,6 @@ export const permissions = [
   /* #endregion common.administrativeAreaLevel3 */
 ];
 
-/*
 export const countries = [
   // es
   {
@@ -75217,6 +75224,7 @@ export const administrativeAreasLevel1 = [
   },
 ];
 
+/*
 export const administrativeAreasLevel2 = [
   {
     id: 'cac1e781-c67b-460b-b73d-1870fb9cb0a2',
