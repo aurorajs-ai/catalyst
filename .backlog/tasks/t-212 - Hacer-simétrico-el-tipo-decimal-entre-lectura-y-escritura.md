@@ -1,9 +1,10 @@
 ---
 id: T-212
 title: Hacer simétrico el tipo decimal entre lectura y escritura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-28 16:21'
+updated_date: '2026-09-28 16:54'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
