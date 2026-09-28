@@ -4,7 +4,7 @@ title: Ampliar la cabecera de factura de compra con los datos del PRD ACME
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-18 21:50'
+updated_date: '2026-09-28 12:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,7 +45,7 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La cabecera tiene relación many-to-one con legal-entity y con tipos de operación
+- [ ] #1 La cabecera tiene relación many-to-one con legal-entity y con la posición fiscal (business-partner-portal/fiscal-position, antes operation-type)
 - [ ] #2 La cabecera tiene forma de pago, fecha de registro, flag de IVA no deducible e identificador de acuse de SAP
 - [ ] #3 currencyCode guarda la divisa leída y ningún campo implica conversión de divisa
 - [ ] #4 Los ficheros .origin de la regeneración están conciliados y purchase-invoice-header-supplier-document.view.ts sigue funcionando
@@ -61,3 +61,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-28 (sesión de T-124): operation-type pasa a llamarse fiscal-position (módulo, tabla business_partner_portal_fiscal_position y permisos businessPartnerPortal.fiscalPosition.*). La posición fiscal de la cabecera se propone desde el proveedor (T-210) y se puede editar.
+<!-- SECTION:NOTES:END -->
