@@ -190,7 +190,7 @@ export function buildReportColumns(
       ...(filterable !== undefined ? { filterable } : {}),
       // searchable: only set when explicitly declared in display
       ...(searchable !== undefined ? { searchable } : {}),
-      // numeric: only set when true — feeds the CSV/XLS export generator (T-196)
+      // numeric: only set when true — feeds the CSV/XLS export generator
       ...(numeric ? { numeric } : {}),
       cell,
     };

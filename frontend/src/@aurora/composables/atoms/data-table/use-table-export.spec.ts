@@ -123,7 +123,7 @@ describe('useTableExport', () => {
     vi.restoreAllMocks();
   });
 
-  it('exportCsv downloads a .csv file with the numeric cell unquoted — same generator as generateExportCsv', () => {
+  it('exportCsv downloads a .csv file with the numeric cell unquoted and es-ES rounded — same generator as generateExportCsv', async () => {
     const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
@@ -136,19 +136,27 @@ describe('useTableExport', () => {
     expect(clickSpy).toHaveBeenCalledTimes(1);
     const blob = createObjectURLSpy.mock.calls[0][0] as Blob;
     expect(blob.type).toContain('text/csv');
+    // Reads the actual blob content — a quoted-only generator would fail this
+    // (it would produce `"0.00027777777777777778"` instead of the unquoted `0`).
+    const text = await blob.text();
+    expect(text).toContain('"Ratio"\n0');
   });
 
-  it('exportXls downloads a .xls file using the same generator', () => {
+  it('exportXls downloads a .xls file with the numeric cell unquoted and es-ES rounded — same generator as generateExportCsv', async () => {
     const createObjectURLSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
-    const columns: LabeledColumn[] = [{ key: 'code', label: 'Code' }];
-    const table = buildFakeTable([{ code: '00123' }]);
+    const columns: LabeledColumn[] = [{ key: 'total', label: 'Total', numeric: true }];
+    const table = buildFakeTable([{ total: '1234.5678' }]);
 
     useTableExport().exportXls(table, columns, 'report');
 
     const blob = createObjectURLSpy.mock.calls[0][0] as Blob;
     expect(blob.type).toContain('application/vnd.ms-excel');
+    // Reads the actual blob content — a quoted-only generator would fail this
+    // (it would produce `"1234.5678"` instead of the unquoted, es-ES-rounded `1234,568`).
+    const text = await blob.text();
+    expect(text).toContain('"Total"\n1234,568');
   });
 });
