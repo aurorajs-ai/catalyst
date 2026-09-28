@@ -163,8 +163,7 @@ describe('productionPerformanceCube', () => {
         'INNER JOIN production_planning_product prod ON prod.id = hdr.product_id ' +
         'INNER JOIN production_planning_process proc ON proc.id = evt.process_id ' +
         'LEFT JOIN production_planning_equipment equip ON equip.id = evt.equipment_id ' +
-        'LEFT JOIN iam_account acc ON acc.id = evt.account_id ' +
-        'LEFT JOIN iam_user usr ON usr.account_id = acc.id ' +
+        'LEFT JOIN iam_user usr ON usr.account_id = evt.account_id ' +
         'GROUP BY prod.name, pos.batch, ' +
         "TRIM(BOTH ' ' FROM (usr.name || ' ' || COALESCE(usr.surname, ''))), equip.name, proc.name",
     );

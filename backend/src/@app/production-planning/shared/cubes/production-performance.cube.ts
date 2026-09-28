@@ -11,24 +11,23 @@
  *             with weight, is a declared pending item, not built here)
  * Joins:      pos  (one — every event references exactly one position, FK not null)
  *             hdr  (one — every position references exactly one header, FK not null)
- *             prod (one — every header references exactly one product, FK not null)
- *             proc (one — every event references exactly one process, FK not null)
+ *             prod (one — header.product_id NOT NULL, no DB FK: avoidConstraint)
+ *             proc (one — event.process_id NOT NULL, no DB FK: avoidConstraint)
  *             equip(one — equipmentId nullable, at most one equipment row per event)
- *             acc  (one — accountId nullable, at most one account row per event)
- *             usr  (one — iam/user declares accountId one-to-one, at most one per account)
+ *             usr  (one — accountId nullable; iam/user declares accountId one-to-one)
  * Mode:       client
  *
  * No `many` join exists on this cube: every join walks OUTWARD from the fact table
- * (event → position → header → product, event → process/equipment/account → user),
+ * (event → position → header → product, event → process/equipment/user),
  * never through a pivot or a one-to-many child, so SUM(kilos)/SUM(hours) is safe for
  * every dimension combination declared below — `checkCardinality` short-circuits
  * (zero many-cardinality joins).
  *
  * Location (design D14): lives in production-planning — the BC that owns the fact
- * table (`production_planning_production_order_position_event`) — even though two
- * joins (`acc`, `usr`) read iam tables.
+ * table (`production_planning_production_order_position_event`) — even though the
+ * `usr` join reads an iam table.
  *
- * D1-bis: `acc`/`usr` are iam tables joined by raw SQL for read-only aggregation.
+ * D1-bis: `usr` is an iam table joined by raw SQL for read-only aggregation.
  * This is a deliberate, documented relaxation (HR-BRIDGES-001 governs TypeScript
  * imports, not SQL) — no cross-@app TypeScript import is made here (HR-PORTS-001
  * COMPLY): the engine finds this cube only through `ReportEngineModule.forFeature`.
@@ -40,10 +39,9 @@
  *
  * tenantColumns: intentionally EMPTY (D1). production-planning declares
  * `hasTenant: false` (verified in `cliter/production-planning/*.aurora.yaml`), so
- * none of its own tables carry a tenant column. `iam_account` DOES carry `d_tenants`,
- * but it is joined here only to resolve the operator's name via `iam_user` — this
- * cube reports on production-planning data, not on iam accounts, so no tenant
- * predicate is declared for `acc` either (owner decision — do not add one).
+ * none of its own tables carry a tenant column. `iam_user` is joined only to resolve
+ * the operator's name — this cube reports on production-planning data, not on iam
+ * accounts, so no tenant predicate is declared (owner decision — do not add one).
  *
  * HR-PORTS-001 COMPLY: no imports from any other @app BC.
  * HR-BRIDGES-001 COMPLY: no cross-@app TypeScript imports; cube registered via DI.
@@ -82,7 +80,7 @@ export const productionPerformanceCube: ReportCube = {
     },
     {
       key: 'user',
-      // No account (evt.accountId NULL) or no linked iam_user → both LEFT joins yield
+      // No account (evt.accountId NULL) or no linked iam_user → the LEFT join yields
       // NULL, so TRIM(NULL || ...) is NULL — the row groups under a NULL "user" value
       // instead of being dropped (an INNER join would have excluded it).
       expression: "TRIM(BOTH ' ' FROM (usr.name || ' ' || COALESCE(usr.surname, '')))",
@@ -154,16 +152,18 @@ export const productionPerformanceCube: ReportCube = {
       cardinality: 'one',
     },
     {
-      // INNER JOIN — product_id is NOT NULL on header: every header references
-      // exactly one product. Cardinality 'one'.
+      // INNER JOIN — product_id is NOT NULL on header, but the YAML declares
+      // avoidConstraint, so no DB FK backs it: an orphaned id drops the event.
+      // Cardinality 'one'.
       tableAlias: 'prod',
       sql: 'INNER JOIN production_planning_product prod ON prod.id = hdr.product_id',
       type: 'inner',
       cardinality: 'one',
     },
     {
-      // INNER JOIN — process_id is NOT NULL on the event: every event references
-      // exactly one process. Cardinality 'one'.
+      // INNER JOIN — process_id is NOT NULL on the event, but the YAML declares
+      // avoidConstraint, so no DB FK backs it: an orphaned id drops the event.
+      // Cardinality 'one'.
       tableAlias: 'proc',
       sql: 'INNER JOIN production_planning_process proc ON proc.id = evt.process_id',
       type: 'inner',
@@ -178,19 +178,12 @@ export const productionPerformanceCube: ReportCube = {
       cardinality: 'one',
     },
     {
-      // LEFT JOIN — account_id is nullable on the event (an event may have no
-      // operator recorded). At most one account row per event. Cardinality 'one'.
-      tableAlias: 'acc',
-      sql: 'LEFT JOIN iam_account acc ON acc.id = evt.account_id',
-      type: 'left',
-      cardinality: 'one',
-    },
-    {
       // LEFT JOIN — iam_user.accountId is declared one-to-one (cliter/iam/user.aurora.yaml):
-      // no account (evt.accountId NULL) means no user, so this stays LEFT, never INNER.
+      // account_id is nullable on the event (no operator recorded) and no account
+      // means no user, so this stays LEFT, never INNER.
       // At most one user row per account. Cardinality 'one'.
       tableAlias: 'usr',
-      sql: 'LEFT JOIN iam_user usr ON usr.account_id = acc.id',
+      sql: 'LEFT JOIN iam_user usr ON usr.account_id = evt.account_id',
       type: 'left',
       cardinality: 'one',
     },
