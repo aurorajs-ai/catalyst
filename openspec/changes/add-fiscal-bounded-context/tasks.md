@@ -66,8 +66,8 @@
 ## 10. Review gates
 
 - [x] 10.1 SPEC CONFORMITY — in FRESH context, not the implementer, read-only verifier (Read/Grep/Glob + scoped Bash tests): walk every requirement and scenario of `specs/fiscal-modules/spec.md` and classify each as implemented, partial or missing with evidence (file:line and covering test or command output); ticked boxes are not evidence; any partial/missing item returns to implementation before 10.2
-- [ ] 10.2 `/security-review` over the change's diff in FRESH context (new guarded endpoints, seeded permissions, dropped table); fix confirmed findings before 10.3
-- [ ] 10.3 FINAL verification — `judgment-day` with two blind judges in FRESH context (authorization and data boundary touched): orchestrator verifies every severe finding, fix, one scoped re-judge; each judge answers for any test touched whether it would fail if the logic broke
+- [x] 10.2 `/security-review` over the change's diff in FRESH context (new guarded endpoints, seeded permissions, dropped table); fix confirmed findings before 10.3
+- [x] 10.3 FINAL verification — `judgment-day` with two blind judges in FRESH context (authorization and data boundary touched): orchestrator verifies every severe finding, fix, one scoped re-judge; each judge answers for any test touched whether it would fail if the logic broke
 
 ## 11. Mirror, acceptance and PR
 

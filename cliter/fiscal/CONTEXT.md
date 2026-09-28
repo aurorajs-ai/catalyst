@@ -84,12 +84,8 @@ Los tres catálogos (`tax-group`, `tax`, `position`) excluyen las mismas operaci
 `tax-position` excluye esa misma lista SIN `createBatch` (`count`, `getRaw`, `max`, `min`, `sum`,
 `updateAndIncrement`, `upsert`), siguiendo el canon de `iam/role`.
 
-## Origin
+## Por qué es un BC propio
 
-Este BC nace de un intento anterior de modelar el catálogo dentro de `business-partner-portal`
-(PR #339, cerrada), conservado en el tag `backup/T-124-bpp-catalog`. El catálogo se extrajo a su
-propio BC porque tiene lenguaje, dueño y ritmo de cambio propios, y porque ACME (su único consumidor
-previsto hoy) todavía no está desplegado (T-160): separarlo ahora no cuesta más que la generación del
-nuevo BC, mientras que hacerlo después del despliegue costaría una migración de renombrado de tabla y
-de permisos en cada base de datos ya desplegada. `fiscal/position` sustituye al catálogo de
-clasificación de operaciones que `business-partner-portal` tenía antes de esta migración.
+El catálogo fiscal tiene lenguaje, dueño y ritmo de cambio propios: cambia con la normativa y con la
+configuración de impuestos de SAP, no con el flujo de las facturas. Por eso vive fuera de
+`business-partner-portal`, que solo lo referencia.
