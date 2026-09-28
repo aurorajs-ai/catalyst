@@ -1,10 +1,10 @@
 ---
 id: T-211
 title: Añadir a la sociedad la configuración de validación de impuestos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-28 12:22'
-updated_date: '2026-09-28 12:54'
+updated_date: '2026-09-28 17:58'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

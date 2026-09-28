@@ -3,9 +3,10 @@ id: T-213
 title: >-
   Sembrar el catálogo fiscal por defecto: España, Portugal e Italia con sus
   territorios
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-28 16:49'
+updated_date: '2026-09-28 17:57'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -69,3 +70,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decision del propietario 2026-09-28: los tipos marcados como no validados se retiran del seed. Fuera: IGIC 9,5 15 y 20; todo el IPSI de Ceuta y Melilla; retencion IRS categoria B de Portugal; tipo reducido de Madeira. Una instalacion los crea desde la interfaz cuando un asesor los confirme.
+<!-- SECTION:NOTES:END -->
