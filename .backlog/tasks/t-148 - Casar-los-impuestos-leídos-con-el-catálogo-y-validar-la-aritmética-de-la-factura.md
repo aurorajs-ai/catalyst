@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-28 12:22'
+updated_date: '2026-09-28 12:46'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -29,9 +29,21 @@ ordinal: 26001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: el PRD ACME (F4) casa cada impuesto leído con el catálogo por porcentaje, país y tipo de operación, y valida las sumas. Una ambigüedad o un descuadre mandan la factura a revisión.
-Evidencia: PRD ACME F4 y F6, reglas de signo: el IVA suma, las retenciones restan, los suplidos van fuera de la base.
-Hecho cuando: una factura extraída queda con sus impuestos por línea y su desglose, o en revisión con el motivo.
+Problema: el PRD ACME (F4) casa cada impuesto leído con el catálogo y valida las sumas. Una ambigüedad o un descuadre mandan la factura a revisión.
+Evidencia: PRD ACME F4 y F6, reglas de signo: el IVA suma, las retenciones restan, los suplidos van fuera de la base. Diseño de las dos reglas acordado con el propietario el 2026-09-28 en la sesión de T-124.
+Hecho cuando: una factura extraída queda con sus impuestos por línea y su desglose, o en revisión con todos sus motivos.
+
+Regla 1, candidatos (por cada impuesto leído, en las líneas de T-126 y en el desglose de T-127):
+candidatos = impuestos del catálogo con scope = PURCHASES, country = país de la sociedad receptora, isActive = true, percentage = porcentaje leído redondeado a 2 decimales, y, si la cabecera tiene posición fiscal, elegibles para esa posición en tax_fiscal_position.
+- 1 candidato: la fila toma ese taxId.
+- 0 candidatos: la fila queda sin casar (taxId vacío). Con legalEntity.sendWithUnmatchedTaxes = false, revisión con motivo TAX_UNMATCHED; con true, sigue el flujo y la trazabilidad lo registra.
+- 2 o más candidatos: revisión con motivo TAX_AMBIGUOUS y los códigos de los candidatos. Un ambiguo nunca se envía, sea cual sea el flag.
+Se usa el país de la sociedad, no el del proveedor, porque el impuesto soportado se declara en el país de quien recibe la factura.
+
+Regla 2, cuota = base × porcentaje (por cada fila de impuesto, independiente del catálogo y del flag):
+cuota esperada = redondear(base × porcentaje / 100, 2 decimales); si |cuota esperada − cuota leída| supera la tolerancia de redondeo configurable, revisión con motivo TAX_AMOUNT_MISMATCH. En la línea la base es su importe neto; en el desglose, la base de la fila.
+
+Las reglas no se paran en el primer fallo: se ejecutan todas y la factura va a revisión con todos los motivos a la vez.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/shared
 
@@ -41,12 +53,14 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El casado usa porcentaje, país, ámbito (compras), categoría y posición fiscal de la cabecera; dos candidatos mandan la factura a revisión con el motivo
-- [ ] #2 Un impuesto leído sin candidato queda en la factura con su porcentaje, su importe y su texto, y taxId vacío; si legal_entity.sendWithUnmatchedTaxes es false la factura pasa a revisión con el motivo, y si es true sigue el flujo y la trazabilidad registra los impuestos sin casar
-- [ ] #3 Se valida suma de líneas igual a base, y base más IVA menos retenciones más suplidos igual a total, con tolerancia de redondeo configurable
-- [ ] #4 Los importes se redondean a la escala del campo antes de comparar y antes de persistir
-- [ ] #5 El mismo validador es el que usa la pantalla de edición al guardar
-- [ ] #6 Tests con IVA, retención de IRPF, suplidos, factura sin impuestos, e impuesto sin casar con el flag de la sociedad a true y a false
+- [ ] #1 La regla de candidatos filtra por scope PURCHASES, país de la sociedad receptora, isActive, porcentaje leído y posición fiscal de la cabecera (si la tiene): 1 candidato casa, 0 deja la fila sin casar y aplica legalEntity.sendWithUnmatchedTaxes (false: revisión TAX_UNMATCHED; true: sigue y la trazabilidad lo registra), 2 o más van siempre a revisión TAX_AMBIGUOUS con los códigos de los candidatos
+- [ ] #2 Un impuesto leído sin casar queda en la factura con su porcentaje, su importe y su texto, y taxId vacío
+- [ ] #3 Cada fila de impuesto cumple cuota = redondear(base × porcentaje / 100, 2) dentro de la tolerancia; si no, revisión TAX_AMOUNT_MISMATCH, aunque el impuesto no case
+- [ ] #4 Se valida suma de líneas igual a base, y base más IVA menos retenciones más suplidos igual a total, con la misma tolerancia de redondeo configurable
+- [ ] #5 Los importes se redondean a la escala del campo antes de comparar y antes de persistir
+- [ ] #6 Las reglas se ejecutan todas y la factura va a revisión con todos los motivos a la vez
+- [ ] #7 El mismo validador es el que usa la pantalla de edición al guardar
+- [ ] #8 Tests con los casos: 21 % nacional casado; base 100, 0 % y cuota 21 (TAX_AMOUNT_MISMATCH); 0 % sin posición fiscal (TAX_AMBIGUOUS); 7 % sin candidato con el flag a false (TAX_UNMATCHED) y a true (sigue); base 33,33 al 21 % con cuota 7,00 (casa por redondeo); retención de IRPF; suplido; factura sin impuestos
 <!-- AC:END -->
 
 ## Definition of Done
