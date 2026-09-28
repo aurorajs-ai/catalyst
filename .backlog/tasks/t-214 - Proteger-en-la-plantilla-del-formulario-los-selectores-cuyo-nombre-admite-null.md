@@ -1,10 +1,10 @@
 ---
 id: T-214
-title: Proteger en la plantilla del formulario los selectores cuyo nombre admite null
+title: Aceptar en itemLabelOf opciones cuyo nombre admite null
 status: In Progress
 assignee: []
 created_date: '2026-09-28 17:36'
-updated_date: '2026-09-28 17:52'
+updated_date: '2026-09-28 18:09'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -41,10 +41,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La sobrecarga de itemLabelOf sin plantilla acepta opciones cuyo name admite null (frontend/src/@aurora/lib/item-label-of.ts y su copia del andamio del CLI), y la plantilla .eta del formulario no cambia
-- [ ] #2 Un test de item-label-of falla si la firma vuelve a exigir name: string (TDD sobre la firma, visto en rojo antes del cambio)
-- [ ] #3 legal-entity-form.component.ts y tax-form.component.ts quedan como los genera la plantilla: sin el parche a mano ni su región customizations para el país, y regenerar esos módulos no deja ningún .origin por este motivo
-- [ ] #4 tsc --noEmit del frontend sin errores y pnpm cli:test en verde
+- [x] #1 La sobrecarga de itemLabelOf sin plantilla acepta opciones cuyo name admite null (frontend/src/@aurora/lib/item-label-of.ts y su copia del andamio del CLI), y la plantilla .eta del formulario no cambia
+- [x] #2 Un test de item-label-of falla si la firma vuelve a exigir name: string (TDD sobre la firma, visto en rojo antes del cambio)
+- [x] #3 legal-entity-form.component.ts y tax-form.component.ts quedan como los genera la plantilla: sin el parche a mano ni su región customizations para el país, y regenerar esos módulos no deja ningún .origin por este motivo
+- [x] #4 tsc --noEmit del frontend sin errores y pnpm cli:test en verde
 - [ ] #5 El espejo del packager está regenerado y pnpm test:packager pasa
 <!-- AC:END -->
 
@@ -60,4 +60,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión del propietario 2026-09-28: la causa es la firma de itemLabelOf (name: string en la sobrecarga sin plantilla), no la plantilla. En ejecución expandDisplayFieldTemplate ya convierte null en cadena vacía. Se corrige la firma en frontend/src/@aurora/lib/item-label-of.ts y en packages/cli/src/templates/frontend/application/src/@aurora/lib/item-label-of.ts; la plantilla .eta no se toca.
+
+Evidencia 2026-09-28: #1 item-label-of.ts:27 `name?: string | null` en frontend y andamio del CLI (idénticos por cmp); la .eta no cambia. La clave es opcional porque CommonCountry.name es `name?: Maybe<string>`: con `name: string | null` los dos formularios seguían dando TS2345. #2 `npx ng test --include=src/@aurora/lib/item-label-of.spec.ts --watch=false` dio TS2345 con la firma antigua; ahora 7/7. #3 regenerados legal-entity y fiscal/tax con --force: ningún .origin del formulario; deriva ajena restaurada a HEAD. #4 tsc --noEmit (app y spec) 0 errores; pnpm cli:test 3418 passing. Revisión: un juez ciego (conformidad 4/4 PRESENT) y /code-review medium. Hallazgo común descartado por YAGNI: con `name?` un tipo sin `name` compila y la etiqueta sale vacía; sin incidente y visible a simple vista. Aceptado: el spec fija `name?: string | null`.
 <!-- SECTION:NOTES:END -->

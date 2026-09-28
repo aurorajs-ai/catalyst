@@ -4,7 +4,7 @@ title: Hacer simétrico el tipo decimal entre lectura y escritura
 status: In Progress
 assignee: []
 created_date: '2026-09-28 16:21'
-updated_date: '2026-09-28 16:54'
+updated_date: '2026-09-28 18:07'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -48,8 +48,8 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 Un campo decimal leído y reenviado sin cambios se guarda sin error, con un test de regresión que reproduce el caso de fiscalUpdateTaxById
 - [ ] #2 El contrato del tipo decimal es el mismo al leer y al escribir, y está documentado en la skill catalyst-field-schema
-- [ ] #3 La precisión declarada del campo se conserva, con un test sobre un decimal de más de 15 dígitos significativos (latitud 17,14)
-- [ ] #4 Los módulos existentes con decimal se comprueban o se regeneran, y la lista queda en el PR
+- [ ] #3 Los módulos existentes con decimal se comprueban o se regeneran, y la lista queda en el PR
+- [ ] #4 El CLI rechaza con un error claro una declaración decimals de más de 15 dígitos de precisión, y latitude/longitude se declaran de nuevo como [9,7]/[10,7] con su migración
 <!-- AC:END -->
 
 ## Definition of Done
@@ -59,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión de explore (2026-09-28): opción A. El decimal es number en JS con un límite de 15 dígitos de precisión: DecimalTypeHandler.format convierte el texto de pg a number al leer, y el CLI rechaza una precisión mayor. latitude [16,14] -> [9,7] y longitude [17,14] -> [10,7] (estándar OSM, 1,1 cm; la semilla tiene como máximo 6 decimales). Descartado varchar para coordenadas (rompe el cálculo geoespacial y los índices de rango) y descartado el decimal como texto de extremo a extremo (ningún campo necesita más de 15 dígitos). Cambio OpenSpec: make-decimal-type-symmetric.
+<!-- SECTION:NOTES:END -->
