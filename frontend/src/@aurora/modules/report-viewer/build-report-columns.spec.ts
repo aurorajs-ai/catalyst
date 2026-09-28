@@ -364,4 +364,45 @@ describe('buildReportColumns', () => {
       expect(rendered).toBe('Spain');
     });
   });
+
+  // ── numeric flag for the CSV/XLS export generator ─────────────────────────
+  //
+  // The export generator (generateExportCsv) needs to know which columns hold
+  // a genuine NUMBER so it can write them unquoted and es-ES rounded instead
+  // of quoted text. This flag must track exactly the same decision buildCellFn
+  // already makes for the on-screen numeric cell.
+
+  describe('numeric flag', () => {
+    it('marks a measure column (no display) as numeric', () => {
+      const meta: ReportColumnMeta[] = [{ key: 'total', role: 'measure', label: 'Total' }];
+      const cols = buildReportColumns(meta);
+      expect((cols[0] as { numeric?: boolean }).numeric).toBe(true);
+    });
+
+    it('does not mark a dimension column (no display) as numeric', () => {
+      const meta: ReportColumnMeta[] = [{ key: 'region', role: 'dimension', label: 'Region' }];
+      const cols = buildReportColumns(meta);
+      expect((cols[0] as { numeric?: boolean }).numeric).toBeUndefined();
+    });
+
+    it('marks a dimension with display.columnType NUMBER as numeric (columnType overrides role)', () => {
+      const display: ColumnDisplay = { columnType: 'NUMBER' };
+      const meta: ReportColumnMeta[] = [{ key: 'score', role: 'dimension', display }];
+      const cols = buildReportColumns(meta);
+      expect((cols[0] as { numeric?: boolean }).numeric).toBe(true);
+    });
+
+    it('does not mark a measure with display.columnType BOOLEAN as numeric (columnType overrides role)', () => {
+      const display: ColumnDisplay = { columnType: 'BOOLEAN' };
+      const meta: ReportColumnMeta[] = [{ key: 'is_flagged', role: 'measure', display }];
+      const cols = buildReportColumns(meta);
+      expect((cols[0] as { numeric?: boolean }).numeric).toBeUndefined();
+    });
+
+    it('does not mark a measure column with dataType BOOLEAN as numeric (role fallback)', () => {
+      const meta: ReportColumnMeta[] = [{ key: 'is_paid', role: 'measure', dataType: 'BOOLEAN' }];
+      const cols = buildReportColumns(meta);
+      expect((cols[0] as { numeric?: boolean }).numeric).toBeUndefined();
+    });
+  });
 });

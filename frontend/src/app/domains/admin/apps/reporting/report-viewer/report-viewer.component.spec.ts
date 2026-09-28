@@ -485,6 +485,24 @@ describe('ReportViewerComponent — mode dispatch', () => {
       expect(typeof binding?.['refetch']).not.toBe('function');
     });
 
+    it('marks the measure column as numeric and the dimension column as not, in exportColumns', async () => {
+      const spy = makeSpy();
+      const fixture = TestBed.createComponent(ReportViewerComponent);
+      const component = fixture.componentInstance;
+
+      component.setExecuteFn(spy.fn);
+      fixture.componentRef.setInput('report', makeReport('client'));
+      fixture.detectChanges();
+      await runEffectsAndFlush();
+
+      // mockResult.columns: 'region' (dimension), 'total' (measure) — see fixture above.
+      const exportColumns = component['exportColumns'] as { key: string; numeric?: boolean }[];
+      const region = exportColumns.find((c) => c.key === 'region');
+      const total = exportColumns.find((c) => c.key === 'total');
+      expect(region?.numeric).toBeUndefined();
+      expect(total?.numeric).toBe(true);
+    });
+
     it('calls executeFn exactly once — no re-fetch on change detection', async () => {
       const spy = makeSpy();
       const fixture = TestBed.createComponent(ReportViewerComponent);

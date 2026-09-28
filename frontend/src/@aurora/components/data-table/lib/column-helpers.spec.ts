@@ -6,7 +6,7 @@
  */
 import { flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableColumnDef } from '../types';
-import { applySortHeaders } from './column-helpers';
+import { applySortHeaders, getExportableColumns } from './column-helpers';
 
 describe('applySortHeaders', () => {
   it('passes align to SortButton inputs when column declares align: "right"', () => {
@@ -68,5 +68,35 @@ describe('applySortHeaders', () => {
     const [result] = applySortHeaders([col]);
 
     expect(result.header).toBe(existingHeader);
+  });
+});
+
+describe('getExportableColumns', () => {
+  it('propagates numeric: true from the column def, so an ordinary list export formats it as an unquoted number', () => {
+    const cols: DataTableColumnDef<unknown>[] = [
+      { id: 'total', label: 'Total', exportable: true, numeric: true },
+    ];
+
+    const [result] = getExportableColumns(cols);
+
+    expect(result.numeric).toBe(true);
+  });
+
+  it('omits numeric when the column does not declare it (unchanged behavior)', () => {
+    const cols: DataTableColumnDef<unknown>[] = [{ id: 'name', label: 'Name', exportable: true }];
+
+    const [result] = getExportableColumns(cols);
+
+    expect(result.numeric).toBeUndefined();
+  });
+
+  it('omits numeric when the column explicitly declares numeric: false', () => {
+    const cols: DataTableColumnDef<unknown>[] = [
+      { id: 'code', label: 'Code', exportable: true, numeric: false },
+    ];
+
+    const [result] = getExportableColumns(cols);
+
+    expect(result.numeric).toBeUndefined();
   });
 });

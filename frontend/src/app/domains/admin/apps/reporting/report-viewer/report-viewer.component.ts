@@ -23,6 +23,7 @@ import {
   buildReportColumns,
   ColumnToggle,
   DataTable,
+  getExportableColumns,
   isTooLargeResult,
   REPORT_DEFAULT_PAGE_SIZE,
   REPORT_PAGE_SIZES,
@@ -382,12 +383,12 @@ export class ReportViewerComponent {
       key: c.id ?? '',
       label: typeof c.label === 'function' ? c.label() : (c.label ?? c.id ?? ''),
     }));
-    this.exportColumns = this.cols
-      .filter((c) => (c as { exportable?: boolean }).exportable)
-      .map((c) => ({
-        key: c.id ?? '',
-        label: typeof c.label === 'function' ? c.label() : (c.label ?? c.id ?? ''),
-      }));
+    // buildReportColumns always sets `id` and `label` unconditionally on every column,
+    // so getExportableColumns' extra !!id/!!label checks never exclude a report column —
+    // its filter behaves identically to the old `.filter(c => c.exportable)` here, and its
+    // mapping (including the `numeric` propagation) is the same one used by ordinary list
+    // screens, kept in one place instead of duplicated by hand.
+    this.exportColumns = getExportableColumns(this.cols);
   }
 
   /**

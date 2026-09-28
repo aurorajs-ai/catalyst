@@ -3,7 +3,7 @@ bounded_contexts:
   - reporting
 aggregates:
   - reporting/report
-last_updated: 2026-09-25
+last_updated: 2026-09-28
 keywords:
   - tenant scoping
   - scoping por tenant
@@ -50,6 +50,14 @@ keywords:
   - NULLIF
   - cardinalidad
   - cardinality guard
+  - exportación
+  - export
+  - Excel
+  - CSV
+  - redondeo
+  - rounding
+  - columna numérica
+  - numeric column
 paths:
   - backend/src/@aurora/modules/report-engine/**
   - backend/src/@app/reporting/report/**
@@ -58,6 +66,9 @@ paths:
   - backend/src/@app/iam/shared/cubes/**
   - backend/src/@api/reporting/report/**
   - backend/src/@api/iam/iam.module.ts
+  - frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts
+  - frontend/src/@aurora/components/data-table/**
+  - frontend/src/@aurora/modules/report-viewer/**
   - cliter/reporting/report.aurora.yaml
 ---
 
@@ -907,3 +918,69 @@ tiempo de ejecución, nunca se acepta desde el editor ni se guarda.
 - **BR-REPORT-006** — el `within` que transporta el periodo resuelto pasa por la misma validación de selección (clave declarada, operador permitido).
 - **BR-REPORT-008** — el filtro de ejecución con un periodo resuelto sustituye al filtro almacenado con el mismo id, sin eliminar los demás; un filtro sin periodo configurado deja vigente el valor por defecto almacenado.
 - **BR-REPORT-013** — un periodo con forma inválida (p. ej. `offset` fuera de `0`/`-1`) es exactamente el tipo de fallo estructural que esa regla convierte en "configuración desactualizada" sin ejecutar.
+
+---
+
+## BR-REPORT-015 — Una columna numérica de un informe se exporta a CSV/Excel como número, redondeada igual que en pantalla
+
+| Campo     | Valor                                          |
+| --------- | ---------------------------------------------- |
+| Estado    | `active`                                       |
+| Severidad | `informational`                                |
+| Origen    | retro-documentada desde código existente       |
+
+### Enunciado
+
+Al exportar una tabla a CSV o Excel (`.xls`), una columna marcada `numeric` por quien declara la
+columna se escribe **sin comillas**, redondeada a **3 decimales como máximo** — el mismo redondeo
+que `Intl.NumberFormat('es-ES')` aplica a la celda numérica en pantalla —, sin ceros finales, con
+**coma decimal** y **sin separador de miles**, para que un Excel en español la lea como número. El
+exportador **nunca deduce** que una columna es numérica a partir de su valor: un código como
+`00123` en una columna no marcada sigue siendo texto entre comillas. Una columna no marcada
+conserva exactamente la salida anterior.
+
+En el visor de informes, una columna es `numeric` exactamente cuando se pinta con la celda
+numérica: `display.columnType` `NUMBER`, o, sin `columnType` declarado, una medida cuyo `dataType`
+no es `BOOLEAN`. La misma función decide la celda en pantalla y el flag de exportación. Los
+listados normales propagan el flag `numeric` que declare su definición de columna.
+
+### Casos exhaustivos
+
+| # | Columna     | Valor                             | Celda exportada                           |
+| - | ----------- | --------------------------------- | ----------------------------------------- |
+| 1 | numérica    | `'0.00027777777777777778'`        | `0`                                       |
+| 2 | numérica    | `'1234.5678'` o `1234.5678`       | `1234,568`                                |
+| 3 | numérica    | `'12.500'`                        | `12,5`                                    |
+| 4 | numérica    | `null`, `undefined` o `''`        | vacía, sin comillas                       |
+| 5 | numérica    | `'abc'` (no es un número finito)  | `"abc"` — texto entre comillas, como antes |
+| 6 | no numérica | `'00123'`                         | `"00123"` — texto, conserva los ceros     |
+| 7 | no numérica | `null`                            | `""` — sin cambios                        |
+| 8 | cualquiera  | cabecera                          | etiqueta siempre entre comillas           |
+
+### Implementa
+
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts:38` — `numericExportFormatter`: `es-ES`, `maximumFractionDigits: 3`, `useGrouping: false`.
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts:55` — `formatExportCell`: celda numérica sin comillas, vacía para nulos, texto ante un valor no finito.
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.ts:74` — `generateExportCsv`: generador único que usan el atom `useTableExport` y el componente `TableExport`.
+- `frontend/src/@aurora/components/data-table/types.ts:128` / `:191` — flag opcional `numeric` en `DataTableColumnDef` y `LabeledColumn`.
+- `frontend/src/@aurora/components/data-table/lib/column-helpers.ts:74` — `getExportableColumns` propaga `numeric`.
+- `frontend/src/@aurora/modules/report-viewer/build-report-columns.ts:35` — `isNumericColumn`: única regla de celda numérica, usada por `buildCellFn` (`:86`) y por el flag de exportación (`:171`).
+- `frontend/src/app/domains/admin/apps/reporting/report-viewer/report-viewer.component.ts:391` — el visor exporta con `getExportableColumns(this.cols)`.
+
+### Tests
+
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.spec.ts:'rounds a long-decimal NUMERIC(*, *) string to at most 3 fraction digits, unquoted'`
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.spec.ts:'formats a numeric string with es-ES decimal comma and no thousands grouping, unquoted'`
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.spec.ts:'drops trailing zeros (integer value renders with no decimal part)'`
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.spec.ts:'writes an empty cell (no quotes) for null in a numeric column'`
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.spec.ts:'falls back to quoted text when a numeric column holds a non-numeric value'`
+- `frontend/src/@aurora/composables/atoms/data-table/use-table-export.spec.ts:'keeps a non-numeric column quoted as text, even when the value looks numeric (a padded code)'`
+- `frontend/src/@aurora/components/data-table/components/table-export.component.spec.ts:'exportExcel uses the same generator and the .xls mime type'`
+- `frontend/src/@aurora/components/data-table/lib/column-helpers.spec.ts:'propagates numeric: true from the column def, so an ordinary list export formats it as an unquoted number'`
+- `frontend/src/@aurora/modules/report-viewer/build-report-columns.spec.ts:'marks a measure column (no display) as numeric'`
+- `frontend/src/@aurora/modules/report-viewer/build-report-columns.spec.ts:'does not mark a dimension column (no display) as numeric'`
+- `frontend/src/app/domains/admin/apps/reporting/report-viewer/report-viewer.component.spec.ts:'marks the measure column as numeric and the dimension column as not, in exportColumns'`
+
+### Reglas relacionadas
+
+- **BR-REPORT-003** — en modo `client` la tabla que se exporta es el resultado completo acotado por el cap de filas; esta regla fija cómo se escriben sus medidas.
