@@ -176,6 +176,27 @@ export class BusinessPartnerPortalLegalEntityDto {
   @ApiProperty({
     type: Boolean,
     description:
+      'By default, an invoice whose tax line (read by the extraction) does not match the fiscal tax catalog goes to manual review (PRD F4): an ERP that does not compute taxes itself needs the tax code to be resolved first. An ERP that instead derives the tax indicator from the legal entity plus the rate (e.g., some SAP setups) does not need that match, so this legal entity may opt in to send such invoices anyway. The rule that reads this flag is implemented in task T-148; this field only carries the configuration.',
+  })
+  sendWithUnmatchedTaxes: boolean;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Absolute amount, in the invoice currency, accepted as a rounding difference when checking each tax row of an invoice (tax amount = base × rate). Configurable per legal entity because different source ERPs round tax lines differently.',
+  })
+  rowAmountTolerance: number;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      "Absolute amount, in the invoice currency, accepted as a rounding difference when checking the document-level sums. Larger than rowAmountTolerance because rounding error accumulates across the invoice's lines.",
+  })
+  totalAmountTolerance: number;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
       'Indicates whether the legal entity is operational. Inactive entities are preserved forhistorical documents but cannot be assigned to new invoices or configurations. Used to retirecompanies after mergers or closures without losing document history.',
   })
   isActive: boolean;

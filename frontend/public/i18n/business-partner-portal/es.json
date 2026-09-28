@@ -354,7 +354,10 @@
     "NoLegalEntitiesFound": "No se encontraron sociedades.",
     "ConfigurationIncomplete": "Configuración incompleta",
     "ConfigurationIncompleteDescription": "A esta sociedad le falta el código de sociedad SAP, la dirección del buzón de recepción o sus credenciales. El proceso automático de ingesta de facturas la omitirá hasta que se complete la configuración.",
-    "BusinessPartners": "Partners"
+    "BusinessPartners": "Partners",
+    "SendWithUnmatchedTaxes": "Enviar con impuestos sin casar",
+    "RowAmountTolerance": "Tolerancia por fila de impuesto",
+    "TotalAmountTolerance": "Tolerancia en las sumas del documento"
   },
   "legal-entity-contact": {
     "RowId": "ID de fila",

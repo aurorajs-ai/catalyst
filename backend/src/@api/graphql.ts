@@ -381,6 +381,9 @@ export interface BusinessPartnerPortalCreateLegalEntityInput {
     administrativeAreaLevel3Id?: Nullable<string>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
+    sendWithUnmatchedTaxes: GraphQLBoolean;
+    rowAmountTolerance: GraphQLFloat;
+    totalAmountTolerance: GraphQLFloat;
     isActive: GraphQLBoolean;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
@@ -404,6 +407,9 @@ export interface BusinessPartnerPortalUpdateLegalEntityByIdInput {
     administrativeAreaLevel3Id?: Nullable<string>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
+    sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
+    rowAmountTolerance?: Nullable<GraphQLFloat>;
+    totalAmountTolerance?: Nullable<GraphQLFloat>;
     isActive?: Nullable<GraphQLBoolean>;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
@@ -427,6 +433,9 @@ export interface BusinessPartnerPortalUpdateLegalEntitiesInput {
     administrativeAreaLevel3Id?: Nullable<string>;
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
+    sendWithUnmatchedTaxes?: Nullable<GraphQLBoolean>;
+    rowAmountTolerance?: Nullable<GraphQLFloat>;
+    totalAmountTolerance?: Nullable<GraphQLFloat>;
     isActive?: Nullable<GraphQLBoolean>;
     businessPartnerIds?: Nullable<string[]>;
     meta?: Nullable<JSON>;
@@ -3537,6 +3546,9 @@ export interface BusinessPartnerPortalLegalEntity {
     mailboxAddress?: Nullable<GraphQLString>;
     mailboxCredentials?: Nullable<GraphQLString>;
     isConfigurationComplete: GraphQLBoolean;
+    sendWithUnmatchedTaxes: GraphQLBoolean;
+    rowAmountTolerance: GraphQLFloat;
+    totalAmountTolerance: GraphQLFloat;
     isActive: GraphQLBoolean;
     businessPartners?: Nullable<Nullable<BusinessPartnerPortalBusinessPartner>[]>;
     meta?: Nullable<JSON>;

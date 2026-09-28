@@ -238,6 +238,42 @@ export const getLegalEntityStandaloneColumns = (properties?: {
       cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
     },
     {
+      accessorKey: 'sendWithUnmatchedTaxes',
+      id: 'sendWithUnmatchedTaxes',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.SendWithUnmatchedTaxes') ??
+        'SendWithUnmatchedTaxes',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'rowAmountTolerance',
+      id: 'rowAmountTolerance',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.RowAmountTolerance') ??
+        'RowAmountTolerance',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'totalAmountTolerance',
+      id: 'totalAmountTolerance',
+      size: 100,
+      label: () =>
+        translator?.translate('business-partner-portal.legal-entity.TotalAmountTolerance') ??
+        'TotalAmountTolerance',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'isActive',
       id: 'isActive',
       size: 100,

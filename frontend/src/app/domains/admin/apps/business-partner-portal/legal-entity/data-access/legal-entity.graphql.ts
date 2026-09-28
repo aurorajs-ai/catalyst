@@ -101,6 +101,9 @@ export const businessPartnerPortalLegalEntityFields: TypedDocumentNode<
     }
     mailboxAddress
     isConfigurationComplete
+    sendWithUnmatchedTaxes
+    rowAmountTolerance
+    totalAmountTolerance
     isActive
     businessPartners {
       id

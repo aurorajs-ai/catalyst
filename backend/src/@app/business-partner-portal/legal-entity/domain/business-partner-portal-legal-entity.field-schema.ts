@@ -151,6 +151,23 @@ export const BusinessPartnerPortalLegalEntityFieldSchema: FieldSchema[] = [
     readOnly: true,
   },
   {
+    name: 'sendWithUnmatchedTaxes',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
+    name: 'rowAmountTolerance',
+    type: 'decimal',
+    nullable: false,
+    decimals: [12, 2],
+  },
+  {
+    name: 'totalAmountTolerance',
+    type: 'decimal',
+    nullable: false,
+    decimals: [12, 2],
+  },
+  {
     name: 'isActive',
     type: 'boolean',
     nullable: false,
