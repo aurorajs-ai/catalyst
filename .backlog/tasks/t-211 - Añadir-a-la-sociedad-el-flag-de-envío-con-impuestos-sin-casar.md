@@ -4,7 +4,7 @@ title: Añadir a la sociedad la configuración de validación de impuestos
 status: In Progress
 assignee: []
 created_date: '2026-09-28 12:22'
-updated_date: '2026-09-28 17:58'
+updated_date: '2026-09-28 20:13'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,17 +45,33 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 legal-entity declara sendWithUnmatchedTaxes: boolean, obligatorio, false por defecto, con descripción del motivo
-- [ ] #2 legal-entity declara rowAmountTolerance y totalAmountTolerance: decimales obligatorios, importe absoluto en la moneda de la factura, con valor por defecto (propuesta: 0.02 por fila y 0.10 para las sumas)
-- [ ] #3 La ficha de la sociedad muestra y deja editar los tres campos, con traducción en en y es
-- [ ] #4 Los ficheros .origin de la regeneración están conciliados y isConfigurationComplete (BR-BPP-LEGAL-ENTITY-001) sigue funcionando
-- [ ] #5 La migración está generada y pnpm db:check pasa
+- [x] #1 legal-entity declara sendWithUnmatchedTaxes: boolean, obligatorio, false por defecto, con descripción del motivo
+- [x] #2 legal-entity declara rowAmountTolerance y totalAmountTolerance: decimales obligatorios, importe absoluto en la moneda de la factura, con valor por defecto (propuesta: 0.02 por fila y 0.10 para las sumas)
+- [x] #3 La ficha de la sociedad muestra y deja editar los tres campos, con traducción en en y es
+- [x] #4 Los ficheros .origin de la regeneración están conciliados y isConfigurationComplete (BR-BPP-LEGAL-ENTITY-001) sigue funcionando
+- [x] #5 La migración está generada y pnpm db:check pasa
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-211):
+- #1 y #2: cliter/business-partner-portal/legal-entity.aurora.yaml declara sendWithUnmatchedTaxes (boolean, nullable false, default false) y rowAmountTolerance / totalAmountTolerance (decimal 12,2, nullable false, default 0.02 y 0.1), con descripción.
+- #3: legal-entity-form.component.ts muestra un switch y dos campos numéricos (paso 0.01); el alta arranca con 0.02 y 0.1. Claves en en.json y es.json. Build de producción del frontend correcto.
+- #4: sin ficheros .origin pendientes; handlers de create y update-by-id sin cambios; vitest de legal-entity: 7 ficheros, 32 tests en verde.
+- #5: migración 20260928180901_add-legal-entity-tax-tolerance-fields (tres ADD COLUMN con default); pnpm db:check sin drift.
+
+Cambio en el generador (packages/cli, revisión humana): getDefaultValue entrecomilla el default de un decimal (Drizzle numeric solo acepta string) y getPickModelDefault emite el defaultValue numérico en el modelo del formulario. Tests nuevos en property-mappers.test.ts y property-pick-model.test.ts; pnpm cli:test: 3425 en verde, lint sin errores.
+
+Revisión: dos jueces judgment-day y /code-review medium; dos hallazgos verificados y corregidos (default numérico en el formulario, clave i18n Contacts sobrante), re-juicio limpio.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/343
+<!-- SECTION:NOTES:END -->
