@@ -127,7 +127,7 @@ export const auroraDrizzleSchema = {
  * names a different bounded context — cross-referenced against
  * `backend/src/@config/drizzle/aurora-drizzle-schema.spec.ts`'s
  * `CROSS_BC_INVENTORY`, which pins the count and shape measured at the time
- * of this change (14 tables, 21 entries, of which `hubApp.accounts` is the one
+ * of this change (15 tables, 23 entries, of which `hubApp.accounts` is the one
  * the generator adds rather than a human — the runtime failure T-4.1 measured)
  * and is expected to grow as new cross-BC relations are declared and generated.
  */

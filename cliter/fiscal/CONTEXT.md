@@ -65,7 +65,8 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
 ### Aggregate Roots
 
 - `FiscalTaxGroup` — catálogo independiente
-- `FiscalTax` — catálogo independiente, con relaciones hacia `taxGroup`, `country` y `positions`
+- `FiscalTax` — catálogo independiente, con relaciones hacia `taxGroup`, `country`,
+  `administrativeAreaLevel1` y `positions`
 - `FiscalPosition` — catálogo independiente
 - `FiscalTaxPosition` — pivot m2m entre `FiscalTax` y `FiscalPosition`, sin FK real
   (`avoidConstraint: true` en ambas claves)
@@ -78,8 +79,10 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
 
 ### Excluded Operations
 
-Los cuatro módulos excluyen las mismas operaciones avanzadas: `count`, `createBatch`, `getRaw`, `max`,
-`min`, `sum`, `updateAndIncrement`, `upsert`.
+Los tres catálogos (`tax-group`, `tax`, `position`) excluyen las mismas operaciones avanzadas:
+`count`, `createBatch`, `getRaw`, `max`, `min`, `sum`, `updateAndIncrement`, `upsert`. El pivot
+`tax-position` excluye esa misma lista SIN `createBatch` (`count`, `getRaw`, `max`, `min`, `sum`,
+`updateAndIncrement`, `upsert`), siguiendo el canon de `iam/role`.
 
 ## Origin
 

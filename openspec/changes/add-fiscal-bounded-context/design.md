@@ -97,9 +97,11 @@ Check index-name uniqueness in the SQL (`uniq -c`), then `pnpm db:check` must be
 
 ### D7 — Counting invariants updated, not loosened (HR-BRIDGES-002)
 - `aurora-drizzle-schema.spec.ts`: add `fiscalSchema` (and its relations import) to the per-BC list;
-  add the entry `{ crossBc: [{ label: 'country', targetKey: 'commonCountry' }], ownRelations:
-  fiscalRelations.fiscalTax, tableKey: 'fiscalTax' }` to `CROSS_BC_INVENTORY`; pin 15 tables / 22
-  entries and update the comments that state the counts.
+  add the entry `{ crossBc: [{ label: 'country', targetKey: 'commonCountry' }, { label:
+  'administrativeAreaLevel1', targetKey: 'commonAdministrativeAreaLevel1' }], ownRelations:
+  fiscalRelations.fiscalTax, tableKey: 'fiscalTax' }` to `CROSS_BC_INVENTORY`; pin 15 tables / 23
+  entries (`fiscalTax` carries both the `country` and, per D10, the `administrativeAreaLevel1`
+  cross-BC relation) and update the comments that state the counts.
 - `aurora-field-schemas.spec.ts`: 71 − 1 (`BusinessPartnerPortalOperationType`) + 4 (`FiscalTaxGroup`,
   `FiscalTax`, `FiscalPosition`, `FiscalTaxPosition`) = 74, measured after generation.
 The relation to `common/country` is the declarative exception E1/E2 of HR-BRIDGES-002; no port.

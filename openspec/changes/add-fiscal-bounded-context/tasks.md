@@ -26,7 +26,7 @@
 - [x] 4.2 Generate `fiscal/position` back and front; reconcile any `.origin` file one file at a time (relevance first); keep the first-generated `backend/src/@api/fiscal/fiscal.seeder.ts` if a re-proposal appears
 - [x] 4.3 Generate `fiscal/tax` back and front (emits the `tax-position` pivot); verify `crossBcRelations` in `aurora-drizzle-schema.ts` gained `fiscalTax.country → commonCountry` and `aurora-field-schemas.ts` registers `FiscalTaxGroup`, `FiscalTax`, `FiscalPosition`, `FiscalTaxPosition`
 - [x] 4.4 Regenerate GraphQL types (`pnpm back:graphql:types`, `pnpm front:graphql:types`); verify `graphql.ts` and `aurora.types.ts` contain `FiscalTax` and no `OperationType`
-- [x] 4.5 BC-scope blind-spot check after the last generate: `fiscal.seed.ts` has one permission block per module (`fiscal.access`, `fiscal.taxGroup.*`, `fiscal.tax.*`, `fiscal.position.*`) with no duplicated `name` inside the `permissions` array; `fiscal.navigation.ts` has the three entries with unique ids; `fiscal-icons.providers.ts` has the three icons; `git status` shows no change to `business-partner-portal.seed.ts`/`.navigation.ts`/`-icons.providers.ts` beyond task 2
+- [x] 4.5 BC-scope blind-spot check after the last generate: `fiscal.seed.ts` has one permission block per module INCLUDING THE PIVOT (`fiscal.access`, `fiscal.taxGroup.*`, `fiscal.tax.*`, `fiscal.position.*`, `fiscal.taxPosition.*` — 25 permissions in total) with no duplicated `name` inside the `permissions` array; `fiscal.navigation.ts` has the three entries with unique ids; `fiscal-icons.providers.ts` has the three icons; `git status` shows no change to `business-partner-portal.seed.ts`/`.navigation.ts`/`-icons.providers.ts` beyond task 2
 - [x] 4.6 Add the null-guard for `countryOptions` in the generated `tax-form.component.ts` inside `/* #region customizations */`, mirroring `legal-entity-form.component.ts`; verify the form compiles and a country with `name = null` renders without error
 - [x] 4.7 Verify `catalyst origin list` is empty and no `*.origin.*` file remains
 
@@ -65,7 +65,7 @@
 
 ## 10. Review gates
 
-- [ ] 10.1 SPEC CONFORMITY — in FRESH context, not the implementer, read-only verifier (Read/Grep/Glob + scoped Bash tests): walk every requirement and scenario of `specs/fiscal-modules/spec.md` and classify each as implemented, partial or missing with evidence (file:line and covering test or command output); ticked boxes are not evidence; any partial/missing item returns to implementation before 10.2
+- [x] 10.1 SPEC CONFORMITY — in FRESH context, not the implementer, read-only verifier (Read/Grep/Glob + scoped Bash tests): walk every requirement and scenario of `specs/fiscal-modules/spec.md` and classify each as implemented, partial or missing with evidence (file:line and covering test or command output); ticked boxes are not evidence; any partial/missing item returns to implementation before 10.2
 - [ ] 10.2 `/security-review` over the change's diff in FRESH context (new guarded endpoints, seeded permissions, dropped table); fix confirmed findings before 10.3
 - [ ] 10.3 FINAL verification — `judgment-day` with two blind judges in FRESH context (authorization and data boundary touched): orchestrator verifies every severe finding, fix, one scoped re-judge; each judge answers for any test touched whether it would fail if the logic broke
 
