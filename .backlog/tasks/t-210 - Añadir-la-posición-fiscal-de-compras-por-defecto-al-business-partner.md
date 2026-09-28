@@ -1,9 +1,10 @@
 ---
 id: T-210
 title: Añadir la posición fiscal de compras por defecto al business partner
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-28 10:13'
+updated_date: '2026-09-28 21:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -42,11 +43,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 business-partner declara purchasesFiscalPositionId: many-to-one nullable a business-partner-portal/fiscal-position, con índice
-- [ ] #2 La ficha y el listado del proveedor muestran la posición fiscal de compras y el formulario la deja elegir o vaciar
-- [ ] #3 La sincronización de proveedores desde SAP no escribe ni borra purchasesFiscalPositionId
-- [ ] #4 Los ficheros .origin de la regeneración están conciliados y la provisión del IamTenant hijo (BR-BPP-001) sigue funcionando
-- [ ] #5 La migración está generada y pnpm db:check pasa
+- [ ] #1 La ficha y el listado del proveedor muestran la posición fiscal de compras y el formulario la deja elegir o vaciar
+- [ ] #2 La sincronización de proveedores desde SAP no escribe ni borra purchasesFiscalPositionId
+- [ ] #3 Los ficheros .origin de la regeneración están conciliados y la provisión del IamTenant hijo (BR-BPP-001) sigue funcionando
+- [ ] #4 La migración está generada y pnpm db:check pasa
+- [ ] #5 business-partner declara purchasesFiscalPositionId: many-to-one nullable a fiscal/position (el módulo que creó T-124; business-partner-portal/fiscal-position no existe), con índice
 <!-- AC:END -->
 
 ## Definition of Done
