@@ -4,9 +4,9 @@
  */
 import { businessPartnerPortalBusinessPartnerLegalEntityTable } from '@app/business-partner-portal/business-partner-legal-entity/index.js';
 import { businessPartnerPortalBusinessPartnerTable } from '@app/business-partner-portal/business-partner/index.js';
+import { businessPartnerPortalFiscalPositionTable } from '@app/business-partner-portal/fiscal-position/index.js';
 import { businessPartnerPortalLegalEntityContactTable } from '@app/business-partner-portal/legal-entity-contact/index.js';
 import { businessPartnerPortalLegalEntityTable } from '@app/business-partner-portal/legal-entity/index.js';
-import { businessPartnerPortalOperationTypeTable } from '@app/business-partner-portal/operation-type/index.js';
 import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-portal/partner-contact/index.js';
 import { businessPartnerPortalPaymentCollectionModeTable } from '@app/business-partner-portal/payment-collection-mode/index.js';
 import { businessPartnerPortalPaymentModeTable } from '@app/business-partner-portal/payment-mode/index.js';
@@ -15,6 +15,8 @@ import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business
 import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header/index.js';
 import { businessPartnerPortalSalesInvoicePositionTable } from '@app/business-partner-portal/sales-invoice-position/index.js';
 import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
+import { businessPartnerPortalTaxFiscalPositionTable } from '@app/business-partner-portal/tax-fiscal-position/index.js';
+import { businessPartnerPortalTaxTable } from '@app/business-partner-portal/tax/index.js';
 import { defineRelations } from 'drizzle-orm';
 
 export const businessPartnerPortalSchema = {
@@ -28,10 +30,12 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalSalesInvoiceHeader: businessPartnerPortalSalesInvoiceHeaderTable,
   businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
   businessPartnerPortalLegalEntity: businessPartnerPortalLegalEntityTable,
-  businessPartnerPortalOperationType: businessPartnerPortalOperationTypeTable,
   businessPartnerPortalBusinessPartnerLegalEntity:
     businessPartnerPortalBusinessPartnerLegalEntityTable,
   businessPartnerPortalLegalEntityContact: businessPartnerPortalLegalEntityContactTable,
+  businessPartnerPortalTax: businessPartnerPortalTaxTable,
+  businessPartnerPortalFiscalPosition: businessPartnerPortalFiscalPositionTable,
+  businessPartnerPortalTaxFiscalPosition: businessPartnerPortalTaxFiscalPositionTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -131,7 +135,6 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       ),
     }),
   },
-  businessPartnerPortalOperationType: {},
   businessPartnerPortalLegalEntityContact: {
     legalEntity: r.one.businessPartnerPortalLegalEntity({
       from: r.businessPartnerPortalLegalEntityContact.legalEntityId,
@@ -146,6 +149,25 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     legalEntity: r.one.businessPartnerPortalLegalEntity({
       from: r.businessPartnerPortalBusinessPartnerLegalEntity.legalEntityId,
       to: r.businessPartnerPortalLegalEntity.id,
+    }),
+  },
+  businessPartnerPortalTax: {
+    fiscalPositions: r.many.businessPartnerPortalFiscalPosition({
+      from: r.businessPartnerPortalTax.id.through(r.businessPartnerPortalTaxFiscalPosition.taxId),
+      to: r.businessPartnerPortalFiscalPosition.id.through(
+        r.businessPartnerPortalTaxFiscalPosition.fiscalPositionId,
+      ),
+    }),
+  },
+  businessPartnerPortalFiscalPosition: {},
+  businessPartnerPortalTaxFiscalPosition: {
+    tax: r.one.businessPartnerPortalTax({
+      from: r.businessPartnerPortalTaxFiscalPosition.taxId,
+      to: r.businessPartnerPortalTax.id,
+    }),
+    fiscalPosition: r.one.businessPartnerPortalFiscalPosition({
+      from: r.businessPartnerPortalTaxFiscalPosition.fiscalPositionId,
+      to: r.businessPartnerPortalFiscalPosition.id,
     }),
   },
 }));

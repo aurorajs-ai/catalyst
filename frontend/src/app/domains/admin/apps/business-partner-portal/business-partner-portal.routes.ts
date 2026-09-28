@@ -8,17 +8,17 @@ import {
   businessPartnerListResolver,
   businessPartnerNewResolver,
 } from './business-partner/data-access';
+import {
+  fiscalPositionDetailResolver,
+  fiscalPositionListResolver,
+  fiscalPositionNewResolver,
+} from './fiscal-position/data-access';
 import { legalEntityContactListResolver } from './legal-entity-contact/data-access';
 import {
   legalEntityDetailResolver,
   legalEntityListResolver,
   legalEntityNewResolver,
 } from './legal-entity/data-access';
-import {
-  operationTypeDetailResolver,
-  operationTypeListResolver,
-  operationTypeNewResolver,
-} from './operation-type/data-access';
 import {
   paymentCollectionModeDetailResolver,
   paymentCollectionModeListResolver,
@@ -44,6 +44,7 @@ import {
   supplierDocumentListResolver,
   supplierDocumentNewResolver,
 } from './supplier-document/data-access';
+import { taxDetailResolver, taxListResolver, taxNewResolver } from './tax/data-access';
 
 export const businessPartnerPortalRoutes: Routes = [
   {
@@ -175,26 +176,43 @@ export const businessPartnerPortalRoutes: Routes = [
     resolve: { item: legalEntityDetailResolver },
   },
   {
-    path: 'operation-type',
-    loadComponent: () => import('./operation-type/features/operation-type-list.component'),
-    resolve: { pagination: operationTypeListResolver },
-  },
-  {
-    path: 'operation-type/new',
-    loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: operationTypeNewResolver },
-  },
-  {
-    path: 'operation-type/edit/:id',
-    loadComponent: () => import('./operation-type/features/operation-type-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: operationTypeDetailResolver },
-  },
-  {
     path: 'legal-entity-contact',
     loadComponent: () =>
       import('./legal-entity-contact/features/legal-entity-contact-list.component'),
     resolve: { pagination: legalEntityContactListResolver },
+  },
+  {
+    path: 'tax',
+    loadComponent: () => import('./tax/features/tax-list.component'),
+    resolve: { pagination: taxListResolver },
+  },
+  {
+    path: 'tax/new',
+    loadComponent: () => import('./tax/features/tax-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: taxNewResolver },
+  },
+  {
+    path: 'tax/edit/:id',
+    loadComponent: () => import('./tax/features/tax-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: taxDetailResolver },
+  },
+  {
+    path: 'fiscal-position',
+    loadComponent: () => import('./fiscal-position/features/fiscal-position-list.component'),
+    resolve: { pagination: fiscalPositionListResolver },
+  },
+  {
+    path: 'fiscal-position/new',
+    loadComponent: () => import('./fiscal-position/features/fiscal-position-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: fiscalPositionNewResolver },
+  },
+  {
+    path: 'fiscal-position/edit/:id',
+    loadComponent: () => import('./fiscal-position/features/fiscal-position-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: fiscalPositionDetailResolver },
   },
 ];

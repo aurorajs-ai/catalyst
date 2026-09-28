@@ -10,6 +10,7 @@ import {
   lucideFileText,
   lucideGlobe,
   lucideLandmark,
+  lucidePercent,
   lucideReceipt,
   lucideSettings,
 } from '@ng-icons/lucide';
@@ -22,6 +23,7 @@ export const businessPartnerPortalIcons = {
   lucideFileText,
   lucideGlobe,
   lucideLandmark,
+  lucidePercent,
   lucideReceipt,
   lucideSettings,
 };

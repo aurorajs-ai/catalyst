@@ -1,0 +1,118 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/tax.aurora.yaml
+ */
+import { BusinessPartnerPortalFiscalPositionFieldSchema } from '@app/business-partner-portal/fiscal-position/domain/index.js';
+import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for BusinessPartnerPortalTax, derived from cliter/business-partner-portal/tax.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const BusinessPartnerPortalTaxFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'externalId',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'code',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 64,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'name',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 128,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'percentage',
+    type: 'decimal',
+    nullable: false,
+    decimals: [5, 2],
+  },
+  {
+    name: 'taxGroup',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 32,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'category',
+    type: 'enum',
+    nullable: false,
+    enumOptions: [
+      'STANDARD_VAT',
+      'EXEMPT_VAT',
+      'INTRA_COMMUNITY',
+      'REVERSE_CHARGE',
+      'EQUIVALENCE_SURCHARGE',
+      'WITHHOLDING',
+      'RENTAL_WITHHOLDING',
+      'PASS_THROUGH',
+      'EXPORT',
+      'EU_CONSUMER_VAT',
+      'IMPORT_CUSTOMS',
+      'IMPORT_SERVICES',
+      'IMPORT_PENDING_CUSTOMS',
+      'AGRICULTURE',
+    ],
+  },
+  {
+    name: 'scope',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['PURCHASES', 'SALES'],
+  },
+  {
+    name: 'countryId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'country',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => CommonCountryFieldSchema,
+  },
+  {
+    name: 'fiscalPositions',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalFiscalPositionFieldSchema,
+  },
+  {
+    name: 'isActive',
+    type: 'boolean',
+    nullable: false,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];

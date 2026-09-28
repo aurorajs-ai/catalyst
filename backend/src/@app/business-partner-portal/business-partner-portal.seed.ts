@@ -413,45 +413,6 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.legalEntity */
 
-  /* #region businessPartnerPortal.operationType */
-  {
-    id: '9d03fa56-3999-50a0-ac07-4122d2fab626',
-    name: 'businessPartnerPortal.operationType.access',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  {
-    id: 'd2394242-c30f-50de-afb8-da8e035e107d',
-    name: 'businessPartnerPortal.operationType.get',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  {
-    id: 'f01350dc-8fad-5b83-8650-ed8c0be74eab',
-    name: 'businessPartnerPortal.operationType.create',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  {
-    id: '9dcf045a-fecd-5e33-8eff-6167463609cb',
-    name: 'businessPartnerPortal.operationType.update',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  {
-    id: '8269c541-4a52-5251-9df7-94ce2133692d',
-    name: 'businessPartnerPortal.operationType.upsert',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  {
-    id: 'c262b62a-0b44-5786-8e92-e82a25c6f66e',
-    name: 'businessPartnerPortal.operationType.delete',
-    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
-    roleIds: [],
-  },
-  /* #endregion businessPartnerPortal.operationType */
-
   /* #region businessPartnerPortal.businessPartnerLegalEntity */
   {
     id: 'bf4546c9-38d2-51a1-bc5c-c592aae6ac7e',
@@ -541,6 +502,123 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.master */
   // #endregion AI customizations
+
+  /* #region businessPartnerPortal.tax */
+  {
+    id: '121c2a20-e4f1-5d4b-93e0-da7880588169',
+    name: 'businessPartnerPortal.tax.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '576c168e-457a-5b63-990d-23575f57a56d',
+    name: 'businessPartnerPortal.tax.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'fefbeb61-6675-5a7c-9c25-eb47d146c0ee',
+    name: 'businessPartnerPortal.tax.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'a519acfd-b26d-5230-81ee-cdfff48086bc',
+    name: 'businessPartnerPortal.tax.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'e414a88e-273b-5011-bfda-28795d6f4422',
+    name: 'businessPartnerPortal.tax.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ef0cffb2-338f-5d32-a727-ebc85e11421e',
+    name: 'businessPartnerPortal.tax.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.tax */
+
+  /* #region businessPartnerPortal.fiscalPosition */
+  {
+    id: 'df3d5480-e96d-5bd2-86f6-9a19090d8c80',
+    name: 'businessPartnerPortal.fiscalPosition.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'dd637847-5de0-5021-9374-c1d04c016774',
+    name: 'businessPartnerPortal.fiscalPosition.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'ab2303f3-afeb-545a-9873-4efc61add03f',
+    name: 'businessPartnerPortal.fiscalPosition.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'befda5a6-13b9-5fe3-a9c9-eb8a9266ad65',
+    name: 'businessPartnerPortal.fiscalPosition.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '33bc33b1-be37-5aa7-a4f8-b5d286711d39',
+    name: 'businessPartnerPortal.fiscalPosition.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'fe8951c8-a53a-5acb-b997-12a6918cdf38',
+    name: 'businessPartnerPortal.fiscalPosition.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.fiscalPosition */
+
+  /* #region businessPartnerPortal.taxFiscalPosition */
+  {
+    id: '256cc6d4-2d0f-55ba-b8e9-ac252ca6b92e',
+    name: 'businessPartnerPortal.taxFiscalPosition.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '248f348c-aaa7-5acf-b7f4-70133770cc75',
+    name: 'businessPartnerPortal.taxFiscalPosition.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '562dcc32-03ca-50f4-a1b2-7db92f564bf7',
+    name: 'businessPartnerPortal.taxFiscalPosition.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '4a9ac35d-5654-57b4-ac52-7f65a4929778',
+    name: 'businessPartnerPortal.taxFiscalPosition.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c70611bc-8fb3-55d6-92d2-5a6e1005951c',
+    name: 'businessPartnerPortal.taxFiscalPosition.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'cc25c2bf-1fbd-5fc7-bd56-c388da68faac',
+    name: 'businessPartnerPortal.taxFiscalPosition.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.taxFiscalPosition */
 ];
 
 export const keyValues = [

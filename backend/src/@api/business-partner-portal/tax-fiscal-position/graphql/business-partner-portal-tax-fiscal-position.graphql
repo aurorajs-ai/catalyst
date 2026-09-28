@@ -1,0 +1,78 @@
+# @aurora-catalyst-generated
+# @source cliter/business-partner-portal/tax-fiscal-position.aurora.yaml
+
+type BusinessPartnerPortalTaxFiscalPosition {
+  taxId: ID!
+  tax: BusinessPartnerPortalTax
+  fiscalPositionId: ID!
+  fiscalPosition: BusinessPartnerPortalFiscalPosition
+}
+
+input BusinessPartnerPortalCreateTaxFiscalPositionInput {
+  taxId: ID!
+  fiscalPositionId: ID!
+}
+
+input BusinessPartnerPortalUpdateTaxFiscalPositionByIdInput {
+  taxId: ID!
+  fiscalPositionId: ID!
+}
+
+input BusinessPartnerPortalUpdateTaxesFiscalPositionsInput {
+  taxId: ID
+  fiscalPositionId: ID
+}
+type Query {
+  businessPartnerPortalFindTaxFiscalPosition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalTaxFiscalPosition
+
+  businessPartnerPortalFindTaxFiscalPositionById(
+    taxId: ID
+    fiscalPositionId: ID
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalTaxFiscalPosition
+
+  businessPartnerPortalGetTaxesFiscalPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalTaxFiscalPosition]!
+
+  businessPartnerPortalPaginateTaxesFiscalPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  businessPartnerPortalCreateTaxFiscalPosition(
+    payload: BusinessPartnerPortalCreateTaxFiscalPositionInput!
+  ): BusinessPartnerPortalTaxFiscalPosition
+
+  businessPartnerPortalCreateTaxesFiscalPositions(
+    payload: [BusinessPartnerPortalCreateTaxFiscalPositionInput]!
+  ): Boolean!
+
+  businessPartnerPortalUpdateTaxFiscalPositionById(
+    payload: BusinessPartnerPortalUpdateTaxFiscalPositionByIdInput!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalTaxFiscalPosition
+
+  businessPartnerPortalUpdateTaxesFiscalPositions(
+    payload: BusinessPartnerPortalUpdateTaxesFiscalPositionsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalTaxFiscalPosition]!
+
+  businessPartnerPortalDeleteTaxFiscalPositionById(
+    taxId: ID!
+    fiscalPositionId: ID!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalTaxFiscalPosition
+
+  businessPartnerPortalDeleteTaxesFiscalPositions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalTaxFiscalPosition]!
+}

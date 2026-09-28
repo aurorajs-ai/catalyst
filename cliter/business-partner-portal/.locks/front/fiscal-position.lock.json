@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:7094e4deb307b52cca164ec5733550b24703e448",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/fiscal-position.columns.ts"
+    },
+    {
+      "integrity": "sha1:7a55df02e90f6ed39bdf5ee5bbcf3d9da61737cd",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/data-access/fiscal-position.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:f77852f25daa2b5ebcbcf61928768e067430f9da",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/data-access/fiscal-position.graphql.ts"
+    },
+    {
+      "integrity": "sha1:3437e12b0d0788c90ff7056e3d9bdfe0325a011e",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/data-access/fiscal-position.list-config.ts"
+    },
+    {
+      "integrity": "sha1:8a4717bfd33acfbe4e75573aad9594f32189e62a",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/data-access/fiscal-position.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:f20c0122c7432d51e967053c10e93aacd8cc6069",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:94a81a0af757f336b88a383551bed09fdbb0a9c9",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/features/fiscal-position-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:87d7154af34d8ff597f64e07472fbd640e283cfd",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/features/fiscal-position-form.component.ts"
+    },
+    {
+      "integrity": "sha1:f3f452dc863c0c6ebfd103725774244c0c3b9dfe",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/features/fiscal-position-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:94b9156067b0177c3e0011b8567230614e53b26d",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/features/fiscal-position-list.component.ts"
+    },
+    {
+      "integrity": "sha1:7e35963d01d3a727e53f4af49cb1e14960cd42be",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/features/index.ts"
+    },
+    {
+      "integrity": "sha1:8d0a335270d60b62eb75b9227fc36070aee68bad",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/fiscal-position/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

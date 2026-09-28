@@ -47,7 +47,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **14 tables, 21
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **15 tables, 22
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -151,6 +151,11 @@ const CROSS_BC_INVENTORY: {
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
     tableKey: 'businessPartnerPortalLegalEntity',
   },
+  {
+    crossBc: [{ label: 'country', targetKey: 'commonCountry' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalTax,
+    tableKey: 'businessPartnerPortalTax',
+  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -235,13 +240,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // when legal-entity was first generated. 18 -> 21 adds
   // `administrativeAreaLevel1/2/3 -> commonAdministrativeAreaLevel1/2/3`, wired
   // once common/administrative-area-level-1/2/3 were generated (T-180) and
-  // legal-entity's bare id columns were turned into real relationships. The
-  // count is pinned so a FURTHER change has to be deliberate, not so it can
-  // never move.
-  it('pins the TOTAL cross-BC entry count at 21 across 14 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(14);
+  // legal-entity's bare id columns were turned into real relationships. 21 ->
+  // 22 across 14 -> 15 tables adds `businessPartnerPortalTax.country ->
+  // commonCountry`, generated when tax was first generated. The count is
+  // pinned so a FURTHER change has to be deliberate, not so it can never move.
+  it('pins the TOTAL cross-BC entry count at 22 across 15 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(15);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(21);
+    expect(totalEntries).toBe(22);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

@@ -77,7 +77,6 @@
   "Members": "Miembros",
   "Migrations": "Migraciones",
   "OAuth": "OAuth",
-  "OperationTypes": "Tipos de operación",
   "Overview": "Resumen",
   "PartnerContacts": "Contactos de partner",
   "PaymentCollectionModes": "Modos de cobro",
@@ -140,5 +139,7 @@
   "Triage": "Bandeja de triaje",
   "Users": "Usuarios",
   "WatchlistItems": "Lista de vigilancia",
-  "LegalEntityContacts": "Contactos de sociedad"
+  "LegalEntityContacts": "Contactos de sociedad",
+  "Taxes": "Impuestos",
+  "FiscalPositions": "Posiciones fiscales"
 }

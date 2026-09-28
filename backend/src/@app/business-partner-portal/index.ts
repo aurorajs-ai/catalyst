@@ -9,6 +9,11 @@ import {
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
 } from './business-partner/index.js';
 import {
+  BusinessPartnerPortalDrizzleFiscalPositionRepository,
+  BusinessPartnerPortalFiscalPositionHandlers,
+  BusinessPartnerPortalFiscalPositionServices,
+} from './fiscal-position/index.js';
+import {
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
   BusinessPartnerPortalLegalEntityContactHandlers,
   BusinessPartnerPortalLegalEntityContactServices,
@@ -18,11 +23,6 @@ import {
   BusinessPartnerPortalLegalEntityHandlers,
   BusinessPartnerPortalLegalEntityServices,
 } from './legal-entity/index.js';
-import {
-  BusinessPartnerPortalDrizzleOperationTypeRepository,
-  BusinessPartnerPortalOperationTypeHandlers,
-  BusinessPartnerPortalOperationTypeServices,
-} from './operation-type/index.js';
 import {
   BusinessPartnerPortalDrizzlePartnerContactRepository,
   BusinessPartnerPortalPartnerContactHandlers,
@@ -63,6 +63,16 @@ import {
   BusinessPartnerPortalSupplierDocumentHandlers,
   BusinessPartnerPortalSupplierDocumentServices,
 } from './supplier-document/index.js';
+import {
+  BusinessPartnerPortalDrizzleTaxFiscalPositionRepository,
+  BusinessPartnerPortalTaxFiscalPositionHandlers,
+  BusinessPartnerPortalTaxFiscalPositionServices,
+} from './tax-fiscal-position/index.js';
+import {
+  BusinessPartnerPortalDrizzleTaxRepository,
+  BusinessPartnerPortalTaxHandlers,
+  BusinessPartnerPortalTaxServices,
+} from './tax/index.js';
 
 /**
  * @aurora-catalyst-generated
@@ -79,9 +89,11 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalSalesInvoiceHeaderHandlers,
   ...BusinessPartnerPortalSalesInvoicePositionHandlers,
   ...BusinessPartnerPortalLegalEntityHandlers,
-  ...BusinessPartnerPortalOperationTypeHandlers,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityHandlers,
   ...BusinessPartnerPortalLegalEntityContactHandlers,
+  ...BusinessPartnerPortalTaxHandlers,
+  ...BusinessPartnerPortalFiscalPositionHandlers,
+  ...BusinessPartnerPortalTaxFiscalPositionHandlers,
 ];
 export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalPaymentModeServices,
@@ -94,9 +106,11 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalSalesInvoiceHeaderServices,
   ...BusinessPartnerPortalSalesInvoicePositionServices,
   ...BusinessPartnerPortalLegalEntityServices,
-  ...BusinessPartnerPortalOperationTypeServices,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityServices,
   ...BusinessPartnerPortalLegalEntityContactServices,
+  ...BusinessPartnerPortalTaxServices,
+  ...BusinessPartnerPortalFiscalPositionServices,
+  ...BusinessPartnerPortalTaxFiscalPositionServices,
 ];
 export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePaymentModeRepository,
@@ -109,7 +123,9 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository,
   BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
   BusinessPartnerPortalDrizzleLegalEntityRepository,
-  BusinessPartnerPortalDrizzleOperationTypeRepository,
   BusinessPartnerPortalDrizzleBusinessPartnerLegalEntityRepository,
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
+  BusinessPartnerPortalDrizzleTaxRepository,
+  BusinessPartnerPortalDrizzleFiscalPositionRepository,
+  BusinessPartnerPortalDrizzleTaxFiscalPositionRepository,
 ];

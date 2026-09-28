@@ -40,18 +40,6 @@
     "LegalEntities": "Legal Entities",
     "LegalEntityIds": "Legal Entities"
   },
-  "operation-type": {
-    "Code": "Code",
-    "Description": "Description",
-    "IsActive": "Active",
-    "Name": "Name",
-    "NoOperationTypesFound": "No operation types found.",
-    "OperationType": "Operation Type",
-    "OperationTypeDetails": "Operation Type details",
-    "OperationTypeDetailsDescription": "Fill in the operation type information.",
-    "RowId": "Row ID",
-    "Title": "Operation Types"
-  },
   "partner-contact": {
     "Account": "Account",
     "AccountId": "Account",
@@ -389,5 +377,52 @@
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned."
+  },
+  "tax": {
+    "RowId": "Row ID",
+    "Code": "Code",
+    "Name": "Name",
+    "Percentage": "Percentage",
+    "Category": "Category",
+    "CountryId": "Country",
+    "Country": "Country",
+    "IsActive": "Active",
+    "Title": "Taxes",
+    "Tax": "Tax",
+    "TaxDetails": "Tax details",
+    "TaxDetailsDescription": "Fill in the tax information.",
+    "NoTaxesFound": "No taxes found.",
+    "ExternalId": "SAP Tax Code",
+    "TaxGroup": "Tax Group",
+    "FiscalPositions": "Fiscal Positions",
+    "Category.STANDARD_VAT": "Standard VAT",
+    "Category.EXEMPT_VAT": "Exempt VAT",
+    "Category.INTRA_COMMUNITY": "Intra-community",
+    "Category.REVERSE_CHARGE": "Reverse charge",
+    "Category.EQUIVALENCE_SURCHARGE": "Equivalence surcharge",
+    "Category.WITHHOLDING": "Withholding",
+    "Category.RENTAL_WITHHOLDING": "Rental withholding",
+    "Category.PASS_THROUGH": "Pass-through",
+    "Category.EXPORT": "Export",
+    "Category.EU_CONSUMER_VAT": "EU consumer VAT (OSS)",
+    "Category.IMPORT_CUSTOMS": "Import through customs",
+    "Category.IMPORT_SERVICES": "Import of services",
+    "Category.IMPORT_PENDING_CUSTOMS": "Import pending customs",
+    "Category.AGRICULTURE": "Agriculture special regime",
+    "Scope": "Scope",
+    "Scope.PURCHASES": "Purchases",
+    "Scope.SALES": "Sales"
+  },
+  "fiscal-position": {
+    "RowId": "Row ID",
+    "Code": "Code",
+    "Name": "Name",
+    "Description": "Description",
+    "IsActive": "Active",
+    "Title": "Fiscal Positions",
+    "FiscalPosition": "Fiscal Position",
+    "FiscalPositionDetails": "Fiscal Position details",
+    "FiscalPositionDetailsDescription": "Fill in the fiscal position information.",
+    "NoFiscalPositionsFound": "No fiscal positions found."
   }
 }

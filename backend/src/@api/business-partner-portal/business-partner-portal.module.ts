@@ -32,6 +32,10 @@ import {
   BusinessPartnerPortalBusinessPartnerApiResolvers,
 } from './business-partner/index.js';
 import {
+  BusinessPartnerPortalFiscalPositionApiControllers,
+  BusinessPartnerPortalFiscalPositionApiResolvers,
+} from './fiscal-position/index.js';
+import {
   BusinessPartnerPortalLegalEntityContactApiControllers,
   BusinessPartnerPortalLegalEntityContactApiResolvers,
 } from './legal-entity-contact/index.js';
@@ -39,10 +43,6 @@ import {
   BusinessPartnerPortalLegalEntityApiControllers,
   BusinessPartnerPortalLegalEntityApiResolvers,
 } from './legal-entity/index.js';
-import {
-  BusinessPartnerPortalOperationTypeApiControllers,
-  BusinessPartnerPortalOperationTypeApiResolvers,
-} from './operation-type/index.js';
 import {
   BusinessPartnerPortalPartnerContactApiControllers,
   BusinessPartnerPortalPartnerContactApiResolvers,
@@ -75,6 +75,14 @@ import {
   BusinessPartnerPortalSupplierDocumentApiControllers,
   BusinessPartnerPortalSupplierDocumentApiResolvers,
 } from './supplier-document/index.js';
+import {
+  BusinessPartnerPortalTaxFiscalPositionApiControllers,
+  BusinessPartnerPortalTaxFiscalPositionApiResolvers,
+} from './tax-fiscal-position/index.js';
+import {
+  BusinessPartnerPortalTaxApiControllers,
+  BusinessPartnerPortalTaxApiResolvers,
+} from './tax/index.js';
 
 @Module({
   imports: [SharedModule],
@@ -89,9 +97,11 @@ import {
     ...BusinessPartnerPortalSalesInvoiceHeaderApiControllers,
     ...BusinessPartnerPortalSalesInvoicePositionApiControllers,
     ...BusinessPartnerPortalLegalEntityApiControllers,
-    ...BusinessPartnerPortalOperationTypeApiControllers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
     ...BusinessPartnerPortalLegalEntityContactApiControllers,
+    ...BusinessPartnerPortalTaxApiControllers,
+    ...BusinessPartnerPortalFiscalPositionApiControllers,
+    ...BusinessPartnerPortalTaxFiscalPositionApiControllers,
   ],
   providers: [
     BusinessPartnerPortalSeeder,
@@ -112,9 +122,11 @@ import {
     ...BusinessPartnerPortalSalesInvoiceHeaderApiResolvers,
     ...BusinessPartnerPortalSalesInvoicePositionApiResolvers,
     ...BusinessPartnerPortalLegalEntityApiResolvers,
-    ...BusinessPartnerPortalOperationTypeApiResolvers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiResolvers,
     ...BusinessPartnerPortalLegalEntityContactApiResolvers,
+    ...BusinessPartnerPortalTaxApiResolvers,
+    ...BusinessPartnerPortalFiscalPositionApiResolvers,
+    ...BusinessPartnerPortalTaxFiscalPositionApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

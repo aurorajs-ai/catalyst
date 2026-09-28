@@ -1,0 +1,413 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5d7e025b6bc93b2998505a5a3570660829d4ac2e",
+      "path": "backend/src/@app/business-partner-portal/tax/application/create/business-partner-portal-create-tax.handler.ts"
+    },
+    {
+      "integrity": "sha1:79126f00024aa498c2ffc7767d6ba0c1b0b5f0c0",
+      "path": "backend/src/@app/business-partner-portal/tax/application/create/business-partner-portal-create-tax.service.ts"
+    },
+    {
+      "integrity": "sha1:0687623e069846862fa324f5f7da217c77c6b8f6",
+      "path": "backend/src/@app/business-partner-portal/tax/application/delete/business-partner-portal-delete-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:83975a009bac7e44891ee5f064145d27cd6d24ea",
+      "path": "backend/src/@app/business-partner-portal/tax/application/delete/business-partner-portal-delete-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:52a7090f8a92af6587a79c167a55979cf4ca145b",
+      "path": "backend/src/@app/business-partner-portal/tax/application/delete/business-partner-portal-delete-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:9cf9af5a94e80a37265762c4a333b128c532ca7a",
+      "path": "backend/src/@app/business-partner-portal/tax/application/delete/business-partner-portal-delete-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:4b14ff3c7a317557e21c6ffc178577f48efcfa2f",
+      "path": "backend/src/@app/business-partner-portal/tax/application/find/business-partner-portal-find-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:a8983dc273d0fb972e59a8313b41b539e5e5e42d",
+      "path": "backend/src/@app/business-partner-portal/tax/application/find/business-partner-portal-find-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:44922e1c155fe1bca91e9c2a8910090cc39e8d95",
+      "path": "backend/src/@app/business-partner-portal/tax/application/find/business-partner-portal-find-tax.handler.ts"
+    },
+    {
+      "integrity": "sha1:a9f7c1b5f37577cf5d89c26cc00fba6846cc7d6a",
+      "path": "backend/src/@app/business-partner-portal/tax/application/find/business-partner-portal-find-tax.service.ts"
+    },
+    {
+      "integrity": "sha1:f34e532efe6ef283396f2fbbf393a7be96946bbd",
+      "path": "backend/src/@app/business-partner-portal/tax/application/get/business-partner-portal-get-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:089f68bccc5ac7a765d3ac4798fa1123f7465717",
+      "path": "backend/src/@app/business-partner-portal/tax/application/get/business-partner-portal-get-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:a8b996d723e85ff67d8b3c012192af1660ab5f8c",
+      "path": "backend/src/@app/business-partner-portal/tax/application/paginate/business-partner-portal-paginate-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:8812d6dae5f47ed0a5d90390f4a5aec86467cdd2",
+      "path": "backend/src/@app/business-partner-portal/tax/application/paginate/business-partner-portal-paginate-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:dedf2a2102f266bc6c8c4778254b479c5150f460",
+      "path": "backend/src/@app/business-partner-portal/tax/application/update/business-partner-portal-update-tax-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:ef672df2756b1f3f1170cd9d25b00028b5dc5b8d",
+      "path": "backend/src/@app/business-partner-portal/tax/application/update/business-partner-portal-update-tax-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:59464c0839c4f39c0c9ed14f32cac0ec45a85611",
+      "path": "backend/src/@app/business-partner-portal/tax/application/update/business-partner-portal-update-taxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:80800827fd4b6d957f72f121c261629898187126",
+      "path": "backend/src/@app/business-partner-portal/tax/application/update/business-partner-portal-update-taxes.service.ts"
+    },
+    {
+      "integrity": "sha1:85244ce23aa4fa2bbcec68c08783ee7722a9c0ab",
+      "path": "backend/src/@app/business-partner-portal/tax/domain/business-partner-portal-tax.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:67fc79bc84bad7d7c87a680445fa39ea1ffee924",
+      "path": "backend/src/@app/business-partner-portal/tax/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:b0d179b24cf58b0a992ad0ee09e537a0271c9905",
+      "path": "backend/src/@app/business-partner-portal/tax/index.ts"
+    },
+    {
+      "integrity": "sha1:567ae447c0204467d2d87a6676247ee0ff207751",
+      "path": "backend/src/@app/business-partner-portal/tax/infrastructure/drizzle/business-partner-portal-drizzle-tax.repository.ts"
+    },
+    {
+      "integrity": "sha1:004c4980f7285ef2ae36992e06b21b5aa2e78ae8",
+      "path": "backend/src/@app/business-partner-portal/tax/infrastructure/drizzle/business-partner-portal-drizzle-tax.schema.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:b480025c92d005420e80ffe45ff45b84db2a72a4",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-create-tax.controller.ts"
+    },
+    {
+      "integrity": "sha1:9078e8822e75b50e92bc214c820f777870b53f8c",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-delete-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:b7b2a36fa42de17ac52eb0be8db9e03c6d2bd7ea",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-delete-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:066a80a609c4e352aef756835f9003623f39f32b",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-find-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:84438786eb3dd41623a783ec5ddf9a3706d24ac1",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-find-tax.controller.ts"
+    },
+    {
+      "integrity": "sha1:535d55d2a4f7aabd9b23f5b59888b0001c0a0aa6",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-get-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:fb594234c6035664f6faaa87bf643c5aae7500f6",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-paginate-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:2026e0a10521568b08a0b14f0cfea06de4731fde",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-update-tax-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2d8e65478ad0f6e796e25ed9fe690c68d559886b",
+      "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-update-taxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:c7131988baee7c6b807d24657b2b0761525a6cd9",
+      "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-tax.dto.ts"
+    },
+    {
+      "integrity": "sha1:d8a4f463946453edf54183f34fa6e42410b4902b",
+      "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-create-tax.dto.ts"
+    },
+    {
+      "integrity": "sha1:4441f8995c48307243580c7896b1866d693f2401",
+      "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-update-tax-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:50e95641c97d18e600fb580c456bddbb13c1e980",
+      "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-update-taxes.dto.ts"
+    },
+    {
+      "integrity": "sha1:565ac5f7b6d02132b1c435b4e72f5b0c30b31258",
+      "path": "backend/src/@api/business-partner-portal/tax/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:c220f45c067c21d2341410e2d4ea4bb2d7802f92",
+      "path": "backend/src/@api/business-partner-portal/tax/graphql/business-partner-portal-tax.graphql"
+    },
+    {
+      "integrity": "sha1:88f2eaeec2c03c3e63d5820afdc22f45e1e7aabc",
+      "path": "backend/src/@api/business-partner-portal/tax/index.ts"
+    },
+    {
+      "integrity": "sha1:d1960bc302401f7e5a3a4ee459f95de935b7b058",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-create-tax.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8007f90503196669642a6b84bd93984580090034",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-delete-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:afb1021e0458bf26374c393d36187ea44beea038",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-delete-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f17627f4d77fae588ccf8bd4bdd4dcbceb12ce77",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-find-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d5a9c6147879ad868a1298ed6a341c031e77c8c7",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-find-tax.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0d85882a38f3f840c0cc13094625a64c6db95e2c",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-get-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:24925bbf0d6ad4aa546e557bde62385c0fe120cc",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-paginate-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c02c31437cafa00a5ad0951f41fe3c6927e3bd73",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-update-tax-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b6832b9f08f8dc55fbaeb3531e4756ecbde5742c",
+      "path": "backend/src/@api/business-partner-portal/tax/resolvers/business-partner-portal-update-taxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:b09bec16b9de0ca28ce6ce21156ea235e460dee3",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/create/business-partner-portal-create-tax-fiscal-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:1909a5f6bc66b9f6eae26ea1be16c2aef3ae8a29",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/create/business-partner-portal-create-tax-fiscal-position.service.ts"
+    },
+    {
+      "integrity": "sha1:9aef646df31f8b3314cff1d2b4eaf98aa1ae5c5e",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/create/business-partner-portal-create-taxes-fiscal-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:7adeb498ff2ffa00586cf35c098e2e6a15d759db",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/create/business-partner-portal-create-taxes-fiscal-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:9167fc2812bdfcc7a7d7a4a31b43aa03be01aa06",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/delete/business-partner-portal-delete-tax-fiscal-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:bf16470fe923743e58488c9fcab46d1c8edde500",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/delete/business-partner-portal-delete-tax-fiscal-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:a5b8e4f26884e33fe9c5ab52efef389d2e6f01e5",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/delete/business-partner-portal-delete-taxes-fiscal-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:beb70aa5539e9f2c040181624ef2b3bbe6bff647",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/delete/business-partner-portal-delete-taxes-fiscal-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:c24537362f8ffd704ae074359e2ca3c72ad9fc62",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/find/business-partner-portal-find-tax-fiscal-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:fd4308b947dfcc31290af0c2aa4d073bd39f2470",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/find/business-partner-portal-find-tax-fiscal-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:a3ebdba2071481245eeadb94d6b99c24c6e4869e",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/find/business-partner-portal-find-tax-fiscal-position.handler.ts"
+    },
+    {
+      "integrity": "sha1:8112edbd95a2c7dfaa981aa186fc2b0bf73fbbe8",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/find/business-partner-portal-find-tax-fiscal-position.service.ts"
+    },
+    {
+      "integrity": "sha1:bc0396aac3b7af1ed89726ef28910bebb493c01a",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/get/business-partner-portal-get-taxes-fiscal-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:947b2059cbf65ce5b711274550f38eedeabd3f72",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/get/business-partner-portal-get-taxes-fiscal-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:d34863f47316c738fc8af338bbe671f263cdb3b8",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/paginate/business-partner-portal-paginate-taxes-fiscal-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:ea055a3f577fa18986d1e637e721788874e16f91",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/paginate/business-partner-portal-paginate-taxes-fiscal-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:42bbb672ad71c7d24970cec6730ed3b1994e65b3",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/update/business-partner-portal-update-tax-fiscal-position-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:5e313f598e9c70fd8c8dcea5adee98daa7826426",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/update/business-partner-portal-update-tax-fiscal-position-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4f286b72480669d614bce154544ebd3020154620",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/update/business-partner-portal-update-taxes-fiscal-positions.handler.ts"
+    },
+    {
+      "integrity": "sha1:534752648072bf10eb1a904eded92d4c6495768b",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/application/update/business-partner-portal-update-taxes-fiscal-positions.service.ts"
+    },
+    {
+      "integrity": "sha1:877e429e18ee96879cc9ec8147713b4a6b3deba2",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/domain/business-partner-portal-tax-fiscal-position.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:d447581159f0295c89521c633b91e9f8d3b60132",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:88aa0dea3a42f4629035ac16dacc1fb61f4a787d",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/index.ts"
+    },
+    {
+      "integrity": "sha1:a1d60df40af4f590794a9ba02a21dae97254559a",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/infrastructure/drizzle/business-partner-portal-drizzle-tax-fiscal-position.repository.ts"
+    },
+    {
+      "integrity": "sha1:acac4fece0854e8d2a43958354454712d3cab240",
+      "path": "backend/src/@app/business-partner-portal/tax-fiscal-position/infrastructure/drizzle/business-partner-portal-drizzle-tax-fiscal-position.schema.ts"
+    },
+    {
+      "integrity": "sha1:fb325cde1c94a135b13468928c06a387a52a38d9",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-create-tax-fiscal-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:89ce5661bd60c313064c83b462a6081efdb595d4",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-create-taxes-fiscal-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:2c11d6fb809d893a2521608d2c705aab2002157f",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-delete-tax-fiscal-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:abca3ba7d9f69f806839951d823aa9a2419fb760",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-delete-taxes-fiscal-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:623c28170785462973582842157989a89e82533d",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-find-tax-fiscal-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:b346ac60a46c290757f5944fa6e3efabff116100",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-find-tax-fiscal-position.controller.ts"
+    },
+    {
+      "integrity": "sha1:97f210087e755dad0a5369a18b4979e6e4cd2cbb",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-get-taxes-fiscal-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:3d91ab4f1cbce847465c74a5c72d01da09ceac5f",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-paginate-taxes-fiscal-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:a8265db35a898a856c766a4a8d9d5f49447d9e3c",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-update-tax-fiscal-position-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:60b05734e882f73ee4fb4084b144d22e8e2522c9",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/controllers/business-partner-portal-update-taxes-fiscal-positions.controller.ts"
+    },
+    {
+      "integrity": "sha1:719781c255092dd1480a9bc26b482c5437b4451a",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/dto/business-partner-portal-tax-fiscal-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:361c1375e3bf28bff96bbad38c94c16a79e96bc5",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/dto/business-partner-portal-create-tax-fiscal-position.dto.ts"
+    },
+    {
+      "integrity": "sha1:ccac593464121c07edd16d6b9baffdca49bf2d28",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/dto/business-partner-portal-update-tax-fiscal-position-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:efebe1b71df88ab876b26bd1abd30ad7b1c0c7bd",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/dto/business-partner-portal-update-taxes-fiscal-positions.dto.ts"
+    },
+    {
+      "integrity": "sha1:087e1f984c072b00dd98d17b2880e6f5cb5dc311",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:a9afee0ffd16bc32bb4ce767349f7edf2862a1e9",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/graphql/business-partner-portal-tax-fiscal-position.graphql"
+    },
+    {
+      "integrity": "sha1:3dd6391567f087625c8d6bcb90fc94f054fec3ee",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/index.ts"
+    },
+    {
+      "integrity": "sha1:1683509b3ba10f97eef2b938922c160938d2ae60",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-create-tax-fiscal-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:49fcae490e8ef1c752f5f5fe366bb708032c3304",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-create-taxes-fiscal-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3e2edf6e460d91fc7ac595098cf63a79481341c7",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-delete-tax-fiscal-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5df23b308cdf5182926477bef3ea60c47be7fefd",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-delete-taxes-fiscal-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:19d229b2b3b601f04a76e64301e6846db89e7d69",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-find-tax-fiscal-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e41879d59870bb272826857b9ef86c1acf2d5ba9",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-find-tax-fiscal-position.resolver.ts"
+    },
+    {
+      "integrity": "sha1:04fcf948905ee4502b6e882fca60f9278817808d",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-get-taxes-fiscal-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3d665fec22010218863c15aea0694566e66f57e9",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-paginate-taxes-fiscal-positions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:18f466532b5957df6932690b79cf2a4d2880db1b",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-update-tax-fiscal-position-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cc3bca154c6914c24e55a6ef6a4225f82359f075",
+      "path": "backend/src/@api/business-partner-portal/tax-fiscal-position/resolvers/business-partner-portal-update-taxes-fiscal-positions.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

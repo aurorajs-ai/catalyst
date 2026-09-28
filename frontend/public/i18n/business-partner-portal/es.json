@@ -40,18 +40,6 @@
     "LegalEntities": "Sociedades",
     "LegalEntityIds": "Sociedades"
   },
-  "operation-type": {
-    "Code": "Código",
-    "Description": "Descripción",
-    "IsActive": "Activo",
-    "Name": "Nombre",
-    "NoOperationTypesFound": "No se encontraron tipos de operación.",
-    "OperationType": "Tipo de operación",
-    "OperationTypeDetails": "Detalles del tipo de operación",
-    "OperationTypeDetailsDescription": "Completa la información del tipo de operación.",
-    "RowId": "ID de fila",
-    "Title": "Tipos de operación"
-  },
   "partner-contact": {
     "Account": "Cuenta",
     "AccountId": "Cuenta",
@@ -389,5 +377,52 @@
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada."
+  },
+  "tax": {
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "Name": "Nombre",
+    "Percentage": "Porcentaje",
+    "Category": "Categoría",
+    "CountryId": "País",
+    "Country": "País",
+    "IsActive": "Activo",
+    "Category.WITHHOLDING": "Retención",
+    "Title": "Impuestos",
+    "Tax": "Impuesto",
+    "TaxDetails": "Detalle del impuesto",
+    "TaxDetailsDescription": "Rellena la información del impuesto.",
+    "NoTaxesFound": "No se encontraron impuestos.",
+    "ExternalId": "Código de impuesto SAP",
+    "TaxGroup": "Grupo",
+    "FiscalPositions": "Posiciones fiscales",
+    "Category.STANDARD_VAT": "IVA general",
+    "Category.EXEMPT_VAT": "Exento",
+    "Category.INTRA_COMMUNITY": "Intracomunitario",
+    "Category.REVERSE_CHARGE": "Inversión del sujeto pasivo",
+    "Category.EQUIVALENCE_SURCHARGE": "Recargo de equivalencia",
+    "Category.RENTAL_WITHHOLDING": "Retención por alquiler",
+    "Category.PASS_THROUGH": "Suplido",
+    "Category.EXPORT": "Exportación",
+    "Category.EU_CONSUMER_VAT": "IVA del país de destino (OSS)",
+    "Category.IMPORT_CUSTOMS": "Importación con DUA",
+    "Category.IMPORT_SERVICES": "Importación de servicios",
+    "Category.IMPORT_PENDING_CUSTOMS": "Importación pendiente de despacho",
+    "Category.AGRICULTURE": "Régimen especial agrario",
+    "Scope": "Ámbito",
+    "Scope.PURCHASES": "Compras",
+    "Scope.SALES": "Ventas"
+  },
+  "fiscal-position": {
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "Name": "Nombre",
+    "Description": "Descripción",
+    "IsActive": "Activo",
+    "Title": "Posiciones fiscales",
+    "FiscalPosition": "Posición fiscal",
+    "FiscalPositionDetails": "Detalle de la posición fiscal",
+    "FiscalPositionDetailsDescription": "Rellena la información de la posición fiscal.",
+    "NoFiscalPositionsFound": "No se encontraron posiciones fiscales."
   }
 }

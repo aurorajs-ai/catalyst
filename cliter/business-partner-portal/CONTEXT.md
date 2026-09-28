@@ -31,7 +31,8 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD IAG7: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
-| `operation-type`          | BusinessPartnerPortalOperationType           | Catalogo maestro de tipos de operacion (nacional, intracomunitaria, extracomunitaria, ...). Decide que impuestos son elegibles en una factura. Campos: `code` unico, `name`, `description`, `isActive`. Sin relaciones con otros modulos por ahora.                                    |
+| `fiscal-position`         | BusinessPartnerPortalFiscalPosition          | Catalogo maestro de posiciones fiscales (sociedad nacional, intracomunitaria, extracomunitaria, inversion del sujeto pasivo, ...): la relacion fiscal entre la empresa y la contraparte de una factura, que decide su tratamiento fiscal. Decide que impuestos son elegibles en una factura. Campos: `code` unico, `name`, `description`, `isActive`. No declara relaciones propias: el many-to-many lo declara `tax.fiscalPositions` a traves del pivot `tax-fiscal-position`. |
+| `tax`                     | BusinessPartnerPortalTax                     | Catalogo maestro de impuestos que la empresa contabiliza en SAP, cada uno mapeado a su codigo de impuesto SAP via `externalId`, y organizado por pais. NO es un registro legal de los tipos impositivos: refleja los codigos de impuesto ya configurados en el SAP de la empresa. `taxGroup` (varchar libre) dice QUE impuesto es (IVA, IVA_RE, IGIC, IPSI, IRPF, OTHER); `category` (enum de 14 valores: STANDARD_VAT, EXEMPT_VAT, INTRA_COMMUNITY, REVERSE_CHARGE, EQUIVALENCE_SURCHARGE, WITHHOLDING, RENTAL_WITHHOLDING, PASS_THROUGH, EXPORT, EU_CONSUMER_VAT, IMPORT_CUSTOMS, IMPORT_SERVICES, IMPORT_PENDING_CUSTOMS, AGRICULTURE) dice COMO funciona; `scope` (enum PURCHASES/SALES, obligatorio, indice btree) dice en que lado del negocio aplica: exactamente uno por impuesto, como en SAP (campo MWART de T007A). `countryId` es many-to-one hacia `common/country` (sin restriccion FK). `fiscalPositions` es many-to-many hacia `business-partner-portal/fiscal-position` a traves del pivot `tax-fiscal-position`.  |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
 > (`purchase-invoice-header.aurora.yaml`, `sales-invoice-position.aurora.yaml`, etc.), no
@@ -302,13 +303,13 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Uses (imports from)
 
 - **iam/user**: Credenciales de portal para contactos (avoidConstraint: true)
-- **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true).
+- **common/country**: Pais de la direccion legal de `legal-entity` y pais del impuesto de `tax` (avoidConstraint: true).
 - **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true).
 - **common/administrative-area-level-2**: Condados/distritos, mismo modulo y misma relacion.
 - **common/administrative-area-level-3**: Municipios/localidades, mismo modulo y misma relacion.
 
 > Las cuatro dependencias hacia `common/*` (`country` y `administrativeAreaLevel1/2/3`) estan activas
-> en `legal-entity`. `partner-address` sigue en **fase 2**, sin generar.
+> en `legal-entity`; `country` tambien esta activa en `tax`. `partner-address` sigue en **fase 2**, sin generar.
 
 ### Used by (potential consumers)
 

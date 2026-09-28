@@ -1,0 +1,73 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:e5971b58f68e8fc52b49b0f0ec2b1bdb70c76932",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/tax.columns.ts"
+    },
+    {
+      "integrity": "sha1:6a58fc97cc22872a171f7dae9ca8dcc559751c47",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/data-access/tax.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:ec5a47a7f5ef42b6f89a082c7265bedee2faa75c",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/data-access/tax.graphql.ts"
+    },
+    {
+      "integrity": "sha1:ca192db870448aa7828934d67131ea0e8a568b54",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/data-access/tax.list-config.ts"
+    },
+    {
+      "integrity": "sha1:01a8e7e00396119aa26e2c0fea8c14197e12f9c2",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/data-access/tax.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:29dc28e26127e4f2594a17db449735b8e7fb8e2f",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:c52d500dc636dacd7ce44f45e4d014fc3ec92282",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/features/tax-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:6ad60b74164e230cc8fecebf94bb9939ce69685a",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/features/tax-form.component.ts"
+    },
+    {
+      "integrity": "sha1:2a06600b3e5dd701255fffe260fbb1eb482980e7",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/features/tax-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:b6dd2e3e33ce57695fa2991029f3882a919ac8df",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/features/tax-list.component.ts"
+    },
+    {
+      "integrity": "sha1:9488974bbab44555fe656cd09fd021331d9b50ae",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e6f7503684932eb34b88ee0e543f2e699c929144",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax/index.ts"
+    },
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:7021b7896497434de38ae9a62a9fcdeafe645f0b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-fiscal-position/data-access/tax-fiscal-position.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:831acb38bd5f56c71155d6fa1d2f33940dfcc8b8",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-fiscal-position/data-access/tax-fiscal-position.graphql.ts"
+    },
+    {
+      "integrity": "sha1:88b8a9f0baf9f36090d0888a8eb96686422b7394",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-fiscal-position/data-access/tax-fiscal-position.list-config.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
