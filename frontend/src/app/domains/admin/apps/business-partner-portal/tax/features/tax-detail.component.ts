@@ -27,6 +27,7 @@ import {
   type BusinessPartnerPortalFiscalPosition,
   type BusinessPartnerPortalTax,
   type BusinessPartnerPortalTaxFiscalPosition,
+  type BusinessPartnerPortalTaxGroup,
   type CommonCountry,
 } from '@src/src/app/aurora.types';
 import { of } from 'rxjs';
@@ -109,6 +110,7 @@ import { TaxFormComponent } from './tax-form.component';
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
+              [taxGroupOptions]="taxGroupOptions()"
               [countryOptions]="countryOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
@@ -269,6 +271,7 @@ export default class TaxDetailComponent {
     },
   };
 
+  readonly taxGroupOptions = signal<BusinessPartnerPortalTaxGroup[]>([]);
   readonly countryOptions = signal<CommonCountry[]>([]);
 
   // breadcrumb
@@ -281,6 +284,7 @@ export default class TaxDetailComponent {
     const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: BusinessPartnerPortalTax | null;
+          taxGroupOptions?: BusinessPartnerPortalTaxGroup[];
           countryOptions?: CommonCountry[];
         }
       | null
@@ -288,6 +292,7 @@ export default class TaxDetailComponent {
     if (data?.item) {
       this.shell.setInitial(data.item);
     }
+    this.taxGroupOptions.set(data?.taxGroupOptions ?? []);
     this.countryOptions.set(data?.countryOptions ?? []);
     void this.fiscalPositionPivot.init();
   }

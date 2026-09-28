@@ -73,7 +73,7 @@
       "path": "backend/src/@app/business-partner-portal/tax/application/update/business-partner-portal-update-taxes.service.ts"
     },
     {
-      "integrity": "sha1:85244ce23aa4fa2bbcec68c08783ee7722a9c0ab",
+      "integrity": "sha1:c6ca2536bb08903a4703cd9936e54ff8217aea3b",
       "path": "backend/src/@app/business-partner-portal/tax/domain/business-partner-portal-tax.field-schema.ts"
     },
     {
@@ -89,7 +89,7 @@
       "path": "backend/src/@app/business-partner-portal/tax/infrastructure/drizzle/business-partner-portal-drizzle-tax.repository.ts"
     },
     {
-      "integrity": "sha1:004c4980f7285ef2ae36992e06b21b5aa2e78ae8",
+      "integrity": "sha1:68318ab78a243951cd6cbdaf37d970db23735dae",
       "path": "backend/src/@app/business-partner-portal/tax/infrastructure/drizzle/business-partner-portal-drizzle-tax.schema.ts"
     },
     {
@@ -133,19 +133,19 @@
       "path": "backend/src/@api/business-partner-portal/tax/controllers/business-partner-portal-update-taxes.controller.ts"
     },
     {
-      "integrity": "sha1:c7131988baee7c6b807d24657b2b0761525a6cd9",
+      "integrity": "sha1:e373005d5ea4479ed074afce0c7e0910578616a4",
       "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-tax.dto.ts"
     },
     {
-      "integrity": "sha1:d8a4f463946453edf54183f34fa6e42410b4902b",
+      "integrity": "sha1:75adcbb657b60bc7e4e3305195844dfbc61f6964",
       "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-create-tax.dto.ts"
     },
     {
-      "integrity": "sha1:4441f8995c48307243580c7896b1866d693f2401",
+      "integrity": "sha1:c95cd6e7ee49ff30361c65269790b9091bbc16a5",
       "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-update-tax-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:50e95641c97d18e600fb580c456bddbb13c1e980",
+      "integrity": "sha1:e0c9f64bf12d56f76a730377abfbcb65e5b38749",
       "path": "backend/src/@api/business-partner-portal/tax/dto/business-partner-portal-update-taxes.dto.ts"
     },
     {
@@ -153,7 +153,7 @@
       "path": "backend/src/@api/business-partner-portal/tax/dto/index.ts"
     },
     {
-      "integrity": "sha1:c220f45c067c21d2341410e2d4ea4bb2d7802f92",
+      "integrity": "sha1:9e15cfffb39468dd0708010fd3be66f732382252",
       "path": "backend/src/@api/business-partner-portal/tax/graphql/business-partner-portal-tax.graphql"
     },
     {

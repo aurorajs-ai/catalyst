@@ -1002,13 +1002,34 @@ export interface BusinessPartnerPortalUpdateTaxesFiscalPositionsInput {
   fiscalPositionId?: Nullable<string>;
 }
 
+export interface BusinessPartnerPortalCreateTaxGroupInput {
+  id: string;
+  code: GraphQLString;
+  name: GraphQLString;
+  isActive: GraphQLBoolean;
+}
+
+export interface BusinessPartnerPortalUpdateTaxGroupByIdInput {
+  id: string;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface BusinessPartnerPortalUpdateTaxGroupsInput {
+  id?: Nullable<string>;
+  code?: Nullable<GraphQLString>;
+  name?: Nullable<GraphQLString>;
+  isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface BusinessPartnerPortalCreateTaxInput {
   id: string;
   externalId?: Nullable<GraphQLString>;
   code: GraphQLString;
   name: GraphQLString;
   percentage: GraphQLFloat;
-  taxGroup: GraphQLString;
+  taxGroupId: string;
   category: BusinessPartnerPortalTaxCategoryEnum;
   scope: BusinessPartnerPortalTaxScopeEnum;
   countryId: string;
@@ -1022,7 +1043,7 @@ export interface BusinessPartnerPortalUpdateTaxByIdInput {
   code?: Nullable<GraphQLString>;
   name?: Nullable<GraphQLString>;
   percentage?: Nullable<GraphQLFloat>;
-  taxGroup?: Nullable<GraphQLString>;
+  taxGroupId?: Nullable<string>;
   category?: Nullable<BusinessPartnerPortalTaxCategoryEnum>;
   scope?: Nullable<BusinessPartnerPortalTaxScopeEnum>;
   countryId?: Nullable<string>;
@@ -1036,7 +1057,7 @@ export interface BusinessPartnerPortalUpdateTaxesInput {
   code?: Nullable<GraphQLString>;
   name?: Nullable<GraphQLString>;
   percentage?: Nullable<GraphQLFloat>;
-  taxGroup?: Nullable<GraphQLString>;
+  taxGroupId?: Nullable<string>;
   category?: Nullable<BusinessPartnerPortalTaxCategoryEnum>;
   scope?: Nullable<BusinessPartnerPortalTaxScopeEnum>;
   countryId?: Nullable<string>;
@@ -3118,6 +3139,22 @@ export interface IQuery {
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
   ): Pagination | Promise<Pagination>;
+  businessPartnerPortalFindTaxGroup(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup> | Promise<Nullable<BusinessPartnerPortalTaxGroup>>;
+  businessPartnerPortalFindTaxGroupById(
+    id?: Nullable<string>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup> | Promise<Nullable<BusinessPartnerPortalTaxGroup>>;
+  businessPartnerPortalGetTaxGroups(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup>[] | Promise<Nullable<BusinessPartnerPortalTaxGroup>[]>;
+  businessPartnerPortalPaginateTaxGroups(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Pagination | Promise<Pagination>;
   businessPartnerPortalFindTax(
     query?: Nullable<QueryStatementInput>,
     constraint?: Nullable<QueryStatementInput>,
@@ -4531,6 +4568,26 @@ export interface IMutation {
   ):
     | Nullable<BusinessPartnerPortalTaxFiscalPosition>[]
     | Promise<Nullable<BusinessPartnerPortalTaxFiscalPosition>[]>;
+  businessPartnerPortalCreateTaxGroup(
+    payload: BusinessPartnerPortalCreateTaxGroupInput,
+  ): Nullable<BusinessPartnerPortalTaxGroup> | Promise<Nullable<BusinessPartnerPortalTaxGroup>>;
+  businessPartnerPortalUpdateTaxGroupById(
+    payload: BusinessPartnerPortalUpdateTaxGroupByIdInput,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup> | Promise<Nullable<BusinessPartnerPortalTaxGroup>>;
+  businessPartnerPortalUpdateTaxGroups(
+    payload: BusinessPartnerPortalUpdateTaxGroupsInput,
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup>[] | Promise<Nullable<BusinessPartnerPortalTaxGroup>[]>;
+  businessPartnerPortalDeleteTaxGroupById(
+    id: string,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup> | Promise<Nullable<BusinessPartnerPortalTaxGroup>>;
+  businessPartnerPortalDeleteTaxGroups(
+    query?: Nullable<QueryStatementInput>,
+    constraint?: Nullable<QueryStatementInput>,
+  ): Nullable<BusinessPartnerPortalTaxGroup>[] | Promise<Nullable<BusinessPartnerPortalTaxGroup>[]>;
   businessPartnerPortalCreateTax(
     payload: BusinessPartnerPortalCreateTaxInput,
   ): Nullable<BusinessPartnerPortalTax> | Promise<Nullable<BusinessPartnerPortalTax>>;
@@ -5868,6 +5925,17 @@ export interface BusinessPartnerPortalTaxFiscalPosition {
   fiscalPosition?: Nullable<BusinessPartnerPortalFiscalPosition>;
 }
 
+export interface BusinessPartnerPortalTaxGroup {
+  id: string;
+  rowId: GraphQLInt;
+  code: GraphQLString;
+  name: GraphQLString;
+  isActive: GraphQLBoolean;
+  createdAt?: Nullable<GraphQLISODateTime>;
+  updatedAt?: Nullable<GraphQLISODateTime>;
+  deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface BusinessPartnerPortalTax {
   id: string;
   rowId: GraphQLInt;
@@ -5875,7 +5943,8 @@ export interface BusinessPartnerPortalTax {
   code: GraphQLString;
   name: GraphQLString;
   percentage: GraphQLFloat;
-  taxGroup: GraphQLString;
+  taxGroupId: string;
+  taxGroup?: Nullable<BusinessPartnerPortalTaxGroup>;
   category: BusinessPartnerPortalTaxCategoryEnum;
   scope: BusinessPartnerPortalTaxScopeEnum;
   countryId: string;

@@ -40,7 +40,6 @@ export const businessPartnerPortalTaxFiscalPositionFields: TypedDocumentNode<
       code
       name
       percentage
-      taxGroup
       category
       scope
       isActive

@@ -44,6 +44,11 @@ import {
   supplierDocumentListResolver,
   supplierDocumentNewResolver,
 } from './supplier-document/data-access';
+import {
+  taxGroupDetailResolver,
+  taxGroupListResolver,
+  taxGroupNewResolver,
+} from './tax-group/data-access';
 import { taxDetailResolver, taxListResolver, taxNewResolver } from './tax/data-access';
 
 export const businessPartnerPortalRoutes: Routes = [
@@ -214,5 +219,22 @@ export const businessPartnerPortalRoutes: Routes = [
     loadComponent: () => import('./fiscal-position/features/fiscal-position-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: fiscalPositionDetailResolver },
+  },
+  {
+    path: 'tax-group',
+    loadComponent: () => import('./tax-group/features/tax-group-list.component'),
+    resolve: { pagination: taxGroupListResolver },
+  },
+  {
+    path: 'tax-group/new',
+    loadComponent: () => import('./tax-group/features/tax-group-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: taxGroupNewResolver },
+  },
+  {
+    path: 'tax-group/edit/:id',
+    loadComponent: () => import('./tax-group/features/tax-group-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: taxGroupDetailResolver },
   },
 ];

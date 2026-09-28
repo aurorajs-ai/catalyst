@@ -141,5 +141,6 @@
   "WatchlistItems": "Lista de vigilancia",
   "LegalEntityContacts": "Contactos de sociedad",
   "Taxes": "Impuestos",
-  "FiscalPositions": "Posiciones fiscales"
+  "FiscalPositions": "Posiciones fiscales",
+  "TaxGroups": "Grupos de impuesto"
 }

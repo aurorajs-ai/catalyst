@@ -411,7 +411,8 @@
     "Category.AGRICULTURE": "Régimen especial agrario",
     "Scope": "Ámbito",
     "Scope.PURCHASES": "Compras",
-    "Scope.SALES": "Ventas"
+    "Scope.SALES": "Ventas",
+    "TaxGroupId": "Grupo"
   },
   "fiscal-position": {
     "RowId": "ID de fila",
@@ -424,5 +425,16 @@
     "FiscalPositionDetails": "Detalle de la posición fiscal",
     "FiscalPositionDetailsDescription": "Rellena la información de la posición fiscal.",
     "NoFiscalPositionsFound": "No se encontraron posiciones fiscales."
+  },
+  "tax-group": {
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "Name": "Nombre",
+    "IsActive": "Activo",
+    "Title": "Grupos de impuesto",
+    "TaxGroup": "Grupo de impuesto",
+    "TaxGroupDetails": "Detalle del grupo de impuesto",
+    "TaxGroupDetailsDescription": "Rellena la información del grupo de impuesto.",
+    "NoTaxGroupsFound": "No se encontraron grupos de impuesto."
   }
 }

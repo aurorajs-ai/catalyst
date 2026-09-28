@@ -69,6 +69,11 @@ import {
   BusinessPartnerPortalTaxFiscalPositionServices,
 } from './tax-fiscal-position/index.js';
 import {
+  BusinessPartnerPortalDrizzleTaxGroupRepository,
+  BusinessPartnerPortalTaxGroupHandlers,
+  BusinessPartnerPortalTaxGroupServices,
+} from './tax-group/index.js';
+import {
   BusinessPartnerPortalDrizzleTaxRepository,
   BusinessPartnerPortalTaxHandlers,
   BusinessPartnerPortalTaxServices,
@@ -94,6 +99,7 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalTaxHandlers,
   ...BusinessPartnerPortalFiscalPositionHandlers,
   ...BusinessPartnerPortalTaxFiscalPositionHandlers,
+  ...BusinessPartnerPortalTaxGroupHandlers,
 ];
 export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalPaymentModeServices,
@@ -111,6 +117,7 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalTaxServices,
   ...BusinessPartnerPortalFiscalPositionServices,
   ...BusinessPartnerPortalTaxFiscalPositionServices,
+  ...BusinessPartnerPortalTaxGroupServices,
 ];
 export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePaymentModeRepository,
@@ -128,4 +135,5 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleTaxRepository,
   BusinessPartnerPortalDrizzleFiscalPositionRepository,
   BusinessPartnerPortalDrizzleTaxFiscalPositionRepository,
+  BusinessPartnerPortalDrizzleTaxGroupRepository,
 ];

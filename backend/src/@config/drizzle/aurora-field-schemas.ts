@@ -43,6 +43,7 @@ import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/busines
 import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { BusinessPartnerPortalTaxFiscalPositionFieldSchema } from '@app/business-partner-portal/tax-fiscal-position/domain/index.js';
+import { BusinessPartnerPortalTaxGroupFieldSchema } from '@app/business-partner-portal/tax-group/domain/index.js';
 import { BusinessPartnerPortalTaxFieldSchema } from '@app/business-partner-portal/tax/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
@@ -186,4 +187,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalTax: BusinessPartnerPortalTaxFieldSchema,
   BusinessPartnerPortalFiscalPosition: BusinessPartnerPortalFiscalPositionFieldSchema,
   BusinessPartnerPortalTaxFiscalPosition: BusinessPartnerPortalTaxFiscalPositionFieldSchema,
+  BusinessPartnerPortalTaxGroup: BusinessPartnerPortalTaxGroupFieldSchema,
 };

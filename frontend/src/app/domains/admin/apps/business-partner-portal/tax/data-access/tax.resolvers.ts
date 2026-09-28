@@ -12,14 +12,20 @@ import {
   queryPaginate,
   type DataTableData,
 } from '@aurora';
-import { type BusinessPartnerPortalTax, type CommonCountry } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalTax,
+  type BusinessPartnerPortalTaxGroup,
+  type CommonCountry,
+} from '@src/src/app/aurora.types';
 import { forkJoin, map } from 'rxjs';
 import { COUNTRY_LIST_CONFIG } from '../../../common/country';
+import { TAX_GROUP_LIST_CONFIG } from '../../tax-group';
 import { getTaxStandaloneColumns } from '../tax.columns';
 import { TAX_DETAIL_CONFIG } from './tax.detail-config';
 import { TAX_LIST_CONFIG } from './tax.list-config';
 export const taxListResolver: ResolveFn<{
   pagination: DataTableData<BusinessPartnerPortalTax>;
+  taxGroupOptions: BusinessPartnerPortalTaxGroup[];
   countryOptions: CommonCountry[];
 }> = () => {
   const { queryPagination, paginationKey } = TAX_LIST_CONFIG;
@@ -32,24 +38,36 @@ export const taxListResolver: ResolveFn<{
       relations,
     },
   });
+  const taxGroupOptions$ = queryGet(TAX_GROUP_LIST_CONFIG.queryGet, TAX_GROUP_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as BusinessPartnerPortalTaxGroup[]));
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
   }).pipe(map((rows) => rows as CommonCountry[]));
-  return forkJoin({ pagination: pagination$, countryOptions: countryOptions$ });
+  return forkJoin({
+    pagination: pagination$,
+    taxGroupOptions: taxGroupOptions$,
+    countryOptions: countryOptions$,
+  });
 };
 
 export const taxNewResolver: ResolveFn<{
+  taxGroupOptions: BusinessPartnerPortalTaxGroup[];
   countryOptions: CommonCountry[];
 }> = () => {
+  const taxGroupOptions$ = queryGet(TAX_GROUP_LIST_CONFIG.queryGet, TAX_GROUP_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as BusinessPartnerPortalTaxGroup[]));
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
   }).pipe(map((rows) => rows as CommonCountry[]));
-  return forkJoin({ countryOptions: countryOptions$ });
+  return forkJoin({ taxGroupOptions: taxGroupOptions$, countryOptions: countryOptions$ });
 };
 
 export const taxDetailResolver: ResolveFn<
   {
     item: BusinessPartnerPortalTax | null;
+    taxGroupOptions: BusinessPartnerPortalTaxGroup[];
     countryOptions: CommonCountry[];
   } | null
 > = (route) => {
@@ -59,8 +77,15 @@ export const taxDetailResolver: ResolveFn<
   const item$ = queryFindById(queryObject, objectKey, id).pipe(
     map((item) => (item ?? null) as BusinessPartnerPortalTax | null),
   );
+  const taxGroupOptions$ = queryGet(TAX_GROUP_LIST_CONFIG.queryGet, TAX_GROUP_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as BusinessPartnerPortalTaxGroup[]));
   const countryOptions$ = queryGet(COUNTRY_LIST_CONFIG.queryGet, COUNTRY_LIST_CONFIG.getKey, {
     query: { order: buildSortOrder([]) },
   }).pipe(map((rows) => rows as CommonCountry[]));
-  return forkJoin({ item: item$, countryOptions: countryOptions$ });
+  return forkJoin({
+    item: item$,
+    taxGroupOptions: taxGroupOptions$,
+    countryOptions: countryOptions$,
+  });
 };

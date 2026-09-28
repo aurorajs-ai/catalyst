@@ -16,6 +16,7 @@ import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-part
 import { businessPartnerPortalSalesInvoicePositionTable } from '@app/business-partner-portal/sales-invoice-position/index.js';
 import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
 import { businessPartnerPortalTaxFiscalPositionTable } from '@app/business-partner-portal/tax-fiscal-position/index.js';
+import { businessPartnerPortalTaxGroupTable } from '@app/business-partner-portal/tax-group/index.js';
 import { businessPartnerPortalTaxTable } from '@app/business-partner-portal/tax/index.js';
 import { defineRelations } from 'drizzle-orm';
 
@@ -36,6 +37,7 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalTax: businessPartnerPortalTaxTable,
   businessPartnerPortalFiscalPosition: businessPartnerPortalFiscalPositionTable,
   businessPartnerPortalTaxFiscalPosition: businessPartnerPortalTaxFiscalPositionTable,
+  businessPartnerPortalTaxGroup: businessPartnerPortalTaxGroupTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -152,6 +154,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     }),
   },
   businessPartnerPortalTax: {
+    taxGroup: r.one.businessPartnerPortalTaxGroup({
+      from: r.businessPartnerPortalTax.taxGroupId,
+      to: r.businessPartnerPortalTaxGroup.id,
+    }),
     fiscalPositions: r.many.businessPartnerPortalFiscalPosition({
       from: r.businessPartnerPortalTax.id.through(r.businessPartnerPortalTaxFiscalPosition.taxId),
       to: r.businessPartnerPortalFiscalPosition.id.through(
@@ -170,4 +176,5 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       to: r.businessPartnerPortalFiscalPosition.id,
     }),
   },
+  businessPartnerPortalTaxGroup: {},
 }));

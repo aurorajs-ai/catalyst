@@ -10,7 +10,11 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type BusinessPartnerPortalTax, type CommonCountry } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalTax,
+  type BusinessPartnerPortalTaxGroup,
+  type CommonCountry,
+} from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-tax-form',
@@ -115,9 +119,9 @@ import { type BusinessPartnerPortalTax, type CommonCountry } from '@src/src/app/
             </hlm-field-error>
           }
         </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-6">
+        <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('business-partner-portal.tax.TaxGroup') }}
+            {{ t('business-partner-portal.tax.TaxGroupId') }}
             <span
               aria-hidden="true"
               class="text-muted-foreground/70 align-top text-xs"
@@ -125,18 +129,30 @@ import { type BusinessPartnerPortalTax, type CommonCountry } from '@src/src/app/
               *
             </span>
           </label>
-          <input
-            id="taxGroup"
-            aria-required="true"
-            [formField]="signalForm.taxGroup"
-            hlmInput
-          />
-          @for (error of signalForm.taxGroup().errors(); track error.kind) {
+          <hlm-select
+            [formField]="signalForm.taxGroupId"
+            [itemToString]="taxGroupItemToString"
+          >
+            <hlm-select-trigger
+              aria-required="true"
+              class="w-full"
+              buttonId="taxGroupId"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of taxGroupOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.taxGroupId().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
           }
         </hlm-field>
+
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.tax.Category') }}
@@ -287,7 +303,7 @@ import { type BusinessPartnerPortalTax, type CommonCountry } from '@src/src/app/
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-9 md:col-span-12">
+        <hlm-field class="col-span-12 pt-9 md:col-span-5">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -332,7 +348,10 @@ export class TaxFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalTax>();
   readonly cancel = output<void>();
+  readonly taxGroupOptions = input<BusinessPartnerPortalTaxGroup[]>([]);
   readonly countryOptions = input<CommonCountry[]>([]);
+
+  protected readonly taxGroupItemToString = itemLabelOf(this.taxGroupOptions);
 
   /* #region customizations */
   // `CommonCountry.name` is nullable in the GraphQL contract; `itemLabelOf` requires a
@@ -349,7 +368,7 @@ export class TaxFormComponent {
     code: string;
     name: string;
     percentage: number | null;
-    taxGroup: string;
+    taxGroupId: string | null;
     category: string | null;
     scope: string | null;
     countryId: string | null;
@@ -362,7 +381,7 @@ export class TaxFormComponent {
       code: init?.code ?? '',
       name: init?.name ?? '',
       percentage: init?.percentage ?? null,
-      taxGroup: init?.taxGroup ?? '',
+      taxGroupId: init?.taxGroupId ?? null,
       category: init?.category ?? null,
       scope: init?.scope ?? null,
       countryId: init?.countryId ?? null,
@@ -377,8 +396,7 @@ export class TaxFormComponent {
     required(path.name);
     maxLength(path.name, 128);
     required(path.percentage);
-    required(path.taxGroup);
-    maxLength(path.taxGroup, 32);
+    required(path.taxGroupId);
     required(path.category);
     required(path.scope);
     required(path.countryId);

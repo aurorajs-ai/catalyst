@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "5e3ccf60-3bdf-440c-8b96-795d771f1c04",
+  "id": "839f1f3e-1e0f-4053-8113-67021214a290",
   "prevIds": ["205aebc9-7a75-4f3c-916f-cc04fdc0faa2", "a7f45c0d-a67f-4b6c-a173-38528f880630"],
   "ddl": [
     {
@@ -85,6 +85,12 @@
     {
       "isRlsEnabled": false,
       "name": "business_partner_portal_tax_fiscal_position",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "business_partner_portal_tax_group",
       "entityType": "tables",
       "schema": "public"
     },
@@ -3654,6 +3660,119 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": {
+        "type": "byDefault",
+        "name": "business_partner_portal_tax_group_row_id_seq",
+        "increment": "1",
+        "startWith": "1",
+        "minValue": "1",
+        "maxValue": "9223372036854775807",
+        "cache": 1,
+        "cycle": false
+      },
+      "name": "row_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "varchar(32)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "code",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "varchar(128)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "name": "is_active",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "updated_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "deleted_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
       "table": "business_partner_portal_tax"
     },
     {
@@ -3731,14 +3850,14 @@
       "table": "business_partner_portal_tax"
     },
     {
-      "type": "varchar(32)",
+      "type": "uuid",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "tax_group",
+      "name": "tax_group_id",
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_tax"
@@ -13603,6 +13722,48 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
+      "name": "bpp_tax_group_row_id",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "bpp_tax_group_code",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "row_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
       "name": "bpp_tax_row_id",
       "entityType": "indexes",
       "schema": "public",
@@ -13654,7 +13815,7 @@
       "nameExplicit": true,
       "columns": [
         {
-          "value": "tax_group",
+          "value": "tax_group_id",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
@@ -13666,7 +13827,7 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_tax_tax_group",
+      "name": "bpp_tax_tax_group_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "business_partner_portal_tax"
@@ -17268,6 +17429,14 @@
       "name": "business_partner_portal_supplier_document_pkey",
       "schema": "public",
       "table": "business_partner_portal_supplier_document",
+      "entityType": "pks"
+    },
+    {
+      "columns": ["id"],
+      "nameExplicit": false,
+      "name": "business_partner_portal_tax_group_pkey",
+      "schema": "public",
+      "table": "business_partner_portal_tax_group",
       "entityType": "pks"
     },
     {

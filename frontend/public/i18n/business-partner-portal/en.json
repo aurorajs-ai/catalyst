@@ -411,7 +411,8 @@
     "Category.AGRICULTURE": "Agriculture special regime",
     "Scope": "Scope",
     "Scope.PURCHASES": "Purchases",
-    "Scope.SALES": "Sales"
+    "Scope.SALES": "Sales",
+    "TaxGroupId": "Tax Group"
   },
   "fiscal-position": {
     "RowId": "Row ID",
@@ -424,5 +425,16 @@
     "FiscalPositionDetails": "Fiscal Position details",
     "FiscalPositionDetailsDescription": "Fill in the fiscal position information.",
     "NoFiscalPositionsFound": "No fiscal positions found."
+  },
+  "tax-group": {
+    "RowId": "Row ID",
+    "Code": "Code",
+    "Name": "Name",
+    "IsActive": "Active",
+    "Title": "Tax Groups",
+    "TaxGroup": "Tax Group",
+    "TaxGroupDetails": "Tax Group details",
+    "TaxGroupDetailsDescription": "Fill in the tax group information.",
+    "NoTaxGroupsFound": "No tax groups found."
   }
 }

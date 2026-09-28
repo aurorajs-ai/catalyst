@@ -1,0 +1,56 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/tax-group.aurora.yaml
+ */
+import {
+  BusinessPartnerPortalTaxGroup,
+  BusinessPartnerPortalUpdateTaxGroupByIdInput,
+} from '@api/graphql.js';
+import { BusinessPartnerPortalFindTaxGroupByIdService } from '@app/business-partner-portal/tax-group/application/find/business-partner-portal-find-tax-group-by-id.service.js';
+import { BusinessPartnerPortalUpdateTaxGroupByIdService } from '@app/business-partner-portal/tax-group/application/update/business-partner-portal-update-tax-group-by-id.service.js';
+import { BusinessPartnerPortalTaxGroupFieldSchema } from '@app/business-partner-portal/tax-group/domain/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class BusinessPartnerPortalUpdateTaxGroupByIdHandler {
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateByIdService: BusinessPartnerPortalUpdateTaxGroupByIdService,
+    private readonly findByIdService: BusinessPartnerPortalFindTaxGroupByIdService,
+  ) {}
+
+  @EmitEvent('businessPartnerPortal.taxGroup.updated')
+  @ApplySchema({ schema: BusinessPartnerPortalTaxGroupFieldSchema, operation: 'update' })
+  async main(
+    payload: BusinessPartnerPortalUpdateTaxGroupByIdInput,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalTaxGroup> {
+    const taxGroup = await this.findByIdService.main(payload.id, constraint, handlerMeta);
+
+    if (!taxGroup) {
+      throw new NotFoundException(
+        `BusinessPartnerPortalTaxGroup with id: ${payload.id}, not found`,
+      );
+    }
+
+    // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
+    // Obj.diff recurses into arrays/objects and would emit only the changed
+    // fragment, which then overwrites the whole column on persist (silent
+    // data loss, reproduced twice in production) — see
+    // cliter/harness-rules/persistence-integrity.md.
+    const dataToUpdate = Obj.diffAtomic(payload, taxGroup);
+    await this.updateByIdService.main(
+      {
+        ...dataToUpdate,
+        id: payload.id,
+      },
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(payload.id, constraint, handlerMeta);
+  }
+}

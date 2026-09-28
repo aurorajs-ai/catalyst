@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/tax.aurora.yaml
  */
 import { BusinessPartnerPortalFiscalPositionDto } from '@api/business-partner-portal/fiscal-position/index.js';
+import { BusinessPartnerPortalTaxGroupDto } from '@api/business-partner-portal/tax-group/index.js';
 import { CommonCountryDto } from '@api/common/country/index.js';
 import {
   BusinessPartnerPortalTaxCategoryEnum,
@@ -57,9 +58,16 @@ export class BusinessPartnerPortalTaxDto {
   @ApiProperty({
     type: String,
     description:
-      'Group that says WHICH tax this is, and that organizes the tax selector of an invoice line in sections (e.g., "IVA", "IVA_RE" for equivalence surcharge, "IGIC" for the Canary Islands, "IPSI" for Ceuta and Melilla, "IRPF" for withholdings, "OTHER"). Free text instead of a closed list because the groups differ by country and change with regulation. Required field.',
+      'Foreign key reference to the tax group that says WHICH tax this is (e.g., VAT, equivalence surcharge, IGIC, IPSI, personal income tax withholding). The group organizes the tax selector of an invoice line in sections. A master instead of free text, so one group cannot exist under two spellings. The group name is read through this relation and never copied into the tax. Required field.',
+    example: '12814e4f-2917-5fb1-9870-dc8ca7fd6ebd',
   })
-  taxGroup: string;
+  taxGroupId: string;
+
+  @ApiProperty({
+    type: () => BusinessPartnerPortalTaxGroupDto,
+    description: 'BusinessPartnerPortalTaxGroup [input here api field description]',
+  })
+  taxGroup?: WrapperType<BusinessPartnerPortalTaxGroupDto>;
 
   @ApiProperty({
     enum: BusinessPartnerPortalTaxCategoryEnum,

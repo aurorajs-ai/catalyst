@@ -1,0 +1,201 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:7936ebb754926d0194a6cc069b986f3d930ae96f",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/create/business-partner-portal-create-tax-group.handler.ts"
+    },
+    {
+      "integrity": "sha1:5a46a250f86b896c7f2220faa00ba12f499b794d",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/create/business-partner-portal-create-tax-group.service.ts"
+    },
+    {
+      "integrity": "sha1:ed1811364e44c1db26360d49206b19c45a5fe62b",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/delete/business-partner-portal-delete-tax-group-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:506ac0c1749813ec46c6af00f306390137122b6f",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/delete/business-partner-portal-delete-tax-group-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:def629b29b72686207a09f64c6186d110810ee20",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/delete/business-partner-portal-delete-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:74853390159a53b50414e5a60d0f5b1b40dc2437",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/delete/business-partner-portal-delete-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:5239f3c1dcf9e356309e219f5c2ee0d5388d273c",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/find/business-partner-portal-find-tax-group-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:7cd322222d57e24d26498aec354b445ff5a84137",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/find/business-partner-portal-find-tax-group-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:18795ce20b2f9b3d6dbcb67ea32e701201f16ee7",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/find/business-partner-portal-find-tax-group.handler.ts"
+    },
+    {
+      "integrity": "sha1:3e3c9c4c96b66f7106f025e283855b0aa136cd22",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/find/business-partner-portal-find-tax-group.service.ts"
+    },
+    {
+      "integrity": "sha1:1615dff774f9590ba68fa040e3161d7a7adafa35",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/get/business-partner-portal-get-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:0337306b1926454ffdc27dd70f582fb4b950d7b9",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/get/business-partner-portal-get-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:785d7ce183a623b8b8ae83697e549b0a9ac0dac7",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/paginate/business-partner-portal-paginate-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:f5b86515589a4bad200bdafdb4772b7297b06eb0",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/paginate/business-partner-portal-paginate-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:896072a28fb62d34561072d72058f9461d65592d",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/update/business-partner-portal-update-tax-group-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:9605df1f530a3099e8abbd63fcac60cec56e1194",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/update/business-partner-portal-update-tax-group-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:61058354b53dbd4305e412f7d12222173cfa4d8d",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/update/business-partner-portal-update-tax-groups.handler.ts"
+    },
+    {
+      "integrity": "sha1:ec258d6ab06b6766f3a9e8ac67f6a7e4a4455f3f",
+      "path": "backend/src/@app/business-partner-portal/tax-group/application/update/business-partner-portal-update-tax-groups.service.ts"
+    },
+    {
+      "integrity": "sha1:a340cfc385a1553d6a122bedd4ae5acffa5ef6d7",
+      "path": "backend/src/@app/business-partner-portal/tax-group/domain/business-partner-portal-tax-group.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:13427ed03ae901d5585c2c01e0ff5a2401b76f9e",
+      "path": "backend/src/@app/business-partner-portal/tax-group/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:8f4bc0db0ca0acb04525eeccfacf7833cb401bd2",
+      "path": "backend/src/@app/business-partner-portal/tax-group/index.ts"
+    },
+    {
+      "integrity": "sha1:36193ca3e7601bc637bdbef41c06f93449f00043",
+      "path": "backend/src/@app/business-partner-portal/tax-group/infrastructure/drizzle/business-partner-portal-drizzle-tax-group.repository.ts"
+    },
+    {
+      "integrity": "sha1:f79eda155d94dd4aef4d3c6ba840a0e629f1a747",
+      "path": "backend/src/@app/business-partner-portal/tax-group/infrastructure/drizzle/business-partner-portal-drizzle-tax-group.schema.ts"
+    },
+    {
+      "integrity": "sha1:58d29288a5f6bb76b75c84b04d48c6ae4ebcae37",
+      "path": "backend/src/@api/business-partner-portal/business-partner-portal.seeder.ts"
+    },
+    {
+      "integrity": "sha1:b699bbb8e08aacf918a8b0241f7f5fb9c24e976b",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-create-tax-group.controller.ts"
+    },
+    {
+      "integrity": "sha1:d707966ba650a265dc708d8070be2b8a85725ad3",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-delete-tax-group-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d706e66a7e0967c2d9d72c9d344b5e51e62a4694",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-delete-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:0faa86d4671133c2b641719e8c82064e0273ff1a",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-find-tax-group-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:82f30fcdfb431c16fddc77825738981e64bce5bc",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-find-tax-group.controller.ts"
+    },
+    {
+      "integrity": "sha1:b94057e85800f889739f1115ac56a8a29f2cdc8d",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-get-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:37b19165147c1afeea074ed8fcdd335f8cbbc061",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-paginate-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:107be7c34b9927d5a974b60d48182f653335c903",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-update-tax-group-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:1fcec11c855e8545443e7942504af45315ea06ad",
+      "path": "backend/src/@api/business-partner-portal/tax-group/controllers/business-partner-portal-update-tax-groups.controller.ts"
+    },
+    {
+      "integrity": "sha1:2f426d932150985bb708173b6fc40456948a40a2",
+      "path": "backend/src/@api/business-partner-portal/tax-group/dto/business-partner-portal-tax-group.dto.ts"
+    },
+    {
+      "integrity": "sha1:8051ae8df1963077b44e90e2c3cb55d1fc621703",
+      "path": "backend/src/@api/business-partner-portal/tax-group/dto/business-partner-portal-create-tax-group.dto.ts"
+    },
+    {
+      "integrity": "sha1:7ad01130d7a73a7502e634f2922c86df4999da17",
+      "path": "backend/src/@api/business-partner-portal/tax-group/dto/business-partner-portal-update-tax-group-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:4e88fc60a0de920af4953acbe2911fad47855267",
+      "path": "backend/src/@api/business-partner-portal/tax-group/dto/business-partner-portal-update-tax-groups.dto.ts"
+    },
+    {
+      "integrity": "sha1:32fb2d8c3b15bb9fb114196c55f591082a40ed9b",
+      "path": "backend/src/@api/business-partner-portal/tax-group/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:6132b5d73a8939c91e4d2c97980cf15931bd4451",
+      "path": "backend/src/@api/business-partner-portal/tax-group/graphql/business-partner-portal-tax-group.graphql"
+    },
+    {
+      "integrity": "sha1:ab92d719d14b5c0f2b196dfb04c768cd1cbd7d49",
+      "path": "backend/src/@api/business-partner-portal/tax-group/index.ts"
+    },
+    {
+      "integrity": "sha1:c34114967d71455356c668597de1217fe6e97e8d",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-create-tax-group.resolver.ts"
+    },
+    {
+      "integrity": "sha1:fe0c9407938cb1b731b4ea61c475726bbfc37060",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-delete-tax-group-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3c26c1c8a89a8ffe92d13453feca0fca54cf4f78",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-delete-tax-groups.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1a003081c84f20b7c24ad2c1b6f987c72c63442b",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-find-tax-group-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:45e8ee441f486311970f618b534ae3748d974d0e",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-find-tax-group.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4cbc26a50b56ad85e831b71b35b8eef437b05ede",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-get-tax-groups.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b6ad2dc0225b75fc0d7c4528021b12b9147dc7c9",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-paginate-tax-groups.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0644fefb3ebe313d43fe32cfce4a9511ae629d34",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-update-tax-group-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:439318480b2fc09c662a0995507a0e763737b2bb",
+      "path": "backend/src/@api/business-partner-portal/tax-group/resolvers/business-partner-portal-update-tax-groups.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -48,9 +48,10 @@ type BusinessPartnerPortalTax {
   """
   percentage: GraphQLFloat!
   """
-  Group that says WHICH tax this is, and that organizes the tax selector of an invoice line in sections (e.g., "IVA", "IVA_RE" for equivalence surcharge, "IGIC" for the Canary Islands, "IPSI" for Ceuta and Melilla, "IRPF" for withholdings, "OTHER"). Free text instead of a closed list because the groups differ by country and change with regulation. Required field.
+  Foreign key reference to the tax group that says WHICH tax this is (e.g., VAT, equivalence surcharge, IGIC, IPSI, personal income tax withholding). The group organizes the tax selector of an invoice line in sections. A master instead of free text, so one group cannot exist under two spellings. The group name is read through this relation and never copied into the tax. Required field.
   """
-  taxGroup: GraphQLString!
+  taxGroupId: ID!
+  taxGroup: BusinessPartnerPortalTaxGroup
   """
   Functional category that says HOW the tax works, and so how it affects the invoice total and which SAP tax code applies when the percentage alone is ambiguous (the same 0% can be exempt, intra-community or reverse charge). STANDARD_VAT: standard, reduced or super-reduced VAT, IGIC or IPSI, added to the total. EXEMPT_VAT: operation exempt from VAT. INTRA_COMMUNITY: intra-community operation. REVERSE_CHARGE: the buyer settles the tax instead of the seller. EQUIVALENCE_SURCHARGE: equivalence surcharge for retailers, added to the total. WITHHOLDING: personal income tax withholding, subtracted from the total. RENTAL_WITHHOLDING: withholding on urban property rent, subtracted from the total. PASS_THROUGH: reimbursable expenses paid on behalf of a third party, outside the taxable base. EXPORT: sale to a country outside the EU (sales only). EU_CONSUMER_VAT: VAT of the destination country for sales to EU final consumers under OSS (sales only). IMPORT_CUSTOMS: import of goods cleared through customs, VAT paid at customs (purchases only). IMPORT_SERVICES: import of services from outside the EU (purchases only). IMPORT_PENDING_CUSTOMS: import pending customs clearance (purchases only). AGRICULTURE: compensation to farms under the special agriculture regime (purchases only). Required field.
   """
@@ -92,7 +93,7 @@ input BusinessPartnerPortalCreateTaxInput {
   code: GraphQLString!
   name: GraphQLString!
   percentage: GraphQLFloat!
-  taxGroup: GraphQLString!
+  taxGroupId: ID!
   category: BusinessPartnerPortalTaxCategoryEnum!
   scope: BusinessPartnerPortalTaxScopeEnum!
   countryId: ID!
@@ -106,7 +107,7 @@ input BusinessPartnerPortalUpdateTaxByIdInput {
   code: GraphQLString
   name: GraphQLString
   percentage: GraphQLFloat
-  taxGroup: GraphQLString
+  taxGroupId: ID
   category: BusinessPartnerPortalTaxCategoryEnum
   scope: BusinessPartnerPortalTaxScopeEnum
   countryId: ID
@@ -120,7 +121,7 @@ input BusinessPartnerPortalUpdateTaxesInput {
   code: GraphQLString
   name: GraphQLString
   percentage: GraphQLFloat
-  taxGroup: GraphQLString
+  taxGroupId: ID
   category: BusinessPartnerPortalTaxCategoryEnum
   scope: BusinessPartnerPortalTaxScopeEnum
   countryId: ID

@@ -36,7 +36,14 @@ export const businessPartnerPortalTaxFields: TypedDocumentNode<
     code
     name
     percentage
-    taxGroup
+    taxGroupId
+    taxGroup {
+      id
+      rowId
+      code
+      name
+      isActive
+    }
     category
     scope
     countryId

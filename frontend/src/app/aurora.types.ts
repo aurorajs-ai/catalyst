@@ -322,6 +322,13 @@ export type BusinessPartnerPortalCreateTaxFiscalPositionInput = {
   taxId: Scalars['ID']['input'];
 };
 
+export type BusinessPartnerPortalCreateTaxGroupInput = {
+  code: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  isActive: Scalars['GraphQLBoolean']['input'];
+  name: Scalars['GraphQLString']['input'];
+};
+
 export type BusinessPartnerPortalCreateTaxInput = {
   category: BusinessPartnerPortalTaxCategoryEnum;
   code: Scalars['GraphQLString']['input'];
@@ -333,7 +340,7 @@ export type BusinessPartnerPortalCreateTaxInput = {
   name: Scalars['GraphQLString']['input'];
   percentage: Scalars['GraphQLFloat']['input'];
   scope: BusinessPartnerPortalTaxScopeEnum;
-  taxGroup: Scalars['GraphQLString']['input'];
+  taxGroupId: Scalars['ID']['input'];
 };
 
 export type BusinessPartnerPortalFiscalPosition = {
@@ -939,8 +946,9 @@ export type BusinessPartnerPortalTax = {
   rowId: Scalars['GraphQLInt']['output'];
   /** Side of the business where the tax applies: PURCHASES (input tax, on invoices received from suppliers) or SALES (output tax, on invoices issued to customers). Exactly one side per tax, as in SAP, where each tax code is either input or output tax (field MWART of table T007A) and so has its own code: the same 21% VAT is two taxes, one per side, each with its own externalId. Some categories only exist on one side (e.g., EXPORT only in sales, IMPORT_CUSTOMS only in purchases). Required field. */
   scope: BusinessPartnerPortalTaxScopeEnum;
-  /** Group that says WHICH tax this is, and that organizes the tax selector of an invoice line in sections (e.g., "IVA", "IVA_RE" for equivalence surcharge, "IGIC" for the Canary Islands, "IPSI" for Ceuta and Melilla, "IRPF" for withholdings, "OTHER"). Free text instead of a closed list because the groups differ by country and change with regulation. Required field. */
-  taxGroup: Scalars['GraphQLString']['output'];
+  taxGroup?: Maybe<BusinessPartnerPortalTaxGroup>;
+  /** Foreign key reference to the tax group that says WHICH tax this is (e.g., VAT, equivalence surcharge, IGIC, IPSI, personal income tax withholding). The group organizes the tax selector of an invoice line in sections. A master instead of free text, so one group cannot exist under two spellings. The group name is read through this relation and never copied into the tax. Required field. */
+  taxGroupId: Scalars['ID']['output'];
   /** Timestamp of the last modification to this tax. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -968,6 +976,26 @@ export type BusinessPartnerPortalTaxFiscalPosition = {
   fiscalPositionId: Scalars['ID']['output'];
   tax?: Maybe<BusinessPartnerPortalTax>;
   taxId: Scalars['ID']['output'];
+};
+
+export type BusinessPartnerPortalTaxGroup = {
+  __typename?: 'BusinessPartnerPortalTaxGroup';
+  /** Unique tax group code used for identification and system integrations. Should be uppercase and alphanumeric (e.g., "IVA", "IVA_RE", "IGIC", "IPSI", "IRPF", "OTHER"). Required and unique across all tax groups because integrations reference the group by this stable key instead of by its display name. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the tax group was created. Set automatically on record creation. Part of the audit trail of the catalog. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Deletion timestamp required by the module contract of the framework. NULL indicates the tax group has not been deleted. Kept for schema consistency with the rest of the bounded context. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the tax group. UUID v4 format, generated automatically on creation. Used as primary key for referencing this group from the taxes of the catalog. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the tax group is currently available for use. When false, the group should not be offered for new taxes, while taxes that already reference it stay valid. Prefer deactivating over deleting so existing taxes keep their group. Required field, defaults to true. */
+  isActive: Scalars['GraphQLBoolean']['output'];
+  /** Human-readable name of the tax group displayed in user interfaces, such as the section titles of the tax selector of an invoice line (e.g., "VAT", "Equivalence surcharge", "Withholdings", "Other"). Required so users can tell the groups apart. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing sequential identifier for the tax group. Used for internal ordering, human-readable reference, and optimized queries. Provides a stable identifier for database operations and sorting. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last modification to this tax group. Updated automatically on any change. Used for audit and for cache invalidation of consumers that read the catalog. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
 export enum BusinessPartnerPortalTaxScopeEnum {
@@ -1444,12 +1472,26 @@ export type BusinessPartnerPortalUpdateTaxByIdInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   percentage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   scope?: InputMaybe<BusinessPartnerPortalTaxScopeEnum>;
-  taxGroup?: InputMaybe<Scalars['GraphQLString']['input']>;
+  taxGroupId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type BusinessPartnerPortalUpdateTaxFiscalPositionByIdInput = {
   fiscalPositionId: Scalars['ID']['input'];
   taxId: Scalars['ID']['input'];
+};
+
+export type BusinessPartnerPortalUpdateTaxGroupByIdInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type BusinessPartnerPortalUpdateTaxGroupsInput = {
+  code?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isActive?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
 export type BusinessPartnerPortalUpdateTaxesFiscalPositionsInput = {
@@ -1468,7 +1510,7 @@ export type BusinessPartnerPortalUpdateTaxesInput = {
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   percentage?: InputMaybe<Scalars['GraphQLFloat']['input']>;
   scope?: InputMaybe<BusinessPartnerPortalTaxScopeEnum>;
-  taxGroup?: InputMaybe<Scalars['GraphQLString']['input']>;
+  taxGroupId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type BusinessPartnerPortalUploadFilesSupplierDocumentInput = {
@@ -3044,6 +3086,7 @@ export type Mutation = {
   businessPartnerPortalCreateSupplierDocumentTenant: Scalars['Boolean']['output'];
   businessPartnerPortalCreateTax?: Maybe<BusinessPartnerPortalTax>;
   businessPartnerPortalCreateTaxFiscalPosition?: Maybe<BusinessPartnerPortalTaxFiscalPosition>;
+  businessPartnerPortalCreateTaxGroup?: Maybe<BusinessPartnerPortalTaxGroup>;
   businessPartnerPortalCreateTaxesFiscalPositions: Scalars['Boolean']['output'];
   businessPartnerPortalDeleteBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalDeleteBusinessPartnerLegalEntityById?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
@@ -3066,6 +3109,8 @@ export type Mutation = {
   businessPartnerPortalDeleteSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalDeleteTaxById?: Maybe<BusinessPartnerPortalTax>;
   businessPartnerPortalDeleteTaxFiscalPositionById?: Maybe<BusinessPartnerPortalTaxFiscalPosition>;
+  businessPartnerPortalDeleteTaxGroupById?: Maybe<BusinessPartnerPortalTaxGroup>;
+  businessPartnerPortalDeleteTaxGroups: Array<Maybe<BusinessPartnerPortalTaxGroup>>;
   businessPartnerPortalDeleteTaxes: Array<Maybe<BusinessPartnerPortalTax>>;
   businessPartnerPortalDeleteTaxesFiscalPositions: Array<
     Maybe<BusinessPartnerPortalTaxFiscalPosition>
@@ -3096,6 +3141,8 @@ export type Mutation = {
   businessPartnerPortalUpdateSupplierDocumentById?: Maybe<BusinessPartnerPortalSupplierDocument>;
   businessPartnerPortalUpdateTaxById?: Maybe<BusinessPartnerPortalTax>;
   businessPartnerPortalUpdateTaxFiscalPositionById?: Maybe<BusinessPartnerPortalTaxFiscalPosition>;
+  businessPartnerPortalUpdateTaxGroupById?: Maybe<BusinessPartnerPortalTaxGroup>;
+  businessPartnerPortalUpdateTaxGroups: Array<Maybe<BusinessPartnerPortalTaxGroup>>;
   businessPartnerPortalUpdateTaxes: Array<Maybe<BusinessPartnerPortalTax>>;
   businessPartnerPortalUpdateTaxesFiscalPositions: Array<
     Maybe<BusinessPartnerPortalTaxFiscalPosition>
@@ -3470,6 +3517,10 @@ export type MutationBusinessPartnerPortalCreateTaxFiscalPositionArgs = {
   payload: BusinessPartnerPortalCreateTaxFiscalPositionInput;
 };
 
+export type MutationBusinessPartnerPortalCreateTaxGroupArgs = {
+  payload: BusinessPartnerPortalCreateTaxGroupInput;
+};
+
 export type MutationBusinessPartnerPortalCreateTaxesFiscalPositionsArgs = {
   payload: Array<InputMaybe<BusinessPartnerPortalCreateTaxFiscalPositionInput>>;
 };
@@ -3569,6 +3620,16 @@ export type MutationBusinessPartnerPortalDeleteTaxFiscalPositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   fiscalPositionId: Scalars['ID']['input'];
   taxId: Scalars['ID']['input'];
+};
+
+export type MutationBusinessPartnerPortalDeleteTaxGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+export type MutationBusinessPartnerPortalDeleteTaxGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationBusinessPartnerPortalDeleteTaxesArgs = {
@@ -3693,6 +3754,17 @@ export type MutationBusinessPartnerPortalUpdateTaxByIdArgs = {
 export type MutationBusinessPartnerPortalUpdateTaxFiscalPositionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: BusinessPartnerPortalUpdateTaxFiscalPositionByIdInput;
+};
+
+export type MutationBusinessPartnerPortalUpdateTaxGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateTaxGroupByIdInput;
+};
+
+export type MutationBusinessPartnerPortalUpdateTaxGroupsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: BusinessPartnerPortalUpdateTaxGroupsInput;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 export type MutationBusinessPartnerPortalUpdateTaxesArgs = {
@@ -6229,6 +6301,8 @@ export type Query = {
   businessPartnerPortalFindTaxById?: Maybe<BusinessPartnerPortalTax>;
   businessPartnerPortalFindTaxFiscalPosition?: Maybe<BusinessPartnerPortalTaxFiscalPosition>;
   businessPartnerPortalFindTaxFiscalPositionById?: Maybe<BusinessPartnerPortalTaxFiscalPosition>;
+  businessPartnerPortalFindTaxGroup?: Maybe<BusinessPartnerPortalTaxGroup>;
+  businessPartnerPortalFindTaxGroupById?: Maybe<BusinessPartnerPortalTaxGroup>;
   businessPartnerPortalGetBusinessPartners: Array<Maybe<BusinessPartnerPortalBusinessPartner>>;
   businessPartnerPortalGetBusinessPartnersLegalEntities: Array<
     Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>
@@ -6256,6 +6330,7 @@ export type Query = {
     Maybe<BusinessPartnerPortalSalesInvoicePosition>
   >;
   businessPartnerPortalGetSupplierDocuments: Array<Maybe<BusinessPartnerPortalSupplierDocument>>;
+  businessPartnerPortalGetTaxGroups: Array<Maybe<BusinessPartnerPortalTaxGroup>>;
   businessPartnerPortalGetTaxes: Array<Maybe<BusinessPartnerPortalTax>>;
   businessPartnerPortalGetTaxesFiscalPositions: Array<
     Maybe<BusinessPartnerPortalTaxFiscalPosition>
@@ -6279,6 +6354,7 @@ export type Query = {
     Maybe<BusinessPartnerPortalSupplierDocument>
   >;
   businessPartnerPortalPaginateSupplierDocuments: Pagination;
+  businessPartnerPortalPaginateTaxGroups: Pagination;
   businessPartnerPortalPaginateTaxes: Pagination;
   businessPartnerPortalPaginateTaxesFiscalPositions: Pagination;
   commonAdministrativeAreasCountry: Array<Maybe<CommonCountry>>;
@@ -6711,6 +6787,16 @@ export type QueryBusinessPartnerPortalFindTaxFiscalPositionByIdArgs = {
   taxId?: InputMaybe<Scalars['ID']['input']>;
 };
 
+export type QueryBusinessPartnerPortalFindTaxGroupArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalFindTaxGroupByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type QueryBusinessPartnerPortalGetBusinessPartnersArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -6772,6 +6858,11 @@ export type QueryBusinessPartnerPortalGetSalesInvoicePositionsArgs = {
 };
 
 export type QueryBusinessPartnerPortalGetSupplierDocumentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalGetTaxGroupsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -6857,6 +6948,11 @@ export type QueryBusinessPartnerPortalPaginateSupplierDocumentTenantArgs = {
 };
 
 export type QueryBusinessPartnerPortalPaginateSupplierDocumentsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+export type QueryBusinessPartnerPortalPaginateTaxGroupsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -15888,7 +15984,6 @@ export type BusinessPartnerPortalTaxFiscalPositionFieldsFragment = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     isActive: boolean;
@@ -15933,7 +16028,6 @@ export type BusinessPartnerPortalGetTaxesFiscalPositionsQuery = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -15970,7 +16064,6 @@ export type BusinessPartnerPortalFindTaxFiscalPositionByIdQuery = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16006,7 +16099,6 @@ export type BusinessPartnerPortalFindTaxFiscalPositionQuery = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16039,7 +16131,6 @@ export type BusinessPartnerPortalCreateTaxFiscalPositionMutation = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16084,7 +16175,6 @@ export type BusinessPartnerPortalUpdateTaxFiscalPositionByIdMutation = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16119,7 +16209,6 @@ export type BusinessPartnerPortalUpdateTaxesFiscalPositionsMutation = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16154,7 +16243,6 @@ export type BusinessPartnerPortalDeleteTaxFiscalPositionByIdMutation = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16188,7 +16276,6 @@ export type BusinessPartnerPortalDeleteTaxesFiscalPositionsMutation = {
       code: string;
       name: string;
       percentage: number;
-      taxGroup: string;
       category: BusinessPartnerPortalTaxCategoryEnum;
       scope: BusinessPartnerPortalTaxScopeEnum;
       isActive: boolean;
@@ -16205,6 +16292,173 @@ export type BusinessPartnerPortalDeleteTaxesFiscalPositionsMutation = {
   } | null>;
 };
 
+export type BusinessPartnerPortalTaxGroupFieldsFragment = {
+  __typename?: 'BusinessPartnerPortalTaxGroup';
+  rowId: number;
+  code: string;
+  name: string;
+  isActive: boolean;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
+export type BusinessPartnerPortalPaginateTaxGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalPaginateTaxGroupsQuery = {
+  __typename?: 'Query';
+  pagination: { __typename?: 'Pagination'; total: number; rows: Array<any | null>; count: number };
+};
+
+export type BusinessPartnerPortalGetTaxGroupsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalGetTaxGroupsQuery = {
+  __typename?: 'Query';
+  objects: Array<{
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type BusinessPartnerPortalFindTaxGroupByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindTaxGroupByIdQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalFindTaxGroupQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalFindTaxGroupQuery = {
+  __typename?: 'Query';
+  object?: {
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalCreateTaxGroupMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreateTaxGroupInput;
+}>;
+
+export type BusinessPartnerPortalCreateTaxGroupMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalCreateTaxGroup?: {
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalUpdateTaxGroupByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateTaxGroupByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalUpdateTaxGroupByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateTaxGroupById?: {
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalUpdateTaxGroupsMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdateTaxGroupsInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalUpdateTaxGroupsMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalUpdateTaxGroups: Array<{
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
+export type BusinessPartnerPortalDeleteTaxGroupByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalDeleteTaxGroupByIdMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteTaxGroupById?: {
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
+};
+
+export type BusinessPartnerPortalDeleteTaxGroupsMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+export type BusinessPartnerPortalDeleteTaxGroupsMutation = {
+  __typename?: 'Mutation';
+  businessPartnerPortalDeleteTaxGroups: Array<{
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null>;
+};
+
 export type BusinessPartnerPortalTaxFieldsFragment = {
   __typename?: 'BusinessPartnerPortalTax';
   rowId: number;
@@ -16212,13 +16466,21 @@ export type BusinessPartnerPortalTaxFieldsFragment = {
   code: string;
   name: string;
   percentage: number;
-  taxGroup: string;
+  taxGroupId: string;
   category: BusinessPartnerPortalTaxCategoryEnum;
   scope: BusinessPartnerPortalTaxScopeEnum;
   countryId: string;
   isActive: boolean;
   createdAt?: string | null;
   updatedAt?: string | null;
+  taxGroup?: {
+    __typename?: 'BusinessPartnerPortalTaxGroup';
+    id: string;
+    rowId: number;
+    code: string;
+    name: string;
+    isActive: boolean;
+  } | null;
   country?: {
     __typename?: 'CommonCountry';
     id: string;
@@ -16277,13 +16539,21 @@ export type BusinessPartnerPortalGetTaxesQuery = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16333,13 +16603,21 @@ export type BusinessPartnerPortalFindTaxByIdQuery = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16389,13 +16667,21 @@ export type BusinessPartnerPortalFindTaxQuery = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16443,13 +16729,21 @@ export type BusinessPartnerPortalCreateTaxMutation = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16498,13 +16792,21 @@ export type BusinessPartnerPortalUpdateTaxByIdMutation = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16554,13 +16856,21 @@ export type BusinessPartnerPortalUpdateTaxesMutation = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16609,13 +16919,21 @@ export type BusinessPartnerPortalDeleteTaxByIdMutation = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;
@@ -16664,13 +16982,21 @@ export type BusinessPartnerPortalDeleteTaxesMutation = {
     code: string;
     name: string;
     percentage: number;
-    taxGroup: string;
+    taxGroupId: string;
     category: BusinessPartnerPortalTaxCategoryEnum;
     scope: BusinessPartnerPortalTaxScopeEnum;
     countryId: string;
     isActive: boolean;
     createdAt?: string | null;
     updatedAt?: string | null;
+    taxGroup?: {
+      __typename?: 'BusinessPartnerPortalTaxGroup';
+      id: string;
+      rowId: number;
+      code: string;
+      name: string;
+      isActive: boolean;
+    } | null;
     country?: {
       __typename?: 'CommonCountry';
       id: string;

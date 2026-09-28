@@ -141,5 +141,6 @@
   "WatchlistItems": "Watchlist Items",
   "LegalEntityContacts": "Legal Entity Contacts",
   "Taxes": "Taxes",
-  "FiscalPositions": "Fiscal Positions"
+  "FiscalPositions": "Fiscal Positions",
+  "TaxGroups": "Tax Groups"
 }

@@ -1,0 +1,57 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:a9109fe7fbeb491d4d59d073996231dd8f63ddd6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner-portal.types.ts"
+    },
+    {
+      "integrity": "sha1:329f25c00027adf01c281790316986057b62e7af",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/tax-group.columns.ts"
+    },
+    {
+      "integrity": "sha1:95d77a16b81ca09e64c1dcba86d43e421b29f86b",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/data-access/tax-group.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:269be0e4261643826b45f834ed34924402587543",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/data-access/tax-group.graphql.ts"
+    },
+    {
+      "integrity": "sha1:7802b2d0744ce7aa8442f573488f20f1b1d14718",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/data-access/tax-group.list-config.ts"
+    },
+    {
+      "integrity": "sha1:2b714ec582cfb807901918957e3bf128d87e1508",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/data-access/tax-group.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:0a98904120eb165277cf7cdbd8c57d2e8bc4fdf9",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:61ff93944dd9dd641dec695b362a505675158811",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/features/tax-group-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:443f4031c28357744a1b368b7629521d40f5f582",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/features/tax-group-form.component.ts"
+    },
+    {
+      "integrity": "sha1:6ac8d87fccd3334b22020a4d1c536a794e0a5280",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/features/tax-group-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:29875305f43935a19da6fcbdbe1cdabdd78b8be6",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/features/tax-group-list.component.ts"
+    },
+    {
+      "integrity": "sha1:ef15d37452e6bbc08f5a75fc7ea36793ab62a3a3",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/features/index.ts"
+    },
+    {
+      "integrity": "sha1:c442f02f1212c72a68d4288fe1c4573d00738b30",
+      "path": "frontend/src/app/domains/admin/apps/business-partner-portal/tax-group/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

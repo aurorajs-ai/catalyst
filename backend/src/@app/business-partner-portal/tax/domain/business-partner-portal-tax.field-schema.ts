@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/tax.aurora.yaml
  */
 import { BusinessPartnerPortalFiscalPositionFieldSchema } from '@app/business-partner-portal/fiscal-position/domain/index.js';
+import { BusinessPartnerPortalTaxGroupFieldSchema } from '@app/business-partner-portal/tax-group/domain/index.js';
 import { CommonCountryFieldSchema } from '@app/common/country/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
@@ -44,11 +45,16 @@ export const BusinessPartnerPortalTaxFieldSchema: FieldSchema[] = [
     decimals: [5, 2],
   },
   {
-    name: 'taxGroup',
-    type: 'varchar',
+    name: 'taxGroupId',
+    type: 'id',
     nullable: false,
-    maxLength: 32,
-    rules: { minLength: 1 },
+    maxLength: 36,
+  },
+  {
+    name: 'taxGroup',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BusinessPartnerPortalTaxGroupFieldSchema,
   },
   {
     name: 'category',

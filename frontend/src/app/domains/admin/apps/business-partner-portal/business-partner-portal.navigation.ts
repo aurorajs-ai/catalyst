@@ -91,6 +91,13 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         icon: 'lucideGlobe',
         permission: 'businessPartnerPortal.fiscalPosition.access',
       },
+      {
+        title: 'TaxGroups',
+        translation: 'navigation.TaxGroups',
+        url: '/business-partner-portal/tax-group',
+        icon: 'lucideLayers',
+        permission: 'businessPartnerPortal.taxGroup.access',
+      },
     ],
   },
 ];

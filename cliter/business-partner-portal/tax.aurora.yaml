@@ -56,14 +56,22 @@ aggregateProperties:
     nullable: false
     description: |
       Rate of the tax as a percentage of the taxable base (e.g., 21.00 for 21%). Always positive: the sign of the tax on the invoice total comes from the category, not from this value. Supports two decimal places for reduced and surcharge rates (e.g., 5.20, 1.75, 0.26). Required, and one of the keys used to match a tax read from an invoice against this catalog.
-  - name: taxGroup
-    type: varchar
-    maxLength: 32
+  - name: taxGroupId
+    type: id
     nullable: false
     index: index
-    indexName: bpp_tax_tax_group
+    indexName: bpp_tax_tax_group_id
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalTaxGroup
+      modulePath: business-partner-portal/tax-group
+      key: id
+      field: taxGroup
+      avoidConstraint: true
     description: |
-      Group that says WHICH tax this is, and that organizes the tax selector of an invoice line in sections (e.g., "IVA", "IVA_RE" for equivalence surcharge, "IGIC" for the Canary Islands, "IPSI" for Ceuta and Melilla, "IRPF" for withholdings, "OTHER"). Free text instead of a closed list because the groups differ by country and change with regulation. Required field.
+      Foreign key reference to the tax group that says WHICH tax this is (e.g., VAT, equivalence surcharge, IGIC, IPSI, personal income tax withholding). The group organizes the tax selector of an invoice line in sections. A master instead of free text, so one group cannot exist under two spellings. The group name is read through this relation and never copied into the tax. Required field.
+    widget:
+      type: select
   - name: category
     type: enum
     enumOptions:

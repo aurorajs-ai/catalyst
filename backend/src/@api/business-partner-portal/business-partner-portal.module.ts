@@ -80,6 +80,10 @@ import {
   BusinessPartnerPortalTaxFiscalPositionApiResolvers,
 } from './tax-fiscal-position/index.js';
 import {
+  BusinessPartnerPortalTaxGroupApiControllers,
+  BusinessPartnerPortalTaxGroupApiResolvers,
+} from './tax-group/index.js';
+import {
   BusinessPartnerPortalTaxApiControllers,
   BusinessPartnerPortalTaxApiResolvers,
 } from './tax/index.js';
@@ -102,6 +106,7 @@ import {
     ...BusinessPartnerPortalTaxApiControllers,
     ...BusinessPartnerPortalFiscalPositionApiControllers,
     ...BusinessPartnerPortalTaxFiscalPositionApiControllers,
+    ...BusinessPartnerPortalTaxGroupApiControllers,
   ],
   providers: [
     BusinessPartnerPortalSeeder,
@@ -127,6 +132,7 @@ import {
     ...BusinessPartnerPortalTaxApiResolvers,
     ...BusinessPartnerPortalFiscalPositionApiResolvers,
     ...BusinessPartnerPortalTaxFiscalPositionApiResolvers,
+    ...BusinessPartnerPortalTaxGroupApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

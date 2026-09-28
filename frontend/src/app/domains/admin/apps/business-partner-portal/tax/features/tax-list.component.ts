@@ -32,7 +32,11 @@ import { lucidePercent, lucidePlus } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalTax, type CommonCountry } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalTax,
+  type BusinessPartnerPortalTaxGroup,
+  type CommonCountry,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { TAX_LIST_CONFIG } from '../data-access/tax.list-config';
@@ -166,6 +170,7 @@ export default class TaxListComponent {
   private readonly dataResolved = this.route.snapshot.data['pagination'] as
     | {
         pagination: DataTableData<BusinessPartnerPortalTax>;
+        taxGroupOptions: BusinessPartnerPortalTaxGroup[];
         countryOptions: CommonCountry[];
       }
     | undefined;
