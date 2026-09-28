@@ -85,6 +85,42 @@ describe('property-pick-model', () => {
       });
     }
 
+    describe('numeric defaultValue', () => {
+      it('returns the declared numeric literal for decimal with defaultValue', () => {
+        expect(
+          getPickModelDefault(
+            makeProperty('decimal', { defaultValue: 0.02 }),
+          ),
+        ).to.equal('0.02');
+      });
+
+      it('returns the declared numeric literal for int with defaultValue', () => {
+        expect(
+          getPickModelDefault(makeProperty('int', { defaultValue: 5 })),
+        ).to.equal('5');
+      });
+
+      it('returns null for decimal with no defaultValue', () => {
+        expect(getPickModelDefault(makeProperty('decimal'))).to.equal(
+          'null',
+        );
+      });
+
+      it('ignores a non-number defaultValue for numeric types', () => {
+        expect(
+          getPickModelDefault(
+            makeProperty('int', { defaultValue: 'not-a-number' as never }),
+          ),
+        ).to.equal('null');
+      });
+
+      it('leaves date unchanged (null) even when a defaultValue is declared', () => {
+        expect(
+          getPickModelDefault(makeProperty('date', { defaultValue: 0 })),
+        ).to.equal('null');
+      });
+    });
+
     const fallbackTypes: PropertyType[] = [
       'blob',
       'blob.long',
