@@ -92,6 +92,15 @@ export function getReferenceKey(property: Property): string {
 export function getDefaultValue(property: Property): unknown {
   if (property.defaultValue === undefined) return undefined;
 
+  // `decimal` compiles to Drizzle's `numeric` column builder, whose `.default()`
+  // only accepts `string | SQL<unknown>` — never a bare `number` — so it stays
+  // precise for arbitrary-precision values a JS float would round. Every other
+  // numeric/boolean type's builder (`boolean`, `integer`, `bigint`, …) accepts
+  // the bare value, so this branch must stay narrowly scoped to `decimal`.
+  if (property.type === 'decimal' && typeof property.defaultValue === 'number') {
+    return `'${property.defaultValue}'`;
+  }
+
   if (
     typeof property.defaultValue === 'boolean' ||
     typeof property.defaultValue === 'number'
