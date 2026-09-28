@@ -4,7 +4,7 @@ title: Ampliar la cabecera de factura de compra con los datos del PRD ACME
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 12:24'
+updated_date: '2026-09-28 13:01'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -24,8 +24,9 @@ ordinal: 3001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: la cabecera de factura no puede representar una factura del PRD ACME: le faltan la sociedad receptora, el tipo de operación, la forma de pago, la fecha de registro, el flag de IVA no deducible y el acuse de SAP.
+Problema: la cabecera de factura no puede representar una factura del PRD ACME: le faltan la sociedad receptora, la posición fiscal, la forma de pago, la fecha de registro y el acuse de SAP.
 Evidencia: cliter/business-partner-portal/purchase-invoice-header.aurora.yaml, 25 propiedades, sin legalEntityId (su descripción lo cita como enlace futuro). PRD sección 2, F6 y F10.
+Decisión del propietario (2026-09-28, sesión de T-124): el flag de cabecera «IVA no deducible» del PRD F6 no se modela. La factura del proveedor no indica la deducibilidad; la decide la contabilidad en SAP. Es una desviación consciente del PRD.
 Hecho cuando: la cabecera regenerada lleva los campos nuevos y conserva el código escrito a mano del módulo. El campo status no se toca: lo cambia la adopción de la máquina de estados.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-header
@@ -46,7 +47,7 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 La cabecera tiene relación many-to-one con legal-entity y con la posición fiscal (business-partner-portal/fiscal-position, antes operation-type)
-- [ ] #2 La cabecera tiene forma de pago, fecha de registro, flag de IVA no deducible e identificador de acuse de SAP
+- [ ] #2 La cabecera tiene forma de pago, fecha de registro e identificador de acuse de SAP; no tiene ningún campo de deducibilidad del IVA
 - [ ] #3 currencyCode guarda la divisa leída y ningún campo implica conversión de divisa
 - [ ] #4 Los ficheros .origin de la regeneración están conciliados y purchase-invoice-header-supplier-document.view.ts sigue funcionando
 - [ ] #5 La migración está generada y pnpm db:check pasa
