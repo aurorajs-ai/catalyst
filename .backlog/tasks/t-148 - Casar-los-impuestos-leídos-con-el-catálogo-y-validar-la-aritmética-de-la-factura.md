@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-28 12:54'
+updated_date: '2026-09-28 16:35'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -75,4 +75,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-28 (sesión de T-124): el tipo de operación pasa a llamarse posición fiscal (fiscal-position) y el catálogo sigue el modelo de FacturaDirecta (grupo, categoría funcional, un solo ámbito). El signo lo decide la categoría: WITHHOLDING y RENTAL_WITHHOLDING restan, PASS_THROUGH va fuera de la base. El comportamiento con impuestos sin casar se configura por sociedad (T-211). Pendiente del equipo de SAP: qué hace su SAP con un 0 %, con las retenciones (tipo + código) y con el recargo de equivalencia junto a un IVA.
+
+2026-09-28 (sesión de T-124): el impuesto tiene un territorio opcional (administrativeAreaLevel1Id en fiscal/tax: IGIC en Canarias ES-CN, IPSI en Ceuta ES-CE y Melilla ES-ML, IVA regional en Madeira PT-MA y Azores PT-AC). La regla de candidatos filtra por territorio antes que por país: si hay impuestos para la región de la sociedad receptora (legalEntity.administrativeAreaLevel1Id), se usan esos; si no, los del país sin región. Dentro del IGIC, el tipo cero (0 %, STANDARD_VAT) y el exento (0 %, EXEMPT_VAT) siguen siendo ambiguos por porcentaje: los desempataría el texto legal de la factura (label). Es el mismo caso que la compra intracomunitaria de bienes frente a servicios. Las facturas de proveedores de Canarias, Ceuta y Melilla a sociedades peninsulares son extracomunitarias a efectos de IVA.
 <!-- SECTION:NOTES:END -->
