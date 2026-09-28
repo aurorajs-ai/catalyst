@@ -3,9 +3,10 @@ id: T-217
 title: >-
   Cargar las opciones de relación en el resolver de listado solo con formulario
   en diálogo
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-28 22:21'
+updated_date: '2026-09-28 22:33'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -28,7 +29,7 @@ Problema: el resolver de listado generado carga las opciones de cada relación c
 Evidencia: `__module_name__-list.component.ts.eta:97` solo usa las opciones si `dialogNeedsRelational` (diálogo y relaciones); `__module_name__.resolvers.ts.eta:245` las carga si `hasRelational`, sin mirar el diálogo. Medido en T-210: `business-partner.resolvers.ts` pide `purchasesFiscalPositionOptions` y `legalEntityOptions` en el listado y `business-partner-list.component.ts` no lee ninguna (los dos jueces de T-210 lo confirmaron).
 Hecho cuando: el resolver de listado emite los cargadores de opciones con la misma condición que el componente de listado; los resolvers de alta y detalle no cambian.
 
-Test command: pnpm --dir packages/cli test test/codegen/frontend/list-resolver-options-dialog-gate.test.ts
+Test command: pnpm cli:test
 
 Files to touch:
 - packages/cli/src/templates/codegen/frontend/module/__module_name__/data-access/__module_name__.resolvers.ts.eta
