@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-28 08:17'
+updated_date: '2026-09-28 10:16'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -52,6 +52,7 @@ EN ESPERA
   T-151 [To Do]  espera a: T-132, T-150
   T-157 [To Do]  espera a: T-156, T-171
   T-162 [To Do]  espera a: T-161
+  T-210 [To Do]  espera a: T-124
   T-136 [To Do]  espera a: T-134
   T-137 [To Do]  espera a: T-132, T-134, T-141
   T-138 [To Do]  espera a: T-134
