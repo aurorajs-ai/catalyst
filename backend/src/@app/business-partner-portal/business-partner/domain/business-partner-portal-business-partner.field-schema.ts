@@ -5,6 +5,7 @@
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
 import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
+import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
 import { IamTenantFieldSchema } from '@app/iam/tenant/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
@@ -47,6 +48,18 @@ export const BusinessPartnerPortalBusinessPartnerFieldSchema: FieldSchema[] = [
     type: 'varchar',
     nullable: true,
     maxLength: 64,
+  },
+  {
+    name: 'purchasesFiscalPositionId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'purchasesFiscalPosition',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => FiscalPositionFieldSchema,
   },
   {
     name: 'email',

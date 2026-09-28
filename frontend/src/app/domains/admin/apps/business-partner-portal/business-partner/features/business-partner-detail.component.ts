@@ -15,6 +15,7 @@ import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import {
   type BusinessPartnerPortalBusinessPartner,
   type BusinessPartnerPortalLegalEntity,
+  type FiscalPosition,
 } from '@src/src/app/aurora.types';
 import { PartnerContactListComponent } from '../../partner-contact/features';
 import { BUSINESS_PARTNER_DETAIL_CONFIG } from '../data-access/business-partner.detail-config';
@@ -88,6 +89,7 @@ import { BusinessPartnerFormComponent } from './business-partner-form.component'
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
+              [purchasesFiscalPositionOptions]="purchasesFiscalPositionOptions()"
               [legalEntityOptions]="legalEntityOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
@@ -136,6 +138,7 @@ export default class BusinessPartnerDetailComponent {
 
   // Options for the `legalEntities` multiple-select field, resolved by the route (see
   // constructor) instead of fetched here — mirrors the other list resolvers in this module.
+  readonly purchasesFiscalPositionOptions = signal<FiscalPosition[]>([]);
   readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>([]);
 
   // breadcrumb
@@ -151,6 +154,7 @@ export default class BusinessPartnerDetailComponent {
     const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
       | {
           item?: BusinessPartnerPortalBusinessPartner | null;
+          purchasesFiscalPositionOptions?: FiscalPosition[];
           legalEntityOptions?: BusinessPartnerPortalLegalEntity[];
         }
       | null
@@ -158,6 +162,7 @@ export default class BusinessPartnerDetailComponent {
     if (data?.item) {
       this.shell.setInitial(data.item);
     }
+    this.purchasesFiscalPositionOptions.set(data?.purchasesFiscalPositionOptions ?? []);
     this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
   }
 

@@ -22,6 +22,7 @@ export const businessPartnerPortalBusinessPartnerTable = pgTable(
     externalId: varchar('external_id', { length: 64 }),
     type: varchar('type').array().notNull().default(['OTHER']),
     tin: varchar('tin', { length: 64 }),
+    purchasesFiscalPositionId: uuid('purchases_fiscal_position_id'),
     email: varchar('email', { length: 128 }),
     website: varchar('website', { length: 1022 }),
     phone: varchar('phone', { length: 64 }),
@@ -37,6 +38,7 @@ export const businessPartnerPortalBusinessPartnerTable = pgTable(
     index('bpp_business_partner_external_id').on(table.externalId),
     index('bpp_business_partner_type').using('GIN', table.type),
     index('bpp_business_partner_tin').on(table.tin),
+    index('bpp_business_partner_purchases_fiscal_position_id').on(table.purchasesFiscalPositionId),
     index('bpp_business_partner_email').on(table.email),
   ],
 );
