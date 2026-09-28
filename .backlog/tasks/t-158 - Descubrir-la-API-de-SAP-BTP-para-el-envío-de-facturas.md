@@ -4,6 +4,7 @@ title: Descubrir la API de SAP BTP para el envío de facturas
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:56'
+updated_date: '2026-09-28 12:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -35,6 +36,8 @@ Test command: pnpm --filter aurora-back test sap-integration
 - [ ] #2 Incluye una llamada real de creación de factura contra el entorno de pruebas de ACME y su respuesta
 - [ ] #3 Fija cómo viajan las líneas, los impuestos y la consolidación bajo el proveedor español asociado
 - [ ] #4 Dice si SapClient sirve tal cual para escribir o qué le falta
+- [ ] #5 Responde, con una llamada de prueba por caso, qué hace el SAP de ACME cuando un impuesto llega sin indicador (solo sociedad y porcentaje): (a) un 0 % exento, intracomunitario, con inversión del sujeto pasivo o de importación; (b) una retención de IRPF, que en SAP es tipo + código (T059P/T059Z); (c) un recargo de equivalencia junto a un IVA en la misma línea
+- [ ] #6 Fija qué viaja por cada impuesto: el indicador de SAP (tax.externalId), el porcentaje con el código de sociedad (legalEntity.externalId), o los dos; y si SAP compara importes o solo los recalcula
 <!-- AC:END -->
 
 ## Definition of Done
@@ -44,3 +47,9 @@ Test command: pnpm --filter aurora-back test sap-integration
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-28 (sesión de T-124): según el equipo de SAP de ACME, su SAP deduce el indicador de impuesto con la sociedad y el porcentaje. De las respuestas de este spike depende activar legalEntity.sendWithUnmatchedTaxes en ACME (T-211) y el contenido por impuesto del envío (T-159). En SAP cada indicador es soportado o repercutido (T007A-MWART), y las retenciones son otra estructura (T059P/T059Z).
+<!-- SECTION:NOTES:END -->

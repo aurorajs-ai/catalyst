@@ -1,9 +1,10 @@
 ---
 id: T-211
-title: Añadir a la sociedad el flag de envío con impuestos sin casar
+title: Añadir a la sociedad la configuración de validación de impuestos
 status: To Do
 assignee: []
 created_date: '2026-09-28 12:22'
+updated_date: '2026-09-28 12:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -23,10 +24,12 @@ ordinal: 83001
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Problema: una factura con un impuesto leído que no casa con el catálogo va a revisión (PRD F4), porque un ERP que no calcula impuestos necesita el código de impuesto. El SAP de ACME sí lo calcula: según su equipo, deduce el indicador de impuesto con la sociedad y el porcentaje, así que para ACME ese bloqueo sobra.
-Evidencia: decisión del propietario del 2026-09-28 en la sesión de T-124: el comportamiento se configura por sociedad, porque cada sociedad tiene su propio SAP o su propia configuración de impuestos.
-Hecho cuando: legal-entity declara sendWithUnmatchedTaxes (boolean, obligatorio, false por defecto), visible y editable en la ficha de la sociedad. La regla que lo lee vive en T-148.
-Pendiente de medir con el equipo de SAP antes de activarlo en ACME: qué hace su SAP con un 0 % (exento, intracomunitario, inversión del sujeto pasivo, importación), con las retenciones (en SAP son tipo + código, tablas T059P/T059Z) y con el recargo de equivalencia junto a un IVA.
+Problema: la validación de impuestos de la factura (T-148) necesita dos datos que dependen de cada sociedad.
+1. Qué hacer con un impuesto leído que no casa con el catálogo. Por defecto va a revisión (PRD F4), porque un ERP que no calcula impuestos necesita el código de impuesto. El SAP de ACME sí lo calcula: según su equipo, deduce el indicador de impuesto con la sociedad y el porcentaje, así que para ACME ese bloqueo sobra.
+2. La tolerancia de redondeo al comparar importes: una por fila de impuesto (cuota = base × porcentaje) y otra para las sumas del documento, porque el error de redondeo se acumula por línea.
+Evidencia: decisiones del propietario del 2026-09-28 en la sesión de T-124: los dos datos se configuran por sociedad.
+Hecho cuando: legal-entity declara sendWithUnmatchedTaxes, rowAmountTolerance y totalAmountTolerance, visibles y editables en la ficha de la sociedad. La regla que los lee vive en T-148.
+No activar sendWithUnmatchedTaxes en ACME hasta que el spike T-158 responda qué hace su SAP con un 0 %, con las retenciones (tipo + código, T059P/T059Z) y con el recargo de equivalencia junto a un IVA.
 Riesgo de la regeneración: legal-entity tiene código escrito a mano (BR-BPP-LEGAL-ENTITY-001, isConfigurationComplete); por eso la tarea es supervisada.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/legal-entity
@@ -43,9 +46,10 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 legal-entity declara sendWithUnmatchedTaxes: boolean, obligatorio, false por defecto, con descripción del motivo
-- [ ] #2 La ficha de la sociedad muestra y deja editar el flag, con traducción en en y es
-- [ ] #3 Los ficheros .origin de la regeneración están conciliados y isConfigurationComplete (BR-BPP-LEGAL-ENTITY-001) sigue funcionando
-- [ ] #4 La migración está generada y pnpm db:check pasa
+- [ ] #2 legal-entity declara rowAmountTolerance y totalAmountTolerance: decimales obligatorios, importe absoluto en la moneda de la factura, con valor por defecto (propuesta: 0.02 por fila y 0.10 para las sumas)
+- [ ] #3 La ficha de la sociedad muestra y deja editar los tres campos, con traducción en en y es
+- [ ] #4 Los ficheros .origin de la regeneración están conciliados y isConfigurationComplete (BR-BPP-LEGAL-ENTITY-001) sigue funcionando
+- [ ] #5 La migración está generada y pnpm db:check pasa
 <!-- AC:END -->
 
 ## Definition of Done
