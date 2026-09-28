@@ -4,7 +4,7 @@ title: Crear el catálogo de impuestos por país del portal
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 09:09'
+updated_date: '2026-09-28 10:08'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,10 +45,11 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El YAML declara código, nombre, porcentaje, categoría (IVA, retención, otros), país, deducible, flag de activo y externalId (código de impuesto de SAP)
+- [ ] #1 El YAML de impuesto declara código, nombre, porcentaje, grupo (texto libre), categoría funcional (enum de FacturaDirecta), ámbito compras/ventas, país, externalId (código de impuesto de SAP) y flag de activo; el deducible no está en el maestro
 - [ ] #2 La relación con common/country es many-to-one y el listado muestra el país
-- [ ] #3 La relación n:m con tipos de operación sigue el canon m2m con pivote y valida con ajv
-- [ ] #4 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
+- [ ] #3 El módulo operation-type pasa a llamarse fiscal-position con una migración RENAME, sin DROP ni pérdida de datos, y sin referencias al nombre antiguo fuera de las migraciones
+- [ ] #4 La relación n:m entre impuesto y posición fiscal sigue el canon m2m con pivote y valida con ajv
+- [ ] #5 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
 <!-- AC:END -->
 
 ## Definition of Done
@@ -63,4 +64,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-09-28: el propietario reorienta el catálogo. No es un registro legal de tipos por país: refleja los indicadores de impuesto que la empresa ya tiene en SAP, y cada impuesto lleva su código de SAP en externalId. El casado por porcentaje solo propone un impuesto; el revisor puede cambiarlo.
+
+2026-09-28: el propietario adopta el modelo de impuestos de FacturaDirecta (API OpenAPI en app.facturadirecta.com/openapi.json). Dos ejes: taxGroup (qué impuesto es, texto libre) y category (cómo funciona, enum de FacturaDirecta). Ámbito compras/ventas en un solo catálogo. El deducible pasa al desglose de la factura (T-127), como nonDeductible en FacturaDirecta. Tipo de operación pasa a llamarse posición fiscal (fiscal-position), igual que fiscalPosition en FacturaDirecta. Se mantiene la n:m impuesto-posición fiscal como forma configurable de las reglas internas de FacturaDirecta.
 <!-- SECTION:NOTES:END -->
