@@ -1,10 +1,10 @@
 ---
 id: T-214
 title: Aceptar en itemLabelOf opciones cuyo nombre admite null
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 17:36'
-updated_date: '2026-09-28 18:12'
+updated_date: '2026-09-28 19:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -64,4 +64,21 @@ Decisión del propietario 2026-09-28: la causa es la firma de itemLabelOf (name:
 Evidencia 2026-09-28: #1 item-label-of.ts:27 `name?: string | null` en frontend y andamio del CLI (idénticos por cmp); la .eta no cambia. La clave es opcional porque CommonCountry.name es `name?: Maybe<string>`: con `name: string | null` los dos formularios seguían dando TS2345. #2 `npx ng test --include=src/@aurora/lib/item-label-of.spec.ts --watch=false` dio TS2345 con la firma antigua; ahora 7/7. #3 regenerados legal-entity y fiscal/tax con --force: ningún .origin del formulario; deriva ajena restaurada a HEAD. #4 tsc --noEmit (app y spec) 0 errores; pnpm cli:test 3418 passing. Revisión: un juez ciego (conformidad 4/4 PRESENT) y /code-review medium. Hallazgo común descartado por YAGNI: con `name?` un tipo sin `name` compila y la etiqueta sale vacía; sin incidente y visible a simple vista. Aceptado: el spec fija `name?: string | null`.
 
 #5: publish.mjs no cambia el espejo (árbol limpio tras regenerar); pnpm test:packager 264 pass, 0 fail. hr:lint-barrels sin violaciones en los ficheros staged (el hook pre-commit); prettier --check del frontend en verde, y las copias del CLI son idénticas. PR #342 a main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — etiqueta mode:supervised; trabajada en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #342
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+La sobrecarga por defecto de itemLabelOf acepta `name?: string | null` (frontend y andamio del CLI). legal-entity-form y tax-form quedan como los genera la plantilla, sin el parche a mano. La plantilla .eta no cambia. PR #342 fusionada el 2026-09-28.
+<!-- SECTION:FINAL_SUMMARY:END -->
