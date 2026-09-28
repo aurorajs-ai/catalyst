@@ -61,6 +61,9 @@ export const businessPartnerPortalBusinessPartnerLegalEntityFields: TypedDocumen
       postalCode
       mailboxAddress
       isConfigurationComplete
+      sendWithUnmatchedTaxes
+      rowAmountTolerance
+      totalAmountTolerance
       isActive
       meta
     }

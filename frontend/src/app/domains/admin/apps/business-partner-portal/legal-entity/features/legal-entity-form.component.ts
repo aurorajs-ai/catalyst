@@ -357,6 +357,76 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 pt-9 md:col-span-3">
+          <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
+               reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
+               it via closest(label). A static 'for' would WIN over that binding and could
+               then disagree with the id the switch really renders. -->
+          <!-- has-data-checked:bg-transparent cancels the tint that HlmFieldLabel paints
+               when a checkable control inside it is on. Spartan means that as a card
+               affordance; a switch row does not want it. Neutralized here instead of in
+               the vendored directive, so a Spartan update cannot silently bring it back. -->
+          <label
+            class="flex items-center has-data-checked:bg-transparent dark:has-data-checked:bg-transparent"
+            hlmFieldLabel
+          >
+            <hlm-switch
+              class="mr-2"
+              [formField]="signalForm.sendWithUnmatchedTaxes"
+              inputId="sendWithUnmatchedTaxes"
+            />
+            {{ t('business-partner-portal.legal-entity.SendWithUnmatchedTaxes') }}
+          </label>
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity.RowAmountTolerance') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="rowAmountTolerance"
+            aria-required="true"
+            type="number"
+            [formField]="signalForm.rowAmountTolerance"
+            step="0.01"
+            hlmInput
+          />
+          @for (error of signalForm.rowAmountTolerance().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity.TotalAmountTolerance') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="totalAmountTolerance"
+            aria-required="true"
+            type="number"
+            [formField]="signalForm.totalAmountTolerance"
+            step="0.01"
+            hlmInput
+          />
+          @for (error of signalForm.totalAmountTolerance().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
         <hlm-field class="col-span-12 pt-9 md:col-span-12">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
@@ -445,6 +515,9 @@ export class LegalEntityFormComponent {
     administrativeAreaLevel3Id: string | null;
     mailboxAddress: string;
     mailboxCredentials: string;
+    sendWithUnmatchedTaxes: boolean;
+    rowAmountTolerance: number | null;
+    totalAmountTolerance: number | null;
     isActive: boolean;
   }>(() => {
     const init = this.initial();
@@ -466,6 +539,9 @@ export class LegalEntityFormComponent {
       administrativeAreaLevel3Id: init?.administrativeAreaLevel3Id ?? null,
       mailboxAddress: init?.mailboxAddress ?? '',
       mailboxCredentials: init?.mailboxCredentials ?? '',
+      sendWithUnmatchedTaxes: init?.sendWithUnmatchedTaxes ?? false,
+      rowAmountTolerance: init?.rowAmountTolerance ?? 0.02,
+      totalAmountTolerance: init?.totalAmountTolerance ?? 0.1,
       isActive: init?.isActive ?? true,
     };
   });
@@ -487,6 +563,8 @@ export class LegalEntityFormComponent {
     required(path.countryId);
     maxLength(path.mailboxAddress, 128);
     maxLength(path.mailboxCredentials, 1022);
+    required(path.rowAmountTolerance);
+    required(path.totalAmountTolerance);
   });
 
   submit(): void {
