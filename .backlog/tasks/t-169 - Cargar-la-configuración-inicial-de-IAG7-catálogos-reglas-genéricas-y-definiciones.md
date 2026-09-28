@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-18 21:55'
+updated_date: '2026-09-28 12:24'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -58,3 +58,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-09-28 (sesión de T-124): los catálogos fiscales son ahora tax-group (grupos de impuesto), tax (impuestos con categoría, ámbito compras o ventas, país y código de SAP en externalId), fiscal-position (antes tipos de operación) y el pivote tax-fiscal-position. El IVA del 21 % son dos impuestos, uno de compras y otro de ventas, cada uno con su código de SAP.
+<!-- SECTION:NOTES:END -->

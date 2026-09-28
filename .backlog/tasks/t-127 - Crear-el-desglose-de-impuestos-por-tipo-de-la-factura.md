@@ -4,7 +4,7 @@ title: Crear el desglose de impuestos por tipo de la factura
 status: To Do
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-18 16:18'
+updated_date: '2026-09-28 12:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -27,7 +27,8 @@ ordinal: 5001
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Problema: el PRD IAG7 (F6 y F10) muestra y envía a SAP una tabla de impuestos por tipo, con base imponible y cuota. La cabecera solo guarda un total de impuestos.
 Evidencia: mapa de huecos del 2026-09-18, ningún módulo modela el desglose; purchase-invoice-header solo tiene taxAmount.
-Hecho cuando: existe un módulo hijo de la cabecera con una fila por impuesto, su base y su cuota.
+Decisión del propietario (2026-09-28, sesión de T-124): la factura es un documento histórico y guarda lo que dice el papel aunque el impuesto no case con el catálogo; la FK al catálogo es opcional. El deducible sale del maestro de impuestos y vive aquí, como nonDeductible en el desglose de compras de FacturaDirecta. El SAP de IAG7 deduce el indicador de impuesto con la sociedad y el porcentaje, por eso el porcentaje tiene que estar en el desglose.
+Hecho cuando: existe un módulo hijo de la cabecera con una fila por impuesto de la factura: su porcentaje, su base, su cuota, su texto impreso, si es no deducible y la FK opcional al catálogo.
 
 Test command: pnpm --filter aurora-back test business-partner-portal/purchase-invoice-tax-breakdown
 
@@ -47,9 +48,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El módulo tiene relación many-to-one con la cabecera y con el catálogo de impuestos, más base imponible y cuota
-- [ ] #2 La cabecera declara la relación one-to-many hacia el desglose
-- [ ] #3 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
+- [ ] #1 El módulo tiene relación many-to-one con la cabecera, y taxId many-to-one al catálogo de impuestos que puede quedar vacío cuando el impuesto leído no casa
+- [ ] #2 Cada fila guarda percentage, base, amount (cuota), label (texto que imprime la factura) y nonDeductible, sin depender de la FK al catálogo
+- [ ] #3 La cabecera declara la relación one-to-many hacia el desglose
+- [ ] #4 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
 <!-- AC:END -->
 
 ## Definition of Done
