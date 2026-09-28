@@ -1,3 +1,4 @@
+import { CommonModule } from '@api/common/common.module.js';
 import { IamModule } from '@api/iam/iam.module.js';
 import { OAuthModule } from '@api/o-auth/o-auth.module.js';
 import { PartnerModule } from '@api/partner/partner.module.js';
@@ -9,6 +10,7 @@ import {
   AuthenticationModule,
   CREDENTIAL_VERIFIER,
 } from '@aurora/modules/index.js';
+import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
@@ -24,6 +26,7 @@ import {
   accountLoaderBridge,
   businessPartnerProjectorBridge,
   credentialVerifierBridge,
+  fiscalGeographyReaderBridge,
   iamAccountProvisionerBridge,
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
@@ -75,11 +78,13 @@ import { Global, Module } from '@nestjs/common';
     AuthenticationModule,
     PartnerModule,
     ToolsModule,
+    CommonModule,
     StorageAccountModule,
   ],
   providers: [
     iamClientReaderBridge,
     credentialVerifierBridge,
+    fiscalGeographyReaderBridge,
     accountLoaderBridge,
     iamBoundedContextSeederBridge,
     iamBoundedContextWriterBridge,
@@ -100,6 +105,7 @@ import { Global, Module } from '@nestjs/common';
   ],
   exports: [
     IAM_CLIENT_READER,
+    FISCAL_GEOGRAPHY_READER,
     TOOLS_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,

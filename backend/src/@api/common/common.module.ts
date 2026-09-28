@@ -5,6 +5,7 @@
 import { CommonHandlers, CommonRepositories, CommonServices } from '@app/common/index.js';
 import { CommonLangSeeder } from '@app/common/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { CommonGeographyReaderAdapter } from '@bridges/common/geography/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
   CommonAdministrativeAreaLevel1ApiControllers,
@@ -45,6 +46,11 @@ import { CommonLangApiControllers, CommonLangApiResolvers } from './lang/index.j
     ...CommonAdministrativeAreaLevel1ApiResolvers,
     ...CommonAdministrativeAreaLevel2ApiResolvers,
     ...CommonAdministrativeAreaLevel3ApiResolvers,
+    // manually maintained, re-apply after regen: cross-BC adapter for the
+    // IFiscalGeographyReader port (zero-leak variant) — see
+    // .claude/skills/catalyst-cross-bounded-context-ports/SKILL.md
+    CommonGeographyReaderAdapter,
   ],
+  exports: [CommonGeographyReaderAdapter],
 })
 export class CommonModule {}
