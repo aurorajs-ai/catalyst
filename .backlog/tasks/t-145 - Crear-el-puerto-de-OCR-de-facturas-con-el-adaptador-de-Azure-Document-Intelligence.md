@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-29 18:06'
+updated_date: '2026-09-29 18:09'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -72,6 +72,8 @@ Evidencia de los criterios de aceptacion (rama task/T-145, commits dee548470, c4
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #353
+
+Cambio OpenSpec archivado el 2026-09-29 (PR 354). Pendiente de accion del propietario, tarea 13.1: anadir AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT y AZURE_DOCUMENT_INTELLIGENCE_KEY al env cifrado de cada entorno; hasta entonces el despliegue de main falla en los e2e porque el adaptador falla en cerrado. El env local ya las tiene.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
