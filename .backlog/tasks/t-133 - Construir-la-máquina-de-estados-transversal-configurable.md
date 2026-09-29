@@ -1,10 +1,10 @@
 ---
 id: T-133
 title: Construir la máquina de estados transversal configurable
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-29 20:18'
+updated_date: '2026-09-29 20:26'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -67,4 +67,24 @@ Evidencia de los criterios de aceptación (cambio OpenSpec add-configurable-stat
 Puertas: conformidad con la spec (0 ausentes tras corregir F1 bypass de rol por REST y F2 createOnly), /security-review sin hallazgos altos ni medios, judgment-day APPROVED (1 corrección: mensaje traducido por modo con nombres de estado). Suite unitaria 2616 verdes + 1 fallo preexistente en main (masked aggregates); e2e 14/14 contra la BD de desarrollo. Hueco del generador registrado como T-221.
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/356 (task/T-133 -> main). DoD #1 sin marcar: el comando declarado sale en rojo solo por el fallo preexistente en main «exactly five aggregates declare a masked property».
+
+## Registro de ejecución
+
+- **Modo:** supervisada — tier:complex con decisiones de arquitectura del propietario (lugar de la máquina, modelo de datos) en /opsx:explore
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 2 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** 13h 14m (2026-09-29 07:10 In Progress → 2026-09-29 20:24 merge)
+- **Fuente:** PR #356
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 20:26
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
