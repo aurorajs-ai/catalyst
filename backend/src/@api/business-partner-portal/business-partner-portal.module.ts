@@ -13,7 +13,10 @@ import {
 // generated BusinessPartnerPortalServices array because it orchestrates
 // cross-BC IAM provisioning (group 2/3 of this change), not a per-aggregate
 // CRUD service.
-import { BusinessPartnerPortalIamProvisioningService } from '@app/business-partner-portal/shared/index.js';
+import {
+  BusinessPartnerPortalIamProvisioningService,
+  BusinessPartnerPortalPaymentMethodCatalogSeeder,
+} from '@app/business-partner-portal/shared/index.js';
 // Application-level guard for the supplier-document ↔ purchase-invoice 1:1 link
 // (DB UNIQUE index enforcer). Module-scoped shared service consumed by the
 // supplier-document create + update handlers; registered here (not in the
@@ -82,6 +85,8 @@ import {
     BusinessPartnerPortalSeeder,
     /* #region customizations */
     BusinessPartnerPortalIamProvisioningService,
+    // Boot-time seed of the default payment-method catalog (empty installation only).
+    BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
