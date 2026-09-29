@@ -33,6 +33,36 @@ import {
   ToolsProcedureHandlers,
   ToolsProcedureServices,
 } from './procedure/index.js';
+import {
+  ToolsDrizzleStateMachineCategoryRepository,
+  ToolsStateMachineCategoryHandlers,
+  ToolsStateMachineCategoryServices,
+} from './state-machine-category/index.js';
+import {
+  ToolsDrizzleStateMachineHistoryRepository,
+  ToolsStateMachineHistoryHandlers,
+  ToolsStateMachineHistoryServices,
+} from './state-machine-history/index.js';
+import {
+  ToolsDrizzleStateMachineMachineRepository,
+  ToolsStateMachineMachineHandlers,
+  ToolsStateMachineMachineServices,
+} from './state-machine-machine/index.js';
+import {
+  ToolsDrizzleStateMachineStateRepository,
+  ToolsStateMachineStateHandlers,
+  ToolsStateMachineStateServices,
+} from './state-machine-state/index.js';
+import {
+  ToolsDrizzleStateMachineTransitionRoleRepository,
+  ToolsStateMachineTransitionRoleHandlers,
+  ToolsStateMachineTransitionRoleServices,
+} from './state-machine-transition-role/index.js';
+import {
+  ToolsDrizzleStateMachineTransitionRepository,
+  ToolsStateMachineTransitionHandlers,
+  ToolsStateMachineTransitionServices,
+} from './state-machine-transition/index.js';
 
 /**
  * @aurora-catalyst-generated
@@ -46,6 +76,12 @@ export const ToolsHandlers = [
   ...ToolsCustomFieldDefinitionHandlers,
   ...ToolsCustomFieldOptionHandlers,
   ...ToolsCustomFieldEntityHandlers,
+  ...ToolsStateMachineMachineHandlers,
+  ...ToolsStateMachineCategoryHandlers,
+  ...ToolsStateMachineStateHandlers,
+  ...ToolsStateMachineTransitionHandlers,
+  ...ToolsStateMachineTransitionRoleHandlers,
+  ...ToolsStateMachineHistoryHandlers,
 ];
 export const ToolsServices = [
   ...ToolsKeyValueServices,
@@ -55,6 +91,12 @@ export const ToolsServices = [
   ...ToolsCustomFieldDefinitionServices,
   ...ToolsCustomFieldOptionServices,
   ...ToolsCustomFieldEntityServices,
+  ...ToolsStateMachineMachineServices,
+  ...ToolsStateMachineCategoryServices,
+  ...ToolsStateMachineStateServices,
+  ...ToolsStateMachineTransitionServices,
+  ...ToolsStateMachineTransitionRoleServices,
+  ...ToolsStateMachineHistoryServices,
 ];
 export const ToolsRepositories = [
   ToolsDrizzleKeyValueRepository,
@@ -64,4 +106,10 @@ export const ToolsRepositories = [
   ToolsDrizzleCustomFieldDefinitionRepository,
   ToolsDrizzleCustomFieldOptionRepository,
   ToolsDrizzleCustomFieldEntityRepository,
+  ToolsDrizzleStateMachineMachineRepository,
+  ToolsDrizzleStateMachineCategoryRepository,
+  ToolsDrizzleStateMachineStateRepository,
+  ToolsDrizzleStateMachineTransitionRepository,
+  ToolsDrizzleStateMachineTransitionRoleRepository,
+  ToolsDrizzleStateMachineHistoryRepository,
 ];

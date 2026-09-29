@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/stateful-item.aurora.yaml
+ */
+export { default as StatefulItemDetailComponent } from './stateful-item-detail.component';
+export * from './stateful-item-form.component';
+export * from './stateful-item-list-actions-cell.component';
+export { default as StatefulItemListComponent } from './stateful-item-list.component';

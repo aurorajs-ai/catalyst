@@ -1,0 +1,101 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:fd6f7ea1a2befd8ec7a76f9b52168041153edfe9",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:6b4da8898fc722dc66dc92aa138031175596156d",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/state-machine-transition.columns.ts"
+    },
+    {
+      "integrity": "sha1:735c36e7631435c11a0a3cf67c5624b9a2dc4f77",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/data-access/state-machine-transition.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:88f47fbe64bb0ab768590f28b94e9d3ea113f40e",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/data-access/state-machine-transition.graphql.ts"
+    },
+    {
+      "integrity": "sha1:ab79726a116f967ded9827ebaac6e404b6cc18ff",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/data-access/state-machine-transition.list-config.ts"
+    },
+    {
+      "integrity": "sha1:988cbbd9b177684b66f49b8d476bcf55991c2b7d",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/data-access/state-machine-transition.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:2e9d807f2a73ffdad29b9930f0356024c506cb14",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:487a46f2120743413a24cde797473e2b2338d33b",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/features/state-machine-transition-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:a00761112e64483f3f948d4d9bb4946485611373",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/features/state-machine-transition-form.component.ts"
+    },
+    {
+      "integrity": "sha1:39b2848cc2e1c64aac18616b677af38ab3dcb55e",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/features/state-machine-transition-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:e87bbfd9cd3db7493c8aa6c6e9168d57f6f4b10f",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/features/state-machine-transition-list.component.ts"
+    },
+    {
+      "integrity": "sha1:9461a4bb356c4b632f2db7d0cea75d9736c25c70",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/features/index.ts"
+    },
+    {
+      "integrity": "sha1:83626fb247316b2d71199a79e636b227c69f8c3a",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition/index.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    },
+    {
+      "integrity": "sha1:89547a3a41cba023a8807f3cc5e22fb90c07bb0c",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:bcb1e3ac4cd104487f25bbe392b06622a2c25a5f",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition-role/data-access/state-machine-transition-role.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:d2c39d7b25ba568ff418a507f8fc0c893404f79e",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition-role/data-access/state-machine-transition-role.graphql.ts"
+    },
+    {
+      "integrity": "sha1:481f690f9efb67fb9af653e07760a6bd64b565c6",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-transition-role/data-access/state-machine-transition-role.list-config.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

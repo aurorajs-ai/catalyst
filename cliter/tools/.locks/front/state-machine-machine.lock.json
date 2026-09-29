@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/tools/es.json"
+    },
+    {
+      "integrity": "sha1:93b81d1a1a1b46a3404437dfb159f46441bc67d2",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.navigation.ts"
+    },
+    {
+      "integrity": "sha1:c4eb88ed266a7ba7c9b01c8d768abd156a501773",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.routes.ts"
+    },
+    {
+      "integrity": "sha1:937b96f0b8963f4d4467a32bef70c41a2eaccd2a",
+      "path": "frontend/src/app/domains/admin/apps/tools/tools.types.ts"
+    },
+    {
+      "integrity": "sha1:445df1d7516240e9d2f5746477341f778d6f724f",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/state-machine-machine.columns.ts"
+    },
+    {
+      "integrity": "sha1:0f58b44944ebbe4d2bf6dbc36e4fc2d5f99a45df",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/state-machine-machine.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:2de03c2b8baca73842abf6a35227fa55879a3178",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/state-machine-machine.graphql.ts"
+    },
+    {
+      "integrity": "sha1:58b0efa4eef29e3b3a32c108d9732aa069d5de72",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/state-machine-machine.list-config.ts"
+    },
+    {
+      "integrity": "sha1:fd4a2a2ea367ee933caf6e8ebc37e8acefdb1fc3",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/state-machine-machine.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:a8bdab36473a162ca180fb07957b530540e1044b",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:d20067dcce1a337d2757f82631162aa82161adb0",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/state-machine-machine-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:a63e15af116c8c94ab5fc6b480d2ff1081a0ffa7",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/state-machine-machine-form.component.ts"
+    },
+    {
+      "integrity": "sha1:c13afe524747d8c868c0b3fea53221908ce94c0c",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/state-machine-machine-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:0778ee79fcbb27d8d2080a5e5386089b68e2fa27",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/state-machine-machine-list.component.ts"
+    },
+    {
+      "integrity": "sha1:015da35da312bd8cfa926b8e5f2d44274e972999",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/index.ts"
+    },
+    {
+      "integrity": "sha1:52944cf86979e1c87fede551d9aff987d4e9d4e8",
+      "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/index.ts"
+    },
+    {
+      "integrity": "sha1:7832a627491137eb6d6ec6f226564d1c0b076b7c",
+      "path": "frontend/src/app/domains/admin/apps/tools/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
