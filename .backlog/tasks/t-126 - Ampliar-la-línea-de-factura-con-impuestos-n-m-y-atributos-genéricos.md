@@ -1,10 +1,10 @@
 ---
 id: T-126
 title: Ampliar la línea de factura con sus impuestos leídos y atributos genéricos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-29 20:48'
+updated_date: '2026-09-29 21:31'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,4 +79,24 @@ Files to touch:
 Verificación: juez ciego conformidad 5/5, dos hallazgos corregidos; /code-review medium sin hallazgos; tests de @config/drizzle y business-partner-portal: 1 fallo heredado de main (agregados enmascarados, satélites fixture de T-163); ng build OK; test:packager 264/264.
 
 PR #358: https://github.com/avvale/aurora-catalyst/pull/358. DoD #1 sin marcar: el comando de test declarado no encuentra ficheros (los módulos generados no tienen specs); las suites relacionadas pasan salvo el fallo heredado de main.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #358
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 21:31
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
