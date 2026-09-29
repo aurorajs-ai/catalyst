@@ -35,13 +35,13 @@ export type BusinessPartnerPortalBusinessPartner = {
   email?: Maybe<Scalars['GraphQLString']['output']>;
   /** External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number). */
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes). */
+  /** Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, payment methods). */
   id: Scalars['ID']['output'];
   /** Many-to-many relationship with the legal entities (companies of the holding) this supplier is assigned to. SAP owns the assignment: the daily provider sync (F11) casts each business partner's SAP company codes against this bounded context's legal entities and writes this pivot. The "supplier belongs to legal entity" condition of the invoice rules engine (F7/F8) and the company's own configuration screen (F13) both read it. Managed through the business_partner_portal_business_partner_legal_entity pivot table. Required: every business partner must be assigned to at least one legal entity. */
   legalEntities?: Maybe<Array<Maybe<BusinessPartnerPortalLegalEntity>>>;
   meta?: Maybe<Scalars['JSON']['output']>;
-  /** One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation. */
-  paymentCollectionModes?: Maybe<Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>>;
+  /** One-to-many relationship with partner payment methods. Represents all configured payment methods of this business partner, used both to collect from and to pay the partner (bank accounts, credit cards, payment gateways). Each partner can have multiple partner payment methods for different payment scenarios. NULL or empty indicates no partner payment methods configured. Used during payment processing and invoice generation. */
+  partnerPaymentMethods?: Maybe<Array<Maybe<BusinessPartnerPortalPartnerPaymentMethod>>>;
   phone?: Maybe<Scalars['GraphQLString']['output']>;
   phoneCountryPrefix?: Maybe<Scalars['GraphQLString']['output']>;
   phoneSanitized?: Maybe<Scalars['GraphQLString']['output']>;
@@ -167,7 +167,7 @@ export type BusinessPartnerPortalCreatePartnerContactInput = {
   tenantId: Scalars['ID']['input'];
 };
 
-export type BusinessPartnerPortalCreatePaymentCollectionModeInput = {
+export type BusinessPartnerPortalCreatePartnerPaymentMethodInput = {
   accountHolderName?: InputMaybe<Scalars['GraphQLString']['input']>;
   accountNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   bankName?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -181,14 +181,15 @@ export type BusinessPartnerPortalCreatePaymentCollectionModeInput = {
   label?: InputMaybe<Scalars['GraphQLString']['input']>;
   lastUsedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  paymentModeId: Scalars['ID']['input'];
+  paymentMethodId: Scalars['ID']['input'];
   routingNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   swiftCode?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type BusinessPartnerPortalCreatePaymentModeInput = {
+export type BusinessPartnerPortalCreatePaymentMethodInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isAccountNumberRequired: Scalars['GraphQLBoolean']['input'];
@@ -198,7 +199,7 @@ export type BusinessPartnerPortalCreatePaymentModeInput = {
   meta?: InputMaybe<Scalars['JSON']['input']>;
   name: Scalars['GraphQLString']['input'];
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  type: BusinessPartnerPortalPaymentModeTypeEnum;
+  type: BusinessPartnerPortalPaymentMethodTypeEnum;
 };
 
 export type BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput = {
@@ -466,88 +467,95 @@ export type BusinessPartnerPortalPartnerContact = {
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type BusinessPartnerPortalPaymentCollectionMode = {
-  __typename?: 'BusinessPartnerPortalPaymentCollectionMode';
+export type BusinessPartnerPortalPartnerPaymentMethod = {
+  __typename?: 'BusinessPartnerPortalPartnerPaymentMethod';
   /** Name of the account holder as it appears on bank statements or credit cards. Used for verification and matching during payment processing. Should match legal name or authorized user. NULL indicates not required or not applicable. Examples: "John Smith", "ABC Corporation", "John Smith DBA Smith's Shop". Important for avoiding payment rejections. */
   accountHolderName?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMode.isAccountNumberRequired is true. Should be masked or partially hidden in UI for security (e.g., show only last 4 digits). NULL indicates not applicable for this payment mode. Used in payment processing. Format varies by payment mode and country. */
+  /** Bank account number, credit card number (last 4 digits only for security), or digital wallet identifier. Required when paymentMethod.isAccountNumberRequired is true. Should be masked or partially hidden in UI for security (e.g., show only last 4 digits). NULL indicates not applicable for this payment method. Used in payment processing. Format varies by payment method and country. */
   accountNumber?: Maybe<Scalars['GraphQLString']['output']>;
   /** Name of the financial institution or bank. Used for reference and documentation. NULL indicates not applicable (e.g., for digital wallets or credit cards). Examples: "Chase Bank", "HSBC", "Banco Santander". Useful for financial reporting and partner communication. Not used for routing (see routingNumber). */
   bankName?: Maybe<Scalars['GraphQLString']['output']>;
   businessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
-  /** Foreign key reference to the business partner this payment collection mode belongs to. Each payment collection mode is owned by exactly one partner. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all payment collection modes for a specific partner. Constraint enforced to maintain referential integrity. Partners can have multiple payment collection modes for different payment scenarios. */
+  /** Foreign key reference to the business partner this partner payment method belongs to. Each partner payment method is owned by exactly one partner. Required field establishing the many-to-one relationship. Indexed for efficient queries when loading all partner payment methods for a specific partner. Constraint enforced to maintain referential integrity. Partners can have multiple partner payment methods for different payment scenarios. */
   businessPartnerId: Scalars['ID']['output'];
-  /** Timestamp when the payment collection mode was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method setup patterns and partner onboarding analysis. */
+  /** Timestamp when the partner payment method was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method setup patterns and partner onboarding analysis. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** ISO 4217 three-letter currency code for this payment collection mode (e.g., "USD", "EUR", "GBP", "MXN"). Indicates the currency in which payments will be processed. NULL indicates base system currency is used. Important for multi-currency operations and exchange rate calculations. Must be a valid, supported currency in the system. */
+  /** ISO 4217 three-letter currency code for this partner payment method (e.g., "USD", "EUR", "GBP", "MXN"). Indicates the currency in which payments will be processed. NULL indicates base system currency is used. Important for multi-currency operations and exchange rate calculations. Must be a valid, supported currency in the system. */
   currencyCode?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Soft delete timestamp. NULL indicates an active payment collection mode. When set, the payment collection mode is hidden from normal queries but preserved for audit purposes and historical payment records. Deleted payment collection modes cannot be used in new transactions but existing payment history and audit logs remain accessible. Used for compliance with data retention policies, PCI-DSS requirements, and maintaining referential integrity. */
+  /** Soft delete timestamp. NULL indicates an active partner payment method. When set, the partner payment method is hidden from normal queries but preserved for audit purposes and historical payment records. Deleted partner payment methods cannot be used in new transactions but existing payment history and audit logs remain accessible. Used for compliance with data retention policies, PCI-DSS requirements, and maintaining referential integrity. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Expiration date for time-limited payment methods (credit cards, prepaid cards). NULL indicates no expiration or not applicable. Used to alert users about expiring payment methods and prevent failed transactions. Format: YYYY-MM-DD. System should warn before expiration and block use after expiration. Only month and year are typically relevant (day defaults to last day of month). */
   expirationDate?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** International Bank Account Number (IBAN). ISO 13616 standard format, up to 34 alphanumeric characters. Used for SEPA and international transfers within Europe and supported countries. NULL indicates not applicable or not required. Example: DE89370400440532013000. Validated against checksum algorithm. Required for European bank transfers and recommended for international payments. */
   iban?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Unique identifier for the payment collection mode. UUID v4 format, generated automatically on creation. Used as primary key for referencing this collection configuration in payment processing, invoicing, and financial transactions. */
+  /** Unique identifier for the partner payment method. UUID v4 format, generated automatically on creation. Used as primary key for referencing this payment method configuration in payment processing, invoicing, and financial transactions. */
   id: Scalars['ID']['output'];
-  /** Indicates whether the payment collection mode is currently valid and usable. When false, the payment method is disabled (e.g., expired card, closed account, payment method removed by partner) but preserved for historical records. Inactive payment collection modes cannot be used in new transactions but existing payment history remains valid. Use instead of hard deletion to maintain audit trail. Required field, defaults to true. */
+  /** Indicates whether the partner payment method is currently valid and usable. When false, the payment method is disabled (e.g., expired card, closed account, payment method removed by partner) but preserved for historical records. Inactive partner payment methods cannot be used in new transactions but existing payment history remains valid. Use instead of hard deletion to maintain audit trail. Required field, defaults to true. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** Indicates if this is the primary payment collection mode for the business partner. Primary payment collection mode is used as default in payment processing when no specific method is requested. Only one payment collection mode per partner should be primary. When true, this method is displayed first and used as fallback. Defaults to false. Required field. */
+  /** Indicates if this is the primary partner payment method for the business partner. Primary partner payment method is used as default in payment processing when no specific method is requested. Only one partner payment method per partner should be primary. When true, this method is displayed first and used as fallback. Defaults to false. Required field. */
   isPrimary: Scalars['GraphQLBoolean']['output'];
-  /** User-friendly label or nickname for this payment collection mode (e.g., "Main Bank Account", "Business Credit Card", "Backup Payment Method"). Used for quick identification in selection lists and UI. NULL indicates no label specified (system generates label from payment mode and last digits). Makes it easier to distinguish between multiple payment collection modes of the same type. */
+  /** User-friendly label or nickname for this partner payment method (e.g., "Main Bank Account", "Business Credit Card", "Backup Payment Method"). Used for quick identification in selection lists and UI. NULL indicates no label specified (system generates label from payment method and last digits). Makes it easier to distinguish between multiple partner payment methods of the same type. */
   label?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Timestamp of the last successful payment processed using this payment collection mode. NULL indicates never used. Automatically updated when a payment is successfully processed. Used to identify unused payment methods, track payment patterns, and alert about stale configurations. Useful for cleanup and optimization of payment method records. */
+  /** Timestamp of the last successful payment processed using this partner payment method. NULL indicates never used. Automatically updated when a payment is successfully processed. Used to identify unused payment methods, track payment patterns, and alert about stale configurations. Useful for cleanup and optimization of payment method records. */
   lastUsedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Free-text field for additional notes about this payment collection mode. Can include special instructions, limitations, processing notes, or verification details. NULL indicates no notes. Examples: "Use only for large transactions", "Requires 3D Secure verification", "Partner prefers this for recurring payments", "Contact before processing". Not used for structured data or business logic. */
+  /** Free-text field for additional notes about this partner payment method. Can include special instructions, limitations, processing notes, or verification details. NULL indicates no notes. Examples: "Use only for large transactions", "Requires 3D Secure verification", "Partner prefers this for recurring payments", "Contact before processing". Not used for structured data or business logic. */
   notes?: Maybe<Scalars['GraphQLString']['output']>;
-  paymentMode?: Maybe<BusinessPartnerPortalPaymentMode>;
-  /** Foreign key reference to the payment mode catalog defining the type of payment method (credit card, bank transfer, etc.). Required field establishing the many-to-one relationship. Indexed for efficient queries and reporting by payment type. Constraint enforced to ensure valid payment methods. Determines which fields are required (e.g., account number for bank transfer). */
-  paymentModeId: Scalars['ID']['output'];
-  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMode.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. */
+  paymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
+  /** Foreign key reference to the payment method catalog defining the type of payment method (credit card, bank transfer, etc.). Required field establishing the many-to-one relationship. Indexed for efficient queries and reporting by payment type. Constraint enforced to ensure valid payment methods. Determines which fields are required (e.g., account number for bank transfer). */
+  paymentMethodId: Scalars['ID']['output'];
+  /** Bank routing number, SWIFT code, sort code, or other routing identifier. Required when paymentMethod.isRoutingInfoRequired is true. Format varies by country and payment network. NULL indicates not required or not applicable. Examples: "026009593" (US routing), "CHASUS33" (SWIFT), "20-00-00" (UK sort code). Critical for wire transfers and international payments. */
   routingNumber?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Auto-incrementing sequential identifier for the payment collection mode. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations. */
+  /** Auto-incrementing sequential identifier for the partner payment method. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations. */
   rowId: Scalars['GraphQLInt']['output'];
   /** SWIFT/BIC code for international wire transfers. 8 or 11 characters identifying the bank (ISO 9362 standard). Required for cross-border payments outside SEPA zone. NULL indicates not applicable or domestic-only account. Example: COBADEFFXXX. Used together with IBAN for international transfers or with accountNumber for non-IBAN countries. */
   swiftCode?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Timestamp of the last modification to this payment collection mode. Automatically updated on any field change. Used for tracking payment configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to sensitive payment information and security audits. */
+  /** Timestamp of the last modification to this partner payment method. Automatically updated on any field change. Used for tracking payment configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to sensitive payment information and security audits. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export type BusinessPartnerPortalPaymentMode = {
-  __typename?: 'BusinessPartnerPortalPaymentMode';
-  /** Unique payment mode code used for identification and system integrations. Should be uppercase, alphanumeric, and follow consistent naming conventions (e.g., "CREDIT_CARD", "BANK_TRANSFER", "CASH", "WIRE", "PAYPAL", "CHECK"). Must be unique across all payment modes. Used in business logic, integrations, and reports. Cannot be changed once assigned to maintain consistency. */
+export type BusinessPartnerPortalPaymentMethod = {
+  __typename?: 'BusinessPartnerPortalPaymentMethod';
+  /** Unique payment method code used for identification and system integrations. Should be uppercase, alphanumeric, and follow consistent naming conventions (e.g., "CREDIT_CARD", "BANK_TRANSFER", "CASH", "WIRE", "PAYPAL", "CHECK"). Must be unique across all payment methods. Used in business logic, integrations, and reports. Cannot be changed once assigned to maintain consistency. */
   code?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Timestamp when the payment mode was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method adoption patterns. */
+  /** Timestamp when the payment method was created. Automatically set on record creation. Part of the audit trail for tracking payment method configuration history. Used for reporting on payment method adoption patterns. */
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Soft delete timestamp. NULL indicates an active payment mode. When set, the payment mode is hidden from normal queries but preserved for audit purposes and historical transaction records. Deleted payment modes cannot be used in new payment-collection-mode configurations but existing configurations and historical data remain accessible. Used for compliance with data retention policies while maintaining referential integrity. */
+  /** Soft delete timestamp. NULL indicates an active payment method. When set, the payment method is hidden from normal queries but preserved for audit purposes and historical transaction records. Deleted payment methods cannot be used in new partner payment method configurations but existing configurations and historical data remain accessible. Used for compliance with data retention policies while maintaining referential integrity. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Detailed description of the payment mode, including usage guidelines, processing time, fees, or special considerations. NULL indicates no description provided. Examples: "Credit card payments are processed immediately with a 2.9% fee", "Bank transfers may take 1-3 business days to clear". Used for user guidance and documentation. Not used for business logic. */
+  /** Detailed description of the payment method, including usage guidelines, processing time, fees, or special considerations. NULL indicates no description provided. Examples: "Credit card payments are processed immediately with a 2.9% fee", "Bank transfers may take 1-3 business days to clear". Used for user guidance and documentation. Not used for business logic. */
   description?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Direction of the money flow this payment method serves. INCOMING: method used to collect money from business partners (e.g., customer payments, direct debit). OUTGOING: method used to pay money to business partners (e.g., supplier payments, wire transfers to vendors). A method used in both directions must be declared as two separate catalog entries. Required field, no default: the direction must be chosen explicitly on creation. */
+  direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
   /** External system identifier for the business partner. Used to link this record to the source ERP system (e.g., customer/vendor number in SAP, Oracle, or Dynamics). Enables bidirectional synchronization with external systems. NULL indicates standalone operation without ERP integration. Example: "CUST-00012345" or "0000001234" (SAP customer number). */
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Unique identifier for the payment mode. UUID v4 format, generated automatically on creation. Used as primary key for referencing this payment method across the system and in payment-collection-mode configurations. */
+  /** Unique identifier for the payment method. UUID v4 format, generated automatically on creation. Used as primary key for referencing this payment method across the system and in partner-payment-method configurations. */
   id: Scalars['ID']['output'];
-  /** Indicates whether this payment mode requires a bank account number or similar identifier. When true, payment-collection-mode records using this payment mode must include account details. Used in validation and form rendering. Examples: true for bank transfers (need account number), false for cash (no account needed). Required field, defaults to false. */
+  /** Indicates whether this payment method requires a bank account number or similar identifier. When true, partner-payment-method records using this payment method must include account details. Used in validation and form rendering. Examples: true for bank transfers (need account number), false for cash (no account needed). Required field, defaults to false. */
   isAccountNumberRequired: Scalars['GraphQLBoolean']['output'];
-  /** Indicates whether the payment mode is currently available for use. When false, the payment mode is disabled and should not appear in selection lists or be available for new payment-collection-mode configurations. Inactive modes are preserved for historical records. Use instead of hard deletion to maintain referential integrity. Required field, defaults to true. */
+  /** Indicates whether the payment method is currently available for use. When false, the payment method is disabled and should not appear in selection lists or be available for new partner payment method configurations. Inactive payment methods are preserved for historical records. Use instead of hard deletion to maintain referential integrity. Required field, defaults to true. */
   isActive: Scalars['GraphQLBoolean']['output'];
-  /** Indicates whether this payment mode supports recurring or automatic payments. When true, this payment method can be used for subscriptions, automatic billing, or scheduled payments. Used in subscription management and billing systems. Examples: true for credit cards and direct debit, false for cash or checks. Required field, defaults to false. */
+  /** Indicates whether this payment method supports recurring or automatic payments. When true, this payment method can be used for subscriptions, automatic billing, or scheduled payments. Used in subscription management and billing systems. Examples: true for credit cards and direct debit, false for cash or checks. Required field, defaults to false. */
   isRecurringSupported: Scalars['GraphQLBoolean']['output'];
-  /** Indicates whether this payment mode requires routing information (routing number, SWIFT code, sort code, etc.). When true, payment-collection-mode records must include routing details. Used in validation for international transfers and bank processing. Examples: true for wire transfers (need SWIFT), false for credit cards (no routing needed). Required field, defaults to false. */
+  /** Indicates whether this payment method requires routing information (routing number, SWIFT code, sort code, etc.). When true, partner-payment-method records must include routing details. Used in validation for international transfers and bank processing. Examples: true for wire transfers (need SWIFT), false for credit cards (no routing needed). Required field, defaults to false. */
   isRoutingInfoRequired: Scalars['GraphQLBoolean']['output'];
   meta?: Maybe<Scalars['JSON']['output']>;
-  /** Human-readable name of the payment mode displayed in user interfaces and reports. Should clearly describe the payment method (e.g., "Credit Card", "Bank Transfer", "Cash Payment", "Wire Transfer", "PayPal"). Required field for user identification. Used in selection lists, invoices, and documents. Can be localized for multi-language support. */
+  /** Human-readable name of the payment method displayed in user interfaces and reports. Should clearly describe the payment method (e.g., "Credit Card", "Bank Transfer", "Cash Payment", "Wire Transfer", "PayPal"). Required field for user identification. Used in selection lists, invoices, and documents. Can be localized for multi-language support. */
   name: Scalars['GraphQLString']['output'];
-  /** Auto-incrementing sequential identifier for the payment mode. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations and sorting. */
+  /** Auto-incrementing sequential identifier for the payment method. Used for internal ordering, human-readable reference, and optimized queries. Not exposed in external APIs. Provides a stable identifier for database operations and sorting. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Sort order for displaying payment modes in user interfaces. Lower numbers appear first. NULL indicates no specific order preference (alphabetical fallback). Used to prioritize common or preferred payment methods in selection lists and forms. Examples: 10 (credit card - most common), 20 (bank transfer), 30 (cash), 100 (other methods). */
+  /** Sort order for displaying payment methods in user interfaces. Lower numbers appear first. NULL indicates no specific order preference (alphabetical fallback). Used to prioritize common or preferred payment methods in selection lists and forms. Examples: 10 (credit card - most common), 20 (bank transfer), 30 (cash), 100 (other methods). */
   sort?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Classification of the payment mode category. ELECTRONIC: Electronic bank transfers, ACH credit (push payments). CASH: Physical cash payments. CHECK: Paper or electronic checks. CARD: Credit/debit card payments. WIRE: Wire transfers, SWIFT. DIRECT_DEBIT: Direct debit, SEPA DD, ACH debit (pull payments initiated by creditor, requires mandate). DIGITAL_WALLET: PayPal, Apple Pay, Google Pay, etc. OTHER: Any other payment method. Used to apply category-specific business rules and reporting. Required field. */
-  type: BusinessPartnerPortalPaymentModeTypeEnum;
-  /** Timestamp of the last modification to this payment mode. Automatically updated on any field change. Used for tracking payment method configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to payment processing rules. */
+  /** Classification of the payment method category. ELECTRONIC: Electronic bank transfers, ACH credit (push payments). CASH: Physical cash payments. CHECK: Paper or electronic checks. CARD: Credit/debit card payments. WIRE: Wire transfers, SWIFT. DIRECT_DEBIT: Direct debit, SEPA DD, ACH debit (pull payments initiated by creditor, requires mandate). DIGITAL_WALLET: PayPal, Apple Pay, Google Pay, etc. OTHER: Any other payment method. Used to apply category-specific business rules and reporting. Required field. */
+  type: BusinessPartnerPortalPaymentMethodTypeEnum;
+  /** Timestamp of the last modification to this payment method. Automatically updated on any field change. Used for tracking payment method configuration evolution, cache invalidation, and audit compliance. Important for monitoring changes to payment processing rules. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
-export enum BusinessPartnerPortalPaymentModeTypeEnum {
+export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
+  INCOMING = 'INCOMING',
+  OUTGOING = 'OUTGOING'
+}
+
+export enum BusinessPartnerPortalPaymentMethodTypeEnum {
   CARD = 'CARD',
   CASH = 'CASH',
   CHECK = 'CHECK',
@@ -1029,7 +1037,7 @@ export type BusinessPartnerPortalUpdatePartnerContactsInput = {
   tenantId?: InputMaybe<Scalars['ID']['input']>;
 };
 
-export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput = {
+export type BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput = {
   accountHolderName?: InputMaybe<Scalars['GraphQLString']['input']>;
   accountNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   bankName?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1043,12 +1051,12 @@ export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput = {
   label?: InputMaybe<Scalars['GraphQLString']['input']>;
   lastUsedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  paymentModeId?: InputMaybe<Scalars['ID']['input']>;
+  paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   routingNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   swiftCode?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type BusinessPartnerPortalUpdatePaymentCollectionModesInput = {
+export type BusinessPartnerPortalUpdatePartnerPaymentMethodsInput = {
   accountHolderName?: InputMaybe<Scalars['GraphQLString']['input']>;
   accountNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   bankName?: InputMaybe<Scalars['GraphQLString']['input']>;
@@ -1062,14 +1070,15 @@ export type BusinessPartnerPortalUpdatePaymentCollectionModesInput = {
   label?: InputMaybe<Scalars['GraphQLString']['input']>;
   lastUsedAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
   notes?: InputMaybe<Scalars['GraphQLString']['input']>;
-  paymentModeId?: InputMaybe<Scalars['ID']['input']>;
+  paymentMethodId?: InputMaybe<Scalars['ID']['input']>;
   routingNumber?: InputMaybe<Scalars['GraphQLString']['input']>;
   swiftCode?: InputMaybe<Scalars['GraphQLString']['input']>;
 };
 
-export type BusinessPartnerPortalUpdatePaymentModeByIdInput = {
+export type BusinessPartnerPortalUpdatePaymentMethodByIdInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  direction?: InputMaybe<BusinessPartnerPortalPaymentMethodDirectionEnum>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   id: Scalars['ID']['input'];
   isAccountNumberRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -1079,12 +1088,13 @@ export type BusinessPartnerPortalUpdatePaymentModeByIdInput = {
   meta?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  type?: InputMaybe<BusinessPartnerPortalPaymentModeTypeEnum>;
+  type?: InputMaybe<BusinessPartnerPortalPaymentMethodTypeEnum>;
 };
 
-export type BusinessPartnerPortalUpdatePaymentModesInput = {
+export type BusinessPartnerPortalUpdatePaymentMethodsInput = {
   code?: InputMaybe<Scalars['GraphQLString']['input']>;
   description?: InputMaybe<Scalars['GraphQLString']['input']>;
+  direction?: InputMaybe<BusinessPartnerPortalPaymentMethodDirectionEnum>;
   externalId?: InputMaybe<Scalars['GraphQLString']['input']>;
   id?: InputMaybe<Scalars['ID']['input']>;
   isAccountNumberRequired?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -1094,7 +1104,7 @@ export type BusinessPartnerPortalUpdatePaymentModesInput = {
   meta?: InputMaybe<Scalars['JSON']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-  type?: InputMaybe<BusinessPartnerPortalPaymentModeTypeEnum>;
+  type?: InputMaybe<BusinessPartnerPortalPaymentMethodTypeEnum>;
 };
 
 export type BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput = {
@@ -3099,8 +3109,8 @@ export type Mutation = {
   businessPartnerPortalCreateLegalEntityContact?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalCreatePartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalCreatePartnerContactTenant: Scalars['Boolean']['output'];
-  businessPartnerPortalCreatePaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
-  businessPartnerPortalCreatePaymentMode?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalCreatePartnerPaymentMethod?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
+  businessPartnerPortalCreatePaymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
   businessPartnerPortalCreatePurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalCreatePurchaseInvoicePosition?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
   businessPartnerPortalCreateSalesInvoiceHeader?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
@@ -3115,8 +3125,8 @@ export type Mutation = {
   businessPartnerPortalDeleteLegalEntityById?: Maybe<BusinessPartnerPortalLegalEntity>;
   businessPartnerPortalDeleteLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalDeletePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
-  businessPartnerPortalDeletePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
-  businessPartnerPortalDeletePaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalDeletePartnerPaymentMethodById?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
+  businessPartnerPortalDeletePaymentMethodById?: Maybe<BusinessPartnerPortalPaymentMethod>;
   businessPartnerPortalDeletePurchaseInvoiceHeaderById?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalDeletePurchaseInvoicePositionById?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
   businessPartnerPortalDeleteSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
@@ -3133,8 +3143,8 @@ export type Mutation = {
   businessPartnerPortalUpdateLegalEntityContacts: Array<Maybe<BusinessPartnerPortalLegalEntityContact>>;
   businessPartnerPortalUpdatePartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalUpdatePartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
-  businessPartnerPortalUpdatePaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
-  businessPartnerPortalUpdatePaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalUpdatePartnerPaymentMethodById?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
+  businessPartnerPortalUpdatePaymentMethodById?: Maybe<BusinessPartnerPortalPaymentMethod>;
   businessPartnerPortalUpdatePurchaseInvoiceHeaderById?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalUpdatePurchaseInvoicePositionById?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
   businessPartnerPortalUpdateSalesInvoiceHeaderById?: Maybe<BusinessPartnerPortalSalesInvoiceHeader>;
@@ -3492,13 +3502,13 @@ export type MutationBusinessPartnerPortalCreatePartnerContactTenantArgs = {
 };
 
 
-export type MutationBusinessPartnerPortalCreatePaymentCollectionModeArgs = {
-  payload: BusinessPartnerPortalCreatePaymentCollectionModeInput;
+export type MutationBusinessPartnerPortalCreatePartnerPaymentMethodArgs = {
+  payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput;
 };
 
 
-export type MutationBusinessPartnerPortalCreatePaymentModeArgs = {
-  payload: BusinessPartnerPortalCreatePaymentModeInput;
+export type MutationBusinessPartnerPortalCreatePaymentMethodArgs = {
+  payload: BusinessPartnerPortalCreatePaymentMethodInput;
 };
 
 
@@ -3582,13 +3592,13 @@ export type MutationBusinessPartnerPortalDeletePartnerContactByIdArgs = {
 };
 
 
-export type MutationBusinessPartnerPortalDeletePaymentCollectionModeByIdArgs = {
+export type MutationBusinessPartnerPortalDeletePartnerPaymentMethodByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
 
 
-export type MutationBusinessPartnerPortalDeletePaymentModeByIdArgs = {
+export type MutationBusinessPartnerPortalDeletePaymentMethodByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
 };
@@ -3693,15 +3703,15 @@ export type MutationBusinessPartnerPortalUpdatePartnerContactsArgs = {
 };
 
 
-export type MutationBusinessPartnerPortalUpdatePaymentCollectionModeByIdArgs = {
+export type MutationBusinessPartnerPortalUpdatePartnerPaymentMethodByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput;
+  payload: BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput;
 };
 
 
-export type MutationBusinessPartnerPortalUpdatePaymentModeByIdArgs = {
+export type MutationBusinessPartnerPortalUpdatePaymentMethodByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
-  payload: BusinessPartnerPortalUpdatePaymentModeByIdInput;
+  payload: BusinessPartnerPortalUpdatePaymentMethodByIdInput;
 };
 
 
@@ -6630,10 +6640,10 @@ export type Query = {
   businessPartnerPortalFindLegalEntityContactById?: Maybe<BusinessPartnerPortalLegalEntityContact>;
   businessPartnerPortalFindPartnerContact?: Maybe<BusinessPartnerPortalPartnerContact>;
   businessPartnerPortalFindPartnerContactById?: Maybe<BusinessPartnerPortalPartnerContact>;
-  businessPartnerPortalFindPaymentCollectionMode?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
-  businessPartnerPortalFindPaymentCollectionModeById?: Maybe<BusinessPartnerPortalPaymentCollectionMode>;
-  businessPartnerPortalFindPaymentMode?: Maybe<BusinessPartnerPortalPaymentMode>;
-  businessPartnerPortalFindPaymentModeById?: Maybe<BusinessPartnerPortalPaymentMode>;
+  businessPartnerPortalFindPartnerPaymentMethod?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
+  businessPartnerPortalFindPartnerPaymentMethodById?: Maybe<BusinessPartnerPortalPartnerPaymentMethod>;
+  businessPartnerPortalFindPaymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
+  businessPartnerPortalFindPaymentMethodById?: Maybe<BusinessPartnerPortalPaymentMethod>;
   businessPartnerPortalFindPurchaseInvoiceHeader?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalFindPurchaseInvoiceHeaderById?: Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>;
   businessPartnerPortalFindPurchaseInvoicePosition?: Maybe<BusinessPartnerPortalPurchaseInvoicePosition>;
@@ -6649,8 +6659,8 @@ export type Query = {
   businessPartnerPortalGetLegalEntities: Array<Maybe<BusinessPartnerPortalLegalEntity>>;
   businessPartnerPortalGetLegalEntityContacts: Array<Maybe<BusinessPartnerPortalLegalEntityContact>>;
   businessPartnerPortalGetPartnerContacts: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
-  businessPartnerPortalGetPaymentCollectionModes: Array<Maybe<BusinessPartnerPortalPaymentCollectionMode>>;
-  businessPartnerPortalGetPaymentModes: Array<Maybe<BusinessPartnerPortalPaymentMode>>;
+  businessPartnerPortalGetPartnerPaymentMethods: Array<Maybe<BusinessPartnerPortalPartnerPaymentMethod>>;
+  businessPartnerPortalGetPaymentMethods: Array<Maybe<BusinessPartnerPortalPaymentMethod>>;
   businessPartnerPortalGetPurchaseInvoiceHeaders: Array<Maybe<BusinessPartnerPortalPurchaseInvoiceHeader>>;
   businessPartnerPortalGetPurchaseInvoicePositions: Array<Maybe<BusinessPartnerPortalPurchaseInvoicePosition>>;
   businessPartnerPortalGetSalesInvoiceHeaders: Array<Maybe<BusinessPartnerPortalSalesInvoiceHeader>>;
@@ -6662,8 +6672,8 @@ export type Query = {
   businessPartnerPortalPaginateLegalEntityContacts: Pagination;
   businessPartnerPortalPaginatePartnerContactTenant: Array<Maybe<BusinessPartnerPortalPartnerContact>>;
   businessPartnerPortalPaginatePartnerContacts: Pagination;
-  businessPartnerPortalPaginatePaymentCollectionModes: Pagination;
-  businessPartnerPortalPaginatePaymentModes: Pagination;
+  businessPartnerPortalPaginatePartnerPaymentMethods: Pagination;
+  businessPartnerPortalPaginatePaymentMethods: Pagination;
   businessPartnerPortalPaginatePurchaseInvoiceHeaders: Pagination;
   businessPartnerPortalPaginatePurchaseInvoicePositions: Pagination;
   businessPartnerPortalPaginateSalesInvoiceHeaders: Pagination;
@@ -7016,25 +7026,25 @@ export type QueryBusinessPartnerPortalFindPartnerContactByIdArgs = {
 };
 
 
-export type QueryBusinessPartnerPortalFindPaymentCollectionModeArgs = {
+export type QueryBusinessPartnerPortalFindPartnerPaymentMethodArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 
-export type QueryBusinessPartnerPortalFindPaymentCollectionModeByIdArgs = {
+export type QueryBusinessPartnerPortalFindPartnerPaymentMethodByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 
-export type QueryBusinessPartnerPortalFindPaymentModeArgs = {
+export type QueryBusinessPartnerPortalFindPaymentMethodArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 
-export type QueryBusinessPartnerPortalFindPaymentModeByIdArgs = {
+export type QueryBusinessPartnerPortalFindPaymentMethodByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id?: InputMaybe<Scalars['ID']['input']>;
 };
@@ -7130,13 +7140,13 @@ export type QueryBusinessPartnerPortalGetPartnerContactsArgs = {
 };
 
 
-export type QueryBusinessPartnerPortalGetPaymentCollectionModesArgs = {
+export type QueryBusinessPartnerPortalGetPartnerPaymentMethodsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 
-export type QueryBusinessPartnerPortalGetPaymentModesArgs = {
+export type QueryBusinessPartnerPortalGetPaymentMethodsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -7208,13 +7218,13 @@ export type QueryBusinessPartnerPortalPaginatePartnerContactsArgs = {
 };
 
 
-export type QueryBusinessPartnerPortalPaginatePaymentCollectionModesArgs = {
+export type QueryBusinessPartnerPortalPaginatePartnerPaymentMethodsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
 
 
-export type QueryBusinessPartnerPortalPaginatePaymentModesArgs = {
+export type QueryBusinessPartnerPortalPaginatePaymentMethodsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10689,119 +10699,119 @@ export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutationVariables
 
 export type BusinessPartnerPortalDeleteByIdPartnerContactTenantMutation = { __typename?: 'Mutation', businessPartnerPortalDeleteByIdPartnerContactTenant: boolean };
 
-export type BusinessPartnerPortalPaymentCollectionModeFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null };
+export type BusinessPartnerPortalPartnerPaymentMethodFieldsFragment = { __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null };
 
-export type BusinessPartnerPortalPaginatePaymentCollectionModesQueryVariables = Exact<{
+export type BusinessPartnerPortalPaginatePartnerPaymentMethodsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalPaginatePaymentCollectionModesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePartnerPaymentMethodsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
 
-export type BusinessPartnerPortalGetPaymentCollectionModesQueryVariables = Exact<{
+export type BusinessPartnerPortalGetPartnerPaymentMethodsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalGetPaymentCollectionModesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null> };
+export type BusinessPartnerPortalGetPartnerPaymentMethodsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', id: string, rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null> };
 
-export type BusinessPartnerPortalFindPaymentCollectionModeByIdQueryVariables = Exact<{
+export type BusinessPartnerPortalFindPartnerPaymentMethodByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalFindPaymentCollectionModeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindPartnerPaymentMethodByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', id: string, rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
 
-export type BusinessPartnerPortalFindPaymentCollectionModeQueryVariables = Exact<{
+export type BusinessPartnerPortalFindPartnerPaymentMethodQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalFindPaymentCollectionModeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', id: string, rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalFindPartnerPaymentMethodQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', id: string, rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
 
-export type BusinessPartnerPortalCreatePaymentCollectionModeMutationVariables = Exact<{
-  payload: BusinessPartnerPortalCreatePaymentCollectionModeInput;
+export type BusinessPartnerPortalCreatePartnerPaymentMethodMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput;
 }>;
 
 
-export type BusinessPartnerPortalCreatePaymentCollectionModeMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentCollectionMode?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalCreatePartnerPaymentMethodMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePartnerPaymentMethod?: { __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
 
-export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput;
+export type BusinessPartnerPortalUpdatePartnerPaymentMethodByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalUpdatePaymentCollectionModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentCollectionModeById?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalUpdatePartnerPaymentMethodByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePartnerPaymentMethodById?: { __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
 
-export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutationVariables = Exact<{
+export type BusinessPartnerPortalDeletePartnerPaymentMethodByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalDeletePaymentCollectionModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentCollectionModeById?: { __typename?: 'BusinessPartnerPortalPaymentCollectionMode', rowId: number, businessPartnerId: string, paymentModeId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
+export type BusinessPartnerPortalDeletePartnerPaymentMethodByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePartnerPaymentMethodById?: { __typename?: 'BusinessPartnerPortalPartnerPaymentMethod', rowId: number, businessPartnerId: string, paymentMethodId: string, label?: string | null, accountNumber?: string | null, accountHolderName?: string | null, bankName?: string | null, routingNumber?: string | null, iban?: string | null, swiftCode?: string | null, currencyCode?: string | null, expirationDate?: string | null, isPrimary: boolean, isActive: boolean, notes?: string | null, lastUsedAt?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, paymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null } | null } | null };
 
-export type BusinessPartnerPortalPaymentModeFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null };
+export type BusinessPartnerPortalPaymentMethodFieldsFragment = { __typename?: 'BusinessPartnerPortalPaymentMethod', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null };
 
-export type BusinessPartnerPortalPaginatePaymentModesQueryVariables = Exact<{
+export type BusinessPartnerPortalPaginatePaymentMethodsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalPaginatePaymentModesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+export type BusinessPartnerPortalPaginatePaymentMethodsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
 
-export type BusinessPartnerPortalGetPaymentModesQueryVariables = Exact<{
+export type BusinessPartnerPortalGetPaymentMethodsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalGetPaymentModesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
+export type BusinessPartnerPortalGetPaymentMethodsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null> };
 
-export type BusinessPartnerPortalFindPaymentModeByIdQueryVariables = Exact<{
+export type BusinessPartnerPortalFindPaymentMethodByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalFindPaymentModeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalFindPaymentMethodByIdQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BusinessPartnerPortalFindPaymentModeQueryVariables = Exact<{
+export type BusinessPartnerPortalFindPaymentMethodQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalFindPaymentModeQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMode', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalFindPaymentMethodQuery = { __typename?: 'Query', object?: { __typename?: 'BusinessPartnerPortalPaymentMethod', id: string, rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BusinessPartnerPortalCreatePaymentModeMutationVariables = Exact<{
-  payload: BusinessPartnerPortalCreatePaymentModeInput;
+export type BusinessPartnerPortalCreatePaymentMethodMutationVariables = Exact<{
+  payload: BusinessPartnerPortalCreatePaymentMethodInput;
 }>;
 
 
-export type BusinessPartnerPortalCreatePaymentModeMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentMode?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalCreatePaymentMethodMutation = { __typename?: 'Mutation', businessPartnerPortalCreatePaymentMethod?: { __typename?: 'BusinessPartnerPortalPaymentMethod', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BusinessPartnerPortalUpdatePaymentModeByIdMutationVariables = Exact<{
-  payload: BusinessPartnerPortalUpdatePaymentModeByIdInput;
+export type BusinessPartnerPortalUpdatePaymentMethodByIdMutationVariables = Exact<{
+  payload: BusinessPartnerPortalUpdatePaymentMethodByIdInput;
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalUpdatePaymentModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentModeById?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalUpdatePaymentMethodByIdMutation = { __typename?: 'Mutation', businessPartnerPortalUpdatePaymentMethodById?: { __typename?: 'BusinessPartnerPortalPaymentMethod', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
 
-export type BusinessPartnerPortalDeletePaymentModeByIdMutationVariables = Exact<{
+export type BusinessPartnerPortalDeletePaymentMethodByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
   constraint?: InputMaybe<QueryStatementInput>;
 }>;
 
 
-export type BusinessPartnerPortalDeletePaymentModeByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentModeById?: { __typename?: 'BusinessPartnerPortalPaymentMode', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentModeTypeEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
+export type BusinessPartnerPortalDeletePaymentMethodByIdMutation = { __typename?: 'Mutation', businessPartnerPortalDeletePaymentMethodById?: { __typename?: 'BusinessPartnerPortalPaymentMethod', rowId: number, externalId?: string | null, code?: string | null, name: string, description?: string | null, type: BusinessPartnerPortalPaymentMethodTypeEnum, direction: BusinessPartnerPortalPaymentMethodDirectionEnum, isAccountNumberRequired: boolean, isRoutingInfoRequired: boolean, isRecurringSupported: boolean, sort?: number | null, isActive: boolean, meta?: any | null, createdAt?: string | null, updatedAt?: string | null } | null };
 
 export type BusinessPartnerPortalPurchaseInvoiceHeaderFieldsFragment = { __typename?: 'BusinessPartnerPortalPurchaseInvoiceHeader', rowId: number, invoiceNumber: string, supplierInvoiceNumber?: string | null, externalId?: string | null, externalSystemCode?: string | null, businessPartnerId: string, invoiceDate: string, receivedDate?: string | null, dueDate?: string | null, status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum, subtotal: number, taxAmount: number, discountAmount: number, totalAmount: number, paidAmount: number, currencyCode: string, paymentTermDays?: number | null, notes?: string | null, approvalNotes?: string | null, createdAt?: string | null, updatedAt?: string | null, businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, supplierDocument?: { __typename?: 'BusinessPartnerPortalSupplierDocument', id: string, rowId: number, documentNumber?: string | null, documentType?: BusinessPartnerPortalSupplierDocumentDocumentTypeEnum | null, status: BusinessPartnerPortalSupplierDocumentStatusEnum, file?: any | null, fileHash?: string | null, supplierInvoiceNumber?: string | null, supplierInvoiceDate?: string | null, supplierInvoiceAmount?: number | null, currencyCode?: string | null, externalDocumentId?: string | null, externalCompanyCode?: string | null, externalProcessingStatus?: string | null, ocrConfidenceScore?: number | null, ocrData?: any | null, sentForProcessingAt?: string | null, processedAt?: string | null, linkedAt?: string | null, errorCode?: string | null, errorMessage?: string | null, retryCount: number, lastRetryAt?: string | null, notes?: string | null, supplierNotes?: string | null, rejectionNotes?: string | null, isArchived: boolean } | null };
 

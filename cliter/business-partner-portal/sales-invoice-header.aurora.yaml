@@ -11,7 +11,7 @@ front:
   solidIcon: lucideFileText
   displayField: invoiceNumber
 description: |
-  Sales invoice header module representing invoices issued to customers. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (customer) and contains multiple invoice positions. Related modules: sales-invoice-position (positions), business-partner (customer data), payment-collection-mode (payment method).
+  Sales invoice header module representing invoices issued to customers. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (customer) and contains multiple invoice positions. Related modules: sales-invoice-position (positions), business-partner (customer data), partner-payment-method (payment method).
 aggregateProperties:
   - name: id
     type: id

@@ -23,44 +23,44 @@ export const permissions = [
     roleIds: [],
   },
 
-  /* #region businessPartnerPortal.paymentMode */
+  /* #region businessPartnerPortal.paymentMethod */
   {
-    id: '7a9d012c-7f31-56a3-917e-25a70d08bb30',
-    name: 'businessPartnerPortal.paymentMode.access',
+    id: '81c6c2e4-def5-5552-a8e9-087816775d3f',
+    name: 'businessPartnerPortal.paymentMethod.access',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: 'ca90a421-772a-57ac-af20-b9fd4ed7d1da',
-    name: 'businessPartnerPortal.paymentMode.get',
+    id: '6273b646-815d-56fb-a5cf-193cff464d19',
+    name: 'businessPartnerPortal.paymentMethod.get',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: '37d131ef-7317-5b59-b644-12eac41d8281',
-    name: 'businessPartnerPortal.paymentMode.create',
+    id: 'b3a730d9-ad3a-5bf1-814d-a782ef610dca',
+    name: 'businessPartnerPortal.paymentMethod.create',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: 'bd39682b-fd98-5671-abfe-64e8efc79462',
-    name: 'businessPartnerPortal.paymentMode.update',
+    id: 'c8f70b7b-51e8-58f1-9e59-f70ad7e81025',
+    name: 'businessPartnerPortal.paymentMethod.update',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: '2a5ec013-7244-5454-beca-f282ccd2dcb2',
-    name: 'businessPartnerPortal.paymentMode.upsert',
+    id: '4713f565-c881-50e3-b802-347c1c677a3b',
+    name: 'businessPartnerPortal.paymentMethod.upsert',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: 'da4445cb-5f5d-57f2-8505-9ac299d0da78',
-    name: 'businessPartnerPortal.paymentMode.delete',
+    id: 'daf35d32-e3b8-5b79-93c9-292dbbe91d7e',
+    name: 'businessPartnerPortal.paymentMethod.delete',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
-  /* #endregion businessPartnerPortal.paymentMode */
+  /* #endregion businessPartnerPortal.paymentMethod */
 
   /* #region businessPartnerPortal.businessPartner */
   {
@@ -140,44 +140,44 @@ export const permissions = [
   },
   /* #endregion businessPartnerPortal.partnerContact */
 
-  /* #region businessPartnerPortal.paymentCollectionMode */
+  /* #region businessPartnerPortal.partnerPaymentMethod */
   {
-    id: '3ec80f0d-ea46-5000-8c16-cbe882646f13',
-    name: 'businessPartnerPortal.paymentCollectionMode.access',
+    id: '73256ffa-4ad0-5d17-b330-c255134b5e55',
+    name: 'businessPartnerPortal.partnerPaymentMethod.access',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: '46e1b478-0530-56e9-a1c6-b3769d076655',
-    name: 'businessPartnerPortal.paymentCollectionMode.get',
+    id: 'b8160144-41b5-57eb-8eea-3dfc272b4c4a',
+    name: 'businessPartnerPortal.partnerPaymentMethod.get',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: '41cb246f-b932-5a8d-acc3-12725b4784d3',
-    name: 'businessPartnerPortal.paymentCollectionMode.create',
+    id: '8dbb534d-4941-55d5-bdef-2092b27b7851',
+    name: 'businessPartnerPortal.partnerPaymentMethod.create',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: '01d165e1-eabd-5ee6-a46b-fba5ac3d3cf2',
-    name: 'businessPartnerPortal.paymentCollectionMode.update',
+    id: 'ac28d0a4-03e0-5612-a60f-46725de3f76d',
+    name: 'businessPartnerPortal.partnerPaymentMethod.update',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: 'a88d36ff-20fa-50f7-9df0-1552997c90c4',
-    name: 'businessPartnerPortal.paymentCollectionMode.upsert',
+    id: 'b5eba77c-52cb-557d-bc5d-36d96099d4db',
+    name: 'businessPartnerPortal.partnerPaymentMethod.upsert',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
   {
-    id: '1b943559-6c2a-53af-b223-b9df0bee10ab',
-    name: 'businessPartnerPortal.paymentCollectionMode.delete',
+    id: 'f3fd300a-95cd-50f5-8fc2-877c6f1ab5e5',
+    name: 'businessPartnerPortal.partnerPaymentMethod.delete',
     boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
     roleIds: [],
   },
-  /* #endregion businessPartnerPortal.paymentCollectionMode */
+  /* #endregion businessPartnerPortal.partnerPaymentMethod */
 
   /* #region businessPartnerPortal.supplierDocument */
   {

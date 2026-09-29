@@ -4,7 +4,7 @@
  */
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPartnerContactDto } from '@api/business-partner-portal/partner-contact/index.js';
-import { BusinessPartnerPortalPaymentCollectionModeDto } from '@api/business-partner-portal/payment-collection-mode/index.js';
+import { BusinessPartnerPortalPartnerPaymentMethodDto } from '@api/business-partner-portal/partner-payment-method/index.js';
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { IamTenantDto } from '@api/iam/tenant/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
@@ -14,7 +14,7 @@ export class BusinessPartnerPortalBusinessPartnerDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes).',
+      'Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, payment methods).',
   })
   id: string;
 
@@ -115,11 +115,11 @@ export class BusinessPartnerPortalBusinessPartnerDto {
   contacts?: WrapperType<BusinessPartnerPortalPartnerContactDto>[];
 
   @ApiProperty({
-    type: () => [BusinessPartnerPortalPaymentCollectionModeDto],
+    type: () => [BusinessPartnerPortalPartnerPaymentMethodDto],
     description:
-      'One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.',
+      'One-to-many relationship with partner payment methods. Represents all configured payment methods of this business partner, used both to collect from and to pay the partner (bank accounts, credit cards, payment gateways). Each partner can have multiple partner payment methods for different payment scenarios. NULL or empty indicates no partner payment methods configured. Used during payment processing and invoice generation.',
   })
-  paymentCollectionModes?: WrapperType<BusinessPartnerPortalPaymentCollectionModeDto>[];
+  partnerPaymentMethods?: WrapperType<BusinessPartnerPortalPartnerPaymentMethodDto>[];
 
   @ApiProperty({
     type: () => [BusinessPartnerPortalLegalEntityDto],

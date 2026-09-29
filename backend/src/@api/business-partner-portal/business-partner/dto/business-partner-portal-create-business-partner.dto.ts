@@ -41,7 +41,7 @@ export class BusinessPartnerPortalCreateBusinessPartnerDto {
   @ApiProperty({
     type: String,
     description:
-      'Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes).',
+      'Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, payment methods).',
   })
   id: string;
 

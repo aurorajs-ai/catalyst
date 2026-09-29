@@ -11,7 +11,7 @@ front:
   solidIcon: lucideReceipt
   displayField: invoiceNumber
 description: |
-  Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (supplier) and contains multiple invoice lines. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-line (line items), business-partner (supplier data), payment-mode (payment method).
+  Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (supplier) and contains multiple invoice lines. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-line (line items), business-partner (supplier data), partner-payment-method (payment method).
 aggregateProperties:
   - name: id
     type: id
