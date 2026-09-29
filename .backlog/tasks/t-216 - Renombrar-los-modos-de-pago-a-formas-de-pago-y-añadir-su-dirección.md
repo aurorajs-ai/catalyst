@@ -4,7 +4,7 @@ title: Renombrar los modos de pago a formas de pago y añadir su dirección
 status: In Progress
 assignee: []
 created_date: '2026-09-28 22:13'
-updated_date: '2026-09-29 06:52'
+updated_date: '2026-09-29 06:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -45,9 +45,9 @@ Files to touch:
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 El módulo, la tabla, el agregado y los permisos de payment-mode se llaman payment-method (business_partner_portal_payment_method, businessPartnerPortal.paymentMethod.*)
-- [ ] #2 payment-method tiene direction: enum INCOMING | OUTGOING, obligatorio, sin valor BOTH
+- [ ] #2 payment-method tiene direction: enum INCOMING | OUTGOING, obligatorio, sin defaultValue en el YAML y sin valor BOTH
 - [ ] #3 El módulo, la tabla, el agregado y los permisos de payment-collection-mode se llaman partner-payment-method; su FK paymentModeId pasa a paymentMethodId y la relación de business-partner pasa a partnerPaymentMethods
-- [ ] #4 La migración renombra tablas, columnas, índices y secuencias con RENAME, sin ningún DROP, y conserva las filas existentes; pnpm db:check pasa
+- [ ] #4 La migración elimina las tablas antiguas y crea las nuevas (DROP + CREATE, sin ningún RENAME); no conserva filas; pnpm db:check pasa
 - [ ] #5 Los ficheros .origin de la regeneración están conciliados; grep sin referencias a payment-mode ni payment-collection-mode fuera de las migraciones, también en el espejo del packager
 - [ ] #6 Las etiquetas de la UI en español dicen «Formas de pago» y «Formas de pago del partner»; la descripción de business-partner ya no habla de payment terms
 <!-- AC:END -->
@@ -59,3 +59,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión del propietario 2026-09-29: no hace falta conservar datos. La migración borra las tablas antiguas y crea las nuevas. direction es obligatorio y sin valor por defecto (opción A). Sustituye a la frase de la descripción que pedía renombrar sin perder datos.
+<!-- SECTION:NOTES:END -->
