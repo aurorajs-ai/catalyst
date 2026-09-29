@@ -189,54 +189,6 @@ import { type BusinessPartnerPortalPurchaseInvoicePosition } from '@src/src/app/
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('business-partner-portal.purchase-invoice-position.TaxPercent') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="taxPercent"
-            aria-required="true"
-            type="number"
-            [formField]="signalForm.taxPercent"
-            step="0.01"
-            hlmInput
-          />
-          @for (error of signalForm.taxPercent().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
-            {{ t('business-partner-portal.purchase-invoice-position.TaxAmount') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
-          </label>
-          <input
-            id="taxAmount"
-            aria-required="true"
-            type="number"
-            [formField]="signalForm.taxAmount"
-            step="0.01"
-            hlmInput
-          />
-          @for (error of signalForm.taxAmount().errors(); track error.kind) {
-            <hlm-field-error [validator]="error.kind">
-              {{ error | validationMessage }}
-            </hlm-field-error>
-          }
-        </hlm-field>
-        <hlm-field class="col-span-12 md:col-span-4">
-          <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-position.Subtotal') }}
             <span
               aria-hidden="true"
@@ -337,8 +289,6 @@ export class PurchaseInvoicePositionFormComponent {
     unitPrice: number | null;
     discountPercent: number | null;
     discountAmount: number | null;
-    taxPercent: number | null;
-    taxAmount: number | null;
     subtotal: number | null;
     positionTotal: number | null;
     expenseCategory: string;
@@ -355,8 +305,6 @@ export class PurchaseInvoicePositionFormComponent {
       unitPrice: init?.unitPrice ?? null,
       discountPercent: init?.discountPercent ?? null,
       discountAmount: init?.discountAmount ?? null,
-      taxPercent: init?.taxPercent ?? null,
-      taxAmount: init?.taxAmount ?? null,
       subtotal: init?.subtotal ?? null,
       positionTotal: init?.positionTotal ?? null,
       expenseCategory: init?.expenseCategory ?? '',
@@ -373,8 +321,6 @@ export class PurchaseInvoicePositionFormComponent {
     required(path.unitPrice);
     required(path.discountPercent);
     required(path.discountAmount);
-    required(path.taxPercent);
-    required(path.taxAmount);
     required(path.subtotal);
     required(path.positionTotal);
     maxLength(path.expenseCategory, 128);

@@ -72,28 +72,14 @@ export class BusinessPartnerPortalCreatePurchaseInvoicePositionDto {
   @ApiProperty({
     type: Number,
     description:
-      'Tax percentage applied to this position (e.g., VAT, sales tax, import duty). Required field, defaults to 0.00 (no tax or tax-exempt). Used to calculate taxAmount (subtotal after discount × taxPercent / 100). Tax rate depends on product type, location, and tax regulations. Display as "21%" for 21.00 value. Important for tax deduction claims and financial reporting. Multiple tax rates may apply to different positions in the same invoice.',
-  })
-  taxPercent: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Tax amount in the invoice currency. Calculated from taxPercent applied to the net subtotal (after discount). Required field, defaults to 0.00. Used to calculate position total and contribute to invoice tax total. Should be calculated consistently based on applicable tax rules. May be recoverable/deductible depending on tax status. Part of the final cost for this position.',
-  })
-  taxAmount: number;
-
-  @ApiProperty({
-    type: Number,
-    description:
-      'Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts and taxes. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers.',
+      'Position subtotal before discounts and taxes. Calculated as quantity × unitPrice. Required field, defaults to 0.00. Used as the base for applying discounts; the taxes of the position live in its child tax records. Important for expense tracking and cost analysis. This is the gross cost before any adjustments. Part of invoice subtotal calculation. Used for comparing costs across time periods and suppliers.',
   })
   subtotal: number;
 
   @ApiProperty({
     type: Number,
     description:
-      'Final total for this position. Calculated as subtotal - discountAmount + taxAmount. Required field, defaults to 0.00. This is the actual cost contributed by this position to the invoice totalAmount. Used for displaying itemized costs and calculating invoice total. Sum of all position totals across the invoice should equal invoice totalAmount (plus any invoice-level adjustments). Critical for expense reporting.',
+      'Final total for this position, as printed on the invoice. Required field, defaults to 0.00. The taxes of the position live in its child tax records (purchase-invoice-position-tax), not in this module. This is the actual cost contributed by this position to the invoice totalAmount. Used for displaying itemized costs and calculating invoice total. Sum of all position totals across the invoice should equal invoice totalAmount (plus any invoice-level adjustments). Critical for expense reporting.',
   })
   positionTotal: number;
 
@@ -110,4 +96,11 @@ export class BusinessPartnerPortalCreatePurchaseInvoicePositionDto {
       'Additional notes or comments about this specific position. Can include receiving notes, quality issues, special conditions, or reconciliation comments. NULL indicates no notes. Internal use only. Used for documentation, issue tracking, and providing context for accounting staff. May reference purchase orders, delivery receipts, or quality inspections.',
   })
   notes?: string;
+
+  @ApiProperty({
+    type: Object,
+    description:
+      'Fallback store for non-standard, client-specific attributes of the position that have no dedicated column. The core never reads or writes it. NULL by default.',
+  })
+  meta?: any;
 }

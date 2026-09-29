@@ -189,6 +189,7 @@
     "DiscountAmount": "Discount Amount",
     "DiscountPercent": "Discount Percent",
     "ExpenseCategory": "Expense Category",
+    "Meta": "Meta",
     "NoPurchaseInvoicePositionsFound": "No purchase invoice positions found.",
     "Notes": "Notes",
     "PositionNumber": "Position Number",
@@ -202,8 +203,7 @@
     "Quantity": "Quantity",
     "RowId": "Row ID",
     "Subtotal": "Subtotal",
-    "TaxAmount": "Tax Amount",
-    "TaxPercent": "Tax Percent",
+    "Taxes": "Taxes",
     "Title": "Purchase Invoice Positions",
     "UnitPrice": "Unit Price"
   },
@@ -348,5 +348,20 @@
   "error": {
     "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned.",
     "purchaseInvoicePaymentMethodMustBeOutgoing": "A purchase invoice can only use an outgoing payment method (one used to pay suppliers)."
+  },
+  "purchase-invoice-position-tax": {
+    "Amount": "Amount",
+    "Label": "Label",
+    "NoPurchaseInvoicePositionTaxesFound": "No purchase invoice position taxes found.",
+    "Percentage": "Percentage",
+    "PurchaseInvoicePosition": "Purchase Invoice Position",
+    "PurchaseInvoicePositionId": "Purchase Invoice Position",
+    "PurchaseInvoicePositionTax": "Purchase Invoice Position Tax",
+    "PurchaseInvoicePositionTaxDetails": "Purchase Invoice Position Tax details",
+    "PurchaseInvoicePositionTaxDetailsDescription": "Fill in the purchase invoice position tax information.",
+    "RowId": "Row ID",
+    "Tax": "Tax",
+    "TaxId": "Tax",
+    "Title": "Purchase Invoice Position Taxes"
   }
 }

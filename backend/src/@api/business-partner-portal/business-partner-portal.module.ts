@@ -65,6 +65,10 @@ import {
   BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers,
 } from './purchase-invoice-header/index.js';
 import {
+  BusinessPartnerPortalPurchaseInvoicePositionTaxApiControllers,
+  BusinessPartnerPortalPurchaseInvoicePositionTaxApiResolvers,
+} from './purchase-invoice-position-tax/index.js';
+import {
   BusinessPartnerPortalPurchaseInvoicePositionApiControllers,
   BusinessPartnerPortalPurchaseInvoicePositionApiResolvers,
 } from './purchase-invoice-position/index.js';
@@ -86,6 +90,7 @@ import {
     ...BusinessPartnerPortalLegalEntityContactApiControllers,
     ...BusinessPartnerPortalPaymentMethodApiControllers,
     ...BusinessPartnerPortalPartnerPaymentMethodApiControllers,
+    ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiControllers,
   ],
   providers: [
     BusinessPartnerPortalSeeder,
@@ -110,6 +115,7 @@ import {
     ...BusinessPartnerPortalLegalEntityContactApiResolvers,
     ...BusinessPartnerPortalPaymentMethodApiResolvers,
     ...BusinessPartnerPortalPartnerPaymentMethodApiResolvers,
+    ...BusinessPartnerPortalPurchaseInvoicePositionTaxApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}
