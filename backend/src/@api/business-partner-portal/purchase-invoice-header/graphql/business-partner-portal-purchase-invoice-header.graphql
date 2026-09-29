@@ -29,22 +29,72 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   supplierInvoiceNumber: GraphQLString
   """
-  External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP vendor invoice number, Oracle AP document ID). Used for data synchronization, cross-reference queries, and audit trails. Distinct from supplierInvoiceNumber which is the vendor's reference. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations.
+  Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup.
   """
   externalId: GraphQLString
-  """
-  Code identifying the source system or company in multi-system environments. Allows filtering invoices by origin when integrating with multiple ERPs or company codes (e.g., "SAP_US", "ORACLE_EU", "D365_MX"). NULL indicates local system or single-ERP environment. Used together with externalId for unique identification across federated systems.
-  """
-  externalSystemCode: GraphQLString
   """
   Foreign key linking to the business partner (supplier/vendor) who issued this invoice. Required field - every purchase invoice must be associated with a supplier. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR.
   """
   businessPartnerId: ID!
   businessPartner: BusinessPartnerPortalBusinessPartner
   """
+  Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. The frozen copy of its fiscal data as printed on the invoice lives in legalEntityLegalName and legalEntityTin; this field stays as the reference to the master record.
+  """
+  legalEntityId: ID
+  legalEntity: BusinessPartnerPortalLegalEntity
+  """
+  Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Proposed from the supplier default (business-partner.purchasesFiscalPositionId) and editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.
+  """
+  fiscalPositionId: ID
+  fiscalPosition: FiscalPosition
+  """
+  Legal name of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.
+  """
+  supplierLegalName: GraphQLString
+  """
+  Tax identification number of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.
+  """
+  supplierTin: GraphQLString
+  """
+  First address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  """
+  supplierAddressLine1: GraphQLString
+  """
+  Second address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  """
+  supplierAddressLine2: GraphQLString
+  """
+  City of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  """
+  supplierCity: GraphQLString
+  """
+  Postal code of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  """
+  supplierPostalCode: GraphQLString
+  """
+  Province, state or region of the supplier as printed on the invoice, as free text. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  """
+  supplierProvince: GraphQLString
+  """
+  ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  """
+  supplierCountryCode: GraphQLString
+  """
+  Legal name of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.
+  """
+  legalEntityLegalName: GraphQLString
+  """
+  Tax identification number of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.
+  """
+  legalEntityTin: GraphQLString
+  """
   Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms.
   """
   invoiceDate: GraphQLISODateTime!
+  """
+  Posting (registration) date of the invoice in the accounting records (PRD F10, "fecha de registro"). Distinct from invoiceDate, the date the supplier issued the invoice, and from receivedDate. NULL until the invoice is registered.
+  """
+  registrationDate: GraphQLISODateTime
   """
   Date when we received the invoice from the supplier. Used for tracking receipt delays, processing time, and workflow monitoring. NULL indicates date not recorded or invoice not yet physically received. May be later than invoiceDate. Important for internal process monitoring and identifying bottlenecks in accounts payable.
   """
@@ -78,9 +128,18 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   paidAmount: GraphQLFloat!
   """
-  ISO 4217 currency code for this invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts in this invoice are in this currency. Required field, defaults to USD. Used for currency conversion, multi-currency reporting, and payment processing. Must be a valid, supported currency code. Important for international suppliers and foreign exchange management.
+  ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. Required field, no default: it is always taken from the invoice. Must be a valid currency code.
   """
   currencyCode: GraphQLString!
+  """
+  Payment method text as printed on the invoice (e.g., "Transferencia bancaria"). Always valued, whether or not it matches an entry of the payment-method catalog. paymentMethodId holds the catalog entry when the label matches one.
+  """
+  paymentMethodLabel: GraphQLString!
+  """
+  Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the schema cannot declare that filter on the relation select, so it is a rule of the data, not enforced by the form. NULL when the label does not match any catalog entry.
+  """
+  paymentMethodId: ID
+  paymentMethod: BusinessPartnerPortalPaymentMethod
   """
   Payment terms in days for this specific invoice. Typically matches supplier's standard terms but can vary per invoice. Used to calculate dueDate (invoiceDate + paymentTermDays). NULL indicates special terms or terms specified directly in dueDate. Common values: 0 (immediate), 15 (net 15), 30 (net 30), 45 (net 45), 60 (net 60), 90 (net 90). Important for cash flow planning and supplier relationship management.
   """
@@ -102,6 +161,10 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   supplierDocument: BusinessPartnerPortalSupplierDocument
   """
+  Fallback plan for non-standard invoice fields that have no dedicated column. No code reads or writes it while custom fields are the active path (see T-165 and T-166). NULL by default.
+  """
+  meta: JSON
+  """
   Timestamp when the purchase invoice was created in our system. Automatically set on record creation. Part of the audit trail for tracking invoice processing workflow. Used for reporting on invoice receipt patterns, processing delays, and accounts payable performance metrics.
   """
   createdAt: GraphQLISODateTime
@@ -120,9 +183,21 @@ input BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
   invoiceNumber: GraphQLString!
   supplierInvoiceNumber: GraphQLString
   externalId: GraphQLString
-  externalSystemCode: GraphQLString
   businessPartnerId: ID!
+  legalEntityId: ID
+  fiscalPositionId: ID
+  supplierLegalName: GraphQLString
+  supplierTin: GraphQLString
+  supplierAddressLine1: GraphQLString
+  supplierAddressLine2: GraphQLString
+  supplierCity: GraphQLString
+  supplierPostalCode: GraphQLString
+  supplierProvince: GraphQLString
+  supplierCountryCode: GraphQLString
+  legalEntityLegalName: GraphQLString
+  legalEntityTin: GraphQLString
   invoiceDate: GraphQLISODateTime!
+  registrationDate: GraphQLISODateTime
   receivedDate: GraphQLISODateTime
   dueDate: GraphQLISODateTime
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum!
@@ -132,10 +207,13 @@ input BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
   totalAmount: GraphQLFloat!
   paidAmount: GraphQLFloat!
   currencyCode: GraphQLString!
+  paymentMethodLabel: GraphQLString!
+  paymentMethodId: ID
   paymentTermDays: GraphQLInt
   notes: GraphQLString
   approvalNotes: GraphQLString
   supplierDocument: BusinessPartnerPortalCreateSupplierDocumentInput
+  meta: JSON
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
@@ -143,9 +221,21 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
   invoiceNumber: GraphQLString
   supplierInvoiceNumber: GraphQLString
   externalId: GraphQLString
-  externalSystemCode: GraphQLString
   businessPartnerId: ID
+  legalEntityId: ID
+  fiscalPositionId: ID
+  supplierLegalName: GraphQLString
+  supplierTin: GraphQLString
+  supplierAddressLine1: GraphQLString
+  supplierAddressLine2: GraphQLString
+  supplierCity: GraphQLString
+  supplierPostalCode: GraphQLString
+  supplierProvince: GraphQLString
+  supplierCountryCode: GraphQLString
+  legalEntityLegalName: GraphQLString
+  legalEntityTin: GraphQLString
   invoiceDate: GraphQLISODateTime
+  registrationDate: GraphQLISODateTime
   receivedDate: GraphQLISODateTime
   dueDate: GraphQLISODateTime
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum
@@ -155,10 +245,13 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
   totalAmount: GraphQLFloat
   paidAmount: GraphQLFloat
   currencyCode: GraphQLString
+  paymentMethodLabel: GraphQLString
+  paymentMethodId: ID
   paymentTermDays: GraphQLInt
   notes: GraphQLString
   approvalNotes: GraphQLString
   supplierDocument: BusinessPartnerPortalUpdateSupplierDocumentByIdInput
+  meta: JSON
 }
 
 input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
@@ -166,9 +259,21 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
   invoiceNumber: GraphQLString
   supplierInvoiceNumber: GraphQLString
   externalId: GraphQLString
-  externalSystemCode: GraphQLString
   businessPartnerId: ID
+  legalEntityId: ID
+  fiscalPositionId: ID
+  supplierLegalName: GraphQLString
+  supplierTin: GraphQLString
+  supplierAddressLine1: GraphQLString
+  supplierAddressLine2: GraphQLString
+  supplierCity: GraphQLString
+  supplierPostalCode: GraphQLString
+  supplierProvince: GraphQLString
+  supplierCountryCode: GraphQLString
+  legalEntityLegalName: GraphQLString
+  legalEntityTin: GraphQLString
   invoiceDate: GraphQLISODateTime
+  registrationDate: GraphQLISODateTime
   receivedDate: GraphQLISODateTime
   dueDate: GraphQLISODateTime
   status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum
@@ -178,10 +283,13 @@ input BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
   totalAmount: GraphQLFloat
   paidAmount: GraphQLFloat
   currencyCode: GraphQLString
+  paymentMethodLabel: GraphQLString
+  paymentMethodId: ID
   paymentTermDays: GraphQLInt
   notes: GraphQLString
   approvalNotes: GraphQLString
   supplierDocument: BusinessPartnerPortalUpdateSupplierDocumentsInput
+  meta: JSON
 }
 type Query {
   businessPartnerPortalFindPurchaseInvoiceHeader(

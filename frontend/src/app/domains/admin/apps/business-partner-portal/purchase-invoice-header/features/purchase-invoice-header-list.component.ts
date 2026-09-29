@@ -32,7 +32,12 @@ import { lucidePlus, lucideReceipt } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalLegalEntity,
+  type BusinessPartnerPortalPaymentMethod,
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type FiscalPosition,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
@@ -169,6 +174,14 @@ export default class PurchaseInvoiceHeaderListComponent {
   protected readonly containerClass = listContainerClass('standalone');
 
   // state
+  private readonly dataResolved = this.route.snapshot.data['pagination'] as
+    | {
+        pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader>;
+        legalEntityOptions: BusinessPartnerPortalLegalEntity[];
+        fiscalPositionOptions: FiscalPosition[];
+        paymentMethodOptions: BusinessPartnerPortalPaymentMethod[];
+      }
+    | undefined;
   readonly purchaseInvoiceHeaderToDelete =
     signal<BusinessPartnerPortalPurchaseInvoiceHeader | null>(null);
 
@@ -227,9 +240,9 @@ export default class PurchaseInvoiceHeaderListComponent {
   });
 
   constructor() {
-    const seed = this.route.snapshot.data['pagination'] as
-      DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader> | undefined;
-    if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
+    }
   }
 
   // ─── methods ────────────────────────────────────────────────

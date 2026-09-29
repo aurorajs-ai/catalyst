@@ -46,8 +46,12 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
   it('sends constraint.relations so the backend eager-loads supplierDocument', async () => {
     await runResolver('inv-1');
 
-    expect(query).toHaveBeenCalledTimes(1);
-    const variables = query.mock.calls[0][0]?.variables as {
+    // The resolver also loads the option lists of the relation selects, so the
+    // find-by-id call is the one that carries the id.
+    const findByIdCall = query.mock.calls.find(
+      ([options]) => (options?.variables as { id?: string } | undefined)?.id === 'inv-1',
+    );
+    const variables = findByIdCall?.[0]?.variables as {
       id?: string;
       constraint?: { relations?: Record<string, unknown> };
     };

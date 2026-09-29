@@ -4,13 +4,24 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { DatePicker, ValidationMessagePipe } from '@aurora';
+import {
+  DatePicker,
+  itemLabelOf,
+  SearchSelect,
+  ToOptionsPipe,
+  ValidationMessagePipe,
+} from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
-import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalLegalEntity,
+  type BusinessPartnerPortalPaymentMethod,
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type FiscalPosition,
+} from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-purchase-invoice-header-form',
@@ -23,6 +34,8 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
     HlmTextareaImports,
     HlmSelectImports,
     DatePicker,
+    SearchSelect,
+    ToOptionsPipe,
   ],
   providers: [provideTranslocoScope('business-partner-portal')],
   template: `
@@ -87,14 +100,194 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
         </hlm-field>
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
-            {{ t('business-partner-portal.purchase-invoice-header.ExternalSystemCode') }}
+            {{ t('business-partner-portal.purchase-invoice-header.LegalEntityId') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.legalEntityId"
+            [itemToString]="legalEntityItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="legalEntityId"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of legalEntityOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.legalEntityId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.FiscalPositionId') }}
+          </label>
+          <au-search-select
+            [inputId]="'fiscalPositionId'"
+            [formField]="signalForm.fiscalPositionId"
+            [options]="fiscalPositionOptions() | toOptions: '{name}'"
+            [placeholder]="t('Select')"
+            [emptyMessage]="t('NoResults')"
+          />
+          @for (error of signalForm.fiscalPositionId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierLegalName') }}
           </label>
           <input
-            id="externalSystemCode"
-            [formField]="signalForm.externalSystemCode"
+            id="supplierLegalName"
+            [formField]="signalForm.supplierLegalName"
             hlmInput
           />
-          @for (error of signalForm.externalSystemCode().errors(); track error.kind) {
+          @for (error of signalForm.supplierLegalName().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierTin') }}
+          </label>
+          <input
+            id="supplierTin"
+            [formField]="signalForm.supplierTin"
+            hlmInput
+          />
+          @for (error of signalForm.supplierTin().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierAddressLine1') }}
+          </label>
+          <input
+            id="supplierAddressLine1"
+            [formField]="signalForm.supplierAddressLine1"
+            hlmInput
+          />
+          @for (error of signalForm.supplierAddressLine1().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierAddressLine2') }}
+          </label>
+          <input
+            id="supplierAddressLine2"
+            [formField]="signalForm.supplierAddressLine2"
+            hlmInput
+          />
+          @for (error of signalForm.supplierAddressLine2().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierCity') }}
+          </label>
+          <input
+            id="supplierCity"
+            [formField]="signalForm.supplierCity"
+            hlmInput
+          />
+          @for (error of signalForm.supplierCity().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierPostalCode') }}
+          </label>
+          <input
+            id="supplierPostalCode"
+            [formField]="signalForm.supplierPostalCode"
+            hlmInput
+          />
+          @for (error of signalForm.supplierPostalCode().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierProvince') }}
+          </label>
+          <input
+            id="supplierProvince"
+            [formField]="signalForm.supplierProvince"
+            hlmInput
+          />
+          @for (error of signalForm.supplierProvince().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.SupplierCountryCode') }}
+          </label>
+          <input
+            id="supplierCountryCode"
+            [formField]="signalForm.supplierCountryCode"
+            hlmInput
+          />
+          @for (error of signalForm.supplierCountryCode().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.LegalEntityLegalName') }}
+          </label>
+          <input
+            id="legalEntityLegalName"
+            [formField]="signalForm.legalEntityLegalName"
+            hlmInput
+          />
+          @for (error of signalForm.legalEntityLegalName().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.LegalEntityTin') }}
+          </label>
+          <input
+            id="legalEntityTin"
+            [formField]="signalForm.legalEntityTin"
+            hlmInput
+          />
+          @for (error of signalForm.legalEntityTin().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -115,6 +308,21 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
             inputId="invoiceDate"
           />
           @for (error of signalForm.invoiceDate().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
+        <hlm-field class="col-span-12 md:col-span-3">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.RegistrationDate') }}
+          </label>
+          <au-date-picker
+            [formField]="signalForm.registrationDate"
+            inputId="registrationDate"
+          />
+          @for (error of signalForm.registrationDate().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -351,6 +559,55 @@ import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/au
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodLabel') }}
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground/70 align-top text-xs"
+            >
+              *
+            </span>
+          </label>
+          <input
+            id="paymentMethodLabel"
+            aria-required="true"
+            [formField]="signalForm.paymentMethodLabel"
+            hlmInput
+          />
+          @for (error of signalForm.paymentMethodLabel().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodId') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.paymentMethodId"
+            [itemToString]="paymentMethodItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="paymentMethodId"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of paymentMethodOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.paymentMethodId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.PaymentTermDays') }}
@@ -422,6 +679,12 @@ export class PurchaseInvoiceHeaderFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalPurchaseInvoiceHeader>();
   readonly cancel = output<void>();
+  readonly legalEntityOptions = input<BusinessPartnerPortalLegalEntity[]>([]);
+  readonly fiscalPositionOptions = input<FiscalPosition[]>([]);
+  readonly paymentMethodOptions = input<BusinessPartnerPortalPaymentMethod[]>([]);
+
+  protected readonly legalEntityItemToString = itemLabelOf(this.legalEntityOptions);
+  protected readonly paymentMethodItemToString = itemLabelOf(this.paymentMethodOptions);
 
   // form
   protected readonly model = linkedSignal<{
@@ -429,9 +692,21 @@ export class PurchaseInvoiceHeaderFormComponent {
     invoiceNumber: string;
     supplierInvoiceNumber: string;
     externalId: string;
-    externalSystemCode: string;
     businessPartnerId: string | null;
+    legalEntityId: string | null;
+    fiscalPositionId: string | null;
+    supplierLegalName: string;
+    supplierTin: string;
+    supplierAddressLine1: string;
+    supplierAddressLine2: string;
+    supplierCity: string;
+    supplierPostalCode: string;
+    supplierProvince: string;
+    supplierCountryCode: string;
+    legalEntityLegalName: string;
+    legalEntityTin: string;
     invoiceDate: string | null;
+    registrationDate: string | null;
     receivedDate: string | null;
     dueDate: string | null;
     status: string | null;
@@ -441,6 +716,8 @@ export class PurchaseInvoiceHeaderFormComponent {
     totalAmount: number | null;
     paidAmount: number | null;
     currencyCode: string;
+    paymentMethodLabel: string;
+    paymentMethodId: string | null;
     paymentTermDays: number | null;
     notes: string;
     approvalNotes: string;
@@ -451,18 +728,32 @@ export class PurchaseInvoiceHeaderFormComponent {
       invoiceNumber: init?.invoiceNumber ?? '',
       supplierInvoiceNumber: init?.supplierInvoiceNumber ?? '',
       externalId: init?.externalId ?? '',
-      externalSystemCode: init?.externalSystemCode ?? '',
       businessPartnerId: init?.businessPartnerId ?? null,
+      legalEntityId: init?.legalEntityId ?? null,
+      fiscalPositionId: init?.fiscalPositionId ?? null,
+      supplierLegalName: init?.supplierLegalName ?? '',
+      supplierTin: init?.supplierTin ?? '',
+      supplierAddressLine1: init?.supplierAddressLine1 ?? '',
+      supplierAddressLine2: init?.supplierAddressLine2 ?? '',
+      supplierCity: init?.supplierCity ?? '',
+      supplierPostalCode: init?.supplierPostalCode ?? '',
+      supplierProvince: init?.supplierProvince ?? '',
+      supplierCountryCode: init?.supplierCountryCode ?? '',
+      legalEntityLegalName: init?.legalEntityLegalName ?? '',
+      legalEntityTin: init?.legalEntityTin ?? '',
       invoiceDate: init?.invoiceDate ?? null,
+      registrationDate: init?.registrationDate ?? null,
       receivedDate: init?.receivedDate ?? null,
       dueDate: init?.dueDate ?? null,
       status: init?.status ?? null,
-      subtotal: init?.subtotal ?? null,
-      taxAmount: init?.taxAmount ?? null,
-      discountAmount: init?.discountAmount ?? null,
-      totalAmount: init?.totalAmount ?? null,
-      paidAmount: init?.paidAmount ?? null,
+      subtotal: init?.subtotal ?? 0,
+      taxAmount: init?.taxAmount ?? 0,
+      discountAmount: init?.discountAmount ?? 0,
+      totalAmount: init?.totalAmount ?? 0,
+      paidAmount: init?.paidAmount ?? 0,
       currencyCode: init?.currencyCode ?? '',
+      paymentMethodLabel: init?.paymentMethodLabel ?? '',
+      paymentMethodId: init?.paymentMethodId ?? null,
       paymentTermDays: init?.paymentTermDays ?? null,
       notes: init?.notes ?? '',
       approvalNotes: init?.approvalNotes ?? '',
@@ -474,7 +765,17 @@ export class PurchaseInvoiceHeaderFormComponent {
     maxLength(path.invoiceNumber, 64);
     maxLength(path.supplierInvoiceNumber, 64);
     maxLength(path.externalId, 64);
-    maxLength(path.externalSystemCode, 16);
+    maxLength(path.supplierLegalName, 255);
+    maxLength(path.supplierTin, 64);
+    maxLength(path.supplierAddressLine1, 255);
+    maxLength(path.supplierAddressLine2, 255);
+    maxLength(path.supplierCity, 128);
+    maxLength(path.supplierPostalCode, 64);
+    maxLength(path.supplierProvince, 128);
+    minLength(path.supplierCountryCode, 2);
+    maxLength(path.supplierCountryCode, 2);
+    maxLength(path.legalEntityLegalName, 255);
+    maxLength(path.legalEntityTin, 64);
     required(path.invoiceDate);
     required(path.status);
     required(path.subtotal);
@@ -485,6 +786,8 @@ export class PurchaseInvoiceHeaderFormComponent {
     required(path.currencyCode);
     minLength(path.currencyCode, 3);
     maxLength(path.currencyCode, 3);
+    required(path.paymentMethodLabel);
+    maxLength(path.paymentMethodLabel, 128);
   });
 
   submit(): void {

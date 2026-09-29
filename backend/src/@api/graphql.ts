@@ -617,9 +617,21 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     invoiceNumber: GraphQLString;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
-    externalSystemCode?: Nullable<GraphQLString>;
     businessPartnerId: string;
+    legalEntityId?: Nullable<string>;
+    fiscalPositionId?: Nullable<string>;
+    supplierLegalName?: Nullable<GraphQLString>;
+    supplierTin?: Nullable<GraphQLString>;
+    supplierAddressLine1?: Nullable<GraphQLString>;
+    supplierAddressLine2?: Nullable<GraphQLString>;
+    supplierCity?: Nullable<GraphQLString>;
+    supplierPostalCode?: Nullable<GraphQLString>;
+    supplierProvince?: Nullable<GraphQLString>;
+    supplierCountryCode?: Nullable<GraphQLString>;
+    legalEntityLegalName?: Nullable<GraphQLString>;
+    legalEntityTin?: Nullable<GraphQLString>;
     invoiceDate: GraphQLISODateTime;
+    registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
     status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
@@ -629,10 +641,13 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode: GraphQLString;
+    paymentMethodLabel: GraphQLString;
+    paymentMethodId?: Nullable<string>;
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalCreateSupplierDocumentInput>;
+    meta?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
@@ -640,9 +655,21 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     invoiceNumber?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
-    externalSystemCode?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    fiscalPositionId?: Nullable<string>;
+    supplierLegalName?: Nullable<GraphQLString>;
+    supplierTin?: Nullable<GraphQLString>;
+    supplierAddressLine1?: Nullable<GraphQLString>;
+    supplierAddressLine2?: Nullable<GraphQLString>;
+    supplierCity?: Nullable<GraphQLString>;
+    supplierPostalCode?: Nullable<GraphQLString>;
+    supplierProvince?: Nullable<GraphQLString>;
+    supplierCountryCode?: Nullable<GraphQLString>;
+    legalEntityLegalName?: Nullable<GraphQLString>;
+    legalEntityTin?: Nullable<GraphQLString>;
     invoiceDate?: Nullable<GraphQLISODateTime>;
+    registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
     status?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
@@ -652,10 +679,13 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     totalAmount?: Nullable<GraphQLFloat>;
     paidAmount?: Nullable<GraphQLFloat>;
     currencyCode?: Nullable<GraphQLString>;
+    paymentMethodLabel?: Nullable<GraphQLString>;
+    paymentMethodId?: Nullable<string>;
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
+    meta?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
@@ -663,9 +693,21 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     invoiceNumber?: Nullable<GraphQLString>;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
-    externalSystemCode?: Nullable<GraphQLString>;
     businessPartnerId?: Nullable<string>;
+    legalEntityId?: Nullable<string>;
+    fiscalPositionId?: Nullable<string>;
+    supplierLegalName?: Nullable<GraphQLString>;
+    supplierTin?: Nullable<GraphQLString>;
+    supplierAddressLine1?: Nullable<GraphQLString>;
+    supplierAddressLine2?: Nullable<GraphQLString>;
+    supplierCity?: Nullable<GraphQLString>;
+    supplierPostalCode?: Nullable<GraphQLString>;
+    supplierProvince?: Nullable<GraphQLString>;
+    supplierCountryCode?: Nullable<GraphQLString>;
+    legalEntityLegalName?: Nullable<GraphQLString>;
+    legalEntityTin?: Nullable<GraphQLString>;
     invoiceDate?: Nullable<GraphQLISODateTime>;
+    registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
     status?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
@@ -675,10 +717,13 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     totalAmount?: Nullable<GraphQLFloat>;
     paidAmount?: Nullable<GraphQLFloat>;
     currencyCode?: Nullable<GraphQLString>;
+    paymentMethodLabel?: Nullable<GraphQLString>;
+    paymentMethodId?: Nullable<string>;
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentsInput>;
+    meta?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
@@ -3516,10 +3561,24 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     invoiceNumber: GraphQLString;
     supplierInvoiceNumber?: Nullable<GraphQLString>;
     externalId?: Nullable<GraphQLString>;
-    externalSystemCode?: Nullable<GraphQLString>;
     businessPartnerId: string;
     businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
+    legalEntityId?: Nullable<string>;
+    legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
+    fiscalPositionId?: Nullable<string>;
+    fiscalPosition?: Nullable<FiscalPosition>;
+    supplierLegalName?: Nullable<GraphQLString>;
+    supplierTin?: Nullable<GraphQLString>;
+    supplierAddressLine1?: Nullable<GraphQLString>;
+    supplierAddressLine2?: Nullable<GraphQLString>;
+    supplierCity?: Nullable<GraphQLString>;
+    supplierPostalCode?: Nullable<GraphQLString>;
+    supplierProvince?: Nullable<GraphQLString>;
+    supplierCountryCode?: Nullable<GraphQLString>;
+    legalEntityLegalName?: Nullable<GraphQLString>;
+    legalEntityTin?: Nullable<GraphQLString>;
     invoiceDate: GraphQLISODateTime;
+    registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
     status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
@@ -3529,11 +3588,15 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode: GraphQLString;
+    paymentMethodLabel: GraphQLString;
+    paymentMethodId?: Nullable<string>;
+    paymentMethod?: Nullable<BusinessPartnerPortalPaymentMethod>;
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
     approvalNotes?: Nullable<GraphQLString>;
     positions?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>[]>;
     supplierDocument?: Nullable<BusinessPartnerPortalSupplierDocument>;
+    meta?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
