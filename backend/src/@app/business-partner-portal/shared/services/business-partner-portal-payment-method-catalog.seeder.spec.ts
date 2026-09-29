@@ -60,12 +60,9 @@ describe('BusinessPartnerPortalPaymentMethodCatalogSeeder', () => {
     }
 
     const created = handlers.create.main.mock.calls.map((call) => call[0]);
-    expect(created.map((row) => row.id)).toEqual(
-      BUSINESS_PARTNER_PORTAL_PAYMENT_METHOD_CATALOG.map((row) => row.id),
+    expect(created).toEqual(
+      BUSINESS_PARTNER_PORTAL_PAYMENT_METHOD_CATALOG.map((row) => ({ ...row, isActive: true })),
     );
-    for (const row of created) {
-      expect(row.isActive).toBe(true);
-    }
   });
 
   it('creates nothing and never opens a transaction when a payment method already exists', async () => {
