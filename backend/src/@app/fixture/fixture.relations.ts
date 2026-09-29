@@ -11,6 +11,7 @@ import {
   fixtureCustomFieldParentI18nTable,
   fixtureCustomFieldParentTable,
 } from '@app/fixture/custom-field-parent/index.js';
+import { fixtureStatefulItemTable } from '@app/fixture/stateful-item/index.js';
 import { defineRelations } from 'drizzle-orm';
 
 export const fixtureSchema = {
@@ -19,6 +20,7 @@ export const fixtureSchema = {
   fixtureCustomFieldParentI18n: fixtureCustomFieldParentI18nTable,
   fixtureCustomFieldChild: fixtureCustomFieldChildTable,
   fixtureCustomFieldChildCustomFieldValue: fixtureCustomFieldChildCustomFieldValueTable,
+  fixtureStatefulItem: fixtureStatefulItemTable,
 };
 
 export const fixtureRelations = defineRelations(fixtureSchema, (r) => ({
@@ -55,4 +57,5 @@ export const fixtureRelations = defineRelations(fixtureSchema, (r) => ({
   fixtureCustomFieldChildCustomFieldValue: {
     customFieldChild: r.one.fixtureCustomFieldChild(),
   },
+  fixtureStatefulItem: {},
 }));

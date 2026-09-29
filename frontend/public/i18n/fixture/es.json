@@ -22,5 +22,15 @@
     "CustomFieldChildDetailsDescription": "Introduce la información del hijo de campo personalizado.",
     "NoCustomFieldChildrenFound": "No se encontraron hijos de campos personalizados.",
     "Identification": "Identificación"
+  },
+  "stateful-item": {
+    "RowId": "ID de fila",
+    "Code": "Código",
+    "StateId": "Estado",
+    "Title": "Elementos con estado",
+    "StatefulItem": "Elemento con estado",
+    "StatefulItemDetails": "Detalles del elemento con estado",
+    "StatefulItemDetailsDescription": "Completa la información del elemento con estado.",
+    "NoStatefulItemsFound": "No se encontraron elementos con estado."
   }
 }
