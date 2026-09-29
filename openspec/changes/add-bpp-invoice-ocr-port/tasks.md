@@ -53,7 +53,7 @@
 
 ## 12. Final verification (fresh context)
 
-- [ ] 12.1 Run `judgment-day` (two blind judges → orchestrator verifies every severe finding against the code → fix → one scoped re-judge). Judges also judge TEST QUALITY: for each new test, would it fail if the logic it covers broke? A tautological test or one asserting the mock is a finding to fix
+- [x] 12.1 Run `judgment-day` (two blind judges → orchestrator verifies every severe finding against the code → fix → one scoped re-judge). Judges also judge TEST QUALITY: for each new test, would it fail if the logic it covers broke? A tautological test or one asserting the mock is a finding to fix
 
 ## 13. Environments and acceptance
 
