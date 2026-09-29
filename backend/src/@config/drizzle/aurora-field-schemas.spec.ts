@@ -31,8 +31,8 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 79 registry entries (72 measured on main after the payment-method and sales-invoice
-    // changes, which left the previous pin stale, + the 7 below): 60 base + BusinessPartnerPortalLegalEntity (T-129) +
+    // 80 registry entries (72 measured on main after the payment-method and sales-invoice
+    // changes, which left the previous pin stale, + the 8 below): 60 base + BusinessPartnerPortalLegalEntity (T-129) +
     // the 3 T-180 administrative-area aggregates + the 2 T-163 fixture aggregates
     // (FixtureCustomFieldParent and FixtureCustomFieldChild) + the 2 T-163
     // `hasCustomFields` satellites (FixtureCustomFieldParentCustomFieldValue and
