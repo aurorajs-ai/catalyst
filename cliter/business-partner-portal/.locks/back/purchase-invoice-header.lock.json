@@ -109,19 +109,19 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/controllers/business-partner-portal-update-purchase-invoice-header-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:44c9a8d6351b655a485b4cc71083e370478b45b6",
+      "integrity": "sha1:cc06dd51e4e175b8d34b5367ec3670affe1aa931",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-purchase-invoice-header.dto.ts"
     },
     {
-      "integrity": "sha1:4353ab0b878f63497da815b8768975c26df8b70d",
+      "integrity": "sha1:86a92d9e4925ec536bd482756d1d55ece73ff4df",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-create-purchase-invoice-header.dto.ts"
     },
     {
-      "integrity": "sha1:2f621bfdab82f22d8d34b5f3d585db3fc2a3748c",
+      "integrity": "sha1:b233a6310e89de3d95c9cfccef8ea43fbe67819c",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-update-purchase-invoice-header-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:71809b97c4329dcd46f051c80e795159c90cf06f",
+      "integrity": "sha1:d52de27f93c4b1e6d27311dcc86d7425e6fd5bcb",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/business-partner-portal-update-purchase-invoice-headers.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/dto/index.ts"
     },
     {
-      "integrity": "sha1:a65491046cdefdd4e74d326c825894d53cfaf8b0",
+      "integrity": "sha1:50d2c14d1a75f232e7d4306c12ef2d07ac48709c",
       "path": "backend/src/@api/business-partner-portal/purchase-invoice-header/graphql/business-partner-portal-purchase-invoice-header.graphql"
     },
     {
