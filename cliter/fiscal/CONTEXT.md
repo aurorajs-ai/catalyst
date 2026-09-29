@@ -48,8 +48,8 @@ facturas y sus líneas de impuesto viven en los BCs que lo referencian.
 
 - **T-125** (business-partner-portal, cabecera de factura → posición fiscal): la cabecera referenciará
   `fiscal/position` para clasificar la operación de la factura.
-- **T-126** (business-partner-portal, tabla hija de impuesto por línea de factura): cada línea
-  referenciará `fiscal/tax` con FK nullable.
+- **business-partner-portal/purchase-invoice-position-tax** (tabla hija de impuestos por línea de factura):
+  `taxId` referencia `fiscal/tax` con FK nullable y `avoidConstraint: true`.
 - **T-127** (desglose de impuestos): el desglose de impuestos de una factura referenciará `fiscal/tax`
   con FK nullable.
 - **T-148** (reglas de matching): un BC futuro de reglas de matching LLAMARÁ al catálogo — no una
