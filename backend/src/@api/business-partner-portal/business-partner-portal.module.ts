@@ -22,6 +22,9 @@ import {
 // supplier-document create + update handlers; registered here (not in the
 // generated Services array) per HR-MODULES-001 (no parallel module).
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
+// Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
+// its create + update handlers.
+import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
@@ -91,6 +94,7 @@ import {
     // Boot-time seed of the default payment-method catalog (empty installation only).
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,

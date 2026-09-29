@@ -68,21 +68,6 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'externalSystemCode',
-      id: 'externalSystemCode',
-      size: 200,
-      minSize: 120,
-      label: () =>
-        translator?.translate(
-          'business-partner-portal.purchase-invoice-header.ExternalSystemCode',
-        ) ?? 'ExternalSystemCode',
-      sortable: true,
-      searchable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorFn: (row) => row.businessPartner?.tin ?? '',
       id: 'businessPartner.tin',
       size: 220,
@@ -98,12 +83,200 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorFn: (row) => row.legalEntity?.name ?? '',
+      id: 'legalEntity.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'legalEntity' },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.LegalEntity') ??
+        'LegalEntity',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.fiscalPosition?.name ?? '',
+      id: 'fiscalPosition.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'fiscalPosition' },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.Position') ??
+        'Position',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierLegalName',
+      id: 'supplierLegalName',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.SupplierLegalName',
+        ) ?? 'SupplierLegalName',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierTin',
+      id: 'supplierTin',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.SupplierTin') ??
+        'SupplierTin',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierAddressLine1',
+      id: 'supplierAddressLine1',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.SupplierAddressLine1',
+        ) ?? 'SupplierAddressLine1',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierAddressLine2',
+      id: 'supplierAddressLine2',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.SupplierAddressLine2',
+        ) ?? 'SupplierAddressLine2',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierCity',
+      id: 'supplierCity',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.SupplierCity') ??
+        'SupplierCity',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierPostalCode',
+      id: 'supplierPostalCode',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.SupplierPostalCode',
+        ) ?? 'SupplierPostalCode',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierProvince',
+      id: 'supplierProvince',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.SupplierProvince') ??
+        'SupplierProvince',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'supplierCountryCode',
+      id: 'supplierCountryCode',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.SupplierCountryCode',
+        ) ?? 'SupplierCountryCode',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'legalEntityLegalName',
+      id: 'legalEntityLegalName',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.LegalEntityLegalName',
+        ) ?? 'LegalEntityLegalName',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'legalEntityTin',
+      id: 'legalEntityTin',
+      size: 200,
+      minSize: 120,
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.LegalEntityTin') ??
+        'LegalEntityTin',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorKey: 'invoiceDate',
       id: 'invoiceDate',
       size: 140,
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.InvoiceDate') ??
         'InvoiceDate',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(DateCell, { inputs: {} }),
+    },
+    {
+      accessorKey: 'registrationDate',
+      id: 'registrationDate',
+      size: 140,
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.RegistrationDate') ??
+        'RegistrationDate',
       sortable: true,
       filterable: true,
       exportable: true,
@@ -215,6 +388,36 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       label: () =>
         translator?.translate('business-partner-portal.purchase-invoice-header.CurrencyCode') ??
         'CurrencyCode',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorKey: 'paymentMethodLabel',
+      id: 'paymentMethodLabel',
+      size: 300,
+      minSize: 160,
+      label: () =>
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.PaymentMethodLabel',
+        ) ?? 'PaymentMethodLabel',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
+      accessorFn: (row) => row.paymentMethod?.name ?? '',
+      id: 'paymentMethod.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'paymentMethod' },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.PaymentMethod') ??
+        'PaymentMethod',
       sortable: true,
       searchable: true,
       filterable: true,

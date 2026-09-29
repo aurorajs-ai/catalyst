@@ -24,7 +24,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
-| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`). Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                     |
+| `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD IAG7: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
@@ -244,20 +244,18 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 Todos los modulos principales incluyen campos para trazabilidad ERP:
 
 ```yaml
-# En business-partner, purchase-invoice-header:
+# En business-partner y legal-entity: identificador del registro en el ERP
 - name: externalId
   type: varchar
   maxLength: 64
   nullable: true
   index: index
-  # ID del documento/registro en el ERP origen
 
-- name: externalSystemCode # Solo en invoices
-  type: varchar
-  maxLength: 16
-  nullable: true
-  # Codigo del sistema/empresa origen (multi-ERP)
+# En purchase-invoice-header, externalId tiene otro sentido: el identificador de acuse
+# que devuelve SAP al recibir la factura por la API de BTP (NULL hasta el envio).
 ```
+
+Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema origen.
 
 ### Mapeo de Estados ERP
 
@@ -274,7 +272,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 
 ### Standalone vs Integrated Mode
 
-- Campos `externalId` y `externalSystemCode` son `nullable: true`
+- El campo `externalId` es `nullable: true`
 - Portal funciona standalone sin integracion ERP
 - Integracion es opcional y aditiva
 
@@ -283,6 +281,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Uses (imports from)
 
 - **iam/user**: Credenciales de portal para contactos (avoidConstraint: true)
+- **fiscal/position**: Posicion fiscal de compras por defecto de `business-partner` (`purchasesFiscalPositionId`) y posicion fiscal de cada `purchase-invoice-header` (`fiscalPositionId`, editable por factura), ambas con `avoidConstraint: true`.
 - **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true).
 - **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true).
 - **common/administrative-area-level-2**: Condados/distritos, mismo modulo y misma relacion.
@@ -293,12 +292,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 
 ### Planned (not yet declared)
 
-- **fiscal/position**: T-125 anadira a `purchase-invoice-header` una referencia a la posicion fiscal
-  de la factura. T-126
-  y T-127 anadiran
-  referencias nullable a `fiscal/tax` desde las lineas de factura y el desglose de impuestos. T-210
-  anadira a `business-partner` la posicion fiscal de compras por defecto. Ninguna de estas relaciones
-  esta declarada todavia en `cliter/business-partner-portal/*.aurora.yaml`.
+- **fiscal/tax**: T-126 y T-127 anadiran referencias nullable a `fiscal/tax` desde las lineas de factura y el desglose de impuestos. Todavia no estan declaradas en `cliter/business-partner-portal/*.aurora.yaml`.
 
 ### Used by (potential consumers)
 
@@ -360,9 +354,8 @@ Todos los modulos excluyen operaciones avanzadas para mantener simplicidad:
 | Longitud | Uso en este contexto                  |
 | -------- | ------------------------------------- |
 | 11       | swiftCode (ISO 9362)                  |
-| 16       | externalSystemCode                    |
 | 34       | iban (ISO 13616)                      |
-| 64       | codes, externalId, phone, postalCode  |
+| 64       | codes, externalId, phone, postalCode, tin |
 | 128      | names, email, labels, expenseCategory |
 | 255      | addressLine1, addressLine2            |
 | 510      | description (lineas factura)          |

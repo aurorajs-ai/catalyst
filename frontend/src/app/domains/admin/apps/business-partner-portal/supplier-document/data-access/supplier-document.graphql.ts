@@ -109,8 +109,18 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       invoiceNumber
       supplierInvoiceNumber
       externalId
-      externalSystemCode
+      supplierLegalName
+      supplierTin
+      supplierAddressLine1
+      supplierAddressLine2
+      supplierCity
+      supplierPostalCode
+      supplierProvince
+      supplierCountryCode
+      legalEntityLegalName
+      legalEntityTin
       invoiceDate
+      registrationDate
       receivedDate
       dueDate
       status
@@ -120,9 +130,11 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       totalAmount
       paidAmount
       currencyCode
+      paymentMethodLabel
       paymentTermDays
       notes
       approvalNotes
+      meta
     }
     ocrConfidenceScore
     ocrData

@@ -4,7 +4,10 @@ import type { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/route
 import { Apollo } from 'apollo-angular';
 import { firstValueFrom, isObservable, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { purchaseInvoiceHeaderDetailResolver } from './purchase-invoice-header.resolvers';
+import {
+  purchaseInvoiceHeaderDetailResolver,
+  purchaseInvoiceHeaderNewResolver,
+} from './purchase-invoice-header.resolvers';
 
 /**
  * Pins the eager-load contract of the DETAIL resolver, which is what actually
@@ -46,8 +49,12 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
   it('sends constraint.relations so the backend eager-loads supplierDocument', async () => {
     await runResolver('inv-1');
 
-    expect(query).toHaveBeenCalledTimes(1);
-    const variables = query.mock.calls[0][0]?.variables as {
+    // The resolver also loads the option lists of the relation selects, so the
+    // find-by-id call is the one that carries the id.
+    const findByIdCall = query.mock.calls.find(
+      ([options]) => (options?.variables as { id?: string } | undefined)?.id === 'inv-1',
+    );
+    const variables = findByIdCall?.[0]?.variables as {
       id?: string;
       constraint?: { relations?: Record<string, unknown> };
     };
@@ -61,5 +68,40 @@ describe('purchaseInvoiceHeaderDetailResolver', () => {
 
     expect(result).toBeNull();
     expect(query).not.toHaveBeenCalled();
+  });
+
+  /**
+   * A purchase invoice may only reference an OUTGOING payment method. The option list is the
+   * only place the selector can be restricted (the schema has no widget filter), so the
+   * resolvers must send `where: { direction: { eq: 'OUTGOING' } }` — and only that query.
+   */
+  describe('payment method options', () => {
+    function paymentMethodQueryVariables() {
+      const calls = query.mock.calls.filter(([options]) =>
+        JSON.stringify(options?.query).includes('PaymentMethods'),
+      );
+      expect(calls).toHaveLength(1);
+
+      return calls[0][0]?.variables as { query?: { where?: Record<string, unknown> } };
+    }
+
+    it('requests only OUTGOING methods in the detail resolver', async () => {
+      await runResolver('inv-1');
+
+      expect(paymentMethodQueryVariables().query?.where).toEqual({
+        direction: { eq: 'OUTGOING' },
+      });
+    });
+
+    it('requests only OUTGOING methods in the new resolver', async () => {
+      const result = TestBed.runInInjectionContext(() =>
+        purchaseInvoiceHeaderNewResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      );
+      if (isObservable(result)) await firstValueFrom(result);
+
+      expect(paymentMethodQueryVariables().query?.where).toEqual({
+        direction: { eq: 'OUTGOING' },
+      });
+    });
   });
 });

@@ -3,8 +3,11 @@
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
+import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
+import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -38,12 +41,6 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     maxLength: 64,
   },
   {
-    name: 'externalSystemCode',
-    type: 'varchar',
-    nullable: true,
-    maxLength: 16,
-  },
-  {
     name: 'businessPartnerId',
     type: 'id',
     nullable: false,
@@ -56,9 +53,98 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     target: () => BusinessPartnerPortalBusinessPartnerFieldSchema,
   },
   {
+    name: 'legalEntityId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'legalEntity',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BusinessPartnerPortalLegalEntityFieldSchema,
+  },
+  {
+    name: 'fiscalPositionId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'fiscalPosition',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => FiscalPositionFieldSchema,
+  },
+  {
+    name: 'supplierLegalName',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 255,
+  },
+  {
+    name: 'supplierTin',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'supplierAddressLine1',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 255,
+  },
+  {
+    name: 'supplierAddressLine2',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 255,
+  },
+  {
+    name: 'supplierCity',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
+    name: 'supplierPostalCode',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
+    name: 'supplierProvince',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
+    name: 'supplierCountryCode',
+    type: 'char',
+    nullable: true,
+    maxLength: 2,
+  },
+  {
+    name: 'legalEntityLegalName',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 255,
+  },
+  {
+    name: 'legalEntityTin',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
     name: 'invoiceDate',
     type: 'date',
     nullable: false,
+  },
+  {
+    name: 'registrationDate',
+    type: 'date',
+    nullable: true,
   },
   {
     name: 'receivedDate',
@@ -123,6 +209,24 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     rules: { minLength: 1 },
   },
   {
+    name: 'paymentMethodLabel',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 128,
+  },
+  {
+    name: 'paymentMethodId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'paymentMethod',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => BusinessPartnerPortalPaymentMethodFieldSchema,
+  },
+  {
     name: 'paymentTermDays',
     type: 'smallint',
     nullable: true,
@@ -148,6 +252,11 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'one',
     target: () => BusinessPartnerPortalSupplierDocumentFieldSchema,
+  },
+  {
+    name: 'meta',
+    type: 'jsonb',
+    nullable: true,
   },
   {
     name: 'createdAt',
