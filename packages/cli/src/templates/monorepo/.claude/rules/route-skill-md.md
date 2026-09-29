@@ -18,9 +18,9 @@ Dos avisos:
 
 - **Crear** una skill nueva, borrarla o renombrarla no es un `Read`, así que esta rule no dispara
   en esos casos. La obligación sigue vigente igual — está en el `CLAUDE.md` de la raíz.
-- `frontend/.claude/skills/spartan/` es contenido vendorizado, sincronizado desde el repo
-  `spartan-ng-skills` con el MCP de Spartan. **No lo edites a mano**: los cambios van al repo
-  origen y se re-sincronizan.
+- `frontend/.claude/skills/spartan/` es contenido vendorizado, instalado desde el repo oficial
+  `spartan-ng/spartan` con `npx skills add` (el comando está en `frontend/CLAUDE.md`). **No lo
+  edites a mano**: para actualizarlo, vuelve a ejecutar ese comando.
 
 Un solo patrón `**/.claude/skills/*/SKILL.md` cubre todos los ámbitos, la raíz incluida: **`**/`
 casa con cero segmentos** en el glob engine del harness. Medido en sesión limpia — con este patrón

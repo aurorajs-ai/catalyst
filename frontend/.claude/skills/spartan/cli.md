@@ -1,82 +1,92 @@
-# Spartan CLI / Nx Generators Reference
+# CLI reference (`@spartan-ng/cli`)
 
-## Component Installation
+The CLI is an Nx plugin that also runs as Angular CLI schematics. Pick the invocation that matches
+the workspace (`info --json` reports `workspaceType`):
 
-### Via Nx Generator (recommended)
+- **Nx** (`nx.json` present): `npx nx g @spartan-ng/cli:<generator>` (or `pnpm nx g ...`).
+- **Angular CLI** (`angular.json`, no `nx.json`): `ng g @spartan-ng/cli:<generator>`.
 
-```bash
-npx nx generate @spartan-ng/cli:ui --name=dialog
-npx nx generate @spartan-ng/cli:ui --name=button,card,dialog
-npx nx generate @spartan-ng/cli:ui  # interactive picker
-```
+Install the plugin first: `npm i -D @spartan-ng/cli`.
 
-### Via npm (manual)
+## Core generators
 
-```bash
-# Install both Brain and Helm
-npm install @spartan-ng/brain/dialog @spartan-ng/helm/dialog
+### `init`
 
-# Brain only (headless)
-npm install @spartan-ng/brain/dialog
-
-# Helm only (requires Brain as peer dependency)
-npm install @spartan-ng/helm/dialog
-```
-
-## Project Setup
-
-### Initialize Spartan in a project
+One-time setup. Installs the required dependencies and runs the theme generator (Tailwind + the
+spartan preset and CSS variables).
 
 ```bash
-npx nx generate @spartan-ng/cli:init
+npx nx g @spartan-ng/cli:init
+ng g @spartan-ng/cli:init
 ```
 
-### Health check
+`components.json` is not written by `init`; it is created on the first `ui` run, which prompts for
+the components path (e.g. `libs/ui`), the import alias (default `@spartan-ng/helm`), and on Nx
+whether libraries are buildable and the `generateAs` strategy.
+
+### `ui`
+
+Adds components. Installs the Brain dependency from npm and copies the Helm code into
+`componentsPath`. Run with no name for an interactive multiselect, or target one component:
 
 ```bash
-npx nx generate @spartan-ng/cli:healthcheck
+npx nx g @spartan-ng/cli:ui                 # interactive multiselect (choose 'all' or specific)
+npx nx g @spartan-ng/cli:ui --name=dialog   # add a single component
+ng g @spartan-ng/cli:ui --name=button
 ```
 
-### Add theme
+Dependent components are pulled in automatically.
+
+### `ui-theme`
+
+Generates the CSS theme variables (light + dark) into your stylesheet.
 
 ```bash
-npx nx generate @spartan-ng/cli:ui-theme
+npx nx g @spartan-ng/cli:ui-theme
+ng g @spartan-ng/cli:ui-theme
 ```
 
-## Migration Generators
+### `info`
 
-Run these when upgrading Spartan versions:
-
-| Generator | Purpose |
-|-----------|---------|
-| `migrate-brain-imports` | Update Brain imports to secondary entrypoints |
-| `migrate-helm-imports` | Update Helm imports structure |
-| `migrate-module-imports` | Convert NgModule imports to standalone |
-| `migrate-icon` | Migrate `hlm-icon` to `ng-icon` |
-| `migrate-naming-conventions` | Update to latest naming standards |
-| `migrate-helm-libraries` | Update library versions |
-
-### Running migrations
+Read-only. Prints project context. Add `--json` for machine-readable output (use this for agents).
 
 ```bash
-npx nx generate @spartan-ng/cli:migrate-brain-imports
-npx nx generate @spartan-ng/cli:migrate-helm-imports
-npx nx generate @spartan-ng/cli:migrate-module-imports
-npx nx generate @spartan-ng/cli:migrate-icon
-npx nx generate @spartan-ng/cli:migrate-naming-conventions
+npx nx g @spartan-ng/cli:info --json
+ng g @spartan-ng/cli:info --json
 ```
 
-## Package Naming
+Fields: `workspaceType`, `config` (`componentsPath`, `importAlias`, `buildable`, `generateAs`),
+`versions`, `iconLibrary`, `tailwindCssFile`, `installedComponents`, `availableComponents`.
 
-| Scope | Pattern | Example |
-|-------|---------|---------|
-| Brain | `@spartan-ng/brain/{name}` | `@spartan-ng/brain/dialog` |
-| Helm | `@spartan-ng/helm/{name}` | `@spartan-ng/helm/dialog` |
-| Utils | `@spartan-ng/helm/utils` | `hlm()`, `classes()` |
-| CLI | `@spartan-ng/cli` | Nx generators |
+### `healthcheck`
 
-## Important Notes
+Scans the workspace for deprecated APIs, outdated imports, and breaking changes; can auto-fix.
 
-- The Nx generator handles both Brain and Helm layers, peer dependencies, and Tailwind preset configuration automatically.
-- When installing manually, ensure `@angular/cdk` is installed and the Spartan Tailwind preset is configured.
-- Use `spartan_install_command` MCP tool to generate the correct command for your project's package manager.
+```bash
+npx nx g @spartan-ng/cli:healthcheck            # report only
+npx nx g @spartan-ng/cli:healthcheck --autoFix  # apply fixes
+ng g @spartan-ng/cli:healthcheck --autoFix
+```
+
+Run it after upgrading `@spartan-ng` packages.
+
+## Migration generators
+
+The `migrate-*` family upgrades specific components/APIs (e.g. `migrate-brain-imports`,
+`migrate-helm-imports`, `migrate-module-imports`, `migrate-naming-conventions`, `migrate-select`,
+`migrate-icon`, and more - see `generators.json` for the full list). In normal use you do not invoke
+these directly - run `healthcheck`, which scans for the same problems and applies the fixes
+automatically. Invoke a single migration only when targeting a specific upgrade:
+
+```bash
+npx nx g @spartan-ng/cli:migrate-helm-imports
+```
+
+## Typical sequence
+
+```bash
+npm i -D @spartan-ng/cli
+npx nx g @spartan-ng/cli:init
+npx nx g @spartan-ng/cli:ui-theme
+npx nx g @spartan-ng/cli:ui --name=button
+```
