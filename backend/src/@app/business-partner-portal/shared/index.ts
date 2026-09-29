@@ -1,3 +1,4 @@
+export * from './invoice-ocr/index.js';
 export * from './services/business-partner-portal-iam-provisioning.service.js';
 export * from './services/business-partner-portal-payment-method-catalog-seed.data.js';
 export * from './services/business-partner-portal-payment-method-catalog.seeder.js';
