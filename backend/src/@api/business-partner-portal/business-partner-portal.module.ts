@@ -22,6 +22,9 @@ import {
 // supplier-document create + update handlers; registered here (not in the
 // generated Services array) per HR-MODULES-001 (no parallel module).
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
+// OCR provider bindings: the composition point owns the concrete provider choice
+// (HR-MODULES-001: spread here, no parallel module).
+import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
 /* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
@@ -88,6 +91,7 @@ import {
     // Boot-time seed of the default payment-method catalog (empty installation only).
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
+    ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
     ...BusinessPartnerPortalServices,
