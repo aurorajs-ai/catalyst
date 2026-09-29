@@ -78,13 +78,13 @@ CI (db:check) falló por migraciones no conmutativas: main recibió 202609281809
 
 ## Registro de ejecución
 
-- **Modo:** supervisada — desconocido
-- **Resultado del intento 1:** desconocido
-- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Modo:** supervisada — cambia core-back y el contrato de generación del CLI (mode:supervised)
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 2 — revisor: judgment-day, code-review
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** desconocido — tipo: desconocido
-- **Fallos de entorno:** desconocido
-- **Tiempo de ciclo:** desconocido
+- **Intervenciones humanas:** 4 — tipo: otra (ampliación de alcance: step del formulario, step de quantity y ramas de valueNumber; inicio de sesión en el panel)
+- **Fallos de entorno:** otro — un sub-agente se detuvo por el watchdog de stream (600 s) y se reanudó
+- **Tiempo de ciclo:** 13h 57m (In Progress 2026-09-28 16:54 → Done 2026-09-29 06:51 UTC; no pasó por Queued)
 - **Fuente:** PR #348
 <!-- SECTION:NOTES:END -->
 
