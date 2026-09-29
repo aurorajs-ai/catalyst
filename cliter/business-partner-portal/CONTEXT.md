@@ -4,13 +4,12 @@
 
 Portal de autoservicio para socios comerciales (clientes y proveedores) que proporciona visibilidad
 sobre documentos comerciales sincronizados desde sistemas ERP externos. Permite a los partners
-consultar sus facturas de venta y compra, gestionar datos de contacto, direcciones y configuraciones
+consultar sus facturas de compra, gestionar datos de contacto, direcciones y configuraciones
 de pago. Actua como una vista de lectura de datos maestros y transaccionales mantenidos en sistemas
 ERP origen (SAP, Oracle, Dynamics, etc.).
 
 **Casos de uso principales:**
 
-- Consulta de facturas emitidas (cuentas por cobrar del partner)
 - Consulta de facturas recibidas (cuentas por pagar al partner)
 - Gestion de datos de contacto y direcciones
 - Configuracion de formas de pago (para cobrar y para pagar al partner)
@@ -25,16 +24,14 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
-| `sales-invoice-header`    | BusinessPartnerPortalSalesInvoiceHeader      | Facturas de venta emitidas a clientes. Cabecera con totales, impuestos, descuentos, estado, fechas. Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                          |
-| `sales-invoice-position`  | BusinessPartnerPortalSalesInvoicePosition    | Lineas de detalle de facturas de venta. Producto, cantidad, precio unitario, descuentos, impuestos, subtotales.                                                                                                                                                                        |
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`). Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                     |
 | `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD IAG7: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
 
 > Nota de nomenclatura: los modulos de factura se llaman `*-header`/`*-position` en el esquema actual
-> (`purchase-invoice-header.aurora.yaml`, `sales-invoice-position.aurora.yaml`, etc.), no
-> `sales-invoice`/`sales-invoice-line` como en versiones previas de esta doc. Corregido en toda la
+> (`purchase-invoice-header.aurora.yaml`, `purchase-invoice-position.aurora.yaml`), no
+> `purchase-invoice`/`purchase-invoice-line` como en versiones previas de esta doc. Corregido en toda la
 > fusion contra `cliter/business-partner-portal/*.aurora.yaml`.
 
 ## Entity Relationships
@@ -50,19 +47,16 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 |  (1:N)  | |   (1:N)   |  |   METHODS     |  |  DOCUMENTS  | |  (1:N)   |
 +---------+ +-----------+  |    (1:N)      |  |    (1:N)    | +----+-----+
                   |        +-------+-------+  +------+------+      |
-            +-----+-----+          |                 |             |
-            v           v          v                 |     +-------+-------+
-       +--------+  +--------+ +----------+           |     |               |
-       |Country |  |AdmArea | | PAYMENT  |           |     v               v
-       |(common)|  |(common)| |  METHOD  |           | +--------+    +---------+
-       +--------+  +--------+ |(Catalog) |           | | SALES  |    |PURCHASE |
-                              +----------+           | |INVOICE |    | INVOICE |
-                                                     | +---+----+    +----+----+
-                                                     |     |              |
-                                                     |     v              v
-                                                     | +--------+   +---------+
-                                                     | | LINES  |   |  LINES  |
-                                                     | +--------+   +---------+
+            +-----+-----+          |                 |             v
+            v           v          v                 |         +---------+
+       +--------+  +--------+ +----------+           |         |PURCHASE |
+       |Country |  |AdmArea | | PAYMENT  |           |         | INVOICE |
+       |(common)|  |(common)| |  METHOD  |           |         +----+----+
+       +--------+  +--------+ |(Catalog) |           |              |
+                              +----------+           |              v
+                                                     |          +---------+
+                                                     |          |  LINES  |
+                                                     |          +---------+
                                                      |              ^
                                                      |              |
                                                      +--------------+
@@ -110,7 +104,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
   datos del partner
 - **Roles por tipo de partner**: Proveedores pueden subir documentos via el portal
   (supplier-document, canal PORTAL; el agregado tambien recibe documentos por EMAIL/MANUAL
-  sin proveedor identificado), clientes pueden ver facturas de venta
+  sin proveedor identificado)
 
 ### Partner Payment Methods
 
@@ -123,18 +117,6 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
   ISO 9362)
 
 ### Invoice Workflow
-
-#### Sales Invoice States
-
-| Estado           | Descripcion            | Transiciones Permitidas                  |
-| ---------------- | ---------------------- | ---------------------------------------- |
-| `DRAFT`          | Borrador, no enviada   | SENT, CANCELLED                          |
-| `SENT`           | Emitida al cliente     | PAID, PARTIALLY_PAID, OVERDUE, CANCELLED |
-| `PAID`           | Pagada completamente   | REFUNDED                                 |
-| `PARTIALLY_PAID` | Pago parcial recibido  | PAID, OVERDUE                            |
-| `OVERDUE`        | Vencida sin pago total | PAID, PARTIALLY_PAID, CANCELLED          |
-| `CANCELLED`      | Anulada                | - (terminal)                             |
-| `REFUNDED`       | Reembolsada            | - (terminal)                             |
 
 #### Purchase Invoice States
 
@@ -262,7 +244,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 Todos los modulos principales incluyen campos para trazabilidad ERP:
 
 ```yaml
-# En business-partner, sales-invoice-header, purchase-invoice-header:
+# En business-partner, purchase-invoice-header:
 - name: externalId
   type: varchar
   maxLength: 64
@@ -279,16 +261,16 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 
 ### Mapeo de Estados ERP
 
-| ERP Tipico           | Sales Invoice Portal | Purchase Invoice Portal |
-| -------------------- | -------------------- | ----------------------- |
-| Draft/Parked         | DRAFT                | DRAFT                   |
-| Posted/Released      | SENT                 | RECEIVED                |
-| Approved             | -                    | APPROVED                |
-| Cleared/Paid         | PAID                 | PAID                    |
-| Partial Payment      | PARTIALLY_PAID       | PARTIALLY_PAID          |
-| Overdue (calculated) | OVERDUE              | OVERDUE                 |
-| Cancelled/Reversed   | CANCELLED            | CANCELLED               |
-| Credit Memo Applied  | REFUNDED             | REFUNDED                |
+| ERP Tipico           | Purchase Invoice Portal |
+| -------------------- | ----------------------- |
+| Draft/Parked         | DRAFT                   |
+| Posted/Released      | RECEIVED                |
+| Approved             | APPROVED                |
+| Cleared/Paid         | PAID                    |
+| Partial Payment      | PARTIALLY_PAID          |
+| Overdue (calculated) | OVERDUE                 |
+| Cancelled/Reversed   | CANCELLED               |
+| Credit Memo Applied  | REFUNDED                |
 
 ### Standalone vs Integrated Mode
 
@@ -330,7 +312,6 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 
 - `BusinessPartnerPortalBusinessPartner` - Root principal
 - `BusinessPartnerPortalPaymentMethod` - Catalogo independiente
-- `BusinessPartnerPortalSalesInvoiceHeader` - Documento de venta
 - `BusinessPartnerPortalPurchaseInvoiceHeader` - Documento de compra
 - `BusinessPartnerPortalSupplierDocument` - Documento RECIBIDO en bruto (canales EMAIL/MANUAL/PORTAL)
 - `BusinessPartnerPortalLegalEntity` - Sociedad de la holding (configuracion)
@@ -345,9 +326,6 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 | partner-contact           | userId                | unique | Relacion 1:1 con iam/user  |
 | partner-contact           | email                 | index  | Busqueda por email         |
 | partner-contact           | lastName              | index  | Busqueda por apellido      |
-| sales-invoice-header      | invoiceNumber         | unique | Identificacion legal       |
-| sales-invoice-header      | externalId            | index  | Sync ERP                   |
-| sales-invoice-header      | status                | index  | Filtros por estado         |
 | purchase-invoice-header   | invoiceNumber         | unique | Identificacion interna     |
 | purchase-invoice-header   | supplierInvoiceNumber | index  | Referencia proveedor       |
 | purchase-invoice-header   | externalId            | index  | Sync ERP                   |
@@ -407,8 +385,6 @@ Todos los modulos excluyen operaciones avanzadas para mantener simplicidad:
 # Queries esperadas
 businessPartner(id: ID!): BusinessPartner
 businessPartners(query: QueryStatement): [BusinessPartner]
-salesInvoiceHeader(id: ID!): SalesInvoiceHeader
-salesInvoiceHeaders(query: QueryStatement): [SalesInvoiceHeader]
 purchaseInvoiceHeader(id: ID!): PurchaseInvoiceHeader
 purchaseInvoiceHeaders(query: QueryStatement): [PurchaseInvoiceHeader]
 supplierDocument(id: ID!): SupplierDocument
@@ -425,7 +401,7 @@ retrySupplierDocument(id: ID!): SupplierDocument  # Reintentar procesamiento
 ```
 
 > Nombres de query/mutation alineados con `moduleName`/`aggregateName` reales
-> (`sales-invoice-header`, `purchase-invoice-header`). `additionalApis` concretas (upload-files,
+> (`purchase-invoice-header`). `additionalApis` concretas (upload-files,
 > reject, validate, recover, variantes tenant) estan declaradas en `supplier-document.aurora.yaml`;
 > esta seccion sigue siendo "Expected" porque la logica de negocio detras de esos endpoints es un
 > follow-up pendiente.
@@ -451,9 +427,6 @@ GET    /business-partner-portal/business-partners/:id
 POST   /business-partner-portal/business-partners
 PUT    /business-partner-portal/business-partners/:id
 DELETE /business-partner-portal/business-partners/:id
-
-GET    /business-partner-portal/sales-invoice-headers
-GET    /business-partner-portal/sales-invoice-headers/:id
 
 GET    /business-partner-portal/supplier-documents
 GET    /business-partner-portal/supplier-documents/:id

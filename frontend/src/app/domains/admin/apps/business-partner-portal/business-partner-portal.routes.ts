@@ -30,11 +30,6 @@ import {
   purchaseInvoiceHeaderNewResolver,
 } from './purchase-invoice-header/data-access';
 import {
-  salesInvoiceHeaderDetailResolver,
-  salesInvoiceHeaderListResolver,
-  salesInvoiceHeaderNewResolver,
-} from './sales-invoice-header/data-access';
-import {
   supplierDocumentDetailResolver,
   supplierDocumentListResolver,
   supplierDocumentNewResolver,
@@ -77,26 +72,6 @@ export const businessPartnerPortalRoutes: Routes = [
       import('./purchase-invoice-header/features/purchase-invoice-header-detail.component'),
     data: { mode: 'edit' },
     resolve: { item: purchaseInvoiceHeaderDetailResolver },
-  },
-  {
-    path: 'sales-invoice-header',
-    loadComponent: () =>
-      import('./sales-invoice-header/features/sales-invoice-header-list.component'),
-    resolve: { pagination: salesInvoiceHeaderListResolver },
-  },
-  {
-    path: 'sales-invoice-header/new',
-    loadComponent: () =>
-      import('./sales-invoice-header/features/sales-invoice-header-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: salesInvoiceHeaderNewResolver },
-  },
-  {
-    path: 'sales-invoice-header/edit/:id',
-    loadComponent: () =>
-      import('./sales-invoice-header/features/sales-invoice-header-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: salesInvoiceHeaderDetailResolver },
   },
   {
     path: 'business-partner',

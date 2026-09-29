@@ -44,16 +44,6 @@ import {
   BusinessPartnerPortalPurchaseInvoicePositionServices,
 } from './purchase-invoice-position/index.js';
 import {
-  BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository,
-  BusinessPartnerPortalSalesInvoiceHeaderHandlers,
-  BusinessPartnerPortalSalesInvoiceHeaderServices,
-} from './sales-invoice-header/index.js';
-import {
-  BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
-  BusinessPartnerPortalSalesInvoicePositionHandlers,
-  BusinessPartnerPortalSalesInvoicePositionServices,
-} from './sales-invoice-position/index.js';
-import {
   BusinessPartnerPortalDrizzleSupplierDocumentRepository,
   BusinessPartnerPortalSupplierDocumentHandlers,
   BusinessPartnerPortalSupplierDocumentServices,
@@ -69,8 +59,6 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalSupplierDocumentHandlers,
   ...BusinessPartnerPortalPurchaseInvoiceHeaderHandlers,
   ...BusinessPartnerPortalPurchaseInvoicePositionHandlers,
-  ...BusinessPartnerPortalSalesInvoiceHeaderHandlers,
-  ...BusinessPartnerPortalSalesInvoicePositionHandlers,
   ...BusinessPartnerPortalLegalEntityHandlers,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityHandlers,
   ...BusinessPartnerPortalLegalEntityContactHandlers,
@@ -83,8 +71,6 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalSupplierDocumentServices,
   ...BusinessPartnerPortalPurchaseInvoiceHeaderServices,
   ...BusinessPartnerPortalPurchaseInvoicePositionServices,
-  ...BusinessPartnerPortalSalesInvoiceHeaderServices,
-  ...BusinessPartnerPortalSalesInvoicePositionServices,
   ...BusinessPartnerPortalLegalEntityServices,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityServices,
   ...BusinessPartnerPortalLegalEntityContactServices,
@@ -97,8 +83,6 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleSupplierDocumentRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository,
-  BusinessPartnerPortalDrizzleSalesInvoiceHeaderRepository,
-  BusinessPartnerPortalDrizzleSalesInvoicePositionRepository,
   BusinessPartnerPortalDrizzleLegalEntityRepository,
   BusinessPartnerPortalDrizzleBusinessPartnerLegalEntityRepository,
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
