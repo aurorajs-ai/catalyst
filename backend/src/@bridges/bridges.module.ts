@@ -42,6 +42,9 @@ import {
   toolsCustomFieldEntityRegistrarBridge,
   toolsKeyValueConfigBridge,
   toolsKeyValueSeederBridge,
+  toolsStateMachineReaderBridge,
+  toolsStateMachineRegistrarBridge,
+  toolsStateMachineTransitionerBridge,
 } from '@bridges/providers/index.js';
 import { SAP_EVENT_PROJECTOR_TOKEN } from '@bridges/sap-integration/index.js';
 import { STORAGE_ACCOUNT_FILE_MANAGER } from '@bridges/storage-account/file-manager/index.js';
@@ -49,6 +52,11 @@ import { STORAGE_ACCOUNT_SIGNED_URL } from '@bridges/storage-account/signed-url/
 import { TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR } from '@bridges/tools/custom-field-entity/index.js';
 import { TOOLS_CUSTOM_FIELD_DEFINITION_READER } from '@bridges/tools/custom-field/index.js';
 import { TOOLS_KEY_VALUE_CONFIG, TOOLS_KEY_VALUE_SEEDER } from '@bridges/tools/key-value/index.js';
+import {
+  TOOLS_STATE_MACHINE_READER,
+  TOOLS_STATE_MACHINE_REGISTRAR,
+  TOOLS_STATE_MACHINE_TRANSITIONER,
+} from '@bridges/tools/state-machine/index.js';
 import { Global, Module } from '@nestjs/common';
 
 /**
@@ -100,6 +108,9 @@ import { Global, Module } from '@nestjs/common';
     toolsKeyValueSeederBridge,
     toolsCustomFieldDefinitionReaderBridge,
     toolsCustomFieldEntityRegistrarBridge,
+    toolsStateMachineRegistrarBridge,
+    toolsStateMachineTransitionerBridge,
+    toolsStateMachineReaderBridge,
     storageAccountFileManagerBridge,
     storageAccountSignedUrlBridge,
   ],
@@ -121,6 +132,9 @@ import { Global, Module } from '@nestjs/common';
     TOOLS_KEY_VALUE_CONFIG,
     TOOLS_KEY_VALUE_SEEDER,
     TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR,
+    TOOLS_STATE_MACHINE_REGISTRAR,
+    TOOLS_STATE_MACHINE_TRANSITIONER,
+    TOOLS_STATE_MACHINE_READER,
     STORAGE_ACCOUNT_FILE_MANAGER,
     STORAGE_ACCOUNT_SIGNED_URL,
     PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,

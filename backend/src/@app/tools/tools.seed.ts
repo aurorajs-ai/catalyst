@@ -302,4 +302,238 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion tools.customFieldEntity */
+
+  /* #region tools.stateMachineMachine */
+  {
+    id: '09265102-1cf2-5c63-8990-035e827b0c4f',
+    name: 'tools.stateMachineMachine.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'fdd4bd83-1324-51e8-b43f-3e62d6e43dcf',
+    name: 'tools.stateMachineMachine.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'f6f39a94-9d57-53d6-b232-eed053f3a7db',
+    name: 'tools.stateMachineMachine.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '69457c2a-8198-5d16-8872-daac8a1ea5c4',
+    name: 'tools.stateMachineMachine.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '540aceb2-5605-556e-93a6-1d911838128b',
+    name: 'tools.stateMachineMachine.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '280bb7fe-4d17-5126-a40b-3f449fea72d6',
+    name: 'tools.stateMachineMachine.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.stateMachineMachine */
+
+  /* #region tools.stateMachineCategory */
+  {
+    id: 'bca857b1-5fbd-5e49-8a2d-0de0fd207f5d',
+    name: 'tools.stateMachineCategory.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '05acfdb4-7d07-5320-975e-fcda4b8ffeab',
+    name: 'tools.stateMachineCategory.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '27e2551c-aaf2-59fa-b44f-c81203a1c48e',
+    name: 'tools.stateMachineCategory.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '950b9ad8-5466-51c9-bd5d-d94fd2ef7b87',
+    name: 'tools.stateMachineCategory.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '1585d95d-682b-5bee-98e2-11cec2132ae0',
+    name: 'tools.stateMachineCategory.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'b2c53a4f-81e4-57b5-a649-1d9e8d88824c',
+    name: 'tools.stateMachineCategory.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.stateMachineCategory */
+
+  /* #region tools.stateMachineState */
+  {
+    id: '8d4f51e2-217f-5407-994e-2217c70e5945',
+    name: 'tools.stateMachineState.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'b9740b12-7683-5fa6-b887-84e0bc9bd5b0',
+    name: 'tools.stateMachineState.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '38c12a66-df59-56db-bd9f-fcf184b00abd',
+    name: 'tools.stateMachineState.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'ac574f31-50b6-544e-b951-4689cd99117b',
+    name: 'tools.stateMachineState.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c99166b3-9769-59f1-92b4-47ef5cf871cc',
+    name: 'tools.stateMachineState.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'a648098b-ab8f-556a-8bc1-5588630adda2',
+    name: 'tools.stateMachineState.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.stateMachineState */
+
+  /* #region tools.stateMachineTransition */
+  {
+    id: '200f4482-05ed-5e20-8611-578c4f07ddbc',
+    name: 'tools.stateMachineTransition.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '5e2e39cd-edbe-5b7b-834a-d2731d6df449',
+    name: 'tools.stateMachineTransition.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '51f1a4e6-64f0-50ab-bb85-656daaf1f4de',
+    name: 'tools.stateMachineTransition.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '79ffe91f-22f0-5b8a-8bc3-36c972a6ffa0',
+    name: 'tools.stateMachineTransition.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '97c5915a-1e88-543c-832c-1b822a0fa941',
+    name: 'tools.stateMachineTransition.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '3a5a49a3-7b3f-5003-b342-9830e59cf43f',
+    name: 'tools.stateMachineTransition.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.stateMachineTransition */
+
+  /* #region tools.stateMachineTransitionRole */
+  {
+    id: '31188122-2bee-5009-b79b-9a2321b78f14',
+    name: 'tools.stateMachineTransitionRole.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'e29eb6f0-d0ce-59bd-aaea-b09b534eeecd',
+    name: 'tools.stateMachineTransitionRole.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '079054a0-abee-56a7-bff0-3e25658aaae3',
+    name: 'tools.stateMachineTransitionRole.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'ed2e26f7-70df-5227-bdc5-6bcfe02b90f3',
+    name: 'tools.stateMachineTransitionRole.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '228ce755-a5d9-5305-9848-f718192832a5',
+    name: 'tools.stateMachineTransitionRole.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '561b067e-98e3-5cc2-9780-899c8b273dcc',
+    name: 'tools.stateMachineTransitionRole.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.stateMachineTransitionRole */
+
+  /* #region tools.stateMachineHistory */
+  {
+    id: 'dd52fa33-a352-5da7-87e1-751a840eaf0a',
+    name: 'tools.stateMachineHistory.access',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '9d100c1e-3d0a-5503-920f-d22030c277af',
+    name: 'tools.stateMachineHistory.get',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'fc68f134-795f-5deb-a06d-91b7913dceb4',
+    name: 'tools.stateMachineHistory.create',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '9fcaa8b4-958a-5524-9f78-5ffb03997d48',
+    name: 'tools.stateMachineHistory.update',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: '7e93d253-a9da-5e03-9dec-f061b0feb823',
+    name: 'tools.stateMachineHistory.upsert',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  {
+    id: 'c51dbbeb-17db-5e22-80dd-90db475f4082',
+    name: 'tools.stateMachineHistory.delete',
+    boundedContextId: '350811ee-8f03-5cec-b081-f31ed63ad9cb',
+    roleIds: [],
+  },
+  /* #endregion tools.stateMachineHistory */
 ];

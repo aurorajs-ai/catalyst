@@ -140,5 +140,11 @@
   "LegalEntityContacts": "Contactos de sociedad",
   "TaxGroups": "Grupos de impuesto",
   "Taxes": "Impuestos",
-  "Fiscal": "Fiscal"
+  "Fiscal": "Fiscal",
+  "StateMachineMachines": "Máquinas de estados",
+  "StateMachineCategories": "Categorías de estados",
+  "StateMachineStates": "Estados",
+  "StateMachineTransitions": "Transiciones",
+  "StateMachineHistories": "Historial de estados",
+  "StatefulItems": "Elementos con estado"
 }

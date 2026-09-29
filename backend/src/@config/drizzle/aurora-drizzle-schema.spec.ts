@@ -30,7 +30,7 @@ import {
 import { commonSchema } from '@app/common/common.relations.js';
 import { dashboardRelations, dashboardSchema } from '@app/dashboard/dashboard.relations.js';
 import { fiscalRelations, fiscalSchema } from '@app/fiscal/fiscal.relations.js';
-import { fixtureSchema } from '@app/fixture/fixture.relations.js';
+import { fixtureRelations, fixtureSchema } from '@app/fixture/fixture.relations.js';
 import { hubRelations, hubSchema } from '@app/hub/hub.relations.js';
 import { iamRelations, iamSchema } from '@app/iam/iam.relations.js';
 import { lacremSchema } from '@app/lacrem/lacrem.relations.js';
@@ -42,13 +42,13 @@ import {
 } from '@app/production-planning/production-planning.relations.js';
 import { reportingRelations, reportingSchema } from '@app/reporting/reporting.relations.js';
 import { sapIntegrationSchema } from '@app/sap-integration/sap-integration.relations.js';
-import { toolsSchema } from '@app/tools/tools.relations.js';
+import { toolsRelations, toolsSchema } from '@app/tools/tools.relations.js';
 
 import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-schema.js';
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **16 tables, 25
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **19 tables, 28
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -168,6 +168,21 @@ const CROSS_BC_INVENTORY: {
     ownRelations: fiscalRelations.fiscalTax,
     tableKey: 'fiscalTax',
   },
+  {
+    crossBc: [{ label: 'roles', targetKey: 'iamRole' }],
+    ownRelations: toolsRelations.toolsStateMachineTransition,
+    tableKey: 'toolsStateMachineTransition',
+  },
+  {
+    crossBc: [{ label: 'role', targetKey: 'iamRole' }],
+    ownRelations: toolsRelations.toolsStateMachineTransitionRole,
+    tableKey: 'toolsStateMachineTransitionRole',
+  },
+  {
+    crossBc: [{ label: 'state', targetKey: 'toolsStateMachineState' }],
+    ownRelations: fixtureRelations.fixtureStatefulItem,
+    tableKey: 'fixtureStatefulItem',
+  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -264,12 +279,16 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // tables adds `businessPartnerPortalBusinessPartner.purchasesFiscalPosition
   // -> fiscalPosition` (T-210, declared in the YAML but never inventoried
   // here) and `businessPartnerPortalPurchaseInvoiceHeader.fiscalPosition ->
-  // fiscalPosition` (T-125). The count is pinned so a
-  // FURTHER change has to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 25 across 16 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(16);
+  // fiscalPosition` (T-125). 25 -> 27 across 16 -> 18 tables adds the state-machine
+  // transition's `roles` many-to-many and its pivot's `role` (tools -> iam role,
+  // add-configurable-state-machine). 27 -> 28 across 18 -> 19 tables adds
+  // `fixtureStatefulItem.state -> toolsStateMachineState`, the fixture consumer of the state
+  // machine. The count is pinned so a FURTHER change has to be deliberate, not so it can never
+  // move.
+  it('pins the TOTAL cross-BC entry count at 28 across 19 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(19);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(25);
+    expect(totalEntries).toBe(28);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

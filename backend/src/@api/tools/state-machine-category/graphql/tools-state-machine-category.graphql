@@ -1,0 +1,90 @@
+# @aurora-catalyst-generated
+# @source cliter/tools/state-machine-category.aurora.yaml
+
+type ToolsStateMachineCategory {
+  """
+  Unique identifier for the category. UUID v4 format, generated automatically on creation. Referenced by the states classified under it.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all category records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the state machine that owns this category. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps a category code unambiguous within its machine (the same code MAY repeat across machines).
+  """
+  machineId: ID!
+  machine: ToolsStateMachineMachine
+  """
+  Machine identifier of the category, unique within its machine. Declared by the consumer's registration and referenced by consumer code and by query filters (`state.category.code`), so it is fixed at creation (createOnly) and never edited from the admin screens.
+  """
+  code: GraphQLString!
+  """
+  Human-readable name of the category shown in the admin screens. Seeded by the registration and client-editable afterwards; the registration never overwrites it.
+  """
+  label: GraphQLString!
+  """
+  Display order of this category among the other categories of its machine. Ascending, NULLs last. Client-editable.
+  """
+  sort: GraphQLInt
+  """
+  Timestamp when the category was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input ToolsCreateStateMachineCategoryInput {
+  id: ID!
+  machineId: ID!
+  code: GraphQLString!
+  label: GraphQLString!
+  sort: GraphQLInt
+}
+
+input ToolsUpdateStateMachineCategoryByIdInput {
+  id: ID!
+  label: GraphQLString
+  sort: GraphQLInt
+}
+
+input ToolsUpdateStateMachineCategoriesInput {
+  id: ID
+  label: GraphQLString
+  sort: GraphQLInt
+}
+type Query {
+  toolsFindStateMachineCategory(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsStateMachineCategory
+
+  toolsFindStateMachineCategoryById(
+    id: ID
+    constraint: QueryStatementInput
+  ): ToolsStateMachineCategory
+
+  toolsGetStateMachineCategories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsStateMachineCategory]!
+
+  toolsPaginateStateMachineCategories(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  toolsUpdateStateMachineCategoryById(
+    payload: ToolsUpdateStateMachineCategoryByIdInput!
+    constraint: QueryStatementInput
+  ): ToolsStateMachineCategory
+}
