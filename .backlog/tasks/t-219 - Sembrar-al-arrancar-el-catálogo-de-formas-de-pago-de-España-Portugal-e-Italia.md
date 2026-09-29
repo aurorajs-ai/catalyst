@@ -1,10 +1,10 @@
 ---
 id: T-219
 title: 'Sembrar al arrancar el catálogo de formas de pago de España, Portugal e Italia'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-29 09:12'
-updated_date: '2026-09-29 09:25'
+updated_date: '2026-09-29 09:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,4 +55,24 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia (rama task/T-219): 1 seed.data.ts con 17 filas, 8 OUTGOING y 9 INCOMING, países en las descripciones de Confirming, RiBa y Multibanco; isActive true en el seeder. 2 seeder.ts lee limit 1 y sale con una línea de log si hay filas. 3 todas las escrituras dentro de db.transaction con el tx en repositoryOptions. 4 ids uuidv5 literales verificados en seed.data.spec.ts; sin externalId. 5 specs de seeder y datos; una mutación que quita campos del payload hace fallar el spec del seeder; CONTEXT.md con la sección del catálogo por defecto. Revisión: juez con un hallazgo de calidad de test arreglado en b0b6070b2; code-review medium sin hallazgos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #352
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 09:41
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

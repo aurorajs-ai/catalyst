@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 21:17'
-updated_date: '2026-09-18 21:31'
+updated_date: '2026-09-29 14:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,7 +44,7 @@ Files to touch:
 <!-- AC:BEGIN -->
 - [ ] #1 backend/src/@app/iag7/CONTEXT.md dice qué entra (solo lo que nombra conceptos de IAG7) y qué no, y el portal no importa nada de iag7
 - [ ] #2 Se verifica cómo excluye el empaquetador a lacrem y iag7 sigue la misma vía, con la evidencia en la tarea
-- [ ] #3 El manejador no llama al modelo cuando el OCR ya trajo los dos campos, con test que lo prueba
+- [ ] #3 El manejador llama al modelo solo por los campos que el OCR no trajo o trajo por debajo de un umbral de confianza leído de configuración, y los campos por línea salen de las tablas del resultado del OCR o del modelo, con tests que lo prueban
 - [ ] #4 Los valores se guardan por el puerto de campos personalizados, o en meta si el plan de reserva está activo
 - [ ] #5 Un fallo o una respuesta vacía del modelo no bloquea la factura: sigue el flujo sin el campo y queda en la traza
 - [ ] #6 La clave de OpenAI se lee como secreto y /security-review está ejecutado
