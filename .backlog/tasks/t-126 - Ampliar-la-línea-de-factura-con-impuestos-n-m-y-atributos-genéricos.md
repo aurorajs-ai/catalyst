@@ -1,10 +1,10 @@
 ---
 id: T-126
 title: Ampliar la línea de factura con sus impuestos leídos y atributos genéricos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 12:21'
+updated_date: '2026-09-29 20:18'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
