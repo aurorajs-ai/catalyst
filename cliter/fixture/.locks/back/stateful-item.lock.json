@@ -1,0 +1,197 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:7f8cc7f12a29377c4dc1a27cf27e114cd2066cd4",
+      "path": "backend/src/@app/fixture/fixture.seed.ts"
+    },
+    {
+      "integrity": "sha1:0d6823c37fe0c0982b5145b02dede32677547af0",
+      "path": "backend/src/@app/fixture/stateful-item/application/fixture-stateful-item.payload-types.ts"
+    },
+    {
+      "integrity": "sha1:f98cd1163bbc4aaae874763477815cbd4d1051db",
+      "path": "backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.handler.ts"
+    },
+    {
+      "integrity": "sha1:05f1232cfd1afe375d3f0d277715f065137803d5",
+      "path": "backend/src/@app/fixture/stateful-item/application/create/fixture-create-stateful-item.service.ts"
+    },
+    {
+      "integrity": "sha1:5d2c825a7712ae0150ae21d56152cb93ea5e7899",
+      "path": "backend/src/@app/fixture/stateful-item/application/delete/fixture-delete-stateful-item-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:b7e8864d5d6047d37d6b9ecaee9c3e15bf5b9a48",
+      "path": "backend/src/@app/fixture/stateful-item/application/delete/fixture-delete-stateful-item-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5e193000e7331fb8f8aaeeb18805eb5c16d0f6ce",
+      "path": "backend/src/@app/fixture/stateful-item/application/find/fixture-find-stateful-item-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:9bda87e4dbf9aeaf4c27169a3f9d664b3c1636f3",
+      "path": "backend/src/@app/fixture/stateful-item/application/find/fixture-find-stateful-item-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:cfe1031db6eacf0e8732d04f7a4853d62db6ff17",
+      "path": "backend/src/@app/fixture/stateful-item/application/find/fixture-find-stateful-item.handler.ts"
+    },
+    {
+      "integrity": "sha1:a3622c5d59ffb8a81bbeadc06b83162b0ec68bcd",
+      "path": "backend/src/@app/fixture/stateful-item/application/find/fixture-find-stateful-item.service.ts"
+    },
+    {
+      "integrity": "sha1:1dbab42f8fa1026e78f2ea83172c76cc8bcdeaf7",
+      "path": "backend/src/@app/fixture/stateful-item/application/get/fixture-get-stateful-items.handler.ts"
+    },
+    {
+      "integrity": "sha1:a3d31a1cbeb88724123e3ce14aa450b28a896034",
+      "path": "backend/src/@app/fixture/stateful-item/application/get/fixture-get-stateful-items.service.ts"
+    },
+    {
+      "integrity": "sha1:24f559599320046ff10c4b753b1d48d53e4d5153",
+      "path": "backend/src/@app/fixture/stateful-item/application/paginate/fixture-paginate-stateful-items.handler.ts"
+    },
+    {
+      "integrity": "sha1:5a773863f6dbee267556fd99f1a6c24c03cf8f1d",
+      "path": "backend/src/@app/fixture/stateful-item/application/paginate/fixture-paginate-stateful-items.service.ts"
+    },
+    {
+      "integrity": "sha1:8be0197cff8c046fe422c30f9f7b59316b8bc265",
+      "path": "backend/src/@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:2d532b58846c3d0460421fc58e08531b0a12470e",
+      "path": "backend/src/@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:4df306e6b02ee4c33c9cd974edbfe1026c636e9a",
+      "path": "backend/src/@app/fixture/stateful-item/domain/fixture-stateful-item.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:b26fc5fc99c25797c4c8b972e0cb0a54bb2229b6",
+      "path": "backend/src/@app/fixture/stateful-item/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:5505099b09200575b2263e9aecb4290e715e89dc",
+      "path": "backend/src/@app/fixture/stateful-item/index.ts"
+    },
+    {
+      "integrity": "sha1:11c1fb552b27dc68a110c834a9b68a016460212c",
+      "path": "backend/src/@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.repository.ts"
+    },
+    {
+      "integrity": "sha1:873788b6edb9f2f5e3b28108096be1b789b3e9ee",
+      "path": "backend/src/@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.schema.ts"
+    },
+    {
+      "integrity": "sha1:ae35e0aedb25f7eec12ba1b88153119bb941f9c1",
+      "path": "backend/src/@app/fixture/index.ts"
+    },
+    {
+      "integrity": "sha1:d1882f3107a4594998bf829255c3b51c31711f65",
+      "path": "backend/src/@api/fixture/fixture.module.ts"
+    },
+    {
+      "integrity": "sha1:377b2360f08834cc97b35e129c9afdcdb821ccc7",
+      "path": "backend/src/@api/fixture/fixture.seeder.ts"
+    },
+    {
+      "integrity": "sha1:ff962585c4c76902ca59b2f546073a7fd81f2314",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-create-stateful-item.controller.ts"
+    },
+    {
+      "integrity": "sha1:1321091f6b74c7b9d66048ffedca82ff402bb7fa",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-delete-stateful-item-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:2134addf338767e6390affee368edb2ecc61f0d3",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-find-stateful-item-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:5ab6ffa154445ec7b5de0318c2f17c9c55c827b4",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-find-stateful-item.controller.ts"
+    },
+    {
+      "integrity": "sha1:1d07b436c4f265ecdcc39180aa04692d8ecbc66d",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-get-stateful-items.controller.ts"
+    },
+    {
+      "integrity": "sha1:b1f1a1e35f584854560dcf64a9c801c8d35cdddc",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-paginate-stateful-items.controller.ts"
+    },
+    {
+      "integrity": "sha1:fa5c55f452892d2cd1c815f3092fee600651badf",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-update-stateful-item-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:e0ea9a265794c67404f310289eac98e13d5e5463",
+      "path": "backend/src/@api/fixture/stateful-item/dto/fixture-stateful-item.dto.ts"
+    },
+    {
+      "integrity": "sha1:1a8e8c7a9796218a55c18b58a5e7172ff17de617",
+      "path": "backend/src/@api/fixture/stateful-item/dto/fixture-create-stateful-item.dto.ts"
+    },
+    {
+      "integrity": "sha1:18fc638bd9e039eb2f65eba5f09d50077995bc47",
+      "path": "backend/src/@api/fixture/stateful-item/dto/fixture-update-stateful-item-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:fe835e01466e631ad722438d2df886faea9d822e",
+      "path": "backend/src/@api/fixture/stateful-item/dto/fixture-update-stateful-items.dto.ts"
+    },
+    {
+      "integrity": "sha1:f08228fdef9755a2955c4d14abf5983add9f3762",
+      "path": "backend/src/@api/fixture/stateful-item/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:d430d30ed5915634e0938523f354a4cde9ea0dd6",
+      "path": "backend/src/@api/fixture/stateful-item/graphql/fixture-stateful-item.graphql"
+    },
+    {
+      "integrity": "sha1:7dc25dcb6440dd5fb60e6cd7ba83429a63d88f70",
+      "path": "backend/src/@api/fixture/stateful-item/index.ts"
+    },
+    {
+      "integrity": "sha1:a57dada94d360701291deb713df0e5ab5189550f",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-create-stateful-item.resolver.ts"
+    },
+    {
+      "integrity": "sha1:154751d3711ad12ebdec67220f156cae2444559d",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-delete-stateful-item-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c9e2fa46edb4433557fbd0beb9367d8ba0a6b5bc",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-find-stateful-item-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:9ecd54f746e4e88a013d816b64893e2dd695bf0d",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-find-stateful-item.resolver.ts"
+    },
+    {
+      "integrity": "sha1:c58bb685e8f40368c80875c0a77b63f0b5e198cc",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-get-stateful-items.resolver.ts"
+    },
+    {
+      "integrity": "sha1:839b2654d315eefc87b554a554d6b5d7668ead22",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-paginate-stateful-items.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a24641e5fa3e3c9281501328550e064119990f16",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-update-stateful-item-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:47820d7d6c79e2b6ee468183876d5166108fb62b",
+      "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-transition-stateful-item.controller.ts"
+    },
+    {
+      "integrity": "sha1:6da9a1c8e5043b8144c7a1d909f7a32426ac2ed8",
+      "path": "backend/src/@api/fixture/stateful-item/resolvers/fixture-transition-stateful-item.resolver.ts"
+    },
+    {
+      "integrity": "sha1:779e39423f88f36d8370aa856667e6cbb0afc012",
+      "path": "backend/src/@app/fixture/stateful-item/application/transition/fixture-transition-stateful-item.handler.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

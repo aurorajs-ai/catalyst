@@ -1,0 +1,150 @@
+version: 0.0.1
+boundedContextName: tools
+moduleName: state-machine-transition
+moduleNames: state-machine-transitions
+aggregateName: ToolsStateMachineTransition
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideArrowRightLeft
+  solidIcon: lucideArrowRightLeft
+  displayField: "{fromStateId} → {toStateId}"
+description: |
+  Module for the allowed edges of a state machine. A row (fromState, toState, isAutomatic) is the only way an item moves between two states: the transition port rejects any edge without a row. A manual edge also lists the roles authorized to run it; a manual edge with no roles is executable by nobody (fail-closed). An automatic edge ignores roles. An edge usable both ways is two rows. Both states must belong to the transition's machine, enforced by the create and update-by-id handlers.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the transition. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all transition records.
+  - name: machineId
+    type: id
+    nullable: false
+    createOnly: true
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsStateMachineMachine
+      modulePath: tools/state-machine-machine
+      key: id
+      field: machine
+    description: |
+      Foreign key to the state machine this transition belongs to. Fixed at creation (createOnly). Both the from and the to state must belong to this machine.
+  - name: fromStateId
+    type: id
+    nullable: false
+    index: unique
+    indexName: tools_state_machine_transition_edge
+    indexFields:
+      - fromStateId
+      - toStateId
+      - isAutomatic
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsStateMachineState
+      modulePath: tools/state-machine-state
+      key: id
+      field: fromState
+    description: |
+      Foreign key to the state the edge leaves. Combined with toStateId and isAutomatic, forms the unique constraint that keeps each edge a single row per mode. A state referenced by a transition cannot be deleted until the transition is removed.
+  - name: toStateId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsStateMachineState
+      modulePath: tools/state-machine-state
+      key: id
+      field: toState
+    description: |
+      Foreign key to the state the edge enters. A non-initial state with no row targeting it is unreachable by construction.
+  - name: isAutomatic
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      Mode of the edge. False: manual, executable only by an account holding one of the authorized roles. True: automatic, executed by the consumer's own jobs, ignores roles and records no account in the history.
+  - name: roles
+    type: relationship
+    nullable: true
+    widget:
+      type: grid-select-multiple-elements
+    description: |
+      Many-to-many relationship defining the iam roles authorized to run this transition manually. Managed through the tools_state_machine_transition_role pivot table. An empty set on a manual edge means nobody can run it (fail-closed); an automatic edge never reads it. A role deleted from iam leaves an orphan pivot row that authorizes nobody.
+    relationship:
+      type: many-to-many
+      singularName: role
+      aggregateName: IamRole
+      modulePath: iam/role
+      avoidConstraint: true
+      pivot:
+        boundedContextName: tools
+        moduleName: state-machine-transition-role
+        moduleNames: state-machine-transition-roles
+        aggregateName: ToolsStateMachineTransitionRole
+        hasOAuth: true
+        hasAuditing: true
+        aggregateProperties:
+          - name: stateMachineTransitionId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: ToolsStateMachineTransition
+              modulePath: tools/state-machine-transition
+              field: stateMachineTransition
+              avoidConstraint: true
+          - name: roleId
+            type: id
+            primaryKey: true
+            nullable: false
+            relationship:
+              type: many-to-one
+              aggregateName: IamRole
+              modulePath: iam/role
+              field: role
+              avoidConstraint: true
+        excludedOperations:
+          - count
+          - getRaw
+          - max
+          - min
+          - sum
+          - updateAndIncrement
+          - upsert
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the transition was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

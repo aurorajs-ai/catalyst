@@ -3,6 +3,7 @@
  * @source cliter/fixture
  */
 import { FixtureHandlers, FixtureRepositories, FixtureServices } from '@app/fixture/index.js';
+import { FixtureStateMachineRegistration } from '@app/fixture/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
 import {
@@ -14,20 +15,27 @@ import {
   FixtureCustomFieldParentApiResolvers,
 } from './custom-field-parent/index.js';
 import { FixtureSeeder } from './fixture.seeder.js';
+import {
+  FixtureStatefulItemApiControllers,
+  FixtureStatefulItemApiResolvers,
+} from './stateful-item/index.js';
 
 @Module({
   imports: [SharedModule],
   controllers: [
     ...FixtureCustomFieldParentApiControllers,
     ...FixtureCustomFieldChildApiControllers,
+    ...FixtureStatefulItemApiControllers,
   ],
   providers: [
     FixtureSeeder,
+    FixtureStateMachineRegistration,
     ...FixtureHandlers,
     ...FixtureServices,
     ...FixtureRepositories,
     ...FixtureCustomFieldParentApiResolvers,
     ...FixtureCustomFieldChildApiResolvers,
+    ...FixtureStatefulItemApiResolvers,
   ],
 })
 export class FixtureModule {}

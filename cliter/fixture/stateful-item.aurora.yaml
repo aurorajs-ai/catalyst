@@ -1,0 +1,77 @@
+version: 0.0.1
+boundedContextName: fixture
+moduleName: stateful-item
+moduleNames: stateful-items
+aggregateName: FixtureStatefulItem
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideWorkflow
+  solidIcon: lucideWorkflow
+  displayField: code
+description: |
+  Fixture aggregate proving the `tools` configurable state machine end to end: it registers its machine at boot, enters new items at the initial state and moves them only through the transition operation. Exists only to exercise framework capabilities (see cliter/fixture/CONTEXT.md); carries no business logic and nothing else in the system depends on it.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the fixture item. UUID v4 format, generated automatically on creation. Recorded as the `itemId` of its state machine history rows.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing sequential identifier. Used for internal ordering and as a stable reference in the e2e suite.
+  - name: code
+    type: varchar
+    maxLength: 64
+    nullable: false
+    description: |
+      Free-text label of the item, set by the client. Carries no meaning: the fixture only needs something to create and list.
+  - name: stateId
+    type: id
+    nullable: false
+    readOnly: true
+    relationship:
+      type: many-to-one
+      aggregateName: ToolsStateMachineState
+      modulePath: tools/state-machine-state
+      key: id
+      field: state
+      avoidConstraint: true
+    description: |
+      Current state of the item, a cross-BC relation to tools/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the item was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+additionalApis:
+  - path: fixture/stateful-item/transition
+    resolverType: mutation
+    httpMethod: post
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

@@ -71,7 +71,18 @@
   },
   "error": {
     "customFieldDefinitionKeyImmutable": "The key \"{{key}}\" is immutable after creation (attempted to change it to \"{{attemptedKey}}\").",
-    "customFieldOptionCodeImmutable": "The code \"{{code}}\" is immutable after creation (attempted to change it to \"{{attemptedCode}}\")."
+    "customFieldOptionCodeImmutable": "The code \"{{code}}\" is immutable after creation (attempted to change it to \"{{attemptedCode}}\").",
+    "stateMachineCategoryForeign": "The category \"{{categoryId}}\" does not belong to the machine of this state.",
+    "stateMachineInitialCannotBeUnflagged": "The state \"{{code}}\" is the initial state of its machine and cannot be unflagged; mark another state as initial instead.",
+    "stateMachineInitialNotDeletable": "The initial state \"{{code}}\" cannot be deleted; mark another state as initial first.",
+    "stateMachineInitialStateMissing": "The state machine \"{{entityType}}\" has no initial state.",
+    "stateMachineMinimumCategoryImmutable": "The category of the minimum state \"{{code}}\" cannot be changed.",
+    "stateMachineMinimumNotDeletable": "The minimum state \"{{code}}\" cannot be deleted.",
+    "stateMachineNotRegistered": "No state machine is registered for \"{{entityType}}\".",
+    "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition.",
+    "stateMachineAutomaticTransitionNotFound": "No automatic transition from state \"{{fromStateName}}\" to state \"{{toStateName}}\" exists for \"{{entityType}}\".",
+    "stateMachineManualTransitionNotFound": "No manual transition from state \"{{fromStateName}}\" to state \"{{toStateName}}\" exists for \"{{entityType}}\".",
+    "stateMachineTransitionStateForeign": "The state \"{{stateId}}\" does not belong to the machine of this transition."
   },
   "key-value": {
     "Description": "Description",
@@ -177,5 +188,70 @@
       "ConfirmUninstall": "Uninstall procedure",
       "ConfirmUninstallDescription": "This will run the down-script for \"{{ name }}\". Continue?"
     }
+  },
+  "state-machine-machine": {
+    "RowId": "RowId",
+    "EntityType": "EntityType",
+    "Label": "Label",
+    "Title": "StateMachineMachines",
+    "StateMachineMachine": "StateMachineMachine",
+    "StateMachineMachineDetails": "StateMachineMachine details",
+    "StateMachineMachineDetailsDescription": "Fill in the state machine machine information.",
+    "NoStateMachineMachinesFound": "No state machine machines found."
+  },
+  "state-machine-category": {
+    "RowId": "RowId",
+    "MachineId": "MachineId",
+    "Code": "Code",
+    "Label": "Label",
+    "Sort": "Sort",
+    "Title": "StateMachineCategories",
+    "StateMachineCategory": "StateMachineCategory",
+    "StateMachineCategoryDetails": "StateMachineCategory details",
+    "StateMachineCategoryDetailsDescription": "Fill in the state machine category information.",
+    "NoStateMachineCategoriesFound": "No state machine categories found."
+  },
+  "state-machine-state": {
+    "RowId": "RowId",
+    "MachineId": "MachineId",
+    "CategoryId": "CategoryId",
+    "Code": "Code",
+    "Name": "Name",
+    "Color": "Color",
+    "IsInitial": "IsInitial",
+    "IsMinimum": "IsMinimum",
+    "Sort": "Sort",
+    "Title": "StateMachineStates",
+    "StateMachineState": "StateMachineState",
+    "StateMachineStateDetails": "StateMachineState details",
+    "StateMachineStateDetailsDescription": "Fill in the state machine state information.",
+    "NoStateMachineStatesFound": "No state machine states found."
+  },
+  "state-machine-transition": {
+    "RowId": "RowId",
+    "MachineId": "MachineId",
+    "FromStateId": "FromStateId",
+    "ToStateId": "ToStateId",
+    "IsAutomatic": "IsAutomatic",
+    "Roles": "Roles",
+    "Title": "StateMachineTransitions",
+    "StateMachineTransition": "StateMachineTransition",
+    "StateMachineTransitionDetails": "StateMachineTransition details",
+    "StateMachineTransitionDetailsDescription": "Fill in the state machine transition information.",
+    "NoStateMachineTransitionsFound": "No state machine transitions found."
+  },
+  "state-machine-history": {
+    "RowId": "RowId",
+    "MachineId": "MachineId",
+    "ItemId": "ItemId",
+    "FromStateId": "FromStateId",
+    "ToStateId": "ToStateId",
+    "AccountId": "AccountId",
+    "IsAutomatic": "IsAutomatic",
+    "Title": "StateMachineHistories",
+    "StateMachineHistory": "StateMachineHistory",
+    "StateMachineHistoryDetails": "StateMachineHistory details",
+    "StateMachineHistoryDetailsDescription": "Fill in the state machine history information.",
+    "NoStateMachineHistoriesFound": "No state machine histories found."
   }
 }

@@ -1,10 +1,10 @@
 ---
 id: T-125
 title: Ampliar la cabecera de factura de compra con los datos del PRD IAG7
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-29 19:39'
+updated_date: '2026-09-29 20:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -79,4 +79,24 @@ Evidencia de los criterios (rama task/T-125, commits c849d3558, 34901e2c2, d6c3c
 Evidencia del criterio #8 (commits 40892ea19 y 21dfd44b4): paymentMethodLabel nullable; paymentMethodId opcional. El backend rechaza con 400 una forma de pago que no sea OUTGOING en create y updateById (servicio BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService, id inexistente = 404); el selector del formulario pide solo direction = OUTGOING. Tests: business-partner-portal 222/222, ng test cabecera 10/10. Juez del commit: conformidad completa; queda como INFO (sin incidente) que un updateById revalida la forma de pago aunque no cambie.
 
 PR abierta: https://github.com/avvale/aurora-catalyst/pull/355
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #355
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 20:11
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

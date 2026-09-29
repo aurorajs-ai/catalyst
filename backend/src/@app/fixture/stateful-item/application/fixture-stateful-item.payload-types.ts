@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/stateful-item.aurora.yaml
+ */
+import {
+  FixtureCreateStatefulItemInput,
+  FixtureUpdateStatefulItemByIdInput,
+  FixtureUpdateStatefulItemsInput,
+} from '@api/graphql.js';
+
+/**
+ * Internal service payload types for FixtureStatefulItem — the public
+ * write input intersected with its readonly properties as optional members.
+ * Only the generated write SERVICES type their payload with these; handlers,
+ * resolvers and controllers keep the narrower public input (design.md D8).
+ */
+export type FixtureCreateStatefulItemPayload = FixtureCreateStatefulItemInput & {
+  stateId?: string;
+};
+
+export type FixtureUpdateStatefulItemByIdPayload = FixtureUpdateStatefulItemByIdInput & {
+  stateId?: string;
+};
+
+export type FixtureUpdateStatefulItemsPayload = FixtureUpdateStatefulItemsInput & {
+  stateId?: string;
+};

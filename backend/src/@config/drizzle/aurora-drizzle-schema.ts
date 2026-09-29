@@ -172,6 +172,12 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.commonCountry.id,
     }),
   },
+  fixtureStatefulItem: {
+    state: r.one.toolsStateMachineState({
+      from: r.fixtureStatefulItem.stateId,
+      to: r.toolsStateMachineState.id,
+    }),
+  },
   hubApp: {
     accounts: r.many.iamAccount({
       from: r.hubApp.id.through(r.hubAppAccount.appId),
@@ -272,6 +278,20 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.iamAccount.id.through(r.productionPlanningAccountProductionOrderPosition.accountId),
     }),
   },
+  toolsStateMachineTransition: {
+    roles: r.many.iamRole({
+      from: r.toolsStateMachineTransition.id.through(
+        r.toolsStateMachineTransitionRole.stateMachineTransitionId,
+      ),
+      to: r.iamRole.id.through(r.toolsStateMachineTransitionRole.roleId),
+    }),
+  },
+  toolsStateMachineTransitionRole: {
+    role: r.one.iamRole({
+      from: r.toolsStateMachineTransitionRole.roleId,
+      to: r.iamRole.id,
+    }),
+  },
 }));
 
 export const auroraDrizzleRelations = {
@@ -308,6 +328,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...fiscalRelations.fiscalTax.relations,
       ...crossBcRelations.fiscalTax.relations,
+    },
+  },
+  fixtureStatefulItem: {
+    ...fixtureRelations.fixtureStatefulItem,
+    relations: {
+      ...fixtureRelations.fixtureStatefulItem.relations,
+      ...crossBcRelations.fixtureStatefulItem.relations,
     },
   },
   // Deep-merge the cross-BC entries: EXTEND the per-BC relations map, never
@@ -408,6 +435,20 @@ export const auroraDrizzleRelations = {
     relations: {
       ...productionPlanningRelations.productionPlanningProductionOrderPosition.relations,
       ...crossBcRelations.productionPlanningProductionOrderPosition.relations,
+    },
+  },
+  toolsStateMachineTransition: {
+    ...toolsRelations.toolsStateMachineTransition,
+    relations: {
+      ...toolsRelations.toolsStateMachineTransition.relations,
+      ...crossBcRelations.toolsStateMachineTransition.relations,
+    },
+  },
+  toolsStateMachineTransitionRole: {
+    ...toolsRelations.toolsStateMachineTransitionRole,
+    relations: {
+      ...toolsRelations.toolsStateMachineTransitionRole.relations,
+      ...crossBcRelations.toolsStateMachineTransitionRole.relations,
     },
   },
 };

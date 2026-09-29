@@ -1392,6 +1392,26 @@ export interface FixtureUpdateCustomFieldParentsInput {
     name?: Nullable<GraphQLString>;
 }
 
+export interface FixtureCreateStatefulItemInput {
+    id: string;
+    code: GraphQLString;
+}
+
+export interface FixtureUpdateStatefulItemByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+}
+
+export interface FixtureTransitionStatefulItemInput {
+    id: string;
+    toStateId: string;
+}
+
+export interface FixtureUpdateStatefulItemsInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+}
+
 export interface HubCreateAppAccountInput {
     appId: string;
     accountId: string;
@@ -2760,6 +2780,141 @@ export interface ToolsUpdateProceduresInput {
     checkedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface ToolsCreateStateMachineCategoryInput {
+    id: string;
+    machineId: string;
+    code: GraphQLString;
+    label: GraphQLString;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateStateMachineCategoryByIdInput {
+    id: string;
+    label?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateStateMachineCategoriesInput {
+    id?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsCreateStateMachineHistoryInput {
+    id: string;
+    machineId: string;
+    itemId: string;
+    fromStateId?: Nullable<string>;
+    toStateId: string;
+    accountId?: Nullable<string>;
+    isAutomatic: GraphQLBoolean;
+}
+
+export interface ToolsUpdateStateMachineHistoryByIdInput {
+    id: string;
+    machineId?: Nullable<string>;
+    itemId?: Nullable<string>;
+    fromStateId?: Nullable<string>;
+    toStateId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    isAutomatic?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsUpdateStateMachineHistoriesInput {
+    id?: Nullable<string>;
+    machineId?: Nullable<string>;
+    itemId?: Nullable<string>;
+    fromStateId?: Nullable<string>;
+    toStateId?: Nullable<string>;
+    accountId?: Nullable<string>;
+    isAutomatic?: Nullable<GraphQLBoolean>;
+}
+
+export interface ToolsCreateStateMachineMachineInput {
+    id: string;
+    entityType: GraphQLString;
+    label: GraphQLString;
+}
+
+export interface ToolsUpdateStateMachineMachineByIdInput {
+    id: string;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface ToolsUpdateStateMachineMachinesInput {
+    id?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface ToolsCreateStateMachineStateInput {
+    id: string;
+    machineId: string;
+    categoryId: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    color?: Nullable<GraphQLString>;
+    isInitial: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateStateMachineStateByIdInput {
+    id: string;
+    categoryId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    isInitial?: Nullable<GraphQLBoolean>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsUpdateStateMachineStatesInput {
+    id?: Nullable<string>;
+    categoryId?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    color?: Nullable<GraphQLString>;
+    isInitial?: Nullable<GraphQLBoolean>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface ToolsCreateStateMachineTransitionRoleInput {
+    stateMachineTransitionId: string;
+    roleId: string;
+}
+
+export interface ToolsUpdateStateMachineTransitionRoleByIdInput {
+    stateMachineTransitionId: string;
+    roleId: string;
+}
+
+export interface ToolsUpdateStateMachineTransitionRolesInput {
+    stateMachineTransitionId?: Nullable<string>;
+    roleId?: Nullable<string>;
+}
+
+export interface ToolsCreateStateMachineTransitionInput {
+    id: string;
+    machineId: string;
+    fromStateId: string;
+    toStateId: string;
+    isAutomatic: GraphQLBoolean;
+    roleIds?: Nullable<string[]>;
+}
+
+export interface ToolsUpdateStateMachineTransitionByIdInput {
+    id: string;
+    fromStateId?: Nullable<string>;
+    toStateId?: Nullable<string>;
+    isAutomatic?: Nullable<GraphQLBoolean>;
+    roleIds?: Nullable<string[]>;
+}
+
+export interface ToolsUpdateStateMachineTransitionsInput {
+    id?: Nullable<string>;
+    fromStateId?: Nullable<string>;
+    toStateId?: Nullable<string>;
+    isAutomatic?: Nullable<GraphQLBoolean>;
+    roleIds?: Nullable<string[]>;
+}
+
 export interface QueryStatementInput {
     where?: Nullable<JSON>;
     relations?: Nullable<JSON>;
@@ -2879,6 +3034,10 @@ export interface IQuery {
     fixtureSumCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     fixtureMaxCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
     fixtureMinCustomFieldParent(field: string, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<number> | Promise<Nullable<number>>;
+    fixtureFindStatefulItem(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
+    fixtureFindStatefulItemById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
+    fixtureGetStatefulItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem>[] | Promise<Nullable<FixtureStatefulItem>[]>;
+    fixturePaginateStatefulItems(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     hubFindAppAccount(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubFindAppAccountById(appId?: Nullable<string>, accountId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubGetAppsAccounts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount>[] | Promise<Nullable<HubAppAccount>[]>;
@@ -3090,6 +3249,30 @@ export interface IQuery {
     toolsFindProcedureById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure> | Promise<Nullable<ToolsProcedure>>;
     toolsGetProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsProcedure>[] | Promise<Nullable<ToolsProcedure>[]>;
     toolsPaginateProcedures(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindStateMachineCategory(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineCategory> | Promise<Nullable<ToolsStateMachineCategory>>;
+    toolsFindStateMachineCategoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineCategory> | Promise<Nullable<ToolsStateMachineCategory>>;
+    toolsGetStateMachineCategories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineCategory>[] | Promise<Nullable<ToolsStateMachineCategory>[]>;
+    toolsPaginateStateMachineCategories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindStateMachineHistory(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineHistory> | Promise<Nullable<ToolsStateMachineHistory>>;
+    toolsFindStateMachineHistoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineHistory> | Promise<Nullable<ToolsStateMachineHistory>>;
+    toolsGetStateMachineHistories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineHistory>[] | Promise<Nullable<ToolsStateMachineHistory>[]>;
+    toolsPaginateStateMachineHistories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindStateMachineMachine(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineMachine> | Promise<Nullable<ToolsStateMachineMachine>>;
+    toolsFindStateMachineMachineById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineMachine> | Promise<Nullable<ToolsStateMachineMachine>>;
+    toolsGetStateMachineMachines(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineMachine>[] | Promise<Nullable<ToolsStateMachineMachine>[]>;
+    toolsPaginateStateMachineMachines(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindStateMachineState(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineState> | Promise<Nullable<ToolsStateMachineState>>;
+    toolsFindStateMachineStateById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineState> | Promise<Nullable<ToolsStateMachineState>>;
+    toolsGetStateMachineStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineState>[] | Promise<Nullable<ToolsStateMachineState>[]>;
+    toolsPaginateStateMachineStates(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindStateMachineTransitionRole(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole> | Promise<Nullable<ToolsStateMachineTransitionRole>>;
+    toolsFindStateMachineTransitionRoleById(stateMachineTransitionId?: Nullable<string>, roleId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole> | Promise<Nullable<ToolsStateMachineTransitionRole>>;
+    toolsGetStateMachineTransitionRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole>[] | Promise<Nullable<ToolsStateMachineTransitionRole>[]>;
+    toolsPaginateStateMachineTransitionRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    toolsFindStateMachineTransition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransition> | Promise<Nullable<ToolsStateMachineTransition>>;
+    toolsFindStateMachineTransitionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransition> | Promise<Nullable<ToolsStateMachineTransition>>;
+    toolsGetStateMachineTransitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransition>[] | Promise<Nullable<ToolsStateMachineTransition>[]>;
+    toolsPaginateStateMachineTransitions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     coreGetLangs(): Nullable<CoreLang>[] | Promise<Nullable<CoreLang>[]>;
     coreGetFallbackLang(): Nullable<CoreLang> | Promise<Nullable<CoreLang>>;
     coreGetSearchKeyLang(): Nullable<CoreSearchKeyLang> | Promise<Nullable<CoreSearchKeyLang>>;
@@ -3203,6 +3386,10 @@ export interface IMutation {
     fixtureUpdateCustomFieldParents(payload: FixtureUpdateCustomFieldParentsInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
     fixtureDeleteCustomFieldParentById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent> | Promise<Nullable<FixtureCustomFieldParent>>;
     fixtureDeleteCustomFieldParents(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureCustomFieldParent>[] | Promise<Nullable<FixtureCustomFieldParent>[]>;
+    fixtureCreateStatefulItem(payload: FixtureCreateStatefulItemInput): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
+    fixtureUpdateStatefulItemById(payload: FixtureUpdateStatefulItemByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
+    fixtureDeleteStatefulItemById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
+    fixtureTransitionStatefulItem(payload: FixtureTransitionStatefulItemInput): Nullable<FixtureStatefulItem> | Promise<Nullable<FixtureStatefulItem>>;
     hubCreateAppAccount(payload: HubCreateAppAccountInput): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
     hubCreateAppsAccounts(payload: Nullable<HubCreateAppAccountInput>[]): boolean | Promise<boolean>;
     hubUpdateAppAccountById(payload: HubUpdateAppAccountByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<HubAppAccount> | Promise<Nullable<HubAppAccount>>;
@@ -3436,6 +3623,20 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+    toolsUpdateStateMachineCategoryById(payload: ToolsUpdateStateMachineCategoryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineCategory> | Promise<Nullable<ToolsStateMachineCategory>>;
+    toolsUpdateStateMachineMachineById(payload: ToolsUpdateStateMachineMachineByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineMachine> | Promise<Nullable<ToolsStateMachineMachine>>;
+    toolsCreateStateMachineState(payload: ToolsCreateStateMachineStateInput): Nullable<ToolsStateMachineState> | Promise<Nullable<ToolsStateMachineState>>;
+    toolsUpdateStateMachineStateById(payload: ToolsUpdateStateMachineStateByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineState> | Promise<Nullable<ToolsStateMachineState>>;
+    toolsDeleteStateMachineStateById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineState> | Promise<Nullable<ToolsStateMachineState>>;
+    toolsCreateStateMachineTransitionRole(payload: ToolsCreateStateMachineTransitionRoleInput): Nullable<ToolsStateMachineTransitionRole> | Promise<Nullable<ToolsStateMachineTransitionRole>>;
+    toolsCreateStateMachineTransitionRoles(payload: Nullable<ToolsCreateStateMachineTransitionRoleInput>[]): boolean | Promise<boolean>;
+    toolsUpdateStateMachineTransitionRoleById(payload: ToolsUpdateStateMachineTransitionRoleByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole> | Promise<Nullable<ToolsStateMachineTransitionRole>>;
+    toolsUpdateStateMachineTransitionRoles(payload: ToolsUpdateStateMachineTransitionRolesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole>[] | Promise<Nullable<ToolsStateMachineTransitionRole>[]>;
+    toolsDeleteStateMachineTransitionRoleById(stateMachineTransitionId: string, roleId: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole> | Promise<Nullable<ToolsStateMachineTransitionRole>>;
+    toolsDeleteStateMachineTransitionRoles(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransitionRole>[] | Promise<Nullable<ToolsStateMachineTransitionRole>[]>;
+    toolsCreateStateMachineTransition(payload: ToolsCreateStateMachineTransitionInput): Nullable<ToolsStateMachineTransition> | Promise<Nullable<ToolsStateMachineTransition>>;
+    toolsUpdateStateMachineTransitionById(payload: ToolsUpdateStateMachineTransitionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransition> | Promise<Nullable<ToolsStateMachineTransition>>;
+    toolsDeleteStateMachineTransitionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<ToolsStateMachineTransition> | Promise<Nullable<ToolsStateMachineTransition>>;
 }
 
 export interface BusinessPartnerPortalBusinessPartner {
@@ -3954,6 +4155,17 @@ export interface FixtureCustomFieldParentCustomFieldValue {
     valueEncrypted?: Nullable<GraphQLString>;
     createdAt?: Nullable<GraphQLTimestamp>;
     updatedAt?: Nullable<GraphQLTimestamp>;
+}
+
+export interface FixtureStatefulItem {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    stateId: string;
+    state?: Nullable<ToolsStateMachineState>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface HubAppAccount {
@@ -4815,6 +5027,87 @@ export interface ToolsProcedure {
     hash?: Nullable<GraphQLString>;
     executedAt?: Nullable<GraphQLISODateTime>;
     checkedAt?: Nullable<GraphQLISODateTime>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsStateMachineCategory {
+    id: string;
+    rowId: GraphQLInt;
+    machineId: string;
+    machine?: Nullable<ToolsStateMachineMachine>;
+    code: GraphQLString;
+    label: GraphQLString;
+    sort?: Nullable<GraphQLInt>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsStateMachineHistory {
+    id: string;
+    rowId: GraphQLInt;
+    machineId: string;
+    machine?: Nullable<ToolsStateMachineMachine>;
+    itemId: string;
+    fromStateId?: Nullable<string>;
+    fromState?: Nullable<ToolsStateMachineState>;
+    toStateId: string;
+    toState?: Nullable<ToolsStateMachineState>;
+    accountId?: Nullable<string>;
+    isAutomatic: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsStateMachineMachine {
+    id: string;
+    rowId: GraphQLInt;
+    entityType: GraphQLString;
+    label: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsStateMachineState {
+    id: string;
+    rowId: GraphQLInt;
+    machineId: string;
+    machine?: Nullable<ToolsStateMachineMachine>;
+    categoryId: string;
+    category?: Nullable<ToolsStateMachineCategory>;
+    code: GraphQLString;
+    name: GraphQLString;
+    color?: Nullable<GraphQLString>;
+    isInitial: GraphQLBoolean;
+    isMinimum: GraphQLBoolean;
+    sort?: Nullable<GraphQLInt>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface ToolsStateMachineTransitionRole {
+    stateMachineTransitionId: string;
+    stateMachineTransition?: Nullable<ToolsStateMachineTransition>;
+    roleId: string;
+    role?: Nullable<IamRole>;
+}
+
+export interface ToolsStateMachineTransition {
+    id: string;
+    rowId: GraphQLInt;
+    machineId: string;
+    machine?: Nullable<ToolsStateMachineMachine>;
+    fromStateId: string;
+    fromState?: Nullable<ToolsStateMachineState>;
+    toStateId: string;
+    toState?: Nullable<ToolsStateMachineState>;
+    isAutomatic: GraphQLBoolean;
+    roles?: Nullable<Nullable<IamRole>[]>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

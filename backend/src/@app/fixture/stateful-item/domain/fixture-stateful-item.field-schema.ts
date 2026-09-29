@@ -1,0 +1,54 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/stateful-item.aurora.yaml
+ */
+import { ToolsStateMachineStateFieldSchema } from '@app/tools/state-machine-state/domain/index.js';
+import { FieldSchema } from '@aurorajs.dev/core-back';
+
+/**
+ * Field schema for FixtureStatefulItem, derived from cliter/fixture/stateful-item.aurora.yaml.
+ * Used by @Sanitize decorator, @Format decorator and @ApplySchema decorator.
+ */
+export const FixtureStatefulItemFieldSchema: FieldSchema[] = [
+  {
+    name: 'id',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+  },
+  {
+    name: 'code',
+    type: 'varchar',
+    nullable: false,
+    maxLength: 64,
+    rules: { minLength: 1 },
+  },
+  {
+    name: 'stateId',
+    type: 'id',
+    nullable: false,
+    maxLength: 36,
+    readOnly: true,
+  },
+  {
+    name: 'state',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => ToolsStateMachineStateFieldSchema,
+  },
+  {
+    name: 'createdAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'updatedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+  {
+    name: 'deletedAt',
+    type: 'dateTime',
+    nullable: true,
+  },
+];
