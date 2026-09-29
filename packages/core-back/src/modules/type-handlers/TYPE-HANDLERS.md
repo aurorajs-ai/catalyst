@@ -206,7 +206,7 @@ options. No handler reads it today: the server applies no timezone to any field.
 | `int`                                              | integer                                      | -                          | -                   |
 | `smallint`                                         | integer                                      | -                          | -                   |
 | `bigint`                                           | integer                                      | -                          | -                   |
-| `decimal`                                          | precision + scale                            | -                          | -                   |
+| `decimal`                                          | precision + scale                            | -                          | numeric string → number |
 | `float`                                            | number                                       | -                          | -                   |
 | `boolean`                                          | boolean                                      | -                          | -                   |
 | `date`                                             | real calendar day (`YYYY-MM-DD`)             | -                          | -                   |
@@ -218,6 +218,20 @@ options. No handler reads it today: the server applies no timezone to any field.
 | `array`                                            | is array + no null/undefined element         | -                          | -                   |
 | `blob` / `blob.tiny` / `blob.medium` / `blob.long` | string or Buffer (deliberate pass-through)   | -                          | -                   |
 | `relation`                                         | — (control-flow)                             | — (control-flow)           | — (control-flow)    |
+
+> `decimal` is the one numeric handler that defines `format`: a stored `numeric` column reaches the
+> application as the Postgres text literal it round-trips as (`"21.00"`), and `format` converts it to
+> the `number` that `validate` requires on write — one shape, `number`, on both directions, so a
+> record read and sent back unchanged passes write validation unmodified. Drizzle casts a `numeric`
+> column to text inside relational JSON aggregation too, so a row loaded through a relation reaches
+> `format` as text just like a directly-queried row; an already-finite `number` (e.g. a record a
+> handler builds itself, not read from the database) passes through unchanged; `null`/`undefined`
+> stay as they are. Any other value — a non-numeric string, `"NaN"`, `"Infinity"`,
+> an object — fails loudly with an error naming the field and the received value; there is no silent
+> default. The contract is bounded to 15 significant digits, the largest count an IEEE 754 double
+> round-trips exactly (text → number → text); the CLI rejects a `decimals: [precision, scale]` whose
+> `precision` exceeds that bound at schema-load time, before any file is generated (see
+> `packages/cli/src/generator/domain/schema-loader.ts`).
 
 > `dateTime` rejects a string that carries a time component with no zone designator
 > (`2026-09-17 18:33:17`) with a `400`. `new Date()` reads such a string in the SERVER's timezone,

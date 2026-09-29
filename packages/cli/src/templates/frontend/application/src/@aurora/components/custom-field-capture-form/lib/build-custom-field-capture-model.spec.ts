@@ -70,18 +70,6 @@ describe('buildCustomFieldCaptureModel', () => {
     });
   });
 
-  it('seeds a real JS number when the wire delivers valueNumber as a numeric STRING (T-163 fix 2 — GraphQLFloat passthrough over a Postgres numeric column)', () => {
-    const definitions: CustomFieldCaptureDefinition[] = [
-      definition({ definitionId: 'number-1', type: 'number' }),
-    ];
-    const rows: CustomFieldValueRow[] = [{ definitionId: 'number-1', valueNumber: '33.33' }];
-
-    const model = buildCustomFieldCaptureModel(definitions, rows);
-
-    expect(model['number-1']).toBe(33.33);
-    expect(typeof model['number-1']).toBe('number');
-  });
-
   it('falls back to the empty default when the matching row has no value for that column', () => {
     const definitions: CustomFieldCaptureDefinition[] = [
       definition({ definitionId: 'text-1', type: 'text' }),

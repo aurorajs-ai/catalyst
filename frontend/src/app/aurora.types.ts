@@ -1362,9 +1362,9 @@ export type CommonAdministrativeAreaLevel1 = {
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the administrative area level 1. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  /** Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations. */
   latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  /** Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations. */
   longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
   mapType?: Maybe<CommonAdministrativeAreaLevel1MapTypeEnum>;
@@ -1405,9 +1405,9 @@ export type CommonAdministrativeAreaLevel2 = {
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the administrative area level 2. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  /** Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations. */
   latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  /** Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations. */
   longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
   mapType?: Maybe<CommonAdministrativeAreaLevel2MapTypeEnum>;
@@ -1451,9 +1451,9 @@ export type CommonAdministrativeAreaLevel3 = {
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
   /** Unique identifier for the administrative area level 3. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
-  /** Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  /** Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations. */
   latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations. */
+  /** Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations. */
   longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Preferred map visualization type for this area. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
   mapType?: Maybe<CommonAdministrativeAreaLevel3MapTypeEnum>;
@@ -1502,9 +1502,9 @@ export type CommonCountry = {
   iso3166Alpha3: Scalars['GraphQLString']['output'];
   /** ISO 3166-1 numeric country code (three-digit code, e.g., "840", "826", "250"). Numeric standard identifier. Stored as char to preserve leading zeros. Indexed for efficient lookups. */
   iso3166Numeric: Scalars['GraphQLString']['output'];
-  /** Geographical latitude coordinate of the country's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and initial map positioning. */
+  /** Geographical latitude coordinate of the country's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and initial map positioning. */
   latitude?: Maybe<Scalars['GraphQLFloat']['output']>;
-  /** Geographical longitude coordinate of the country's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and initial map positioning. */
+  /** Geographical longitude coordinate of the country's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and initial map positioning. */
   longitude?: Maybe<Scalars['GraphQLFloat']['output']>;
   /** Preferred map visualization type for this country. ROADMAP: Street map view. SATELLITE: Aerial imagery. HYBRID: Satellite with road overlay. TERRAIN: Topographic relief map. NULL uses system default. */
   mapType?: Maybe<CommonCountryMapTypeEnum>;
