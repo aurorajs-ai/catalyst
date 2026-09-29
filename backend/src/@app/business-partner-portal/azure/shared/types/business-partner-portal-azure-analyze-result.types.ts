@@ -28,10 +28,14 @@ export interface BusinessPartnerPortalAzureTableCell {
   content: string;
 }
 
+export interface BusinessPartnerPortalAzureBoundingRegion {
+  pageNumber: number;
+}
+
 export interface BusinessPartnerPortalAzureTable {
   columnCount: number;
   cells: BusinessPartnerPortalAzureTableCell[];
-  boundingRegions?: { pageNumber: number }[];
+  boundingRegions?: BusinessPartnerPortalAzureBoundingRegion[];
 }
 
 export interface BusinessPartnerPortalAzureAnalyzeResult {
