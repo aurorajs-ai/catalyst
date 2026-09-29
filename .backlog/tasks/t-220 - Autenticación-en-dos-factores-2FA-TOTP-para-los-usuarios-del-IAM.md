@@ -4,6 +4,7 @@ title: Autenticación en dos factores (2FA TOTP) para los usuarios del IAM
 status: To Do
 assignee: []
 created_date: '2026-09-29 10:46'
+updated_date: '2026-09-29 12:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -11,7 +12,8 @@ labels:
   - 'mode:supervised'
   - 'bc:iam'
 milestone: m-25
-dependencies: []
+dependencies:
+  - T-175
 priority: medium
 type: feature
 ordinal: 92001
