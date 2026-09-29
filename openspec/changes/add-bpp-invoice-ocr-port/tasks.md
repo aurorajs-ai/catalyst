@@ -58,4 +58,4 @@
 ## 13. Environments and acceptance
 
 - [ ] 13.1 Owner action before merge: add both variables to every environment's SOPS-encrypted backend `.env` (re-encrypt and update each environment's `BACK_DOT_ENV_ENC`), because `deploy-unified.yml` runs `test:e2e` right after decrypting it and the wired adapter fails closed; confirm per environment in the T-145 notes (names only, never values)
-- [ ] 13.2 Tick T-145 acceptance criteria #1–#6 with evidence (file:line and covering test for each; AC#6 as reworded by the orchestrator — inline responses with the real Azure shape, fictitious data) before opening the PR to `main`
+- [x] 13.2 Tick T-145 acceptance criteria #1–#6 with evidence (file:line and covering test for each; AC#6 as reworded by the orchestrator — inline responses with the real Azure shape, fictitious data) before opening the PR to `main`
