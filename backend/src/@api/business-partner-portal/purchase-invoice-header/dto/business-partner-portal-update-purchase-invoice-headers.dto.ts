@@ -55,7 +55,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: String,
     description:
-      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Proposed from the supplier default (business-partner.purchasesFiscalPositionId) and editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
+      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
     example: '4c621470-d105-5248-9c38-634589aa4ef3',
   })
   fiscalPositionId?: string;

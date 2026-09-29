@@ -564,7 +564,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup. */
   externalId?: Maybe<Scalars['GraphQLString']['output']>;
   fiscalPosition?: Maybe<FiscalPosition>;
-  /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Proposed from the supplier default (business-partner.purchasesFiscalPositionId) and editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
+  /** Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts. */
   fiscalPositionId?: Maybe<Scalars['ID']['output']>;
   /** Unique identifier for the purchase invoice. UUID v4 format, generated automatically on creation. Used as primary key for referencing this invoice across the system and in related modules (invoice lines, payments, accounting entries, expense tracking). */
   id: Scalars['ID']['output'];
