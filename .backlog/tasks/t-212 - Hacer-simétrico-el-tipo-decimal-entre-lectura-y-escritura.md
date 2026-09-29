@@ -4,7 +4,7 @@ title: Hacer simétrico el tipo decimal entre lectura y escritura
 status: In Progress
 assignee: []
 created_date: '2026-09-28 16:21'
-updated_date: '2026-09-28 18:07'
+updated_date: '2026-09-29 05:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -46,22 +46,31 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un campo decimal leído y reenviado sin cambios se guarda sin error, con un test de regresión que reproduce el caso de fiscalUpdateTaxById
-- [ ] #2 El contrato del tipo decimal es el mismo al leer y al escribir, y está documentado en la skill catalyst-field-schema
-- [ ] #3 Los módulos existentes con decimal se comprueban o se regeneran, y la lista queda en el PR
-- [ ] #4 El CLI rechaza con un error claro una declaración decimals de más de 15 dígitos de precisión, y latitude/longitude se declaran de nuevo como [9,7]/[10,7] con su migración
+- [x] #1 Un campo decimal leído y reenviado sin cambios se guarda sin error, con un test de regresión que reproduce el caso de fiscalUpdateTaxById
+- [x] #2 El contrato del tipo decimal es el mismo al leer y al escribir, y está documentado en la skill catalyst-field-schema
+- [x] #3 Los módulos existentes con decimal se comprueban o se regeneran, y la lista queda en el PR
+- [x] #4 El CLI rechaza con un error claro una declaración decimals de más de 15 dígitos de precisión, y latitude/longitude se declaran de nuevo como [9,7]/[10,7] con su migración
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión de explore (2026-09-28): opción A. El decimal es number en JS con un límite de 15 dígitos de precisión: DecimalTypeHandler.format convierte el texto de pg a number al leer, y el CLI rechaza una precisión mayor. latitude [16,14] -> [9,7] y longitude [17,14] -> [10,7] (estándar OSM, 1,1 cm; la semilla tiene como máximo 6 decimales). Descartado varchar para coordenadas (rompe el cálculo geoespacial y los índices de rango) y descartado el decimal como texto de extremo a extremo (ningún campo necesita más de 15 dígitos). Cambio OpenSpec: make-decimal-type-symmetric.
+
+Evidencia de los criterios (2026-09-29, commit b2de80eb5 en task/T-212):
+- #1: test de regresión decimal.type-handler.spec.ts (percentage [5,2], "21.00" → 21, sanitizeRecord no lanza); prueba real en el panel: Andorra guardada sin tocar las coordenadas (updated_at 2026-09-29 00:35:10, latitude/longitude sin cambios). Hizo falta además el step del formulario desde la escala (number-field.eta, getNumberInputStep).
+- #2: DecimalTypeHandler.format + validate, number en lectura y escritura; documentado en catalyst-field-schema/SKILL.md y TYPE-HANDLERS.md.
+- #3: 4 módulos de common regenerados, 7 comprobados (bpp facturas y supplier-document, fixture custom-field), partner-address redeclarado; lista en openspec/changes/make-decimal-type-symmetric/pr-module-list.md.
+- #4: validatePropertyTypes rechaza precision > 15 (prueba real: common/country.latitude [16,14] → exit 1); coordenadas [9,7]/[10,7]; migración 20260928202212_narrow-coordinate-precision aplicada, 44 países idénticos a la semilla.
+Tests: core-back decimal 31/31, type-handlers 318/318, cli 3436/3436, e2e custom-field 69/69, front data-table 100 y capture-form 80. judgment-day APROBADO + /code-review high.
+
+PR abierto: https://github.com/avvale/aurora-catalyst/pull/348 (rama task/T-212).
 <!-- SECTION:NOTES:END -->
