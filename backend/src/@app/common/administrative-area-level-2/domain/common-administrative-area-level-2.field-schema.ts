@@ -72,13 +72,13 @@ export const CommonAdministrativeAreaLevel2FieldSchema: FieldSchema[] = [
     name: 'latitude',
     type: 'decimal',
     nullable: true,
-    decimals: [16, 14],
+    decimals: [9, 7],
   },
   {
     name: 'longitude',
     type: 'decimal',
     nullable: true,
-    decimals: [17, 14],
+    decimals: [10, 7],
   },
   {
     name: 'zoom',

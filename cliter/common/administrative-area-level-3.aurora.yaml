@@ -103,19 +103,19 @@ aggregateProperties:
   - name: latitude
     type: decimal
     decimals:
-      - 16
-      - 14
+      - 9
+      - 7
     nullable: true
     description: |
-      Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations.
+      Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.
   - name: longitude
     type: decimal
     decimals:
-      - 17
-      - 14
+      - 10
+      - 7
     nullable: true
     description: |
-      Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations.
+      Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.
   - name: zoom
     type: smallint
     unsigned: true

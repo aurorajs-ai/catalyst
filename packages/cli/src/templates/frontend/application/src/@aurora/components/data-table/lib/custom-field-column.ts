@@ -38,11 +38,10 @@ export interface CustomFieldValueRow {
   readonly valueText?: string | null;
   /**
    * `GraphQLFloat` is a passthrough scalar over the Postgres `numeric`
-   * column (`valueNumber`) — the driver returns `numeric` as a STRING to
-   * avoid float precision loss, and the resolver forwards it unconverted.
-   * The wire value is a numeric string (e.g. `'33.33'`), not a JS number.
+   * column (`valueNumber`) — the backend's `decimal` type-handler formats it
+   * to a JS number on read, so the wire value is already numeric.
    */
-  readonly valueNumber?: number | string | null;
+  readonly valueNumber?: number | null;
   readonly valueDate?: string | null;
   readonly valueBoolean?: boolean | null;
   readonly valueOptionId?: string | null;

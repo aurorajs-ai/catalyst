@@ -352,13 +352,19 @@ Rules:
 | `char`                      | `hlmInput`        | `<input hlmInput>`                           | required?, maxLength (= length)   |
 | `text`                      | `hlmTextarea`     | `<textarea hlmTextarea>`                     | required?, maxLength?             |
 | `int`, `smallint`, `bigint` | `hlmInput`        | `<input hlmInput type="number">`             | required?                         |
-| `decimal`, `float`          | `hlmInput`        | `<input hlmInput type="number" step="0.01">` | required?                         |
+| `decimal`                   | `hlmInput`        | `<input hlmInput type="number" step="...">`  | required?                         |
+| `float`                     | `hlmInput`        | `<input hlmInput type="number" step="0.01">` | required?                         |
 | `boolean`                   | `hlm-switch`      | `<hlm-switch>`                               | —                                 |
 | `enum`                      | `hlm-select`      | `<brn-select>` + `<hlm-option>`              | required?                         |
 | `enum` (array)              | `hlm-select`      | `<brn-select multiple>`                      | —                                 |
 | `password`                  | `hlmInput`        | `<input hlmInput type="password">`           | required?, maxLength?             |
 | `date`                      | `hlm-date-picker` | Spartan date-picker (calendar + popover)     | required?                         |
 | `timestamp`                 | `hlm-date-picker` | Spartan date-picker (calendar + popover)     | required?                         |
+
+`decimal`'s `step` is `10^-scale`, derived from the YAML's `decimals: [precision, scale]` — e.g.
+`decimals: [9, 7]` → `step="0.0000001"`, `decimals: [12, 2]` → `step="0.01"`. No `decimals`
+declared → `step="0.01"` (a fixed fallback; the column has no declared scale). `float` always uses `step="0.01"`, regardless of
+any declared `decimals`.
 
 ### Relationship fields (Phase 2+)
 
