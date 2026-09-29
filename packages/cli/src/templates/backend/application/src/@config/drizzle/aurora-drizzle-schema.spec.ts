@@ -48,7 +48,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **19 tables, 28
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **20 tables, 29
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -183,6 +183,11 @@ const CROSS_BC_INVENTORY: {
     ownRelations: fixtureRelations.fixtureStatefulItem,
     tableKey: 'fixtureStatefulItem',
   },
+  {
+    crossBc: [{ label: 'tax', targetKey: 'fiscalTax' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoicePositionTax,
+    tableKey: 'businessPartnerPortalPurchaseInvoicePositionTax',
+  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -283,12 +288,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // transition's `roles` many-to-many and its pivot's `role` (tools -> iam role,
   // add-configurable-state-machine). 27 -> 28 across 18 -> 19 tables adds
   // `fixtureStatefulItem.state -> toolsStateMachineState`, the fixture consumer of the state
-  // machine. The count is pinned so a FURTHER change has to be deliberate, not so it can never
+  // machine. 28 -> 29 across 19 -> 20 tables adds
+  // `businessPartnerPortalPurchaseInvoicePositionTax.tax -> fiscalTax` (T-126, the optional
+  // catalog match of a tax read on an invoice line). The count is pinned so a FURTHER change has to be deliberate, not so it can never
   // move.
-  it('pins the TOTAL cross-BC entry count at 28 across 19 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(19);
+  it('pins the TOTAL cross-BC entry count at 29 across 20 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(20);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(28);
+    expect(totalEntries).toBe(29);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

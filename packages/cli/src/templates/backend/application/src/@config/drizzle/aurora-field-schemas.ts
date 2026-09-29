@@ -37,6 +37,7 @@ import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-pa
 import { BusinessPartnerPortalPartnerPaymentMethodFieldSchema } from '@app/business-partner-portal/partner-payment-method/domain/index.js';
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
+import { BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema } from '@app/business-partner-portal/purchase-invoice-position-tax/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
@@ -191,6 +192,8 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   FiscalTaxPosition: FiscalTaxPositionFieldSchema,
   BusinessPartnerPortalPaymentMethod: BusinessPartnerPortalPaymentMethodFieldSchema,
   BusinessPartnerPortalPartnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethodFieldSchema,
+  BusinessPartnerPortalPurchaseInvoicePositionTax:
+    BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema,
   ToolsStateMachineMachine: ToolsStateMachineMachineFieldSchema,
   ToolsStateMachineCategory: ToolsStateMachineCategoryFieldSchema,
   ToolsStateMachineState: ToolsStateMachineStateFieldSchema,
