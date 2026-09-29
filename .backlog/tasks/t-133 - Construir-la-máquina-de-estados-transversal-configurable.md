@@ -4,7 +4,7 @@ title: Construir la máquina de estados transversal configurable
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-29 20:08'
+updated_date: '2026-09-29 20:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -48,7 +48,7 @@ Test command: pnpm --filter aurora-back test
 - [ ] #1 Scoped tests pass with the command declared in the task
 - [x] #2 Prettier and barrels lint pass on the diff
 - [x] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -65,4 +65,6 @@ Evidencia de los criterios de aceptación (cambio OpenSpec add-configurable-stat
 7. Filtro por categoría: where: { state: { category: { code } } } mediante crossBcRelations.fixtureStatefulItem.state; test e2e «returns only the items whose state is in the category, with a matching count».
 
 Puertas: conformidad con la spec (0 ausentes tras corregir F1 bypass de rol por REST y F2 createOnly), /security-review sin hallazgos altos ni medios, judgment-day APPROVED (1 corrección: mensaje traducido por modo con nombres de estado). Suite unitaria 2616 verdes + 1 fallo preexistente en main (masked aggregates); e2e 14/14 contra la BD de desarrollo. Hueco del generador registrado como T-221.
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/356 (task/T-133 -> main). DoD #1 sin marcar: el comando declarado sale en rojo solo por el fallo preexistente en main «exactly five aggregates declare a masked property».
 <!-- SECTION:NOTES:END -->
