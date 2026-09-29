@@ -1,10 +1,10 @@
 ---
 id: T-218
 title: Retirar los módulos sales-invoice-header y sales-invoice-position del portal
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-29 08:26'
-updated_date: '2026-09-29 08:43'
+updated_date: '2026-09-29 09:17'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -94,3 +94,12 @@ Revisión: judgment-day (un juez) y /code-review medium; los dos hallaron solo l
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #351
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 09:17
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
