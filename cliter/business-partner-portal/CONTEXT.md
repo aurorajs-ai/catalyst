@@ -435,6 +435,16 @@ POST   /business-partner-portal/supplier-documents/:id/retry # Retry processing
 GET    /business-partner-portal/supplier-documents/:id/download # Get signed URL
 ```
 
+## Catálogo por defecto de formas de pago
+
+`BusinessPartnerPortalPaymentMethodCatalogSeeder` siembra el catálogo de `payment-method` al arrancar, **solo si la tabla está vacía**, en una única transacción y con ids fijos (uuidv5).
+
+- **17 filas**: 8 `OUTGOING` (pagos a proveedores) y 9 `INCOMING` (cobros a clientes). Datos en `business-partner-portal-payment-method-catalog-seed.data.ts`, dentro de `backend/src/@app/business-partner-portal/shared/services/`.
+- **Sin campo de país, a propósito**: la mayoría de métodos son multipaís. Los locales nombran su país en la `description` (Confirming: España; RiBa: Italia; Multibanco: Portugal).
+- **Bizum y MB WAY quedan fuera a propósito**: son métodos de consumidor / P2P y el portal es B2B.
+- **Stripe solo `INCOMING`**: es una pasarela de cobro, no un medio con el que se pague a proveedores.
+- **Tras la primera siembra la instalación es la dueña de los datos**: una ampliación futura de la lista por defecto no llega a instalaciones que ya tienen filas.
+
 ## Future Considerations
 
 1. **Pagos**: Modulo de payment-transaction para registrar pagos individuales
