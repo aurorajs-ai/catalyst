@@ -3,7 +3,7 @@
   "dialect": "postgres",
   "id": "0221f52b-af52-4da0-ad87-ff30d3a6416d",
   "prevIds": [
-    "39d27572-6556-47a7-9e58-4bfb6362ec4e"
+    "3d0c464d-9f67-42a5-86d5-f9ff1b006bbc"
   ],
   "ddl": [
     {
@@ -38,13 +38,13 @@
     },
     {
       "isRlsEnabled": false,
-      "name": "business_partner_portal_payment_collection_mode",
+      "name": "business_partner_portal_partner_payment_method",
       "entityType": "tables",
       "schema": "public"
     },
     {
       "isRlsEnabled": false,
-      "name": "business_partner_portal_payment_mode",
+      "name": "business_partner_portal_payment_method",
       "entityType": "tables",
       "schema": "public"
     },
@@ -57,18 +57,6 @@
     {
       "isRlsEnabled": false,
       "name": "business_partner_portal_purchase_invoice_position",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "business_partner_portal_sales_invoice_header",
-      "entityType": "tables",
-      "schema": "public"
-    },
-    {
-      "isRlsEnabled": false,
-      "name": "business_partner_portal_sales_invoice_position",
       "entityType": "tables",
       "schema": "public"
     },
@@ -1559,7 +1547,7 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "bigint",
@@ -1570,7 +1558,7 @@
       "generated": null,
       "identity": {
         "type": "byDefault",
-        "name": "business_partner_portal_payment_collection_mode_row_id_seq",
+        "name": "business_partner_portal_partner_payment_method_row_id_seq",
         "increment": "1",
         "startWith": "1",
         "minValue": "1",
@@ -1581,7 +1569,7 @@
       "name": "row_id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "uuid",
@@ -1594,7 +1582,7 @@
       "name": "business_partner_id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "uuid",
@@ -1604,10 +1592,10 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "payment_mode_id",
+      "name": "payment_method_id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(128)",
@@ -1620,7 +1608,7 @@
       "name": "label",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(128)",
@@ -1633,7 +1621,7 @@
       "name": "account_number",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(128)",
@@ -1646,7 +1634,7 @@
       "name": "account_holder_name",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(128)",
@@ -1659,7 +1647,7 @@
       "name": "bank_name",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(64)",
@@ -1672,7 +1660,7 @@
       "name": "routing_number",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(34)",
@@ -1685,7 +1673,7 @@
       "name": "iban",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "varchar(11)",
@@ -1698,7 +1686,7 @@
       "name": "swift_code",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "char(3)",
@@ -1711,7 +1699,7 @@
       "name": "currency_code",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "date",
@@ -1724,7 +1712,7 @@
       "name": "expiration_date",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "boolean",
@@ -1737,7 +1725,7 @@
       "name": "is_primary",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "boolean",
@@ -1750,7 +1738,7 @@
       "name": "is_active",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "text",
@@ -1763,7 +1751,7 @@
       "name": "notes",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -1776,7 +1764,7 @@
       "name": "last_used_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -1789,7 +1777,7 @@
       "name": "created_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -1802,7 +1790,7 @@
       "name": "updated_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -1815,7 +1803,7 @@
       "name": "deleted_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "type": "uuid",
@@ -1828,7 +1816,7 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "bigint",
@@ -1839,7 +1827,7 @@
       "generated": null,
       "identity": {
         "type": "byDefault",
-        "name": "business_partner_portal_payment_mode_row_id_seq",
+        "name": "business_partner_portal_payment_method_row_id_seq",
         "increment": "1",
         "startWith": "1",
         "minValue": "1",
@@ -1850,7 +1838,7 @@
       "name": "row_id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "varchar(64)",
@@ -1863,7 +1851,7 @@
       "name": "external_id",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "varchar(64)",
@@ -1876,7 +1864,7 @@
       "name": "code",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "varchar(128)",
@@ -1889,7 +1877,7 @@
       "name": "name",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "text",
@@ -1902,7 +1890,7 @@
       "name": "description",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "varchar",
@@ -1915,7 +1903,20 @@
       "name": "type",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
+    },
+    {
+      "type": "varchar",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "direction",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "boolean",
@@ -1928,7 +1929,7 @@
       "name": "is_account_number_required",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "boolean",
@@ -1941,7 +1942,7 @@
       "name": "is_routing_info_required",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "boolean",
@@ -1954,7 +1955,7 @@
       "name": "is_recurring_supported",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "smallint",
@@ -1967,7 +1968,7 @@
       "name": "sort",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "boolean",
@@ -1980,10 +1981,10 @@
       "name": "is_active",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
-      "type": "json",
+      "type": "jsonb",
       "typeSchema": null,
       "notNull": false,
       "dimensions": 0,
@@ -1993,7 +1994,7 @@
       "name": "meta",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -2006,7 +2007,7 @@
       "name": "created_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -2019,7 +2020,7 @@
       "name": "updated_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "timestamp with time zone",
@@ -2032,7 +2033,7 @@
       "name": "deleted_at",
       "entityType": "columns",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "type": "uuid",
@@ -2109,19 +2110,6 @@
       "table": "business_partner_portal_purchase_invoice_header"
     },
     {
-      "type": "varchar(16)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "external_system_code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_purchase_invoice_header"
-    },
-    {
       "type": "uuid",
       "typeSchema": null,
       "notNull": true,
@@ -2135,6 +2123,162 @@
       "table": "business_partner_portal_purchase_invoice_header"
     },
     {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "legal_entity_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "fiscal_position_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_legal_name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(64)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_tin",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_address_line_1",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_address_line_2",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(128)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_city",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(64)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_postal_code",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(128)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_province",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "char(2)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "supplier_country_code",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(255)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "legal_entity_legal_name",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(64)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "legal_entity_tin",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
       "type": "date",
       "typeSchema": null,
       "notNull": true,
@@ -2143,6 +2287,19 @@
       "generated": null,
       "identity": null,
       "name": "invoice_date",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "registration_date",
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_header"
@@ -2256,10 +2413,36 @@
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
-      "default": "'USD'",
+      "default": null,
       "generated": null,
       "identity": null,
       "name": "currency_code",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "varchar(128)",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "payment_method_label",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "payment_method_id",
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_header"
@@ -2299,6 +2482,19 @@
       "generated": null,
       "identity": null,
       "name": "approval_notes",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "meta",
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_header"
@@ -2597,531 +2793,6 @@
       "entityType": "columns",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_position"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": {
-        "type": "byDefault",
-        "name": "business_partner_portal_sales_invoice_header_row_id_seq",
-        "increment": "1",
-        "startWith": "1",
-        "minValue": "1",
-        "maxValue": "9223372036854775807",
-        "cache": 1,
-        "cycle": false
-      },
-      "name": "row_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "varchar(64)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "invoice_number",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "varchar(64)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "external_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "varchar(16)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "external_system_code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "business_partner_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "date",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "invoice_date",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "date",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "due_date",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "varchar",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'DRAFT'",
-      "generated": null,
-      "identity": null,
-      "name": "status",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "subtotal",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "tax_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "discount_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "total_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "paid_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "char(3)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'USD'",
-      "generated": null,
-      "identity": null,
-      "name": "currency_code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "payment_term_days",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "notes",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "customer_notes",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "bigint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": {
-        "type": "byDefault",
-        "name": "business_partner_portal_sales_invoice_position_row_id_seq",
-        "increment": "1",
-        "startWith": "1",
-        "minValue": "1",
-        "maxValue": "9223372036854775807",
-        "cache": 1,
-        "cycle": false
-      },
-      "name": "row_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "uuid",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "sales_invoice_header_id",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "smallint",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "position_number",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "varchar(510)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "description",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "varchar(64)",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "product_code",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(10,4)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'1'",
-      "generated": null,
-      "identity": null,
-      "name": "quantity",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "unit_price",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(5,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "discount_percent",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "discount_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(5,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "tax_percent",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "tax_amount",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "subtotal",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "numeric(12,2)",
-      "typeSchema": null,
-      "notNull": true,
-      "dimensions": 0,
-      "default": "'0'",
-      "generated": null,
-      "identity": null,
-      "name": "position_total",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "text",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "notes",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "created_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "updated_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "type": "timestamp with time zone",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "deleted_at",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
     },
     {
       "type": "uuid",
@@ -13630,10 +13301,10 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_pay_coll_mode_row_id",
+      "name": "bpp_partner_payment_method_row_id",
       "entityType": "indexes",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "nameExplicit": true,
@@ -13651,16 +13322,16 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_pay_coll_mode_bp_id",
+      "name": "bpp_partner_payment_method_bp_id",
       "entityType": "indexes",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "nameExplicit": true,
       "columns": [
         {
-          "value": "payment_mode_id",
+          "value": "payment_method_id",
           "isExpression": false,
           "asc": true,
           "nullsFirst": false,
@@ -13672,10 +13343,10 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_pay_coll_mode_payment_mode_id",
+      "name": "bpp_partner_payment_method_payment_method_id",
       "entityType": "indexes",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode"
+      "table": "business_partner_portal_partner_payment_method"
     },
     {
       "nameExplicit": true,
@@ -13693,10 +13364,10 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_payment_mode_row_id",
+      "name": "bpp_payment_method_row_id",
       "entityType": "indexes",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "nameExplicit": true,
@@ -13714,10 +13385,10 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_payment_mode_external_id",
+      "name": "bpp_payment_method_external_id",
       "entityType": "indexes",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "nameExplicit": true,
@@ -13735,10 +13406,10 @@
       "with": "",
       "method": "btree",
       "concurrently": false,
-      "name": "bpp_payment_mode_code",
+      "name": "bpp_payment_method_code",
       "entityType": "indexes",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode"
+      "table": "business_partner_portal_payment_method"
     },
     {
       "nameExplicit": true,
@@ -13849,6 +13520,48 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "legal_entity_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "bpp_pur_inv_hdr_legal_entity_id",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "fiscal_position_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "bpp_pur_inv_hdr_fiscal_position_id",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "invoice_date",
           "isExpression": false,
           "asc": true,
@@ -13925,6 +13638,27 @@
       "method": "btree",
       "concurrently": false,
       "name": "bpp_pur_inv_hdr_total_amount",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "business_partner_portal_purchase_invoice_header"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "payment_method_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "bpp_pur_inv_hdr_payment_method_id",
       "entityType": "indexes",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_header"
@@ -14012,237 +13746,6 @@
       "entityType": "indexes",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_position"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "row_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sal_inv_hdr_row_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "invoice_number",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sales_inv_hdr_inv_number",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "external_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sal_inv_hdr_external_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "business_partner_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sales_inv_hdr_bp_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "invoice_date",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sales_inv_hdr_inv_date",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "due_date",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sal_inv_hdr_due_date",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "status",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sal_inv_hdr_status",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "total_amount",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sales_inv_hdr_total_amount",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "row_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sal_inv_pos_row_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "sales_invoice_header_id",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sales_inv_pos_hdr_id",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
-    },
-    {
-      "nameExplicit": true,
-      "columns": [
-        {
-          "value": "product_code",
-          "isExpression": false,
-          "asc": true,
-          "nullsFirst": false,
-          "opclass": null
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "with": "",
-      "method": "btree",
-      "concurrently": false,
-      "name": "bpp_sales_inv_pos_prod_code",
-      "entityType": "indexes",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position"
     },
     {
       "nameExplicit": true,
@@ -18714,9 +18217,9 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "business_partner_portal_payment_collection_mode_pkey",
+      "name": "business_partner_portal_partner_payment_method_pkey",
       "schema": "public",
-      "table": "business_partner_portal_payment_collection_mode",
+      "table": "business_partner_portal_partner_payment_method",
       "entityType": "pks"
     },
     {
@@ -18724,9 +18227,9 @@
         "id"
       ],
       "nameExplicit": false,
-      "name": "business_partner_portal_payment_mode_pkey",
+      "name": "business_partner_portal_payment_method_pkey",
       "schema": "public",
-      "table": "business_partner_portal_payment_mode",
+      "table": "business_partner_portal_payment_method",
       "entityType": "pks"
     },
     {
@@ -18747,26 +18250,6 @@
       "name": "business_partner_portal_purchase_invoice_position_pkey",
       "schema": "public",
       "table": "business_partner_portal_purchase_invoice_position",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "business_partner_portal_sales_invoice_header_pkey",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_header",
-      "entityType": "pks"
-    },
-    {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "business_partner_portal_sales_invoice_position_pkey",
-      "schema": "public",
-      "table": "business_partner_portal_sales_invoice_position",
       "entityType": "pks"
     },
     {
