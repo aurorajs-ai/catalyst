@@ -210,14 +210,14 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Payment method text as printed on the invoice (e.g., "Transferencia bancaria"). Always valued, whether or not it matches an entry of the payment-method catalog. paymentMethodId holds the catalog entry when the label matches one.',
+      'Payment method text as printed on the invoice (e.g., "Transferencia bancaria"), whether or not it matches an entry of the payment-method catalog. NULL when the invoice shows no payment method or the extraction does not detect it. paymentMethodId holds the catalog entry when the label matches one.',
   })
   paymentMethodLabel?: string;
 
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the schema cannot declare that filter on the relation select, so it is a rule of the data, not enforced by the form. NULL when the label does not match any catalog entry.',
+      'Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the schema cannot declare that filter on the relation select, so it is a rule of the data, not enforced by the form. NULL when the label is NULL or does not match any catalog entry.',
     example: 'f1eb7239-ed91-5383-adee-8a79eb733527',
   })
   paymentMethodId?: string;

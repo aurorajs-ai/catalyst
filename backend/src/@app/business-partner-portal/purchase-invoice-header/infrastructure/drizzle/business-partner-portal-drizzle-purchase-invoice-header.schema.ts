@@ -50,7 +50,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderTable = pgTable(
     totalAmount: numeric('total_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     paidAmount: numeric('paid_amount', { precision: 12, scale: 2 }).notNull().default('0'),
     currencyCode: char('currency_code', { length: 3 }).notNull(),
-    paymentMethodLabel: varchar('payment_method_label', { length: 128 }).notNull(),
+    paymentMethodLabel: varchar('payment_method_label', { length: 128 }),
     paymentMethodId: uuid('payment_method_id'),
     paymentTermDays: smallint('payment_term_days'),
     notes: text('notes'),

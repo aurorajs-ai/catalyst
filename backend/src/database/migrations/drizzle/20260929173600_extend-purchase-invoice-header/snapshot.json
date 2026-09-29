@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "b797b7e2-25ce-41c1-a82a-c7efe16217c5",
+  "id": "3d0c464d-9f67-42a5-86d5-f9ff1b006bbc",
   "prevIds": [
     "13593152-3778-4aac-bd8a-728b8bba5abe"
   ],
@@ -2388,7 +2388,7 @@
     {
       "type": "varchar(128)",
       "typeSchema": null,
-      "notNull": true,
+      "notNull": false,
       "dimensions": 0,
       "default": null,
       "generated": null,

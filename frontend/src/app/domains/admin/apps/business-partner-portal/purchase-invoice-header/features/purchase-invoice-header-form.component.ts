@@ -562,16 +562,9 @@ import {
         <hlm-field class="col-span-12 md:col-span-12">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.purchase-invoice-header.PaymentMethodLabel') }}
-            <span
-              aria-hidden="true"
-              class="text-muted-foreground/70 align-top text-xs"
-            >
-              *
-            </span>
           </label>
           <input
             id="paymentMethodLabel"
-            aria-required="true"
             [formField]="signalForm.paymentMethodLabel"
             hlmInput
           />
@@ -786,7 +779,6 @@ export class PurchaseInvoiceHeaderFormComponent {
     required(path.currencyCode);
     minLength(path.currencyCode, 3);
     maxLength(path.currencyCode, 3);
-    required(path.paymentMethodLabel);
     maxLength(path.paymentMethodLabel, 128);
   });
 
