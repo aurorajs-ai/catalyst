@@ -48,7 +48,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **15 tables, 23
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **16 tables, 25
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -110,7 +110,10 @@ const CROSS_BC_INVENTORY: {
     tableKey: 'reportingReportFavorite',
   },
   {
-    crossBc: [{ label: 'tenant', targetKey: 'iamTenant' }],
+    crossBc: [
+      { label: 'tenant', targetKey: 'iamTenant' },
+      { label: 'purchasesFiscalPosition', targetKey: 'fiscalPosition' },
+    ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalBusinessPartner,
     tableKey: 'businessPartnerPortalBusinessPartner',
   },
@@ -121,6 +124,11 @@ const CROSS_BC_INVENTORY: {
     ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalPartnerContact,
     tableKey: 'businessPartnerPortalPartnerContact',
+  },
+  {
+    crossBc: [{ label: 'fiscalPosition', targetKey: 'fiscalPosition' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceHeader,
+    tableKey: 'businessPartnerPortalPurchaseInvoiceHeader',
   },
   {
     crossBc: [{ label: 'tenant', targetKey: 'iamTenant' }],
@@ -252,12 +260,16 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // (add-fiscal-bounded-context, owner-approved scope addition, design.md D10):
   // the optional tax territory for IGIC/IPSI/regional-VAT taxes that share
   // their country's code with the mainland. Both are declarative cross-BC
-  // relations (HR-BRIDGES-002 exceptions E1/E2). The count is pinned so a
+  // relations (HR-BRIDGES-002 exceptions E1/E2). 23 -> 25 across 15 -> 16
+  // tables adds `businessPartnerPortalBusinessPartner.purchasesFiscalPosition
+  // -> fiscalPosition` (T-210, declared in the YAML but never inventoried
+  // here) and `businessPartnerPortalPurchaseInvoiceHeader.fiscalPosition ->
+  // fiscalPosition` (T-125). The count is pinned so a
   // FURTHER change has to be deliberate, not so it can never move.
-  it('pins the TOTAL cross-BC entry count at 23 across 15 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(15);
+  it('pins the TOTAL cross-BC entry count at 25 across 16 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(16);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(23);
+    expect(totalEntries).toBe(25);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries
