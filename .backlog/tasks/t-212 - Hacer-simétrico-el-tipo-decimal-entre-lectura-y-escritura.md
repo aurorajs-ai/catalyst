@@ -4,7 +4,7 @@ title: Hacer simétrico el tipo decimal entre lectura y escritura
 status: In Progress
 assignee: []
 created_date: '2026-09-28 16:21'
-updated_date: '2026-09-29 05:56'
+updated_date: '2026-09-29 06:01'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -73,4 +73,6 @@ Evidencia de los criterios (2026-09-29, commit b2de80eb5 en task/T-212):
 Tests: core-back decimal 31/31, type-handlers 318/318, cli 3436/3436, e2e custom-field 69/69, front data-table 100 y capture-form 80. judgment-day APROBADO + /code-review high.
 
 PR abierto: https://github.com/avvale/aurora-catalyst/pull/348 (rama task/T-212).
+
+CI (db:check) falló por migraciones no conmutativas: main recibió 20260928180901 y 20260928210730 después de crear la rama. Rebase sobre origin/main y migración regenerada como 20260929055941_narrow-coordinate-precision (mismas 8 ALTER). Commit e3e47bf6c. La BD de desarrollo conserva la fila huérfana 20260928202212 con las columnas ya en 9,7/10,7; tras el merge, 20260929055941 ejecuta un ALTER sin efecto.
 <!-- SECTION:NOTES:END -->
