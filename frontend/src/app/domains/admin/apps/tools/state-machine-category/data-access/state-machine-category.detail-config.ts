@@ -1,0 +1,11 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/state-machine-category.aurora.yaml
+ */
+import { findByIdQuery, updateByIdMutation } from './state-machine-category.graphql';
+
+export const STATE_MACHINE_CATEGORY_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationUpdateObject: updateByIdMutation,
+} as const;

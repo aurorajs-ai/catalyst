@@ -1,0 +1,155 @@
+/**
+ * Supplier-side adapter for the `IToolsStateMachineRegistrar` port (add-configurable-state-machine,
+ * design.md D4). Zero-leak variant: registered in `ToolsModule.providers`, so it injects the
+ * generated services intra-module without exporting them.
+ *
+ * Ensure versus seed-once, all inside ONE transaction:
+ * - the machine, each declared category and each declared minimum state are found by code and
+ *   created when missing, on every boot. An existing row is never updated (this adapter injects no
+ *   update service on purpose): label, name, color and sort are client-owned once the row exists;
+ * - `initialConfiguration` and the declared initial flag are written only on the boot that creates
+ *   the machine, so a client-deleted seeded state is never resurrected and a minimum state added to
+ *   the declaration later is created not initial (the machine already has its one initial state).
+ *
+ * Writes go through the generated create SERVICES, not the handlers: `isMinimum` is `readOnly`,
+ * which handler sanitization rejects, and the machine and category API create is excluded.
+ */
+import {
+  ToolsCreateStateMachineCategoryService,
+  ToolsGetStateMachineCategoriesService,
+} from '@app/tools/state-machine-category/index.js';
+import {
+  ToolsCreateStateMachineMachineService,
+  ToolsFindStateMachineMachineService,
+} from '@app/tools/state-machine-machine/index.js';
+import {
+  ToolsCreateStateMachineStateService,
+  ToolsGetStateMachineStatesService,
+} from '@app/tools/state-machine-state/index.js';
+import { ToolsCreateStateMachineTransitionService } from '@app/tools/state-machine-transition/index.js';
+import {
+  DRIZZLE_CONNECTION,
+  HandlerMeta,
+  uuid,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+import type { IToolsStateMachineRegistrar, ToolsStateMachineDeclaration } from '../ports/index.js';
+import { assertValidToolsStateMachineDeclaration } from './tools-state-machine-declaration.validator.js';
+
+@Injectable()
+export class ToolsStateMachineRegistrarAdapter implements IToolsStateMachineRegistrar {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    private readonly db: DrizzleDatabaseLike,
+    private readonly findMachineService: ToolsFindStateMachineMachineService,
+    private readonly getCategoriesService: ToolsGetStateMachineCategoriesService,
+    private readonly getStatesService: ToolsGetStateMachineStatesService,
+    private readonly createMachineService: ToolsCreateStateMachineMachineService,
+    private readonly createCategoryService: ToolsCreateStateMachineCategoryService,
+    private readonly createStateService: ToolsCreateStateMachineStateService,
+    private readonly createTransitionService: ToolsCreateStateMachineTransitionService,
+  ) {}
+
+  async register(declaration: ToolsStateMachineDeclaration): Promise<void> {
+    assertValidToolsStateMachineDeclaration(declaration);
+
+    await this.db.transaction(async (tx) => {
+      const handlerMeta: HandlerMeta = {
+        timezone: process.env.TZ,
+        repositoryOptions: { auditing: null, transaction: tx },
+      };
+      const { entityType } = declaration;
+
+      const existingMachine = await this.findMachineService.main(
+        { where: { entityType: { eq: entityType } } },
+        {},
+        handlerMeta,
+      );
+      const isFirstBoot = !existingMachine;
+      const machineId = existingMachine?.id ?? uuid();
+
+      if (isFirstBoot) {
+        await this.createMachineService.main(
+          { id: machineId, entityType, label: declaration.label },
+          handlerMeta,
+        );
+      }
+
+      const existingCategories = isFirstBoot
+        ? []
+        : await this.getCategoriesService.main(
+            { where: { machineId: { eq: machineId } } },
+            {},
+            handlerMeta,
+          );
+      const categoryIdByCode = new Map(existingCategories.map((c) => [c.code, c.id]));
+
+      for (const category of declaration.categories) {
+        if (categoryIdByCode.has(category.code)) continue;
+
+        const id = uuid();
+        await this.createCategoryService.main(
+          { id, machineId, code: category.code, label: category.label, sort: category.sort },
+          handlerMeta,
+        );
+        categoryIdByCode.set(category.code, id);
+      }
+
+      const existingStates = isFirstBoot
+        ? []
+        : await this.getStatesService.main(
+            { where: { machineId: { eq: machineId } } },
+            {},
+            handlerMeta,
+          );
+      const stateIdByCode = new Map(existingStates.map((s) => [s.code, s.id]));
+
+      const createState = async (
+        state: ToolsStateMachineDeclaration['minimumStates'][number],
+        isMinimum: boolean,
+      ): Promise<void> => {
+        const id = uuid();
+        await this.createStateService.main(
+          {
+            id,
+            machineId,
+            categoryId: categoryIdByCode.get(state.categoryCode)!,
+            code: state.code,
+            name: state.name,
+            color: state.color,
+            sort: state.sort,
+            isMinimum,
+            isInitial: isFirstBoot && Boolean(state.isInitial),
+          },
+          handlerMeta,
+        );
+        stateIdByCode.set(state.code, id);
+      };
+
+      for (const state of declaration.minimumStates) {
+        if (!stateIdByCode.has(state.code)) await createState(state, true);
+      }
+
+      if (!isFirstBoot || !declaration.initialConfiguration) return;
+
+      for (const state of declaration.initialConfiguration.states) {
+        await createState(state, false);
+      }
+
+      for (const transition of declaration.initialConfiguration.transitions) {
+        await this.createTransitionService.main(
+          {
+            id: uuid(),
+            machineId,
+            fromStateId: stateIdByCode.get(transition.fromCode)!,
+            toStateId: stateIdByCode.get(transition.toCode)!,
+            isAutomatic: transition.isAutomatic,
+            roleIds: transition.roleIds,
+          },
+          handlerMeta,
+        );
+      }
+    });
+  }
+}

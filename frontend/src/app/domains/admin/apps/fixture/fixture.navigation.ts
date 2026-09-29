@@ -26,6 +26,13 @@ export const fixtureNavigation: NavItem[] = [
         icon: 'lucidePackage',
         permission: 'fixture.customFieldChild.access',
       },
+      {
+        title: 'StatefulItems',
+        translation: 'navigation.StatefulItems',
+        url: '/fixture/stateful-item',
+        icon: 'lucideWorkflow',
+        permission: 'fixture.statefulItem.access',
+      },
     ],
   },
 ];
