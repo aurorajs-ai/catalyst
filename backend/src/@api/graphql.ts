@@ -726,6 +726,33 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     meta?: Nullable<JSON>;
 }
 
+export interface BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput {
+    id: string;
+    purchaseInvoicePositionId: string;
+    taxId?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    amount?: Nullable<GraphQLFloat>;
+}
+
+export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput {
+    id: string;
+    purchaseInvoicePositionId?: Nullable<string>;
+    taxId?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    amount?: Nullable<GraphQLFloat>;
+}
+
+export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxesInput {
+    id?: Nullable<string>;
+    purchaseInvoicePositionId?: Nullable<string>;
+    taxId?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    amount?: Nullable<GraphQLFloat>;
+}
+
 export interface BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
     id: string;
     purchaseInvoiceHeaderId: string;
@@ -736,12 +763,11 @@ export interface BusinessPartnerPortalCreatePurchaseInvoicePositionInput {
     unitPrice: GraphQLFloat;
     discountPercent: GraphQLFloat;
     discountAmount: GraphQLFloat;
-    taxPercent: GraphQLFloat;
-    taxAmount: GraphQLFloat;
     subtotal: GraphQLFloat;
     positionTotal: GraphQLFloat;
     expenseCategory?: Nullable<GraphQLString>;
     notes?: Nullable<GraphQLString>;
+    meta?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput {
@@ -754,12 +780,11 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput {
     unitPrice?: Nullable<GraphQLFloat>;
     discountPercent?: Nullable<GraphQLFloat>;
     discountAmount?: Nullable<GraphQLFloat>;
-    taxPercent?: Nullable<GraphQLFloat>;
-    taxAmount?: Nullable<GraphQLFloat>;
     subtotal?: Nullable<GraphQLFloat>;
     positionTotal?: Nullable<GraphQLFloat>;
     expenseCategory?: Nullable<GraphQLString>;
     notes?: Nullable<GraphQLString>;
+    meta?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput {
@@ -772,12 +797,11 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoicePositionsInput {
     unitPrice?: Nullable<GraphQLFloat>;
     discountPercent?: Nullable<GraphQLFloat>;
     discountAmount?: Nullable<GraphQLFloat>;
-    taxPercent?: Nullable<GraphQLFloat>;
-    taxAmount?: Nullable<GraphQLFloat>;
     subtotal?: Nullable<GraphQLFloat>;
     positionTotal?: Nullable<GraphQLFloat>;
     expenseCategory?: Nullable<GraphQLString>;
     notes?: Nullable<GraphQLString>;
+    meta?: Nullable<JSON>;
 }
 
 export interface BusinessPartnerPortalCreateSupplierDocumentInput {
@@ -2942,6 +2966,10 @@ export interface IQuery {
     businessPartnerPortalFindPurchaseInvoiceHeaderById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalGetPurchaseInvoiceHeaders(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>[] | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>[]>;
     businessPartnerPortalPaginatePurchaseInvoiceHeaders(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindPurchaseInvoicePositionTax(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
+    businessPartnerPortalFindPurchaseInvoicePositionTaxById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
+    businessPartnerPortalGetPurchaseInvoicePositionTaxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>[] | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>[]>;
+    businessPartnerPortalPaginatePurchaseInvoicePositionTaxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindPurchaseInvoicePosition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePosition> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>>;
     businessPartnerPortalFindPurchaseInvoicePositionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePosition> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>>;
     businessPartnerPortalGetPurchaseInvoicePositions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePosition>[] | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>[]>;
@@ -3285,6 +3313,9 @@ export interface IMutation {
     businessPartnerPortalCreatePurchaseInvoiceHeader(payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalUpdatePurchaseInvoiceHeaderById(payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalCreatePurchaseInvoicePositionTax(payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
+    businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
+    businessPartnerPortalDeletePurchaseInvoicePositionTaxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalCreatePurchaseInvoicePosition(payload: BusinessPartnerPortalCreatePurchaseInvoicePositionInput): Nullable<BusinessPartnerPortalPurchaseInvoicePosition> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>>;
     businessPartnerPortalUpdatePurchaseInvoicePositionById(payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePosition> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>>;
     businessPartnerPortalDeletePurchaseInvoicePositionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePosition> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePosition>>;
@@ -3803,6 +3834,20 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
+export interface BusinessPartnerPortalPurchaseInvoicePositionTax {
+    id: string;
+    rowId: GraphQLInt;
+    purchaseInvoicePositionId: string;
+    purchaseInvoicePosition?: Nullable<BusinessPartnerPortalPurchaseInvoicePosition>;
+    taxId?: Nullable<string>;
+    tax?: Nullable<FiscalTax>;
+    label?: Nullable<GraphQLString>;
+    percentage?: Nullable<GraphQLFloat>;
+    amount?: Nullable<GraphQLFloat>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+}
+
 export interface BusinessPartnerPortalPurchaseInvoicePosition {
     id: string;
     rowId: GraphQLInt;
@@ -3815,12 +3860,12 @@ export interface BusinessPartnerPortalPurchaseInvoicePosition {
     unitPrice: GraphQLFloat;
     discountPercent: GraphQLFloat;
     discountAmount: GraphQLFloat;
-    taxPercent: GraphQLFloat;
-    taxAmount: GraphQLFloat;
     subtotal: GraphQLFloat;
     positionTotal: GraphQLFloat;
     expenseCategory?: Nullable<GraphQLString>;
     notes?: Nullable<GraphQLString>;
+    taxes?: Nullable<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>[]>;
+    meta?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;

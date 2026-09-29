@@ -10,6 +10,7 @@ import { businessPartnerPortalPartnerContactTable } from '@app/business-partner-
 import { businessPartnerPortalPartnerPaymentMethodTable } from '@app/business-partner-portal/partner-payment-method/index.js';
 import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-portal/payment-method/index.js';
 import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header/index.js';
+import { businessPartnerPortalPurchaseInvoicePositionTaxTable } from '@app/business-partner-portal/purchase-invoice-position-tax/index.js';
 import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/index.js';
 import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
 import { defineRelations } from 'drizzle-orm';
@@ -26,6 +27,8 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalLegalEntityContact: businessPartnerPortalLegalEntityContactTable,
   businessPartnerPortalPaymentMethod: businessPartnerPortalPaymentMethodTable,
   businessPartnerPortalPartnerPaymentMethod: businessPartnerPortalPartnerPaymentMethodTable,
+  businessPartnerPortalPurchaseInvoicePositionTax:
+    businessPartnerPortalPurchaseInvoicePositionTaxTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -91,6 +94,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalPurchaseInvoicePosition.purchaseInvoiceHeaderId,
       to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
     }),
+    taxes: r.many.businessPartnerPortalPurchaseInvoicePositionTax({
+      from: r.businessPartnerPortalPurchaseInvoicePosition.id,
+      to: r.businessPartnerPortalPurchaseInvoicePositionTax.purchaseInvoicePositionId,
+    }),
   },
   businessPartnerPortalLegalEntity: {
     contacts: r.many.businessPartnerPortalLegalEntityContact({
@@ -131,6 +138,12 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     paymentMethod: r.one.businessPartnerPortalPaymentMethod({
       from: r.businessPartnerPortalPartnerPaymentMethod.paymentMethodId,
       to: r.businessPartnerPortalPaymentMethod.id,
+    }),
+  },
+  businessPartnerPortalPurchaseInvoicePositionTax: {
+    purchaseInvoicePosition: r.one.businessPartnerPortalPurchaseInvoicePosition({
+      from: r.businessPartnerPortalPurchaseInvoicePositionTax.purchaseInvoicePositionId,
+      to: r.businessPartnerPortalPurchaseInvoicePosition.id,
     }),
   },
 }));

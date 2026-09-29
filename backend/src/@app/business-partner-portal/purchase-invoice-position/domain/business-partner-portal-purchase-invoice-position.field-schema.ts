@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/purchase-invoice-position.aurora.yaml
  */
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
+import { BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema } from '@app/business-partner-portal/purchase-invoice-position-tax/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -71,18 +72,6 @@ export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchem
     decimals: [12, 2],
   },
   {
-    name: 'taxPercent',
-    type: 'decimal',
-    nullable: false,
-    decimals: [5, 2],
-  },
-  {
-    name: 'taxAmount',
-    type: 'decimal',
-    nullable: false,
-    decimals: [12, 2],
-  },
-  {
     name: 'subtotal',
     type: 'decimal',
     nullable: false,
@@ -103,6 +92,17 @@ export const BusinessPartnerPortalPurchaseInvoicePositionFieldSchema: FieldSchem
   {
     name: 'notes',
     type: 'text',
+    nullable: true,
+  },
+  {
+    name: 'taxes',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema,
+  },
+  {
+    name: 'meta',
+    type: 'jsonb',
     nullable: true,
   },
   {

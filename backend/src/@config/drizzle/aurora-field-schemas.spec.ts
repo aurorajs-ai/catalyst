@@ -31,8 +31,8 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 79 registry entries (72 measured on main after the payment-method and sales-invoice
-    // changes, which left the previous pin stale, + the 7 below): 60 base + BusinessPartnerPortalLegalEntity (T-129) +
+    // 80 registry entries (72 measured on main after the payment-method and sales-invoice
+    // changes, which left the previous pin stale, + the 8 below): 60 base + BusinessPartnerPortalLegalEntity (T-129) +
     // the 3 T-180 administrative-area aggregates + the 2 T-163 fixture aggregates
     // (FixtureCustomFieldParent and FixtureCustomFieldChild) + the 2 T-163
     // `hasCustomFields` satellites (FixtureCustomFieldParentCustomFieldValue and
@@ -43,11 +43,12 @@ describe('auroraFieldSchemas', () => {
     // subscribed to notification types) + FiscalTaxGroup, FiscalTax, FiscalPosition,
     // FiscalTaxPosition (add-fiscal-bounded-context, the fiscal catalog) + the 6 state-machine
     // aggregates of `tools` (ToolsStateMachineMachine, Category, State, Transition,
-    // TransitionRole, History — add-configurable-state-machine) + FixtureStatefulItem (its consumer).
+    // TransitionRole, History — add-configurable-state-machine) + FixtureStatefulItem (its consumer)
+    // + BusinessPartnerPortalPurchaseInvoicePositionTax (T-126, the taxes read on an invoice line).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(79);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(80);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {

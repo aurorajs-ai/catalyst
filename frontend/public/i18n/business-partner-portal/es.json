@@ -189,6 +189,7 @@
     "DiscountAmount": "Importe de descuento",
     "DiscountPercent": "Porcentaje de descuento",
     "ExpenseCategory": "Categoría de gasto",
+    "Meta": "Metadatos",
     "NoPurchaseInvoicePositionsFound": "No se encontraron posiciones de factura de compra.",
     "Notes": "Notas",
     "PositionNumber": "Número de posición",
@@ -202,8 +203,7 @@
     "Quantity": "Cantidad",
     "RowId": "ID de fila",
     "Subtotal": "Subtotal",
-    "TaxAmount": "Importe de impuestos",
-    "TaxPercent": "Porcentaje de impuestos",
+    "Taxes": "Impuestos",
     "Title": "Posiciones de factura de compra",
     "UnitPrice": "Precio unitario"
   },
@@ -348,5 +348,20 @@
   "error": {
     "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada.",
     "purchaseInvoicePaymentMethodMustBeOutgoing": "Una factura de compra solo puede usar una forma de pago de salida (la que se usa para pagar a proveedores)."
+  },
+  "purchase-invoice-position-tax": {
+    "Amount": "Importe",
+    "Label": "Texto de la factura",
+    "NoPurchaseInvoicePositionTaxesFound": "No se encontraron impuestos de posición de factura de compra.",
+    "Percentage": "Porcentaje",
+    "PurchaseInvoicePosition": "Posición de factura de compra",
+    "PurchaseInvoicePositionId": "Posición de factura de compra",
+    "PurchaseInvoicePositionTax": "Impuesto de posición de factura de compra",
+    "PurchaseInvoicePositionTaxDetails": "Detalles del impuesto de posición de factura de compra",
+    "PurchaseInvoicePositionTaxDetailsDescription": "Completa la información del impuesto de la posición de factura de compra.",
+    "RowId": "ID de fila",
+    "Tax": "Impuesto",
+    "TaxId": "Impuesto",
+    "Title": "Impuestos de posiciones de factura de compra"
   }
 }
