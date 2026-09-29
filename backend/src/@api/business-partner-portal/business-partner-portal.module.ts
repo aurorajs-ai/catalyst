@@ -60,14 +60,6 @@ import {
   BusinessPartnerPortalPurchaseInvoicePositionApiResolvers,
 } from './purchase-invoice-position/index.js';
 import {
-  BusinessPartnerPortalSalesInvoiceHeaderApiControllers,
-  BusinessPartnerPortalSalesInvoiceHeaderApiResolvers,
-} from './sales-invoice-header/index.js';
-import {
-  BusinessPartnerPortalSalesInvoicePositionApiControllers,
-  BusinessPartnerPortalSalesInvoicePositionApiResolvers,
-} from './sales-invoice-position/index.js';
-import {
   BusinessPartnerPortalSupplierDocumentApiControllers,
   BusinessPartnerPortalSupplierDocumentApiResolvers,
 } from './supplier-document/index.js';
@@ -80,8 +72,6 @@ import {
     ...BusinessPartnerPortalSupplierDocumentApiControllers,
     ...BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers,
     ...BusinessPartnerPortalPurchaseInvoicePositionApiControllers,
-    ...BusinessPartnerPortalSalesInvoiceHeaderApiControllers,
-    ...BusinessPartnerPortalSalesInvoicePositionApiControllers,
     ...BusinessPartnerPortalLegalEntityApiControllers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
     ...BusinessPartnerPortalLegalEntityContactApiControllers,
@@ -102,8 +92,6 @@ import {
     ...BusinessPartnerPortalSupplierDocumentApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoicePositionApiResolvers,
-    ...BusinessPartnerPortalSalesInvoiceHeaderApiResolvers,
-    ...BusinessPartnerPortalSalesInvoicePositionApiResolvers,
     ...BusinessPartnerPortalLegalEntityApiResolvers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiResolvers,
     ...BusinessPartnerPortalLegalEntityContactApiResolvers,

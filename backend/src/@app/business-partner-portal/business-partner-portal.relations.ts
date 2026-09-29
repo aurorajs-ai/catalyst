@@ -11,8 +11,6 @@ import { businessPartnerPortalPartnerPaymentMethodTable } from '@app/business-pa
 import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-portal/payment-method/index.js';
 import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/index.js';
-import { businessPartnerPortalSalesInvoiceHeaderTable } from '@app/business-partner-portal/sales-invoice-header/index.js';
-import { businessPartnerPortalSalesInvoicePositionTable } from '@app/business-partner-portal/sales-invoice-position/index.js';
 import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
 import { defineRelations } from 'drizzle-orm';
 
@@ -22,8 +20,6 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalSupplierDocument: businessPartnerPortalSupplierDocumentTable,
   businessPartnerPortalPurchaseInvoiceHeader: businessPartnerPortalPurchaseInvoiceHeaderTable,
   businessPartnerPortalPurchaseInvoicePosition: businessPartnerPortalPurchaseInvoicePositionTable,
-  businessPartnerPortalSalesInvoiceHeader: businessPartnerPortalSalesInvoiceHeaderTable,
-  businessPartnerPortalSalesInvoicePosition: businessPartnerPortalSalesInvoicePositionTable,
   businessPartnerPortalLegalEntity: businessPartnerPortalLegalEntityTable,
   businessPartnerPortalBusinessPartnerLegalEntity:
     businessPartnerPortalBusinessPartnerLegalEntityTable,
@@ -86,22 +82,6 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
       from: r.businessPartnerPortalPurchaseInvoicePosition.purchaseInvoiceHeaderId,
       to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
-    }),
-  },
-  businessPartnerPortalSalesInvoiceHeader: {
-    businessPartner: r.one.businessPartnerPortalBusinessPartner({
-      from: r.businessPartnerPortalSalesInvoiceHeader.businessPartnerId,
-      to: r.businessPartnerPortalBusinessPartner.id,
-    }),
-    positions: r.many.businessPartnerPortalSalesInvoicePosition({
-      from: r.businessPartnerPortalSalesInvoiceHeader.id,
-      to: r.businessPartnerPortalSalesInvoicePosition.salesInvoiceHeaderId,
-    }),
-  },
-  businessPartnerPortalSalesInvoicePosition: {
-    salesInvoiceHeader: r.one.businessPartnerPortalSalesInvoiceHeader({
-      from: r.businessPartnerPortalSalesInvoicePosition.salesInvoiceHeaderId,
-      to: r.businessPartnerPortalSalesInvoiceHeader.id,
     }),
   },
   businessPartnerPortalLegalEntity: {

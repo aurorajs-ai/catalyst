@@ -50,13 +50,6 @@ export const businessPartnerPortalNavigation: NavItem[] = [
         permission: 'businessPartnerPortal.purchaseInvoiceHeader.access',
       },
       {
-        title: 'SalesInvoiceHeaders',
-        translation: 'navigation.SalesInvoiceHeaders',
-        url: '/business-partner-portal/sales-invoice-header',
-        icon: 'lucideFileText',
-        permission: 'businessPartnerPortal.salesInvoiceHeader.access',
-      },
-      {
         title: 'LegalEntityContacts',
         translation: 'navigation.LegalEntityContacts',
         url: '/business-partner-portal/legal-entity-contact',
