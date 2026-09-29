@@ -31,6 +31,7 @@
     "@apollo/server": "^5.4.0",
     "@as-integrations/express5": "^1.1.2",
     "@aurorajs.dev/core-back": "workspace:*",
+    "@azure-rest/ai-document-intelligence": "^1.1.0",
     "@azure/storage-blob": "^12.27.0",
     "@bull-board/api": "^8.0.1",
     "@nestjs-modules/mailer": "^2.3.7",

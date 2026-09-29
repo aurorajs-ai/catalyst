@@ -1,0 +1,40 @@
+// Structural subset of the Azure `analyzeResult` that the adapter reads. The SDK output
+// types satisfy it, so mapping is field by field with no cast (HR-ACL-001) and the specs
+// can feed reduced literals instead of full SDK payloads.
+export interface BusinessPartnerPortalAzureCurrencyValue {
+  amount: number;
+  currencyCode?: string;
+}
+
+export interface BusinessPartnerPortalAzureField {
+  content?: string;
+  confidence?: number;
+  valueString?: string;
+  valueDate?: string;
+  valueNumber?: number;
+  valueCurrency?: BusinessPartnerPortalAzureCurrencyValue;
+  valueArray?: BusinessPartnerPortalAzureField[];
+  valueObject?: Record<string, BusinessPartnerPortalAzureField>;
+}
+
+export interface BusinessPartnerPortalAzureDocument {
+  fields?: Record<string, BusinessPartnerPortalAzureField>;
+}
+
+export interface BusinessPartnerPortalAzureTableCell {
+  kind?: string;
+  rowIndex: number;
+  columnIndex: number;
+  content: string;
+}
+
+export interface BusinessPartnerPortalAzureTable {
+  columnCount: number;
+  cells: BusinessPartnerPortalAzureTableCell[];
+  boundingRegions?: { pageNumber: number }[];
+}
+
+export interface BusinessPartnerPortalAzureAnalyzeResult {
+  documents?: BusinessPartnerPortalAzureDocument[];
+  tables?: BusinessPartnerPortalAzureTable[];
+}
