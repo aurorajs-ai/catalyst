@@ -59,6 +59,7 @@ import {
   FixtureCustomFieldParentCustomFieldValueFieldSchema,
   FixtureCustomFieldParentFieldSchema,
 } from '@app/fixture/custom-field-parent/domain/index.js';
+import { FixtureStatefulItemFieldSchema } from '@app/fixture/stateful-item/domain/index.js';
 import { HubAppAccountFieldSchema } from '@app/hub/app-account/domain/index.js';
 import { HubAppFieldSchema } from '@app/hub/app/domain/index.js';
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
@@ -106,6 +107,12 @@ import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-optio
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js';
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
+import { ToolsStateMachineCategoryFieldSchema } from '@app/tools/state-machine-category/domain/index.js';
+import { ToolsStateMachineHistoryFieldSchema } from '@app/tools/state-machine-history/domain/index.js';
+import { ToolsStateMachineMachineFieldSchema } from '@app/tools/state-machine-machine/domain/index.js';
+import { ToolsStateMachineStateFieldSchema } from '@app/tools/state-machine-state/domain/index.js';
+import { ToolsStateMachineTransitionRoleFieldSchema } from '@app/tools/state-machine-transition-role/domain/index.js';
+import { ToolsStateMachineTransitionFieldSchema } from '@app/tools/state-machine-transition/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
@@ -187,4 +194,11 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalPartnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethodFieldSchema,
   BusinessPartnerPortalPurchaseInvoicePositionTax:
     BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema,
+  ToolsStateMachineMachine: ToolsStateMachineMachineFieldSchema,
+  ToolsStateMachineCategory: ToolsStateMachineCategoryFieldSchema,
+  ToolsStateMachineState: ToolsStateMachineStateFieldSchema,
+  ToolsStateMachineTransition: ToolsStateMachineTransitionFieldSchema,
+  ToolsStateMachineTransitionRole: ToolsStateMachineTransitionRoleFieldSchema,
+  ToolsStateMachineHistory: ToolsStateMachineHistoryFieldSchema,
+  FixtureStatefulItem: FixtureStatefulItemFieldSchema,
 };

@@ -1,0 +1,19 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/stateful-item.aurora.yaml
+ */
+import { bigint, pgTable, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+
+export const fixtureStatefulItemTable = pgTable(
+  'fixture_stateful_item',
+  {
+    id: uuid('id').primaryKey(),
+    rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
+    code: varchar('code', { length: 64 }).notNull(),
+    stateId: uuid('state_id').notNull(),
+    createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),
+    deletedAt: timestamp('deleted_at', { mode: 'string', withTimezone: true }),
+  },
+  (table) => [uniqueIndex('fixture_stateful_item_row_id').on(table.rowId)],
+);

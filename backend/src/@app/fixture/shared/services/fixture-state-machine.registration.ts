@@ -1,0 +1,66 @@
+/**
+ * Boot registration of the `FixtureStatefulItem` state machine (add-configurable-state-machine,
+ * design.md D8). The declaration exists to exercise every rule of the capability:
+ *
+ * - `RECEIVED` is the initial minimum state; `READY`, `SENT`, `ERROR` and `ARCHIVED` are the other
+ *   minimum states, each in its own category.
+ * - `PENDING_APPROVAL` is configured but no transition targets it: a reserved state that nothing
+ *   can reach.
+ * - `ERROR` to `READY` exists in both modes; `SENT` to `READY` does not, so a stale retry after
+ *   sending is rejected.
+ * - No transition ships with roles: a manual transition is fail-closed until an administrator
+ *   assigns a role through the pivot.
+ */
+import {
+  TOOLS_STATE_MACHINE_REGISTRAR,
+  type IToolsStateMachineRegistrar,
+  type ToolsStateMachineDeclaration,
+} from '@bridges/tools/state-machine/index.js';
+import { Inject, Injectable, type OnApplicationBootstrap } from '@nestjs/common';
+
+export const FIXTURE_STATEFUL_ITEM_ENTITY_TYPE = 'FixtureStatefulItem';
+
+const declaration: ToolsStateMachineDeclaration = {
+  entityType: FIXTURE_STATEFUL_ITEM_ENTITY_TYPE,
+  label: 'Stateful items',
+  categories: [
+    { code: 'ENTRY', label: 'Entry', sort: 1 },
+    { code: 'READY', label: 'Ready', sort: 2 },
+    { code: 'SENT', label: 'Sent', sort: 3 },
+    { code: 'ERROR', label: 'Error', sort: 4 },
+    { code: 'ARCHIVED', label: 'Archived', sort: 5 },
+    { code: 'WAITING', label: 'Waiting', sort: 6 },
+  ],
+  minimumStates: [
+    { code: 'RECEIVED', name: 'Received', categoryCode: 'ENTRY', isInitial: true, sort: 1 },
+    { code: 'READY', name: 'Ready', categoryCode: 'READY', sort: 2 },
+    { code: 'SENT', name: 'Sent', categoryCode: 'SENT', sort: 3 },
+    { code: 'ERROR', name: 'Error', categoryCode: 'ERROR', sort: 4 },
+    { code: 'ARCHIVED', name: 'Archived', categoryCode: 'ARCHIVED', sort: 5 },
+  ],
+  initialConfiguration: {
+    states: [
+      { code: 'PENDING_APPROVAL', name: 'Pending approval', categoryCode: 'WAITING', sort: 6 },
+    ],
+    transitions: [
+      { fromCode: 'RECEIVED', toCode: 'READY', isAutomatic: true },
+      { fromCode: 'READY', toCode: 'SENT', isAutomatic: true },
+      { fromCode: 'READY', toCode: 'ERROR', isAutomatic: true },
+      { fromCode: 'ERROR', toCode: 'READY', isAutomatic: true },
+      { fromCode: 'ERROR', toCode: 'READY', isAutomatic: false },
+      { fromCode: 'SENT', toCode: 'ARCHIVED', isAutomatic: false },
+    ],
+  },
+};
+
+@Injectable()
+export class FixtureStateMachineRegistration implements OnApplicationBootstrap {
+  constructor(
+    @Inject(TOOLS_STATE_MACHINE_REGISTRAR)
+    private readonly registrar: IToolsStateMachineRegistrar,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    await this.registrar.register(declaration);
+  }
+}

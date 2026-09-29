@@ -22,5 +22,15 @@
     "CustomFieldChildDetailsDescription": "Fill in the custom field child information.",
     "NoCustomFieldChildrenFound": "No custom field children found.",
     "Identification": "Identification"
+  },
+  "stateful-item": {
+    "RowId": "RowId",
+    "Code": "Code",
+    "StateId": "StateId",
+    "Title": "StatefulItems",
+    "StatefulItem": "StatefulItem",
+    "StatefulItemDetails": "StatefulItem details",
+    "StatefulItemDetailsDescription": "Fill in the stateful item information.",
+    "NoStatefulItemsFound": "No stateful items found."
   }
 }

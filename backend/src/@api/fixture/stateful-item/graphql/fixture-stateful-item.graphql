@@ -1,0 +1,90 @@
+# @aurora-catalyst-generated
+# @source cliter/fixture/stateful-item.aurora.yaml
+
+type FixtureStatefulItem {
+  """
+  Unique identifier for the fixture item. UUID v4 format, generated automatically on creation. Recorded as the `itemId` of its state machine history rows.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier. Used for internal ordering and as a stable reference in the e2e suite.
+  """
+  rowId: GraphQLInt!
+  """
+  Free-text label of the item, set by the client. Carries no meaning: the fixture only needs something to create and list.
+  """
+  code: GraphQLString!
+  """
+  Current state of the item, a cross-BC relation to tools/state-machine-state. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
+  """
+  stateId: ID!
+  state: ToolsStateMachineState
+  """
+  Timestamp when the item was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input FixtureCreateStatefulItemInput {
+  id: ID!
+  code: GraphQLString!
+}
+
+input FixtureUpdateStatefulItemByIdInput {
+  id: ID!
+  code: GraphQLString
+}
+
+"""
+Payload of the manual transition operation: the item and the state it must move to. The origin
+state is never sent, the handler reads the one stored on the item.
+"""
+input FixtureTransitionStatefulItemInput {
+  id: ID!
+  toStateId: ID!
+}
+
+input FixtureUpdateStatefulItemsInput {
+  id: ID
+  code: GraphQLString
+}
+type Query {
+  fixtureFindStatefulItem(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): FixtureStatefulItem
+
+  fixtureFindStatefulItemById(id: ID, constraint: QueryStatementInput): FixtureStatefulItem
+
+  fixtureGetStatefulItems(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [FixtureStatefulItem]!
+
+  fixturePaginateStatefulItems(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  fixtureCreateStatefulItem(payload: FixtureCreateStatefulItemInput!): FixtureStatefulItem
+
+  fixtureUpdateStatefulItemById(
+    payload: FixtureUpdateStatefulItemByIdInput!
+    constraint: QueryStatementInput
+  ): FixtureStatefulItem
+
+  fixtureDeleteStatefulItemById(id: ID!, constraint: QueryStatementInput): FixtureStatefulItem
+
+  # additionalApis
+  fixtureTransitionStatefulItem(payload: FixtureTransitionStatefulItemInput!): FixtureStatefulItem
+}

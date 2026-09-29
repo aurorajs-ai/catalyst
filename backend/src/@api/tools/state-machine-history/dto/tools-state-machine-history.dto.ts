@@ -1,0 +1,108 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/state-machine-history.aurora.yaml
+ */
+import { ToolsStateMachineMachineDto } from '@api/tools/state-machine-machine/index.js';
+import { ToolsStateMachineStateDto } from '@api/tools/state-machine-state/index.js';
+import { WrapperType } from '@aurorajs.dev/core-back';
+import { ApiProperty } from '@nestjs/swagger';
+
+export class ToolsStateMachineHistoryDto {
+  @ApiProperty({
+    type: String,
+    description:
+      'Unique identifier for the history row. UUID v4 format, generated automatically on creation.',
+  })
+  id: string;
+
+  @ApiProperty({
+    type: Number,
+    description:
+      'Auto-incrementing numeric identifier. Used for efficient sorting and as the tie-breaker when two rows share an instant. Unique across all history records.',
+  })
+  rowId: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the state machine the item belongs to. Identifies which consuming entity the itemId refers to.',
+    example: 'cf3e5c96-8c82-5ced-ac42-7f737b2ab29b',
+  })
+  machineId: string;
+
+  @ApiProperty({
+    type: () => ToolsStateMachineMachineDto,
+    description: 'ToolsStateMachineMachine [input here api field description]',
+  })
+  machine?: WrapperType<ToolsStateMachineMachineDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Identifier of the consumer's row that entered or changed state. A soft reference: it points into the consumer's own table, which the machine cannot know, so it carries no relationship.",
+  })
+  itemId: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the state the item left. NULL on entry, when the item had no previous state. The foreign key keeps a state that appears in history from being deleted.',
+    example: '5029c0f5-fb39-52ae-a09e-ba58224c75a1',
+  })
+  fromStateId?: string;
+
+  @ApiProperty({
+    type: () => ToolsStateMachineStateDto,
+    description: 'ToolsStateMachineState [input here api field description]',
+  })
+  fromState?: WrapperType<ToolsStateMachineStateDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the state the item entered. The foreign key keeps a state that appears in history from being deleted; to retire it, remove its incoming transitions.',
+    example: 'ba8fd5c1-4ded-5335-912e-7155ec9499df',
+  })
+  toStateId: string;
+
+  @ApiProperty({
+    type: () => ToolsStateMachineStateDto,
+    description: 'ToolsStateMachineState [input here api field description]',
+  })
+  toState?: WrapperType<ToolsStateMachineStateDto>;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it.',
+  })
+  accountId?: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'Mode of the movement. False: manual (an account ran it). True: automatic (a consumer job ran it, no account recorded).',
+  })
+  isAutomatic: boolean;
+
+  @ApiProperty({
+    type: String,
+    description:
+      "Instant of the movement. Automatically set when the row is written, which happens in the same transaction as the consumer's state change.",
+  })
+  createdAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Timestamp of the last update. History is append-only, so it always equals createdAt. Kept for schema consistency.',
+  })
+  updatedAt?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Legacy soft delete timestamp kept for schema consistency. History rows are never deleted and no code reads or writes this column.',
+  })
+  deletedAt?: string;
+}

@@ -97,4 +97,43 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion fixture.customFieldChild */
+
+  /* #region fixture.statefulItem */
+  {
+    id: '96c3221c-fae4-578f-855e-7c1ff6765324',
+    name: 'fixture.statefulItem.access',
+    boundedContextId: '32472364-cc0c-5fb6-8a05-85930146b794',
+    roleIds: [],
+  },
+  {
+    id: 'eeeb462b-f3b8-53d5-bb10-90beb549f640',
+    name: 'fixture.statefulItem.get',
+    boundedContextId: '32472364-cc0c-5fb6-8a05-85930146b794',
+    roleIds: [],
+  },
+  {
+    id: 'e749ad32-dd43-52f1-84fa-0d26a61542d0',
+    name: 'fixture.statefulItem.create',
+    boundedContextId: '32472364-cc0c-5fb6-8a05-85930146b794',
+    roleIds: [],
+  },
+  {
+    id: '4554f57b-9053-5f74-be61-585cfc4eff6e',
+    name: 'fixture.statefulItem.update',
+    boundedContextId: '32472364-cc0c-5fb6-8a05-85930146b794',
+    roleIds: [],
+  },
+  {
+    id: 'b2bf4ba8-bf45-5110-ac84-834769453fbd',
+    name: 'fixture.statefulItem.upsert',
+    boundedContextId: '32472364-cc0c-5fb6-8a05-85930146b794',
+    roleIds: [],
+  },
+  {
+    id: '84e1d87d-8ad9-5710-9b4f-d3228178c1d2',
+    name: 'fixture.statefulItem.delete',
+    boundedContextId: '32472364-cc0c-5fb6-8a05-85930146b794',
+    roleIds: [],
+  },
+  /* #endregion fixture.statefulItem */
 ];
