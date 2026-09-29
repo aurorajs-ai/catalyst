@@ -3,10 +3,10 @@ id: T-221
 title: >-
   Separar en el generador la exclusión del alta en la API y en la pantalla de la
   del servicio de creación interno
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-29 18:16'
-updated_date: '2026-09-29 18:16'
+updated_date: '2026-09-29 21:37'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
