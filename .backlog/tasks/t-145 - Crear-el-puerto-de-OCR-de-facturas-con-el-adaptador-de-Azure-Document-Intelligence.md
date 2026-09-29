@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-29 14:27'
+updated_date: '2026-09-29 16:23'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -52,3 +52,11 @@ Test command: pnpm --filter aurora-back test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Guarda de aislamiento del SDK (tarea 3.2): se expuso a proposito el submodulo azure en shared/index.ts y la spec business-partner-portal-azure-sdk-isolation fallo en el test del barrel shared; se restauro y volvio a verde (2 de 2).
+
+Security review (AC5, tarea 11.1, 2026-09-29, contexto limpio sobre dee548470): sin vulnerabilidades confirmadas. Revisado: fuga de clave o endpoint en errores (solo nombres de variable, con tests en ambos sentidos), sin logs nuevos, rawResponse sin cabeceras, fixtures ficticios, solo se envian los bytes y queryFields, dependencia oficial de Microsoft con 3 transitivas con hash. Riesgo aceptado: un endpoint http enviaria la clave en claro, pero el valor solo lo fija el operador en el env cifrado con SOPS.
+<!-- SECTION:NOTES:END -->
