@@ -270,7 +270,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 | Partial Payment      | PARTIALLY_PAID          |
 | Overdue (calculated) | OVERDUE                 |
 | Cancelled/Reversed   | CANCELLED               |
-| Credit Memo Applied  | REFUNDED             | REFUNDED                |
+| Credit Memo Applied  | REFUNDED                |
 
 ### Standalone vs Integrated Mode
 
