@@ -21,7 +21,8 @@ import { classes } from '@spartan-ng/helm/utils';
       #autocompleteInput="brnAutocompleteInput"
       [id]="inputId()"
       [placeholder]="placeholder()"
-      [aria-invalid]="ariaInvalidOverride()"
+      [autocomplete]="autocomplete()"
+      [aria-invalid]="ariaInvalidInput()"
       [forceInvalid]="forceInvalid()"
       brnAutocompleteInput
       hlmInputGroupInput
@@ -60,6 +61,8 @@ export class HlmAutocompleteInput {
 
   public readonly placeholder = input<string>('');
 
+  public readonly autocomplete = input<string>('off');
+
   public readonly showSearch = input<boolean, BooleanInput>(true, { transform: booleanAttribute });
   public readonly showClear = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
 
@@ -69,7 +72,7 @@ export class HlmAutocompleteInput {
   });
 
   /** Manual override for aria-invalid. When not set, auto-detects from the parent autocomplete error state. */
-  public readonly ariaInvalidOverride = input<boolean | undefined, BooleanInput>(undefined, {
+  public readonly ariaInvalidInput = input<boolean | undefined, BooleanInput>(undefined, {
     transform: (v: BooleanInput) => (v === '' || v === undefined ? undefined : booleanAttribute(v)),
     alias: 'aria-invalid',
   });
