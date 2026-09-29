@@ -1,126 +1,176 @@
 ---
-name: spartan-ng
-description: "Manages Spartan Angular UI components — adding, searching, composing, styling, and debugging. Provides project context, component docs (Brain/Helm APIs), and usage examples. Applies when working with @spartan-ng packages, Brain/Helm components, or any Angular project with Spartan UI installed. Also triggers for 'nx generate @spartan-ng/cli:ui' or Spartan component imports."
+name: spartan
+description: >-
+  Manages spartan/ui, the Angular UI library - adding, composing, fixing, debugging, and styling UI
+  with the Brain (headless primitives) and Helm (styled) layers. Provides project context, component
+  APIs, and usage examples. Applies when working with spartan/ui, @spartan-ng/brain, @spartan-ng/helm,
+  the @spartan-ng/cli generators, or any Angular project with a components.json file. Also triggers
+  for "spartan init", "add a spartan component", or "set up spartan/ui".
 user-invocable: false
-allowed-tools: Bash(npx nx generate @spartan-ng/cli:ui *), Bash(npx nx generate @spartan-ng/cli:init *), Bash(npm install @spartan-ng/*), Bash(pnpm add @spartan-ng/*), Bash(yarn add @spartan-ng/*)
+allowed-tools:
+  - Bash(npx nx g @spartan-ng/cli:*)
+  - Bash(pnpm nx g @spartan-ng/cli:*)
+  - Bash(ng g @spartan-ng/cli:*)
 ---
 
-# Spartan Angular UI
+# spartan/ui
 
-A headless (Brain) + styled (Helm) component library for Angular. Components are installed as npm packages and composed using Angular directives and hostDirectives.
+spartan/ui is an Angular UI library. It uses a **two-layer architecture**:
 
-> **IMPORTANT:** Run Nx generators using the project's package runner. Examples use `npx` but substitute the correct runner for the project.
+- **Brain (`@spartan-ng/brain`)** - accessible, unstyled primitives (Angular directives/components),
+  installed from npm. This is the behavior and accessibility layer.
+- **Helm (`@spartan-ng/helm`)** - the styled layer (Tailwind + class-variance-authority). Helm code
+  is **copied into the user's project** by the CLI so they own and can customize it.
+
+You compose Helm directives/components onto host elements; Helm wires up the matching Brain
+primitive under the hood. Always prefer existing components over hand-written markup.
+
+All CLI commands run through the workspace's runner. Detect it from the project:
+
+- **Nx workspace** (has `nx.json`): `npx nx g @spartan-ng/cli:<generator>` (or `pnpm nx g ...`).
+- **Angular CLI workspace** (has `angular.json`, no `nx.json`): `ng g @spartan-ng/cli:<generator>`.
+
+## Current project context
+
+Before generating any code, gather the project context:
+
+```bash
+npx nx g @spartan-ng/cli:info --json     # Nx
+ng g @spartan-ng/cli:info --json         # Angular CLI
+```
+
+This is read-only and prints JSON with:
+
+- `workspaceType` - `nx` | `angular-cli` (decides which runner to use above).
+- `config.componentsPath` - where Helm components are copied (e.g. `libs/ui`).
+- `config.importAlias` - the import prefix for Helm, default `@spartan-ng/helm`.
+- `config.generateAs` - `library` | `entrypoint` (Nx layout choice).
+- `versions` - Angular, Angular CDK, Tailwind, `@spartan-ng/brain`, `@spartan-ng/cli`.
+- `iconLibrary` - `@ng-icons` when present.
+- `tailwindCssFile` - the global stylesheet that imports the preset.
+- `installedComponents` - components already present (do not re-add these).
+- `availableComponents` - everything the CLI can generate.
+
+If `components.json` does not exist, the project is not set up yet - run `@spartan-ng/cli:init`
+first (it installs dependencies and the theme). `components.json` itself is created when you add the
+first component with `ui` (see `cli.md`).
 
 ## Principles
 
-1. **Use existing components first.** Use `spartan_search` MCP tool before writing custom UI.
-2. **Choose the right layer.** Use Helm for styled components, Brain for headless/custom styling.
-3. **Compose with hostDirectives.** Don't wrap Brain directives manually; use Angular's hostDirectives.
-4. **Use CVA variants and `hlm()`/`classes()`.** Never override component styles with raw Tailwind classes.
-5. **Use semantic color tokens.** `bg-primary`, `text-muted-foreground` — never `bg-blue-500`.
+1. **Use existing components first.** Check `installedComponents`, then `availableComponents`. Find
+   docs via the MCP server (`spartan_components_list` / `spartan_components_get`) or the live docs at
+   `https://www.spartan.ng/components/<name>`. See `mcp.md`.
+2. **Compose, do not reinvent.** Build dashboards, forms, and dialogs from existing Helm + Brain
+   pieces rather than custom markup.
+3. **Use built-in variants before custom styles.** Buttons, badges, alerts, etc. ship `variant` and
+   `size` inputs - use them instead of overriding classes.
+4. **Use semantic colors, never raw values.** `bg-primary text-primary-foreground`, not
+   `bg-blue-500`. See `rules/styling.md`.
 
-## Critical Rules
+## Critical rules
 
-These rules are **always enforced**. Each links to a file with Incorrect/Correct code pairs.
+Read the rule file before doing the related work:
 
-### Brain vs Helm → [brain-helm.md](./rules/brain-helm.md)
+- **`rules/styling.md`** - the `hlm()` util, semantic color tokens, layout-only classes,
+  `gap-*` over `space-*`, `size-*`, dark mode, no manual z-index on overlays.
+- **`rules/forms.md`** - compose forms with `hlmField` (label, control, error, description) and
+  `hlmFieldSet` / `hlmFieldLegend` on native `<fieldset>`/`<legend>`; option sets (2-7 choices) use
+  `hlm-toggle-group`.
+- **`rules/composition.md`** - items belong inside their group; dialogs/sheets need a title;
+  full Card composition; tabs triggers inside `hlm-tabs-list`; avatar always has a fallback;
+  use `Alert`/`Empty`/`Skeleton`/`Badge`/`Separator`/`Spinner` instead of custom markup.
+- **`rules/icons.md`** - icons are `<ng-icon name="lucide...">`; register with `provideIcons`;
+  no manual sizing classes inside components - use the `size` input.
+- **`rules/brain-vs-helm.md`** - the two-layer model (one headless library, Brain, plus the styled
+  Helm layer); when to reach for Brain directly vs Helm, and how composition works via directives.
+- **`cli.md`** - every generator (`init`, `ui`, `ui-theme`, `healthcheck`, `info`, `migrate-*`),
+  with Nx and Angular CLI invocations.
+- **`registry.md`** - the Brain-npm + Helm-copy-in distribution model, `components.json`, and the
+  fixed component catalog (the shipped CLI uses no remote or custom registry).
+- **`customization.md`** - theming via the `hlm-tailwind-preset.css`, CSS variables, the `ui-theme`
+  generator, and extending copied Helm components.
+- **`mcp.md`** - using the `@spartan-ng/mcp` tools, resources, and prompts for discovery.
 
-- **Use Helm when you want styling.** Brain is for custom-styled or headless use cases.
-- **Never mix Brain selectors and Helm selectors** on the same element.
-- **Helm wraps Brain (or CDK) via hostDirectives.** Don't manually apply Brain directives when using Helm.
-- **Both layers use mixed selector patterns.** Brain: mostly `[brnX]` but some `brn-x`. Helm: `[hlmBtn]`, `hlm-dialog-content`, or both `[hlmCard],hlm-card`.
-- **Some Helm components use CDK directly** (DropdownMenu, ContextMenu, Menubar use `@angular/cdk/menu`).
+## Key patterns
 
-### Component Composition → [composition.md](./rules/composition.md)
+```html
+<!-- Buttons: use variant/size inputs, not custom classes -->
+<button hlmBtn variant="destructive" size="lg">Delete</button>
 
-- **Dialog, Sheet, and AlertDialog always need a Title.** For accessibility. Use `class="sr-only"` if visually hidden.
-- **Use full Card composition.** `hlmCardHeader` / `hlmCardTitle` / `hlmCardDescription` / `hlmCardContent` / `hlmCardFooter`.
-- **TabsTrigger inside TabsList.** Never render triggers directly in Tabs.
-- **Avatar needs AvatarFallback.** For when image fails to load.
-- **Use existing components, not custom markup.** Alert for callouts, Separator instead of `<hr>`, Skeleton for loading, Badge instead of styled spans.
+<!-- Icon in a button: ng-icon -->
+<button hlmBtn size="icon" variant="ghost">
+	<ng-icon name="lucideTrash" />
+</button>
 
-### Styling & Tailwind → [styling.md](./rules/styling.md)
+<!-- Loading state: compose a spinner, there is no isLoading input -->
+<button hlmBtn [disabled]="loading()">
+	@if (loading()) {
+	<hlm-spinner />
+	} Save
+</button>
 
-- **Use `hlm()` for inline class merging, `classes()` for host class management.**
-- **No `space-x-*`/`space-y-*`.** Use `flex` with `gap-*`.
-- **Use `size-*` when width and height are equal.**
-- **No manual `dark:` color overrides.** Use semantic tokens.
-- **No manual `z-index` on overlays.** Components handle stacking.
-- **Use CVA variants before className.** `variant="outline"` not custom classes.
+<!-- Layout: gap, not space-* ; size-* when width == height -->
+<div class="flex items-center gap-2">
+	<span hlmBadge variant="secondary">beta</span>
+</div>
+```
 
-### Forms → [forms.md](./rules/forms.md)
+## Component selection
 
-- **Use Angular Reactive Forms.** `FormGroup` + `FormControl`, not template-driven.
-- **Use the HlmField system for form layout.** `HlmField` + `HlmFieldLabel` + `HlmFieldError`.
-- **Use `hlm-field-error` for validation.** Auto-detects state. Not manual `@if` with `text-destructive`.
-- **Use `HlmFieldGroup` for grouping fields**, `HlmFieldSet` + `HlmFieldLegend` for fieldsets.
-- **Use BrnSelect for complex dropdowns, HlmNativeSelect for simple ones.**
-- **Use `hlmTextarea` for textareas** (separate directive, not `hlmInput`).
-
-### Icons → [icons.md](./rules/icons.md)
-
-- **Use `ng-icon` with `hlm` directive.** Not raw SVGs or icon fonts.
-- **No manual sizing on icons inside Spartan components.** Components handle sizing via CSS.
-- **Import from `@ng-icons/*`.** Check which icon set the project uses.
-
-### Angular Directives → [directives.md](./rules/directives.md)
-
-- **Use signals for reactive state.** `input()`, `signal()`, `computed()`, `linkedSignal()`.
-- **Standalone is the default.** Angular 19+ — no need to write `standalone: true`.
-- **Use new control flow syntax.** `@if`, `@for`, `@switch` — not `*ngIf`, `*ngFor`.
-- **Use `inject()` for DI.** Not constructor injection.
-- **OnPush change detection.** All Spartan components use OnPush.
-- **Import patterns:** Brain from `@spartan-ng/brain/{name}`, Helm from `@spartan-ng/helm/{name}`, utils from `@spartan-ng/helm/utils`.
-
-## Component Selection
-
-| Need | Component |
-|------|-----------|
-| Button/action | `hlmBtn` directive on `<button>` |
-| Text input | `hlmInput` directive on `<input>` |
-| Textarea | `hlmTextarea` directive on `<textarea>` |
-| Select dropdown | `BrnSelect` + `HlmSelect*` directives |
-| Native select | `HlmNativeSelect` on `<select>` |
-| Combobox/autocomplete | `BrnCombobox` / `BrnAutocomplete` |
-| Checkbox | `BrnCheckbox` / `HlmCheckbox` |
-| Radio group | `BrnRadioGroup` / `HlmRadioGroup` |
-| Switch/toggle | `BrnSwitch` / `HlmSwitch` |
-| Slider | `BrnSlider` / `HlmSlider` |
-| Form field layout | `HlmField` + `HlmFieldLabel` + `HlmFieldError` |
-| Data display | `HlmTable*`, `HlmBadge`, `HlmAvatar*`, `HlmCarousel*` |
-| Navigation | `HlmSidebar*`, `HlmTabs*`, `HlmBreadcrumb*`, `HlmPagination*` |
-| Dialog (modal) | `BrnDialog` + `HlmDialog*` |
-| Sheet (side panel) | `BrnSheet` + `HlmSheet*` |
-| Alert dialog | `BrnAlertDialog` + `HlmAlertDialog*` |
-| Dropdown menu | `HlmDropdownMenu*` (wraps CDK, no Brain) |
-| Context menu | `HlmContextMenu*` (wraps CDK, no Brain) |
-| Feedback | `HlmAlert*`, `HlmProgress`, `HlmSkeleton`, `HlmSpinner`, `HlmToaster` |
-| Command palette | `BrnCommand` inside `BrnDialog` |
-| Layout | `hlmCard*`, `HlmSeparator`, `BrnAccordion*`, `BrnCollapsible*`, `HlmScrollArea` |
-| Tooltip/info | `BrnTooltip` / `BrnHoverCard` / `BrnPopover` |
-| Empty states | `HlmEmpty*` |
-| Typography | `HlmH1`, `HlmP`, `HlmKbd`, `ng-icon[hlm]` |
+| Need                   | Component(s)                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------- |
+| Action / button        | `button` (`hlmBtn`), `button-group`                                                         |
+| Text/number input      | `input`, `textarea`, `input-otp`, `input-group`, `native-select`                            |
+| Choice input           | `select`, `combobox`, `autocomplete`, `radio-group`, `checkbox`, `switch`, `slider`         |
+| Toggle 2-7 options     | `toggle-group`                                                                              |
+| Form layout/validation | `field`, `label`                                                                            |
+| Data display           | `chart`, `table`, `card`, `badge`, `avatar`, `kbd`, `item`                                  |
+| Navigation             | `sidebar`, `navigation-menu`, `breadcrumb`, `tabs`, `pagination`                            |
+| Overlays               | `dialog`, `sheet`, `alert-dialog`, `popover`, `hover-card`, `tooltip`                       |
+| Menus                  | `dropdown-menu`, `context-menu`, `menubar`, `command`                                       |
+| Feedback               | `sonner` (toasts), `alert`, `progress`, `skeleton`, `spinner`                               |
+| Layout/containers      | `card`, `separator`, `resizable`, `scroll-area`, `accordion`, `collapsible`, `aspect-ratio` |
+| Empty states           | `empty`                                                                                     |
+| Dates                  | `calendar`, `date-picker`                                                                   |
+| Icons                  | `icon` (`@ng-icons`)                                                                        |
+| Typography             | `typography`                                                                                |
 
 ## Workflow
 
-1. **Get project context** — use `spartan_project_info` MCP tool
-2. **Check installed components** — use `spartan_project_components` MCP tool
-3. **Find components** — use `spartan_search` MCP tool
-4. **Get docs and examples** — use `spartan_view` MCP tool
-5. **Check dependencies** — use `spartan_dependencies` MCP tool
-6. **Get source code if needed** — use `spartan_source` MCP tool
-7. **Install** — use `spartan_install_command` MCP tool, then run the command
-8. **Verify installation** — use `spartan_audit` MCP tool
-9. **Review code against rules** — check Brain/Helm usage, composition, styling
+1. **Get context.** Run `@spartan-ng/cli:info --json`. If the project is not set up, run `:init`,
+   then add components with `:ui` (the first `:ui` run creates `components.json`).
+2. **Check what is installed.** Do not re-add anything in `installedComponents`.
+3. **Find the component.** Use the MCP tools or `https://www.spartan.ng/components/<name>` for the
+   API and examples (`mcp.md`). Never guess selectors - confirm them.
+4. **Add it.** `npx nx g @spartan-ng/cli:ui --name=<component>` (Nx) or
+   `ng g @spartan-ng/cli:ui --name=<component>` (Angular CLI). This installs the Brain dependency and
+   copies the Helm code. Omit `--name` to get an interactive multiselect.
+5. **Compose correctly.** Import the `*Imports` const (e.g. `HlmDialogImports`) or the individual
+   classes from the import alias, add them to the standalone component's `imports`, and follow the
+   composition rules.
+6. **Register icons.** Any `<ng-icon>` you use must be passed to `provideIcons(...)` (see
+   `rules/icons.md`).
+7. **Verify.** After bigger changes or upgrades, run `@spartan-ng/cli:healthcheck` to catch
+   deprecated patterns and fix imports.
+8. **Theme/customize.** Edit the copied Helm files and the CSS variables; do not fork Brain.
 
-## Detailed References
+## Quick reference
 
-- [rules/brain-helm.md](./rules/brain-helm.md) — Brain vs Helm layer selection, CDK-based components
-- [rules/composition.md](./rules/composition.md) — Component structure, Dialog/Card/Tabs patterns
-- [rules/styling.md](./rules/styling.md) — Tailwind, CVA, `hlm()`, `classes()`, semantic tokens
-- [rules/forms.md](./rules/forms.md) — HlmField system, Angular Reactive Forms, form controls
-- [rules/icons.md](./rules/icons.md) — ng-icon patterns, icon sizing
-- [rules/directives.md](./rules/directives.md) — Signals, standalone, OnPush, control flow, `inject()`
-- [cli.md](./cli.md) — Nx generators, migration tools
-- [customization.md](./customization.md) — Theming, CSS variables, Spartan Tailwind preset
-- [mcp.md](./mcp.md) — MCP server tools documentation
+```bash
+# Initialize (creates components.json, wires Tailwind + preset)
+npx nx g @spartan-ng/cli:init
+ng g @spartan-ng/cli:init
+
+# Project context as JSON
+npx nx g @spartan-ng/cli:info --json
+
+# Add components (interactive, or pass --name)
+npx nx g @spartan-ng/cli:ui
+npx nx g @spartan-ng/cli:ui --name=dialog
+
+# Generate theme variables
+npx nx g @spartan-ng/cli:ui-theme
+
+# Scan + auto-fix deprecated APIs/imports after an upgrade
+npx nx g @spartan-ng/cli:healthcheck --autoFix
+```

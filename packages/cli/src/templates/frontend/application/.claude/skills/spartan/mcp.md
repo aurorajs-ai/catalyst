@@ -1,76 +1,76 @@
-# Spartan MCP Server
+# Using the spartan MCP server
 
-The MCP server lets AI assistants discover, browse, install, and verify Spartan Angular UI components.
+`@spartan-ng/mcp` is a Model Context Protocol server that exposes spartan's component docs, APIs,
+examples, blocks, and accessibility info (sourced from `https://www.spartan.ng` with a local cache).
+When it is connected, use it for discovery instead of guessing selectors or fetching pages by hand.
 
----
+## Configuration
+
+No install (recommended):
+
+```json
+{
+	"mcpServers": {
+		"spartan-ui": { "command": "npx", "args": ["-y", "@spartan-ng/mcp"] }
+	}
+}
+```
+
+Global install:
+
+```bash
+npm install -g @spartan-ng/mcp
+```
+
+```json
+{
+	"mcpServers": { "spartan-ui": { "command": "spartan-mcp" } }
+}
+```
 
 ## Tools
 
-> **Tip:** MCP tools handle discovery and source code. For project config, use `spartan_project_info`. For installation, use `spartan_install_command` which generates ready-to-run CLI commands.
+Components and analysis:
 
-### Discovery
+- `spartan_components_list` - all components with their docs URLs.
+- `spartan_components_get` - fetch a component page; `extract: "code" | "api"`.
+- `spartan_components_dependencies` - npm/CDK/peer-component dependencies for a component.
+- `spartan_accessibility_check` - ARIA/keyboard/WCAG notes for a component.
 
-- **`spartan_list`** — List all components and blocks. Filter by type (`components`, `blocks`) or block category.
-- **`spartan_search`** — Fuzzy search across components, blocks, and docs. Scope to `components`, `blocks`, `docs`, or `all`.
-- **`spartan_view`** — View detailed component API: Brain directives, Helm components, inputs/outputs, signal models, code examples, install snippets. Sections: `api`, `examples`, `install`, `all`.
-- **`spartan_dependencies`** — Show component dependency graph: direct deps, transitive deps (configurable depth), and reverse dependents.
+Blocks (prebuilt multi-component layouts - `sidebar`, `login`, `signup`, `calendar`):
 
-### Source Code
+- `spartan_blocks_list`, `spartan_blocks_get` (`format: "html" | "text"`), `spartan_blocks_dependencies`.
 
-- **`spartan_source`** — Fetch Brain/Helm TypeScript source from GitHub. Specify `brain`, `helm`, or `both`.
-- **`spartan_block_source`** — Fetch block source code + shared utilities + extracted imports.
+Docs and meta:
 
-### Documentation
+- `spartan_docs_get` - a docs topic (installation, cli, theming, dark-mode, ...);
+  `extract: "none" | "code" | "headings" | "links"`.
+- `spartan_meta` - topics/components/blocks index for autocomplete.
 
-- **`spartan_docs`** — Fetch documentation topics: `installation`, `cli`, `theming`, `dark-mode`, `typography`, `figma`, `changelog`.
+Health and cache:
 
-### Installation
+- `spartan_health_check`, `spartan_health_instructions`, `spartan_health_command`.
+- `spartan_cache_status`, `spartan_cache_clear`, `spartan_cache_rebuild`,
+  `spartan_cache_switch_version`, `spartan_cache_list_versions`.
 
-- **`spartan_install_command`** — Generate `nx generate` or `npm install` commands for one or more components. Auto-detects package manager.
-- **`spartan_audit`** — Post-installation verification: Angular project, Tailwind config, Spartan preset, Brain/Helm pairing, OnPush reminder.
+## Resources
 
-### Project Context
-
-- **`spartan_project_info`** — Detect Angular/Nx project: Angular version, Nx workspace, Tailwind version, installed Spartan packages, package manager, zoneless mode.
-- **`spartan_project_components`** — List installed Brain/Helm packages with missing pair detection.
-
-### Cache & Registry
-
-- **`spartan_cache`** — Check cache status, clear, or trigger rebuild. Shows memory + file stats and GitHub rate limit.
-- **`spartan_registry_refresh`** — Refresh component registry from live Analog API. Reports added/updated/removed components.
-
----
-
-## Workflow
-
-1. Use `spartan_project_info` to understand the project
-2. Use `spartan_search` to find components
-3. Use `spartan_view` to get API details and examples
-4. Use `spartan_dependencies` to check what else is needed
-5. Use `spartan_install_command` to generate install commands
-6. Run the install command
-7. Use `spartan_audit` to verify installation
-
----
-
-## Resources (spartan:// URIs)
-
-| URI | Description |
-|-----|-------------|
-| `spartan://components/list` | All components with Brain/Helm availability |
-| `spartan://blocks/list` | All blocks by category |
-| `spartan://project/info` | Registry metadata |
-| `spartan://component/{name}/api` | Brain & Helm API for a component |
-| `spartan://component/{name}/examples` | Code examples for a component |
-
----
+- `spartan://components/list`
+- `spartan://component/{name}/api`
+- `spartan://component/{name}/examples`
+- `spartan://component/{name}/full`
 
 ## Prompts
 
-| Prompt | Purpose |
-|--------|---------|
-| `spartan-get-started` | Installation + API overview + basic usage for a component |
-| `spartan-compare-layers` | Side-by-side Brain vs Helm comparison |
-| `spartan-implement` | Step-by-step feature implementation guide |
-| `spartan-use-block` | Block integration guide with source fetching |
-| `spartan-migrate` | Version migration guide with generators |
+`spartan-get-started`, `spartan-compare-apis`, `spartan-implement-feature`, `spartan-troubleshoot`,
+`spartan-list-components`.
+
+## Recommended flow
+
+1. `spartan_components_get` with `extract: "api"` to confirm selectors and inputs.
+2. `spartan_components_get` with `extract: "code"` for a working example.
+3. `spartan_components_dependencies` if you need to know what else gets installed.
+4. Then add via the CLI (`@spartan-ng/cli:ui --name=<component>`).
+
+If the MCP server is not connected, fall back to `https://www.spartan.ng/components/<name>` and the
+`@spartan-ng/cli:info --json` output.
