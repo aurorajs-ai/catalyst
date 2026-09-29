@@ -211,9 +211,8 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
   {
     name: 'paymentMethodLabel',
     type: 'varchar',
-    nullable: false,
+    nullable: true,
     maxLength: 128,
-    rules: { minLength: 1 },
   },
   {
     name: 'paymentMethodId',

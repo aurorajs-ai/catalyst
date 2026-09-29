@@ -641,7 +641,7 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode: GraphQLString;
-    paymentMethodLabel: GraphQLString;
+    paymentMethodLabel?: Nullable<GraphQLString>;
     paymentMethodId?: Nullable<string>;
     paymentTermDays?: Nullable<GraphQLInt>;
     notes?: Nullable<GraphQLString>;
@@ -3588,7 +3588,7 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     totalAmount: GraphQLFloat;
     paidAmount: GraphQLFloat;
     currencyCode: GraphQLString;
-    paymentMethodLabel: GraphQLString;
+    paymentMethodLabel?: Nullable<GraphQLString>;
     paymentMethodId?: Nullable<string>;
     paymentMethod?: Nullable<BusinessPartnerPortalPaymentMethod>;
     paymentTermDays?: Nullable<GraphQLInt>;

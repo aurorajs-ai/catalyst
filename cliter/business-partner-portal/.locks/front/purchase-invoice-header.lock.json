@@ -33,7 +33,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-detail.component.ts"
     },
     {
-      "integrity": "sha1:5f950e128c9662c892ef22d3762e7920137700b4",
+      "integrity": "sha1:961095f055ddf3d7cbef0e24366c62de238fa6c0",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/purchase-invoice-header/features/purchase-invoice-header-form.component.ts"
     },
     {

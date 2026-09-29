@@ -11,7 +11,7 @@ ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "suppli
 ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "legal_entity_legal_name" varchar(255);--> statement-breakpoint
 ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "legal_entity_tin" varchar(64);--> statement-breakpoint
 ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "registration_date" date;--> statement-breakpoint
-ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "payment_method_label" varchar(128) NOT NULL;--> statement-breakpoint
+ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "payment_method_label" varchar(128);--> statement-breakpoint
 ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "payment_method_id" uuid;--> statement-breakpoint
 ALTER TABLE "business_partner_portal_purchase_invoice_header" ADD COLUMN "meta" jsonb;--> statement-breakpoint
 ALTER TABLE "business_partner_portal_purchase_invoice_header" DROP COLUMN "external_system_code";--> statement-breakpoint
