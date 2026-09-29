@@ -9,6 +9,9 @@ import {
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
+// #region customizations
+import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// #endregion
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -19,6 +22,9 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly updateByIdService: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService,
     private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
+    // #region customizations
+    private readonly paymentMethodService: BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+    // #endregion
   ) {}
 
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.updated')
@@ -42,6 +48,16 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
         `BusinessPartnerPortalPurchaseInvoiceHeader with id: ${payload.id}, not found`,
       );
     }
+
+    // #region customizations
+    // Only when the payload carries paymentMethodId: an update without it does not re-check.
+    if (payload.paymentMethodId !== undefined) {
+      await this.paymentMethodService.assertPaymentMethodIsOutgoing(
+        payload.paymentMethodId,
+        handlerMeta,
+      );
+    }
+    // #endregion
 
     // HR-PERSISTENCE-001: compute this delta with Obj.diffAtomic, never Obj.diff.
     // Obj.diff recurses into arrays/objects and would emit only the changed

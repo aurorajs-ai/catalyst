@@ -32,16 +32,9 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      "External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP vendor invoice number, Oracle AP document ID). Used for data synchronization, cross-reference queries, and audit trails. Distinct from supplierInvoiceNumber which is the vendor's reference. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations.",
+      "Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup.",
   })
   externalId?: string;
-
-  @ApiProperty({
-    type: String,
-    description:
-      'Code identifying the source system or company in multi-system environments. Allows filtering invoices by origin when integrating with multiple ERPs or company codes (e.g., "SAP_US", "ORACLE_EU", "D365_MX"). NULL indicates local system or single-ERP environment. Used together with externalId for unique identification across federated systems.',
-  })
-  externalSystemCode?: string;
 
   @ApiProperty({
     type: String,
@@ -54,9 +47,102 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
+      'Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. The frozen copy of its fiscal data as printed on the invoice lives in legalEntityLegalName and legalEntityTin; this field stays as the reference to the master record.',
+    example: '30f3bfa2-08d5-5c1b-a4a3-bacace167bbb',
+  })
+  legalEntityId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.',
+    example: '4c621470-d105-5248-9c38-634589aa4ef3',
+  })
+  fiscalPositionId?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Legal name of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.',
+  })
+  supplierLegalName?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Tax identification number of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.',
+  })
+  supplierTin?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'First address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+  })
+  supplierAddressLine1?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Second address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+  })
+  supplierAddressLine2?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'City of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+  })
+  supplierCity?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Postal code of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+  })
+  supplierPostalCode?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Province, state or region of the supplier as printed on the invoice, as free text. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+  })
+  supplierProvince?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.',
+  })
+  supplierCountryCode?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Legal name of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.',
+  })
+  legalEntityLegalName?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Tax identification number of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.',
+  })
+  legalEntityTin?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       "Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms.",
   })
   invoiceDate: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Posting (registration) date of the invoice in the accounting records (PRD F10, "fecha de registro"). Distinct from invoiceDate, the date the supplier issued the invoice, and from receivedDate. NULL until the invoice is registered.',
+  })
+  registrationDate?: string;
 
   @ApiProperty({
     type: String,
@@ -117,9 +203,24 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
   @ApiProperty({
     type: String,
     description:
-      'ISO 4217 currency code for this invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts in this invoice are in this currency. Required field, defaults to USD. Used for currency conversion, multi-currency reporting, and payment processing. Must be a valid, supported currency code. Important for international suppliers and foreign exchange management.',
+      'ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. Required field, no default: it is always taken from the invoice. Must be a valid currency code.',
   })
   currencyCode: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Payment method text as printed on the invoice (e.g., "Transferencia bancaria"), whether or not it matches an entry of the payment-method catalog. NULL when the invoice shows no payment method or the extraction does not detect it. paymentMethodId holds the catalog entry when the label matches one.',
+  })
+  paymentMethodLabel?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the backend rejects any other with a 400 and the form offers only OUTGOING methods. NULL when the label is NULL or does not match any catalog entry.',
+    example: 'f1eb7239-ed91-5383-adee-8a79eb733527',
+  })
+  paymentMethodId?: string;
 
   @ApiProperty({
     type: Number,
@@ -148,4 +249,11 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto {
       'Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).',
   })
   supplierDocument?: WrapperType<BusinessPartnerPortalCreateSupplierDocumentDto>;
+
+  @ApiProperty({
+    type: Object,
+    description:
+      'Fallback plan for non-standard invoice fields that have no dedicated column. No code reads or writes it while custom fields are the active path (see T-165 and T-166). NULL by default.',
+  })
+  meta?: any;
 }

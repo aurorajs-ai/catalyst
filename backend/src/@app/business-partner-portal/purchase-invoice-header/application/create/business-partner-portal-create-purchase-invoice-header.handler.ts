@@ -9,6 +9,9 @@ import {
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderService } from '@app/business-partner-portal/purchase-invoice-header/application/create/business-partner-portal-create-purchase-invoice-header.service.js';
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
+// #region customizations
+import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// #endregion
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -19,6 +22,9 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: BusinessPartnerPortalCreatePurchaseInvoiceHeaderService,
     private readonly findByIdService: BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService,
+    // #region customizations
+    private readonly paymentMethodService: BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+    // #endregion
   ) {}
 
   @EmitEvent('businessPartnerPortal.purchaseInvoiceHeader.created')
@@ -30,6 +36,14 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler {
     payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
     handlerMeta?: HandlerMeta,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
+    // #region customizations
+    // A purchase invoice is paid to the supplier: only an OUTGOING payment method is valid.
+    await this.paymentMethodService.assertPaymentMethodIsOutgoing(
+      payload.paymentMethodId,
+      handlerMeta,
+    );
+    // #endregion
+
     await this.createService.main(payload, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);

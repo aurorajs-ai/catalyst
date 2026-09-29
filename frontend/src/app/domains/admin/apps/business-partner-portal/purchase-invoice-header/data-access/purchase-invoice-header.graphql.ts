@@ -31,7 +31,6 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
     invoiceNumber
     supplierInvoiceNumber
     externalId
-    externalSystemCode
     businessPartnerId
     businessPartner {
       id
@@ -46,7 +45,49 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       phoneSanitized
       meta
     }
+    legalEntityId
+    legalEntity {
+      id
+      rowId
+      code
+      externalId
+      name
+      legalName
+      tin
+      registrationNumber
+      addressLine1
+      addressLine2
+      city
+      postalCode
+      mailboxAddress
+      isConfigurationComplete
+      sendWithUnmatchedTaxes
+      rowAmountTolerance
+      totalAmountTolerance
+      isActive
+      meta
+    }
+    fiscalPositionId
+    fiscalPosition {
+      id
+      rowId
+      code
+      name
+      description
+      isActive
+    }
+    supplierLegalName
+    supplierTin
+    supplierAddressLine1
+    supplierAddressLine2
+    supplierCity
+    supplierPostalCode
+    supplierProvince
+    supplierCountryCode
+    legalEntityLegalName
+    legalEntityTin
     invoiceDate
+    registrationDate
     receivedDate
     dueDate
     status
@@ -56,12 +97,31 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
     totalAmount
     paidAmount
     currencyCode
+    paymentMethodLabel
+    paymentMethodId
+    paymentMethod {
+      id
+      rowId
+      externalId
+      code
+      name
+      description
+      type
+      direction
+      isAccountNumberRequired
+      isRoutingInfoRequired
+      isRecurringSupported
+      sort
+      isActive
+      meta
+    }
     paymentTermDays
     notes
     approvalNotes
     supplierDocument {
       id
       rowId
+      receptionChannel
       documentNumber
       documentType
       status
@@ -88,6 +148,7 @@ export const businessPartnerPortalPurchaseInvoiceHeaderFields: TypedDocumentNode
       rejectionNotes
       isArchived
     }
+    meta
     createdAt
     updatedAt
   }
