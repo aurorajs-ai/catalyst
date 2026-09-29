@@ -12,7 +12,12 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalLegalEntity,
+  type BusinessPartnerPortalPaymentMethod,
+  type BusinessPartnerPortalPurchaseInvoiceHeader,
+  type FiscalPosition,
+} from '@src/src/app/aurora.types';
 import { PURCHASE_INVOICE_HEADER_DETAIL_CONFIG } from '../data-access/purchase-invoice-header.detail-config';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from '../data-access/purchase-invoice-header.list-config';
 import { PurchaseInvoiceHeaderFormComponent } from './purchase-invoice-header-form.component';
@@ -92,6 +97,9 @@ import { resolveSupplierDocumentView } from './purchase-invoice-header-supplier-
               #form
               [initial]="shell.initial()"
               [mode]="mode()"
+              [legalEntityOptions]="legalEntityOptions()"
+              [fiscalPositionOptions]="fiscalPositionOptions()"
+              [paymentMethodOptions]="paymentMethodOptions()"
               (save)="onSave($event)"
               (cancel)="onCancel()"
             />
@@ -176,6 +184,10 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   readonly supplierDocumentView = computed(() => resolveSupplierDocumentView(this.shell.initial()));
   // #endregion
 
+  readonly legalEntityOptions = signal<BusinessPartnerPortalLegalEntity[]>([]);
+  readonly fiscalPositionOptions = signal<FiscalPosition[]>([]);
+  readonly paymentMethodOptions = signal<BusinessPartnerPortalPaymentMethod[]>([]);
+
   // breadcrumb
   private readonly breadcrumb = useBreadcrumbs([
     {
@@ -186,11 +198,21 @@ export default class PurchaseInvoiceHeaderDetailComponent {
   ]);
 
   constructor() {
-    const item = this.route.snapshot.data['item'] as
-      BusinessPartnerPortalPurchaseInvoiceHeader | null | undefined;
-    if (item) {
-      this.shell.setInitial(item);
+    const data = (this.route.snapshot.data['item'] ?? this.route.snapshot.data['init']) as
+      | {
+          item?: BusinessPartnerPortalPurchaseInvoiceHeader | null;
+          legalEntityOptions?: BusinessPartnerPortalLegalEntity[];
+          fiscalPositionOptions?: FiscalPosition[];
+          paymentMethodOptions?: BusinessPartnerPortalPaymentMethod[];
+        }
+      | null
+      | undefined;
+    if (data?.item) {
+      this.shell.setInitial(data.item);
     }
+    this.legalEntityOptions.set(data?.legalEntityOptions ?? []);
+    this.fiscalPositionOptions.set(data?.fiscalPositionOptions ?? []);
+    this.paymentMethodOptions.set(data?.paymentMethodOptions ?? []);
   }
 
   async onSave(value: BusinessPartnerPortalPurchaseInvoiceHeader): Promise<void> {

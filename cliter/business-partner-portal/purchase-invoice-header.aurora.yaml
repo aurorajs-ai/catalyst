@@ -11,7 +11,7 @@ front:
   solidIcon: lucideReceipt
   displayField: invoiceNumber
 description: |
-  Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (supplier) and contains multiple invoice lines. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-line (line items), business-partner (supplier data), partner-payment-method (payment method).
+  Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (supplier), to the legal entity (receiving company) and to a fiscal position from the fiscal bounded context, and contains multiple invoice lines. Carries the payment method as printed on the invoice (label, plus the matching outgoing catalog entry when there is one), the posting date, and a frozen snapshot of the supplier and receiving-company fiscal data as printed on the invoice. Amounts are stored in the currency read from the invoice, without currency conversion. The externalId stores the acknowledgement identifier returned by SAP when the portal sends the invoice through the BTP API. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-position (line items), business-partner (supplier data), legal-entity (receiving company), payment-method (catalog of payment methods), fiscal/position (fiscal position).
 aggregateProperties:
   - name: id
     type: id
@@ -50,13 +50,7 @@ aggregateProperties:
     index: index
     indexName: bpp_pur_inv_hdr_external_id
     description: |
-      External system document identifier. Links this invoice to the source document in the origin ERP (e.g., SAP vendor invoice number, Oracle AP document ID). Used for data synchronization, cross-reference queries, and audit trails. Distinct from supplierInvoiceNumber which is the vendor's reference. NULL indicates standalone invoice not synchronized from external system. Indexed for efficient lookup during synchronization operations.
-  - name: externalSystemCode
-    type: varchar
-    maxLength: 16
-    nullable: true
-    description: |
-      Code identifying the source system or company in multi-system environments. Allows filtering invoices by origin when integrating with multiple ERPs or company codes (e.g., "SAP_US", "ORACLE_EU", "D365_MX"). NULL indicates local system or single-ERP environment. Used together with externalId for unique identification across federated systems.
+      Acknowledgement identifier that SAP returns when the portal sends this invoice through the BTP API (PRD F12). It identifies the invoice in SAP and is used for cross-reference queries and audit trails. Distinct from supplierInvoiceNumber, which is the supplier's own reference. NULL until the invoice has been sent to SAP. Indexed for efficient lookup.
   - name: businessPartnerId
     type: id
     nullable: false
@@ -71,6 +65,98 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Foreign key linking to the business partner (supplier/vendor) who issued this invoice. Required field - every purchase invoice must be associated with a supplier. Used to retrieve supplier information, apply supplier-specific terms, and track supplier payment history. Links to the business-partner module. Partner type should typically be SUPPLIER or VENDOR.
+  - name: legalEntityId
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_pur_inv_hdr_legal_entity_id
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalLegalEntity
+      modulePath: business-partner-portal/legal-entity
+      key: id
+      field: legalEntity
+      avoidConstraint: true
+    widget:
+      type: select
+    description: |
+      Foreign key to the legal entity (receiving company, "sociedad") the invoice is addressed to. NULL when the receiving company is not identified yet. The frozen copy of its fiscal data as printed on the invoice lives in legalEntityLegalName and legalEntityTin; this field stays as the reference to the master record.
+  - name: fiscalPositionId
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_pur_inv_hdr_fiscal_position_id
+    relationship:
+      type: many-to-one
+      aggregateName: FiscalPosition
+      modulePath: fiscal/position
+      key: id
+      field: fiscalPosition
+      avoidConstraint: true
+    widget:
+      type: search-select
+    description: |
+      Fiscal position applied to this invoice, from the fiscal bounded context. It decides the tax treatment of the invoice. Proposed from the supplier default (business-partner.purchasesFiscalPositionId) and editable per invoice. NULL means no fiscal position has been chosen yet. Constraint avoided to prevent circular dependencies across bounded contexts.
+  - name: supplierLegalName
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Legal name of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.
+  - name: supplierTin
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Tax identification number of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. businessPartnerId stays as the reference to the master record. NULL when not captured.
+  - name: supplierAddressLine1
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      First address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  - name: supplierAddressLine2
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Second address line of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  - name: supplierCity
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      City of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  - name: supplierPostalCode
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Postal code of the supplier as printed on the invoice. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  - name: supplierProvince
+    type: varchar
+    maxLength: 128
+    nullable: true
+    description: |
+      Province, state or region of the supplier as printed on the invoice, as free text. Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  - name: supplierCountryCode
+    type: char
+    length: 2
+    nullable: true
+    description: |
+      ISO 3166-1 alpha-2 country code of the supplier as printed on the invoice (e.g., ES, DE, MX). Copy frozen at invoice time, not synchronized with the supplier master. NULL when not captured.
+  - name: legalEntityLegalName
+    type: varchar
+    maxLength: 255
+    nullable: true
+    description: |
+      Legal name of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.
+  - name: legalEntityTin
+    type: varchar
+    maxLength: 64
+    nullable: true
+    description: |
+      Tax identification number of the receiving company as printed on the invoice. Copy frozen at invoice time, not synchronized with the legal entity master. legalEntityId stays as the reference to the master record. NULL when not captured.
   - name: invoiceDate
     type: date
     nullable: false
@@ -78,6 +164,11 @@ aggregateProperties:
     indexName: bpp_pur_inv_hdr_inv_date
     description: |
       Date when the supplier issued their invoice. Used for accounting period classification, aging reports, and legal compliance. Should match the date on the supplier's invoice document. Required field. May differ from the date we received or recorded the invoice. Used as reference point for calculating due dates and payment terms.
+  - name: registrationDate
+    type: date
+    nullable: true
+    description: |
+      Posting (registration) date of the invoice in the accounting records (PRD F10, "fecha de registro"). Distinct from invoiceDate, the date the supplier issued the invoice, and from receivedDate. NULL until the invoice is registered.
   - name: receivedDate
     type: date
     nullable: true
@@ -158,9 +249,30 @@ aggregateProperties:
     type: char
     length: 3
     nullable: false
-    defaultValue: USD
     description: |
-      ISO 4217 currency code for this invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts in this invoice are in this currency. Required field, defaults to USD. Used for currency conversion, multi-currency reporting, and payment processing. Must be a valid, supported currency code. Important for international suppliers and foreign exchange management.
+      ISO 4217 code of the currency read from the invoice (e.g., USD, EUR, GBP, MXN). All monetary amounts of the invoice are stored in this currency; there is no currency conversion. Required field, no default: it is always taken from the invoice. Must be a valid currency code.
+  - name: paymentMethodLabel
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Payment method text as printed on the invoice (e.g., "Transferencia bancaria"). Always valued, whether or not it matches an entry of the payment-method catalog. paymentMethodId holds the catalog entry when the label matches one.
+  - name: paymentMethodId
+    type: id
+    nullable: true
+    index: index
+    indexName: bpp_pur_inv_hdr_payment_method_id
+    relationship:
+      type: many-to-one
+      aggregateName: BusinessPartnerPortalPaymentMethod
+      modulePath: business-partner-portal/payment-method
+      key: id
+      field: paymentMethod
+      avoidConstraint: true
+    widget:
+      type: select
+    description: |
+      Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the schema cannot declare that filter on the relation select, so it is a rule of the data, not enforced by the form. NULL when the label does not match any catalog entry.
   - name: paymentTermDays
     type: smallint
     unsigned: true
@@ -200,6 +312,11 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).
+  - name: meta
+    type: jsonb
+    nullable: true
+    description: |
+      Fallback plan for non-standard invoice fields that have no dedicated column. No code reads or writes it while custom fields are the active path (see T-165 and T-166). NULL by default.
   - name: createdAt
     type: dateTime
     nullable: true

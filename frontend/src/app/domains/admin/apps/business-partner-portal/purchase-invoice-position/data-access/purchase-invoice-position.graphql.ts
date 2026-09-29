@@ -35,8 +35,18 @@ export const businessPartnerPortalPurchaseInvoicePositionFields: TypedDocumentNo
       invoiceNumber
       supplierInvoiceNumber
       externalId
-      externalSystemCode
+      supplierLegalName
+      supplierTin
+      supplierAddressLine1
+      supplierAddressLine2
+      supplierCity
+      supplierPostalCode
+      supplierProvince
+      supplierCountryCode
+      legalEntityLegalName
+      legalEntityTin
       invoiceDate
+      registrationDate
       receivedDate
       dueDate
       status
@@ -46,9 +56,11 @@ export const businessPartnerPortalPurchaseInvoicePositionFields: TypedDocumentNo
       totalAmount
       paidAmount
       currencyCode
+      paymentMethodLabel
       paymentTermDays
       notes
       approvalNotes
+      meta
     }
     positionNumber
     description

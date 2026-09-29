@@ -50,6 +50,7 @@ function makeInvoice(
     invoiceDate: '2024-01-01T00:00:00.000Z',
     invoiceNumber: 'PINV-2024-001',
     paidAmount: 0,
+    paymentMethodLabel: 'Bank transfer',
     status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum.DRAFT,
     subtotal: 0,
     taxAmount: 0,
