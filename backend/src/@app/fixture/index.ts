@@ -11,6 +11,11 @@ import {
   FixtureDrizzleCustomFieldParentI18nRepository,
   FixtureDrizzleCustomFieldParentRepository,
 } from './custom-field-parent/index.js';
+import {
+  FixtureDrizzleStatefulItemRepository,
+  FixtureStatefulItemHandlers,
+  FixtureStatefulItemServices,
+} from './stateful-item/index.js';
 
 /**
  * @aurora-catalyst-generated
@@ -19,10 +24,12 @@ import {
 export const FixtureHandlers = [
   ...FixtureCustomFieldParentHandlers,
   ...FixtureCustomFieldChildHandlers,
+  ...FixtureStatefulItemHandlers,
 ];
 export const FixtureServices = [
   ...FixtureCustomFieldParentServices,
   ...FixtureCustomFieldChildServices,
+  ...FixtureStatefulItemServices,
 ];
 export const FixtureRepositories = [
   FixtureDrizzleCustomFieldParentRepository,
@@ -30,4 +37,5 @@ export const FixtureRepositories = [
   FixtureDrizzleCustomFieldChildRepository,
   FixtureDrizzleCustomFieldParentCustomFieldValueRepository,
   FixtureDrizzleCustomFieldChildCustomFieldValueRepository,
+  FixtureDrizzleStatefulItemRepository,
 ];

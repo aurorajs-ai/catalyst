@@ -1,0 +1,9 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/fixture/stateful-item.aurora.yaml
+ */
+export { FixtureCreateStatefulItemDto } from './fixture-create-stateful-item.dto.js';
+export { FixtureStatefulItemDto } from './fixture-stateful-item.dto.js';
+export { FixtureTransitionStatefulItemDto } from './fixture-transition-stateful-item.dto.js';
+export { FixtureUpdateStatefulItemByIdDto } from './fixture-update-stateful-item-by-id.dto.js';
+export { FixtureUpdateStatefulItemsDto } from './fixture-update-stateful-items.dto.js';
