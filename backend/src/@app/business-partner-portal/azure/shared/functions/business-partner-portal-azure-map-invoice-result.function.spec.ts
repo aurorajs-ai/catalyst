@@ -37,30 +37,30 @@ const fullInvoice = (): BusinessPartnerPortalAzureAnalyzeResult => ({
         DueDate: date('2026-03-03'),
         PaymentTerm: text('Net 30'),
         CurrencyCode: text('EUR'),
-        SubTotal: money(100),
-        TotalTax: money(21),
-        InvoiceTotal: money(121),
+        SubTotal: money(100.455),
+        TotalTax: money(21.0956),
+        InvoiceTotal: money(121.5506),
         Items: {
           valueArray: [
             item({
               Description: text('Fictitious service A'),
               Quantity: { content: '2', valueNumber: 2, confidence: 0.9 },
-              UnitPrice: money(30),
-              Amount: money(60),
+              UnitPrice: money(30.125),
+              Amount: money(60.25),
               TaxRate: text('0%[1]'),
             }),
             item({
               Description: text('Fictitious service B'),
               Quantity: { content: '1', valueNumber: 1, confidence: 0.9 },
-              UnitPrice: money(40),
-              Amount: money(40),
+              UnitPrice: money(40.205),
+              Amount: money(40.205),
             }),
           ],
         },
         TaxDetails: {
           valueArray: [
-            item({ Rate: text('21%'), Amount: money(16) }),
-            item({ Rate: text('10%:'), Amount: money(5) }),
+            item({ Rate: text('21%'), Amount: money(16.125) }),
+            item({ Rate: text('10%:'), Amount: money(5.0125) }),
           ],
         },
       },
@@ -82,9 +82,9 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         dueDate: '2026-03-03',
         paymentTerms: 'Net 30',
         currencyCode: 'EUR',
-        subtotal: 100,
-        totalTax: 21,
-        total: 121,
+        subtotal: 100.455,
+        totalTax: 21.0956,
+        total: 121.5506,
       });
     });
 
@@ -106,7 +106,7 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
 
       expect(header.supplierTaxId).toBeNull();
       expect(header.invoiceNumber).toBe('FCT-0001');
-      expect(header.total).toBe(121);
+      expect(header.total).toBe(121.5506);
     });
 
     it('returns null everywhere, and empty collections, for an empty analysis', () => {
@@ -128,17 +128,26 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
         {
           description: 'Fictitious service A',
           quantity: 2,
-          unitPrice: 30,
-          amount: 60,
+          unitPrice: 30.125,
+          amount: 60.25,
           taxRate: 0,
         },
         {
           description: 'Fictitious service B',
           quantity: 1,
-          unitPrice: 40,
-          amount: 40,
+          unitPrice: 40.205,
+          amount: 40.205,
           taxRate: null,
         },
+      ]);
+    });
+
+    it('keeps every unread line field as null, never a default', () => {
+      const result = fullInvoice();
+      result.documents![0]!.fields!.Items = { valueArray: [item({})] };
+
+      expect(businessPartnerPortalAzureMapInvoiceResult(result, []).lines).toEqual([
+        { description: null, quantity: null, unitPrice: null, amount: null, taxRate: null },
       ]);
     });
   });
@@ -148,8 +157,8 @@ describe('businessPartnerPortalAzureMapInvoiceResult', () => {
       const { taxes } = businessPartnerPortalAzureMapInvoiceResult(fullInvoice(), []);
 
       expect(taxes).toEqual([
-        { rate: 21, taxableAmount: null, taxAmount: 16 },
-        { rate: 10, taxableAmount: null, taxAmount: 5 },
+        { rate: 21, taxableAmount: null, taxAmount: 16.125 },
+        { rate: 10, taxableAmount: null, taxAmount: 5.0125 },
       ]);
     });
 

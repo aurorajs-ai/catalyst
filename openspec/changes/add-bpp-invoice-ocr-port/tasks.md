@@ -45,11 +45,11 @@
 
 ## 10. Spec conformity (fresh context, read-only verifier)
 
-- [ ] 10.1 A READ-ONLY verifier in FRESH context (not the implementer; Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-partner-portal-invoice-ocr/spec.md` and `specs/business-partner-portal-ocr-provider-selection/spec.md`, classifies each as implemented / partial / missing with evidence (file:line and the covering test); ticked boxes here are not evidence. Any partial or missing item goes back to implementation before task 11
+- [x] 10.1 A READ-ONLY verifier in FRESH context (not the implementer; Read/Grep/Glob plus Bash for scoped tests, no edits) walks every requirement and scenario of `specs/business-partner-portal-invoice-ocr/spec.md` and `specs/business-partner-portal-ocr-provider-selection/spec.md`, classifies each as implemented / partial / missing with evidence (file:line and the covering test); ticked boxes here are not evidence. Any partial or missing item goes back to implementation before task 11
 
 ## 11. Security review (fresh context)
 
-- [ ] 11.1 Run `/security-review` over the change's diff in FRESH context, not by the implementer (surface: secrets in env/SOPS, credential handling in error messages and logs, invoice data sent to a third party, new dependency); fix confirmed findings and record the verdict in the T-145 notes (AC#5)
+- [x] 11.1 Run `/security-review` over the change's diff in FRESH context, not by the implementer (surface: secrets in env/SOPS, credential handling in error messages and logs, invoice data sent to a third party, new dependency); fix confirmed findings and record the verdict in the T-145 notes (AC#5)
 
 ## 12. Final verification (fresh context)
 
