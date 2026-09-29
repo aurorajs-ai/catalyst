@@ -1,10 +1,10 @@
 ---
 id: T-216
 title: Renombrar los modos de pago a formas de pago y añadir su dirección
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-28 22:13'
-updated_date: '2026-09-29 08:03'
+updated_date: '2026-09-29 08:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -66,4 +66,24 @@ Files to touch:
 Decisión del propietario 2026-09-29: no hace falta conservar datos. La migración borra las tablas antiguas y crea las nuevas. direction es obligatorio y sin valor por defecto (opción A). Sustituye a la frase de la descripción que pedía renombrar sin perder datos.
 
 Evidencia de criterios (rama task/T-216): 1 seed.ts regiones businessPartnerPortal.paymentMethod y tabla business_partner_portal_payment_method en migration.sql. 2 payment-method.aurora.yaml direction enum INCOMING y OUTGOING nullable false sin defaultValue; columna direction varchar NOT NULL sin DEFAULT. 3 partner-payment-method.aurora.yaml con paymentMethodId; relación partnerPaymentMethods en business-partner.aurora.yaml y relations.ts. 4 migración 20260929070221_replace_payment_mode_with_payment_method con 2 DROP TABLE, 2 CREATE TABLE y 0 RENAME; db:check sin drift. 5 cero ficheros .origin; grep de nombres antiguos fuera de migraciones da 0, espejo del packager incluido. 6 navigation es.json Formas de pago y Formas de pago del partner; la descripción de business-partner no menciona payment terms. Revisión: dos jueces más re-juicio aprobado; code-review medium sin hallazgos nuevos. Tras el despliegue hay que asignar a mano los permisos paymentMethod y partnerPaymentMethod a los roles; los permisos antiguos quedan huérfanos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #350
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 08:11
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
