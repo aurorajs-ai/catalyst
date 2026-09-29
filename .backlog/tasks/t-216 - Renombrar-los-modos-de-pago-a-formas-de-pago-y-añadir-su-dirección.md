@@ -1,10 +1,10 @@
 ---
 id: T-216
 title: Renombrar los modos de pago a formas de pago y añadir su dirección
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-28 22:13'
-updated_date: '2026-09-28 22:13'
+updated_date: '2026-09-29 06:52'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
