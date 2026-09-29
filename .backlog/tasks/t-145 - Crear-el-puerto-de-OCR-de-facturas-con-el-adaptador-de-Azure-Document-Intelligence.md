@@ -3,10 +3,10 @@ id: T-145
 title: >-
   Crear el puerto de OCR de facturas con el adaptador de Azure Document
   Intelligence
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-29 17:28'
+updated_date: '2026-09-29 18:06'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -61,4 +61,24 @@ Guarda de aislamiento del SDK (tarea 3.2): se expuso a proposito el submodulo az
 Security review (AC5, tarea 11.1, 2026-09-29, contexto limpio sobre dee548470): sin vulnerabilidades confirmadas. Revisado: fuga de clave o endpoint en errores (solo nombres de variable, con tests en ambos sentidos), sin logs nuevos, rawResponse sin cabeceras, fixtures ficticios, solo se envian los bytes y queryFields, dependencia oficial de Microsoft con 3 transitivas con hash. Riesgo aceptado: un endpoint http enviaria la clave en claro, pero el valor solo lo fija el operador en el env cifrado con SOPS.
 
 Evidencia de los criterios de aceptacion (rama task/T-145, commits dee548470, c4401673d y 3435a6e34). AC1: el resultado lleva classification, header, lines, taxes, extraFields, tables y rawResponse en backend/src/@app/business-partner-portal/shared/invoice-ocr/business-partner-portal-invoice-ocr.types.ts:56-65; el adaptador lo compone en backend/src/@app/business-partner-portal/azure/infrastructure/business-partner-portal-azure-invoice-ocr.service.ts:72-76; tests en su spec y en business-partner-portal-azure-map-invoice-result.function.spec.ts. AC2: lista generica de nombres, devuelve solo los que traen contenido, sin umbral y en el orden pedido; spec de la conversion lineas 200 y 213; mas de 20 campos falla antes de llamar a Azure (spec del servicio). AC3: el SDK solo se importa dentro de backend/src/@app/business-partner-portal/azure; la guarda backend/src/@app/business-partner-portal/business-partner-portal-azure-sdk-isolation.spec.ts:13 y :17 carga los barrels del BC con el SDK que lanza, y se vio fallar al exponer el adaptador. AC4: backend/src/@config/business-partner-portal/business-partner-portal.providers.ts con useClass fijo, sin leer el entorno; spec providers.spec.ts:39. AC5: credenciales desde variables de entorno cifradas con SOPS, con fallo en cerrado y sin valores en los mensajes (spec de credenciales); security review registrada en estas notas. AC6: todas las specs usan objetos en linea con la forma real medida y datos ficticios; ningun fichero de datos en el repo. Verificacion: 239 tests del BC en verde; judgment-day APROBADO con dos jueces ciegos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #353
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-29 18:06
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
