@@ -143,15 +143,7 @@ function formatCustomFieldCellValue(
             .join(', ')
         : '';
     case 'number':
-      // T-163 fix 2: the wire value is a numeric STRING (GraphQLFloat is a
-      // passthrough scalar over a Postgres `numeric` column). Accept both a
-      // JS number and a numeric string; reject anything else (defensive —
-      // never render "NaN").
-      if (typeof value === 'number') return String(value);
-      if (typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Number(value))) {
-        return value;
-      }
-      return '';
+      return typeof value === 'number' ? String(value) : '';
     default:
       return typeof value === 'string' ? value : '';
   }

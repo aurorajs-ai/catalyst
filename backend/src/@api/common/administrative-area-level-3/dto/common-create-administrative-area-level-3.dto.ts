@@ -68,14 +68,14 @@ export class CommonCreateAdministrativeAreaLevel3Dto {
   @ApiProperty({
     type: Number,
     description:
-      "Geographical latitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations.",
+      "Geographical latitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.",
   })
   latitude?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      "Geographical longitude coordinate of the administrative area's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and distance calculations.",
+      "Geographical longitude coordinate of the administrative area's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and distance calculations.",
   })
   longitude?: number;
 

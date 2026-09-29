@@ -502,6 +502,84 @@ describe('schema-loader', () => {
     });
   });
 
+  describe('decimal precision gate', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-decimal-precision-${Date.now()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    function writeAndLoad(properties: unknown[]): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'common');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'country.aurora.yaml'),
+        YAML.stringify({
+          ...validSchema,
+          aggregateName: 'Country',
+          aggregateProperties: properties,
+          boundedContextName: 'common',
+          moduleName: 'country',
+        }),
+        'utf8',
+      );
+      return loadSchema('common', 'country', tempDir);
+    }
+
+    it('rejects a decimal precision above 15 with an actionable error naming bc/module/property, the declared precision, the maximum, the reason and the remedy', () => {
+      expect(() =>
+        writeAndLoad([{ decimals: [16, 14], name: 'latitude', type: 'decimal' }]),
+      ).to.throw(
+        /common\/country\.latitude.*16.*15.*round-trips.*Remedy: declare a precision of at most 15/s,
+      );
+    });
+
+    it('rejects a decimal precision above 15 nested inside a many-to-many pivot aggregateProperties, scoped to the pivot\'s own bc/module', () => {
+      expect(() =>
+        writeAndLoad([
+          {
+            name: 'tags',
+            relationship: {
+              aggregateName: 'Tag',
+              avoidConstraint: false,
+              field: 'id',
+              modulePath: 'common/tag',
+              pivot: {
+                aggregateName: 'CommonCountryTag',
+                aggregateProperties: [
+                  { name: 'id', type: 'id' },
+                  { decimals: [16, 2], name: 'weight', type: 'decimal' },
+                ],
+                boundedContextName: 'common',
+                moduleName: 'countryTag',
+                moduleNames: 'countryTags',
+              },
+              type: 'many-to-many',
+            },
+            type: 'relationship',
+          },
+        ]),
+      ).to.throw(/common\/countryTag\.weight.*16.*15/s);
+    });
+
+    it('a decimal precision of exactly 15 loads without error', () => {
+      expect(() =>
+        writeAndLoad([{ decimals: [15, 2], name: 'amount', type: 'decimal' }]),
+      ).to.not.throw();
+    });
+
+    it('a decimal with no decimals declared loads without error', () => {
+      expect(() =>
+        writeAndLoad([{ name: 'valueNumber', type: 'decimal' }]),
+      ).to.not.throw();
+    });
+  });
+
   describe('front.gender defaults', () => {
     let tempDir: string;
 

@@ -197,14 +197,7 @@ describe('mergeCustomFieldColumns', () => {
       expect(col.cell(makeInfo(33.33))).toBe('33.33');
     });
 
-    it('renders valueNumber when the wire delivers a numeric STRING (T-163 fix 2 — GraphQLFloat is a passthrough scalar over a Postgres numeric column, e2e observed "33.33")', () => {
-      const col = mergedSynthetic({ definitionId: 'def-2', type: 'number' });
-      const row: FakeRow = { customFieldValues: [{ definitionId: 'def-2', valueNumber: '33.33' }] };
-      expect(col.accessorFn(row)).toBe('33.33');
-      expect(col.cell(makeInfo('33.33'))).toBe('33.33');
-    });
-
-    it('renders empty string for a non-numeric, non-empty valueNumber (defensive — never NaN-string)', () => {
+    it('renders empty string for a non-number valueNumber (defensive — never NaN-string)', () => {
       const col = mergedSynthetic({ definitionId: 'def-2', type: 'number' });
       expect(col.cell(makeInfo('not-a-number'))).toBe('');
     });

@@ -1,5 +1,5 @@
 <%_
-  const step = (it.property.type === 'decimal' || it.property.type === 'float') ? '0.01' : '1';
+  const step = it.mappers.getNumberInputStep(it.property);
   const isRequired = it.property.nullable === false && it.property.type !== 'boolean';
 -%>
 <hlm-field class="<%= it.colSpan %>">

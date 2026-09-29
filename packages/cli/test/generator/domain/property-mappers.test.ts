@@ -11,6 +11,7 @@ import {
   getDtoType,
   getGraphqlType,
   getJavascriptType,
+  getNumberInputStep,
   getPropertyEnumOptions,
   getPropertyName,
   getReferenceKey,
@@ -1018,6 +1019,49 @@ describe('property-mappers', () => {
           targetModulePath: 'iam/role',
         },
       ]);
+    });
+  });
+
+  describe('getNumberInputStep', () => {
+    it('returns 10^-scale as a plain decimal string for decimal with decimals [9, 7]', () => {
+      const prop = makeProperty({ decimals: [9, 7], type: 'decimal' });
+      expect(getNumberInputStep(prop)).to.equal('0.0000001');
+    });
+
+    it('returns 10^-scale as a plain decimal string for decimal with decimals [10, 4]', () => {
+      const prop = makeProperty({ decimals: [10, 4], type: 'decimal' });
+      expect(getNumberInputStep(prop)).to.equal('0.0001');
+    });
+
+    it('returns 0.01 for decimal with decimals [5, 2]', () => {
+      const prop = makeProperty({ decimals: [5, 2], type: 'decimal' });
+      expect(getNumberInputStep(prop)).to.equal('0.01');
+    });
+
+    it('returns 1 for decimal with scale 0', () => {
+      const prop = makeProperty({ decimals: [5, 0], type: 'decimal' });
+      expect(getNumberInputStep(prop)).to.equal('1');
+    });
+
+    it('never emits exponent notation for a large scale', () => {
+      const prop = makeProperty({ decimals: [15, 12], type: 'decimal' });
+      expect(getNumberInputStep(prop)).to.equal('0.000000000001');
+      expect(getNumberInputStep(prop)).to.not.include('e');
+    });
+
+    it('returns 0.01 for decimal with no decimals', () => {
+      const prop = makeProperty({ type: 'decimal' });
+      expect(getNumberInputStep(prop)).to.equal('0.01');
+    });
+
+    it('returns 0.01 for float, regardless of decimals', () => {
+      const prop = makeProperty({ decimals: [10, 4], type: 'float' });
+      expect(getNumberInputStep(prop)).to.equal('0.01');
+    });
+
+    it('returns 1 for int', () => {
+      const prop = makeProperty({ type: 'int' });
+      expect(getNumberInputStep(prop)).to.equal('1');
     });
   });
 });

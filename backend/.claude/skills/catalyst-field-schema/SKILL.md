@@ -149,6 +149,22 @@ write can only ever insert a new row. Non-zero-index payload? Add `payloadIndex:
 object: `@ApplySchema({ schema, operation, payloadIndex: N })` (`@Format` has no `payloadIndex` or
 `operation` — it operates on the return value and knows no write operations).
 
+## What `type: 'decimal'` does at runtime
+
+A `decimal` field is a JavaScript `number` on read AND on write — never a string, on either side of
+the pipeline. Postgres returns a `numeric` column as text (`"21.00"`); on read, `format` converts it
+back to a `number`, and fails loudly (an `Error` naming the field and the received value) on
+anything that is not that plain numeric text, `null`, `undefined`, or an already-finite number.
+Drizzle casts `numeric` to text inside relational JSON aggregation too (`castInJson: castToText` in
+its codecs), so a row loaded through a relation also reaches `format` as text; the number
+pass-through covers a record a handler builds itself, not one read from the database. On write,
+`validate` checks the declared `decimals: [precision, scale]` digit-by-digit: integer digits plus
+fraction digits together against `precision`, and fraction digits alone against `scale` — it does
+NOT check the integer part alone against `precision − scale`. `precision` is capped at 15
+significant digits — the largest count a JS `number` round-trips exactly (text → number → text) —
+and `catalyst generate` rejects a `decimals` entry above that bound at YAML load time, before any
+file is written. Full reference: `TYPE-HANDLERS.md` in `@aurorajs.dev/core-back`.
+
 ## Anti-patterns
 
 1. **Hand-editing `*.field-schema.ts`.** → Edit the YAML's `aggregateProperties` and run

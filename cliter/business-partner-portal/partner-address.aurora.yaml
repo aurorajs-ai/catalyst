@@ -165,19 +165,19 @@ aggregateProperties:
   - name: latitude
     type: decimal
     decimals:
-      - 16
-      - 14
+      - 9
+      - 7
     nullable: true
     description: |
-      Geographic latitude coordinate in decimal degrees format. Range: -90 to +90. NULL indicates coordinates not geocoded. Used for mapping, distance calculations, and location-based services. Example: 40.7128 (New York City). High precision (14 decimals) for accurate positioning. Should be populated through geocoding services when possible.
+      Geographic latitude coordinate in decimal degrees format. Range: -90 to +90. NULL indicates coordinates not geocoded. Used for mapping, distance calculations, and location-based services. Example: 40.7128 (New York City). Precision of 7 decimal places (about 1.1 cm) for accurate positioning. Should be populated through geocoding services when possible.
   - name: longitude
     type: decimal
     decimals:
-      - 17
-      - 14
+      - 10
+      - 7
     nullable: true
     description: |
-      Geographic longitude coordinate in decimal degrees format. Range: -180 to +180. NULL indicates coordinates not geocoded. Used for mapping, distance calculations, and route optimization. Example: -74.0060 (New York City). High precision (14 decimals) for accurate positioning. Should be populated through geocoding services when possible.
+      Geographic longitude coordinate in decimal degrees format. Range: -180 to +180. NULL indicates coordinates not geocoded. Used for mapping, distance calculations, and route optimization. Example: -74.0060 (New York City). Precision of 7 decimal places (about 1.1 cm) for accurate positioning. Should be populated through geocoding services when possible.
   - name: isPrimary
     type: boolean
     nullable: false

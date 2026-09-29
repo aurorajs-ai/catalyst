@@ -713,10 +713,9 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
         definitionId: string;
         valueText: string | null;
-        // `GraphQLFloat` in this codebase's SDL is a custom PASSTHROUGH scalar (same
-        // convention as `GraphQLISODateTime`) — it does not coerce a Postgres `numeric`
-        // string to a JS number, so the wire value stays a string.
-        valueNumber: string | null;
+        // The backend formats a `decimal` custom field to a JS number on read
+        // (`DecimalTypeHandler.format`).
+        valueNumber: number | null;
         valueOptionId: string | null;
         valueOptionIds: string[] | null;
       }[];
@@ -724,7 +723,7 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
 
       const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
       expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Alpha original');
-      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe('33.33'); // rounded to scale: 2
+      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe(33.33); // rounded to scale: 2
       expect(byDef[SELECT_DEF_ID].valueOptionId).toBe(OPTION_A_ID);
       expect(new Set(byDef[MULTI_DEF_ID].valueOptionIds)).toEqual(
         new Set([MULTI_OPTION_A_ID, MULTI_OPTION_B_ID]),
@@ -753,14 +752,14 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       const values = findRes.body.data.fixtureFindCustomFieldParentById.customFieldValues as {
         definitionId: string;
         valueText: string | null;
-        valueNumber: string | null; // passthrough scalar — see the create test above
+        valueNumber: number | null; // formatted to a JS number — see the create test above
         valueOptionId: string | null;
       }[];
       expect(values).toHaveLength(3); // MULTI_DEF_ID row deleted
       const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
       expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Alpha updated');
       expect(byDef[SELECT_DEF_ID].valueOptionId).toBe(OPTION_B_ID);
-      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe('33.33'); // untouched
+      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe(33.33); // untouched
       expect(byDef[MULTI_DEF_ID]).toBeUndefined();
 
       // The resubmitted REQ_TEXT_DEF_ID value updated its OWN row — no duplicate.
@@ -792,14 +791,14 @@ describe('fixture — custom-field capability end to end (e2e)', () => {
       const values = findRes.body.data.fixtureFindCustomFieldChildById.customFieldValues as {
         definitionId: string;
         valueText: string | null;
-        valueNumber: string | null; // passthrough scalar — see the parent create test above
+        valueNumber: number | null; // formatted to a JS number — see the parent create test above
         valueOptionId: string | null;
         valueOptionIds: string[] | null;
       }[];
       expect(values).toHaveLength(4);
       const byDef = Object.fromEntries(values.map((v) => [v.definitionId, v]));
       expect(byDef[REQ_TEXT_DEF_ID].valueText).toBe('Child Alpha original');
-      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe('15.68'); // rounded to scale: 2
+      expect(byDef[NUMBER_DEF_ID].valueNumber).toBe(15.68); // rounded to scale: 2
       expect(byDef[SELECT_DEF_ID].valueOptionId).toBe(OPTION_A_ID);
       expect(byDef[MULTI_DEF_ID].valueOptionIds).toEqual([MULTI_OPTION_A_ID]);
     });
