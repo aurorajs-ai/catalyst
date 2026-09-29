@@ -11,8 +11,8 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService {
 
   /**
    * A purchase invoice is paid to the supplier, so it may only reference an OUTGOING payment
-   * method. The relation has no FK constraint and the form select cannot filter by direction,
-   * so this is the enforcement point.
+   * method. The relation has no FK constraint and the form filter is only UX, so this is the
+   * enforcement point for every API client.
    *
    * - No-op when `paymentMethodId` is null/absent (the label alone is valid).
    * - An id that matches no payment method is rejected with NotFoundException instead of

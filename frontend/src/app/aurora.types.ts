@@ -586,7 +586,7 @@ export type BusinessPartnerPortalPurchaseInvoiceHeader = {
   /** Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). When paidAmount equals totalAmount, status should be PAID. When paidAmount is between 0 and totalAmount, status should be PARTIALLY_PAID. Important for cash flow tracking. */
   paidAmount: Scalars['GraphQLFloat']['output'];
   paymentMethod?: Maybe<BusinessPartnerPortalPaymentMethod>;
-  /** Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the schema cannot declare that filter on the relation select, so it is a rule of the data, not enforced by the form. NULL when the label is NULL or does not match any catalog entry. */
+  /** Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the backend rejects any other with a 400 and the form offers only OUTGOING methods. NULL when the label is NULL or does not match any catalog entry. */
   paymentMethodId?: Maybe<Scalars['ID']['output']>;
   /** Payment method text as printed on the invoice (e.g., "Transferencia bancaria"), whether or not it matches an entry of the payment-method catalog. NULL when the invoice shows no payment method or the extraction does not detect it. paymentMethodId holds the catalog entry when the label matches one. */
   paymentMethodLabel?: Maybe<Scalars['GraphQLString']['output']>;

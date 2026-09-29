@@ -217,7 +217,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto {
   @ApiProperty({
     type: String,
     description:
-      'Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the schema cannot declare that filter on the relation select, so it is a rule of the data, not enforced by the form. NULL when the label is NULL or does not match any catalog entry.',
+      'Foreign key to the payment-method catalog entry matching paymentMethodLabel. Only OUTGOING methods (direction = OUTGOING, the ones used to pay suppliers) are valid; the backend rejects any other with a 400 and the form offers only OUTGOING methods. NULL when the label is NULL or does not match any catalog entry.',
     example: 'f1eb7239-ed91-5383-adee-8a79eb733527',
   })
   paymentMethodId?: string;
