@@ -78,7 +78,7 @@ Angular-specific.
 | `catalyst-data-table-management`    | Define columns, render cells, reactive translations, table infrastructure (TanStack + Spartan)                                                                                                                              | `frontend/.claude/skills/catalyst-data-table-management/SKILL.md`    |
 | `catalyst-form-composer-auditor`    | Compose or audit `*-detail.component.ts` / `*-form.component.ts` components (COMPOSE or AUDIT mode)                                                                                                                         | `frontend/.claude/skills/catalyst-form-composer-auditor/SKILL.md`    |
 | `catalyst-widget-creator`           | Publish a dashboard widget: two-path gate (declarative archetype vs bespoke), `defineStatWidget`/`defineChartWidget`/`defineTableWidget`, `WidgetDataSource`, `provideWidget`, CDN icons, i18n in `dashboard` scope, or declare a per-instance `AuroraWidgetConfigContract` (version, validateConfig, editor, reconfigure). NOT for styling the dashboard grid, tile chrome, spacing, or visual density (`layout-design-system`)         | `frontend/.claude/skills/catalyst-widget-creator/SKILL.md`           |
-| `spartan-ng` | Add, search, compose, style, or debug Spartan UI (Brain/Helm); `@spartan-ng/*` imports, `nx generate @spartan-ng/cli:ui`, or any Angular project with Spartan installed | `frontend/.claude/skills/spartan/SKILL.md` |
+| `spartan` | Add, compose, fix, debug, or style Spartan UI (Brain/Helm); `@spartan-ng/brain`, `@spartan-ng/helm`, the `@spartan-ng/cli` generators, a `components.json` file, or "spartan init" / "add a spartan component" | `frontend/.claude/skills/spartan/SKILL.md` |
 
 ### Data Access
 

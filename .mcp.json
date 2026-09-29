@@ -1,12 +1,11 @@
 {
   "mcpServers": {
-    "spartan-ng-mcp": {
+    "spartan-ui": {
       "command": "npx",
       "args": [
         "-y",
-        "spartan-ng-mcp"
-      ],
-      "directTools": true
+        "@spartan-ng/mcp"
+      ]
     },
     "angular-cli": {
       "command": "npx",
