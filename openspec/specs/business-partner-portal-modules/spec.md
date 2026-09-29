@@ -21,7 +21,7 @@ El esquema `cliter/business-partner-portal/business-partner.aurora.yaml` SHALL N
 - **THEN** ningún artefacto generado (DTOs, GraphQL, modelo, detail del frontend) referencia `partner-address`, y no existe `backend/src/@app/business-partner-portal/partner-address/`
 
 ### Requirement: Módulos backend generados para los 9 aggregates
-El backend SHALL exponer las operaciones CRUD estándar del generador (GraphQL y REST, con guardas `@Auth` por permiso) para `business-partner`, `partner-contact`, `payment-mode`, `payment-collection-mode`, `purchase-invoice-header`, `purchase-invoice-position`, `sales-invoice-header`, `sales-invoice-position` y `supplier-document`, registrados en el wiring estándar del BC (per HR-MODULES-001, sin módulos paralelos).
+El backend SHALL exponer las operaciones CRUD estándar del generador (GraphQL y REST, con guardas `@Auth` por permiso) para `business-partner`, `partner-contact`, `payment-method`, `partner-payment-method`, `purchase-invoice-header`, `purchase-invoice-position`, `sales-invoice-header`, `sales-invoice-position` y `supplier-document`, registrados en el wiring estándar del BC (per HR-MODULES-001, sin módulos paralelos).
 
 #### Scenario: Compilación y arranque con los 9 módulos registrados
 - **WHEN** se ejecuta el build y los tests generados del backend

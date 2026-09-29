@@ -34,8 +34,8 @@ import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-p
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPartnerContactFieldSchema } from '@app/business-partner-portal/partner-contact/domain/index.js';
-import { BusinessPartnerPortalPaymentCollectionModeFieldSchema } from '@app/business-partner-portal/payment-collection-mode/domain/index.js';
-import { BusinessPartnerPortalPaymentModeFieldSchema } from '@app/business-partner-portal/payment-mode/domain/index.js';
+import { BusinessPartnerPortalPartnerPaymentMethodFieldSchema } from '@app/business-partner-portal/partner-payment-method/domain/index.js';
+import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/business-partner-portal/sales-invoice-header/domain/index.js';
@@ -113,8 +113,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalBusinessPartner: BusinessPartnerPortalBusinessPartnerFieldSchema,
   BusinessPartnerPortalLegalEntity: BusinessPartnerPortalLegalEntityFieldSchema,
   BusinessPartnerPortalPartnerContact: BusinessPartnerPortalPartnerContactFieldSchema,
-  BusinessPartnerPortalPaymentCollectionMode: BusinessPartnerPortalPaymentCollectionModeFieldSchema,
-  BusinessPartnerPortalPaymentMode: BusinessPartnerPortalPaymentModeFieldSchema,
   BusinessPartnerPortalPurchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
   BusinessPartnerPortalPurchaseInvoicePosition:
     BusinessPartnerPortalPurchaseInvoicePositionFieldSchema,
@@ -188,4 +186,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   FiscalPosition: FiscalPositionFieldSchema,
   FiscalTax: FiscalTaxFieldSchema,
   FiscalTaxPosition: FiscalTaxPositionFieldSchema,
+  BusinessPartnerPortalPaymentMethod: BusinessPartnerPortalPaymentMethodFieldSchema,
+  BusinessPartnerPortalPartnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethodFieldSchema,
 };

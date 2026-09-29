@@ -57,7 +57,7 @@
       "path": "backend/src/@app/business-partner-portal/business-partner/application/update/business-partner-portal-update-business-partner-by-id.service.ts"
     },
     {
-      "integrity": "sha1:b7ba3e98ad3ab3fed2e05f7133b4cfeee00ed593",
+      "integrity": "sha1:19fa17b29fb0de5d2ee74a92caec4e16056b2d0b",
       "path": "backend/src/@app/business-partner-portal/business-partner/domain/business-partner-portal-business-partner.field-schema.ts"
     },
     {
@@ -109,19 +109,19 @@
       "path": "backend/src/@api/business-partner-portal/business-partner/controllers/business-partner-portal-update-business-partner-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:61c7fbb29bac6edcaa8c3c31902080d7bd163df9",
+      "integrity": "sha1:1e4be86ec4eb862890bc22932f083463c6ddd93c",
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/business-partner-portal-business-partner.dto.ts"
     },
     {
-      "integrity": "sha1:d806fe40be731dea3f4e4378135de5311d761c73",
+      "integrity": "sha1:7c01c4bab3e4f4b6b008bb73066eca50f5bb8958",
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/business-partner-portal-create-business-partner.dto.ts"
     },
     {
-      "integrity": "sha1:c55d37bbdf1b425a63212e5b30d7cc6f3b327f02",
+      "integrity": "sha1:0e7be1962d4699f79cdcbe3319f1533d9a4ff20e",
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/business-partner-portal-update-business-partner-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:3b0f401dc9ef819e1bd57a3f25e7c22324cccc9c",
+      "integrity": "sha1:ca9d0ba7634992ba17fb0f408615400c4a850cc3",
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/business-partner-portal-update-business-partners.dto.ts"
     },
     {
@@ -129,7 +129,7 @@
       "path": "backend/src/@api/business-partner-portal/business-partner/dto/index.ts"
     },
     {
-      "integrity": "sha1:bf0c66a7a9e92c8ca98ac579a064fca8919554e3",
+      "integrity": "sha1:814ebca60bba3c0284aa2631e65be6eb06f046a9",
       "path": "backend/src/@api/business-partner-portal/business-partner/graphql/business-partner-portal-business-partner.graphql"
     },
     {

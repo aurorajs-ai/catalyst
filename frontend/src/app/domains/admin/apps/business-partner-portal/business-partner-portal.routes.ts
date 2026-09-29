@@ -15,15 +15,15 @@ import {
   legalEntityNewResolver,
 } from './legal-entity/data-access';
 import {
-  paymentCollectionModeDetailResolver,
-  paymentCollectionModeListResolver,
-  paymentCollectionModeNewResolver,
-} from './payment-collection-mode/data-access';
+  partnerPaymentMethodDetailResolver,
+  partnerPaymentMethodListResolver,
+  partnerPaymentMethodNewResolver,
+} from './partner-payment-method/data-access';
 import {
-  paymentModeDetailResolver,
-  paymentModeListResolver,
-  paymentModeNewResolver,
-} from './payment-mode/data-access';
+  paymentMethodDetailResolver,
+  paymentMethodListResolver,
+  paymentMethodNewResolver,
+} from './payment-method/data-access';
 import {
   purchaseInvoiceHeaderDetailResolver,
   purchaseInvoiceHeaderListResolver,
@@ -41,43 +41,6 @@ import {
 } from './supplier-document/data-access';
 
 export const businessPartnerPortalRoutes: Routes = [
-  {
-    path: 'payment-mode',
-    loadComponent: () => import('./payment-mode/features/payment-mode-list.component'),
-    resolve: { pagination: paymentModeListResolver },
-  },
-  {
-    path: 'payment-mode/new',
-    loadComponent: () => import('./payment-mode/features/payment-mode-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: paymentModeNewResolver },
-  },
-  {
-    path: 'payment-mode/edit/:id',
-    loadComponent: () => import('./payment-mode/features/payment-mode-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: paymentModeDetailResolver },
-  },
-  {
-    path: 'payment-collection-mode',
-    loadComponent: () =>
-      import('./payment-collection-mode/features/payment-collection-mode-list.component'),
-    resolve: { pagination: paymentCollectionModeListResolver },
-  },
-  {
-    path: 'payment-collection-mode/new',
-    loadComponent: () =>
-      import('./payment-collection-mode/features/payment-collection-mode-detail.component'),
-    data: { mode: 'new' },
-    resolve: { init: paymentCollectionModeNewResolver },
-  },
-  {
-    path: 'payment-collection-mode/edit/:id',
-    loadComponent: () =>
-      import('./payment-collection-mode/features/payment-collection-mode-detail.component'),
-    data: { mode: 'edit' },
-    resolve: { item: paymentCollectionModeDetailResolver },
-  },
   {
     path: 'supplier-document',
     loadComponent: () => import('./supplier-document/features/supplier-document-list.component'),
@@ -174,5 +137,42 @@ export const businessPartnerPortalRoutes: Routes = [
     loadComponent: () =>
       import('./legal-entity-contact/features/legal-entity-contact-list.component'),
     resolve: { pagination: legalEntityContactListResolver },
+  },
+  {
+    path: 'payment-method',
+    loadComponent: () => import('./payment-method/features/payment-method-list.component'),
+    resolve: { pagination: paymentMethodListResolver },
+  },
+  {
+    path: 'payment-method/new',
+    loadComponent: () => import('./payment-method/features/payment-method-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: paymentMethodNewResolver },
+  },
+  {
+    path: 'payment-method/edit/:id',
+    loadComponent: () => import('./payment-method/features/payment-method-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: paymentMethodDetailResolver },
+  },
+  {
+    path: 'partner-payment-method',
+    loadComponent: () =>
+      import('./partner-payment-method/features/partner-payment-method-list.component'),
+    resolve: { pagination: partnerPaymentMethodListResolver },
+  },
+  {
+    path: 'partner-payment-method/new',
+    loadComponent: () =>
+      import('./partner-payment-method/features/partner-payment-method-detail.component'),
+    data: { mode: 'new' },
+    resolve: { init: partnerPaymentMethodNewResolver },
+  },
+  {
+    path: 'partner-payment-method/edit/:id',
+    loadComponent: () =>
+      import('./partner-payment-method/features/partner-payment-method-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: partnerPaymentMethodDetailResolver },
   },
 ];
