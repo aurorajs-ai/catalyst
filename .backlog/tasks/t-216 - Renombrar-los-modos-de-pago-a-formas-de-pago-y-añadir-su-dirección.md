@@ -4,7 +4,7 @@ title: Renombrar los modos de pago a formas de pago y añadir su dirección
 status: In Progress
 assignee: []
 created_date: '2026-09-28 22:13'
-updated_date: '2026-09-29 06:56'
+updated_date: '2026-09-29 08:03'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -44,12 +44,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El módulo, la tabla, el agregado y los permisos de payment-mode se llaman payment-method (business_partner_portal_payment_method, businessPartnerPortal.paymentMethod.*)
-- [ ] #2 payment-method tiene direction: enum INCOMING | OUTGOING, obligatorio, sin defaultValue en el YAML y sin valor BOTH
-- [ ] #3 El módulo, la tabla, el agregado y los permisos de payment-collection-mode se llaman partner-payment-method; su FK paymentModeId pasa a paymentMethodId y la relación de business-partner pasa a partnerPaymentMethods
-- [ ] #4 La migración elimina las tablas antiguas y crea las nuevas (DROP + CREATE, sin ningún RENAME); no conserva filas; pnpm db:check pasa
-- [ ] #5 Los ficheros .origin de la regeneración están conciliados; grep sin referencias a payment-mode ni payment-collection-mode fuera de las migraciones, también en el espejo del packager
-- [ ] #6 Las etiquetas de la UI en español dicen «Formas de pago» y «Formas de pago del partner»; la descripción de business-partner ya no habla de payment terms
+- [x] #1 El módulo, la tabla, el agregado y los permisos de payment-mode se llaman payment-method (business_partner_portal_payment_method, businessPartnerPortal.paymentMethod.*)
+- [x] #2 payment-method tiene direction: enum INCOMING | OUTGOING, obligatorio, sin defaultValue en el YAML y sin valor BOTH
+- [x] #3 El módulo, la tabla, el agregado y los permisos de payment-collection-mode se llaman partner-payment-method; su FK paymentModeId pasa a paymentMethodId y la relación de business-partner pasa a partnerPaymentMethods
+- [x] #4 La migración elimina las tablas antiguas y crea las nuevas (DROP + CREATE, sin ningún RENAME); no conserva filas; pnpm db:check pasa
+- [x] #5 Los ficheros .origin de la regeneración están conciliados; grep sin referencias a payment-mode ni payment-collection-mode fuera de las migraciones, también en el espejo del packager
+- [x] #6 Las etiquetas de la UI en español dicen «Formas de pago» y «Formas de pago del partner»; la descripción de business-partner ya no habla de payment terms
 <!-- AC:END -->
 
 ## Definition of Done
@@ -64,4 +64,6 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Decisión del propietario 2026-09-29: no hace falta conservar datos. La migración borra las tablas antiguas y crea las nuevas. direction es obligatorio y sin valor por defecto (opción A). Sustituye a la frase de la descripción que pedía renombrar sin perder datos.
+
+Evidencia de criterios (rama task/T-216): 1 seed.ts regiones businessPartnerPortal.paymentMethod y tabla business_partner_portal_payment_method en migration.sql. 2 payment-method.aurora.yaml direction enum INCOMING y OUTGOING nullable false sin defaultValue; columna direction varchar NOT NULL sin DEFAULT. 3 partner-payment-method.aurora.yaml con paymentMethodId; relación partnerPaymentMethods en business-partner.aurora.yaml y relations.ts. 4 migración 20260929070221_replace_payment_mode_with_payment_method con 2 DROP TABLE, 2 CREATE TABLE y 0 RENAME; db:check sin drift. 5 cero ficheros .origin; grep de nombres antiguos fuera de migraciones da 0, espejo del packager incluido. 6 navigation es.json Formas de pago y Formas de pago del partner; la descripción de business-partner no menciona payment terms. Revisión: dos jueces más re-juicio aprobado; code-review medium sin hallazgos nuevos. Tras el despliegue hay que asignar a mano los permisos paymentMethod y partnerPaymentMethod a los roles; los permisos antiguos quedan huérfanos.
 <!-- SECTION:NOTES:END -->
