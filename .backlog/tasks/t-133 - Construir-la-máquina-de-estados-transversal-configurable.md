@@ -1,10 +1,10 @@
 ---
 id: T-133
 title: Construir la máquina de estados transversal configurable
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 21:21'
+updated_date: '2026-09-29 07:10'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
