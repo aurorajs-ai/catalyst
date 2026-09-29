@@ -3,9 +3,10 @@ id: T-145
 title: >-
   Crear el puerto de OCR de facturas con el adaptador de Azure Document
   Intelligence
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
+updated_date: '2026-09-29 07:18'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
