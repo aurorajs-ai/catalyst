@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-29 20:23'
+updated_date: '2026-09-29 20:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -30,7 +30,7 @@ LISTAS — sin dependencias abiertas
   T-126 [In Progress]
   T-127 [To Do]
   T-132 [To Do]
-  T-133 [In Progress]
+  T-134 [To Do]
   T-149 [To Do]
   T-150 [To Do]
   T-155 [To Do]
@@ -42,20 +42,19 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do]
   T-176 [To Do]
   T-178 [To Do]
+  T-221 [To Do]
 EN ESPERA
-  T-134 [To Do]  espera a: T-133
-  T-141 [To Do]  espera a: T-132, T-133
+  T-136 [To Do]  espera a: T-134
+  T-138 [To Do]  espera a: T-134
+  T-139 [To Do]  espera a: T-134
+  T-141 [To Do]  espera a: T-132
   T-151 [To Do]  espera a: T-132, T-150
   T-157 [To Do]  espera a: T-156, T-171
   T-162 [To Do]  espera a: T-161
   T-165 [To Do]  espera a: T-126, T-164
   T-166 [To Do]  espera a: T-126
   T-220 [To Do]  espera a: T-175
-  T-221 [To Do]  espera a: T-133
-  T-136 [To Do]  espera a: T-134
   T-137 [To Do]  espera a: T-132, T-134, T-141
-  T-138 [To Do]  espera a: T-134
-  T-139 [To Do]  espera a: T-134
   T-144 [To Do]  espera a: T-141
   T-146 [To Do]  espera a: T-141
   T-153 [To Do]  espera a: T-141
