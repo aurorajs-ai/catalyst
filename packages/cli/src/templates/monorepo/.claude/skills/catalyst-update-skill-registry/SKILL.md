@@ -88,8 +88,8 @@ Discover the scopes first, then read every `SKILL.md` inside them — never a ha
 #   dist                 the BUILT copies of those scaffolds mirror them again. Without this
 #                        prune the scan reports 76 files against 39 registry entries and the
 #                        Step 5 verification sends you investigating a mismatch that is not one.
-#   */.claude/skills/*   restricts to Claude scopes; `frontend/.agents/skills/`
-#                        belongs to another tool and is not in this registry.
+#   */.claude/skills/*   restricts to Claude scopes; skills installed for other tools
+#                        (an `.agents/skills/` directory) are not in this registry.
 for f in $(find . -name node_modules -prune -o -path './packages/cli/src/templates' -prune -o -path './packages/cli/dist' -prune \
             -o -path '*/.claude/skills/*/SKILL.md' -print | sort); do
   echo "=== $f ==="
