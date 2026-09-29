@@ -25,6 +25,9 @@ import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from 
 // Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
 // its create + update handlers.
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// OCR provider bindings: the composition point owns the concrete provider choice
+// (HR-MODULES-001: spread here, no parallel module).
+import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
 /* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
@@ -92,6 +95,7 @@ import {
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+    ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,
     ...BusinessPartnerPortalServices,
