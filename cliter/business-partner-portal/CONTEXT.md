@@ -25,7 +25,8 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
 | `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`), sociedad receptora (`legalEntityId`), posicion fiscal (`fiscalPositionId`, de `fiscal/position`), forma de pago impresa en la factura (`paymentMethodLabel`, NULL cuando la factura no muestra forma de pago o la extraccion no la detecta) y su entrada del catalogo (`paymentMethodId`, solo formas OUTGOING, NULL si el texto no coincide), fecha de registro (`registrationDate`) y una copia congelada de los datos fiscales del proveedor y de la sociedad tal como constan en la factura (`supplier*`, `legalEntityLegalName`, `legalEntityTin`). `externalId` guarda el identificador de acuse que devuelve SAP cuando el portal envia la factura por la API de BTP (NULL hasta el envio). Importes en la moneda leida de la factura (`currencyCode`, sin valor por defecto), sin conversion de moneda. `meta` (jsonb) es el plan B para campos no estandar: nada lo lee ni lo escribe mientras los campos personalizados sean el camino activo.                                                                                                                     |
-| `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable.                                                                                                                                                                 |
+| `purchase-invoice-position` | BusinessPartnerPortalPurchaseInvoicePosition | Lineas de detalle de facturas de compra. Incluye categoria de gasto (`expenseCategory`) para clasificacion contable, sus impuestos como registros hijos (`taxes`, `purchase-invoice-position-tax`) y `meta` (jsonb), almacen de reserva para atributos no estandar de cada cliente que el core nunca lee ni escribe. |
+| `purchase-invoice-position-tax` | BusinessPartnerPortalPurchaseInvoicePositionTax | Impuestos de una linea de factura de compra, tal como constan en la factura en papel (IVA, retencion, suplido...). La factura es un documento historico: cada registro conserva el texto (`label`), el porcentaje (`percentage`) y el importe (`amount`) impresos, aunque no coincidan con el catalogo. `taxId` es una FK nullable, sin restriccion (`avoidConstraint`), a `fiscal/tax`: NULL cuando el impuesto leido no coincide con el catalogo (todavia) y un revisor puede asignarlo despues sin tocar los datos leidos. Un suplido es un impuesto cuya entrada del catalogo tiene categoria `PASS_THROUGH`; la linea no tiene bandera propia. |
 | `supplier-document`       | BusinessPartnerPortalSupplierDocument        | Documento RECIBIDO en bruto (PDF/imagen), antes de procesar. Llega por uno de tres canales (`receptionChannel`): EMAIL (buzon de una sociedad, sin identificar), MANUAL (alta a mano en back office, sin identificar) o PORTAL (proveedor autenticado, con supplier y tenant desde el alta). `tenantId`/`businessPartnerId` son opcionales hasta identificar el documento; `legalEntityId` referencia la sociedad receptora. Trackea ciclo completo: recepcion, envio a procesamiento OCR/ERP externo, vinculacion con purchase-invoice-header resultante.                                                         |
 | `legal-entity`            | BusinessPartnerPortalLegalEntity             | La "Sociedad" del PRD ACME: compania de la holding que recibe facturas de proveedor. Tabla de configuracion (sin tenant, sin sincronizacion ERP mas alla del cruce por `externalId`). Codigo de sociedad SAP (`externalId`), buzon de recepcion (`mailboxAddress`) y sus credenciales cifradas (`mailboxCredentials`). El indicador `isConfigurationComplete` (calculado por el backend) marca si `externalId`, `mailboxAddress` y `mailboxCredentials` estan completos; el proceso de ingesta automatica de facturas (tarea futura) omite las sociedades incompletas. Sin SFTP: fuera del alcance de este modulo. `countryId` y `administrativeAreaLevel1/2/3Id` son relaciones many-to-one hacia `common/country` y `common/administrative-area-level-1/2/3`, sin restriccion FK (`avoidConstraint`). |
 
@@ -134,7 +135,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 ### Invoice Calculations
 
 - `subtotal` = SUM(lines.subtotal)
-- `taxAmount` = SUM(lines.taxAmount)
+- `taxAmount` = tax total of the invoice, stored on the header; the taxes of each line live in its `purchase-invoice-position-tax` records
 - `discountAmount` = SUM(lines.discountAmount) + invoice-level discounts
 - `totalAmount` = subtotal + taxAmount - discountAmount
 - `outstandingBalance` = totalAmount - paidAmount
@@ -146,8 +147,10 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 - `subtotal` = quantity \* unitPrice
 - `discountAmount` = subtotal \* (discountPercent / 100)
 - `netSubtotal` = subtotal - discountAmount
-- `taxAmount` = netSubtotal \* (taxPercent / 100)
-- `lineTotal` = netSubtotal + taxAmount
+- The taxes of a line are child records (`purchase-invoice-position-tax`), several per line, each with the
+  label, percentage and amount as printed on the invoice; the line itself has no tax fields.
+- A pass-through expense (suplido) is a line tax whose catalog entry (`fiscal/tax`) has category
+  `PASS_THROUGH`: its amount is outside the taxable base and adds to the total.
 
 ### Supplier Document Workflow (SAP VIM en el diseño original)
 
@@ -282,6 +285,7 @@ Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema
 
 - **iam/user**: Credenciales de portal para contactos (avoidConstraint: true)
 - **fiscal/position**: Posicion fiscal de compras por defecto de `business-partner` (`purchasesFiscalPositionId`) y posicion fiscal de cada `purchase-invoice-header` (`fiscalPositionId`, editable por factura), ambas con `avoidConstraint: true`.
+- **fiscal/tax**: Impuesto del catalogo asignado a cada impuesto leido de una linea de factura (`purchase-invoice-position-tax.taxId`, nullable, `avoidConstraint: true`).
 - **common/country**: Pais de la direccion legal de `legal-entity` (avoidConstraint: true).
 - **common/administrative-area-level-1**: Estados/provincias de la direccion legal de `legal-entity` (avoidConstraint: true).
 - **common/administrative-area-level-2**: Condados/distritos, mismo modulo y misma relacion.
@@ -292,7 +296,7 @@ Hay un unico SAP para toda la holding, por lo que no existe un codigo de sistema
 
 ### Planned (not yet declared)
 
-- **fiscal/tax**: T-126 y T-127 anadiran referencias nullable a `fiscal/tax` desde las lineas de factura y el desglose de impuestos. Todavia no estan declaradas en `cliter/business-partner-portal/*.aurora.yaml`.
+- **fiscal/tax**: T-127 anadira una referencia nullable a `fiscal/tax` desde el desglose de impuestos de la factura. Todavia no esta declarada en `cliter/business-partner-portal/*.aurora.yaml`.
 
 ### Used by (potential consumers)
 
