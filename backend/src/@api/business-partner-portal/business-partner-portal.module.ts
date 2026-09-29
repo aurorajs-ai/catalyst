@@ -44,13 +44,13 @@ import {
   BusinessPartnerPortalPartnerContactApiResolvers,
 } from './partner-contact/index.js';
 import {
-  BusinessPartnerPortalPaymentCollectionModeApiControllers,
-  BusinessPartnerPortalPaymentCollectionModeApiResolvers,
-} from './payment-collection-mode/index.js';
+  BusinessPartnerPortalPartnerPaymentMethodApiControllers,
+  BusinessPartnerPortalPartnerPaymentMethodApiResolvers,
+} from './partner-payment-method/index.js';
 import {
-  BusinessPartnerPortalPaymentModeApiControllers,
-  BusinessPartnerPortalPaymentModeApiResolvers,
-} from './payment-mode/index.js';
+  BusinessPartnerPortalPaymentMethodApiControllers,
+  BusinessPartnerPortalPaymentMethodApiResolvers,
+} from './payment-method/index.js';
 import {
   BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers,
   BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers,
@@ -75,10 +75,8 @@ import {
 @Module({
   imports: [SharedModule],
   controllers: [
-    ...BusinessPartnerPortalPaymentModeApiControllers,
     ...BusinessPartnerPortalBusinessPartnerApiControllers,
     ...BusinessPartnerPortalPartnerContactApiControllers,
-    ...BusinessPartnerPortalPaymentCollectionModeApiControllers,
     ...BusinessPartnerPortalSupplierDocumentApiControllers,
     ...BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers,
     ...BusinessPartnerPortalPurchaseInvoicePositionApiControllers,
@@ -87,6 +85,8 @@ import {
     ...BusinessPartnerPortalLegalEntityApiControllers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
     ...BusinessPartnerPortalLegalEntityContactApiControllers,
+    ...BusinessPartnerPortalPaymentMethodApiControllers,
+    ...BusinessPartnerPortalPartnerPaymentMethodApiControllers,
   ],
   providers: [
     BusinessPartnerPortalSeeder,
@@ -97,10 +97,8 @@ import {
     ...BusinessPartnerPortalHandlers,
     ...BusinessPartnerPortalServices,
     ...BusinessPartnerPortalRepositories,
-    ...BusinessPartnerPortalPaymentModeApiResolvers,
     ...BusinessPartnerPortalBusinessPartnerApiResolvers,
     ...BusinessPartnerPortalPartnerContactApiResolvers,
-    ...BusinessPartnerPortalPaymentCollectionModeApiResolvers,
     ...BusinessPartnerPortalSupplierDocumentApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers,
     ...BusinessPartnerPortalPurchaseInvoicePositionApiResolvers,
@@ -109,6 +107,8 @@ import {
     ...BusinessPartnerPortalLegalEntityApiResolvers,
     ...BusinessPartnerPortalBusinessPartnerLegalEntityApiResolvers,
     ...BusinessPartnerPortalLegalEntityContactApiResolvers,
+    ...BusinessPartnerPortalPaymentMethodApiResolvers,
+    ...BusinessPartnerPortalPartnerPaymentMethodApiResolvers,
   ],
 })
 export class BusinessPartnerPortalModule {}

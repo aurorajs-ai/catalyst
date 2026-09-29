@@ -11,14 +11,14 @@ front:
   solidIcon: lucideBuilding2
   displayField: tin
 description: |
-  Core module representing external business partners, vendors, or affiliates. Manages partner identification, classification, contact information, and business relationships. Acts as the central entity linking partner contacts and collection modes. Related modules: partner-contact (contact persons), payment-collection-mode (payment terms). Note: partner-address (locations) is deferred to phase 2, pending the common bounded-context migration.
+  Core module representing external business partners, vendors, or affiliates. Manages partner identification, classification, contact information, and business relationships. Acts as the central entity linking partner contacts and payment methods. Related modules: partner-contact (contact persons), partner-payment-method (the payment methods of the partner, used both to collect from and to pay the partner). Note: partner-address (locations) is deferred to phase 2, pending the common bounded-context migration.
 aggregateProperties:
   - name: id
     type: id
     primaryKey: true
     nullable: false
     description: |
-      Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, collection modes).
+      Unique identifier for the business partner. UUID v4 format, generated automatically on creation. Used as primary key for referencing this partner across the system and in all related modules (contacts, payment methods).
   - name: tenantId
     type: id
     nullable: false
@@ -133,19 +133,19 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization.
-  - name: paymentCollectionModes
+  - name: partnerPaymentMethods
     type: relationship
     nullable: true
     relationship:
       type: one-to-many
-      singularName: paymentCollectionMode
-      aggregateName: BusinessPartnerPortalPaymentCollectionMode
-      modulePath: business-partner-portal/payment-collection-mode
+      singularName: partnerPaymentMethod
+      aggregateName: BusinessPartnerPortalPartnerPaymentMethod
+      modulePath: business-partner-portal/partner-payment-method
       key: businessPartnerId
       field: businessPartner
       avoidConstraint: true
     description: |
-      One-to-many relationship with payment collection modes. Represents all configured payment collection methods for this business partner (bank accounts, credit cards, payment gateways). Each partner can have multiple payment collection modes for different payment scenarios. NULL or empty indicates no payment collection modes configured. Used during payment processing and invoice generation.
+      One-to-many relationship with partner payment methods. Represents all configured payment methods of this business partner, used both to collect from and to pay the partner (bank accounts, credit cards, payment gateways). Each partner can have multiple partner payment methods for different payment scenarios. NULL or empty indicates no partner payment methods configured. Used during payment processing and invoice generation.
   - name: legalEntities
     type: relationship
     nullable: false

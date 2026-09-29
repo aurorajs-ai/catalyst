@@ -4,7 +4,6 @@
  */
 import {
   boundedContexts,
-  keyValues,
   permissions,
 } from '@app/business-partner-portal/business-partner-portal.seed.js';
 import {
@@ -15,10 +14,6 @@ import {
   IAM_PERMISSION_SEEDER,
   type IIamPermissionSeeder,
 } from '@bridges/iam/permission/ports/index.js';
-import {
-  TOOLS_KEY_VALUE_SEEDER,
-  type IToolsKeyValueSeeder,
-} from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
 
 @Injectable()
@@ -28,8 +23,6 @@ export class BusinessPartnerPortalSeeder implements OnApplicationBootstrap {
     private readonly boundedContextSeeder: IIamBoundedContextSeeder,
     @Inject(IAM_PERMISSION_SEEDER)
     private readonly permissionSeeder: IIamPermissionSeeder,
-    @Inject(TOOLS_KEY_VALUE_SEEDER)
-    private readonly keyValueSeeder: IToolsKeyValueSeeder,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -41,11 +34,6 @@ export class BusinessPartnerPortalSeeder implements OnApplicationBootstrap {
     void this.permissionSeeder.seedAll(permissions, {
       conflictTarget: ['name'],
       conflictUpdateFields: ['boundedContextId'],
-    });
-
-    void this.keyValueSeeder.seedAll(keyValues, {
-      conflictTarget: ['id'],
-      conflictUpdateFields: ['key', 'type', 'description'],
     });
   }
 }

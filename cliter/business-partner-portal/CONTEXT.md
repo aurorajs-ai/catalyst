@@ -13,7 +13,7 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 - Consulta de facturas emitidas (cuentas por cobrar del partner)
 - Consulta de facturas recibidas (cuentas por pagar al partner)
 - Gestion de datos de contacto y direcciones
-- Configuracion de metodos de cobro/pago
+- Configuracion de formas de pago (para cobrar y para pagar al partner)
 - Trazabilidad bidireccional con sistemas ERP
 
 ## Modules
@@ -23,8 +23,8 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
 | `business-partner`        | BusinessPartnerPortalBusinessPartner         | Entidad central de socios comerciales. Datos maestros: identificacion, clasificacion (CUSTOMER/SUPPLIER/VENDOR/AFFILIATE/PARTNER), limite de credito, terminos de pago. Punto de integracion ERP via `externalId`.                                                                    |
 | `partner-contact`         | BusinessPartnerPortalPartnerContact          | Personas de contacto asociadas a cada partner. Nombre, cargo, departamento, email, telefono, idioma preferido. Soporta contacto primario por partner. Relacion 1:1 opcional con iam/user para acceso al portal (`isUser`, `userId`).                                                  |
 | `partner-address`         | BusinessPartnerPortalPartnerAddress          | **Fase 2 (modulo sin generar)**. Direcciones fisicas de partners. Tipos: BILLING, SHIPPING, OFFICE, WAREHOUSE, HEADQUARTERS, OTHER. Integracion con common/country y divisiones administrativas. Soporte geocodificacion. El YAML ya existe en `cliter/`, pero no esta generado ni conectado a `business-partner` en fase 1 (ver nota debajo del diagrama). |
-| `payment-mode`            | BusinessPartnerPortalPaymentMode             | Catalogo maestro de metodos de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Define requisitos (cuenta, routing) y capacidades (recurrente).                                                        |
-| `payment-collection-mode` | BusinessPartnerPortalPaymentCollectionMode   | Configuracion especifica de cobro por partner. Vincula partner con payment-mode y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda.                                                                                                            |
+| `payment-method`          | BusinessPartnerPortalPaymentMethod           | Catalogo maestro de formas de pago disponibles. Tipos: ELECTRONIC (push), CASH, CHECK, CARD, WIRE, DIRECT_DEBIT (pull, domiciliacion), DIGITAL_WALLET, OTHER. Direccion (`direction`, obligatoria, sin valor por defecto): INCOMING (forma usada para cobrar a los partners) u OUTGOING (forma usada para pagar a los partners). Define requisitos (cuenta, routing) y capacidades (recurrente). |
+| `partner-payment-method`  | BusinessPartnerPortalPartnerPaymentMethod    | Formas de pago de cada partner, usadas tanto para cobrarle como para pagarle. Vincula partner con payment-method y almacena credenciales: numero cuenta, IBAN, SWIFT, titular, banco. Soporte multi-moneda. |
 | `sales-invoice-header`    | BusinessPartnerPortalSalesInvoiceHeader      | Facturas de venta emitidas a clientes. Cabecera con totales, impuestos, descuentos, estado, fechas. Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                          |
 | `sales-invoice-position`  | BusinessPartnerPortalSalesInvoicePosition    | Lineas de detalle de facturas de venta. Producto, cantidad, precio unitario, descuentos, impuestos, subtotales.                                                                                                                                                                        |
 | `purchase-invoice-header` | BusinessPartnerPortalPurchaseInvoiceHeader   | Facturas de compra recibidas de proveedores. Incluye numero factura proveedor (`supplierInvoiceNumber`). Integracion ERP via `externalId` y `externalSystemCode`.                                                                                                                     |
@@ -46,15 +46,15 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
      |            |                |                  |             |
      v            v                v                  v             v
 +---------+ +-----------+  +---------------+  +-------------+ +----------+
-|CONTACTS | | ADDRESSES |  | COLLECTION    |  |  SUPPLIER   | | INVOICES |
-|  (1:N)  | |   (1:N)   |  |    MODES      |  |  DOCUMENTS  | |  (1:N)   |
+|CONTACTS | | ADDRESSES |  | PARTNER PAY.  |  |  SUPPLIER   | | INVOICES |
+|  (1:N)  | |   (1:N)   |  |   METHODS     |  |  DOCUMENTS  | |  (1:N)   |
 +---------+ +-----------+  |    (1:N)      |  |    (1:N)    | +----+-----+
                   |        +-------+-------+  +------+------+      |
             +-----+-----+          |                 |             |
             v           v          v                 |     +-------+-------+
        +--------+  +--------+ +----------+           |     |               |
        |Country |  |AdmArea | | PAYMENT  |           |     v               v
-       |(common)|  |(common)| |   MODE   |           | +--------+    +---------+
+       |(common)|  |(common)| |  METHOD  |           | +--------+    +---------+
        +--------+  +--------+ |(Catalog) |           | | SALES  |    |PURCHASE |
                               +----------+           | |INVOICE |    | INVOICE |
                                                      | +---+----+    +----+----+
@@ -112,12 +112,12 @@ ERP origen (SAP, Oracle, Dynamics, etc.).
   (supplier-document, canal PORTAL; el agregado tambien recibe documentos por EMAIL/MANUAL
   sin proveedor identificado), clientes pueden ver facturas de venta
 
-### Collection Modes
+### Partner Payment Methods
 
-- **Metodo primario**: Solo un payment-collection-mode por partner puede ser `isPrimary=true`
-- **Validacion condicional**: Si `paymentMode.isAccountNumberRequired=true`, el `accountNumber` es
+- **Metodo primario**: Solo un partner-payment-method por partner puede ser `isPrimary=true`
+- **Validacion condicional**: Si `paymentMethod.isAccountNumberRequired=true`, el `accountNumber` es
   requerido
-- **Validacion routing**: Si `paymentMode.isRoutingInfoRequired=true`, el `routingNumber` o
+- **Validacion routing**: Si `paymentMethod.isRoutingInfoRequired=true`, el `routingNumber` o
   `swiftCode` es requerido
 - **Datos bancarios internacionales**: Campos `iban` (34 chars, ISO 13616) y `swiftCode` (11 chars,
   ISO 9362)
@@ -329,7 +329,7 @@ Todos los modulos principales incluyen campos para trazabilidad ERP:
 ### Aggregate Roots
 
 - `BusinessPartnerPortalBusinessPartner` - Root principal
-- `BusinessPartnerPortalPaymentMode` - Catalogo independiente
+- `BusinessPartnerPortalPaymentMethod` - Catalogo independiente
 - `BusinessPartnerPortalSalesInvoiceHeader` - Documento de venta
 - `BusinessPartnerPortalPurchaseInvoiceHeader` - Documento de compra
 - `BusinessPartnerPortalSupplierDocument` - Documento RECIBIDO en bruto (canales EMAIL/MANUAL/PORTAL)

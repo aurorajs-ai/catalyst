@@ -1,0 +1,27 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/business-partner-portal/payment-method.aurora.yaml
+ */
+import { BusinessPartnerPortalPaymentMethod } from '@api/graphql.js';
+import { BusinessPartnerPortalDrizzlePaymentMethodRepository } from '@app/business-partner-portal/payment-method/infrastructure/drizzle/business-partner-portal-drizzle-payment-method.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class BusinessPartnerPortalGetPaymentMethodsService {
+  constructor(private readonly repository: BusinessPartnerPortalDrizzlePaymentMethodRepository) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<BusinessPartnerPortalPaymentMethod[]> {
+    const rows = await this.repository.get({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    return rows;
+  }
+}

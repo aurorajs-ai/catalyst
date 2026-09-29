@@ -28,7 +28,7 @@
  * child tenant's `name`. The GENERATED schema (source of truth) has NO such
  * field — see `cliter/business-partner-portal/business-partner.aurora.yaml`
  * (fields: id, tenantId, rowId, externalId, type, tin, email, website, phone*,
- * contacts, paymentCollectionModes, meta, timestamps). `CONTEXT.md`'s index
+ * contacts, partnerPaymentMethods, meta, timestamps). `CONTEXT.md`'s index
  * table claims a `name` field exists (line ~317); that is DOCUMENTATION DRIFT,
  * not the executable truth. RESOLVED by group 3 (task 3.1): the create/update
  * mutations carry a nested `tenant: {id, name, code, isActive}` group via a
