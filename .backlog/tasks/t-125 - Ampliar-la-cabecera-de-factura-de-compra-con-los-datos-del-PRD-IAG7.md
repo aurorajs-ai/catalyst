@@ -1,10 +1,10 @@
 ---
 id: T-125
 title: Ampliar la cabecera de factura de compra con los datos del PRD IAG7
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 22:13'
+updated_date: '2026-09-29 16:20'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
