@@ -4,7 +4,7 @@ title: Retirar los módulos sales-invoice-header y sales-invoice-position del po
 status: In Progress
 assignee: []
 created_date: '2026-09-29 08:26'
-updated_date: '2026-09-29 08:26'
+updated_date: '2026-09-29 08:43'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -55,12 +55,12 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Los YAML sales-invoice-header y sales-invoice-position no existen en cliter/business-partner-portal/ y CONTEXT.md no los menciona
-- [ ] #2 No queda ninguna referencia a SalesInvoiceHeader/SalesInvoicePosition en backend/src ni frontend/src, salvo en migraciones Drizzle anteriores
-- [ ] #3 Una migración Drizzle nueva borra las tablas de cabecera y posición de factura de venta
-- [ ] #4 Las claves i18n de los dos módulos se retiran de navigation y business-partner-portal (es y en)
-- [ ] #5 El backend y el frontend compilan (tsc --noEmit / build) sin errores
-- [ ] #6 Los módulos purchase-invoice-header y purchase-invoice-position quedan intactos
+- [x] #1 Los YAML sales-invoice-header y sales-invoice-position no existen en cliter/business-partner-portal/ y CONTEXT.md no los menciona
+- [x] #2 No queda ninguna referencia a SalesInvoiceHeader/SalesInvoicePosition en backend/src ni frontend/src, salvo en migraciones Drizzle anteriores
+- [x] #3 Una migración Drizzle nueva borra las tablas de cabecera y posición de factura de venta
+- [x] #4 Las claves i18n de los dos módulos se retiran de navigation y business-partner-portal (es y en)
+- [x] #5 El backend y el frontend compilan (tsc --noEmit / build) sin errores
+- [x] #6 Los módulos purchase-invoice-header y purchase-invoice-position quedan intactos
 <!-- AC:END -->
 
 ## Definition of Done
@@ -70,3 +70,27 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (commits 1d3ddf412 y e032af539):
+- CA1: los YAML y los 4 ficheros de lock borrados; grep de sales-invoice en CONTEXT.md sin resultados.
+- CA2: rg --hidden sobre backend/src, frontend/src, frontend/public, packages/cli/src, cliter, docs y openspec/specs sin resultados fuera de migraciones antiguas.
+- CA3: migración 20260929083655_drop-bpp-sales-invoice (solo los dos DROP TABLE); db:check sin drift. Además 20260929083952_purge-bpp-sales-invoice-rows borra los 12 permisos y sus 12 asignaciones a roles medidos en la base de desarrollo, con el mismo patrón que purge-biller-rows.
+- CA4: bloques sales-invoice-* retirados de business-partner-portal/{es,en}.json y claves SalesInvoice* de navigation/{es,en}.json.
+- CA5: tsc --noEmit con tsconfig.build.json (backend) y tsconfig.app.json (frontend): 0 errores. vitest src/@app/business-partner-portal/: 23 ficheros, 193 tests en verde.
+- CA6: los árboles purchase-invoice-* del backend y del frontend, sus YAML, locks y permisos siguen intactos (confirmado por el juez).
+Revisión: judgment-day (un juez) y /code-review medium; los dos hallaron solo la fila de 3 celdas en CONTEXT.md, corregida en e032af539.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — migración que borra tablas y permisos de la base compartida; trabajada en sesión
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 0 — tipo: ninguna
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #351
+<!-- SECTION:NOTES:END -->
