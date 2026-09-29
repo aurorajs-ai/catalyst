@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **111**
-  - Activas: 98
+- Reglas totales: **118**
+  - Activas: 105
   - Derogadas: 13
   - Propuestas: 0
-- Archivos: 27
+- Archivos: 28
 
 ## Catálogo
 
@@ -124,3 +124,10 @@
 | `BR-TOOLS-CUSTOM-FIELD-008` | El `type` de una definición de campo personalizado es inmutable tras la creación | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `blocking` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-009` | Los grupos, las pestañas-grupo y los campos de un grupo se ordenan por `sort` ascendente, con los nulos al final y el empate resuelto por `rowId` | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
 | `BR-TOOLS-CUSTOM-FIELD-010` | Un grupo con `isTab` se pinta en su propia pestaña, después de las pestañas del YAML; los grupos que no son pestaña van en la primera pestaña bajo los campos estáticos; sin pestañas en el YAML la primera pestaña lleva el nombre singular del módulo; en un diálogo el grupo-pestaña se pinta como sección | tools | custom-field-definition, custom-field-group, custom-field-option | `active` | `informational` | 2026-08-05 | [link](../../cliter/tools/business-rules/custom-field.md) |
+| `BR-TOOLS-STATE-MACHINE-001` | Un estado mínimo no se elimina y su `code` y su categoría son inmutables | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
+| `BR-TOOLS-STATE-MACHINE-002` | Cada máquina tiene exactamente un estado inicial | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
+| `BR-TOOLS-STATE-MACHINE-003` | Una transición solo se ejecuta si existe su fila; la manual exige un rol autorizado (fail-closed) | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
+| `BR-TOOLS-STATE-MACHINE-004` | Toda entrada y toda transición dejan una fila de historial solo de inserción, en la misma transacción que el cambio de estado | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
+| `BR-TOOLS-STATE-MACHINE-005` | El registro asegura en cada arranque la máquina, sus categorías y sus estados mínimos, y siembra la configuración inicial una sola vez | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
+| `BR-TOOLS-STATE-MACHINE-006` | Los extremos de una transición y la categoría de un estado pertenecen a su máquina, y el cliente no crea ni elimina máquinas ni categorías | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
+| `BR-TOOLS-STATE-MACHINE-007` | El estado actual lo guarda el consumidor en un `stateId` de solo lectura que solo cambia a través del puerto | tools | state-machine-machine, state-machine-category, state-machine-state, state-machine-transition, state-machine-transition-role, state-machine-history | `active` | `blocking` | 2026-09-29 | [link](../../cliter/tools/business-rules/state-machine.md) |
