@@ -4,7 +4,7 @@ title: Ampliar la cabecera de factura de compra con los datos del PRD ACME
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-29 17:52'
+updated_date: '2026-09-29 19:39'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -54,15 +54,15 @@ Files to touch:
 - [x] #5 La migración está generada y pnpm db:check pasa
 - [x] #6 La cabecera tiene la propiedad meta (jsonb, nullable) como plan de reserva de los campos no estándar; ningún código la lee ni la escribe mientras los campos personalizados sean la vía activa
 - [x] #7 La cabecera guarda una copia desnormalizada de los datos fiscales del proveedor (razón social, CIF, dirección de facturación completa y país) y de la sociedad receptora (razón social y CIF); businessPartnerId y legalEntityId se conservan como referencia al maestro
-- [ ] #8 La forma de pago se guarda como paymentMethodLabel (texto que imprime la factura; NULL si la factura no la indica o la extracción no la detecta) y paymentMethodId (many-to-one opcional a business-partner-portal/payment-method, solo métodos OUTGOING), vacío cuando el texto no casa con el catálogo
+- [x] #8 La forma de pago se guarda como paymentMethodLabel (texto que imprime la factura; NULL si la factura no la indica o la extracción no la detecta) y paymentMethodId (many-to-one opcional a business-partner-portal/payment-method, solo métodos OUTGOING), vacío cuando el texto no casa con el catálogo
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -75,4 +75,8 @@ Files to touch:
 2026-09-29 (sesión de T-125): decisiones del propietario. paymentMethodLabel pasa a nullable (NULL si la factura no indica forma de pago o el OCR no la detecta). El acuse de SAP se guarda en externalId; externalSystemCode se elimina (sin lectores, un único SAP en el holding). La posición fiscal vive en fiscal/position (el criterio #1 cita la ruta antigua).
 
 Evidencia de los criterios (rama task/T-125, commits c849d3558, 34901e2c2, d6c3c8dd7, dcdfe4305). #1: legalEntityId -> business-partner-portal/legal-entity y fiscalPositionId -> fiscal/position (relación entre BC en aurora-drizzle-schema.ts, inventariada en su spec). #2: paymentMethodLabel/paymentMethodId, registrationDate; el acuse de SAP va en externalId; sin campo de deducibilidad. #3: currencyCode sin valor por defecto y sin mención de conversión. #4: sin .origin; se conservan las regiones de personalización del resolver y del detalle; la vista del documento del proveedor y su spec pasan. #5: migración 20260929173600_extend-purchase-invoice-header; db:check sin deriva; espejo del packager regenerado y test:packager 264/264. #6: meta jsonb nullable; ningún código escrito a mano lo usa. #7: supplierLegalName, supplierTin, supplierAddressLine1/2, supplierCity, supplierPostalCode, supplierProvince, supplierCountryCode (ISO alfa-2), legalEntityLegalName, legalEntityTin. Tests: business-partner-portal 208/208, aurora-drizzle-schema.spec 46/46 (arregla un test que fallaba en main desde T-210), ng test cabecera 8/8. Revisión: dos jueces + /code-review medium, segunda revisión aprobada.
+
+Evidencia del criterio #8 (commits 40892ea19 y 21dfd44b4): paymentMethodLabel nullable; paymentMethodId opcional. El backend rechaza con 400 una forma de pago que no sea OUTGOING en create y updateById (servicio BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService, id inexistente = 404); el selector del formulario pide solo direction = OUTGOING. Tests: business-partner-portal 222/222, ng test cabecera 10/10. Juez del commit: conformidad completa; queda como INFO (sin incidente) que un updateById revalida la forma de pago aunque no cambie.
+
+PR abierta: https://github.com/avvale/aurora-catalyst/pull/355
 <!-- SECTION:NOTES:END -->
