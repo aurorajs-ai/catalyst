@@ -1,0 +1,107 @@
+# @aurora-catalyst-generated
+# @source cliter/business-partner-portal/purchase-invoice-position-tax.aurora.yaml
+
+type BusinessPartnerPortalPurchaseInvoicePositionTax {
+  """
+  Unique identifier for the position tax. UUID v4 format, generated automatically on creation. Used as primary key for referencing this tax record of a position.
+  """
+  id: ID!
+  """
+  Auto-incrementing sequential identifier for the position tax. Used for internal ordering, human-readable reference numbers, and optimized queries. Not exposed in external APIs. Provides a stable, predictable identifier for database operations.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key linking to the parent purchase invoice position. Required field - every tax record belongs to one position. A position may carry several taxes (e.g., VAT plus a withholding).
+  """
+  purchaseInvoicePositionId: ID!
+  purchaseInvoicePosition: BusinessPartnerPortalPurchaseInvoicePosition
+  """
+  Foreign key to the entry of the tax catalog (fiscal/tax) that matches the tax read from the invoice. NULL when the tax read from the invoice does not match the catalog (yet); a reviewer can assign it later without changing the read data (label, percentage, amount). The category of the catalog entry says how the tax works, e.g., PASS_THROUGH for a pass-through expense (suplido).
+  """
+  taxId: ID
+  tax: FiscalTax
+  """
+  Tax text as printed on the invoice (e.g., "IVA 21%"), whether or not it matches an entry of the tax catalog. NULL when the invoice shows no text for the tax or the extraction does not detect it.
+  """
+  label: GraphQLString
+  """
+  Tax rate as printed on the invoice (e.g., 21.00 for 21%). Together with the company, it is what the SAP of the client uses to deduce the tax code. NULL when the invoice shows no rate for the tax or the extraction does not detect it.
+  """
+  percentage: GraphQLFloat
+  """
+  Tax amount as printed on the invoice, in the invoice currency. NULL when the invoice shows no amount for the tax or the extraction does not detect it.
+  """
+  amount: GraphQLFloat
+  """
+  Timestamp when the position tax was created. Automatically set on record creation. Part of the audit trail for tracking tax entry and processing.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last modification to this position tax. Automatically updated on any field change. Used for tracking evolution, cache invalidation, and audit compliance, e.g., when a reviewer assigns the catalog tax.
+  """
+  updatedAt: GraphQLISODateTime
+}
+
+input BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput {
+  id: ID!
+  purchaseInvoicePositionId: ID!
+  taxId: ID
+  label: GraphQLString
+  percentage: GraphQLFloat
+  amount: GraphQLFloat
+}
+
+input BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput {
+  id: ID!
+  purchaseInvoicePositionId: ID
+  taxId: ID
+  label: GraphQLString
+  percentage: GraphQLFloat
+  amount: GraphQLFloat
+}
+
+input BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxesInput {
+  id: ID
+  purchaseInvoicePositionId: ID
+  taxId: ID
+  label: GraphQLString
+  percentage: GraphQLFloat
+  amount: GraphQLFloat
+}
+type Query {
+  businessPartnerPortalFindPurchaseInvoicePositionTax(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalPurchaseInvoicePositionTax
+
+  businessPartnerPortalFindPurchaseInvoicePositionTaxById(
+    id: ID
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalPurchaseInvoicePositionTax
+
+  businessPartnerPortalGetPurchaseInvoicePositionTaxes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [BusinessPartnerPortalPurchaseInvoicePositionTax]!
+
+  businessPartnerPortalPaginatePurchaseInvoicePositionTaxes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  businessPartnerPortalCreatePurchaseInvoicePositionTax(
+    payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput!
+  ): BusinessPartnerPortalPurchaseInvoicePositionTax
+
+  businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(
+    payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalPurchaseInvoicePositionTax
+
+  businessPartnerPortalDeletePurchaseInvoicePositionTaxById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): BusinessPartnerPortalPurchaseInvoicePositionTax
+}

@@ -129,30 +129,6 @@ export const getPurchaseInvoicePositionStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
-      accessorKey: 'taxPercent',
-      id: 'taxPercent',
-      size: 100,
-      label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-position.TaxPercent') ??
-        'TaxPercent',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
-      accessorKey: 'taxAmount',
-      id: 'taxAmount',
-      size: 100,
-      label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-position.TaxAmount') ??
-        'TaxAmount',
-      sortable: true,
-      filterable: true,
-      exportable: true,
-      cell: (info) => `${info.getValue<string>() ?? ''}`,
-    },
-    {
       accessorKey: 'subtotal',
       id: 'subtotal',
       size: 100,

@@ -69,12 +69,11 @@ export const businessPartnerPortalPurchaseInvoicePositionFields: TypedDocumentNo
     unitPrice
     discountPercent
     discountAmount
-    taxPercent
-    taxAmount
     subtotal
     positionTotal
     expenseCategory
     notes
+    meta
     createdAt
     updatedAt
   }
