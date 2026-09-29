@@ -83,5 +83,5 @@
 ## 11. Close
 
 - [x] 11.1 Tick every T-133 acceptance criterion with its evidence (test name or file:line) in `.backlog/tasks/t-133*.md`; verify all seven are checked
-- [ ] 11.2 Commit with conventional commits and open the PR from `task/T-133` to `main`; verify the PR URL
+- [x] 11.2 Commit with conventional commits and open the PR from `task/T-133` to `main`; verify the PR URL
 - [ ] 11.3 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-TOOLS-STATE-MACHINE rules into `cliter/tools/business-rules/state-machine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0
