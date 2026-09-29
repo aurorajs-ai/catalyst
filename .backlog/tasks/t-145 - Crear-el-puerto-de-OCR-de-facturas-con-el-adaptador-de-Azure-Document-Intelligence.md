@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:46'
-updated_date: '2026-09-29 07:18'
+updated_date: '2026-09-29 14:27'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -42,7 +42,7 @@ Test command: pnpm --filter aurora-back test
 - [ ] #3 Ningún tipo ni import del SDK de Azure sale del submódulo adaptador ni entra en los barrels públicos
 - [ ] #4 El proveedor se cablea a mano en @config, sin conmutador por variable de entorno
 - [ ] #5 Las credenciales de Azure se leen como secreto y /security-review está ejecutado
-- [ ] #6 El adaptador tiene tests con respuestas reales de Azure grabadas de facturas de prueba
+- [ ] #6 El adaptador tiene tests con respuestas que tienen la forma real de Azure, medida con facturas de prueba, y datos ficticios; ningún fichero de datos entra en el repo
 <!-- AC:END -->
 
 ## Definition of Done
