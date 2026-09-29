@@ -72,14 +72,14 @@ export class CommonUpdateCountriesDto {
   @ApiProperty({
     type: Number,
     description:
-      "Geographical latitude coordinate of the country's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and initial map positioning.",
+      "Geographical latitude coordinate of the country's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and initial map positioning.",
   })
   latitude?: number;
 
   @ApiProperty({
     type: Number,
     description:
-      "Geographical longitude coordinate of the country's center point. Precision of 14 decimal places allows sub-meter accuracy. Used for map visualization and initial map positioning.",
+      "Geographical longitude coordinate of the country's center point. Precision of 7 decimal places (about 1.1 cm) allows sub-meter accuracy. Used for map visualization and initial map positioning.",
   })
   longitude?: number;
 

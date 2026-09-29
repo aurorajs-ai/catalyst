@@ -430,6 +430,30 @@ export function calculateFormGroupCol(property: Property): string {
 }
 
 /**
+ * HTML `<input type="number">` `step` for a numeric property. The browser only
+ * accepts values that are exact multiples of `step`, so it MUST match the
+ * property's actual scale — a `decimal` with `decimals: [precision, scale]`
+ * gets `10^-scale`, written as a plain decimal string (never exponential
+ * notation: `String(10 ** -7)` is `"1e-7"`, which `<input step>` rejects).
+ * A `decimal` with no declared `decimals` and every `float` keep the coarse
+ * `'0.01'` (their scale is not declared exactly); every other numeric type
+ * keeps `'1'`.
+ */
+export function getNumberInputStep(property: Property): string {
+  if (property.type === 'decimal' && property.decimals) {
+    const scale = property.decimals[1];
+    if (scale > 0) return `0.${'0'.repeat(scale - 1)}1`;
+    return '1';
+  }
+
+  if (property.type === 'decimal' || property.type === 'float') {
+    return '0.01';
+  }
+
+  return '1';
+}
+
+/**
  * Whether a property should be rendered (filters out internal i18n fields,
  * etc.).
  *

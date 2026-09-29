@@ -153,7 +153,7 @@ import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/sr
             id="latitude"
             type="number"
             [formField]="signalForm.latitude"
-            step="0.01"
+            step="0.0000001"
             hlmInput
           />
           @for (error of signalForm.latitude().errors(); track error.kind) {
@@ -170,7 +170,7 @@ import { type CommonAdministrativeAreaLevel1, type CommonCountry } from '@src/sr
             id="longitude"
             type="number"
             [formField]="signalForm.longitude"
-            step="0.01"
+            step="0.0000001"
             hlmInput
           />
           @for (error of signalForm.longitude().errors(); track error.kind) {

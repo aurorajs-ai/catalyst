@@ -106,7 +106,7 @@ import { type BusinessPartnerPortalSalesInvoicePosition } from '@src/src/app/aur
             aria-required="true"
             type="number"
             [formField]="signalForm.quantity"
-            step="0.01"
+            step="0.0001"
             hlmInput
           />
           @for (error of signalForm.quantity().errors(); track error.kind) {

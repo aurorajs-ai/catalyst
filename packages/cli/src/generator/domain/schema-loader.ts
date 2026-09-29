@@ -491,9 +491,26 @@ function throwUnknownPropertyType(propertyPath: string, type: unknown): never {
 }
 
 /**
+ * The largest count of significant digits an IEEE 754 double round-trips exactly
+ * (text -> number -> text), so the largest `decimal` precision `DecimalTypeHandler.format`
+ * (core-back) can honor on read.
+ */
+const MAX_DECIMAL_PRECISION = 15;
+
+/** Actionable, load-time rejection of a `decimal` precision the framework cannot represent — see `MAX_DECIMAL_PRECISION`. */
+function throwDecimalPrecisionTooHigh(propertyPath: string, precision: number): never {
+  throw new TypeError(
+    `YAML schema error in "${propertyPath}": decimal precision ${precision} exceeds the maximum of ${MAX_DECIMAL_PRECISION}. A JavaScript number round-trips at most ${MAX_DECIMAL_PRECISION} significant digits exactly (IEEE 754 double), so the framework cannot represent this precision on read. Remedy: declare a precision of at most ${MAX_DECIMAL_PRECISION}.`,
+  );
+}
+
+/**
  * Fail-fast guard: every declared `property.type` (including array element
  * types and types nested inside a many-to-many pivot's own
- * `aggregateProperties`) MUST be a member of `VALID_PROPERTY_TYPES`.
+ * `aggregateProperties`) MUST be a member of `VALID_PROPERTY_TYPES`, and every
+ * `decimal` property's declared precision MUST NOT exceed `MAX_DECIMAL_PRECISION`
+ * (a `decimal` is a JavaScript `number` on read and write, so a higher precision
+ * would silently lose digits on every read).
  *
  * Without this guard an unrecognized type (e.g. a typo, or a type from a
  * newer schema version) sails through `loadSchema` untouched and only surfaces DURING
@@ -511,7 +528,7 @@ function validatePropertyTypes(
   if (!Array.isArray(properties)) return;
 
   for (const raw of properties as Record<string, unknown>[]) {
-    const { type } = raw;
+    const { decimals, type } = raw;
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
 
     if (!VALID_PROPERTY_TYPES.has(type as string)) {
@@ -526,6 +543,13 @@ function validatePropertyTypes(
         !VALID_PROPERTY_TYPES.has(elementType as string)
       ) {
         throwUnknownPropertyType(`${propertyPath}[]`, elementType);
+      }
+    }
+
+    if (type === 'decimal' && Array.isArray(decimals)) {
+      const [precision] = decimals as number[];
+      if (typeof precision === 'number' && precision > MAX_DECIMAL_PRECISION) {
+        throwDecimalPrecisionTooHigh(propertyPath, precision);
       }
     }
 
