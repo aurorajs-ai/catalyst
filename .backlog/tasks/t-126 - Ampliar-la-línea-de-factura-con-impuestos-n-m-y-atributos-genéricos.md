@@ -4,7 +4,7 @@ title: Ampliar la línea de factura con sus impuestos leídos y atributos genér
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-29 20:47'
+updated_date: '2026-09-29 20:48'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -59,9 +59,9 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
@@ -77,4 +77,6 @@ Files to touch:
 #4 meta jsonb nullable en purchase-invoice-position.aurora.yaml; solo lo usa el CRUD generado; ninguna mención al localizador.
 #5 la línea no tiene flag de suplido; el suplido es un impuesto de categoría PASS_THROUGH (CONTEXT.md: fuera de la base imponible, suma al total). Sin lógica de totales (T-148).
 Verificación: juez ciego conformidad 5/5, dos hallazgos corregidos; /code-review medium sin hallazgos; tests de @config/drizzle y business-partner-portal: 1 fallo heredado de main (agregados enmascarados, satélites fixture de T-163); ng build OK; test:packager 264/264.
+
+PR #358: https://github.com/avvale/aurora-catalyst/pull/358. DoD #1 sin marcar: el comando de test declarado no encuentra ficheros (los módulos generados no tienen specs); las suites relacionadas pasan salvo el fallo heredado de main.
 <!-- SECTION:NOTES:END -->
