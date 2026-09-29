@@ -26,7 +26,7 @@ export enum BusinessPartnerPortalLegalEntityContactNotificationTypesEnum {
     INCOMPLETE_LEGAL_ENTITY_CONFIGURATION = "INCOMPLETE_LEGAL_ENTITY_CONFIGURATION"
 }
 
-export enum BusinessPartnerPortalPaymentModeTypeEnum {
+export enum BusinessPartnerPortalPaymentMethodTypeEnum {
     ELECTRONIC = "ELECTRONIC",
     CASH = "CASH",
     CHECK = "CHECK",
@@ -35,6 +35,11 @@ export enum BusinessPartnerPortalPaymentModeTypeEnum {
     DIRECT_DEBIT = "DIRECT_DEBIT",
     DIGITAL_WALLET = "DIGITAL_WALLET",
     OTHER = "OTHER"
+}
+
+export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
+    INCOMING = "INCOMING",
+    OUTGOING = "OUTGOING"
 }
 
 export enum BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum {
@@ -512,10 +517,10 @@ export interface BusinessPartnerPortalUpdatePartnerContactsInput {
     notes?: Nullable<GraphQLString>;
 }
 
-export interface BusinessPartnerPortalCreatePaymentCollectionModeInput {
+export interface BusinessPartnerPortalCreatePartnerPaymentMethodInput {
     id: string;
     businessPartnerId: string;
-    paymentModeId: string;
+    paymentMethodId: string;
     label?: Nullable<GraphQLString>;
     accountNumber?: Nullable<GraphQLString>;
     accountHolderName?: Nullable<GraphQLString>;
@@ -531,10 +536,10 @@ export interface BusinessPartnerPortalCreatePaymentCollectionModeInput {
     lastUsedAt?: Nullable<GraphQLISODateTime>;
 }
 
-export interface BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput {
+export interface BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput {
     id: string;
     businessPartnerId?: Nullable<string>;
-    paymentModeId?: Nullable<string>;
+    paymentMethodId?: Nullable<string>;
     label?: Nullable<GraphQLString>;
     accountNumber?: Nullable<GraphQLString>;
     accountHolderName?: Nullable<GraphQLString>;
@@ -550,10 +555,10 @@ export interface BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput {
     lastUsedAt?: Nullable<GraphQLISODateTime>;
 }
 
-export interface BusinessPartnerPortalUpdatePaymentCollectionModesInput {
+export interface BusinessPartnerPortalUpdatePartnerPaymentMethodsInput {
     id?: Nullable<string>;
     businessPartnerId?: Nullable<string>;
-    paymentModeId?: Nullable<string>;
+    paymentMethodId?: Nullable<string>;
     label?: Nullable<GraphQLString>;
     accountNumber?: Nullable<GraphQLString>;
     accountHolderName?: Nullable<GraphQLString>;
@@ -569,13 +574,14 @@ export interface BusinessPartnerPortalUpdatePaymentCollectionModesInput {
     lastUsedAt?: Nullable<GraphQLISODateTime>;
 }
 
-export interface BusinessPartnerPortalCreatePaymentModeInput {
+export interface BusinessPartnerPortalCreatePaymentMethodInput {
     id: string;
     externalId?: Nullable<GraphQLString>;
     code?: Nullable<GraphQLString>;
     name: GraphQLString;
     description?: Nullable<GraphQLString>;
-    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    type: BusinessPartnerPortalPaymentMethodTypeEnum;
+    direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
     isAccountNumberRequired: GraphQLBoolean;
     isRoutingInfoRequired: GraphQLBoolean;
     isRecurringSupported: GraphQLBoolean;
@@ -584,13 +590,14 @@ export interface BusinessPartnerPortalCreatePaymentModeInput {
     meta?: Nullable<JSON>;
 }
 
-export interface BusinessPartnerPortalUpdatePaymentModeByIdInput {
+export interface BusinessPartnerPortalUpdatePaymentMethodByIdInput {
     id: string;
     externalId?: Nullable<GraphQLString>;
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     description?: Nullable<GraphQLString>;
-    type?: Nullable<BusinessPartnerPortalPaymentModeTypeEnum>;
+    type?: Nullable<BusinessPartnerPortalPaymentMethodTypeEnum>;
+    direction?: Nullable<BusinessPartnerPortalPaymentMethodDirectionEnum>;
     isAccountNumberRequired?: Nullable<GraphQLBoolean>;
     isRoutingInfoRequired?: Nullable<GraphQLBoolean>;
     isRecurringSupported?: Nullable<GraphQLBoolean>;
@@ -599,13 +606,14 @@ export interface BusinessPartnerPortalUpdatePaymentModeByIdInput {
     meta?: Nullable<JSON>;
 }
 
-export interface BusinessPartnerPortalUpdatePaymentModesInput {
+export interface BusinessPartnerPortalUpdatePaymentMethodsInput {
     id?: Nullable<string>;
     externalId?: Nullable<GraphQLString>;
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     description?: Nullable<GraphQLString>;
-    type?: Nullable<BusinessPartnerPortalPaymentModeTypeEnum>;
+    type?: Nullable<BusinessPartnerPortalPaymentMethodTypeEnum>;
+    direction?: Nullable<BusinessPartnerPortalPaymentMethodDirectionEnum>;
     isAccountNumberRequired?: Nullable<GraphQLBoolean>;
     isRoutingInfoRequired?: Nullable<GraphQLBoolean>;
     isRecurringSupported?: Nullable<GraphQLBoolean>;
@@ -2843,14 +2851,14 @@ export interface IQuery {
     businessPartnerPortalPaginatePartnerContacts(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalPaginatePartnerContactTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
     businessPartnerPortalFindByIdPartnerContactTenant(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerContact>[] | Promise<Nullable<BusinessPartnerPortalPartnerContact>[]>;
-    businessPartnerPortalFindPaymentCollectionMode(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentCollectionMode> | Promise<Nullable<BusinessPartnerPortalPaymentCollectionMode>>;
-    businessPartnerPortalFindPaymentCollectionModeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentCollectionMode> | Promise<Nullable<BusinessPartnerPortalPaymentCollectionMode>>;
-    businessPartnerPortalGetPaymentCollectionModes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentCollectionMode>[] | Promise<Nullable<BusinessPartnerPortalPaymentCollectionMode>[]>;
-    businessPartnerPortalPaginatePaymentCollectionModes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
-    businessPartnerPortalFindPaymentMode(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMode> | Promise<Nullable<BusinessPartnerPortalPaymentMode>>;
-    businessPartnerPortalFindPaymentModeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMode> | Promise<Nullable<BusinessPartnerPortalPaymentMode>>;
-    businessPartnerPortalGetPaymentModes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMode>[] | Promise<Nullable<BusinessPartnerPortalPaymentMode>[]>;
-    businessPartnerPortalPaginatePaymentModes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindPartnerPaymentMethod(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
+    businessPartnerPortalFindPartnerPaymentMethodById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
+    businessPartnerPortalGetPartnerPaymentMethods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod>[] | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
+    businessPartnerPortalPaginatePartnerPaymentMethods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    businessPartnerPortalFindPaymentMethod(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPaymentMethod>>;
+    businessPartnerPortalFindPaymentMethodById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPaymentMethod>>;
+    businessPartnerPortalGetPaymentMethods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMethod>[] | Promise<Nullable<BusinessPartnerPortalPaymentMethod>[]>;
+    businessPartnerPortalPaginatePaymentMethods(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     businessPartnerPortalFindPurchaseInvoiceHeader(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalFindPurchaseInvoiceHeaderById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalGetPurchaseInvoiceHeaders(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>[] | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>[]>;
@@ -3169,12 +3177,12 @@ export interface IMutation {
     businessPartnerPortalCreatePartnerContactTenant(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalUpdateByIdPartnerContactTenant(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     businessPartnerPortalDeleteByIdPartnerContactTenant(payload: BusinessPartnerPortalUpdatePartnerContactByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
-    businessPartnerPortalCreatePaymentCollectionMode(payload: BusinessPartnerPortalCreatePaymentCollectionModeInput): Nullable<BusinessPartnerPortalPaymentCollectionMode> | Promise<Nullable<BusinessPartnerPortalPaymentCollectionMode>>;
-    businessPartnerPortalUpdatePaymentCollectionModeById(payload: BusinessPartnerPortalUpdatePaymentCollectionModeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentCollectionMode> | Promise<Nullable<BusinessPartnerPortalPaymentCollectionMode>>;
-    businessPartnerPortalDeletePaymentCollectionModeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentCollectionMode> | Promise<Nullable<BusinessPartnerPortalPaymentCollectionMode>>;
-    businessPartnerPortalCreatePaymentMode(payload: BusinessPartnerPortalCreatePaymentModeInput): Nullable<BusinessPartnerPortalPaymentMode> | Promise<Nullable<BusinessPartnerPortalPaymentMode>>;
-    businessPartnerPortalUpdatePaymentModeById(payload: BusinessPartnerPortalUpdatePaymentModeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMode> | Promise<Nullable<BusinessPartnerPortalPaymentMode>>;
-    businessPartnerPortalDeletePaymentModeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMode> | Promise<Nullable<BusinessPartnerPortalPaymentMode>>;
+    businessPartnerPortalCreatePartnerPaymentMethod(payload: BusinessPartnerPortalCreatePartnerPaymentMethodInput): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
+    businessPartnerPortalUpdatePartnerPaymentMethodById(payload: BusinessPartnerPortalUpdatePartnerPaymentMethodByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
+    businessPartnerPortalDeletePartnerPaymentMethodById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPartnerPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPartnerPaymentMethod>>;
+    businessPartnerPortalCreatePaymentMethod(payload: BusinessPartnerPortalCreatePaymentMethodInput): Nullable<BusinessPartnerPortalPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPaymentMethod>>;
+    businessPartnerPortalUpdatePaymentMethodById(payload: BusinessPartnerPortalUpdatePaymentMethodByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPaymentMethod>>;
+    businessPartnerPortalDeletePaymentMethodById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPaymentMethod> | Promise<Nullable<BusinessPartnerPortalPaymentMethod>>;
     businessPartnerPortalCreatePurchaseInvoiceHeader(payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalUpdatePurchaseInvoiceHeaderById(payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
@@ -3505,7 +3513,7 @@ export interface BusinessPartnerPortalBusinessPartner {
     phoneCountryPrefix?: Nullable<GraphQLString>;
     phoneSanitized?: Nullable<GraphQLString>;
     contacts?: Nullable<Nullable<BusinessPartnerPortalPartnerContact>[]>;
-    paymentCollectionModes?: Nullable<Nullable<BusinessPartnerPortalPaymentCollectionMode>[]>;
+    partnerPaymentMethods?: Nullable<Nullable<BusinessPartnerPortalPartnerPaymentMethod>[]>;
     legalEntities?: Nullable<Nullable<BusinessPartnerPortalLegalEntity>[]>;
     meta?: Nullable<JSON>;
     createdAt?: Nullable<GraphQLISODateTime>;
@@ -3592,13 +3600,13 @@ export interface BusinessPartnerPortalPartnerContact {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
-export interface BusinessPartnerPortalPaymentCollectionMode {
+export interface BusinessPartnerPortalPartnerPaymentMethod {
     id: string;
     rowId: GraphQLInt;
     businessPartnerId: string;
     businessPartner?: Nullable<BusinessPartnerPortalBusinessPartner>;
-    paymentModeId: string;
-    paymentMode?: Nullable<BusinessPartnerPortalPaymentMode>;
+    paymentMethodId: string;
+    paymentMethod?: Nullable<BusinessPartnerPortalPaymentMethod>;
     label?: Nullable<GraphQLString>;
     accountNumber?: Nullable<GraphQLString>;
     accountHolderName?: Nullable<GraphQLString>;
@@ -3617,14 +3625,15 @@ export interface BusinessPartnerPortalPaymentCollectionMode {
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
-export interface BusinessPartnerPortalPaymentMode {
+export interface BusinessPartnerPortalPaymentMethod {
     id: string;
     rowId: GraphQLInt;
     externalId?: Nullable<GraphQLString>;
     code?: Nullable<GraphQLString>;
     name: GraphQLString;
     description?: Nullable<GraphQLString>;
-    type: BusinessPartnerPortalPaymentModeTypeEnum;
+    type: BusinessPartnerPortalPaymentMethodTypeEnum;
+    direction: BusinessPartnerPortalPaymentMethodDirectionEnum;
     isAccountNumberRequired: GraphQLBoolean;
     isRoutingInfoRequired: GraphQLBoolean;
     isRecurringSupported: GraphQLBoolean;

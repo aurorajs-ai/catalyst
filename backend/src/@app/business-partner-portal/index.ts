@@ -24,15 +24,15 @@ import {
   BusinessPartnerPortalPartnerContactServices,
 } from './partner-contact/index.js';
 import {
-  BusinessPartnerPortalDrizzlePaymentCollectionModeRepository,
-  BusinessPartnerPortalPaymentCollectionModeHandlers,
-  BusinessPartnerPortalPaymentCollectionModeServices,
-} from './payment-collection-mode/index.js';
+  BusinessPartnerPortalDrizzlePartnerPaymentMethodRepository,
+  BusinessPartnerPortalPartnerPaymentMethodHandlers,
+  BusinessPartnerPortalPartnerPaymentMethodServices,
+} from './partner-payment-method/index.js';
 import {
-  BusinessPartnerPortalDrizzlePaymentModeRepository,
-  BusinessPartnerPortalPaymentModeHandlers,
-  BusinessPartnerPortalPaymentModeServices,
-} from './payment-mode/index.js';
+  BusinessPartnerPortalDrizzlePaymentMethodRepository,
+  BusinessPartnerPortalPaymentMethodHandlers,
+  BusinessPartnerPortalPaymentMethodServices,
+} from './payment-method/index.js';
 import {
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository,
   BusinessPartnerPortalPurchaseInvoiceHeaderHandlers,
@@ -64,10 +64,8 @@ import {
  * @source cliter/business-partner-portal
  */
 export const BusinessPartnerPortalHandlers = [
-  ...BusinessPartnerPortalPaymentModeHandlers,
   ...BusinessPartnerPortalBusinessPartnerHandlers,
   ...BusinessPartnerPortalPartnerContactHandlers,
-  ...BusinessPartnerPortalPaymentCollectionModeHandlers,
   ...BusinessPartnerPortalSupplierDocumentHandlers,
   ...BusinessPartnerPortalPurchaseInvoiceHeaderHandlers,
   ...BusinessPartnerPortalPurchaseInvoicePositionHandlers,
@@ -76,12 +74,12 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalLegalEntityHandlers,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityHandlers,
   ...BusinessPartnerPortalLegalEntityContactHandlers,
+  ...BusinessPartnerPortalPaymentMethodHandlers,
+  ...BusinessPartnerPortalPartnerPaymentMethodHandlers,
 ];
 export const BusinessPartnerPortalServices = [
-  ...BusinessPartnerPortalPaymentModeServices,
   ...BusinessPartnerPortalBusinessPartnerServices,
   ...BusinessPartnerPortalPartnerContactServices,
-  ...BusinessPartnerPortalPaymentCollectionModeServices,
   ...BusinessPartnerPortalSupplierDocumentServices,
   ...BusinessPartnerPortalPurchaseInvoiceHeaderServices,
   ...BusinessPartnerPortalPurchaseInvoicePositionServices,
@@ -90,12 +88,12 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalLegalEntityServices,
   ...BusinessPartnerPortalBusinessPartnerLegalEntityServices,
   ...BusinessPartnerPortalLegalEntityContactServices,
+  ...BusinessPartnerPortalPaymentMethodServices,
+  ...BusinessPartnerPortalPartnerPaymentMethodServices,
 ];
 export const BusinessPartnerPortalRepositories = [
-  BusinessPartnerPortalDrizzlePaymentModeRepository,
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
   BusinessPartnerPortalDrizzlePartnerContactRepository,
-  BusinessPartnerPortalDrizzlePaymentCollectionModeRepository,
   BusinessPartnerPortalDrizzleSupplierDocumentRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionRepository,
@@ -104,4 +102,6 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleLegalEntityRepository,
   BusinessPartnerPortalDrizzleBusinessPartnerLegalEntityRepository,
   BusinessPartnerPortalDrizzleLegalEntityContactRepository,
+  BusinessPartnerPortalDrizzlePaymentMethodRepository,
+  BusinessPartnerPortalDrizzlePartnerPaymentMethodRepository,
 ];

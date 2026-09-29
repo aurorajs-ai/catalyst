@@ -21,7 +21,7 @@
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/data-access/business-partner.list-config.ts"
     },
     {
-      "integrity": "sha1:66dc1e4337dc823eb77cc3ba990ded06c7fb7830",
+      "integrity": "sha1:0aaf9b67423b9de7494d8f098b1ed177a5bbe2ea",
       "path": "frontend/src/app/domains/admin/apps/business-partner-portal/business-partner/data-access/business-partner.resolvers.ts"
     },
     {
