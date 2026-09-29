@@ -38,8 +38,6 @@ import { BusinessPartnerPortalPartnerPaymentMethodFieldSchema } from '@app/busin
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
-import { BusinessPartnerPortalSalesInvoiceHeaderFieldSchema } from '@app/business-partner-portal/sales-invoice-header/domain/index.js';
-import { BusinessPartnerPortalSalesInvoicePositionFieldSchema } from '@app/business-partner-portal/sales-invoice-position/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { CommonAdministrativeAreaLevel1FieldSchema } from '@app/common/administrative-area-level-1/domain/index.js';
 import { CommonAdministrativeAreaLevel2FieldSchema } from '@app/common/administrative-area-level-2/domain/index.js';
@@ -116,8 +114,6 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalPurchaseInvoiceHeader: BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema,
   BusinessPartnerPortalPurchaseInvoicePosition:
     BusinessPartnerPortalPurchaseInvoicePositionFieldSchema,
-  BusinessPartnerPortalSalesInvoiceHeader: BusinessPartnerPortalSalesInvoiceHeaderFieldSchema,
-  BusinessPartnerPortalSalesInvoicePosition: BusinessPartnerPortalSalesInvoicePositionFieldSchema,
   BusinessPartnerPortalSupplierDocument: BusinessPartnerPortalSupplierDocumentFieldSchema,
   CommonCountry: CommonCountryFieldSchema,
   CommonLang: CommonLangFieldSchema,
