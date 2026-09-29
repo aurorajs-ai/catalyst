@@ -25,6 +25,11 @@ import { PAYMENT_METHOD_LIST_CONFIG } from '../../payment-method';
 import { getPurchaseInvoiceHeaderStandaloneColumns } from '../purchase-invoice-header.columns';
 import { PURCHASE_INVOICE_HEADER_DETAIL_CONFIG } from './purchase-invoice-header.detail-config';
 import { PURCHASE_INVOICE_HEADER_LIST_CONFIG } from './purchase-invoice-header.list-config';
+// #region customizations
+// A purchase invoice is paid to the supplier: the selector only offers OUTGOING methods.
+// The backend rejects any other direction on write.
+export const OUTGOING_PAYMENT_METHOD_WHERE = { direction: { eq: 'OUTGOING' } } as const;
+// #endregion
 export const purchaseInvoiceHeaderListResolver: ResolveFn<{
   pagination: DataTableData<BusinessPartnerPortalPurchaseInvoiceHeader>;
 }> = () => {
@@ -63,7 +68,9 @@ export const purchaseInvoiceHeaderNewResolver: ResolveFn<{
   const paymentMethodOptions$ = queryGet(
     PAYMENT_METHOD_LIST_CONFIG.queryGet,
     PAYMENT_METHOD_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
+    // #region customizations
+    { query: { where: OUTGOING_PAYMENT_METHOD_WHERE, order: buildSortOrder([]) } },
+    // #endregion
   ).pipe(map((rows) => rows as BusinessPartnerPortalPaymentMethod[]));
   return forkJoin({
     legalEntityOptions: legalEntityOptions$,
@@ -106,7 +113,9 @@ export const purchaseInvoiceHeaderDetailResolver: ResolveFn<
   const paymentMethodOptions$ = queryGet(
     PAYMENT_METHOD_LIST_CONFIG.queryGet,
     PAYMENT_METHOD_LIST_CONFIG.getKey,
-    { query: { order: buildSortOrder([]) } },
+    // #region customizations
+    { query: { where: OUTGOING_PAYMENT_METHOD_WHERE, order: buildSortOrder([]) } },
+    // #endregion
   ).pipe(map((rows) => rows as BusinessPartnerPortalPaymentMethod[]));
   return forkJoin({
     item: item$,

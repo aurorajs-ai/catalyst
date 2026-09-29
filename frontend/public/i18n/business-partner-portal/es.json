@@ -346,6 +346,7 @@
     "NoLegalEntityContactsFound": "No se encontraron contactos de sociedad."
   },
   "error": {
-    "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada."
+    "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada.",
+    "purchaseInvoicePaymentMethodMustBeOutgoing": "Una factura de compra solo puede usar una forma de pago de salida (la que se usa para pagar a proveedores)."
   }
 }

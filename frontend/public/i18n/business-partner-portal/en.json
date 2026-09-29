@@ -346,6 +346,7 @@
     "NoLegalEntityContactsFound": "No legal entity contacts found."
   },
   "error": {
-    "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned."
+    "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned.",
+    "purchaseInvoicePaymentMethodMustBeOutgoing": "A purchase invoice can only use an outgoing payment method (one used to pay suppliers)."
   }
 }
