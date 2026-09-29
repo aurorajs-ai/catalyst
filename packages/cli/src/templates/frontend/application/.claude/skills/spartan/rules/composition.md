@@ -1,151 +1,105 @@
-# Component Composition
+# Component composition
 
-## Contents
+Most spartan components are made of several directives/components that must be nested correctly.
+Import the per-component `*Imports` const (e.g. `HlmDialogImports`, `HlmCardImports`) and add it to
+your standalone component's `imports`. Always confirm selectors via the docs or MCP before writing
+templates - the examples below are canonical but APIs evolve.
 
-- Dialog always needs a Title
-- Full Card composition
-- TabsTrigger inside TabsList
-- Avatar needs AvatarFallback
-- Overlay selection guide
-- Use components, not custom markup
+## Items belong inside their group
 
----
+- `hlm-select-item` goes inside `hlm-select-content` (and optionally `hlm-select-group`).
+- `button[hlmToggleGroupItem]` goes inside `hlm-toggle-group`.
+- `button[hlmTabsTrigger]` goes inside `hlm-tabs-list`.
+- Accordion: `hlm-accordion-trigger` and `hlm-accordion-content` go inside `hlm-accordion-item`,
+  which goes inside `hlm-accordion`.
 
-## Dialog always needs a Title
+## Overlays need a title
 
-`hlmDialogTitle` is required for accessibility. Use `class="sr-only"` if visually hidden.
-
-**Incorrect:**
-
-```html
-<brn-dialog>
-  <button brnDialogTrigger hlmBtn>Open</button>
-  <hlm-dialog-content *brnDialogContent>
-    <p>Content without a title</p>
-  </hlm-dialog-content>
-</brn-dialog>
-```
-
-**Correct:**
+Dialog, Sheet, and Alert Dialog must have a title for accessibility. If the design hides it, keep it
+present and apply `class="sr-only"`.
 
 ```html
-<brn-dialog>
-  <button brnDialogTrigger hlmBtn>Open</button>
-  <hlm-dialog-content *brnDialogContent>
-    <hlm-dialog-header>
-      <h3 hlmDialogTitle>Edit Profile</h3>
-      <p hlmDialogDescription>Update your details.</p>
-    </hlm-dialog-header>
-    <!-- content here -->
-    <hlm-dialog-footer>
-      <button hlmBtn hlmDialogClose>Close</button>
-    </hlm-dialog-footer>
-  </hlm-dialog-content>
-</brn-dialog>
+<hlm-dialog>
+	<button hlmDialogTrigger hlmBtn>Edit profile</button>
+	<hlm-dialog-content *hlmDialogPortal class="sm:max-w-[425px]">
+		<hlm-dialog-header>
+			<h3 hlmDialogTitle>Edit profile</h3>
+			<p hlmDialogDescription>Make changes to your profile here.</p>
+		</hlm-dialog-header>
+		<div class="py-4">
+			<input hlmInput placeholder="Name" />
+		</div>
+		<hlm-dialog-footer>
+			<button hlmBtn hlmDialogClose>Save changes</button>
+		</hlm-dialog-footer>
+	</hlm-dialog-content>
+</hlm-dialog>
 ```
 
-**Key patterns:**
-
-- `brnDialogTrigger` is an attribute on `<button>` (not an element component)
-- `hlm-dialog-content` is an element component with `*brnDialogContent` structural directive
-- `hlmDialogClose` is Helm — don't mix with `brnDialogClose` on the same element
-- Same pattern applies to **Sheet** (`hlmSheetTitle`) and **AlertDialog** (`hlmAlertDialogTitle`)
-
----
+Sheet mirrors this (`hlmSheetTrigger`, `*hlmSheetPortal`, `hlm-sheet-content`, `hlm-sheet-header`,
+`hlmSheetTitle`). The `side` input (`top | bottom | left | right`) goes on the root `<hlm-sheet>`
+element, not on the content: `<hlm-sheet side="right">`.
 
 ## Full Card composition
 
-Don't dump everything into a single element.
-
-**Incorrect:**
+Use the structural pieces rather than styling a bare `div`.
 
 ```html
 <section hlmCard>
-  <h2>Title</h2>
-  <p>Everything dumped together</p>
+	<div hlmCardHeader>
+		<h3 hlmCardTitle>Create project</h3>
+		<p hlmCardDescription>Deploy in one click.</p>
+	</div>
+	<div hlmCardContent>...</div>
+	<div hlmCardFooter class="justify-between">
+		<button hlmBtn variant="ghost">Cancel</button>
+		<button hlmBtn>Create</button>
+	</div>
 </section>
 ```
 
-**Correct:**
+## Tabs
 
 ```html
-<section hlmCard>
-  <div hlmCardHeader>
-    <h3 hlmCardTitle>Team Members</h3>
-    <p hlmCardDescription>Manage your team.</p>
-  </div>
-  <div hlmCardContent>
-    <!-- content -->
-  </div>
-  <div hlmCardFooter>
-    <button hlmBtn>Invite</button>
-  </div>
-</section>
+<hlm-tabs tab="account">
+	<hlm-tabs-list>
+		<button hlmTabsTrigger="account">Account</button>
+		<button hlmTabsTrigger="password">Password</button>
+	</hlm-tabs-list>
+	<div hlmTabsContent="account">...</div>
+	<div hlmTabsContent="password">...</div>
+</hlm-tabs>
 ```
 
----
-
-## TabsTrigger inside TabsList
-
-Never render triggers directly in Tabs.
-
-**Incorrect:**
+## Avatar always has a fallback
 
 ```html
-<brn-tabs value="account">
-  <button brnTabsTrigger="account">Account</button>
-  <button brnTabsTrigger="password">Password</button>
-  <div brnTabsContent="account">...</div>
-</brn-tabs>
+<hlm-avatar>
+	<img hlmAvatarImage src="/avatar.jpg" alt="Jane Doe" />
+	<span hlmAvatarFallback>JD</span>
+</hlm-avatar>
 ```
 
-**Correct:**
+## Buttons have no loading input
+
+There is no `isLoading`/`isPending` input on `hlmBtn`. Compose a `hlm-spinner` and disable the
+button:
 
 ```html
-<brn-tabs value="account">
-  <brn-tabs-list hlmTabsList>
-    <button brnTabsTrigger="account" hlmTabsTrigger>Account</button>
-    <button brnTabsTrigger="password" hlmTabsTrigger>Password</button>
-  </brn-tabs-list>
-  <div brnTabsContent="account" hlmTabsContent>...</div>
-</brn-tabs>
+<button hlmBtn [disabled]="saving()">
+	@if (saving()) {
+	<hlm-spinner />
+	} Save
+</button>
 ```
-
----
-
-## Avatar always needs AvatarFallback
-
-**Correct:**
-
-```html
-<brn-avatar hlmAvatar>
-  <brn-avatar-image hlmAvatarImage src="/avatar.png" alt="User" />
-  <brn-avatar-fallback hlmAvatarFallback>JD</brn-avatar-fallback>
-</brn-avatar>
-```
-
----
-
-## Overlay selection guide
-
-| Use case | Component |
-|----------|-----------|
-| Focused task that requires input | `BrnDialog` + `HlmDialog*` |
-| Destructive action confirmation | `BrnAlertDialog` + `HlmAlertDialog*` |
-| Side panel with details or filters | `BrnSheet` + `HlmSheet*` |
-| Quick info on hover | `BrnHoverCard` + `HlmHoverCard*` |
-| Contextual content on click | `BrnPopover` + `HlmPopover*` |
-| Command palette | `BrnCommand` inside `BrnDialog` |
-
----
 
 ## Use components, not custom markup
 
-| Instead of | Use |
-|------------|-----|
-| `<hr>` or `<div class="border-t">` | `<brn-separator hlmSeparator />` |
-| `<div class="animate-pulse">` with styled divs | `<hlm-skeleton class="h-4 w-3/4" />` |
-| `<span class="rounded-full bg-green-100 ...">` | `<span hlmBadge variant="secondary">` |
-| Custom styled callout div | `<div hlmAlert>` with `hlmAlertTitle` + `hlmAlertDescription` |
-| Custom empty state markup | `<hlm-empty>` with title, description, action |
-| Custom toast implementation | `<hlm-toaster />` + `toast()` from `@spartan-ng/brain/sonner` |
+- Callouts / inline messages -> `hlmAlert` (with `hlmAlertTitle` / `hlmAlertDescription`).
+- Empty states -> `hlm-empty` (`hlmEmptyMedia`, `hlmEmptyTitle`, `hlmEmptyDescription`).
+- Toasts -> the `sonner` component: place `<hlm-toaster />` once, then call `toast(...)` from
+  `@spartan-ng/brain/sonner` (`toast.success`, `toast.error`, etc.).
+- Dividers -> `hlm-separator`, not `<hr>`.
+- Loading placeholders -> `hlmSkeleton`, not custom pulsing divs.
+- Status pills -> `hlmBadge`, not custom styled spans.
+- Loading indicator -> `hlm-spinner`.
