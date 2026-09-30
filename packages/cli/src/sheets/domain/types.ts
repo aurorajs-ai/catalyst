@@ -1,5 +1,7 @@
 /** Aurora YAML schema types — wire format for the Sheets sync. */
 
+import type { ExcludedOperationEntry } from '../../generator/domain/excluded-operations.js';
+
 export interface AuroraRelationship {
   aggregateName: string;
   avoidConstraint?: boolean;
@@ -15,7 +17,7 @@ export interface AuroraPivot {
   aggregateName: string;
   aggregateProperties: AuroraProperty[];
   boundedContextName: string;
-  excludedOperations?: string[];
+  excludedOperations?: ExcludedOperationEntry[];
   hasAuditing?: boolean;
   hasOAuth?: boolean;
   hasTenant?: boolean;
@@ -100,7 +102,7 @@ export interface AuroraSchema {
   boundedContextName: string;
   description?: string;
   excludedFiles?: string[];
-  excludedOperations?: string[];
+  excludedOperations?: ExcludedOperationEntry[];
   front?: AuroraFront;
   hasAuditing?: boolean;
   hasOAuth?: boolean;

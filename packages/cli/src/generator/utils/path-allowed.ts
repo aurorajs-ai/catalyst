@@ -2,10 +2,12 @@
 
 import path from 'node:path';
 
+import type { ExcludedLayer, ExcludedOperationLayers } from '../domain/excluded-operations.js';
+
 import { toKebabCase } from './string-utils.js';
 
 // prettier-ignore
-const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
+export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     count: [
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.ts'],
@@ -119,6 +121,11 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     ],
 };
 
+/** The layer a pattern path belongs to, from its `@api` / `@app` segment. */
+export function layerOfPattern(parts: string[]): ExcludedLayer {
+  return parts[1] === '@api' ? 'api' : 'app';
+}
+
 function resolvePatternPaths(
   patterns: string[][],
   boundedContextName: string,
@@ -151,7 +158,7 @@ function resolvePatternPaths(
  */
 export function isPathAllowedByExclusions(
   excludedFiles: string[] | undefined,
-  excludedOperations: string[] | undefined,
+  excludedOperations: ExcludedOperationLayers | undefined,
   boundedContextName: string,
   moduleName: string,
   moduleNames: string,
@@ -170,7 +177,7 @@ export function isPathAllowedByExclusions(
   )
     return false;
 
-  if (Array.isArray(excludedOperations) && excludedOperations.length > 0) {
+  if (excludedOperations) {
     const patterns = OPERATIONS_PATTERN_PATHS[operation];
     if (patterns) {
       const resolved = resolvePatternPaths(
@@ -183,7 +190,7 @@ export function isPathAllowedByExclusions(
         [...resolved].map((p) => p.split(path.sep).join('/')),
       );
       if (
-        excludedOperations.includes(operation) &&
+        Object.hasOwn(excludedOperations, operation) &&
         normalizedResolved.has(filePath)
       ) {
         return false;
@@ -198,7 +205,7 @@ export function isPathAllowedByExclusions(
 export function isFilePathAllowed(
   targetPath: string,
   excludedFiles: string[],
-  excludedOperations: string[],
+  excludedOperations: ExcludedOperationLayers,
   boundedContextName: string,
   moduleName: string,
   moduleNames: string,
@@ -222,8 +229,8 @@ export function isFilePathAllowed(
     }
   }
 
-  if (excludedOperations.length > 0) {
-    for (const operation of excludedOperations) {
+  if (Object.keys(excludedOperations).length > 0) {
+    for (const operation of Object.keys(excludedOperations)) {
       const patterns = OPERATIONS_PATTERN_PATHS[operation];
       if (!patterns) continue;
 

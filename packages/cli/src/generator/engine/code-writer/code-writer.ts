@@ -20,6 +20,7 @@ import {
 } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
+import type { ExcludedOperationEntry } from '../../domain/excluded-operations.js';
 import type {
   DetailMode,
   ModuleDefinitionSchema,
@@ -108,7 +109,7 @@ export interface CodeWriterOptions {
    * NewResolver/DetailResolver whose mutation the backend doesn't implement
    * is a dead click, not a harmless no-op.
    */
-  excludedOperations?: string[];
+  excludedOperations?: ExcludedOperationEntry[];
   /** Defaults to the consumer project's Prettier (`prettier-engine.ts::formatCode`). */
   formatCode?: CodeFormatter;
   /** `hasCustomFields: true` emits a companion `<Bc>Drizzle<Mod>CustomFieldValueRepository` that also needs BC-level registration (complete-custom-fields-capability, design.md D2). */
@@ -165,7 +166,7 @@ export class CodeWriter {
   public readonly appDirectory: string;
   public readonly boundedContextName: string;
   public readonly detailMode?: DetailMode;
-  public readonly excludedOperations: string[];
+  public readonly excludedOperations: ExcludedOperationEntry[];
   public readonly hasCustomFields: boolean;
   public readonly hasI18n: boolean;
   public readonly i18nStrategy?: 'embedded' | 'table';
