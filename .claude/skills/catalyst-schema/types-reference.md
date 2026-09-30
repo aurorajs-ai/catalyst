@@ -284,3 +284,36 @@ travels through disagree on which spellings they accept, and that asymmetry is d
 So a schema authored by hand or through the CLI's YAML normalization always ends up with the
 canonical `readOnly` key by the time it reaches the runtime — the compatibility surface lives
 entirely in the loader, not in `core-back`.
+
+## `excludedOperations`: plain and layer-qualified entries
+
+Each item of a module's `excludedOperations` is one of two forms, and both may share a list. Official grammar: `aurora-2.1` (`aurora-2.0` accepts plain strings only).
+
+```yaml
+excludedOperations:
+  - deleteById                  # plain: every layer the operation has
+  - operation: create           # qualified: only the listed layers
+    layers: [api, ui]
+```
+
+### The three layers
+
+| Layer | Covers |
+| ----- | ------ |
+| `api` | The operation's `@api` controller and resolver files, their specs, their barrel entries and the GraphQL mutation or query field in the module SDL. The create DTO and the `<Bc>Create<Mod>Input` SDL type are outside every layer. |
+| `app` | The `@app` handler AND service of the operation, and their barrel entries. The handler is the application use case (sanitizing, events), not an API piece. |
+| `ui` | Every frontend emission: route, New button, GraphQL mutation document, detail-config mutation object, resolver options, dialog wiring. Only `create`, `createBatch`, `update`, `updateById`, `delete` and `deleteById` have it. |
+
+A plain string equals the qualified entry listing every layer the operation has, so an existing YAML generates the same output whichever form it uses. Two entries for one operation combine as the union of their layers.
+
+Typical use: `{ operation: create, layers: [api, ui] }` removes the public create (controller, resolver, mutation, `/new` route, New button) and keeps the `@app` create service, so an internal `@bridges` port can still create records.
+
+### Load-time errors
+
+Loading fails, naming the module, the entry and the supported layers, for: a layer the operation does not have (`{ operation: deleteById, layers: [api] }`, `{ operation: count, layers: [ui] }`); a layer name outside `api`, `app`, `ui`; an unknown operation or one with no generated layer in a qualified entry; a malformed entry (missing `operation` or `layers`, an extra key, empty or non-list `layers`).
+
+### The declaration is yours
+
+The generator does not check that the layers you exclude fit together. `[app]` alone leaves an emitted resolver importing a missing handler, and `[api]` without `ui` leaves the frontend calling a missing mutation; both show up at the consumer's type check or build.
+
+The guards that need an operation gone entirely still require its FULL exclusion, meaning every layer it has: `getRaw` on masked or tenant modules, `upsert` on tenant or `createOnly` modules, and the frontend operation-name collision check.
