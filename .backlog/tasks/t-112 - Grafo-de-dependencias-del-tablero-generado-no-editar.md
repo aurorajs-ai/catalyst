@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-30 07:38'
+updated_date: '2026-09-30 08:13'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,7 +27,6 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-127 [In Progress]
   T-132 [In Progress]
   T-134 [In Progress]
   T-149 [To Do]
@@ -62,13 +61,13 @@ EN ESPERA
   T-152 [To Do]  espera a: T-146
   T-159 [To Do]  espera a: T-132, T-141, T-144, T-158
   T-142 [To Do]  espera a: T-132, T-141, T-147
-  T-148 [To Do]  espera a: T-127, T-147
+  T-148 [To Do]  espera a: T-147
   T-167 [To Do]  espera a: T-147, T-164
   T-135 [To Do]  espera a: T-134, T-141, T-142
   T-143 [To Do]  espera a: T-142
   T-168 [To Do]  espera a: T-132, T-141, T-144, T-159, T-167
   T-140 [To Do]  espera a: T-135
-  T-154 [To Do]  espera a: T-127, T-135, T-148, T-155, T-171
+  T-154 [To Do]  espera a: T-135, T-148, T-155, T-171
   T-169 [To Do]  espera a: T-135, T-136, T-137, T-138, T-165, T-167
   T-170 [To Do]  espera a: T-143, T-149, T-151, T-153, T-154, T-157, T-159, T-165, T-168, T-169, T-176
   T-160 [To Do]  espera a: T-170

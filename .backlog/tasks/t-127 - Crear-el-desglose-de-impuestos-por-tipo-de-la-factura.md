@@ -1,10 +1,10 @@
 ---
 id: T-127
 title: Crear el desglose de impuestos por tipo de la factura
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-30 07:42'
+updated_date: '2026-09-30 08:11'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -72,4 +72,35 @@ Módulo purchase-invoice-tax-breakdown generado con el CLI, copiando la forma de
 - AC4: catalyst generate back y front sin .origin pendientes (los 4 .origin se rechazaron porque solo quitaban personalizaciones); pnpm db:check: Sin drift. Migración 20260930072849_add-purchase-invoice-tax-breakdown.
 Espejo del packager regenerado con publish.mjs. Tipos de backend y frontend sin errores. El comando de test declarado no encuentra ficheros: el módulo es generado y no tiene specs. El spec 'exactly five aggregates declare a masked property' falla igual en main (agregados del BC fixture); fuera de alcance.
 Verificación: judgment-day con dos jueces (hay migración): 1 WARNING real (espejo) y 1 SUGGESTION (comentario), corregidos; re-juicio aprobado. /code-review medium sin hallazgos.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #362
+
+## Registro de ejecución
+
+- **Modo:** supervisada — el usuario la trabajó en sesión interactiva
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #362
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-30 08:11
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
