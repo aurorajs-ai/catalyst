@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-30 09:13'
+updated_date: '2026-09-30 09:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,8 +27,8 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-132 [In Progress]
   T-134 [In Progress]
+  T-141 [To Do]
   T-149 [To Do]
   T-150 [To Do]
   T-155 [To Do]
@@ -46,27 +46,26 @@ LISTAS — sin dependencias abiertas
   T-223 [In Progress]
 EN ESPERA
   T-136 [To Do]  espera a: T-134
+  T-137 [To Do]  espera a: T-134, T-141
   T-138 [To Do]  espera a: T-134
   T-139 [To Do]  espera a: T-134
-  T-141 [To Do]  espera a: T-132
-  T-151 [To Do]  espera a: T-132, T-150
+  T-144 [To Do]  espera a: T-141
+  T-146 [To Do]  espera a: T-141
+  T-151 [To Do]  espera a: T-150
+  T-153 [To Do]  espera a: T-141
   T-157 [To Do]  espera a: T-156, T-171
   T-162 [To Do]  espera a: T-161
   T-165 [To Do]  espera a: T-164
   T-220 [To Do]  espera a: T-175
-  T-137 [To Do]  espera a: T-132, T-134, T-141
-  T-144 [To Do]  espera a: T-141
-  T-146 [To Do]  espera a: T-141
-  T-153 [To Do]  espera a: T-141
   T-147 [To Do]  espera a: T-146
   T-152 [To Do]  espera a: T-146
-  T-159 [To Do]  espera a: T-132, T-141, T-144, T-158
-  T-142 [To Do]  espera a: T-132, T-141, T-147
+  T-159 [To Do]  espera a: T-141, T-144, T-158
+  T-142 [To Do]  espera a: T-141, T-147
   T-148 [To Do]  espera a: T-147
   T-167 [To Do]  espera a: T-147, T-164
   T-135 [To Do]  espera a: T-134, T-141, T-142
   T-143 [To Do]  espera a: T-142
-  T-168 [To Do]  espera a: T-132, T-141, T-144, T-159, T-167
+  T-168 [To Do]  espera a: T-141, T-144, T-159, T-167
   T-140 [To Do]  espera a: T-135
   T-154 [To Do]  espera a: T-135, T-148, T-155, T-171
   T-169 [To Do]  espera a: T-135, T-136, T-137, T-138, T-165, T-167

@@ -1,10 +1,10 @@
 ---
 id: T-132
 title: Enviar los avisos por sociedad a los contactos suscritos
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-30 08:00'
+updated_date: '2026-09-30 09:26'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,4 +63,24 @@ Evidencia de los criterios (spec: backend/src/@app/business-partner-portal/share
 - Verificación: 2 jueces ciegos + re-juicio APPROVED; /code-review medium sin defectos nuevos. Suite acotada 351/351 tres veces; test:packager 264/264.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/363
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #363
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-30 09:26
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->

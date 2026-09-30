@@ -4,7 +4,7 @@ title: Renombrar la sesión a la tarea que nombra el prompt
 status: In Progress
 assignee: []
 created_date: '2026-09-30 08:32'
-updated_date: '2026-09-30 09:21'
+updated_date: '2026-09-30 09:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -36,10 +36,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Un prompt que nombra una tarea existente fija el título de la sesión a su id (T-nn o T-nn.m) mediante hookSpecificOutput.sessionTitle
-- [ ] #2 Un prompt que nombra otra tarea después vuelve a renombrar la sesión
-- [ ] #3 Sin tarea en el prompt, tarea inexistente o fallo de la CLI de backlog: el título no cambia
-- [ ] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
+- [x] #1 Un prompt que nombra una tarea existente fija el título de la sesión a su id (T-nn o T-nn.m) mediante hookSpecificOutput.sessionTitle
+- [x] #2 Un prompt que nombra otra tarea después vuelve a renombrar la sesión
+- [x] #3 Sin tarea en el prompt, tarea inexistente o fallo de la CLI de backlog: el título no cambia
+- [x] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
 <!-- AC:END -->
 
 ## Definition of Done
@@ -54,4 +54,22 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Ajuste adyacente aprobado por el propietario: el dispatcher (scripts/backlog/dispatch.ts, runInjectPromptContext) leía el stdout del hook como texto plano; ahora parsea additionalContext del sobre JSON. Hallazgo CRITICAL del juez, verificado en dispatch.ts:1908 y prompt.ts:300.
+
+Evidencia de criterios:
+- AC1: inject-prompt-context.ts:265 pasa el taskId verificado a buildHookOutput; test de subproceso sessionTitle === T-1; prueba real con claude -p anidado: customTitle "T-127" en el transcript.
+- AC2: el hook no guarda estado; cada prompt emite su propio sessionTitle.
+- AC3: test de subproceso con backlog falso que sale con 1 → sin sessionTitle (verificado por mutación); tests de buildTaskBlock para tarea ausente.
+- AC4: los bloques se concatenan en el mismo orden en additionalContext; línea base byte a byte de BR/HR intacta.
+Verificación: pnpm test:hooks 219/219; dispatch.test.ts 163/163; hr:lint-barrels sin hallazgos en el diff; juez ciego + re-juicio APROBADO; /code-review medium: hallazgo único refutado (renombrar al preguntar es la conducta elegida por el propietario).
+
+## Registro de ejecución
+
+- **Modo:** supervisada — toca `.claude/`, que ningún carril del despachador puede escribir
+- **Resultado del intento 1:** Done
+- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** 1 — tipo: otra
+- **Fallos de entorno:** ninguno
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #365
 <!-- SECTION:NOTES:END -->
