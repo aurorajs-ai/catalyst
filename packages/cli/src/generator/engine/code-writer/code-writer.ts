@@ -1273,10 +1273,12 @@ export class CodeWriter {
     const createExcluded = isOperationExcluded(
       { excludedOperations: this.excludedOperations },
       'create',
+      'ui',
     );
     const updateByIdExcluded = isOperationExcluded(
       { excludedOperations: this.excludedOperations },
       'updateById',
+      'ui',
     );
 
     const expectedDetailPaths: string[] = (

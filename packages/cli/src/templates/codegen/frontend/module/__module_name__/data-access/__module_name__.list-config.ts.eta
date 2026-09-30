@@ -9,7 +9,7 @@
   // static-graphql-documents (R1 follow-up): mirrors the deleteById gate the
   // sibling graphql.ts.eta already applies to deleteByIdMutation — see
   // detail-config.ts.eta for the create/updateById counterpart.
-  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui');
 
   const importItems = ['getQuery', 'paginationQuery'];
   if (!deleteByIdExcluded) importItems.push('deleteByIdMutation');

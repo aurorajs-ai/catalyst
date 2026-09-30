@@ -25,7 +25,10 @@ const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__
 const TEMPLATE_RESOLVERS = `${getTemplatesDir()}/frontend/module/__module_name__/data-access/__module_name__.resolvers.ts.eta`;
 
 /** Fixture with one many-to-one `search-select` relation (options: `permissionOptions`). */
-function renderResolvers(detailMode: 'dialog' | 'view', excludedOperations?: string[]): string {
+function renderResolvers(
+  detailMode: 'dialog' | 'view',
+  excludedOperations?: ModuleDefinitionSchema['excludedOperations'],
+): string {
   const previous = process.cwd();
   process.chdir(FIXTURES_DIR);
   try {
@@ -83,6 +86,27 @@ describe('frontend codegen — ListResolver relation options gate (T-217)', () =
 
     expect(list).to.include('permissionOptions: IamPermission[];');
     expect(list).to.include('const permissionOptions$ = queryGet(');
+    expect(list).to.include('return forkJoin({ pagination: pagination$, permissionOptions: permissionOptions$ });');
+  });
+
+  // add-excluded-operation-layers: the dialog affordances belong to the `ui` layer.
+  it('dialog form with create excluded from [api, ui] and updateById excluded: no dialog, so no options are loaded', () => {
+    const list = block(
+      renderResolvers('dialog', [{ layers: ['api', 'ui'], operation: 'create' }, 'updateById']),
+      'List',
+    );
+
+    expect(list).to.not.include('permissionOptions');
+    expect(list).to.include('return forkJoin({ pagination: pagination$ });');
+  });
+
+  it('dialog form with create excluded from [api] only and updateById excluded: the New affordance stays, so the options are loaded', () => {
+    const list = block(
+      renderResolvers('dialog', [{ layers: ['api'], operation: 'create' }, 'updateById']),
+      'List',
+    );
+
+    expect(list).to.include('permissionOptions: IamPermission[];');
     expect(list).to.include('return forkJoin({ pagination: pagination$, permissionOptions: permissionOptions$ });');
   });
 
