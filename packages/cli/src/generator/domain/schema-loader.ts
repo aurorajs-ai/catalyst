@@ -13,7 +13,7 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
   VALID_PROPERTY_TYPES,
 } from './config.js';
-import { resolveExcludedOperations } from './excluded-operations.js';
+import { isExcludedFromEveryLayer, resolveExcludedOperations } from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
 /**
@@ -260,11 +260,9 @@ function validateAndNormalizePropertyFlags(
 ): void {
   // Rejects a malformed or unsupported layer-qualified entry for this scope
   // (the module, or the pivot this function recurses into) before any rule below.
-  resolveExcludedOperations(excludedOperations, `${boundedContextName}/${moduleName}`);
+  const excluded = resolveExcludedOperations(excludedOperations, `${boundedContextName}/${moduleName}`);
 
   if (!Array.isArray(properties)) return;
-
-  const excluded = Array.isArray(excludedOperations) ? (excludedOperations as string[]) : [];
 
   for (const raw of properties) {
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
@@ -373,7 +371,7 @@ function validateAndNormalizePropertyFlags(
     // `*.field-schema.ts` file — the runtime `createOnly` guard along with
     // it. Either shape leaves the module broken independent of `createOnly`,
     // so this gate does not try to detect it.
-    if (raw.createOnly === true && !excluded.includes('upsert')) {
+    if (raw.createOnly === true && !isExcludedFromEveryLayer(excluded, 'upsert')) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares "createOnly" but does not exclude "upsert" in "excludedOperations". The generated ` +

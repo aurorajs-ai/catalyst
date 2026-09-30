@@ -126,6 +126,17 @@ export function layerOfPattern(parts: string[]): ExcludedLayer {
   return parts[1] === '@api' ? 'api' : 'app';
 }
 
+/**
+ * The artifact paths of `operation` that an exclusion of `layers` removes: a
+ * path is suppressed only when its OWN layer is excluded. An operation with no
+ * pattern entry (plain `updateById`, `find`) has none.
+ */
+function patternsOfExcludedLayers(operation: string, layers: ExcludedLayer[]): string[][] {
+  if (!Object.hasOwn(OPERATIONS_PATTERN_PATHS, operation)) return [];
+
+  return OPERATIONS_PATTERN_PATHS[operation].filter((parts) => layers.includes(layerOfPattern(parts)));
+}
+
 function resolvePatternPaths(
   patterns: string[][],
   boundedContextName: string,
@@ -177,24 +188,19 @@ export function isPathAllowedByExclusions(
   )
     return false;
 
-  if (excludedOperations) {
-    const patterns = OPERATIONS_PATTERN_PATHS[operation];
-    if (patterns) {
-      const resolved = resolvePatternPaths(
-        patterns,
-        boundedContextName,
-        moduleName,
-        moduleNames,
-      );
-      const normalizedResolved = new Set(
-        [...resolved].map((p) => p.split(path.sep).join('/')),
-      );
-      if (
-        Object.hasOwn(excludedOperations, operation) &&
-        normalizedResolved.has(filePath)
-      ) {
-        return false;
-      }
+  if (excludedOperations && Object.hasOwn(excludedOperations, operation)) {
+    const patterns = patternsOfExcludedLayers(operation, excludedOperations[operation]);
+    const resolved = resolvePatternPaths(
+      patterns,
+      boundedContextName,
+      moduleName,
+      moduleNames,
+    );
+    const normalizedResolved = new Set(
+      [...resolved].map((p) => p.split(path.sep).join('/')),
+    );
+    if (normalizedResolved.has(filePath)) {
+      return false;
     }
   }
 
@@ -229,26 +235,21 @@ export function isFilePathAllowed(
     }
   }
 
-  if (Object.keys(excludedOperations).length > 0) {
-    for (const operation of Object.keys(excludedOperations)) {
-      const patterns = OPERATIONS_PATTERN_PATHS[operation];
-      if (!patterns) continue;
+  for (const [operation, layers] of Object.entries(excludedOperations)) {
+    const resolved = resolvePatternPaths(
+      patternsOfExcludedLayers(operation, layers),
+      boundedContextName,
+      moduleName,
+      moduleNames,
+    );
 
-      const resolved = resolvePatternPaths(
-        patterns,
-        boundedContextName,
-        moduleName,
-        moduleNames,
-      );
-
-      for (const resolvedPath of resolved) {
-        const normalizedResolved = resolvedPath.split(path.sep).join('/');
-        if (
-          normalizedPath === normalizedResolved ||
-          normalizedPath.endsWith(normalizedResolved)
-        ) {
-          return false;
-        }
+    for (const resolvedPath of resolved) {
+      const normalizedResolved = resolvedPath.split(path.sep).join('/');
+      if (
+        normalizedPath === normalizedResolved ||
+        normalizedPath.endsWith(normalizedResolved)
+      ) {
+        return false;
       }
     }
   }

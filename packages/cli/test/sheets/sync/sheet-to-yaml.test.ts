@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import type { ExcludedOperationEntry } from '../../../src/generator/domain/excluded-operations.js';
 import type { AuroraProperty } from '../../../src/sheets/domain/types.js';
 
 import { validatePropertyFlags } from '../../../src/generator/domain/schema-loader.js';
@@ -444,6 +445,55 @@ describe('sheet-to-yaml', () => {
         expect(message).to.include('"shop/widget.id"');
         expect(message).to.include('widget.aurora.yaml');
       }
+    });
+
+    // add-excluded-operation-layers, design D6: the pull validates with the loader's own
+    // rule, so a partial exclusion of upsert is refused and a full one accepted.
+    it('rejects a pull when the existing YAML excludes "upsert" from the api layer only', async () => {
+      const rows = [
+        ['name', 'type', 'createOnly'],
+        ['code', 'varchar', CHECKMARK],
+      ];
+      const partial: ExcludedOperationEntry = { layers: ['api'], operation: 'upsert' };
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [{ createOnly: true, name: 'code', type: 'varchar' }],
+        boundedContextName: 'shop',
+        excludedOperations: [partial],
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      try {
+        await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget', existingSchema);
+        expect.fail('expected readModuleSheet to throw');
+      } catch (error) {
+        expect((error as Error).message).to.include('upsert');
+      }
+    });
+
+    it('pulls fine when the existing YAML excludes "upsert" from every layer with a qualified entry', async () => {
+      const rows = [
+        ['name', 'type', 'createOnly'],
+        ['code', 'varchar', CHECKMARK],
+      ];
+      const full: ExcludedOperationEntry = { layers: ['api', 'app'], operation: 'upsert' };
+
+      const existingSchema = {
+        aggregateName: 'Widget',
+        aggregateProperties: [{ createOnly: true, name: 'code', type: 'varchar' }],
+        boundedContextName: 'shop',
+        excludedOperations: [full],
+        moduleName: 'widget',
+        moduleNames: 'widgets',
+        version: '0.0.1',
+      };
+
+      const schema = await readModuleSheet(fakeApi(rows), 'sheet-id', 'widget', existingSchema);
+
+      expect(schema?.aggregateProperties?.[0].createOnly).to.equal(true);
     });
 
     it('pulls fine when createOnly is declared and the existing YAML already excludes "upsert"', async () => {
