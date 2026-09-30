@@ -13,7 +13,7 @@
 import { expect } from 'chai';
 
 import { excludedCreateFixtures } from '../../helpers/excluded-create-fixtures.js';
-import { type EmittedFiles, emitModule } from '../../helpers/module-emission.js';
+import { emitModule, type EmittedFiles } from '../../helpers/module-emission.js';
 
 const APP_DIR = 'src/@app/iam/baseline-view';
 const API_DIR = 'src/@api/iam/baseline-view';

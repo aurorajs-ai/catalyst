@@ -998,11 +998,11 @@ export function isAllowFile(
  *    derivation).
  */
 export function isFormComponentEmitted(
-  schema: {
+  schema: ExcludedOperationsSource & {
     excludedFiles?: string[];
     front?: { detailMode?: string };
     moduleName: string;
-  } & ExcludedOperationsSource,
+  },
 ): boolean {
   const modKebab = toKebabCase(schema.moduleName);
   if (!isAllowFile(`${modKebab}-form.component.ts`, schema.excludedFiles)) {
@@ -1025,12 +1025,12 @@ export function isFormComponentEmitted(
  * Pass `''` as operation to check only excludedFiles.
  */
 export function isAllowPath(
-  schema: {
+  schema: ExcludedOperationsSource & {
     boundedContextName: string;
     excludedFiles?: string[];
     moduleName: string;
     moduleNames: string;
-  } & ExcludedOperationsSource,
+  },
   operation: string,
   ...pathSegments: string[]
 ): boolean {
