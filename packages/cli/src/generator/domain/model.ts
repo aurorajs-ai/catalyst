@@ -94,7 +94,7 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
-import type { ExcludedOperationEntry, ExcludedOperationLayers } from './excluded-operations.js';
+import type { ExcludedOperationEntry } from './excluded-operations.js';
 
 // Re-exported from widget-type.ts for backwards-compatible imports.
 import { WidgetType } from './widget-type.js';
@@ -302,11 +302,6 @@ export interface ModuleDefinitionSchema {
   boundedContextName: string;
   /** Templates skipped when generating this module. */
   excludedFiles?: string[];
-  /**
-   * `excludedOperations` resolved once by the loader: operation → layers it is
-   * excluded from. Derived, never serialized back to the YAML.
-   */
-  excludedOperationLayers?: ExcludedOperationLayers;
   /** CRUD operations skipped when generating this module. */
   excludedOperations?: ExcludedOperationEntry[];
   /** Frontend-only presentation metadata (icon, grammatical gender, ...). */

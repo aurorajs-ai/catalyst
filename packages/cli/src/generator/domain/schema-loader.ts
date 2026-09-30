@@ -728,16 +728,12 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     },
   };
 
-  // Derived from `excludedOperations`, so non-enumerable: a copy of the schema
-  // that swaps the declared list (`{ ...schema, excludedOperations }`) drops
-  // it and re-resolves from its own list instead of carrying a stale answer,
-  // and the YAML serializer never sees it.
-  Object.defineProperty(withDefaults, 'excludedOperationLayers', {
-    value: resolveExcludedOperations(
-      schema.excludedOperations,
-      `${schema.boundedContextName}/${schema.moduleName}`,
-    ),
-  });
+  // Nothing is stored: readers resolve from the declared list. Resolving here
+  // makes a malformed declaration fail at load.
+  resolveExcludedOperations(
+    schema.excludedOperations,
+    `${schema.boundedContextName}/${schema.moduleName}`,
+  );
 
   return withDefaults;
 }

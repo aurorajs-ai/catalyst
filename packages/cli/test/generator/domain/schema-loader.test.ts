@@ -6,6 +6,7 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
+import { excludedLayersOf } from '../../../src/generator/domain/excluded-operations.js';
 import {
   assertRelationshipModulePathsExist,
   loadSchema,
@@ -1091,7 +1092,7 @@ describe('schema-loader', () => {
       it('resolves a plain string to every layer the operation has', () => {
         const result = loadWithExcludedOperations(['create', 'deleteById', 'count', 'updateAndIncrement']);
 
-        expect(result.excludedOperationLayers).to.deep.equal({
+        expect(excludedLayersOf(result)).to.deep.equal({
           count: ['api', 'app'],
           create: ['api', 'app', 'ui'],
           deleteById: ['ui'],
@@ -1102,13 +1103,13 @@ describe('schema-loader', () => {
       it('keeps a plain operation with no generated layer declared, with no layers', () => {
         const result = loadWithExcludedOperations(['find']);
 
-        expect(result.excludedOperationLayers).to.deep.equal({ find: [] });
+        expect(excludedLayersOf(result)).to.deep.equal({ find: [] });
       });
 
       it('resolves a qualified entry to the listed layers only', () => {
         const result = loadWithExcludedOperations([{ layers: ['api', 'ui'], operation: 'create' }]);
 
-        expect(result.excludedOperationLayers).to.deep.equal({ create: ['api', 'ui'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'ui'] });
       });
 
       it('resolves a mixed list of plain and qualified entries', () => {
@@ -1117,7 +1118,7 @@ describe('schema-loader', () => {
           { layers: ['api', 'ui'], operation: 'create' },
         ]);
 
-        expect(result.excludedOperationLayers).to.deep.equal({
+        expect(excludedLayersOf(result)).to.deep.equal({
           create: ['api', 'ui'],
           deleteById: ['ui'],
         });
@@ -1129,13 +1130,13 @@ describe('schema-loader', () => {
           { layers: ['api'], operation: 'create' },
         ]);
 
-        expect(result.excludedOperationLayers).to.deep.equal({ create: ['api', 'ui'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'ui'] });
       });
 
       it('lets a plain string widen a qualified entry of the same operation to every layer', () => {
         const result = loadWithExcludedOperations([{ layers: ['api'], operation: 'create' }, 'create']);
 
-        expect(result.excludedOperationLayers).to.deep.equal({ create: ['api', 'app', 'ui'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'app', 'ui'] });
       });
 
       it('resolves to no excluded operation when the YAML declares none', () => {
@@ -1143,7 +1144,7 @@ describe('schema-loader', () => {
         mkdirSync(schemaDir, { recursive: true });
         writeFileSync(join(schemaDir, 'user.aurora.yaml'), YAML.stringify(validSchema), 'utf8');
 
-        expect(loadSchema('iam', 'user', tempDir).excludedOperationLayers).to.deep.equal({});
+        expect(excludedLayersOf(loadSchema('iam', 'user', tempDir))).to.deep.equal({});
       });
 
       it('leaves the declared list untouched on the schema', () => {
@@ -1159,7 +1160,6 @@ describe('schema-loader', () => {
         const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'), 'utf8'));
 
         expect(saved.excludedOperations).to.deep.equal(declared);
-        expect(saved).to.not.have.property('excludedOperationLayers');
       });
     });
 
@@ -1182,7 +1182,7 @@ describe('schema-loader', () => {
           createOnlyModule,
         );
 
-        expect(result.excludedOperationLayers).to.deep.equal({ upsert: ['api', 'app'] });
+        expect(excludedLayersOf(result)).to.deep.equal({ upsert: ['api', 'app'] });
       });
 
       it('accepts two qualified entries that together cover every layer of upsert', () => {
