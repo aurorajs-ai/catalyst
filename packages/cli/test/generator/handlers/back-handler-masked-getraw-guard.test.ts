@@ -155,6 +155,20 @@ describe('masked-property getRaw guard (section 7, Defect C)', () => {
       expect(() => validateMaskedPropertyGetRawExclusion(schema)).to.not.throw();
     });
 
+    // add-excluded-operation-layers, design D6: a masked property needs getRaw gone from
+    // EVERY layer — a partial exclusion leaves the raw-SQL endpoint emitted.
+    it('throws when getRaw is excluded only from the app layer', () => {
+      const schema = makeSchema({ excludedOperations: [{ layers: ['app'], operation: 'getRaw' }] });
+
+      expect(() => validateMaskedPropertyGetRawExclusion(schema)).to.throw(/getRaw/);
+    });
+
+    it('does NOT throw when getRaw is excluded from every layer by a qualified entry', () => {
+      const schema = makeSchema({ excludedOperations: [{ layers: ['api', 'app'], operation: 'getRaw' }] });
+
+      expect(() => validateMaskedPropertyGetRawExclusion(schema)).to.not.throw();
+    });
+
     it('(complementary b) does NOT throw for a non-masked aggregate regardless of getRaw exclusion', () => {
       const schema = makeSchema({
         aggregateProperties: [

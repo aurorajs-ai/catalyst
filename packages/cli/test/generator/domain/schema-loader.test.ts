@@ -1154,6 +1154,57 @@ describe('schema-loader', () => {
       });
     });
 
+    describe('createOnly requires upsert excluded from every layer (design D6)', () => {
+      function loadCreateOnlyWith(excludedOperations: unknown): ModuleDefinitionSchema {
+        const schemaDir = join(tempDir, 'cliter', 'iam');
+        mkdirSync(schemaDir, { recursive: true });
+        writeFileSync(
+          join(schemaDir, 'user.aurora.yaml'),
+          YAML.stringify({
+            ...validSchema,
+            aggregateProperties: [
+              { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+            ],
+            excludedOperations,
+          }),
+          'utf8',
+        );
+
+        return loadSchema('iam', 'user', tempDir);
+      }
+
+      it('refuses a partial exclusion of upsert, with the same message as no exclusion at all', () => {
+        let message = '';
+        try {
+          loadCreateOnlyWith([{ layers: ['api'], operation: 'upsert' }]);
+        } catch (error) {
+          message = (error as Error).message;
+        }
+
+        expect(message).to.include('declares "createOnly" but does not exclude "upsert"');
+        expect(message).to.include('code');
+      });
+
+      it('accepts a qualified entry that lists every layer of upsert', () => {
+        const result = loadCreateOnlyWith([{ layers: ['api', 'app'], operation: 'upsert' }]);
+
+        expect(result.excludedOperationLayers).to.deep.equal({ upsert: ['api', 'app'] });
+      });
+
+      it('accepts two qualified entries that together cover every layer of upsert', () => {
+        expect(() =>
+          loadCreateOnlyWith([
+            { layers: ['api'], operation: 'upsert' },
+            { layers: ['app'], operation: 'upsert' },
+          ]),
+        ).to.not.throw();
+      });
+
+      it('still accepts the plain string upsert', () => {
+        expect(() => loadCreateOnlyWith(['upsert'])).to.not.throw();
+      });
+    });
+
     describe('load errors', () => {
       it('rejects a layer the operation does not have, naming the module, the entry and the supported layers', () => {
         const message = loadError([{ layers: ['api'], operation: 'deleteById' }]);
