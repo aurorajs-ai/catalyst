@@ -795,6 +795,26 @@ describe('property-filters', () => {
       ).to.be.true;
     });
 
+    it('returns false in dialog mode when create is excluded from the ui layer and updateById is excluded', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: [{ layers: ['api', 'ui'], operation: 'create' }, 'updateById'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'user',
+        }),
+      ).to.be.false;
+    });
+
+    it('returns true in dialog mode when create keeps its ui layer, whatever else is excluded', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: [{ layers: ['api', 'app'], operation: 'create' }, 'updateById'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'user',
+        }),
+      ).to.be.true;
+    });
+
     it('returns false when the module declares the form file in its own excludedFiles, regardless of mode', () => {
       expect(
         isFormComponentEmitted({

@@ -54,7 +54,7 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 
 function withExcludedOperations(
   schema: ModuleDefinitionSchema,
-  excludedOperations: string[],
+  excludedOperations: NonNullable<ModuleDefinitionSchema['excludedOperations']>,
 ): ModuleDefinitionSchema {
   return { ...schema, excludedOperations };
 }
@@ -134,6 +134,37 @@ describe('frontend codegen — dead Router and inert dialog (section 5)', () => 
         expect(out).to.include('onDialogSave');
         expect(out).to.include('useAggregateShell');
         expect(out).to.not.include('useGraphqlList');
+      });
+    });
+
+    // add-excluded-operation-layers: the dialog affordances belong to the `ui` layer.
+    it('dialog mode + create excluded from [api, ui] AND updateById excluded: no dialog, useGraphqlList not useAggregateShell', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(loadSchema('iam', 'account-dialog-delete-excluded'), [
+          { layers: ['api', 'ui'], operation: 'create' },
+          'updateById',
+        ]);
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.not.include('hlm-dialog');
+        expect(out).to.not.include('onDialogSave');
+        expect(out).to.not.include('onNew()');
+        expect(out).to.not.include('useAggregateShell');
+        expect(out).to.include('useGraphqlList');
+      });
+    });
+
+    it('dialog mode + create excluded from [api] only AND updateById excluded: the New affordance keeps the dialog alive', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(loadSchema('iam', 'account-dialog-delete-excluded'), [
+          { layers: ['api'], operation: 'create' },
+          'updateById',
+        ]);
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('hlm-dialog');
+        expect(out).to.include('onNew()');
+        expect(out).to.include('useAggregateShell');
       });
     });
 

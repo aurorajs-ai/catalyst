@@ -233,6 +233,45 @@ describe('operation-name collision fail-fast (opCreate === opInsert)', () => {
       expect(() => validateOperationNameCollision(schema)).to.not.throw();
     });
 
+    // add-excluded-operation-layers, design D6: the guard keeps requiring the FULL exclusion of
+    // the standard operation, so it is never narrower than what the run emits. The accepted
+    // cost: a `ui`-excluded create still aborts on a collision its document would not have caused.
+    it('still throws when the colliding create is excluded from the api layer only', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        excludedOperations: [{ layers: ['api'], operation: 'create' }],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamCreateUser/);
+    });
+
+    it('still throws when the colliding create is excluded from [api, ui] but keeps its app layer', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        excludedOperations: [{ layers: ['api', 'ui'], operation: 'create' }],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.throw(/IamCreateUser/);
+    });
+
+    it('does NOT throw when the colliding create is excluded from every layer by a qualified entry', () => {
+      const schema = makeSchema({
+        additionalApis: [additionalApi('iam/user/create')],
+        boundedContextName: 'iam',
+        excludedOperations: [{ layers: ['api', 'app', 'ui'], operation: 'create' }],
+        moduleName: 'user',
+        moduleNames: 'users',
+      });
+
+      expect(() => validateOperationNameCollision(schema)).to.not.throw();
+    });
+
     it('(fix, complementary) STILL throws when the colliding standard operation is NOT excluded', () => {
       const schema = makeSchema({
         additionalApis: [additionalApi('iam/user/create')],

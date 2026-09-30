@@ -709,14 +709,10 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     applyPropertyDefaults(schema.aggregateProperties);
   }
 
-  return {
+  const withDefaults: ModuleDefinitionSchema = {
     ...schema,
     additionalApis: schema.additionalApis ?? [],
     excludedFiles: schema.excludedFiles ?? [],
-    excludedOperationLayers: resolveExcludedOperations(
-      schema.excludedOperations,
-      `${schema.boundedContextName}/${schema.moduleName}`,
-    ),
     excludedOperations: schema.excludedOperations ?? [],
     front: {
       ...schema.front,
@@ -731,6 +727,19 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
       gender: schema.front?.gender ?? GENDER.MASCULINE,
     },
   };
+
+  // Derived from `excludedOperations`, so non-enumerable: a copy of the schema
+  // that swaps the declared list (`{ ...schema, excludedOperations }`) drops
+  // it and re-resolves from its own list instead of carrying a stale answer,
+  // and the YAML serializer never sees it.
+  Object.defineProperty(withDefaults, 'excludedOperationLayers', {
+    value: resolveExcludedOperations(
+      schema.excludedOperations,
+      `${schema.boundedContextName}/${schema.moduleName}`,
+    ),
+  });
+
+  return withDefaults;
 }
 
 function stripPropertyDefaults(properties: Property[]): void {
@@ -768,9 +777,6 @@ function stripDefaults(
   if (Array.isArray(result.excludedFiles) && (result.excludedFiles as unknown[]).length === 0) {
     delete result.excludedFiles;
   }
-
-  // Derived from `excludedOperations` on every load, so it is never persisted.
-  delete result.excludedOperationLayers;
 
   if (Array.isArray(result.excludedOperations) && (result.excludedOperations as unknown[]).length === 0) {
     delete result.excludedOperations;
