@@ -463,6 +463,45 @@ export const permissions = [
     roleIds: [],
   },
   /* #endregion businessPartnerPortal.purchaseInvoicePositionTax */
+
+  /* #region businessPartnerPortal.purchaseInvoiceTaxBreakdown */
+  {
+    id: '358e45f7-cdc4-5e6a-b654-1d616c2f018a',
+    name: 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.access',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '8705d8a9-064c-5059-b5a4-937e6b982c82',
+    name: 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.get',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: '8d0ec650-eac7-5a1c-91a5-b063b6c46678',
+    name: 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.create',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'd6b3d199-400b-52c8-8bea-b5b95dabac4b',
+    name: 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.update',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'c6268188-400e-5e90-b2dc-8c1ad12396e6',
+    name: 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.upsert',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  {
+    id: 'f5f7992e-9e74-52f3-ad91-724d9a277128',
+    name: 'businessPartnerPortal.purchaseInvoiceTaxBreakdown.delete',
+    boundedContextId: '2e0de2e9-01d2-5c1b-b22a-ccaa093443c0',
+    roleIds: [],
+  },
+  /* #endregion businessPartnerPortal.purchaseInvoiceTaxBreakdown */
 ];
 
 export const keyValues = [
