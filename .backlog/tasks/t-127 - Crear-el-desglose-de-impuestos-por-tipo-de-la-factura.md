@@ -1,10 +1,10 @@
 ---
 id: T-127
 title: Crear el desglose de impuestos por tipo de la factura
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-28 13:01'
+updated_date: '2026-09-30 07:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
