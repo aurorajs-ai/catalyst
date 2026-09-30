@@ -1,9 +1,10 @@
 ---
 id: T-224
 title: Mover la máquina de estados de tools a un contexto nuevo automation
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-30 13:29'
+updated_date: '2026-09-30 18:05'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
