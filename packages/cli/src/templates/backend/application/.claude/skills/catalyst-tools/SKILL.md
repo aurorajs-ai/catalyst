@@ -7,7 +7,8 @@ description: >
   migrations (DDL/DML schema evolution with activation + rollback), and custom-fields (runtime-defined
   fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
   required-field enforcement and filtering), and state-machine (a configurable lifecycle — states,
-  transitions, authorized roles, history — for ANY consuming entity, adopted through three ports).
+  transitions, authorized roles, history — for ANY consuming entity, adopted through three ports;
+  it lives in the `automation` bounded context, documented here until a dedicated skill exists).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
@@ -18,7 +19,7 @@ description: >
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
   `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, `CustomFieldCatalogService`,
-  `TOOLS_STATE_MACHINE_REGISTRAR`, `TOOLS_STATE_MACHINE_TRANSITIONER`, `TOOLS_STATE_MACHINE_READER`,
+  `AUTOMATION_STATE_MACHINE_REGISTRAR`, `AUTOMATION_STATE_MACHINE_TRANSITIONER`, `AUTOMATION_STATE_MACHINE_READER`,
   or `state-machine-*` modules. Does NOT cover the webhook
   module (not yet implemented) and does NOT replace `catalyst-cross-bounded-context-ports` for the
   wiring mechanics — it points there.
@@ -50,10 +51,8 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | A lifecycle for YOUR aggregate: states, transitions, roles, history      | **state-machine**   | **Runtime ports + YAML relation** | Register at boot, `enter` on create, `transition` per change, `stateId` `readOnly` |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
-the set of ports it publishes (key-value, custom-fields, state-machine; see
-[Critical: cross-BC access](#critical-cross-bc-access)). Its one persistence dependency on another BC
-is declarative: the state-machine transition's `roles` many-to-many points at `iam/role` through a
-generated pivot (no port, no import of `iam` code).
+the set of ports it publishes (key-value, custom-fields; the state-machine ports belong to `automation`; see
+[Critical: cross-BC access](#critical-cross-bc-access)).
 
 > The **webhook** module is declared in YAML but has **no backend implementation yet** — out of
 > scope. Do not assume it works.
@@ -433,9 +432,14 @@ consumer; it is the reference implementation the generator produces.
 
 A state machine gives an aggregate states and transitions that live in tables the client edits with
 no deploy. The consumer declares its entity, categories and minimum states in code; the machine
-validates every transition, authorizes it by role and records a history row. Six modules in `tools`
+validates every transition, authorizes it by role and records a history row. Six modules in `automation`
 (`state-machine-machine`, `-category`, `-state`, `-transition`, `-transition-role` pivot, `-history`)
 carry the data and the admin screens; you consume it through three ports.
+
+> The state machine lives in the `automation` bounded context (`cliter/automation/`,
+> `@app/automation/`, `@bridges/automation/state-machine/`), not in `tools`. This section stays in this
+> skill until the rules engine (T-134) adds a second engine and a dedicated `automation` skill
+> becomes worth creating.
 
 ### What belongs in the machine, and what does not
 
@@ -449,17 +453,17 @@ carry the data and the admin screens; you consume it through three ports.
 ### The consumer contract
 
 1. **YAML.** Declare `stateId` (`type: id`, `nullable: false`, `readOnly: true`) with a many-to-one
-   relationship to `ToolsStateMachineState` (`modulePath: tools/state-machine-state`, `field: state`).
+   relationship to `AutomationStateMachineState` (`modulePath: automation/state-machine-state`, `field: state`).
    `readOnly` removes the key from every generated input and makes `@ApplySchema` reject it, so no
    generic create or update can move the state.
 2. **Register at boot.** A provider implementing `OnApplicationBootstrap` injects
-   `TOOLS_STATE_MACHINE_REGISTRAR` and calls `register(declaration)` with `entityType`, `label`,
+   `AUTOMATION_STATE_MACHINE_REGISTRAR` and calls `register(declaration)` with `entityType`, `label`,
    `categories`, `minimumStates` and an optional `initialConfiguration` (other states, transitions,
    `roleIds`). Entity, categories and minimum states are ensured on every boot and never updated;
    the initial configuration is seeded once, when the machine did not exist. Exactly one state
    across minimum and configured states is `isInitial`; a malformed declaration fails boot.
 3. **Enter on create.** The create handler opens a transaction, calls
-   `TOOLS_STATE_MACHINE_TRANSITIONER.enter(entityType, itemId, account, options)`, and persists the
+   `AUTOMATION_STATE_MACHINE_TRANSITIONER.enter(entityType, itemId, account, options)`, and persists the
    returned state id as `stateId` (through the create SERVICE, which accepts `readOnly` fields).
 4. **Transition per change.** A YAML `additionalApis` operation (one handler shared by its resolver
    and controller) reads the item's STORED `stateId`, calls `transition(entityType, itemId,
@@ -470,7 +474,7 @@ carry the data and the admin screens; you consume it through three ports.
 5. **Filter by category** with the query DSL, no dedicated code:
    `where: { state: { category: { code: { in: [...] } } } }`.
 
-`TOOLS_STATE_MACHINE_READER.findStateByCode(entityType, code)` resolves a state (id, code, name,
+`AUTOMATION_STATE_MACHINE_READER.findStateByCode(entityType, code)` resolves a state (id, code, name,
 color, category code, initial flag) or `null`.
 
 ### Semantics to know
@@ -489,8 +493,8 @@ color, category code, initial flag) or `null`.
   them back until the generator can express it (T-221).
 - A state that appears in history cannot be deleted (foreign key); retire it by removing its
   incoming transitions.
-- The `tools` BC is stripped from `catalyst new` scaffolds and is not offered by `catalyst add`, so
-  the machine is not installable in a scaffolded application.
+- The `automation` BC is stripped from `catalyst new` scaffolds, like `tools`, and is not offered by
+  `catalyst add`, so the machine is not installable in a scaffolded application.
 
 ### Live example
 
@@ -531,7 +535,7 @@ POST /tools/migration/down-script     # rollback one migration
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
 - **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
-- **State-machine ports**: `backend/src/@bridges/tools/state-machine/ports/` (registrar, transitioner,
+- **State-machine ports**: `backend/src/@bridges/automation/state-machine/ports/` (registrar, transitioner,
   reader) and their adapters in `.../adapters/`.
 - **State-machine live example**: `cliter/fixture/stateful-item.aurora.yaml`,
   `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`.
