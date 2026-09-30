@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { DeclaredSurfaceObligation } from '../domain/declared-surface.js';
+import type { ExcludedOperationLayers } from '../domain/excluded-operations.js';
 import type {
   AdditionalApi,
   LockFile,
@@ -47,7 +48,7 @@ export interface GenerateOptions {
   /** File path globs excluded from generation for this module. */
   excludedFiles?: string[];
   /** CRUD operations excluded for this module (e.g. `delete`, `update`). */
-  excludedOperations?: string[];
+  excludedOperations?: ExcludedOperationLayers;
   /** If true, overwrite existing files respecting the lockfile integrity check. */
   force?: boolean;
   /** Existing lockfile entries consulted when a file already exists on disk. */
@@ -202,7 +203,7 @@ export async function generateContents(
       if (!isFilePathAllowed(
         targetFilePath,
         options.excludedFiles ?? [],
-        options.excludedOperations ?? [],
+        options.excludedOperations ?? {},
         options.boundedContextName ?? '',
         options.moduleName ?? '',
         options.moduleNames ?? '',
@@ -234,7 +235,7 @@ export async function generateContents(
       if (!isFilePathAllowed(
         dirTargetPath,
         options.excludedFiles ?? [],
-        options.excludedOperations ?? [],
+        options.excludedOperations ?? {},
         options.boundedContextName ?? '',
         options.moduleName ?? '',
         options.moduleNames ?? '',

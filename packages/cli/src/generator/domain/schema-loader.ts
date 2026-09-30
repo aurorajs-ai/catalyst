@@ -13,6 +13,7 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
   VALID_PROPERTY_TYPES,
 } from './config.js';
+import { resolveExcludedOperations } from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
 /**
@@ -257,6 +258,10 @@ function validateAndNormalizePropertyFlags(
   i18nStrategy: 'embedded' | 'table' | undefined,
   yamlPath: string,
 ): void {
+  // Rejects a malformed or unsupported layer-qualified entry for this scope
+  // (the module, or the pivot this function recurses into) before any rule below.
+  resolveExcludedOperations(excludedOperations, `${boundedContextName}/${moduleName}`);
+
   if (!Array.isArray(properties)) return;
 
   const excluded = Array.isArray(excludedOperations) ? (excludedOperations as string[]) : [];
@@ -710,6 +715,10 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     ...schema,
     additionalApis: schema.additionalApis ?? [],
     excludedFiles: schema.excludedFiles ?? [],
+    excludedOperationLayers: resolveExcludedOperations(
+      schema.excludedOperations,
+      `${schema.boundedContextName}/${schema.moduleName}`,
+    ),
     excludedOperations: schema.excludedOperations ?? [],
     front: {
       ...schema.front,
@@ -761,6 +770,9 @@ function stripDefaults(
   if (Array.isArray(result.excludedFiles) && (result.excludedFiles as unknown[]).length === 0) {
     delete result.excludedFiles;
   }
+
+  // Derived from `excludedOperations` on every load, so it is never persisted.
+  delete result.excludedOperationLayers;
 
   if (Array.isArray(result.excludedOperations) && (result.excludedOperations as unknown[]).length === 0) {
     delete result.excludedOperations;
