@@ -49,6 +49,11 @@ import {
   BusinessPartnerPortalPurchaseInvoicePositionServices,
 } from './purchase-invoice-position/index.js';
 import {
+  BusinessPartnerPortalDrizzlePurchaseInvoiceTaxBreakdownRepository,
+  BusinessPartnerPortalPurchaseInvoiceTaxBreakdownHandlers,
+  BusinessPartnerPortalPurchaseInvoiceTaxBreakdownServices,
+} from './purchase-invoice-tax-breakdown/index.js';
+import {
   BusinessPartnerPortalDrizzleSupplierDocumentRepository,
   BusinessPartnerPortalSupplierDocumentHandlers,
   BusinessPartnerPortalSupplierDocumentServices,
@@ -70,6 +75,7 @@ export const BusinessPartnerPortalHandlers = [
   ...BusinessPartnerPortalPaymentMethodHandlers,
   ...BusinessPartnerPortalPartnerPaymentMethodHandlers,
   ...BusinessPartnerPortalPurchaseInvoicePositionTaxHandlers,
+  ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownHandlers,
 ];
 export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalBusinessPartnerServices,
@@ -83,6 +89,7 @@ export const BusinessPartnerPortalServices = [
   ...BusinessPartnerPortalPaymentMethodServices,
   ...BusinessPartnerPortalPartnerPaymentMethodServices,
   ...BusinessPartnerPortalPurchaseInvoicePositionTaxServices,
+  ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownServices,
 ];
 export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzleBusinessPartnerRepository,
@@ -96,4 +103,5 @@ export const BusinessPartnerPortalRepositories = [
   BusinessPartnerPortalDrizzlePaymentMethodRepository,
   BusinessPartnerPortalDrizzlePartnerPaymentMethodRepository,
   BusinessPartnerPortalDrizzlePurchaseInvoicePositionTaxRepository,
+  BusinessPartnerPortalDrizzlePurchaseInvoiceTaxBreakdownRepository,
 ];
