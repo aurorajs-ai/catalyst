@@ -49,6 +49,39 @@ function arrayBody(source: string, name: string): string {
   return match![1];
 }
 
+const SDL_PATH = `${API_DIR}/graphql/iam-baseline-view.graphql`;
+
+/** Emitted backend files that belong to `operationSlug` (`upsert`, `get-raw`), in either layer. */
+function backendFilesOf(files: EmittedFiles, operationSlug: string): string[] {
+  return Object.keys(files).filter(
+    (filePath) =>
+      (filePath.startsWith('src/@api/') || filePath.startsWith('src/@app/')) &&
+      filePath.includes(`-${operationSlug}-`),
+  );
+}
+
+type Layer = 'api' | 'app' | 'ui';
+
+/** A tenant-scoped module (getRaw and upsert must be gone) that also declares a createOnly field. */
+async function emitGuardedModule(getRawLayers: Layer[], upsertLayers: Layer[]): Promise<EmittedFiles> {
+  const base = excludedCreateFixtures([])['view-mode'];
+
+  return emitModule({
+    ...base,
+    aggregateProperties: [
+      ...base.aggregateProperties,
+      { name: 'tenantId', nullable: false, type: 'id' },
+      { createOnly: true, maxLength: 36, name: 'externalCode', nullable: false, type: 'varchar' },
+    ],
+    excludedOperations: [
+      { layers: getRawLayers, operation: 'getRaw' },
+      { layers: upsertLayers, operation: 'upsert' },
+    ],
+    hasOAuth: true,
+    hasTenant: true,
+  });
+}
+
 describe('backend codegen — layer-qualified create exclusion', () => {
   describe('create excluded from [api, ui] (public create removed, internal create kept)', () => {
     let files: EmittedFiles;
@@ -141,4 +174,67 @@ describe('backend codegen — layer-qualified create exclusion', () => {
       expect(files[`${API_DIR}/graphql/iam-baseline-view.graphql`]).to.match(/\biamCreateBaselineView\(/);
     });
   });
+
+describe('backend codegen — qualified full exclusion of guarded operations emits no vertical', () => {
+  describe('getRaw and upsert excluded from [api, app]', () => {
+    let files: EmittedFiles;
+
+    before(async () => {
+      files = await emitGuardedModule(['api', 'app'], ['api', 'app']);
+    });
+
+    it('writes no @api or @app getRaw file', () => {
+      expect(backendFilesOf(files, 'get-raw')).to.deep.equal([]);
+    });
+
+    it('writes no @api or @app upsert file', () => {
+      expect(backendFilesOf(files, 'upsert')).to.deep.equal([]);
+    });
+
+    it('declares neither the getRaw query nor the upsert mutation in the SDL, and keeps the others', () => {
+      const sdl = files[SDL_PATH];
+
+      expect(sdl).to.not.match(/\biamGetRawBaselineViews\(/);
+      expect(sdl).to.not.match(/\biamUpsertBaselineView\(/);
+      expect(sdl).to.match(/\biamPaginateBaselineViews\(/);
+    });
+
+    it('exports and registers neither vertical in the @app and @api barrels', () => {
+      const barrels = `${files[`${APP_DIR}/index.ts`]}\n${files[`${API_DIR}/index.ts`]}`;
+
+      for (const className of ['GetRawBaselineViews', 'UpsertBaselineView']) {
+        expect(barrels, className).to.not.match(new RegExp(`\\bIam${className}(Handler|Service|Controller|Resolver)\\b`));
+      }
+    });
+  });
+
+  describe('createOnly module with upsert excluded from [api, app] by a qualified entry', () => {
+    it('generates, keeps the createOnly field-schema entry, and emits no upsert artifact', async () => {
+      const base = excludedCreateFixtures([{ layers: ['api', 'app'], operation: 'upsert' }])['view-mode'];
+      const files = await emitModule({
+        ...base,
+        aggregateProperties: [
+          ...base.aggregateProperties,
+          { createOnly: true, maxLength: 36, name: 'externalCode', nullable: false, type: 'varchar' },
+        ],
+      });
+
+      expect(backendFilesOf(files, 'upsert')).to.deep.equal([]);
+      expect(files[SDL_PATH]).to.not.match(/\biamUpsertBaselineView\(/);
+      expect(files[`${APP_DIR}/domain/iam-baseline-view.field-schema.ts`]).to.match(/createOnly: true/);
+    });
+  });
+
+  describe('control: upsert excluded from [api] only, on a module no guard covers', () => {
+    it('still writes the @app upsert handler and service and no @api upsert file', async () => {
+      const files = await emitModule(
+        excludedCreateFixtures([{ layers: ['api'], operation: 'upsert' }])['view-mode'],
+      );
+      const upsertFiles = backendFilesOf(files, 'upsert');
+
+      expect(upsertFiles).to.not.deep.equal([]);
+      expect(upsertFiles.every((filePath) => filePath.startsWith('src/@app/'))).to.equal(true);
+    });
+  });
+});
 });
