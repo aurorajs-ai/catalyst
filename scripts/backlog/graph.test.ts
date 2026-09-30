@@ -95,7 +95,7 @@ describe('renderDependencyGraph — waiting tasks', () => {
       makeTask({ id: 'T-1', status: TASK_STATUS.TO_DO }),
     );
     const lines = renderDependencyGraph(board).split('\n');
-    assert.ok(lines.includes('  T-2 [To Do] - Portal de facturas  espera a: T-1'));
+    assert.ok(lines.includes('  T-2 [To Do] espera a: T-1 - Portal de facturas'));
   });
 
   it('lists a task with two waiting parents exactly once', () => {

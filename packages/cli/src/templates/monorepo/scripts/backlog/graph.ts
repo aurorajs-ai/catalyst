@@ -79,9 +79,9 @@ function openTasksOf(board: Board): OpenTaskInfo[] {
     }));
 }
 
-/** A task's line head: id, status and — when the task has one — its title. */
-function formatTaskHead(task: Task): string {
-  const head = `${task.id} [${task.status}]`;
+/** A task's line head: id, status, what it waits for (if anything) and — when the task has one — its title. */
+function formatTaskHead(task: Task, waitsFor?: string): string {
+  const head = waitsFor ? `${task.id} [${task.status}] espera a: ${waitsFor}` : `${task.id} [${task.status}]`;
   return task.title ? `${head} - ${task.title}` : head;
 }
 
@@ -167,7 +167,7 @@ export function renderDependencyGraph(board: Board): string {
         'EN ESPERA',
         ...waiting.map(
           (entry) =>
-            `  ${formatTaskHead(entry.task)}  espera a: ${formatWaitsFor(entry.openDependencyIds, board)}`,
+            `  ${formatTaskHead(entry.task, formatWaitsFor(entry.openDependencyIds, board))}`,
         ),
       ].join('\n'),
     );
