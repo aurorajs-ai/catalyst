@@ -4,7 +4,7 @@ title: Renombrar la sesión a la tarea que nombra el prompt
 status: In Progress
 assignee: []
 created_date: '2026-09-30 08:32'
-updated_date: '2026-09-30 10:56'
+updated_date: '2026-09-30 10:59'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -36,10 +36,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El comando /task T-nn (o T-nn.m) fija el título de la sesión al id verificado mediante hookSpecificOutput.sessionTitle
-- [ ] #2 Un prompt que nombra una tarea sin el comando /task inyecta su bloque de contexto pero no cambia el título
-- [ ] #3 Con /task, si la tarea no existe o la CLI de backlog falla, el título no cambia
-- [ ] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
+- [x] #1 El comando /task T-nn (o T-nn.m) fija el título de la sesión al id verificado mediante hookSpecificOutput.sessionTitle
+- [x] #2 Un prompt que nombra una tarea sin el comando /task inyecta su bloque de contexto pero no cambia el título
+- [x] #3 Con /task, si la tarea no existe o la CLI de backlog falla, el título no cambia
+- [x] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
 <!-- AC:END -->
 
 ## Definition of Done
@@ -66,12 +66,19 @@ Verificación: pnpm test:hooks 219/219; dispatch.test.ts 163/163; hr:lint-barrel
 
 - **Modo:** supervisada — toca `.claude/`, que ningún carril del despachador puede escribir
 - **Resultado del intento 1:** Done
-- **Rondas de corrección:** 1 — revisor: judgment-day
+- **Rondas de corrección:** 2 — revisor: judgment-day
 - **Arreglos posteriores al merge:** ninguno conocido al cierre
-- **Intervenciones humanas:** 1 — tipo: otra
+- **Intervenciones humanas:** 2 — tipo: otra
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #365
 
 Cambio de requisito del propietario (2026-09-30): renombrar en cualquier mención dispersaba el foco; el título solo cambia con el comando /task T-nn.
+
+Evidencia (criterios tras el cambio a /task):
+- AC1: inject-prompt-context.ts:265 + isTaskCommand (:270); test de subproceso `/task t-1` → sessionTitle T-1.
+- AC2: test de subproceso `trabajemos t-1` → bloque de tarea presente, sin sessionTitle.
+- AC3: test de subproceso `/task t-1` con backlog falso que falla → sin sessionTitle.
+- AC4: orden BR→HR→tarea→skills en additionalContext; tests de orden y de payload exacto.
+Verificación: pnpm test:hooks 222/222; re-juicio APROBADO sin hallazgos.
 <!-- SECTION:NOTES:END -->
