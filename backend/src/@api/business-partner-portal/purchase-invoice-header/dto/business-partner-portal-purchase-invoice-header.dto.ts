@@ -6,6 +6,7 @@ import { BusinessPartnerPortalBusinessPartnerDto } from '@api/business-partner-p
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
 import { BusinessPartnerPortalPaymentMethodDto } from '@api/business-partner-portal/payment-method/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionDto } from '@api/business-partner-portal/purchase-invoice-position/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto } from '@api/business-partner-portal/purchase-invoice-tax-breakdown/index.js';
 import { BusinessPartnerPortalSupplierDocumentDto } from '@api/business-partner-portal/supplier-document/index.js';
 import { FiscalPositionDto } from '@api/fiscal/position/index.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql.js';
@@ -285,6 +286,13 @@ export class BusinessPartnerPortalPurchaseInvoiceHeaderDto {
       'One-to-many relationship with purchase invoice positions. Each invoice contains one or more positions representing products, services, or expenses received from the supplier. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and expense categories. Used to calculate invoice totals and provide itemized expense tracking.',
   })
   positions?: WrapperType<BusinessPartnerPortalPurchaseInvoicePositionDto>[];
+
+  @ApiProperty({
+    type: () => [BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto],
+    description:
+      'One-to-many relationship with the tax breakdown of the invoice: one row per tax of the tax table printed on the paper invoice (rate, taxable base, tax amount). Independent of the taxes of each position. NULL or empty when the invoice shows no tax table or the extraction does not detect it.',
+  })
+  taxBreakdowns?: WrapperType<BusinessPartnerPortalPurchaseInvoiceTaxBreakdownDto>[];
 
   @ApiProperty({
     type: () => BusinessPartnerPortalSupplierDocumentDto,

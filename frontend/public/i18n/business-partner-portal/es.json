@@ -181,6 +181,7 @@
     "SupplierProvince": "Provincia del proveedor",
     "SupplierTin": "NIF/CIF del proveedor",
     "TaxAmount": "Importe de impuestos",
+    "TaxBreakdowns": "Desglose de impuestos",
     "Title": "Facturas de compra",
     "TotalAmount": "Importe total"
   },
@@ -365,5 +366,21 @@
     "Tax": "Impuesto",
     "TaxId": "Impuesto",
     "Title": "Impuestos de posiciones de factura de compra"
+  },
+  "purchase-invoice-tax-breakdown": {
+    "Amount": "Importe",
+    "Base": "Base imponible",
+    "Label": "Texto de la factura",
+    "NoPurchaseInvoiceTaxBreakdownsFound": "No se encontraron desgloses de impuestos de factura de compra.",
+    "Percentage": "Porcentaje",
+    "PurchaseInvoiceHeader": "Factura de compra",
+    "PurchaseInvoiceHeaderId": "Factura de compra",
+    "PurchaseInvoiceTaxBreakdown": "Desglose de impuestos de factura de compra",
+    "PurchaseInvoiceTaxBreakdownDetails": "Detalles del desglose de impuestos de factura de compra",
+    "PurchaseInvoiceTaxBreakdownDetailsDescription": "Completa la información del desglose de impuestos de la factura de compra.",
+    "RowId": "ID de fila",
+    "Tax": "Impuesto",
+    "TaxId": "Impuesto",
+    "Title": "Desgloses de impuestos de facturas de compra"
   }
 }

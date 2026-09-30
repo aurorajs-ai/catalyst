@@ -168,6 +168,12 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.fiscalTax.id,
     }),
   },
+  businessPartnerPortalPurchaseInvoiceTaxBreakdown: {
+    tax: r.one.fiscalTax({
+      from: r.businessPartnerPortalPurchaseInvoiceTaxBreakdown.taxId,
+      to: r.fiscalTax.id,
+    }),
+  },
   fiscalTax: {
     administrativeAreaLevel1: r.one.commonAdministrativeAreaLevel1({
       from: r.fiscalTax.administrativeAreaLevel1Id,
@@ -334,6 +340,13 @@ export const auroraDrizzleRelations = {
     relations: {
       ...businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoicePositionTax.relations,
       ...crossBcRelations.businessPartnerPortalPurchaseInvoicePositionTax.relations,
+    },
+  },
+  businessPartnerPortalPurchaseInvoiceTaxBreakdown: {
+    ...businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTaxBreakdown,
+    relations: {
+      ...businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTaxBreakdown.relations,
+      ...crossBcRelations.businessPartnerPortalPurchaseInvoiceTaxBreakdown.relations,
     },
   },
   fiscalTax: {

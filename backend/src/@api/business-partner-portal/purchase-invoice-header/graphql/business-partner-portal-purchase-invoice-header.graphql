@@ -157,6 +157,10 @@ type BusinessPartnerPortalPurchaseInvoiceHeader {
   """
   positions: [BusinessPartnerPortalPurchaseInvoicePosition]
   """
+  One-to-many relationship with the tax breakdown of the invoice: one row per tax of the tax table printed on the paper invoice (rate, taxable base, tax amount). Independent of the taxes of each position. NULL or empty when the invoice shows no tax table or the extraction does not detect it.
+  """
+  taxBreakdowns: [BusinessPartnerPortalPurchaseInvoiceTaxBreakdown]
+  """
   Inverse 1:1 navigation to the supplier-document that originated this purchase invoice. The foreign key lives on the supplier-document side (purchaseInvoiceHeaderId); this side only declares read navigation, no FK column. NULL when no supplier document is linked to this invoice (e.g., invoices entered manually, not sourced from an uploaded document). Enforced 1:1 by a unique index on supplier-document.purchaseInvoiceHeaderId. Used in the invoice detail to view and open the original document (number, status, and its uploaded file).
   """
   supplierDocument: BusinessPartnerPortalSupplierDocument
