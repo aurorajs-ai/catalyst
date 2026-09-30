@@ -4,6 +4,7 @@ title: Renombrar la sesión a la tarea que nombra el prompt
 status: In Progress
 assignee: []
 created_date: '2026-09-30 08:32'
+updated_date: '2026-09-30 09:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -30,6 +31,7 @@ Test command: pnpm test:hooks
 Files to touch:
 - .claude/hooks/inject-prompt-context.ts
 - .claude/hooks/inject-prompt-context.test.ts
+- scripts/backlog/dispatch.ts
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -47,3 +49,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Ajuste adyacente aprobado por el propietario: el dispatcher (scripts/backlog/dispatch.ts, runInjectPromptContext) leía el stdout del hook como texto plano; ahora parsea additionalContext del sobre JSON. Hallazgo CRITICAL del juez, verificado en dispatch.ts:1908 y prompt.ts:300.
+<!-- SECTION:NOTES:END -->
