@@ -339,6 +339,7 @@ export interface BusinessPartnerPortalCreateLegalEntityContactInput {
     legalEntityId: string;
     name: GraphQLString;
     email: GraphQLString;
+    langId?: Nullable<string>;
     notificationTypes?: Nullable<GraphQLString[]>;
     isActive: GraphQLBoolean;
 }
@@ -348,6 +349,7 @@ export interface BusinessPartnerPortalUpdateLegalEntityContactByIdInput {
     legalEntityId?: Nullable<string>;
     name?: Nullable<GraphQLString>;
     email?: Nullable<GraphQLString>;
+    langId?: Nullable<string>;
     notificationTypes?: Nullable<GraphQLString[]>;
     isActive?: Nullable<GraphQLBoolean>;
 }
@@ -357,6 +359,7 @@ export interface BusinessPartnerPortalUpdateLegalEntityContactsInput {
     legalEntityId?: Nullable<string>;
     name?: Nullable<GraphQLString>;
     email?: Nullable<GraphQLString>;
+    langId?: Nullable<string>;
     notificationTypes?: Nullable<GraphQLString[]>;
     isActive?: Nullable<GraphQLBoolean>;
 }
@@ -3670,6 +3673,8 @@ export interface BusinessPartnerPortalLegalEntityContact {
     legalEntity?: Nullable<BusinessPartnerPortalLegalEntity>;
     name: GraphQLString;
     email: GraphQLString;
+    langId?: Nullable<string>;
+    lang?: Nullable<CommonLang>;
     notificationTypes?: Nullable<GraphQLString[]>;
     isActive: GraphQLBoolean;
     createdAt?: Nullable<GraphQLISODateTime>;

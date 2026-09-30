@@ -34,7 +34,10 @@ import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-di
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
-import { type BusinessPartnerPortalLegalEntityContact } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalLegalEntityContact,
+  type CommonLang,
+} from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
 import { lastValueFrom } from 'rxjs';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from '../data-access/legal-entity-contact.detail-config';
@@ -197,6 +200,7 @@ import { LegalEntityContactListActionsCell } from './legal-entity-contact-list-a
               #form
               [initial]="dialogInitial()"
               [mode]="dialogMode()"
+              [langOptions]="langOptions()"
               (save)="onDialogSave($event)"
               (cancel)="ctx.close()"
             />
@@ -275,12 +279,20 @@ export default class LegalEntityContactListComponent implements OnInit {
   protected readonly containerClass = computed(() => listContainerClass(this.mode()));
 
   // state
+  private readonly dataResolved =
+    this.mode() === 'embed'
+      ? null
+      : (this.route.snapshot.data['pagination'] as {
+          pagination: DataTableData<BusinessPartnerPortalLegalEntityContact>;
+          langOptions: CommonLang[];
+        });
   readonly legalEntityContactToDelete = signal<BusinessPartnerPortalLegalEntityContact | null>(
     null,
   );
   readonly dialogOpen = signal(false);
   readonly dialogMode = signal<'new' | 'edit'>('new');
   readonly dialogInitial = signal<BusinessPartnerPortalLegalEntityContact | null>(null);
+  readonly langOptions = signal<CommonLang[]>(this.dataResolved?.langOptions ?? []);
 
   // columns
   // Mode is read at construction time — Aurora does not switch modes dynamically.
@@ -344,10 +356,8 @@ export default class LegalEntityContactListComponent implements OnInit {
   });
 
   constructor() {
-    if (this.mode() !== 'embed') {
-      const seed = this.route.snapshot.data['pagination'] as
-        DataTableData<BusinessPartnerPortalLegalEntityContact> | undefined;
-      if (seed) this.paginated.seed(seed);
+    if (this.dataResolved?.pagination) {
+      this.paginated.seed(this.dataResolved.pagination);
     }
   }
 

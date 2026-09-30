@@ -48,7 +48,7 @@ import { auroraDrizzleRelations, auroraDrizzleSchema } from './aurora-drizzle-sc
 
 /**
  * Canonical inventory of every declared cross-BC relation, measured against
- * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **20 tables, 29
+ * `backend/src/@config/drizzle/aurora-drizzle-schema.ts`: **21 tables, 30
  * entries**.
  *
  * It started at 13 tables / 16 entries — the hand-written block before that
@@ -159,6 +159,11 @@ const CROSS_BC_INVENTORY: {
     ],
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntity,
     tableKey: 'businessPartnerPortalLegalEntity',
+  },
+  {
+    crossBc: [{ label: 'lang', targetKey: 'commonLang' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalLegalEntityContact,
+    tableKey: 'businessPartnerPortalLegalEntityContact',
   },
   {
     crossBc: [
@@ -290,12 +295,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `fixtureStatefulItem.state -> toolsStateMachineState`, the fixture consumer of the state
   // machine. 28 -> 29 across 19 -> 20 tables adds
   // `businessPartnerPortalPurchaseInvoicePositionTax.tax -> fiscalTax` (T-126, the optional
-  // catalog match of a tax read on an invoice line). The count is pinned so a FURTHER change has to be deliberate, not so it can never
+  // catalog match of a tax read on an invoice line). 29 -> 30 across 20 -> 21 tables adds
+  // `businessPartnerPortalLegalEntityContact.lang -> commonLang` (T-132, the language of a
+  // notice recipient). The count is pinned so a FURTHER change has to be deliberate, not so it can never
   // move.
-  it('pins the TOTAL cross-BC entry count at 29 across 20 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(20);
+  it('pins the TOTAL cross-BC entry count at 30 across 21 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(21);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(29);
+    expect(totalEntries).toBe(30);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries

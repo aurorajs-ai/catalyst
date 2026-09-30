@@ -343,7 +343,9 @@
     "LegalEntityContact": "Legal Entity Contact",
     "LegalEntityContactDetails": "Legal entity contact details",
     "LegalEntityContactDetailsDescription": "Fill in the legal entity contact information.",
-    "NoLegalEntityContactsFound": "No legal entity contacts found."
+    "NoLegalEntityContactsFound": "No legal entity contacts found.",
+    "LangId": "Language",
+    "Lang": "Language"
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "The business partner must have at least one legal entity assigned.",
