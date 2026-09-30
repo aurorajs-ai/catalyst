@@ -4,7 +4,7 @@ title: Crear el desglose de impuestos por tipo de la factura
 status: Done
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-30 08:11'
+updated_date: '2026-09-30 08:23'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -57,9 +57,9 @@ Files to touch:
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
 
 ## Implementation Notes
