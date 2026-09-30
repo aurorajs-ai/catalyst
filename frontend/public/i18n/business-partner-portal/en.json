@@ -181,6 +181,7 @@
     "SupplierProvince": "Supplier Province",
     "SupplierTin": "Supplier Tax ID",
     "TaxAmount": "Tax Amount",
+    "TaxBreakdowns": "Tax Breakdown",
     "Title": "Purchase Invoices",
     "TotalAmount": "Total Amount"
   },
@@ -363,5 +364,21 @@
     "Tax": "Tax",
     "TaxId": "Tax",
     "Title": "Purchase Invoice Position Taxes"
+  },
+  "purchase-invoice-tax-breakdown": {
+    "Amount": "Amount",
+    "Base": "Taxable Base",
+    "Label": "Label",
+    "NoPurchaseInvoiceTaxBreakdownsFound": "No purchase invoice tax breakdowns found.",
+    "Percentage": "Percentage",
+    "PurchaseInvoiceHeader": "Purchase Invoice",
+    "PurchaseInvoiceHeaderId": "Purchase Invoice",
+    "PurchaseInvoiceTaxBreakdown": "Purchase Invoice Tax Breakdown",
+    "PurchaseInvoiceTaxBreakdownDetails": "Purchase Invoice Tax Breakdown details",
+    "PurchaseInvoiceTaxBreakdownDetailsDescription": "Fill in the purchase invoice tax breakdown information.",
+    "RowId": "Row ID",
+    "Tax": "Tax",
+    "TaxId": "Tax",
+    "Title": "Purchase Invoice Tax Breakdowns"
   }
 }
