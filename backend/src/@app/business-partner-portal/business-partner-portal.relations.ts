@@ -12,6 +12,7 @@ import { businessPartnerPortalPaymentMethodTable } from '@app/business-partner-p
 import { businessPartnerPortalPurchaseInvoiceHeaderTable } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { businessPartnerPortalPurchaseInvoicePositionTaxTable } from '@app/business-partner-portal/purchase-invoice-position-tax/index.js';
 import { businessPartnerPortalPurchaseInvoicePositionTable } from '@app/business-partner-portal/purchase-invoice-position/index.js';
+import { businessPartnerPortalPurchaseInvoiceTaxBreakdownTable } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/index.js';
 import { businessPartnerPortalSupplierDocumentTable } from '@app/business-partner-portal/supplier-document/index.js';
 import { defineRelations } from 'drizzle-orm';
 
@@ -29,6 +30,8 @@ export const businessPartnerPortalSchema = {
   businessPartnerPortalPartnerPaymentMethod: businessPartnerPortalPartnerPaymentMethodTable,
   businessPartnerPortalPurchaseInvoicePositionTax:
     businessPartnerPortalPurchaseInvoicePositionTaxTable,
+  businessPartnerPortalPurchaseInvoiceTaxBreakdown:
+    businessPartnerPortalPurchaseInvoiceTaxBreakdownTable,
 };
 
 export const businessPartnerPortalRelations = defineRelations(businessPartnerPortalSchema, (r) => ({
@@ -87,6 +90,10 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
       from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
       to: r.businessPartnerPortalPurchaseInvoicePosition.purchaseInvoiceHeaderId,
     }),
+    taxBreakdowns: r.many.businessPartnerPortalPurchaseInvoiceTaxBreakdown({
+      from: r.businessPartnerPortalPurchaseInvoiceHeader.id,
+      to: r.businessPartnerPortalPurchaseInvoiceTaxBreakdown.purchaseInvoiceHeaderId,
+    }),
     supplierDocument: r.one.businessPartnerPortalSupplierDocument(),
   },
   businessPartnerPortalPurchaseInvoicePosition: {
@@ -144,6 +151,12 @@ export const businessPartnerPortalRelations = defineRelations(businessPartnerPor
     purchaseInvoicePosition: r.one.businessPartnerPortalPurchaseInvoicePosition({
       from: r.businessPartnerPortalPurchaseInvoicePositionTax.purchaseInvoicePositionId,
       to: r.businessPartnerPortalPurchaseInvoicePosition.id,
+    }),
+  },
+  businessPartnerPortalPurchaseInvoiceTaxBreakdown: {
+    purchaseInvoiceHeader: r.one.businessPartnerPortalPurchaseInvoiceHeader({
+      from: r.businessPartnerPortalPurchaseInvoiceTaxBreakdown.purchaseInvoiceHeaderId,
+      to: r.businessPartnerPortalPurchaseInvoiceHeader.id,
     }),
   },
 }));

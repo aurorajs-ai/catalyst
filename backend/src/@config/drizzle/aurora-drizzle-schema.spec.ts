@@ -188,6 +188,11 @@ const CROSS_BC_INVENTORY: {
     ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoicePositionTax,
     tableKey: 'businessPartnerPortalPurchaseInvoicePositionTax',
   },
+  {
+    crossBc: [{ label: 'tax', targetKey: 'fiscalTax' }],
+    ownRelations: businessPartnerPortalRelations.businessPartnerPortalPurchaseInvoiceTaxBreakdown,
+    tableKey: 'businessPartnerPortalPurchaseInvoiceTaxBreakdown',
+  },
 ];
 
 describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
@@ -290,12 +295,14 @@ describe('auroraDrizzleSchema / auroraDrizzleRelations', () => {
   // `fixtureStatefulItem.state -> toolsStateMachineState`, the fixture consumer of the state
   // machine. 28 -> 29 across 19 -> 20 tables adds
   // `businessPartnerPortalPurchaseInvoicePositionTax.tax -> fiscalTax` (T-126, the optional
-  // catalog match of a tax read on an invoice line). The count is pinned so a FURTHER change has to be deliberate, not so it can never
+  // catalog match of a tax read on an invoice line). 29 -> 30 across 20 -> 21 tables adds
+  // `businessPartnerPortalPurchaseInvoiceTaxBreakdown.tax -> fiscalTax` (T-127, the optional
+  // catalog match of a row of the invoice tax table). The count is pinned so a FURTHER change has to be deliberate, not so it can never
   // move.
-  it('pins the TOTAL cross-BC entry count at 29 across 20 tables', () => {
-    expect(CROSS_BC_INVENTORY).toHaveLength(20);
+  it('pins the TOTAL cross-BC entry count at 30 across 21 tables', () => {
+    expect(CROSS_BC_INVENTORY).toHaveLength(21);
     const totalEntries = CROSS_BC_INVENTORY.reduce((sum, { crossBc }) => sum + crossBc.length, 0);
-    expect(totalEntries).toBe(29);
+    expect(totalEntries).toBe(30);
   });
 
   // The union invariant (design.md D2, spec.md "a module's own-BC entries
