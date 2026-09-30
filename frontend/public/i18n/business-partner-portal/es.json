@@ -344,7 +344,9 @@
     "LegalEntityContact": "Contacto de sociedad",
     "LegalEntityContactDetails": "Detalle del contacto de sociedad",
     "LegalEntityContactDetailsDescription": "Rellena la información del contacto de sociedad.",
-    "NoLegalEntityContactsFound": "No se encontraron contactos de sociedad."
+    "NoLegalEntityContactsFound": "No se encontraron contactos de sociedad.",
+    "LangId": "Idioma",
+    "Lang": "Idioma"
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada.",
