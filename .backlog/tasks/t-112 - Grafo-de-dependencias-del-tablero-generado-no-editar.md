@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-30 10:58'
+updated_date: '2026-09-30 11:08'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -42,7 +42,6 @@ LISTAS — sin dependencias abiertas
   T-176 [To Do]
   T-178 [To Do]
   T-222 [In Progress]
-  T-223 [In Progress]
 EN ESPERA
   T-136 [To Do]  espera a: T-134
   T-137 [To Do]  espera a: T-134, T-141

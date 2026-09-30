@@ -1,10 +1,10 @@
 ---
 id: T-223
 title: Renombrar la sesión a la tarea que nombra el prompt
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-30 08:32'
-updated_date: '2026-09-30 10:59'
+updated_date: '2026-09-30 11:06'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -82,3 +82,12 @@ Evidencia (criterios tras el cambio a /task):
 - AC4: orden BR→HR→tarea→skills en additionalContext; tests de orden y de payload exacto.
 Verificación: pnpm test:hooks 222/222; re-juicio APROBADO sin hallazgos.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-30 11:06
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
