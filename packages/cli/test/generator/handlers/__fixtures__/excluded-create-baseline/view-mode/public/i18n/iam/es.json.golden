@@ -1,0 +1,12 @@
+{
+  "baseline-view": {
+    "Name": "Name",
+    "Code": "Code",
+    "IsActive": "IsActive",
+    "Title": "BaselineViews",
+    "BaselineView": "BaselineView",
+    "BaselineViewDetails": "BaselineView details",
+    "BaselineViewDetailsDescription": "Fill in the baseline view information.",
+    "NoBaselineViewsFound": "No se encontraron baseline views."
+  }
+}

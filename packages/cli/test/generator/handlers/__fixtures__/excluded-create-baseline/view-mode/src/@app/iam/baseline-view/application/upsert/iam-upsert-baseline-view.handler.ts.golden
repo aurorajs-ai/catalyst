@@ -1,0 +1,40 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample, IamCreateBaselineViewInput, IamUpdateBaselineViewByIdInput } from '@api/graphql.js';
+import { IamFindBaselineViewByIdService } from '@app/iam/baseline-view/application/find/iam-find-baseline-view-by-id.service.js';
+import { IamUpsertBaselineViewService } from '@app/iam/baseline-view/application/upsert/iam-upsert-baseline-view.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-view/domain/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class IamUpsertBaselineViewHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly upsertService: IamUpsertBaselineViewService,
+    private readonly findByIdService: IamFindBaselineViewByIdService,
+  ) {}
+
+  @EmitEvent('iam.baselineView.upserted')
+  @ApplySchema({ schema: IamBaselineSampleFieldSchema, operation: 'update' })
+  async main(
+    payload: IamUpdateBaselineViewByIdInput,
+        handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineView>
+  {
+    await this.upsertService.main(
+      payload as IamCreateBaselineViewInput,
+      handlerMeta,
+    );
+
+    return await this.findByIdService.main(
+            payload.id,
+            {},
+      handlerMeta,
+    );
+  }
+}

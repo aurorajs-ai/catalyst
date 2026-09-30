@@ -1,0 +1,26 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+import { SharedModule } from '@aurora/shared.module.js';
+import { Module } from '@nestjs/common';
+import { IamSeeder } from './iam.seeder.js';
+import { IamHandlers, IamServices, IamRepositories } from '@app/iam/index.js';
+import { IamBaselineDialogApiControllers, IamBaselineDialogApiResolvers } from './baseline-dialog/index.js';
+
+@Module({
+  imports: [
+    SharedModule,
+  ],
+  controllers: [
+    ...IamBaselineDialogApiControllers
+  ],
+  providers: [
+    IamSeeder,
+    ...IamHandlers,
+    ...IamServices,
+    ...IamRepositories,
+    ...IamBaselineDialogApiResolvers
+  ],
+})
+export class IamModule {}

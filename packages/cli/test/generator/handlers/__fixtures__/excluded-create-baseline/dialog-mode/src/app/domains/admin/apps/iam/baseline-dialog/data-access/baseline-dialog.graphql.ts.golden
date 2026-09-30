@@ -1,0 +1,153 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import gql from 'graphql-tag';
+import { type TypedDocumentNode } from '@apollo/client/core';
+import { type IamBaselineSampleFieldsFragment, type IamCreateBaselineDialogsMutation, type IamCreateBaselineDialogsMutationVariables, type IamDeleteBaselineDialogByIdMutation, type IamDeleteBaselineDialogByIdMutationVariables, type IamDeleteBaselineDialogsMutation, type IamDeleteBaselineDialogsMutationVariables, type IamFindBaselineDialogByIdQuery, type IamFindBaselineDialogByIdQueryVariables, type IamFindBaselineDialogQuery, type IamFindBaselineDialogQueryVariables, type IamGetBaselineDialogsQuery, type IamGetBaselineDialogsQueryVariables, type IamPaginateBaselineDialogsQuery, type IamPaginateBaselineDialogsQueryVariables, type IamUpdateBaselineDialogByIdMutation, type IamUpdateBaselineDialogByIdMutationVariables, type IamUpdateBaselineDialogsMutation, type IamUpdateBaselineDialogsMutationVariables } from '@src/src/app/aurora.types';
+
+export const iamBaselineSampleFields: TypedDocumentNode<IamBaselineSampleFieldsFragment, unknown> = gql`
+  fragment IamBaselineSampleFields on IamBaselineSample {
+  name
+  code
+  isActive
+  }
+`;
+
+// default methods
+export const paginationQuery: TypedDocumentNode<IamPaginateBaselineDialogsQuery, IamPaginateBaselineDialogsQueryVariables> = gql`
+  query IamPaginateBaselineDialogs (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    pagination: iamPaginateBaselineDialogs (
+      query: $query
+      constraint: $constraint
+    ) {
+      total
+      rows
+      count
+    }
+  }
+`;
+
+export const getQuery: TypedDocumentNode<IamGetBaselineDialogsQuery, IamGetBaselineDialogsQueryVariables> = gql`
+  query IamGetBaselineDialogs (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    objects: iamGetBaselineDialogs (
+      query: $query
+      constraint: $constraint
+    ) {
+      id
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const findByIdQuery: TypedDocumentNode<IamFindBaselineDialogByIdQuery, IamFindBaselineDialogByIdQueryVariables> = gql`
+  query IamFindBaselineDialogById (
+    $id: ID
+    $constraint: QueryStatementInput
+  ) {
+    object: iamFindBaselineDialogById (
+      id: $id
+      constraint: $constraint
+    ) {
+      id
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const findQuery: TypedDocumentNode<IamFindBaselineDialogQuery, IamFindBaselineDialogQueryVariables> = gql`
+  query IamFindBaselineDialog (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    object: iamFindBaselineDialog (
+      query: $query
+      constraint: $constraint
+    ) {
+      id
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+
+export const insertMutation: TypedDocumentNode<IamCreateBaselineDialogsMutation, IamCreateBaselineDialogsMutationVariables> = gql`
+  mutation IamCreateBaselineDialogs (
+    $payload: [IamCreateBaselineDialogInput]!
+  ) {
+    iamCreateBaselineDialogs (
+      payload: $payload
+    )
+  }
+`;
+
+export const updateByIdMutation: TypedDocumentNode<IamUpdateBaselineDialogByIdMutation, IamUpdateBaselineDialogByIdMutationVariables> = gql`
+  mutation IamUpdateBaselineDialogById (
+    $payload: IamUpdateBaselineDialogByIdInput!
+    $constraint: QueryStatementInput
+  ) {
+    iamUpdateBaselineDialogById (
+      payload: $payload
+      constraint: $constraint
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const updateMutation: TypedDocumentNode<IamUpdateBaselineDialogsMutation, IamUpdateBaselineDialogsMutationVariables> = gql`
+  mutation IamUpdateBaselineDialogs (
+    $payload: IamUpdateBaselineDialogsInput!
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    iamUpdateBaselineDialogs (
+      payload: $payload
+      query: $query
+      constraint: $constraint
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const deleteByIdMutation: TypedDocumentNode<IamDeleteBaselineDialogByIdMutation, IamDeleteBaselineDialogByIdMutationVariables> = gql`
+  mutation IamDeleteBaselineDialogById (
+    $id: ID!
+    $constraint: QueryStatementInput
+  ) {
+    iamDeleteBaselineDialogById (
+      id: $id
+      constraint: $constraint
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;
+
+export const deleteMutation: TypedDocumentNode<IamDeleteBaselineDialogsMutation, IamDeleteBaselineDialogsMutationVariables> = gql`
+  mutation IamDeleteBaselineDialogs (
+    $query: QueryStatementInput
+    $constraint: QueryStatementInput
+  ) {
+    iamDeleteBaselineDialogs (
+      query: $query
+      constraint: $constraint
+    ) {
+      ...IamBaselineSampleFields
+    }
+  }
+  ${iamBaselineSampleFields}
+`;

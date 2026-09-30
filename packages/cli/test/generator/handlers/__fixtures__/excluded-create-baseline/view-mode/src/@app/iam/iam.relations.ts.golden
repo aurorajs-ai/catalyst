@@ -1,0 +1,14 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+import { defineRelations } from 'drizzle-orm';
+import { iamBaselineViewTable } from '@app/iam/baseline-view/index.js';
+
+export const iamSchema = {
+  iamBaselineView: iamBaselineViewTable
+};
+
+export const iamRelations = defineRelations(iamSchema, () => ({
+  iamBaselineView: {}
+}));

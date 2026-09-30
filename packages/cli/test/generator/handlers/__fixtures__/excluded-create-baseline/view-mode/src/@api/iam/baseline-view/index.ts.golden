@@ -1,0 +1,117 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+// 1 - export DTOs
+export { IamBaselineViewDto } from './dto/iam-baseline-view.dto.js';
+export { IamCreateBaselineViewDto } from './dto/iam-create-baseline-view.dto.js';
+export { IamUpdateBaselineViewByIdDto } from './dto/iam-update-baseline-view-by-id.dto.js';
+export { IamUpdateBaselineViewsDto } from './dto/iam-update-baseline-views.dto.js';
+
+// 2 - export controllers
+export {
+      IamCreateBaselineViewsController,
+      IamPaginateBaselineViewsController,
+      IamGetBaselineViewsController,
+      IamGetRawBaselineViewsController,
+      IamFindBaselineViewByIdController,
+      IamFindBaselineViewController,
+      IamUpdateBaselineViewByIdController,
+      IamUpdateBaselineViewsController,
+      IamUpsertBaselineViewController,
+      IamDeleteBaselineViewByIdController,
+      IamDeleteBaselineViewsController,
+      IamCountBaselineViewController,
+      IamSumBaselineViewController,
+      IamMaxBaselineViewController,
+      IamMinBaselineViewController,
+    };
+
+// 3 - export resolvers
+export {
+      IamCreateBaselineViewsResolver,
+      IamPaginateBaselineViewsResolver,
+      IamGetBaselineViewsResolver,
+      IamGetRawBaselineViewsResolver,
+      IamFindBaselineViewByIdResolver,
+      IamFindBaselineViewResolver,
+      IamUpdateBaselineViewByIdResolver,
+      IamUpdateBaselineViewsResolver,
+      IamUpsertBaselineViewResolver,
+      IamDeleteBaselineViewByIdResolver,
+      IamDeleteBaselineViewsResolver,
+      IamCountBaselineViewResolver,
+      IamSumBaselineViewResolver,
+      IamMaxBaselineViewResolver,
+      IamMinBaselineViewResolver,
+    };
+
+// 4 - import controllers
+import { IamCreateBaselineViewsController } from './controllers/iam-create-baseline-views.controller.js';
+import { IamPaginateBaselineViewsController } from './controllers/iam-paginate-baseline-views.controller.js';
+import { IamGetBaselineViewsController } from './controllers/iam-get-baseline-views.controller.js';
+import { IamGetRawBaselineViewsController } from './controllers/iam-get-raw-baseline-views.controller.js';
+import { IamFindBaselineViewByIdController } from './controllers/iam-find-baseline-view-by-id.controller.js';
+import { IamFindBaselineViewController } from './controllers/iam-find-baseline-view.controller.js';
+import { IamUpdateBaselineViewByIdController } from './controllers/iam-update-baseline-view-by-id.controller.js';
+import { IamUpdateBaselineViewsController } from './controllers/iam-update-baseline-views.controller.js';
+import { IamUpsertBaselineViewController } from './controllers/iam-upsert-baseline-view.controller.js';
+import { IamDeleteBaselineViewByIdController } from './controllers/iam-delete-baseline-view-by-id.controller.js';
+import { IamDeleteBaselineViewsController } from './controllers/iam-delete-baseline-views.controller.js';
+import { IamCountBaselineViewController } from './controllers/iam-count-baseline-view.controller.js';
+import { IamSumBaselineViewController } from './controllers/iam-sum-baseline-view.controller.js';
+import { IamMaxBaselineViewController } from './controllers/iam-max-baseline-view.controller.js';
+import { IamMinBaselineViewController } from './controllers/iam-min-baseline-view.controller.js';
+
+// 5 - import resolvers
+import { IamCreateBaselineViewsResolver } from './resolvers/iam-create-baseline-views.resolver.js';
+import { IamPaginateBaselineViewsResolver } from './resolvers/iam-paginate-baseline-views.resolver.js';
+import { IamGetBaselineViewsResolver } from './resolvers/iam-get-baseline-views.resolver.js';
+import { IamGetRawBaselineViewsResolver } from './resolvers/iam-get-raw-baseline-views.resolver.js';
+import { IamFindBaselineViewByIdResolver } from './resolvers/iam-find-baseline-view-by-id.resolver.js';
+import { IamFindBaselineViewResolver } from './resolvers/iam-find-baseline-view.resolver.js';
+import { IamUpdateBaselineViewByIdResolver } from './resolvers/iam-update-baseline-view-by-id.resolver.js';
+import { IamUpdateBaselineViewsResolver } from './resolvers/iam-update-baseline-views.resolver.js';
+import { IamUpsertBaselineViewResolver } from './resolvers/iam-upsert-baseline-view.resolver.js';
+import { IamDeleteBaselineViewByIdResolver } from './resolvers/iam-delete-baseline-view-by-id.resolver.js';
+import { IamDeleteBaselineViewsResolver } from './resolvers/iam-delete-baseline-views.resolver.js';
+import { IamCountBaselineViewResolver } from './resolvers/iam-count-baseline-view.resolver.js';
+import { IamSumBaselineViewResolver } from './resolvers/iam-sum-baseline-view.resolver.js';
+import { IamMaxBaselineViewResolver } from './resolvers/iam-max-baseline-view.resolver.js';
+import { IamMinBaselineViewResolver } from './resolvers/iam-min-baseline-view.resolver.js';
+
+export const IamBaselineViewApiControllers = [
+        IamCreateBaselineViewsController,
+      IamPaginateBaselineViewsController,
+      IamGetBaselineViewsController,
+      IamGetRawBaselineViewsController,
+      IamFindBaselineViewByIdController,
+      IamFindBaselineViewController,
+      IamUpdateBaselineViewByIdController,
+      IamUpdateBaselineViewsController,
+      IamUpsertBaselineViewController,
+      IamDeleteBaselineViewByIdController,
+      IamDeleteBaselineViewsController,
+      IamCountBaselineViewController,
+      IamSumBaselineViewController,
+      IamMaxBaselineViewController,
+      IamMinBaselineViewController,
+    ];
+
+export const IamBaselineViewApiResolvers = [
+      IamCreateBaselineViewsResolver,
+      IamPaginateBaselineViewsResolver,
+      IamGetBaselineViewsResolver,
+      IamGetRawBaselineViewsResolver,
+      IamFindBaselineViewByIdResolver,
+      IamFindBaselineViewResolver,
+      IamUpdateBaselineViewByIdResolver,
+      IamUpdateBaselineViewsResolver,
+      IamUpsertBaselineViewResolver,
+      IamDeleteBaselineViewByIdResolver,
+      IamDeleteBaselineViewsResolver,
+      IamCountBaselineViewResolver,
+      IamSumBaselineViewResolver,
+      IamMaxBaselineViewResolver,
+      IamMinBaselineViewResolver,
+    ];

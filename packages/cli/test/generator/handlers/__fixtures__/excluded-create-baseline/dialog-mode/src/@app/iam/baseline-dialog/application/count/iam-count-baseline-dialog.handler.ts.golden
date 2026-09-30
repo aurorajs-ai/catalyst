@@ -1,0 +1,29 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamCountBaselineDialogService } from '@app/iam/baseline-dialog/application/count/iam-count-baseline-dialog.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class IamCountBaselineDialogHandler
+{
+  constructor(
+    private readonly countService: IamCountBaselineDialogService,
+  ) {}
+
+  async main(
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number>
+  {
+    return await this.countService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

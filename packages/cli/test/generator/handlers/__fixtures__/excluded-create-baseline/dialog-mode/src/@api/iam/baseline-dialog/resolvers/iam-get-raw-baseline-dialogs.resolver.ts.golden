@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamGetRawBaselineDialogsHandler } from '@app/iam/baseline-dialog/index.js';
+import { Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamGetRawBaselineDialogsResolver
+{
+  constructor(
+    private readonly handler: IamGetRawBaselineDialogsHandler,
+  ) {}
+
+  @Query('iamGetRawBaselineDialogs')
+  async main(
+    @Args('sql') sql?: string,
+    @Timezone() timezone?: string,
+  ): Promise<IamBaselineDialog[]>
+  {
+    return await this.handler.main(
+      sql,
+      {
+        timezone,
+      },
+    );
+  }
+}

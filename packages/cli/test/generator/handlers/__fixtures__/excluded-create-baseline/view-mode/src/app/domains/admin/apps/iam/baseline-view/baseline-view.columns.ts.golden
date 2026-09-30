@@ -1,0 +1,51 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/baseline-view.aurora.yaml
+ */
+import { BooleanCell, type DataTableColumnDef } from '@aurora';
+import { TranslocoService } from '@jsverse/transloco';
+import { type IamBaselineSample } from '@src/src/app/aurora.types';
+import { flexRenderComponent } from '@tanstack/angular-table';
+
+export const getBaselineViewStandaloneColumns = (properties?: {
+  translator?: TranslocoService;
+}): DataTableColumnDef<IamBaselineSample>[] => {
+  const { translator = null } = properties ?? {};
+
+  return [
+{
+      accessorKey: 'name',
+      id: 'name',
+      size: 300,
+      minSize: 160,
+      label: () => translator?.translate('iam.baseline-view.Name') ?? 'Name',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+{
+      accessorKey: 'code',
+      id: 'code',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('iam.baseline-view.Code') ?? 'Code',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+{
+      accessorKey: 'isActive',
+      id: 'isActive',
+      size: 100,
+      label: () => translator?.translate('iam.baseline-view.IsActive') ?? 'IsActive',
+      sortable: true,
+      filterable: true,
+      exportable: true,
+      cell: () => flexRenderComponent(BooleanCell, { inputs: {} }),
+    },
+  ];
+};

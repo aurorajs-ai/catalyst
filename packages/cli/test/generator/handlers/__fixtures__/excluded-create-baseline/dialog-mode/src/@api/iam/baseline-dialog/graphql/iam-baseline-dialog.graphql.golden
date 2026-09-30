@@ -1,0 +1,113 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/baseline-dialog.aurora.yaml
+
+type IamBaselineSample {
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamCreateBaselineDialogInput
+{
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamUpdateBaselineDialogByIdInput {
+  id: ID!
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input IamUpdateBaselineDialogsInput {
+  id: ID
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  iamFindBaselineDialog(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamFindBaselineDialogById(
+    id: ID
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamGetBaselineDialogs(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+  iamGetRawBaselineDialogs(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Any
+
+  iamPaginateBaselineDialogs(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  iamCountBaselineDialog(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Int
+
+  iamSumBaselineDialog(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  iamMaxBaselineDialog(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  iamMinBaselineDialog(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+}
+
+type Mutation {
+  iamCreateBaselineDialogs(
+    payload: [IamCreateBaselineDialogInput]!
+  ): Boolean!
+
+  iamUpdateBaselineDialogById(
+    payload: IamUpdateBaselineDialogByIdInput!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamUpdateBaselineDialogs(
+    payload: IamUpdateBaselineDialogsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+  iamUpsertBaselineDialog(
+    payload: IamUpdateBaselineDialogByIdInput!
+  ): IamBaselineSample
+
+  iamDeleteBaselineDialogById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamDeleteBaselineDialogs(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+}

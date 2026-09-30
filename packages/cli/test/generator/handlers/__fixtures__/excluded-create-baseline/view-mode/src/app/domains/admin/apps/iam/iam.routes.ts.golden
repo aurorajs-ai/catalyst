@@ -1,0 +1,16 @@
+import type { Routes } from '@angular/router';
+import { baselineViewListResolver, baselineViewDetailResolver } from './baseline-view/data-access';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'baseline-view',
+    loadComponent: () => import('./baseline-view/features/baseline-view-list.component'),
+    resolve: { pagination: baselineViewListResolver },
+  },
+  {
+    path: 'baseline-view/edit/:id',
+    loadComponent: () => import('./baseline-view/features/baseline-view-detail.component'),
+    data: { mode: 'edit' },
+    resolve: { item: baselineViewDetailResolver },
+  }
+];

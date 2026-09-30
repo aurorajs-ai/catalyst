@@ -1,0 +1,16 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam
+ */
+import type { NavItem } from '../../layout/sidebar/types';
+
+export const iamNavigation: NavItem[] = [
+  {
+    title: 'Iam',
+    translation: 'navigation.Iam',
+    url: '/iam',
+    icon: '',
+    permission: 'iam.access',
+    items: [{ title: 'BaselineViews', translation: 'navigation.BaselineViews', url: '/iam/baseline-view', permission: 'iam.baselineView.access' }],
+  },
+];

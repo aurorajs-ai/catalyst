@@ -1,0 +1,33 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamMaxBaselineDialogHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamMaxBaselineDialogResolver
+{
+  constructor(
+    private readonly handler: IamMaxBaselineDialogHandler,
+  ) {}
+
+  @Query('iamMaxBaselineDialog')
+    async main(
+    @Args('field') field: string,
+        @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<number>
+  {
+    return await this.handler.main(
+      field,
+            queryStatement,
+      constraint,
+      {
+        timezone,
+      },
+    );
+  }
+}

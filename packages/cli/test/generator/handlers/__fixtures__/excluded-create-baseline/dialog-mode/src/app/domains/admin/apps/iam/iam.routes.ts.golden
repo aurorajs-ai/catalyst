@@ -1,0 +1,10 @@
+import type { Routes } from '@angular/router';
+import { baselineDialogListResolver } from './baseline-dialog/data-access';
+
+export const iamRoutes: Routes = [
+  {
+    path: 'baseline-dialog',
+    loadComponent: () => import('./baseline-dialog/features/baseline-dialog-list.component'),
+    resolve: { pagination: baselineDialogListResolver },
+  }
+];

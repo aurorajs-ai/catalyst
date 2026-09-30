@@ -1,0 +1,34 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample, IamUpdateBaselineDialogsInput } from '@api/graphql.js';
+import { IamUpdateBaselineDialogsHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamUpdateBaselineDialogsResolver
+{
+  constructor(
+    private readonly handler: IamUpdateBaselineDialogsHandler,
+  ) {}
+
+  @Mutation('iamUpdateBaselineDialogs')
+    async main(
+    @Args('payload') payload: IamUpdateBaselineDialogsInput,
+        @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+      ): Promise<IamBaselineDialog[]>
+  {
+    return await this.handler.main(
+      payload,
+            queryStatement,
+      constraint,
+      {
+        timezone,
+              },
+    );
+  }
+}
