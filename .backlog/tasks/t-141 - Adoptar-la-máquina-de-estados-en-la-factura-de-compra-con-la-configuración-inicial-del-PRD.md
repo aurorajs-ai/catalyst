@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 21:55'
+updated_date: '2026-09-30 13:30'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -18,6 +18,7 @@ dependencies:
   - T-133
   - T-125
   - T-132
+  - T-224
 documentation:
   - PRD del portal
 priority: high
