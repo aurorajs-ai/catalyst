@@ -1,5 +1,8 @@
 export * from './account-cache-invalidator.bridge.js';
 export * from './account-loader.bridge.js';
+export * from './automation-state-machine-reader.bridge.js';
+export * from './automation-state-machine-registrar.bridge.js';
+export * from './automation-state-machine-transitioner.bridge.js';
 export * from './business-partner-projector.bridge.js';
 export * from './credential-verifier.bridge.js';
 export * from './fiscal-geography-reader.bridge.js';
@@ -18,6 +21,3 @@ export * from './tools-custom-field-definition-reader.bridge.js';
 export * from './tools-custom-field-entity-registrar.bridge.js';
 export * from './tools-key-value-config.bridge.js';
 export * from './tools-key-value-seeder.bridge.js';
-export * from './tools-state-machine-reader.bridge.js';
-export * from './tools-state-machine-registrar.bridge.js';
-export * from './tools-state-machine-transitioner.bridge.js';

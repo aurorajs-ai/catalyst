@@ -71,18 +71,7 @@
   },
   "error": {
     "customFieldDefinitionKeyImmutable": "La clave \"{{key}}\" es inmutable tras la creación (se intentó cambiar a \"{{attemptedKey}}\").",
-    "customFieldOptionCodeImmutable": "El código \"{{code}}\" es inmutable tras la creación (se intentó cambiar a \"{{attemptedCode}}\").",
-    "stateMachineCategoryForeign": "La categoría \"{{categoryId}}\" no pertenece a la máquina de este estado.",
-    "stateMachineInitialCannotBeUnflagged": "El estado \"{{code}}\" es el estado inicial de su máquina y no se puede desmarcar; marca otro estado como inicial en su lugar.",
-    "stateMachineInitialNotDeletable": "El estado inicial \"{{code}}\" no se puede eliminar; marca antes otro estado como inicial.",
-    "stateMachineInitialStateMissing": "La máquina de estados \"{{entityType}}\" no tiene estado inicial.",
-    "stateMachineMinimumCategoryImmutable": "La categoría del estado mínimo \"{{code}}\" no se puede cambiar.",
-    "stateMachineMinimumNotDeletable": "El estado mínimo \"{{code}}\" no se puede eliminar.",
-    "stateMachineNotRegistered": "No hay ninguna máquina de estados registrada para \"{{entityType}}\".",
-    "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición.",
-    "stateMachineAutomaticTransitionNotFound": "No existe ninguna transición automática del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
-    "stateMachineManualTransitionNotFound": "No existe ninguna transición manual del estado \"{{fromStateName}}\" al estado \"{{toStateName}}\" para \"{{entityType}}\".",
-    "stateMachineTransitionStateForeign": "El estado \"{{stateId}}\" no pertenece a la máquina de esta transición."
+    "customFieldOptionCodeImmutable": "El código \"{{code}}\" es inmutable tras la creación (se intentó cambiar a \"{{attemptedCode}}\")."
   },
   "key-value": {
     "Description": "Descripción",
@@ -188,70 +177,5 @@
       "ConfirmUninstall": "Desinstalar procedure",
       "ConfirmUninstallDescription": "Se ejecutará el down-script de \"{{ name }}\". ¿Continuar?"
     }
-  },
-  "state-machine-machine": {
-    "RowId": "ID de fila",
-    "EntityType": "Entidad",
-    "Label": "Etiqueta",
-    "Title": "Máquinas de estados",
-    "StateMachineMachine": "Máquina de estados",
-    "StateMachineMachineDetails": "Detalles de la máquina de estados",
-    "StateMachineMachineDetailsDescription": "Completa la información de la máquina de estados.",
-    "NoStateMachineMachinesFound": "No se encontraron máquinas de estados."
-  },
-  "state-machine-category": {
-    "RowId": "ID de fila",
-    "MachineId": "Máquina",
-    "Code": "Código",
-    "Label": "Etiqueta",
-    "Sort": "Orden",
-    "Title": "Categorías de estados",
-    "StateMachineCategory": "Categoría de estado",
-    "StateMachineCategoryDetails": "Detalles de la categoría de estado",
-    "StateMachineCategoryDetailsDescription": "Completa la información de la categoría de estado.",
-    "NoStateMachineCategoriesFound": "No se encontraron categorías de estado."
-  },
-  "state-machine-state": {
-    "RowId": "ID de fila",
-    "MachineId": "Máquina",
-    "CategoryId": "Categoría",
-    "Code": "Código",
-    "Name": "Nombre",
-    "Color": "Color",
-    "IsInitial": "Estado inicial",
-    "IsMinimum": "Estado mínimo",
-    "Sort": "Orden",
-    "Title": "Estados",
-    "StateMachineState": "Estado",
-    "StateMachineStateDetails": "Detalles de el estado",
-    "StateMachineStateDetailsDescription": "Completa la información de el estado.",
-    "NoStateMachineStatesFound": "No se encontraron estados."
-  },
-  "state-machine-transition": {
-    "RowId": "ID de fila",
-    "MachineId": "Máquina",
-    "FromStateId": "Estado origen",
-    "ToStateId": "Estado destino",
-    "IsAutomatic": "Automática",
-    "Roles": "Roles autorizados",
-    "Title": "Transiciones",
-    "StateMachineTransition": "Transición",
-    "StateMachineTransitionDetails": "Detalles de la transición",
-    "StateMachineTransitionDetailsDescription": "Completa la información de la transición.",
-    "NoStateMachineTransitionsFound": "No se encontraron transiciones."
-  },
-  "state-machine-history": {
-    "RowId": "ID de fila",
-    "MachineId": "Máquina",
-    "ItemId": "Elemento",
-    "FromStateId": "Estado origen",
-    "ToStateId": "Estado destino",
-    "AccountId": "Cuenta",
-    "IsAutomatic": "Automática",
-    "Title": "Historial de estados",
-    "StateMachineHistory": "Historial de estado",
-    "StateMachineHistoryDetails": "Detalles de el historial de estado",
-    "StateMachineHistoryDetailsDescription": "Completa la información de el historial de estado.",
-    "NoStateMachineHistoriesFound": "No se encontraron registros de historial."
   }
 }

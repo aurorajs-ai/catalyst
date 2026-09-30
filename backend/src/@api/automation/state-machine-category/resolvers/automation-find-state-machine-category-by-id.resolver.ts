@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/state-machine-category.aurora.yaml
+ */
+import { AutomationStateMachineCategory } from '@api/graphql.js';
+import { AutomationFindStateMachineCategoryByIdHandler } from '@app/automation/state-machine-category/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('automation.stateMachineCategory.get')
+export class AutomationFindStateMachineCategoryByIdResolver {
+  constructor(private readonly handler: AutomationFindStateMachineCategoryByIdHandler) {}
+
+  @Query('automationFindStateMachineCategoryById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<AutomationStateMachineCategory> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+    });
+  }
+}
