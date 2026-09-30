@@ -36,7 +36,6 @@ export type ExcludedOperationLayers = Record<string, ExcludedLayer[]>;
 /** Anything the exclusion readers accept: a loaded schema, a pivot schema or a hand-built one. */
 export interface ExcludedOperationsSource {
   boundedContextName?: string;
-  excludedOperationLayers?: ExcludedOperationLayers;
   excludedOperations?: ExcludedOperationEntry[];
   moduleName?: string;
 }
@@ -181,14 +180,11 @@ export function resolveExcludedOperations(
   return resolved;
 }
 
-/** The resolved layers of a schema: the loader's, or — for a schema built without it — the same resolution of its declared list. */
+/** The resolved layers of a schema, always resolved from its declared list. */
 export function excludedLayersOf(source: ExcludedOperationsSource): ExcludedOperationLayers {
-  return (
-    source.excludedOperationLayers ??
-    resolveExcludedOperations(
-      source.excludedOperations,
-      `${source.boundedContextName ?? '?'}/${source.moduleName ?? '?'}`,
-    )
+  return resolveExcludedOperations(
+    source.excludedOperations,
+    `${source.boundedContextName ?? '?'}/${source.moduleName ?? '?'}`,
   );
 }
 

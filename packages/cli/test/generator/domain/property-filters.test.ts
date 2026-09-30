@@ -681,11 +681,12 @@ describe('property-filters', () => {
         expect(isOperationExcluded({ excludedOperations: ['count'] }, 'count', 'ui')).to.be.false;
       });
 
-      it('reads the loader-resolved layers when the schema carries them', () => {
-        const schema = { excludedOperationLayers: { create: ['app' as const] }, excludedOperations: ['create'] };
+      it('follows a swapped declared list on a copy of the schema', () => {
+        const schema = { excludedOperations: ['create'] };
+        const copy = { ...schema, excludedOperations: [{ layers: ['app' as const], operation: 'create' }] };
 
-        expect(isOperationExcluded(schema, 'create', 'app')).to.be.true;
-        expect(isOperationExcluded(schema, 'create', 'ui')).to.be.false;
+        expect(isOperationExcluded(copy, 'create', 'app')).to.be.true;
+        expect(isOperationExcluded(copy, 'create', 'ui')).to.be.false;
       });
     });
 
