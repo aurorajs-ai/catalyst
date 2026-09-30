@@ -1057,12 +1057,21 @@ describe('schema-loader', () => {
       rmSync(tempDir, { force: true, recursive: true });
     });
 
-    function loadWithExcludedOperations(excludedOperations: unknown): ModuleDefinitionSchema {
+    const createOnlyModule = {
+      aggregateProperties: [
+        { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+      ],
+    };
+
+    function loadWithExcludedOperations(
+      excludedOperations: unknown,
+      overrides: Record<string, unknown> = {},
+    ): ModuleDefinitionSchema {
       const schemaDir = join(tempDir, 'cliter', 'iam');
       mkdirSync(schemaDir, { recursive: true });
       writeFileSync(
         join(schemaDir, 'user.aurora.yaml'),
-        YAML.stringify({ ...validSchema, excludedOperations }),
+        YAML.stringify({ ...validSchema, ...overrides, excludedOperations }),
         'utf8',
       );
       return loadSchema('iam', 'user', tempDir);
@@ -1155,28 +1164,10 @@ describe('schema-loader', () => {
     });
 
     describe('createOnly requires upsert excluded from every layer (design D6)', () => {
-      function loadCreateOnlyWith(excludedOperations: unknown): ModuleDefinitionSchema {
-        const schemaDir = join(tempDir, 'cliter', 'iam');
-        mkdirSync(schemaDir, { recursive: true });
-        writeFileSync(
-          join(schemaDir, 'user.aurora.yaml'),
-          YAML.stringify({
-            ...validSchema,
-            aggregateProperties: [
-              { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
-            ],
-            excludedOperations,
-          }),
-          'utf8',
-        );
-
-        return loadSchema('iam', 'user', tempDir);
-      }
-
       it('refuses a partial exclusion of upsert, with the same message as no exclusion at all', () => {
         let message = '';
         try {
-          loadCreateOnlyWith([{ layers: ['api'], operation: 'upsert' }]);
+          loadWithExcludedOperations([{ layers: ['api'], operation: 'upsert' }], createOnlyModule);
         } catch (error) {
           message = (error as Error).message;
         }
@@ -1186,22 +1177,28 @@ describe('schema-loader', () => {
       });
 
       it('accepts a qualified entry that lists every layer of upsert', () => {
-        const result = loadCreateOnlyWith([{ layers: ['api', 'app'], operation: 'upsert' }]);
+        const result = loadWithExcludedOperations(
+          [{ layers: ['api', 'app'], operation: 'upsert' }],
+          createOnlyModule,
+        );
 
         expect(result.excludedOperationLayers).to.deep.equal({ upsert: ['api', 'app'] });
       });
 
       it('accepts two qualified entries that together cover every layer of upsert', () => {
         expect(() =>
-          loadCreateOnlyWith([
-            { layers: ['api'], operation: 'upsert' },
-            { layers: ['app'], operation: 'upsert' },
-          ]),
+          loadWithExcludedOperations(
+            [
+              { layers: ['api'], operation: 'upsert' },
+              { layers: ['app'], operation: 'upsert' },
+            ],
+            createOnlyModule,
+          ),
         ).to.not.throw();
       });
 
       it('still accepts the plain string upsert', () => {
-        expect(() => loadCreateOnlyWith(['upsert'])).to.not.throw();
+        expect(() => loadWithExcludedOperations(['upsert'], createOnlyModule)).to.not.throw();
       });
     });
 
