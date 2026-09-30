@@ -32,6 +32,7 @@ import {
   buildSkillPointersBlock,
   buildTaskBlock,
   isDispatchedRun,
+  isTaskCommand,
   resolveBoardRoot,
   scoreKeywords,
 } from './inject-prompt-context.ts';
@@ -426,6 +427,20 @@ describe('buildHookOutput — one JSON object, or nothing (T-223)', () => {
   });
 });
 
+describe('isTaskCommand — only the /task command titles the session (T-223)', () => {
+  it('accepts /task followed by an id, case-insensitively and with surrounding whitespace', () => {
+    assert.equal(isTaskCommand('/task T-12'), true);
+    assert.equal(isTaskCommand('  /TASK t-3.1  '), true);
+  });
+
+  it('rejects prompts that merely name a task or use another command', () => {
+    assert.equal(isTaskCommand('hablemos de T-12'), false);
+    assert.equal(isTaskCommand('trabajemos /task T-12'), false);
+    assert.equal(isTaskCommand('/tasks T-12'), false);
+    assert.equal(isTaskCommand('/task'), false);
+  });
+});
+
 describe('Full hook subprocess — fail-open stderr contract + block order', () => {
   it('index absent: exits 0 and writes no stderr notice about skills', () => {
     // Never touch the REAL versioned `.claude/skills-triggers-index.json` —
@@ -495,13 +510,42 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
 
       assert.equal(result.status, 0);
       const output = parseHookOutput(result.stdout);
-      assert.equal(output.sessionTitle, 'T-1');
+      assert.ok(!('sessionTitle' in output), `a plain prompt naming a task sets no title, got: ${result.stdout}`);
       const context = output.additionalContext ?? '';
       const taskIdx = context.indexOf('T-1');
       const skillsIdx = context.indexOf('Skills relevantes para este prompt');
       assert.ok(taskIdx !== -1, `expected the task block, got: ${result.stdout}`);
       assert.ok(skillsIdx !== -1, `expected the skills block, got: ${result.stdout}`);
       assert.ok(taskIdx < skillsIdx, 'expected the task block before the skill block');
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('/task <id> with an existing task: sets sessionTitle to the verified id and keeps the task block', () => {
+    const tempRoot = mkdtempSync(join(tmpdir(), 'hook-task-command-'));
+    const binDir = join(tempRoot, 'fakebin');
+    try {
+      writeFileSync(join(tempRoot, 'package.json'), JSON.stringify({ name: 'aurora-catalyst' }), 'utf-8');
+      writeBacklogConfigFixture(tempRoot, 't');
+      mkdirSync(binDir, { recursive: true });
+      writeFileSync(
+        join(binDir, 'backlog'),
+        ['#!/bin/sh', 'echo "Title: Test task"', 'echo "Status: To Do"', ''].join('\n'),
+        { mode: 0o755 },
+      );
+
+      const result = spawnSync('npx', ['tsx', HOOK_PATH], {
+        input: JSON.stringify({ prompt: '/task t-1', cwd: tempRoot }),
+        cwd: tempRoot,
+        encoding: 'utf-8',
+        env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
+      });
+
+      assert.equal(result.status, 0);
+      const output = parseHookOutput(result.stdout);
+      assert.equal(output.sessionTitle, 'T-1');
+      assert.match(output.additionalContext ?? '', /El prompt nombra la tarea T-1/);
     } finally {
       rmSync(tempRoot, { recursive: true, force: true });
     }
@@ -520,7 +564,7 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
       writeFileSync(join(binDir, 'backlog'), ['#!/bin/sh', 'exit 1', ''].join('\n'), { mode: 0o755 });
 
       const result = spawnSync('npx', ['tsx', HOOK_PATH], {
-        input: JSON.stringify({ prompt: 'trabajemos t-1, y necesito ayuda con idiomas', cwd: tempRoot }),
+        input: JSON.stringify({ prompt: '/task t-1 idiomas', cwd: tempRoot }),
         cwd: tempRoot,
         encoding: 'utf-8',
         env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
@@ -530,7 +574,7 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
       const output = parseHookOutput(result.stdout);
       assert.ok(!('sessionTitle' in output), `expected no sessionTitle, got: ${result.stdout}`);
       assert.match(output.additionalContext ?? '', /Skills relevantes/, 'the other blocks still flow');
-    } finally {
+          } finally {
       rmSync(tempRoot, { recursive: true, force: true });
     }
   });
