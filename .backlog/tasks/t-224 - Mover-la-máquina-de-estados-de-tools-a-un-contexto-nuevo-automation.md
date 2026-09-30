@@ -4,7 +4,7 @@ title: Mover la máquina de estados de tools a un contexto nuevo automation
 status: In Progress
 assignee: []
 created_date: '2026-09-30 13:29'
-updated_date: '2026-09-30 18:05'
+updated_date: '2026-09-30 22:44'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -36,16 +36,31 @@ Test command: pnpm --filter aurora-back test
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El contexto automation existe con su CONTEXT.md, y cliter/tools ya no contiene módulos state-machine-*
-- [ ] #2 Las tablas, permisos, puertos de @bridges y rutas del frontend usan automation; los permisos antiguos de tools se purgan con una migración
-- [ ] #3 Los tests existentes de la máquina de estados y de fixture/stateful-item pasan sin cambiar su comportamiento
-- [ ] #4 Las reglas de negocio de cliter/tools/business-rules/state-machine.md pasan a cliter/automation con sus citas actualizadas
+- [x] #1 El contexto automation existe con su CONTEXT.md, y cliter/tools ya no contiene módulos state-machine-*
+- [x] #2 Las tablas, permisos, puertos de @bridges y rutas del frontend usan automation; los permisos antiguos de tools se purgan con una migración
+- [x] #3 Los tests existentes de la máquina de estados y de fixture/stateful-item pasan sin cambiar su comportamiento
+- [x] #4 Las reglas de negocio de cliter/tools/business-rules/state-machine.md pasan a cliter/automation con sus citas actualizadas
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (rama task/T-224, cambio OpenSpec move-state-machine-to-automation):
+- #1: cliter/automation/ tiene los 5 YAML, sus 10 locks, CONTEXT.md y business-rules/; cliter/tools no tiene ningún state-machine-* (verificador de conformidad 10.2).
+- #2: tablas automation_state_machine_* (migración 20260930203947, 6 tablas + 11 índices + 5 secuencias renombradas, sin DROP/CREATE); 36 permisos automation.stateMachine* + automation.access; puertos @bridges/automation/state-machine; rutas /automation/state-machine-*. La migración --custom 20260930204014 purgó 36 permisos tools.stateMachine* y 36 enlaces a roles (medido: 0/0 después). Aplicada en la BD de desarrollo compartida por decisión del propietario.
+- #3: backend 2726/2726 antes y después (también tras el rebase); e2e completa en verde tras migrar (29 ficheros, 358 tests; state-machine-capability incluida); ninguna aserción cambió (verificador 10.2 y los dos jueces).
+- #4: cliter/automation/business-rules/state-machine.md con BR-AUTOMATION-STATE-MACHINE-001..007 (decisión D7: mismos números, id anterior en Origen); br:validate 0 errores, br:validate:citations exit 0.
+DoD: Prettier sin avisos nuevos en el diff (los 6 avisos ya existen en main, ficheros generados); hr:lint-barrels sin violaciones blocking.
+Puertas: /security-review sin hallazgos (76/76 endpoints con el mismo @Auth); judgment-day APPROVED (1 WARNING real corregido: la nota post-deploy incluye automation.access); /code-review high sin hallazgos que actuar.
+Pendiente tras el deploy: conceder a mano automation.access y los 36 automation.stateMachine* (37) a los roles que tenían los de tools.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/373
+<!-- SECTION:NOTES:END -->
