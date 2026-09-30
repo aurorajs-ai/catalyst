@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
  */
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
+import { CommonLangFieldSchema } from '@app/common/lang/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -41,6 +42,18 @@ export const BusinessPartnerPortalLegalEntityContactFieldSchema: FieldSchema[] =
     nullable: false,
     maxLength: 128,
     rules: { minLength: 1 },
+  },
+  {
+    name: 'langId',
+    type: 'id',
+    nullable: true,
+    maxLength: 36,
+  },
+  {
+    name: 'lang',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => CommonLangFieldSchema,
   },
   {
     name: 'notificationTypes',

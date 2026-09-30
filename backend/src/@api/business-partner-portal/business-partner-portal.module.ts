@@ -15,6 +15,7 @@ import {
 // CRUD service.
 import {
   BusinessPartnerPortalIamProvisioningService,
+  BusinessPartnerPortalNoticeNotificationService,
   BusinessPartnerPortalPaymentMethodCatalogSeeder,
 } from '@app/business-partner-portal/shared/index.js';
 // Application-level guard for the supplier-document ↔ purchase-invoice 1:1 link
@@ -96,6 +97,9 @@ import {
     BusinessPartnerPortalSeeder,
     /* #region customizations */
     BusinessPartnerPortalIamProvisioningService,
+    // PRD F13 notice emails. Hard dependency on the platform Mailer: boot fails with a DI error
+    // naming MailerService when MAILER_ENABLED is not 'true'.
+    BusinessPartnerPortalNoticeNotificationService,
     // Boot-time seed of the default payment-method catalog (empty installation only).
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,

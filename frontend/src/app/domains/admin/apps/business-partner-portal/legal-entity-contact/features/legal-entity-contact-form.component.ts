@@ -4,13 +4,16 @@
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { ValidationMessagePipe } from '@aurora';
+import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
-import { type BusinessPartnerPortalLegalEntityContact } from '@src/src/app/aurora.types';
+import {
+  type BusinessPartnerPortalLegalEntityContact,
+  type CommonLang,
+} from '@src/src/app/aurora.types';
 
 @Component({
   selector: 'au-legal-entity-contact-form',
@@ -76,6 +79,33 @@ import { type BusinessPartnerPortalLegalEntityContact } from '@src/src/app/auror
             </hlm-field-error>
           }
         </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-4">
+          <label hlmFieldLabel>
+            {{ t('business-partner-portal.legal-entity-contact.LangId') }}
+          </label>
+          <hlm-select
+            [formField]="signalForm.langId"
+            [itemToString]="langItemToString"
+          >
+            <hlm-select-trigger
+              class="w-full"
+              buttonId="langId"
+            >
+              <hlm-select-value placeholder="{{ t('Select') }}" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              @for (option of langOptions(); track option.id) {
+                <hlm-select-item [value]="option.id">{{ option.name }}</hlm-select-item>
+              }
+            </hlm-select-content>
+          </hlm-select>
+          @for (error of signalForm.langId().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+
         <hlm-field class="col-span-12 md:col-span-4">
           <label hlmFieldLabel>
             {{ t('business-partner-portal.legal-entity-contact.NotificationTypes') }}
@@ -153,7 +183,7 @@ import { type BusinessPartnerPortalLegalEntityContact } from '@src/src/app/auror
           }
         </hlm-field>
 
-        <hlm-field class="col-span-12 pt-9 md:col-span-8">
+        <hlm-field class="col-span-12 pt-9 md:col-span-4">
           <!-- No 'for' on the label: hlm-switch registers the BrnLabelable that BrnLabel
                reads for [attr.for], and the label also wraps the switch so BrnSwitch finds
                it via closest(label). A static 'for' would WIN over that binding and could
@@ -198,6 +228,9 @@ export class LegalEntityContactFormComponent {
   // outputs
   readonly save = output<BusinessPartnerPortalLegalEntityContact>();
   readonly cancel = output<void>();
+  readonly langOptions = input<CommonLang[]>([]);
+
+  protected readonly langItemToString = itemLabelOf(this.langOptions);
 
   // form
   protected readonly model = linkedSignal<{
@@ -205,6 +238,7 @@ export class LegalEntityContactFormComponent {
     legalEntityId: string | null;
     name: string;
     email: string;
+    langId: string | null;
     notificationTypes: string[];
     isActive: boolean;
   }>(() => {
@@ -214,6 +248,7 @@ export class LegalEntityContactFormComponent {
       legalEntityId: init?.legalEntityId ?? null,
       name: init?.name ?? '',
       email: init?.email ?? '',
+      langId: init?.langId ?? null,
       notificationTypes: init?.notificationTypes ?? [],
       isActive: init?.isActive ?? true,
     };

@@ -3,6 +3,7 @@
  * @source cliter/business-partner-portal/legal-entity-contact.aurora.yaml
  */
 import { BusinessPartnerPortalLegalEntityDto } from '@api/business-partner-portal/legal-entity/index.js';
+import { CommonLangDto } from '@api/common/lang/index.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -48,6 +49,20 @@ export class BusinessPartnerPortalLegalEntityContactDto {
       'Email address where the subscribed notices are delivered via the platform Mailer. Required —a contact exists only to receive notices. Indexed for lookup.',
   })
   email: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Language in which this contact receives notice emails. Foreign key to the platform languagecatalog (common/lang); the constraint is avoided because the catalog may be served by anon-table adapter. NULL means the platform fallback language is used.',
+    example: '49137b2e-9cb8-538d-ae8c-f46affabe417',
+  })
+  langId?: string;
+
+  @ApiProperty({
+    type: () => CommonLangDto,
+    description: 'CommonLang [input here api field description]',
+  })
+  lang?: WrapperType<CommonLangDto>;
 
   @ApiProperty({
     type: Array,

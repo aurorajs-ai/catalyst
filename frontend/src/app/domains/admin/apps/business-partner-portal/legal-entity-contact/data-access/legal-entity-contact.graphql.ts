@@ -46,11 +46,28 @@ export const businessPartnerPortalLegalEntityContactFields: TypedDocumentNode<
       postalCode
       mailboxAddress
       isConfigurationComplete
+      sendWithUnmatchedTaxes
+      rowAmountTolerance
+      totalAmountTolerance
       isActive
       meta
     }
     name
     email
+    langId
+    lang {
+      id
+      rowId
+      name
+      image
+      iso6392
+      iso6393
+      ietf
+      externalId
+      dir
+      sort
+      isActive
+    }
     notificationTypes
     isActive
     createdAt

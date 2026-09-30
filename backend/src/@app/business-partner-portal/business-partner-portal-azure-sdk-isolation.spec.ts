@@ -8,7 +8,9 @@ vi.mock('@azure-rest/ai-document-intelligence', () => {
   );
 });
 
-describe('business-partner-portal core barrels stay Azure-SDK-free', () => {
+// The first import transforms the whole BC graph (Mailer and i18n included): ~2 s alone, over
+// the 5 s default when the suite runs in parallel. This spec asserts graph purity, not speed.
+describe('business-partner-portal core barrels stay Azure-SDK-free', { timeout: 30_000 }, () => {
   // Dynamic import, not require(): only a real `import()` goes through the `@app` path alias.
   it('does not pull the SDK when importing the BC root barrel', async () => {
     await expect(import('@app/business-partner-portal/index.js')).resolves.toBeDefined();
