@@ -3,10 +3,10 @@ id: T-221
 title: >-
   Separar en el generador la exclusión del alta en la API y en la pantalla de la
   del servicio de creación interno
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-29 18:16'
-updated_date: '2026-09-30 08:16'
+updated_date: '2026-09-30 10:41'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -60,4 +60,24 @@ Files to touch:
 
 <!-- SECTION:NOTES:BEGIN -->
 Evidencia de los criterios (change add-excluded-operation-layers, rama task/T-221). #1: cliter/tools/state-machine-machine.aurora.yaml declara create con layers [api, ui]; path-allowed.ts suprime solo las rutas de las capas excluidas; test/codegen/backend/excluded-operation-layers.test.ts. #2: code-writer.ts no emite /new con create excluido de ui; create-operation-gate.test.ts, graphql-documents-excluded-operations.test.ts, code-writer-routes.test.ts. #3: los tres módulos regenerados con el CLI local, sin .origin pendientes; el front perdió /new, createMutation y el botón; el backend conserva servicio y handler de alta. #4: excluded-create-emission-baseline.test.ts compara la emisión de un create en texto con goldens capturados antes de tocar el generador (commit dc2f82688). Suite CLI 3549 en verde; builds de backend y frontend en verde; judgment-day (un juez) aprobado sin hallazgos. Esquema aurora-2.1.json en la rama feat/aurora-2.1-excluded-operation-layers de aurora-json-schema, sin publicar.
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #364
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-30 10:41
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
