@@ -80,6 +80,10 @@ aggregateProperties:
 excludedOperations:
   - count
   - createBatch
+  - operation: create
+    layers:
+      - api
+      - ui
   - delete
   - deleteById
   - getRaw
@@ -90,10 +94,7 @@ excludedOperations:
   - updateAndIncrement
   - upsert
 excludedFiles:
-  - src/@api/tools/state-machine-category/controllers/tools-create-state-machine-category.controller.ts
-  - src/@api/tools/state-machine-category/resolvers/tools-create-state-machine-category.resolver.ts
   - src/@api/tools/state-machine-category/dto/tools-create-state-machine-category.dto.ts
-  - src/@app/tools/state-machine-category/application/create/tools-create-state-machine-category.handler.ts
   - src/@api/tools/state-machine-category/controllers/tools-delete-state-machine-category-by-id.controller.ts
   - src/@api/tools/state-machine-category/resolvers/tools-delete-state-machine-category-by-id.resolver.ts
   - src/@app/tools/state-machine-category/application/delete/tools-delete-state-machine-category-by-id.handler.ts

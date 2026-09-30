@@ -18,6 +18,7 @@ import { ToolsPaginateStateMachineMachinesService } from './application/paginate
 import { ToolsUpdateStateMachineMachineByIdService } from './application/update/tools-update-state-machine-machine-by-id.service.js';
 
 // 4 - import handlers
+import { ToolsCreateStateMachineMachineHandler } from './application/create/tools-create-state-machine-machine.handler.js';
 import { ToolsFindStateMachineMachineByIdHandler } from './application/find/tools-find-state-machine-machine-by-id.handler.js';
 import { ToolsFindStateMachineMachineHandler } from './application/find/tools-find-state-machine-machine.handler.js';
 import { ToolsGetStateMachineMachinesHandler } from './application/get/tools-get-state-machine-machines.handler.js';
@@ -36,6 +37,7 @@ export {
 
 // 6 - export handlers
 export {
+  ToolsCreateStateMachineMachineHandler,
   ToolsFindStateMachineMachineByIdHandler,
   ToolsFindStateMachineMachineHandler,
   ToolsGetStateMachineMachinesHandler,
@@ -44,6 +46,7 @@ export {
 };
 
 export const ToolsStateMachineMachineHandlers = [
+  ToolsCreateStateMachineMachineHandler,
   ToolsPaginateStateMachineMachinesHandler,
   ToolsGetStateMachineMachinesHandler,
   ToolsFindStateMachineMachineByIdHandler,
