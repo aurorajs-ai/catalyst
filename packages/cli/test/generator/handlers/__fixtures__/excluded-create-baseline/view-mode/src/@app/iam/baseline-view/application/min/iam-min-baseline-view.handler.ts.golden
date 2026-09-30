@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamMinBaselineViewService } from '@app/iam/baseline-view/application/min/iam-min-baseline-view.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamMinBaselineViewHandler
+{
+  constructor(
+    private readonly minService: IamMinBaselineViewService,
+  ) {}
+
+  async main(
+    column: string,
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number>
+  {
+    return await this.minService.main(
+      column,
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

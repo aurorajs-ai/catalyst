@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamCreateBaselineViewInput } from '@api/graphql.js';
+import { IamCreateBaselineViewsHandler } from '@app/iam/baseline-view/index.js';
+import { Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamCreateBaselineViewsResolver
+{
+  constructor(
+    private readonly handler: IamCreateBaselineViewsHandler,
+  ) {}
+
+  @Mutation('iamCreateBaselineViews')
+    async main(
+    @Args('payload') payload: IamCreateBaselineViewInput[],
+        @Timezone() timezone?: string,
+          ): Promise<boolean>
+  {
+    return await this.handler.main(
+      payload,
+            {
+        timezone,
+                      },
+    );
+  }
+}

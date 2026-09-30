@@ -1,0 +1,50 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamDeleteBaselineDialogByIdService } from '@app/iam/baseline-dialog/application/delete/iam-delete-baseline-dialog-by-id.service.js';
+import { IamFindBaselineDialogByIdService } from '@app/iam/baseline-dialog/application/find/iam-find-baseline-dialog-by-id.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-dialog/domain/index.js';
+import { EmitEvent, Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class IamDeleteBaselineDialogByIdHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly deleteByIdService: IamDeleteBaselineDialogByIdService,
+    private readonly findByIdService: IamFindBaselineDialogByIdService,
+  ) {}
+
+  @EmitEvent('iam.baselineDialog.deleted')
+  @Format(IamBaselineSampleFieldSchema)
+  async main(
+            id: string,
+        constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineDialog>
+  {
+    const baselineDialog = await this.findByIdService.main(
+            id,
+            constraint,
+      handlerMeta,
+    );
+
+    if (!baselineDialog) {
+      throw new NotFoundException(
+        `IamBaselineSample with id: ${id}, not found`,
+      );
+    }
+
+    await this.deleteByIdService.main(
+            id,
+            constraint,
+      handlerMeta,
+    );
+
+    return baselineDialog;
+  }
+}

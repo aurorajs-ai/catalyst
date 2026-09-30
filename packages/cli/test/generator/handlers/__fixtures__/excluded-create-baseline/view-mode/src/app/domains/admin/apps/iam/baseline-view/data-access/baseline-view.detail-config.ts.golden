@@ -1,0 +1,11 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/baseline-view.aurora.yaml
+ */
+import { findByIdQuery, updateByIdMutation } from './baseline-view.graphql';
+
+export const BASELINE_VIEW_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationUpdateObject: updateByIdMutation,
+} as const;

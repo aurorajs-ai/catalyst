@@ -1,0 +1,34 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSampleDto, IamUpdateBaselineDialogByIdDto } from '@api/iam/baseline-dialog/index.js';
+import { IamUpsertBaselineDialogHandler } from '@app/iam/baseline-dialog/index.js';
+import { Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Post } from '@nestjs/common';
+import { ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-dialog')
+@Controller('iam/baseline-dialog/upsert')
+export class IamUpsertBaselineDialogController
+{
+  constructor(
+    private readonly handler: IamUpsertBaselineDialogHandler,
+  ) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Upsert baseline-dialog' })
+  @ApiCreatedResponse({ description: 'The record has been successfully upserted.', type: IamBaselineDialogDto })
+    async main(
+    @Body() payload: IamUpdateBaselineDialogByIdDto,
+        @Timezone() timezone?: string,
+      )
+  {
+    return await this.handler.main(
+      payload,
+            {
+        timezone,
+              },
+    );
+  }
+}

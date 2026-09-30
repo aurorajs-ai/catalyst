@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/baseline-view.aurora.yaml
+ */
+export { default as BaselineViewListComponent } from './baseline-view-list.component';
+export { default as BaselineViewDetailComponent } from './baseline-view-detail.component';
+export * from './baseline-view-form.component';
+export * from './baseline-view-list-actions-cell.component';

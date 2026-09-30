@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamDrizzleBaselineViewRepository } from '@app/iam/baseline-view/infrastructure/drizzle/iam-drizzle-baseline-view.repository.js';
+import { HandlerMeta, Pagination, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamPaginateBaselineViewsService
+{
+  constructor(
+    private readonly repository: IamDrizzleBaselineViewRepository,
+  ) {}
+
+  async main(
+    queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<Pagination<IamBaselineSample>>
+  {
+    const pagination = await this.repository.paginate({
+      queryStatement,
+      constraint,
+      handlerMeta,
+    });
+
+    return pagination;
+  }
+
+}

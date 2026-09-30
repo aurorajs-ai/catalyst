@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamSumBaselineViewService } from '@app/iam/baseline-view/application/sum/iam-sum-baseline-view.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamSumBaselineViewHandler
+{
+  constructor(
+    private readonly sumService: IamSumBaselineViewService,
+  ) {}
+
+  async main(
+    column: string,
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number>
+  {
+    return await this.sumService.main(
+      column,
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

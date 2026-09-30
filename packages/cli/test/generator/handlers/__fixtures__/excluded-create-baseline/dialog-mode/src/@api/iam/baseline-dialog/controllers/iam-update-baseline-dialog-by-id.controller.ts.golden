@@ -1,0 +1,36 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSampleDto, IamUpdateBaselineDialogByIdDto } from '@api/iam/baseline-dialog/index.js';
+import { IamUpdateBaselineDialogByIdHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Put } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-dialog')
+@Controller('iam/baseline-dialog/update')
+export class IamUpdateBaselineDialogByIdController
+{
+  constructor(
+    private readonly handler: IamUpdateBaselineDialogByIdHandler,
+  ) {}
+
+  @Put()
+  @ApiOperation({ summary: 'Update baseline-dialog by id' })
+  @ApiOkResponse({ description: 'The record has been successfully updated.', type: IamBaselineDialogDto })
+    async main(
+    @Body() payload: IamUpdateBaselineDialogByIdDto,
+        @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+          )
+  {
+    return await this.handler.main(
+      payload,
+            constraint,
+      {
+        timezone,
+                      },
+    );
+  }
+}

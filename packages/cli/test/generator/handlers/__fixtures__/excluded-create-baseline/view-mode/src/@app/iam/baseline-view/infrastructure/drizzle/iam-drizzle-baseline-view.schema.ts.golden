@@ -1,0 +1,12 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { boolean, pgTable, uuid, varchar } from 'drizzle-orm/pg-core';
+
+export const iamBaselineViewTable = pgTable('iam_baseline_view', {
+  id: uuid('id').primaryKey(),
+  name: varchar('name', { length: 120 }).notNull(),
+  code: varchar('code', { length: 36 }),
+  isActive: boolean('is_active').notNull(),
+});

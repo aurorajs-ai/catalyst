@@ -1,0 +1,33 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamSumBaselineViewHandler } from '@app/iam/baseline-view/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamSumBaselineViewResolver
+{
+  constructor(
+    private readonly handler: IamSumBaselineViewHandler,
+  ) {}
+
+  @Query('iamSumBaselineView')
+    async main(
+    @Args('field') field: string,
+        @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<number>
+  {
+    return await this.handler.main(
+      field,
+            queryStatement,
+      constraint,
+      {
+        timezone,
+      },
+    );
+  }
+}
