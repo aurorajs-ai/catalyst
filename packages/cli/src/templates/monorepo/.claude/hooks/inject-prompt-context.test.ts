@@ -28,6 +28,7 @@ import type { SkillTrigger } from '../../scripts/_catalog-runtime/types.ts';
 import {
   buildBusinessRulesBlock,
   buildHarnessRulesBlock,
+  buildHookOutput,
   buildSkillPointersBlock,
   buildTaskBlock,
   isDispatchedRun,
@@ -40,6 +41,16 @@ const HOOK_PATH = join(__dirname, 'inject-prompt-context.ts');
 const REPO_ROOT = findRepoRoot(process.cwd());
 const BASELINE_PATH = join(__dirname, '__fixtures__', 'br-hr-regression-baseline.txt');
 const BR_HR_PROMPT = 'necesito ayuda con el proveedor y el barrel import de este modulo';
+
+interface HookSpecificOutput {
+  hookEventName: string;
+  additionalContext?: string;
+  sessionTitle?: string;
+}
+
+function parseHookOutput(stdout: string): HookSpecificOutput {
+  return (JSON.parse(stdout) as { hookSpecificOutput: HookSpecificOutput }).hookSpecificOutput;
+}
 
 function runHook(input: { prompt?: string; cwd?: string }): {
   stdout: string;
@@ -233,33 +244,33 @@ after(() => {
 
 describe('buildTaskBlock — matching (task 7.1)', () => {
   it('returns null when the prompt names no task at all', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'necesito ayuda con este modulo', () => {
+    const result = buildTaskBlock(taskFixtureRoot, 'necesito ayuda con este modulo', () => {
       throw new Error('viewTask must not be called when there is no match');
     });
-    assert.equal(block, null);
+    assert.equal(result, null);
   });
 
   it('matches the configured prefix case-insensitively', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12 por favor', (id) => {
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12 por favor', (id) => {
       assert.equal(id, 'T-12');
       return 'Title: Fix the thing\nStatus: To Do';
     });
-    assert.ok(block);
+    assert.equal(result?.taskId, 'T-12');
   });
 
   it('keeps a dotted subtask suffix whole (T-3.1 is not T-3)', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-3.1', (id) => {
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-3.1', (id) => {
       assert.equal(id, 'T-3.1');
       return 'Title: Child task\nStatus: To Do';
     });
-    assert.ok(block);
+    assert.equal(result?.taskId, 'T-3.1');
   });
 
   it('is word-bounded — a prefix glued to a preceding letter is not a match', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'algo-et-12 no es una tarea', () => {
+    const result = buildTaskBlock(taskFixtureRoot, 'algo-et-12 no es una tarea', () => {
       throw new Error('viewTask must not be called on a non-word-boundary match');
     });
-    assert.equal(block, null);
+    assert.equal(result, null);
   });
 
   it('reads task_prefix from config — a different prefix matches its own ids, not t-', () => {
@@ -275,7 +286,7 @@ describe('buildTaskBlock — matching (task 7.1)', () => {
         assert.equal(id, 'AC-7');
         return 'Title: Something\nStatus: To Do';
       });
-      assert.ok(match);
+      assert.equal(match?.taskId, 'AC-7');
     } finally {
       rmSync(customRoot, { recursive: true, force: true });
     }
@@ -284,26 +295,26 @@ describe('buildTaskBlock — matching (task 7.1)', () => {
 
 describe('buildTaskBlock — fail-open contract (task 7.1)', () => {
   it('returns null when the task view runner reports the task absent', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-999', () => {
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-999', () => {
       throw new Error('backlog task view: task T-999 not found');
     });
-    assert.equal(block, null);
+    assert.equal(result, null);
   });
 
   it('returns null on CLI failure or timeout (viewTask throws)', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'continua t-1', () => {
+    const result = buildTaskBlock(taskFixtureRoot, 'continua t-1', () => {
       throw new Error('ETIMEDOUT');
     });
-    assert.equal(block, null);
+    assert.equal(result, null);
   });
 
   it('returns null when the config cannot be read (no task_prefix to match against)', () => {
     const noConfigRoot = mkdtempSync(join(tmpdir(), 'task-block-no-config-'));
     try {
-      const block = buildTaskBlock(noConfigRoot, 'trabajemos t-1', () => {
+      const result = buildTaskBlock(noConfigRoot, 'trabajemos t-1', () => {
         throw new Error('viewTask must not be called without a resolvable prefix');
       });
-      assert.equal(block, null);
+      assert.equal(result, null);
     } finally {
       rmSync(noConfigRoot, { recursive: true, force: true });
     }
@@ -339,15 +350,17 @@ describe('buildTaskBlock — the footer depends on who is reading it', () => {
   const view = (): string => 'Title: Fix the thing\nStatus: In Progress';
 
   it('interactive: points at the Task Gate for the intent judgment', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', view, false);
-    assert.ok(block);
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', view, false);
+    assert.ok(result);
+    const { block } = result;
     assert.match(block, /Task Gate/);
     assert.ok(!/despachada/i.test(block));
   });
 
   it('dispatched: states the fact and forbids the status write instead', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', view, true);
-    assert.ok(block);
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', view, true);
+    assert.ok(result);
+    const { block } = result;
     assert.match(block, /Ejecución despachada/);
     assert.match(block, /no cambies su estado/);
     assert.ok(!/Task Gate/.test(block), 'a headless worker has no interactive gate to follow');
@@ -356,23 +369,60 @@ describe('buildTaskBlock — the footer depends on who is reading it', () => {
 
 describe('buildTaskBlock — content and truncation (task 7.1)', () => {
   it('emits the task id and its text under a dedicated heading', () => {
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', () =>
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', () =>
       'Title: Fix the thing\nStatus: To Do\nDescription: details here',
     );
-    assert.ok(block);
+    assert.ok(result);
+    const { block } = result;
     assert.match(block, /T-12/);
     assert.match(block, /Fix the thing/);
   });
 
   it('truncates the task text at MAX_TASK_BLOCK_CHARS', () => {
     const longText = 'x'.repeat(10_000);
-    const block = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', () => longText);
-    assert.ok(block);
+    const result = buildTaskBlock(taskFixtureRoot, 'trabajemos t-12', () => longText);
+    assert.ok(result);
+    const { block } = result;
     // The block carries heading/footer text besides the task body, so assert
     // it is meaningfully shorter than the untruncated 10,000-char body rather
     // than pin an exact byte count.
     assert.ok(block.length < 6000, `expected a truncated block, got ${block.length} chars`);
     assert.match(block, /truncat/i);
+  });
+});
+
+describe('buildHookOutput — one JSON object, or nothing (T-223)', () => {
+  it('returns null when there is neither context nor a title', () => {
+    assert.equal(buildHookOutput('', null), null);
+  });
+
+  it('carries the context in additionalContext and omits sessionTitle when there is no title', () => {
+    const out = buildHookOutput('some context\n', null);
+    assert.ok(out);
+    const parsed = JSON.parse(out) as { hookSpecificOutput: Record<string, unknown> };
+    assert.deepEqual(parsed.hookSpecificOutput, {
+      hookEventName: 'UserPromptSubmit',
+      additionalContext: 'some context\n',
+    });
+    assert.ok(!('sessionTitle' in parsed.hookSpecificOutput));
+  });
+
+  it('sets sessionTitle next to additionalContext', () => {
+    const out = buildHookOutput('ctx', 'T-12');
+    assert.ok(out);
+    const parsed = JSON.parse(out) as { hookSpecificOutput: Record<string, unknown> };
+    assert.deepEqual(parsed.hookSpecificOutput, {
+      hookEventName: 'UserPromptSubmit',
+      additionalContext: 'ctx',
+      sessionTitle: 'T-12',
+    });
+  });
+
+  it('still emits the title when the context is empty', () => {
+    const out = buildHookOutput('', 'T-3.1');
+    assert.ok(out);
+    const parsed = JSON.parse(out) as { hookSpecificOutput: Record<string, unknown> };
+    assert.equal(parsed.hookSpecificOutput.sessionTitle, 'T-3.1');
   });
 });
 
@@ -396,8 +446,11 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
 
   it('emits blocks in order business rules, then harness rules, then skills, when all three match', () => {
     const prompt = 'necesito ayuda con el proveedor, el barrel import, y el switcher de idiomas';
-    const { stdout, status } = runHook({ prompt, cwd: REPO_ROOT });
+    const { stdout: raw, status } = runHook({ prompt, cwd: REPO_ROOT });
     assert.equal(status, 0);
+    const output = parseHookOutput(raw);
+    const stdout = output.additionalContext ?? '';
+    assert.ok(!('sessionTitle' in output), 'no task in the prompt: no session title');
     const brIdx = stdout.indexOf('Business rules potencialmente relevantes');
     const hrIdx = stdout.indexOf('Harness rules que gobiernan este trabajo');
     const skillsIdx = stdout.indexOf('Skills relevantes para este prompt');
@@ -441,11 +494,42 @@ describe('Full hook subprocess — fail-open stderr contract + block order', () 
       });
 
       assert.equal(result.status, 0);
-      const taskIdx = result.stdout.indexOf('T-1');
-      const skillsIdx = result.stdout.indexOf('Skills relevantes para este prompt');
+      const output = parseHookOutput(result.stdout);
+      assert.equal(output.sessionTitle, 'T-1');
+      const context = output.additionalContext ?? '';
+      const taskIdx = context.indexOf('T-1');
+      const skillsIdx = context.indexOf('Skills relevantes para este prompt');
       assert.ok(taskIdx !== -1, `expected the task block, got: ${result.stdout}`);
       assert.ok(skillsIdx !== -1, `expected the skills block, got: ${result.stdout}`);
       assert.ok(taskIdx < skillsIdx, 'expected the task block before the skill block');
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('task view fails: the emitted output carries no sessionTitle (AC3)', () => {
+    const tempRoot = mkdtempSync(join(tmpdir(), 'hook-task-fail-'));
+    const binDir = join(tempRoot, 'fakebin');
+    try {
+      writeFileSync(join(tempRoot, 'package.json'), JSON.stringify({ name: 'aurora-catalyst' }), 'utf-8');
+      writeBacklogConfigFixture(tempRoot, 't');
+      writeSkillIndexFixture(tempRoot, [
+        { name: 'catalyst-langs', path: '.claude/skills/catalyst-langs/SKILL.md', triggers: ['idiomas'] },
+      ]);
+      mkdirSync(binDir, { recursive: true });
+      writeFileSync(join(binDir, 'backlog'), ['#!/bin/sh', 'exit 1', ''].join('\n'), { mode: 0o755 });
+
+      const result = spawnSync('npx', ['tsx', HOOK_PATH], {
+        input: JSON.stringify({ prompt: 'trabajemos t-1, y necesito ayuda con idiomas', cwd: tempRoot }),
+        cwd: tempRoot,
+        encoding: 'utf-8',
+        env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
+      });
+
+      assert.equal(result.status, 0);
+      const output = parseHookOutput(result.stdout);
+      assert.ok(!('sessionTitle' in output), `expected no sessionTitle, got: ${result.stdout}`);
+      assert.match(output.additionalContext ?? '', /Skills relevantes/, 'the other blocks still flow');
     } finally {
       rmSync(tempRoot, { recursive: true, force: true });
     }

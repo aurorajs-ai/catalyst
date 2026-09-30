@@ -1905,8 +1905,15 @@ export function buildHookRunners(
   const env = { BACKLOG_CWD: mainCheckoutPath, BACKLOG_DISPATCH_ACTIVE: '1' };
   return {
     resetInjectorCache: () => resetInjectorCache(cwd),
-    runInjectPromptContext: (prompt) =>
-      runHook('.claude/hooks/inject-prompt-context.ts', cwd, env, { prompt, cwd }),
+    runInjectPromptContext: (prompt) => {
+      const raw = runHook('.claude/hooks/inject-prompt-context.ts', cwd, env, { prompt, cwd });
+      try {
+        const parsed = JSON.parse(raw) as { hookSpecificOutput?: { additionalContext?: string } };
+        return parsed.hookSpecificOutput?.additionalContext ?? '';
+      } catch {
+        return ''; // No JSON on stdout — the hook found nothing to inject for this prompt.
+      }
+    },
     runBusinessRulesInjector: (filePath) => {
       const raw = runHook('.claude/hooks/business-rules-injector.ts', cwd, env, {
         tool_name: 'Edit',
