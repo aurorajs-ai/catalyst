@@ -1,10 +1,10 @@
 ---
 id: T-132
 title: Enviar los avisos por sociedad a los contactos suscritos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-18 20:30'
+updated_date: '2026-09-30 07:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
