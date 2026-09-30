@@ -111,7 +111,8 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "buildTarget": "frontend:build:prod"
+            "buildTarget": "frontend:build:prod",
+            "splitting": false
           }
         }
       }
