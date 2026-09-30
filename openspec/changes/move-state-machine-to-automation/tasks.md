@@ -195,12 +195,12 @@
       scoped re-judge), plus `/code-review high`, because the diff touches `packages/` (the
       mirror) and `scripts/packager/`. Checklist: the four acceptance criteria of T-224 and "no
       assertion changed in any moved spec".
-- [ ] 10.5 Last step before the push. Run `node scripts/packager/publish.mjs`, check that
+- [x] 10.5 Last step before the push. Run `node scripts/packager/publish.mjs`, check that
       `git status --porcelain -- packages/cli/src/templates/backend packages/cli/src/templates/frontend packages/cli/src/templates/monorepo`
       shows only the expected changes, then run `pnpm test:packager` and `pnpm cli:test`, and
       commit the mirror in the same step as the push. Re-run this after ANY later write, including
       a pre-commit `br:generate`.
-- [ ] 10.6 PR note (Spanish): after deploy, `automation.access` and the `automation.stateMachine*`
+- [x] 10.6 PR note (Spanish): after deploy, `automation.access` and the `automation.stateMachine*`
       permissions (37 in all) must be granted by hand to the roles that held the `tools` ones (dev:
       `Administrator`, 36 links purged). Without `automation.access` the Automation menu stays hidden.
 
@@ -351,3 +351,4 @@
 - 10.2 Fresh read-only verifier: 17/17 scenarios implemented (3 without a covering test: admin API query name, same code in two machines — gap already on main, state relation type), criteria 1/2/4 met, 3 met after 10.1; no assertion changed in any moved spec. One defect fixed: retired BR-TOOLS-STATE-MACHINE ids in specs/state-machine/spec.md:12 and proposal.md Business rules affected.
 - 10.3 Fresh security reviewer: no confirmed findings. 76/76 endpoints keep the same `@Auth` after the rename map; the 17 used permissions are seeded; the purge LIKE matched only state-machine names (98 other `tools.*` permissions intact); the rename migration holds only RENAME statements.
 - 10.4 judgment-day: judge A clean; judge B one WARNING (real), verified and fixed (post-deploy grant instructions now include `automation.access`, 37 permissions in all); scoped re-judge clean → APPROVED. `/code-review high`: mirror not regenerated (closed by 10.5), purge without remap (owner decision D6), PK/FK names keep `tools_` (recorded deviation, no incident), rolling-restart window (theoretical), un-awaited `seedAll` (pre-existing, generator template) — none acted on.
+- 10.5 After the rebase onto origin/main (63cd26f6a): backend 2726/2726, front:build exit 0; `publish.mjs` changed 9 mirror files plus the 2 new migrations, all from this move; `test:packager` 264 pass / 0 fail; `cli:test` 3549 passing. 10.6 The note is in the PR body.

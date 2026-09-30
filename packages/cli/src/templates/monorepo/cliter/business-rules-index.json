@@ -6,6 +6,272 @@
   "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
+    "BR-AUTOMATION-STATE-MACHINE-001": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-001",
+      "title": "Un estado mínimo no se elimina y su `code` y su categoría son inmutables",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-002": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-002",
+      "title": "Cada máquina tiene exactamente un estado inicial",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-003": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-003",
+      "title": "Una transición solo se ejecuta si existe su fila; la manual exige un rol autorizado (fail-closed)",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-004": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-004",
+      "title": "Toda entrada y toda transición dejan una fila de historial solo de inserción, en la misma transacción que el cambio de estado",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-005": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-005",
+      "title": "El registro asegura en cada arranque la máquina, sus categorías y sus estados mínimos, y siembra la configuración inicial una sola vez",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-006": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-006",
+      "title": "Los extremos de una transición y la categoría de un estado pertenecen a su máquina, y el cliente no crea ni elimina máquinas ni categorías",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
+    "BR-AUTOMATION-STATE-MACHINE-007": {
+      "id": "BR-AUTOMATION-STATE-MACHINE-007",
+      "title": "El estado actual lo guarda el consumidor en un `stateId` de solo lectura que solo cambia a través del puerto",
+      "filePath": "cliter/automation/business-rules/state-machine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/state-machine-machine",
+        "automation/state-machine-category",
+        "automation/state-machine-state",
+        "automation/state-machine-transition",
+        "automation/state-machine-transition-role",
+        "automation/state-machine-history"
+      ],
+      "paths": [
+        "cliter/automation/state-machine-*.aurora.yaml",
+        "backend/src/@app/automation/state-machine-*/**",
+        "backend/src/@bridges/automation/state-machine/**"
+      ],
+      "keywords": [
+        "máquina de estados",
+        "state machine",
+        "estado inicial",
+        "initial state",
+        "estado mínimo",
+        "minimum state",
+        "transición",
+        "transition",
+        "historial de estados",
+        "state history",
+        "registro del consumidor",
+        "consumer registration"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-09-30"
+    },
     "BR-BPP-001": {
       "id": "BR-BPP-001",
       "title": "Provisión atómica del IamTenant hijo al crear un business-partner",
@@ -6380,275 +6646,18 @@
       "state": "active",
       "severity": "informational",
       "last_updated": "2026-08-05"
-    },
-    "BR-TOOLS-STATE-MACHINE-001": {
-      "id": "BR-TOOLS-STATE-MACHINE-001",
-      "title": "Un estado mínimo no se elimina y su `code` y su categoría son inmutables",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
-    },
-    "BR-TOOLS-STATE-MACHINE-002": {
-      "id": "BR-TOOLS-STATE-MACHINE-002",
-      "title": "Cada máquina tiene exactamente un estado inicial",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
-    },
-    "BR-TOOLS-STATE-MACHINE-003": {
-      "id": "BR-TOOLS-STATE-MACHINE-003",
-      "title": "Una transición solo se ejecuta si existe su fila; la manual exige un rol autorizado (fail-closed)",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
-    },
-    "BR-TOOLS-STATE-MACHINE-004": {
-      "id": "BR-TOOLS-STATE-MACHINE-004",
-      "title": "Toda entrada y toda transición dejan una fila de historial solo de inserción, en la misma transacción que el cambio de estado",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
-    },
-    "BR-TOOLS-STATE-MACHINE-005": {
-      "id": "BR-TOOLS-STATE-MACHINE-005",
-      "title": "El registro asegura en cada arranque la máquina, sus categorías y sus estados mínimos, y siembra la configuración inicial una sola vez",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
-    },
-    "BR-TOOLS-STATE-MACHINE-006": {
-      "id": "BR-TOOLS-STATE-MACHINE-006",
-      "title": "Los extremos de una transición y la categoría de un estado pertenecen a su máquina, y el cliente no crea ni elimina máquinas ni categorías",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
-    },
-    "BR-TOOLS-STATE-MACHINE-007": {
-      "id": "BR-TOOLS-STATE-MACHINE-007",
-      "title": "El estado actual lo guarda el consumidor en un `stateId` de solo lectura que solo cambia a través del puerto",
-      "filePath": "cliter/tools/business-rules/state-machine.md",
-      "bounded_contexts": [
-        "tools"
-      ],
-      "aggregates": [
-        "tools/state-machine-machine",
-        "tools/state-machine-category",
-        "tools/state-machine-state",
-        "tools/state-machine-transition",
-        "tools/state-machine-transition-role",
-        "tools/state-machine-history"
-      ],
-      "paths": [
-        "cliter/tools/state-machine-*.aurora.yaml",
-        "backend/src/@app/tools/state-machine-*/**",
-        "backend/src/@bridges/tools/state-machine/**"
-      ],
-      "keywords": [
-        "máquina de estados",
-        "state machine",
-        "estado inicial",
-        "initial state",
-        "estado mínimo",
-        "minimum state",
-        "transición",
-        "transition",
-        "historial de estados",
-        "state history",
-        "registro del consumidor",
-        "consumer registration"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-09-29"
     }
   },
   "byBoundedContext": {
+    "automation": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
     "business-partner-portal": [
       "BR-BPP-001",
       "BR-BPP-002",
@@ -6823,17 +6832,64 @@
       "BR-TOOLS-CUSTOM-FIELD-007",
       "BR-TOOLS-CUSTOM-FIELD-008",
       "BR-TOOLS-CUSTOM-FIELD-009",
-      "BR-TOOLS-CUSTOM-FIELD-010",
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
+      "BR-TOOLS-CUSTOM-FIELD-010"
     ]
   },
   "byAggregate": {
+    "automation/state-machine-machine": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "automation/state-machine-category": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "automation/state-machine-state": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "automation/state-machine-transition": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "automation/state-machine-transition-role": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "automation/state-machine-history": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
     "business-partner-portal/business-partner": [
       "BR-BPP-001",
       "BR-BPP-002"
@@ -7165,63 +7221,117 @@
       "BR-TOOLS-CUSTOM-FIELD-008",
       "BR-TOOLS-CUSTOM-FIELD-009",
       "BR-TOOLS-CUSTOM-FIELD-010"
-    ],
-    "tools/state-machine-machine": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "tools/state-machine-category": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "tools/state-machine-state": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "tools/state-machine-transition": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "tools/state-machine-transition-role": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "tools/state-machine-history": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
     ]
   },
   "byKeyword": {
+    "máquina de estados": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "state machine": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "estado inicial": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "initial state": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "estado mínimo": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "minimum state": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "transición": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "transition": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "historial de estados": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "state history": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "registro del consumidor": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
+    "consumer registration": [
+      "BR-AUTOMATION-STATE-MACHINE-001",
+      "BR-AUTOMATION-STATE-MACHINE-002",
+      "BR-AUTOMATION-STATE-MACHINE-003",
+      "BR-AUTOMATION-STATE-MACHINE-004",
+      "BR-AUTOMATION-STATE-MACHINE-005",
+      "BR-AUTOMATION-STATE-MACHINE-006",
+      "BR-AUTOMATION-STATE-MACHINE-007"
+    ],
     "business partner": [
       "BR-BPP-001",
       "BR-BPP-002"
@@ -11209,117 +11319,45 @@
       "BR-TOOLS-CUSTOM-FIELD-008",
       "BR-TOOLS-CUSTOM-FIELD-009",
       "BR-TOOLS-CUSTOM-FIELD-010"
-    ],
-    "máquina de estados": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "state machine": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "estado inicial": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "initial state": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "estado mínimo": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "minimum state": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "transición": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "transition": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "historial de estados": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "state history": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "registro del consumidor": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
-    ],
-    "consumer registration": [
-      "BR-TOOLS-STATE-MACHINE-001",
-      "BR-TOOLS-STATE-MACHINE-002",
-      "BR-TOOLS-STATE-MACHINE-003",
-      "BR-TOOLS-STATE-MACHINE-004",
-      "BR-TOOLS-STATE-MACHINE-005",
-      "BR-TOOLS-STATE-MACHINE-006",
-      "BR-TOOLS-STATE-MACHINE-007"
     ]
   },
   "byPath": [
+    {
+      "pattern": "cliter/automation/state-machine-*.aurora.yaml",
+      "ruleIds": [
+        "BR-AUTOMATION-STATE-MACHINE-001",
+        "BR-AUTOMATION-STATE-MACHINE-002",
+        "BR-AUTOMATION-STATE-MACHINE-003",
+        "BR-AUTOMATION-STATE-MACHINE-004",
+        "BR-AUTOMATION-STATE-MACHINE-005",
+        "BR-AUTOMATION-STATE-MACHINE-006",
+        "BR-AUTOMATION-STATE-MACHINE-007"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/automation/state-machine-*/**",
+      "ruleIds": [
+        "BR-AUTOMATION-STATE-MACHINE-001",
+        "BR-AUTOMATION-STATE-MACHINE-002",
+        "BR-AUTOMATION-STATE-MACHINE-003",
+        "BR-AUTOMATION-STATE-MACHINE-004",
+        "BR-AUTOMATION-STATE-MACHINE-005",
+        "BR-AUTOMATION-STATE-MACHINE-006",
+        "BR-AUTOMATION-STATE-MACHINE-007"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/automation/state-machine/**",
+      "ruleIds": [
+        "BR-AUTOMATION-STATE-MACHINE-001",
+        "BR-AUTOMATION-STATE-MACHINE-002",
+        "BR-AUTOMATION-STATE-MACHINE-003",
+        "BR-AUTOMATION-STATE-MACHINE-004",
+        "BR-AUTOMATION-STATE-MACHINE-005",
+        "BR-AUTOMATION-STATE-MACHINE-006",
+        "BR-AUTOMATION-STATE-MACHINE-007"
+      ]
+    },
     {
       "pattern": "backend/src/@app/business-partner-portal/business-partner/**",
       "ruleIds": [
@@ -13368,42 +13406,6 @@
         "BR-TOOLS-CUSTOM-FIELD-008",
         "BR-TOOLS-CUSTOM-FIELD-009",
         "BR-TOOLS-CUSTOM-FIELD-010"
-      ]
-    },
-    {
-      "pattern": "cliter/tools/state-machine-*.aurora.yaml",
-      "ruleIds": [
-        "BR-TOOLS-STATE-MACHINE-001",
-        "BR-TOOLS-STATE-MACHINE-002",
-        "BR-TOOLS-STATE-MACHINE-003",
-        "BR-TOOLS-STATE-MACHINE-004",
-        "BR-TOOLS-STATE-MACHINE-005",
-        "BR-TOOLS-STATE-MACHINE-006",
-        "BR-TOOLS-STATE-MACHINE-007"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/tools/state-machine-*/**",
-      "ruleIds": [
-        "BR-TOOLS-STATE-MACHINE-001",
-        "BR-TOOLS-STATE-MACHINE-002",
-        "BR-TOOLS-STATE-MACHINE-003",
-        "BR-TOOLS-STATE-MACHINE-004",
-        "BR-TOOLS-STATE-MACHINE-005",
-        "BR-TOOLS-STATE-MACHINE-006",
-        "BR-TOOLS-STATE-MACHINE-007"
-      ]
-    },
-    {
-      "pattern": "backend/src/@bridges/tools/state-machine/**",
-      "ruleIds": [
-        "BR-TOOLS-STATE-MACHINE-001",
-        "BR-TOOLS-STATE-MACHINE-002",
-        "BR-TOOLS-STATE-MACHINE-003",
-        "BR-TOOLS-STATE-MACHINE-004",
-        "BR-TOOLS-STATE-MACHINE-005",
-        "BR-TOOLS-STATE-MACHINE-006",
-        "BR-TOOLS-STATE-MACHINE-007"
       ]
     }
   ]
