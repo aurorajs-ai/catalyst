@@ -31,6 +31,7 @@
     "StatefulItem": "StatefulItem",
     "StatefulItemDetails": "StatefulItem details",
     "StatefulItemDetailsDescription": "Fill in the stateful item information.",
-    "NoStatefulItemsFound": "No stateful items found."
+    "NoStatefulItemsFound": "No stateful items found.",
+    "StateMachineState": "State"
   }
 }

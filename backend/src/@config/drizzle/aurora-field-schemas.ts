@@ -29,6 +29,12 @@
  * (`scripts/contracts/masked-property-guard.test.ts`), which reads every repository's
  * `aggregateName` and every `*.field-schema.ts` from disk and demands set equality.
  */
+import { AutomationStateMachineCategoryFieldSchema } from '@app/automation/state-machine-category/domain/index.js';
+import { AutomationStateMachineHistoryFieldSchema } from '@app/automation/state-machine-history/domain/index.js';
+import { AutomationStateMachineMachineFieldSchema } from '@app/automation/state-machine-machine/domain/index.js';
+import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
+import { AutomationStateMachineTransitionRoleFieldSchema } from '@app/automation/state-machine-transition-role/domain/index.js';
+import { AutomationStateMachineTransitionFieldSchema } from '@app/automation/state-machine-transition/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerLegalEntityFieldSchema } from '@app/business-partner-portal/business-partner-legal-entity/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityContactFieldSchema } from '@app/business-partner-portal/legal-entity-contact/domain/index.js';
@@ -108,12 +114,6 @@ import { ToolsCustomFieldOptionFieldSchema } from '@app/tools/custom-field-optio
 import { ToolsKeyValueFieldSchema } from '@app/tools/key-value/domain/index.js';
 import { ToolsMigrationFieldSchema } from '@app/tools/migration/domain/index.js';
 import { ToolsProcedureFieldSchema } from '@app/tools/procedure/domain/index.js';
-import { ToolsStateMachineCategoryFieldSchema } from '@app/tools/state-machine-category/domain/index.js';
-import { ToolsStateMachineHistoryFieldSchema } from '@app/tools/state-machine-history/domain/index.js';
-import { ToolsStateMachineMachineFieldSchema } from '@app/tools/state-machine-machine/domain/index.js';
-import { ToolsStateMachineStateFieldSchema } from '@app/tools/state-machine-state/domain/index.js';
-import { ToolsStateMachineTransitionRoleFieldSchema } from '@app/tools/state-machine-transition-role/domain/index.js';
-import { ToolsStateMachineTransitionFieldSchema } from '@app/tools/state-machine-transition/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
@@ -195,13 +195,13 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   BusinessPartnerPortalPartnerPaymentMethod: BusinessPartnerPortalPartnerPaymentMethodFieldSchema,
   BusinessPartnerPortalPurchaseInvoicePositionTax:
     BusinessPartnerPortalPurchaseInvoicePositionTaxFieldSchema,
-  ToolsStateMachineMachine: ToolsStateMachineMachineFieldSchema,
-  ToolsStateMachineCategory: ToolsStateMachineCategoryFieldSchema,
-  ToolsStateMachineState: ToolsStateMachineStateFieldSchema,
-  ToolsStateMachineTransition: ToolsStateMachineTransitionFieldSchema,
-  ToolsStateMachineTransitionRole: ToolsStateMachineTransitionRoleFieldSchema,
-  ToolsStateMachineHistory: ToolsStateMachineHistoryFieldSchema,
   FixtureStatefulItem: FixtureStatefulItemFieldSchema,
   BusinessPartnerPortalPurchaseInvoiceTaxBreakdown:
     BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema,
+  AutomationStateMachineMachine: AutomationStateMachineMachineFieldSchema,
+  AutomationStateMachineCategory: AutomationStateMachineCategoryFieldSchema,
+  AutomationStateMachineState: AutomationStateMachineStateFieldSchema,
+  AutomationStateMachineTransition: AutomationStateMachineTransitionFieldSchema,
+  AutomationStateMachineTransitionRole: AutomationStateMachineTransitionRoleFieldSchema,
+  AutomationStateMachineHistory: AutomationStateMachineHistoryFieldSchema,
 };

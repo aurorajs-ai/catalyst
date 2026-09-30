@@ -10,6 +10,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { automationIcons } from '../../apps/automation/automation-icons.providers';
 import { businessPartnerPortalIcons } from '../../apps/business-partner-portal/business-partner-portal-icons.providers';
 import { commonIcons } from '../../apps/common/common-icons.providers';
 import { fiscalIcons } from '../../apps/fiscal/fiscal-icons.providers';
@@ -61,6 +62,7 @@ import type { NavItem } from './types';
       ...commonIcons,
       ...fixtureIcons,
       ...fiscalIcons,
+      ...automationIcons,
     }),
   ],
   template: `

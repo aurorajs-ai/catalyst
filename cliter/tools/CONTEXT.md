@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, runtime-defined custom fields, and a configurable state machine. Central hub for cross-cutting technical concerns.
+Cross-cutting platform capabilities offered to every other bounded context: database migrations, stored procedures, webhooks, application-wide key-value configuration, and runtime-defined custom fields. Central hub for cross-cutting technical concerns.
 
 ## Modules
 
@@ -17,11 +17,6 @@ Cross-cutting platform capabilities offered to every other bounded context: data
 | custom-field-definition | Typed field definition (TEXT/NUMBER/DATE/BOOLEAN/SELECT/MULTISELECT/ENCRYPTED), belonging to exactly one group. Carries `required`, `searchable` and, for NUMBER, `scale`. `type` is fixed at creation (`createOnly`) — an update cannot change it, since existing rows would be left in the old value column, unreadable under a new one. ENCRYPTED is stored as ciphertext (`value_encrypted`), masked on every read, and never searchable/filterable/sortable. `sort` orders it among sibling definitions within its group (same rule as `custom-field-group.sort`). `classes` merges Tailwind utility classes over the field's per-type default width. Consuming aggregates resolve it through `IToolsCustomFieldDefinitionReader`. |
 | custom-field-option | Option catalog backing SELECT/MULTISELECT definitions. Each option belongs to exactly one definition and carries an immutable machine `code` plus a translatable label. |
 | custom-field-entity | Registry of aggregates enabled for custom-field association, self-registered at boot by each consuming BC through `IToolsCustomFieldEntityRegistrar`. Populates the `custom-field-group` form's `entityTypes` selector. |
-| state-machine-machine | One row per consuming entity (`entityType`, unique) and the scope that owns its categories, states, transitions and history. Created only by the consumer's boot registration; the client edits the `label` and can neither create nor delete a machine. |
-| state-machine-category | Consumer-owned category codes per machine (for example `ENTRY`, `ERROR`), scoped to one machine so two machines may each declare their own. Created only by registration; the client edits `label` and `sort` and cannot create or delete a category. |
-| state-machine-state | A machine's states: `code` and `machineId` fixed at creation, `name`, `color`, `sort` and category. Exactly one state per machine is initial (`isInitial`); `isMinimum` (`readOnly`, written only by registration) marks states the consumer's code depends on. |
-| state-machine-transition | Allowed edges (from state, to state, `isAutomatic`), unique per edge and mode, with the authorized roles as a many-to-many to `iam/role` through the pivot `state-machine-transition-role` (declared inside this module's YAML). |
-| state-machine-history | Append-only row per entry and per transition: machine, item, from state (null on entry), to state, account (null when automatic), mode and instant. Only read operations are exposed. |
 
 ## Custom fields capability
 
@@ -76,41 +71,6 @@ seeder.
   through these three. Permission-to-role assignment is manual (seeds ship `roleIds: []`); a role
   missing them breaks the list/form for that entity with no generator-side guard against it.
 
-## State machine capability
-
-A consuming entity gets a lifecycle whose states and transitions live in editable tables. The
-consumer declares its entity, categories and minimum states in code; the client edits everything
-else without a deploy. The machine only answers "is this edge allowed for this caller" and records
-it: retry counting, scheduling, notices and concurrency on the consumer's row stay in the consumer.
-
-- **Ports** (tokens exported by `BridgesModule`, adapters in `@bridges/tools/state-machine/`):
-  `TOOLS_STATE_MACHINE_REGISTRAR` (`register`), `TOOLS_STATE_MACHINE_TRANSITIONER` (`enter`,
-  `transition`) and `TOOLS_STATE_MACHINE_READER` (`findStateByCode`). A consumer never imports
-  `tools` application code.
-- **Registration.** On every boot the machine, each declared category and each declared minimum
-  state are found by code and created when missing; an existing row is never updated, so client
-  edits survive. The initial configuration (other states, transitions, transition roles) is seeded
-  only on the boot that creates the machine, in one transaction. A malformed declaration (not
-  exactly one initial state, duplicate codes, unknown category or state code) fails boot naming the
-  entry and writes nothing. A minimum state added to the declaration later is created not initial.
-- **Guards** live in the generated handlers of each module, so the admin screens and the ports
-  share them: a state's category and a transition's two states belong to the row's own machine; a
-  minimum state cannot be deleted or change category (name and color stay editable); marking a state
-  initial clears the previous initial in the same transaction, and the initial state can be neither
-  unflagged nor deleted.
-- **Transitions.** A transition runs only when the row (from, to, mode) exists. A manual one needs
-  an account holding one of the row's roles; a manual row with no roles runs for nobody
-  (fail-closed). An automatic one ignores roles and records no account. The consumer passes its
-  STORED state as `from`, so a stale request is rejected when that edge does not exist. A
-  non-initial state with no incoming transition is unreachable: there is no "reserved" flag.
-- **Consumer contract.** The consumer stores its state as a `stateId` relation to
-  `tools/state-machine-state` declared `readOnly: true`, sets it through `enter` on create and
-  moves it only through `transition`, inside the same transaction as the history row. Filtering a
-  listing by category is a query DSL relation predicate,
-  `where: { state: { category: { code: { in: [...] } } } }`; no category-specific filter code exists.
-- **Live example.** `cliter/fixture/stateful-item` exercises the whole capability, covered by
-  `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`.
-
 ## Key Business Rules
 
 - **Migration Workflow**: Create migration -> isActive=true to enable -> Run up-script -> isExecuted=true on success.
@@ -129,7 +89,6 @@ it: retry counting, scheduling, notices and concurrency on the consumer's row st
 
 ## Dependencies
 
-- **Uses**: `iam` (the `role` aggregate, through the declarative pivot `state-machine-transition-role` only: a generated cross-BC relation, no behavioral port and no import of `iam` code)
 - **Used by**: All bounded contexts (configuration), external systems (webhooks)
 
 ## Technical Notes

@@ -1,4 +1,5 @@
 import { AuthorizationCodeModule } from '@api/authorization-code/authorization-code.module.js';
+import { AutomationModule } from '@api/automation/automation.module.js';
 import { BusinessPartnerPortalModule } from '@api/business-partner-portal/business-partner-portal.module.js';
 import { CommonModule } from '@api/common/common.module.js';
 import { DashboardModule } from '@api/dashboard/dashboard.module.js';
@@ -70,6 +71,7 @@ import { AppService } from './app.service.js';
     CommonModule,
     FixtureModule,
     FiscalModule,
+    AutomationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

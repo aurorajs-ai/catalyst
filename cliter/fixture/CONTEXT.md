@@ -6,7 +6,7 @@ This bounded context exists only to prove Aurora Catalyst framework capabilities
 carries **no business logic** — it is not a domain a real installation would ever ship, and no
 other bounded context may depend on it. Today it is the live proof of the `hasCustomFields`
 capability (write path, required semantics, filtering, boot registration, and the generated
-frontend form/list wiring) and of the `tools` configurable state machine (boot registration, entry,
+frontend form/list wiring) and of the `automation` configurable state machine (boot registration, entry,
 manual and automatic transitions, role authorization, history, category filter), covered by
 `backend/test/acceptance/fixture/`.
 
@@ -15,7 +15,7 @@ manual and automatic transitions, role authorization, history, category filter),
 | Module | Responsibility |
 |--------|----------------|
 | custom-field-parent | `i18nStrategy: table` aggregate with `hasCustomFields: true`. Proves the table-strategy i18n path (the `common/country` module is the pilot) alongside custom fields, and hosts `children` through the `grid-elements-manager` widget. |
-| stateful-item | Aggregate adopting the `tools` state machine with no business logic: `code` plus a `readOnly` `stateId` relation to `tools/state-machine-state`. A boot provider (`@app/fixture/shared/services/fixture-state-machine.registration.ts`) registers its machine; the create handler enters it and the `transition` operation (`additionalApis`) moves it, both through the `TOOLS_STATE_MACHINE_TRANSITIONER` token inside one transaction. |
+| stateful-item | Aggregate adopting the `automation` state machine with no business logic: `code` plus a `readOnly` `stateId` relation to `automation/state-machine-state`. A boot provider (`@app/fixture/shared/services/fixture-state-machine.registration.ts`) registers its machine; the create handler enters it and the `transition` operation (`additionalApis`) moves it, both through the `AUTOMATION_STATE_MACHINE_TRANSITIONER` token inside one transaction. |
 | custom-field-child | Non-i18n aggregate with `hasCustomFields: true`, edited both directly and through the parent's embedded grid (`front.embedSupport: true`, `front.detailMode: dialog`). Proves the plain (no-i18n) path. |
 
 ## Key facts
@@ -38,15 +38,15 @@ manual and automatic transitions, role authorization, history, category filter),
   `FixtureStateMachineRegistration` entry in `fixture.module.ts`, its two entries in
   `aurora-drizzle-schema.ts` (`fixtureStatefulItem` and the `CROSS_BC_INVENTORY` pin) and
   `state-machine-capability.e2e-spec.ts`. The `FixtureStatefulItem` machine, its categories, states,
-  transitions and history rows stay in the `tools` tables, because registration writes them there:
+  transitions and history rows stay in the `automation` tables, because registration writes them there:
   delete them by hand (history first, since it references the states).
 
 ## Dependencies
 
 - **Uses**: `tools` (custom-field definition/registration ports, consumed the same way any other
   `hasCustomFields` consumer does — through `TOOLS_CUSTOM_FIELD_DEFINITION_READER` and
-  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, never a direct import; the state machine through
-  `TOOLS_STATE_MACHINE_REGISTRAR` and `TOOLS_STATE_MACHINE_TRANSITIONER`, plus a generated cross-BC
-  relation from `stateful-item.stateId` to `tools/state-machine-state`).
+  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, never a direct import) and `automation` (the state machine
+  through `AUTOMATION_STATE_MACHINE_REGISTRAR` and `AUTOMATION_STATE_MACHINE_TRANSITIONER`, plus a
+  generated cross-BC relation from `stateful-item.stateId` to `automation/state-machine-state`).
 - **Used by**: nothing. If you are about to add a dependency FROM another BC TO `fixture`, stop —
   that is the wrong direction; copy the pattern you need instead of depending on the fixture.

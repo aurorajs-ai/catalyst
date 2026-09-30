@@ -16,9 +16,9 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import {
-  TOOLS_STATE_MACHINE_TRANSITIONER,
-  type IToolsStateMachineTransitioner,
-} from '@bridges/tools/state-machine/index.js';
+  AUTOMATION_STATE_MACHINE_TRANSITIONER,
+  type IAutomationStateMachineTransitioner,
+} from '@bridges/automation/state-machine/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
@@ -31,8 +31,8 @@ export class FixtureCreateStatefulItemHandler {
     // #region customizations
     @Inject(DRIZZLE_CONNECTION)
     private readonly db: DrizzleDatabaseLike,
-    @Inject(TOOLS_STATE_MACHINE_TRANSITIONER)
-    private readonly transitioner: IToolsStateMachineTransitioner,
+    @Inject(AUTOMATION_STATE_MACHINE_TRANSITIONER)
+    private readonly transitioner: IAutomationStateMachineTransitioner,
     // #endregion
   ) {}
 

@@ -65,7 +65,7 @@
       "path": "backend/src/@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.service.ts"
     },
     {
-      "integrity": "sha1:4df306e6b02ee4c33c9cd974edbfe1026c636e9a",
+      "integrity": "sha1:d2b2a6c5589d32ad9b604b32830e1326943480d5",
       "path": "backend/src/@app/fixture/stateful-item/domain/fixture-stateful-item.field-schema.ts"
     },
     {
@@ -125,7 +125,7 @@
       "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-update-stateful-item-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:e0ea9a265794c67404f310289eac98e13d5e5463",
+      "integrity": "sha1:65c2f8e10c9cf818e804dfd0b476af824a330fbd",
       "path": "backend/src/@api/fixture/stateful-item/dto/fixture-stateful-item.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/fixture/stateful-item/dto/index.ts"
     },
     {
-      "integrity": "sha1:d430d30ed5915634e0938523f354a4cde9ea0dd6",
+      "integrity": "sha1:ab56e03afc61cd2629f51231e908536b0497f606",
       "path": "backend/src/@api/fixture/stateful-item/graphql/fixture-stateful-item.graphql"
     },
     {

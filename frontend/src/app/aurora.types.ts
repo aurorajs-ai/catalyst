@@ -23,6 +23,278 @@ export type Scalars = {
   Upload: { input: File; output: File; }
 };
 
+export type AutomationCreateStateMachineCategoryInput = {
+  code: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  label: Scalars['GraphQLString']['input'];
+  machineId: Scalars['ID']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationCreateStateMachineHistoryInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  fromStateId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  isAutomatic: Scalars['GraphQLBoolean']['input'];
+  itemId: Scalars['ID']['input'];
+  machineId: Scalars['ID']['input'];
+  toStateId: Scalars['ID']['input'];
+};
+
+export type AutomationCreateStateMachineMachineInput = {
+  entityType: Scalars['GraphQLString']['input'];
+  id: Scalars['ID']['input'];
+  label: Scalars['GraphQLString']['input'];
+};
+
+export type AutomationCreateStateMachineStateInput = {
+  categoryId: Scalars['ID']['input'];
+  code: Scalars['GraphQLString']['input'];
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isInitial: Scalars['GraphQLBoolean']['input'];
+  machineId: Scalars['ID']['input'];
+  name: Scalars['GraphQLString']['input'];
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationCreateStateMachineTransitionInput = {
+  fromStateId: Scalars['ID']['input'];
+  id: Scalars['ID']['input'];
+  isAutomatic: Scalars['GraphQLBoolean']['input'];
+  machineId: Scalars['ID']['input'];
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  toStateId: Scalars['ID']['input'];
+};
+
+export type AutomationCreateStateMachineTransitionRoleInput = {
+  roleId: Scalars['ID']['input'];
+  stateMachineTransitionId: Scalars['ID']['input'];
+};
+
+export type AutomationStateMachineCategory = {
+  __typename?: 'AutomationStateMachineCategory';
+  /** Machine identifier of the category, unique within its machine. Declared by the consumer's registration and referenced by consumer code and by query filters (`state.category.code`), so it is fixed at creation (createOnly) and never edited from the admin screens. */
+  code: Scalars['GraphQLString']['output'];
+  /** Timestamp when the category was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the category. UUID v4 format, generated automatically on creation. Referenced by the states classified under it. */
+  id: Scalars['ID']['output'];
+  /** Human-readable name of the category shown in the admin screens. Seeded by the registration and client-editable afterwards; the registration never overwrites it. */
+  label: Scalars['GraphQLString']['output'];
+  machine?: Maybe<AutomationStateMachineMachine>;
+  /** Foreign key to the state machine that owns this category. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps a category code unambiguous within its machine (the same code MAY repeat across machines). */
+  machineId: Scalars['ID']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all category records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Display order of this category among the other categories of its machine. Ascending, NULLs last. Client-editable. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type AutomationStateMachineHistory = {
+  __typename?: 'AutomationStateMachineHistory';
+  /** Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it. */
+  accountId?: Maybe<Scalars['ID']['output']>;
+  /** Instant of the movement. Automatically set when the row is written, which happens in the same transaction as the consumer's state change. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. History rows are never deleted and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  fromState?: Maybe<AutomationStateMachineState>;
+  /** Foreign key to the state the item left. NULL on entry, when the item had no previous state. The foreign key keeps a state that appears in history from being deleted. */
+  fromStateId?: Maybe<Scalars['ID']['output']>;
+  /** Unique identifier for the history row. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Mode of the movement. False: manual (an account ran it). True: automatic (a consumer job ran it, no account recorded). */
+  isAutomatic: Scalars['GraphQLBoolean']['output'];
+  /** Identifier of the consumer's row that entered or changed state. A soft reference: it points into the consumer's own table, which the machine cannot know, so it carries no relationship. */
+  itemId: Scalars['ID']['output'];
+  machine?: Maybe<AutomationStateMachineMachine>;
+  /** Foreign key to the state machine the item belongs to. Identifies which consuming entity the itemId refers to. */
+  machineId: Scalars['ID']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and as the tie-breaker when two rows share an instant. Unique across all history records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  toState?: Maybe<AutomationStateMachineState>;
+  /** Foreign key to the state the item entered. The foreign key keeps a state that appears in history from being deleted; to retire it, remove its incoming transitions. */
+  toStateId: Scalars['ID']['output'];
+  /** Timestamp of the last update. History is append-only, so it always equals createdAt. Kept for schema consistency. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type AutomationStateMachineMachine = {
+  __typename?: 'AutomationStateMachineMachine';
+  /** Timestamp when the machine was registered. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Unique: a consuming entity has exactly one machine, and the registrar and the transition port resolve the machine by this value. Written only by the consumer's registration and fixed at creation (createOnly). */
+  entityType: Scalars['GraphQLString']['output'];
+  /** Unique identifier for the state machine. UUID v4 format, generated automatically on creation. Referenced by categories, states, transitions and history rows. */
+  id: Scalars['ID']['output'];
+  /** Human-readable name of the machine shown in the admin screens. Seeded by the consumer's registration and freely editable afterwards: once the row exists the registration never overwrites it. */
+  label: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all state machine records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type AutomationStateMachineState = {
+  __typename?: 'AutomationStateMachineState';
+  category?: Maybe<AutomationStateMachineCategory>;
+  /** Foreign key to the category this state is classified under. Must belong to the same machine as the state, and cannot change on a minimum state; both rules are enforced by the create and update-by-id handlers. */
+  categoryId: Scalars['ID']['output'];
+  /** Machine identifier of the state, unique within its machine. Consumer code resolves states by it (IAutomationStateMachineReader.findStateByCode), so it is fixed at creation (createOnly) and only the name is edited afterwards. */
+  code: Scalars['GraphQLString']['output'];
+  /** Hex color code used to paint the state badge (for example "#f97316"). NULL renders the default badge. Client-editable on every state; the color picker constrains the input and the server adds no format validation. */
+  color?: Maybe<Scalars['GraphQLString']['output']>;
+  /** Timestamp when the state was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Unique identifier for the state. UUID v4 format, generated automatically on creation. Consumers store it as the `stateId` of their own rows. */
+  id: Scalars['ID']['output'];
+  /** True for the single state a new item enters at. Exactly one state per machine has it: marking a state as initial clears the flag on the previous initial state in the same transaction, and unflagging or deleting the current initial state is rejected. */
+  isInitial: Scalars['GraphQLBoolean']['output'];
+  /** True for a state the consumer's code declares and depends on (its registration ensures it on every boot). A minimum state cannot be deleted and cannot change category. readOnly: only the registrar writes it, so no client can promote or demote a state; the column default (false) fills every state created through the API. */
+  isMinimum: Scalars['GraphQLBoolean']['output'];
+  machine?: Maybe<AutomationStateMachineMachine>;
+  /** Foreign key to the state machine this state belongs to. Fixed at creation (createOnly): moving a state to another machine would orphan its transitions and history. Combined with code, forms the unique constraint that keeps a state code unambiguous within its machine. */
+  machineId: Scalars['ID']['output'];
+  /** Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists. */
+  name: Scalars['GraphQLString']['output'];
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all state records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  /** Display order of this state among the other states of its machine. Ascending, NULLs last. Client-editable. */
+  sort?: Maybe<Scalars['GraphQLInt']['output']>;
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type AutomationStateMachineTransition = {
+  __typename?: 'AutomationStateMachineTransition';
+  /** Timestamp when the transition was created. Automatically set by the system. Part of the audit trail. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
+  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  fromState?: Maybe<AutomationStateMachineState>;
+  /** Foreign key to the state the edge leaves. Combined with toStateId and isAutomatic, forms the unique constraint that keeps each edge a single row per mode. A state referenced by a transition cannot be deleted until the transition is removed. */
+  fromStateId: Scalars['ID']['output'];
+  /** Unique identifier for the transition. UUID v4 format, generated automatically on creation. */
+  id: Scalars['ID']['output'];
+  /** Mode of the edge. False: manual, executable only by an account holding one of the authorized roles. True: automatic, executed by the consumer's own jobs, ignores roles and records no account in the history. */
+  isAutomatic: Scalars['GraphQLBoolean']['output'];
+  machine?: Maybe<AutomationStateMachineMachine>;
+  /** Foreign key to the state machine this transition belongs to. Fixed at creation (createOnly). Both the from and the to state must belong to this machine. */
+  machineId: Scalars['ID']['output'];
+  /** Many-to-many relationship defining the iam roles authorized to run this transition manually. Managed through the automation_state_machine_transition_role pivot table. An empty set on a manual edge means nobody can run it (fail-closed); an automatic edge never reads it. A role deleted from iam leaves an orphan pivot row that authorizes nobody. */
+  roles?: Maybe<Array<Maybe<IamRole>>>;
+  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all transition records. */
+  rowId: Scalars['GraphQLInt']['output'];
+  toState?: Maybe<AutomationStateMachineState>;
+  /** Foreign key to the state the edge enters. A non-initial state with no row targeting it is unreachable by construction. */
+  toStateId: Scalars['ID']['output'];
+  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type AutomationStateMachineTransitionRole = {
+  __typename?: 'AutomationStateMachineTransitionRole';
+  role?: Maybe<IamRole>;
+  roleId: Scalars['ID']['output'];
+  stateMachineTransition?: Maybe<AutomationStateMachineTransition>;
+  stateMachineTransitionId: Scalars['ID']['output'];
+};
+
+export type AutomationUpdateStateMachineCategoriesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateStateMachineCategoryByIdInput = {
+  id: Scalars['ID']['input'];
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateStateMachineHistoriesInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  fromStateId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  itemId?: InputMaybe<Scalars['ID']['input']>;
+  machineId?: InputMaybe<Scalars['ID']['input']>;
+  toStateId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type AutomationUpdateStateMachineHistoryByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  fromStateId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  itemId?: InputMaybe<Scalars['ID']['input']>;
+  machineId?: InputMaybe<Scalars['ID']['input']>;
+  toStateId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type AutomationUpdateStateMachineMachineByIdInput = {
+  id: Scalars['ID']['input'];
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type AutomationUpdateStateMachineMachinesInput = {
+  id?: InputMaybe<Scalars['ID']['input']>;
+  label?: InputMaybe<Scalars['GraphQLString']['input']>;
+};
+
+export type AutomationUpdateStateMachineStateByIdInput = {
+  categoryId?: InputMaybe<Scalars['ID']['input']>;
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id: Scalars['ID']['input'];
+  isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateStateMachineStatesInput = {
+  categoryId?: InputMaybe<Scalars['ID']['input']>;
+  color?: InputMaybe<Scalars['GraphQLString']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  name?: InputMaybe<Scalars['GraphQLString']['input']>;
+  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
+};
+
+export type AutomationUpdateStateMachineTransitionByIdInput = {
+  fromStateId?: InputMaybe<Scalars['ID']['input']>;
+  id: Scalars['ID']['input'];
+  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  toStateId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type AutomationUpdateStateMachineTransitionRoleByIdInput = {
+  roleId: Scalars['ID']['input'];
+  stateMachineTransitionId: Scalars['ID']['input'];
+};
+
+export type AutomationUpdateStateMachineTransitionRolesInput = {
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+  stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+export type AutomationUpdateStateMachineTransitionsInput = {
+  fromStateId?: InputMaybe<Scalars['ID']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  toStateId?: InputMaybe<Scalars['ID']['input']>;
+};
+
 export type BusinessPartnerPortalBusinessPartner = {
   __typename?: 'BusinessPartnerPortalBusinessPartner';
   /** One-to-many relationship with partner contacts. Represents all contact persons associated with this business partner. Each partner can have multiple contacts (e.g., sales representative, technical contact, billing contact). NULL or empty indicates no contacts registered. Used to manage communication channels and relationship points with the partner organization. */
@@ -2291,8 +2563,8 @@ export type FixtureStatefulItem = {
   id: Scalars['ID']['output'];
   /** Auto-incrementing sequential identifier. Used for internal ordering and as a stable reference in the e2e suite. */
   rowId: Scalars['GraphQLInt']['output'];
-  state?: Maybe<ToolsStateMachineState>;
-  /** Current state of the item, a cross-BC relation to tools/state-machine-state. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. */
+  state?: Maybe<AutomationStateMachineState>;
+  /** Current state of the item, a cross-BC relation to automation/state-machine-state. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. */
   stateId: Scalars['ID']['output'];
   /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
@@ -3124,6 +3396,20 @@ export type LacremUpdateShipmentsInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  automationCreateStateMachineState?: Maybe<AutomationStateMachineState>;
+  automationCreateStateMachineTransition?: Maybe<AutomationStateMachineTransition>;
+  automationCreateStateMachineTransitionRole?: Maybe<AutomationStateMachineTransitionRole>;
+  automationCreateStateMachineTransitionRoles: Scalars['Boolean']['output'];
+  automationDeleteStateMachineStateById?: Maybe<AutomationStateMachineState>;
+  automationDeleteStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
+  automationDeleteStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
+  automationDeleteStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
+  automationUpdateStateMachineCategoryById?: Maybe<AutomationStateMachineCategory>;
+  automationUpdateStateMachineMachineById?: Maybe<AutomationStateMachineMachine>;
+  automationUpdateStateMachineStateById?: Maybe<AutomationStateMachineState>;
+  automationUpdateStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
+  automationUpdateStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
+  automationUpdateStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
   businessPartnerPortalCreateBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalCreateBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
   businessPartnerPortalCreateBusinessPartnersLegalEntities: Scalars['Boolean']['output'];
@@ -3460,10 +3746,6 @@ export type Mutation = {
   toolsCreateCustomFieldOptions: Scalars['Boolean']['output'];
   toolsCreateKeyValue?: Maybe<ToolsKeyValue>;
   toolsCreateKeyValues: Scalars['Boolean']['output'];
-  toolsCreateStateMachineState?: Maybe<ToolsStateMachineState>;
-  toolsCreateStateMachineTransition?: Maybe<ToolsStateMachineTransition>;
-  toolsCreateStateMachineTransitionRole?: Maybe<ToolsStateMachineTransitionRole>;
-  toolsCreateStateMachineTransitionRoles: Scalars['Boolean']['output'];
   toolsDeleteCustomFieldDefinitionById?: Maybe<ToolsCustomFieldDefinition>;
   toolsDeleteCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsDeleteCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
@@ -3478,10 +3760,6 @@ export type Mutation = {
   toolsDeleteMigrations: Array<Maybe<ToolsMigration>>;
   toolsDeleteProcedureById?: Maybe<ToolsProcedure>;
   toolsDeleteProcedures: Array<Maybe<ToolsProcedure>>;
-  toolsDeleteStateMachineStateById?: Maybe<ToolsStateMachineState>;
-  toolsDeleteStateMachineTransitionById?: Maybe<ToolsStateMachineTransition>;
-  toolsDeleteStateMachineTransitionRoleById?: Maybe<ToolsStateMachineTransitionRole>;
-  toolsDeleteStateMachineTransitionRoles: Array<Maybe<ToolsStateMachineTransitionRole>>;
   toolsDownScriptMigration: Scalars['Boolean']['output'];
   toolsDownScriptProcedure: Scalars['Boolean']['output'];
   toolsRunScriptsMigration: Scalars['Boolean']['output'];
@@ -3497,12 +3775,88 @@ export type Mutation = {
   toolsUpdateMigrations: Array<Maybe<ToolsMigration>>;
   toolsUpdateProcedureById?: Maybe<ToolsProcedure>;
   toolsUpdateProcedures: Array<Maybe<ToolsProcedure>>;
-  toolsUpdateStateMachineCategoryById?: Maybe<ToolsStateMachineCategory>;
-  toolsUpdateStateMachineMachineById?: Maybe<ToolsStateMachineMachine>;
-  toolsUpdateStateMachineStateById?: Maybe<ToolsStateMachineState>;
-  toolsUpdateStateMachineTransitionById?: Maybe<ToolsStateMachineTransition>;
-  toolsUpdateStateMachineTransitionRoleById?: Maybe<ToolsStateMachineTransitionRole>;
-  toolsUpdateStateMachineTransitionRoles: Array<Maybe<ToolsStateMachineTransitionRole>>;
+};
+
+
+export type MutationAutomationCreateStateMachineStateArgs = {
+  payload: AutomationCreateStateMachineStateInput;
+};
+
+
+export type MutationAutomationCreateStateMachineTransitionArgs = {
+  payload: AutomationCreateStateMachineTransitionInput;
+};
+
+
+export type MutationAutomationCreateStateMachineTransitionRoleArgs = {
+  payload: AutomationCreateStateMachineTransitionRoleInput;
+};
+
+
+export type MutationAutomationCreateStateMachineTransitionRolesArgs = {
+  payload: Array<InputMaybe<AutomationCreateStateMachineTransitionRoleInput>>;
+};
+
+
+export type MutationAutomationDeleteStateMachineStateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationAutomationDeleteStateMachineTransitionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationAutomationDeleteStateMachineTransitionRoleByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  roleId: Scalars['ID']['input'];
+  stateMachineTransitionId: Scalars['ID']['input'];
+};
+
+
+export type MutationAutomationDeleteStateMachineTransitionRolesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type MutationAutomationUpdateStateMachineCategoryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: AutomationUpdateStateMachineCategoryByIdInput;
+};
+
+
+export type MutationAutomationUpdateStateMachineMachineByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: AutomationUpdateStateMachineMachineByIdInput;
+};
+
+
+export type MutationAutomationUpdateStateMachineStateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: AutomationUpdateStateMachineStateByIdInput;
+};
+
+
+export type MutationAutomationUpdateStateMachineTransitionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: AutomationUpdateStateMachineTransitionByIdInput;
+};
+
+
+export type MutationAutomationUpdateStateMachineTransitionRoleByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: AutomationUpdateStateMachineTransitionRoleByIdInput;
+};
+
+
+export type MutationAutomationUpdateStateMachineTransitionRolesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  payload: AutomationUpdateStateMachineTransitionRolesInput;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -5325,26 +5679,6 @@ export type MutationToolsCreateKeyValuesArgs = {
 };
 
 
-export type MutationToolsCreateStateMachineStateArgs = {
-  payload: ToolsCreateStateMachineStateInput;
-};
-
-
-export type MutationToolsCreateStateMachineTransitionArgs = {
-  payload: ToolsCreateStateMachineTransitionInput;
-};
-
-
-export type MutationToolsCreateStateMachineTransitionRoleArgs = {
-  payload: ToolsCreateStateMachineTransitionRoleInput;
-};
-
-
-export type MutationToolsCreateStateMachineTransitionRolesArgs = {
-  payload: Array<InputMaybe<ToolsCreateStateMachineTransitionRoleInput>>;
-};
-
-
 export type MutationToolsDeleteCustomFieldDefinitionByIdArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   id: Scalars['ID']['input'];
@@ -5424,31 +5758,6 @@ export type MutationToolsDeleteProcedureByIdArgs = {
 
 
 export type MutationToolsDeleteProceduresArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationToolsDeleteStateMachineStateByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteStateMachineTransitionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteStateMachineTransitionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  roleId: Scalars['ID']['input'];
-  stateMachineTransitionId: Scalars['ID']['input'];
-};
-
-
-export type MutationToolsDeleteStateMachineTransitionRolesArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -5542,43 +5851,6 @@ export type MutationToolsUpdateProcedureByIdArgs = {
 export type MutationToolsUpdateProceduresArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   payload: ToolsUpdateProceduresInput;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type MutationToolsUpdateStateMachineCategoryByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateStateMachineCategoryByIdInput;
-};
-
-
-export type MutationToolsUpdateStateMachineMachineByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateStateMachineMachineByIdInput;
-};
-
-
-export type MutationToolsUpdateStateMachineStateByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateStateMachineStateByIdInput;
-};
-
-
-export type MutationToolsUpdateStateMachineTransitionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateStateMachineTransitionByIdInput;
-};
-
-
-export type MutationToolsUpdateStateMachineTransitionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateStateMachineTransitionRoleByIdInput;
-};
-
-
-export type MutationToolsUpdateStateMachineTransitionRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  payload: ToolsUpdateStateMachineTransitionRolesInput;
   query?: InputMaybe<QueryStatementInput>;
 };
 
@@ -6772,6 +7044,30 @@ export type ProductionPlanningUpdateRoomsInput = {
 
 export type Query = {
   __typename?: 'Query';
+  automationFindStateMachineCategory?: Maybe<AutomationStateMachineCategory>;
+  automationFindStateMachineCategoryById?: Maybe<AutomationStateMachineCategory>;
+  automationFindStateMachineHistory?: Maybe<AutomationStateMachineHistory>;
+  automationFindStateMachineHistoryById?: Maybe<AutomationStateMachineHistory>;
+  automationFindStateMachineMachine?: Maybe<AutomationStateMachineMachine>;
+  automationFindStateMachineMachineById?: Maybe<AutomationStateMachineMachine>;
+  automationFindStateMachineState?: Maybe<AutomationStateMachineState>;
+  automationFindStateMachineStateById?: Maybe<AutomationStateMachineState>;
+  automationFindStateMachineTransition?: Maybe<AutomationStateMachineTransition>;
+  automationFindStateMachineTransitionById?: Maybe<AutomationStateMachineTransition>;
+  automationFindStateMachineTransitionRole?: Maybe<AutomationStateMachineTransitionRole>;
+  automationFindStateMachineTransitionRoleById?: Maybe<AutomationStateMachineTransitionRole>;
+  automationGetStateMachineCategories: Array<Maybe<AutomationStateMachineCategory>>;
+  automationGetStateMachineHistories: Array<Maybe<AutomationStateMachineHistory>>;
+  automationGetStateMachineMachines: Array<Maybe<AutomationStateMachineMachine>>;
+  automationGetStateMachineStates: Array<Maybe<AutomationStateMachineState>>;
+  automationGetStateMachineTransitionRoles: Array<Maybe<AutomationStateMachineTransitionRole>>;
+  automationGetStateMachineTransitions: Array<Maybe<AutomationStateMachineTransition>>;
+  automationPaginateStateMachineCategories: Pagination;
+  automationPaginateStateMachineHistories: Pagination;
+  automationPaginateStateMachineMachines: Pagination;
+  automationPaginateStateMachineStates: Pagination;
+  automationPaginateStateMachineTransitionRoles: Pagination;
+  automationPaginateStateMachineTransitions: Pagination;
   businessPartnerPortalFindBusinessPartner?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindBusinessPartnerById?: Maybe<BusinessPartnerPortalBusinessPartner>;
   businessPartnerPortalFindBusinessPartnerLegalEntity?: Maybe<BusinessPartnerPortalBusinessPartnerLegalEntity>;
@@ -7084,18 +7380,6 @@ export type Query = {
   toolsFindMigrationById?: Maybe<ToolsMigration>;
   toolsFindProcedure?: Maybe<ToolsProcedure>;
   toolsFindProcedureById?: Maybe<ToolsProcedure>;
-  toolsFindStateMachineCategory?: Maybe<ToolsStateMachineCategory>;
-  toolsFindStateMachineCategoryById?: Maybe<ToolsStateMachineCategory>;
-  toolsFindStateMachineHistory?: Maybe<ToolsStateMachineHistory>;
-  toolsFindStateMachineHistoryById?: Maybe<ToolsStateMachineHistory>;
-  toolsFindStateMachineMachine?: Maybe<ToolsStateMachineMachine>;
-  toolsFindStateMachineMachineById?: Maybe<ToolsStateMachineMachine>;
-  toolsFindStateMachineState?: Maybe<ToolsStateMachineState>;
-  toolsFindStateMachineStateById?: Maybe<ToolsStateMachineState>;
-  toolsFindStateMachineTransition?: Maybe<ToolsStateMachineTransition>;
-  toolsFindStateMachineTransitionById?: Maybe<ToolsStateMachineTransition>;
-  toolsFindStateMachineTransitionRole?: Maybe<ToolsStateMachineTransitionRole>;
-  toolsFindStateMachineTransitionRoleById?: Maybe<ToolsStateMachineTransitionRole>;
   toolsGetCustomFieldDefinitions: Array<Maybe<ToolsCustomFieldDefinition>>;
   toolsGetCustomFieldEntities: Array<Maybe<ToolsCustomFieldEntity>>;
   toolsGetCustomFieldGroups: Array<Maybe<ToolsCustomFieldGroup>>;
@@ -7103,12 +7387,6 @@ export type Query = {
   toolsGetKeyValues: Array<Maybe<ToolsKeyValue>>;
   toolsGetMigrations: Array<Maybe<ToolsMigration>>;
   toolsGetProcedures: Array<Maybe<ToolsProcedure>>;
-  toolsGetStateMachineCategories: Array<Maybe<ToolsStateMachineCategory>>;
-  toolsGetStateMachineHistories: Array<Maybe<ToolsStateMachineHistory>>;
-  toolsGetStateMachineMachines: Array<Maybe<ToolsStateMachineMachine>>;
-  toolsGetStateMachineStates: Array<Maybe<ToolsStateMachineState>>;
-  toolsGetStateMachineTransitionRoles: Array<Maybe<ToolsStateMachineTransitionRole>>;
-  toolsGetStateMachineTransitions: Array<Maybe<ToolsStateMachineTransition>>;
   toolsPaginateCustomFieldDefinitions: Pagination;
   toolsPaginateCustomFieldEntities: Pagination;
   toolsPaginateCustomFieldGroups: Pagination;
@@ -7116,12 +7394,151 @@ export type Query = {
   toolsPaginateKeyValues: Pagination;
   toolsPaginateMigrations: Pagination;
   toolsPaginateProcedures: Pagination;
-  toolsPaginateStateMachineCategories: Pagination;
-  toolsPaginateStateMachineHistories: Pagination;
-  toolsPaginateStateMachineMachines: Pagination;
-  toolsPaginateStateMachineStates: Pagination;
-  toolsPaginateStateMachineTransitionRoles: Pagination;
-  toolsPaginateStateMachineTransitions: Pagination;
+};
+
+
+export type QueryAutomationFindStateMachineCategoryArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationFindStateMachineCategoryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationFindStateMachineHistoryArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationFindStateMachineHistoryByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationFindStateMachineMachineArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationFindStateMachineMachineByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationFindStateMachineStateArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationFindStateMachineStateByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationFindStateMachineTransitionArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationFindStateMachineTransitionByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationFindStateMachineTransitionRoleArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationFindStateMachineTransitionRoleByIdArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+  stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
+};
+
+
+export type QueryAutomationGetStateMachineCategoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationGetStateMachineHistoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationGetStateMachineMachinesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationGetStateMachineStatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationGetStateMachineTransitionRolesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationGetStateMachineTransitionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationPaginateStateMachineCategoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationPaginateStateMachineHistoriesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationPaginateStateMachineMachinesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationPaginateStateMachineStatesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationPaginateStateMachineTransitionRolesArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
+};
+
+
+export type QueryAutomationPaginateStateMachineTransitionsArgs = {
+  constraint?: InputMaybe<QueryStatementInput>;
+  query?: InputMaybe<QueryStatementInput>;
 };
 
 
@@ -8952,79 +9369,6 @@ export type QueryToolsFindProcedureByIdArgs = {
 };
 
 
-export type QueryToolsFindStateMachineCategoryArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindStateMachineCategoryByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindStateMachineHistoryArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindStateMachineHistoryByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindStateMachineMachineArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindStateMachineMachineByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindStateMachineStateArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindStateMachineStateByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindStateMachineTransitionArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindStateMachineTransitionByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
-export type QueryToolsFindStateMachineTransitionRoleArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsFindStateMachineTransitionRoleByIdArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  roleId?: InputMaybe<Scalars['ID']['input']>;
-  stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-
 export type QueryToolsGetCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9067,42 +9411,6 @@ export type QueryToolsGetProceduresArgs = {
 };
 
 
-export type QueryToolsGetStateMachineCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetStateMachineHistoriesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetStateMachineMachinesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetStateMachineStatesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetStateMachineTransitionRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsGetStateMachineTransitionsArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
 export type QueryToolsPaginateCustomFieldDefinitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
@@ -9140,42 +9448,6 @@ export type QueryToolsPaginateMigrationsArgs = {
 
 
 export type QueryToolsPaginateProceduresArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateStateMachineCategoriesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateStateMachineHistoriesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateStateMachineMachinesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateStateMachineStatesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateStateMachineTransitionRolesArgs = {
-  constraint?: InputMaybe<QueryStatementInput>;
-  query?: InputMaybe<QueryStatementInput>;
-};
-
-
-export type QueryToolsPaginateStateMachineTransitionsArgs = {
   constraint?: InputMaybe<QueryStatementInput>;
   query?: InputMaybe<QueryStatementInput>;
 };
@@ -10276,55 +10548,6 @@ export type ToolsCreateProcedureInput = {
   version: Scalars['GraphQLInt']['input'];
 };
 
-export type ToolsCreateStateMachineCategoryInput = {
-  code: Scalars['GraphQLString']['input'];
-  id: Scalars['ID']['input'];
-  label: Scalars['GraphQLString']['input'];
-  machineId: Scalars['ID']['input'];
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ToolsCreateStateMachineHistoryInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  fromStateId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  isAutomatic: Scalars['GraphQLBoolean']['input'];
-  itemId: Scalars['ID']['input'];
-  machineId: Scalars['ID']['input'];
-  toStateId: Scalars['ID']['input'];
-};
-
-export type ToolsCreateStateMachineMachineInput = {
-  entityType: Scalars['GraphQLString']['input'];
-  id: Scalars['ID']['input'];
-  label: Scalars['GraphQLString']['input'];
-};
-
-export type ToolsCreateStateMachineStateInput = {
-  categoryId: Scalars['ID']['input'];
-  code: Scalars['GraphQLString']['input'];
-  color?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  isInitial: Scalars['GraphQLBoolean']['input'];
-  machineId: Scalars['ID']['input'];
-  name: Scalars['GraphQLString']['input'];
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ToolsCreateStateMachineTransitionInput = {
-  fromStateId: Scalars['ID']['input'];
-  id: Scalars['ID']['input'];
-  isAutomatic: Scalars['GraphQLBoolean']['input'];
-  machineId: Scalars['ID']['input'];
-  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  toStateId: Scalars['ID']['input'];
-};
-
-export type ToolsCreateStateMachineTransitionRoleInput = {
-  roleId: Scalars['ID']['input'];
-  stateMachineTransitionId: Scalars['ID']['input'];
-};
-
 export type ToolsCustomFieldDefinition = {
   __typename?: 'ToolsCustomFieldDefinition';
   /** CSS utility classes merged over the definition type's default width classes on the consuming entity's form (the merge, owned by custom-field-value-frontend, lets an administrator class win only where it conflicts with the default, e.g. md:col-span-4 replaces the default md width without losing col-span-12). NULL keeps the default width classes unchanged. */
@@ -10552,143 +10775,6 @@ export enum ToolsProcedureTypeEnum {
   TRIGGER = 'TRIGGER'
 }
 
-export type ToolsStateMachineCategory = {
-  __typename?: 'ToolsStateMachineCategory';
-  /** Machine identifier of the category, unique within its machine. Declared by the consumer's registration and referenced by consumer code and by query filters (`state.category.code`), so it is fixed at creation (createOnly) and never edited from the admin screens. */
-  code: Scalars['GraphQLString']['output'];
-  /** Timestamp when the category was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the category. UUID v4 format, generated automatically on creation. Referenced by the states classified under it. */
-  id: Scalars['ID']['output'];
-  /** Human-readable name of the category shown in the admin screens. Seeded by the registration and client-editable afterwards; the registration never overwrites it. */
-  label: Scalars['GraphQLString']['output'];
-  machine?: Maybe<ToolsStateMachineMachine>;
-  /** Foreign key to the state machine that owns this category. Fixed at creation (createOnly). Combined with code, forms the unique constraint that keeps a category code unambiguous within its machine (the same code MAY repeat across machines). */
-  machineId: Scalars['ID']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all category records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Display order of this category among the other categories of its machine. Ascending, NULLs last. Client-editable. */
-  sort?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsStateMachineHistory = {
-  __typename?: 'ToolsStateMachineHistory';
-  /** Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it. */
-  accountId?: Maybe<Scalars['ID']['output']>;
-  /** Instant of the movement. Automatically set when the row is written, which happens in the same transaction as the consumer's state change. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. History rows are never deleted and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  fromState?: Maybe<ToolsStateMachineState>;
-  /** Foreign key to the state the item left. NULL on entry, when the item had no previous state. The foreign key keeps a state that appears in history from being deleted. */
-  fromStateId?: Maybe<Scalars['ID']['output']>;
-  /** Unique identifier for the history row. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Mode of the movement. False: manual (an account ran it). True: automatic (a consumer job ran it, no account recorded). */
-  isAutomatic: Scalars['GraphQLBoolean']['output'];
-  /** Identifier of the consumer's row that entered or changed state. A soft reference: it points into the consumer's own table, which the machine cannot know, so it carries no relationship. */
-  itemId: Scalars['ID']['output'];
-  machine?: Maybe<ToolsStateMachineMachine>;
-  /** Foreign key to the state machine the item belongs to. Identifies which consuming entity the itemId refers to. */
-  machineId: Scalars['ID']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and as the tie-breaker when two rows share an instant. Unique across all history records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  toState?: Maybe<ToolsStateMachineState>;
-  /** Foreign key to the state the item entered. The foreign key keeps a state that appears in history from being deleted; to retire it, remove its incoming transitions. */
-  toStateId: Scalars['ID']['output'];
-  /** Timestamp of the last update. History is append-only, so it always equals createdAt. Kept for schema consistency. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsStateMachineMachine = {
-  __typename?: 'ToolsStateMachineMachine';
-  /** Timestamp when the machine was registered. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Aggregate name of the consuming entity this machine drives (for example "FixtureStatefulItem"). Unique: a consuming entity has exactly one machine, and the registrar and the transition port resolve the machine by this value. Written only by the consumer's registration and fixed at creation (createOnly). */
-  entityType: Scalars['GraphQLString']['output'];
-  /** Unique identifier for the state machine. UUID v4 format, generated automatically on creation. Referenced by categories, states, transitions and history rows. */
-  id: Scalars['ID']['output'];
-  /** Human-readable name of the machine shown in the admin screens. Seeded by the consumer's registration and freely editable afterwards: once the row exists the registration never overwrites it. */
-  label: Scalars['GraphQLString']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all state machine records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsStateMachineState = {
-  __typename?: 'ToolsStateMachineState';
-  category?: Maybe<ToolsStateMachineCategory>;
-  /** Foreign key to the category this state is classified under. Must belong to the same machine as the state, and cannot change on a minimum state; both rules are enforced by the create and update-by-id handlers. */
-  categoryId: Scalars['ID']['output'];
-  /** Machine identifier of the state, unique within its machine. Consumer code resolves states by it (IToolsStateMachineReader.findStateByCode), so it is fixed at creation (createOnly) and only the name is edited afterwards. */
-  code: Scalars['GraphQLString']['output'];
-  /** Hex color code used to paint the state badge (for example "#f97316"). NULL renders the default badge. Client-editable on every state; the color picker constrains the input and the server adds no format validation. */
-  color?: Maybe<Scalars['GraphQLString']['output']>;
-  /** Timestamp when the state was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Unique identifier for the state. UUID v4 format, generated automatically on creation. Consumers store it as the `stateId` of their own rows. */
-  id: Scalars['ID']['output'];
-  /** True for the single state a new item enters at. Exactly one state per machine has it: marking a state as initial clears the flag on the previous initial state in the same transaction, and unflagging or deleting the current initial state is rejected. */
-  isInitial: Scalars['GraphQLBoolean']['output'];
-  /** True for a state the consumer's code declares and depends on (its registration ensures it on every boot). A minimum state cannot be deleted and cannot change category. readOnly: only the registrar writes it, so no client can promote or demote a state; the column default (false) fills every state created through the API. */
-  isMinimum: Scalars['GraphQLBoolean']['output'];
-  machine?: Maybe<ToolsStateMachineMachine>;
-  /** Foreign key to the state machine this state belongs to. Fixed at creation (createOnly): moving a state to another machine would orphan its transitions and history. Combined with code, forms the unique constraint that keeps a state code unambiguous within its machine. */
-  machineId: Scalars['ID']['output'];
-  /** Human-readable name of the state shown in the admin screens and to end users. Client-editable on every state, minimum states included: the registration never overwrites it once the row exists. */
-  name: Scalars['GraphQLString']['output'];
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all state records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  /** Display order of this state among the other states of its machine. Ascending, NULLs last. Client-editable. */
-  sort?: Maybe<Scalars['GraphQLInt']['output']>;
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsStateMachineTransition = {
-  __typename?: 'ToolsStateMachineTransition';
-  /** Timestamp when the transition was created. Automatically set by the system. Part of the audit trail. */
-  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column. */
-  deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  fromState?: Maybe<ToolsStateMachineState>;
-  /** Foreign key to the state the edge leaves. Combined with toStateId and isAutomatic, forms the unique constraint that keeps each edge a single row per mode. A state referenced by a transition cannot be deleted until the transition is removed. */
-  fromStateId: Scalars['ID']['output'];
-  /** Unique identifier for the transition. UUID v4 format, generated automatically on creation. */
-  id: Scalars['ID']['output'];
-  /** Mode of the edge. False: manual, executable only by an account holding one of the authorized roles. True: automatic, executed by the consumer's own jobs, ignores roles and records no account in the history. */
-  isAutomatic: Scalars['GraphQLBoolean']['output'];
-  machine?: Maybe<ToolsStateMachineMachine>;
-  /** Foreign key to the state machine this transition belongs to. Fixed at creation (createOnly). Both the from and the to state must belong to this machine. */
-  machineId: Scalars['ID']['output'];
-  /** Many-to-many relationship defining the iam roles authorized to run this transition manually. Managed through the tools_state_machine_transition_role pivot table. An empty set on a manual edge means nobody can run it (fail-closed); an automatic edge never reads it. A role deleted from iam leaves an orphan pivot row that authorizes nobody. */
-  roles?: Maybe<Array<Maybe<IamRole>>>;
-  /** Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all transition records. */
-  rowId: Scalars['GraphQLInt']['output'];
-  toState?: Maybe<ToolsStateMachineState>;
-  /** Foreign key to the state the edge enters. A non-initial state with no row targeting it is unreachable by construction. */
-  toStateId: Scalars['ID']['output'];
-  /** Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail. */
-  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-};
-
-export type ToolsStateMachineTransitionRole = {
-  __typename?: 'ToolsStateMachineTransitionRole';
-  role?: Maybe<IamRole>;
-  roleId: Scalars['ID']['output'];
-  stateMachineTransition?: Maybe<ToolsStateMachineTransition>;
-  stateMachineTransitionId: Scalars['ID']['output'];
-};
-
 export type ToolsUpdateCustomFieldDefinitionByIdInput = {
   classes?: InputMaybe<Scalars['GraphQLString']['input']>;
   filterable?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
@@ -10831,92 +10917,6 @@ export type ToolsUpdateProceduresInput = {
   version?: InputMaybe<Scalars['GraphQLInt']['input']>;
 };
 
-export type ToolsUpdateStateMachineCategoriesInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  label?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ToolsUpdateStateMachineCategoryByIdInput = {
-  id: Scalars['ID']['input'];
-  label?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ToolsUpdateStateMachineHistoriesInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  fromStateId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  itemId?: InputMaybe<Scalars['ID']['input']>;
-  machineId?: InputMaybe<Scalars['ID']['input']>;
-  toStateId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ToolsUpdateStateMachineHistoryByIdInput = {
-  accountId?: InputMaybe<Scalars['ID']['input']>;
-  fromStateId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  itemId?: InputMaybe<Scalars['ID']['input']>;
-  machineId?: InputMaybe<Scalars['ID']['input']>;
-  toStateId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ToolsUpdateStateMachineMachineByIdInput = {
-  id: Scalars['ID']['input'];
-  label?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ToolsUpdateStateMachineMachinesInput = {
-  id?: InputMaybe<Scalars['ID']['input']>;
-  label?: InputMaybe<Scalars['GraphQLString']['input']>;
-};
-
-export type ToolsUpdateStateMachineStateByIdInput = {
-  categoryId?: InputMaybe<Scalars['ID']['input']>;
-  color?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id: Scalars['ID']['input'];
-  isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ToolsUpdateStateMachineStatesInput = {
-  categoryId?: InputMaybe<Scalars['ID']['input']>;
-  color?: InputMaybe<Scalars['GraphQLString']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isInitial?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  name?: InputMaybe<Scalars['GraphQLString']['input']>;
-  sort?: InputMaybe<Scalars['GraphQLInt']['input']>;
-};
-
-export type ToolsUpdateStateMachineTransitionByIdInput = {
-  fromStateId?: InputMaybe<Scalars['ID']['input']>;
-  id: Scalars['ID']['input'];
-  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  toStateId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ToolsUpdateStateMachineTransitionRoleByIdInput = {
-  roleId: Scalars['ID']['input'];
-  stateMachineTransitionId: Scalars['ID']['input'];
-};
-
-export type ToolsUpdateStateMachineTransitionRolesInput = {
-  roleId?: InputMaybe<Scalars['ID']['input']>;
-  stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
-};
-
-export type ToolsUpdateStateMachineTransitionsInput = {
-  fromStateId?: InputMaybe<Scalars['ID']['input']>;
-  id?: InputMaybe<Scalars['ID']['input']>;
-  isAutomatic?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
-  roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
-  toStateId?: InputMaybe<Scalars['ID']['input']>;
-};
-
 export type OAuthCreateTokenMutationVariables = Exact<{
   payload: OAuthCreateTokenInput;
 }>;
@@ -10942,6 +10942,321 @@ export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type CoreGetLangsQuery = { __typename?: 'Query', coreGetLangs: Array<{ __typename?: 'CoreLang', id: string, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, externalId?: string | null, dir: CoreLangDir, sort?: number | null, isActive: boolean } | null> };
+
+export type AutomationStateMachineCategoryFieldsFragment = { __typename?: 'AutomationStateMachineCategory', rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null };
+
+export type AutomationPaginateStateMachineCategoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateStateMachineCategoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetStateMachineCategoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetStateMachineCategoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null> };
+
+export type AutomationFindStateMachineCategoryByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineCategoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationFindStateMachineCategoryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineCategoryQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationUpdateStateMachineCategoryByIdMutationVariables = Exact<{
+  payload: AutomationUpdateStateMachineCategoryByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateStateMachineCategoryByIdMutation = { __typename?: 'Mutation', automationUpdateStateMachineCategoryById?: { __typename?: 'AutomationStateMachineCategory', rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationStateMachineHistoryFieldsFragment = { __typename?: 'AutomationStateMachineHistory', rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null };
+
+export type AutomationPaginateStateMachineHistoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateStateMachineHistoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetStateMachineHistoriesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetStateMachineHistoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationStateMachineHistory', id: string, rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null> };
+
+export type AutomationFindStateMachineHistoryByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineHistoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineHistory', id: string, rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+
+export type AutomationFindStateMachineHistoryQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineHistoryQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineHistory', id: string, rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+
+export type AutomationStateMachineMachineFieldsFragment = { __typename?: 'AutomationStateMachineMachine', rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type AutomationPaginateStateMachineMachinesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateStateMachineMachinesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetStateMachineMachinesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetStateMachineMachinesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type AutomationFindStateMachineMachineByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineMachineByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationFindStateMachineMachineQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineMachineQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationUpdateStateMachineMachineByIdMutationVariables = Exact<{
+  payload: AutomationUpdateStateMachineMachineByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateStateMachineMachineByIdMutation = { __typename?: 'Mutation', automationUpdateStateMachineMachineById?: { __typename?: 'AutomationStateMachineMachine', rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationStateMachineStateFieldsFragment = { __typename?: 'AutomationStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null };
+
+export type AutomationPaginateStateMachineStatesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateStateMachineStatesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetStateMachineStatesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetStateMachineStatesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationStateMachineState', id: string, rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null> };
+
+export type AutomationFindStateMachineStateByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineStateByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
+
+export type AutomationFindStateMachineStateQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineStateQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
+
+export type AutomationCreateStateMachineStateMutationVariables = Exact<{
+  payload: AutomationCreateStateMachineStateInput;
+}>;
+
+
+export type AutomationCreateStateMachineStateMutation = { __typename?: 'Mutation', automationCreateStateMachineState?: { __typename?: 'AutomationStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
+
+export type AutomationUpdateStateMachineStateByIdMutationVariables = Exact<{
+  payload: AutomationUpdateStateMachineStateByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateStateMachineStateByIdMutation = { __typename?: 'Mutation', automationUpdateStateMachineStateById?: { __typename?: 'AutomationStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
+
+export type AutomationDeleteStateMachineStateByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteStateMachineStateByIdMutation = { __typename?: 'Mutation', automationDeleteStateMachineStateById?: { __typename?: 'AutomationStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'AutomationStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
+
+export type AutomationStateMachineTransitionRoleFieldsFragment = { __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null };
+
+export type AutomationPaginateStateMachineTransitionRolesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateStateMachineTransitionRolesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetStateMachineTransitionRolesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetStateMachineTransitionRolesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransitionId: string, roleId: string, stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+
+export type AutomationFindStateMachineTransitionRoleByIdQueryVariables = Exact<{
+  stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
+  roleId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineTransitionRoleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransitionId: string, roleId: string, stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type AutomationFindStateMachineTransitionRoleQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineTransitionRoleQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransitionId: string, roleId: string, stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type AutomationCreateStateMachineTransitionRoleMutationVariables = Exact<{
+  payload: AutomationCreateStateMachineTransitionRoleInput;
+}>;
+
+
+export type AutomationCreateStateMachineTransitionRoleMutation = { __typename?: 'Mutation', automationCreateStateMachineTransitionRole?: { __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type AutomationCreateStateMachineTransitionRolesMutationVariables = Exact<{
+  payload: Array<InputMaybe<AutomationCreateStateMachineTransitionRoleInput>> | InputMaybe<AutomationCreateStateMachineTransitionRoleInput>;
+}>;
+
+
+export type AutomationCreateStateMachineTransitionRolesMutation = { __typename?: 'Mutation', automationCreateStateMachineTransitionRoles: boolean };
+
+export type AutomationUpdateStateMachineTransitionRoleByIdMutationVariables = Exact<{
+  payload: AutomationUpdateStateMachineTransitionRoleByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateStateMachineTransitionRoleByIdMutation = { __typename?: 'Mutation', automationUpdateStateMachineTransitionRoleById?: { __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type AutomationUpdateStateMachineTransitionRolesMutationVariables = Exact<{
+  payload: AutomationUpdateStateMachineTransitionRolesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateStateMachineTransitionRolesMutation = { __typename?: 'Mutation', automationUpdateStateMachineTransitionRoles: Array<{ __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+
+export type AutomationDeleteStateMachineTransitionRoleByIdMutationVariables = Exact<{
+  stateMachineTransitionId: Scalars['ID']['input'];
+  roleId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteStateMachineTransitionRoleByIdMutation = { __typename?: 'Mutation', automationDeleteStateMachineTransitionRoleById?: { __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
+
+export type AutomationDeleteStateMachineTransitionRolesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteStateMachineTransitionRolesMutation = { __typename?: 'Mutation', automationDeleteStateMachineTransitionRoles: Array<{ __typename?: 'AutomationStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
+
+export type AutomationStateMachineTransitionFieldsFragment = { __typename?: 'AutomationStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null };
+
+export type AutomationPaginateStateMachineTransitionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateStateMachineTransitionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetStateMachineTransitionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetStateMachineTransitionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
+
+export type AutomationFindStateMachineTransitionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineTransitionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type AutomationFindStateMachineTransitionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindStateMachineTransitionQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationStateMachineTransition', id: string, rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type AutomationCreateStateMachineTransitionMutationVariables = Exact<{
+  payload: AutomationCreateStateMachineTransitionInput;
+}>;
+
+
+export type AutomationCreateStateMachineTransitionMutation = { __typename?: 'Mutation', automationCreateStateMachineTransition?: { __typename?: 'AutomationStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type AutomationUpdateStateMachineTransitionByIdMutationVariables = Exact<{
+  payload: AutomationUpdateStateMachineTransitionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateStateMachineTransitionByIdMutation = { __typename?: 'Mutation', automationUpdateStateMachineTransitionById?: { __typename?: 'AutomationStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
+
+export type AutomationDeleteStateMachineTransitionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteStateMachineTransitionByIdMutation = { __typename?: 'Mutation', automationDeleteStateMachineTransitionById?: { __typename?: 'AutomationStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
 
 export type BusinessPartnerPortalBusinessPartnerLegalEntityFieldsFragment = { __typename?: 'BusinessPartnerPortalBusinessPartnerLegalEntity', businessPartner?: { __typename?: 'BusinessPartnerPortalBusinessPartner', id: string, rowId: number, externalId?: string | null, type: Array<string>, tin?: string | null, email?: string | null, website?: string | null, phone?: string | null, phoneCountryPrefix?: string | null, phoneSanitized?: string | null, meta?: any | null } | null, legalEntity?: { __typename?: 'BusinessPartnerPortalLegalEntity', id: string, rowId: number, code: string, externalId?: string | null, name: string, legalName?: string | null, tin: string, registrationNumber?: string | null, addressLine1?: string | null, addressLine2?: string | null, city?: string | null, postalCode?: string | null, mailboxAddress?: string | null, isConfigurationComplete: boolean, sendWithUnmatchedTaxes: boolean, rowAmountTolerance: number, totalAmountTolerance: number, isActive: boolean, meta?: any | null } | null };
 
@@ -12605,7 +12920,7 @@ export type FixtureDeleteCustomFieldParentsMutationVariables = Exact<{
 
 export type FixtureDeleteCustomFieldParentsMutation = { __typename?: 'Mutation', fixtureDeleteCustomFieldParents: Array<{ __typename?: 'FixtureCustomFieldParent', rowId: number, code: string, name?: string | null, createdAt?: string | null, updatedAt?: string | null, translatedLocales?: Array<string> | null, customFieldValues?: Array<{ __typename?: 'FixtureCustomFieldParentCustomFieldValue', id: string, definitionId: string, valueText?: string | null, valueNumber?: number | null, valueDate?: string | null, valueBoolean?: boolean | null, valueOptionId?: string | null, valueOptionIds?: Array<string> | null } | null> | null } | null> };
 
-export type FixtureStatefulItemFieldsFragment = { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null };
+export type FixtureStatefulItemFieldsFragment = { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null };
 
 export type FixturePaginateStatefulItemsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -12621,7 +12936,7 @@ export type FixtureGetStatefulItemsQueryVariables = Exact<{
 }>;
 
 
-export type FixtureGetStatefulItemsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FixtureStatefulItem', id: string, rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null> };
+export type FixtureGetStatefulItemsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'FixtureStatefulItem', id: string, rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null> };
 
 export type FixtureFindStatefulItemByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -12629,7 +12944,7 @@ export type FixtureFindStatefulItemByIdQueryVariables = Exact<{
 }>;
 
 
-export type FixtureFindStatefulItemByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureStatefulItem', id: string, rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+export type FixtureFindStatefulItemByIdQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureStatefulItem', id: string, rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
 
 export type FixtureFindStatefulItemQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -12637,14 +12952,14 @@ export type FixtureFindStatefulItemQueryVariables = Exact<{
 }>;
 
 
-export type FixtureFindStatefulItemQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureStatefulItem', id: string, rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+export type FixtureFindStatefulItemQuery = { __typename?: 'Query', object?: { __typename?: 'FixtureStatefulItem', id: string, rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
 
 export type FixtureCreateStatefulItemMutationVariables = Exact<{
   payload: FixtureCreateStatefulItemInput;
 }>;
 
 
-export type FixtureCreateStatefulItemMutation = { __typename?: 'Mutation', fixtureCreateStatefulItem?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+export type FixtureCreateStatefulItemMutation = { __typename?: 'Mutation', fixtureCreateStatefulItem?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
 
 export type FixtureUpdateStatefulItemByIdMutationVariables = Exact<{
   payload: FixtureUpdateStatefulItemByIdInput;
@@ -12652,7 +12967,7 @@ export type FixtureUpdateStatefulItemByIdMutationVariables = Exact<{
 }>;
 
 
-export type FixtureUpdateStatefulItemByIdMutation = { __typename?: 'Mutation', fixtureUpdateStatefulItemById?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+export type FixtureUpdateStatefulItemByIdMutation = { __typename?: 'Mutation', fixtureUpdateStatefulItemById?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
 
 export type FixtureDeleteStatefulItemByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -12660,14 +12975,14 @@ export type FixtureDeleteStatefulItemByIdMutationVariables = Exact<{
 }>;
 
 
-export type FixtureDeleteStatefulItemByIdMutation = { __typename?: 'Mutation', fixtureDeleteStatefulItemById?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+export type FixtureDeleteStatefulItemByIdMutation = { __typename?: 'Mutation', fixtureDeleteStatefulItemById?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
 
 export type FixtureTransitionStatefulItemMutationVariables = Exact<{
   payload: FixtureTransitionStatefulItemInput;
 }>;
 
 
-export type FixtureTransitionStatefulItemMutation = { __typename?: 'Mutation', fixtureTransitionStatefulItem?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
+export type FixtureTransitionStatefulItemMutation = { __typename?: 'Mutation', fixtureTransitionStatefulItem?: { __typename?: 'FixtureStatefulItem', rowId: number, code: string, stateId: string, createdAt?: string | null, updatedAt?: string | null, state?: { __typename?: 'AutomationStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
 
 export type HubAppFieldsFragment = { __typename?: 'HubApp', rowId: number, code: string, name: string, description?: string | null, url: string, icon?: string | null, color?: string | null, sort?: number | null, applicationId: string, isActive: boolean, createdAt?: string | null, updatedAt?: string | null };
 
@@ -15617,318 +15932,3 @@ export type ToolsRunScriptsProcedureMutationVariables = Exact<{
 
 
 export type ToolsRunScriptsProcedureMutation = { __typename?: 'Mutation', toolsRunScriptsProcedure: boolean };
-
-export type ToolsStateMachineCategoryFieldsFragment = { __typename?: 'ToolsStateMachineCategory', rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null };
-
-export type ToolsPaginateStateMachineCategoriesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsPaginateStateMachineCategoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type ToolsGetStateMachineCategoriesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsGetStateMachineCategoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null> };
-
-export type ToolsFindStateMachineCategoryByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineCategoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null };
-
-export type ToolsFindStateMachineCategoryQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineCategoryQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null };
-
-export type ToolsUpdateStateMachineCategoryByIdMutationVariables = Exact<{
-  payload: ToolsUpdateStateMachineCategoryByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsUpdateStateMachineCategoryByIdMutation = { __typename?: 'Mutation', toolsUpdateStateMachineCategoryById?: { __typename?: 'ToolsStateMachineCategory', rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null } | null };
-
-export type ToolsStateMachineHistoryFieldsFragment = { __typename?: 'ToolsStateMachineHistory', rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null };
-
-export type ToolsPaginateStateMachineHistoriesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsPaginateStateMachineHistoriesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type ToolsGetStateMachineHistoriesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsGetStateMachineHistoriesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsStateMachineHistory', id: string, rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null> };
-
-export type ToolsFindStateMachineHistoryByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineHistoryByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineHistory', id: string, rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
-
-export type ToolsFindStateMachineHistoryQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineHistoryQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineHistory', id: string, rowId: number, machineId: string, itemId: string, fromStateId?: string | null, toStateId: string, accountId?: string | null, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null } | null };
-
-export type ToolsStateMachineMachineFieldsFragment = { __typename?: 'ToolsStateMachineMachine', rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null };
-
-export type ToolsPaginateStateMachineMachinesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsPaginateStateMachineMachinesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type ToolsGetStateMachineMachinesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsGetStateMachineMachinesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null> };
-
-export type ToolsFindStateMachineMachineByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineMachineByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type ToolsFindStateMachineMachineQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineMachineQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type ToolsUpdateStateMachineMachineByIdMutationVariables = Exact<{
-  payload: ToolsUpdateStateMachineMachineByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsUpdateStateMachineMachineByIdMutation = { __typename?: 'Mutation', toolsUpdateStateMachineMachineById?: { __typename?: 'ToolsStateMachineMachine', rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
-
-export type ToolsStateMachineStateFieldsFragment = { __typename?: 'ToolsStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null };
-
-export type ToolsPaginateStateMachineStatesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsPaginateStateMachineStatesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type ToolsGetStateMachineStatesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsGetStateMachineStatesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsStateMachineState', id: string, rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null> };
-
-export type ToolsFindStateMachineStateByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineStateByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
-
-export type ToolsFindStateMachineStateQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineStateQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
-
-export type ToolsCreateStateMachineStateMutationVariables = Exact<{
-  payload: ToolsCreateStateMachineStateInput;
-}>;
-
-
-export type ToolsCreateStateMachineStateMutation = { __typename?: 'Mutation', toolsCreateStateMachineState?: { __typename?: 'ToolsStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
-
-export type ToolsUpdateStateMachineStateByIdMutationVariables = Exact<{
-  payload: ToolsUpdateStateMachineStateByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsUpdateStateMachineStateByIdMutation = { __typename?: 'Mutation', toolsUpdateStateMachineStateById?: { __typename?: 'ToolsStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
-
-export type ToolsDeleteStateMachineStateByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsDeleteStateMachineStateByIdMutation = { __typename?: 'Mutation', toolsDeleteStateMachineStateById?: { __typename?: 'ToolsStateMachineState', rowId: number, machineId: string, categoryId: string, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, category?: { __typename?: 'ToolsStateMachineCategory', id: string, rowId: number, code: string, label: string, sort?: number | null } | null } | null };
-
-export type ToolsStateMachineTransitionRoleFieldsFragment = { __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null };
-
-export type ToolsPaginateStateMachineTransitionRolesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsPaginateStateMachineTransitionRolesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type ToolsGetStateMachineTransitionRolesQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsGetStateMachineTransitionRolesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransitionId: string, roleId: string, stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
-
-export type ToolsFindStateMachineTransitionRoleByIdQueryVariables = Exact<{
-  stateMachineTransitionId?: InputMaybe<Scalars['ID']['input']>;
-  roleId?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineTransitionRoleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransitionId: string, roleId: string, stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
-
-export type ToolsFindStateMachineTransitionRoleQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineTransitionRoleQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransitionId: string, roleId: string, stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
-
-export type ToolsCreateStateMachineTransitionRoleMutationVariables = Exact<{
-  payload: ToolsCreateStateMachineTransitionRoleInput;
-}>;
-
-
-export type ToolsCreateStateMachineTransitionRoleMutation = { __typename?: 'Mutation', toolsCreateStateMachineTransitionRole?: { __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
-
-export type ToolsCreateStateMachineTransitionRolesMutationVariables = Exact<{
-  payload: Array<InputMaybe<ToolsCreateStateMachineTransitionRoleInput>> | InputMaybe<ToolsCreateStateMachineTransitionRoleInput>;
-}>;
-
-
-export type ToolsCreateStateMachineTransitionRolesMutation = { __typename?: 'Mutation', toolsCreateStateMachineTransitionRoles: boolean };
-
-export type ToolsUpdateStateMachineTransitionRoleByIdMutationVariables = Exact<{
-  payload: ToolsUpdateStateMachineTransitionRoleByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsUpdateStateMachineTransitionRoleByIdMutation = { __typename?: 'Mutation', toolsUpdateStateMachineTransitionRoleById?: { __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
-
-export type ToolsUpdateStateMachineTransitionRolesMutationVariables = Exact<{
-  payload: ToolsUpdateStateMachineTransitionRolesInput;
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsUpdateStateMachineTransitionRolesMutation = { __typename?: 'Mutation', toolsUpdateStateMachineTransitionRoles: Array<{ __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
-
-export type ToolsDeleteStateMachineTransitionRoleByIdMutationVariables = Exact<{
-  stateMachineTransitionId: Scalars['ID']['input'];
-  roleId: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsDeleteStateMachineTransitionRoleByIdMutation = { __typename?: 'Mutation', toolsDeleteStateMachineTransitionRoleById?: { __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null };
-
-export type ToolsDeleteStateMachineTransitionRolesMutationVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsDeleteStateMachineTransitionRolesMutation = { __typename?: 'Mutation', toolsDeleteStateMachineTransitionRoles: Array<{ __typename?: 'ToolsStateMachineTransitionRole', stateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, isAutomatic: boolean } | null, role?: { __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null } | null> };
-
-export type ToolsStateMachineTransitionFieldsFragment = { __typename?: 'ToolsStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null };
-
-export type ToolsPaginateStateMachineTransitionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsPaginateStateMachineTransitionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
-
-export type ToolsGetStateMachineTransitionsQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsGetStateMachineTransitionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null> };
-
-export type ToolsFindStateMachineTransitionByIdQueryVariables = Exact<{
-  id?: InputMaybe<Scalars['ID']['input']>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineTransitionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
-
-export type ToolsFindStateMachineTransitionQueryVariables = Exact<{
-  query?: InputMaybe<QueryStatementInput>;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsFindStateMachineTransitionQuery = { __typename?: 'Query', object?: { __typename?: 'ToolsStateMachineTransition', id: string, rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
-
-export type ToolsCreateStateMachineTransitionMutationVariables = Exact<{
-  payload: ToolsCreateStateMachineTransitionInput;
-}>;
-
-
-export type ToolsCreateStateMachineTransitionMutation = { __typename?: 'Mutation', toolsCreateStateMachineTransition?: { __typename?: 'ToolsStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
-
-export type ToolsUpdateStateMachineTransitionByIdMutationVariables = Exact<{
-  payload: ToolsUpdateStateMachineTransitionByIdInput;
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsUpdateStateMachineTransitionByIdMutation = { __typename?: 'Mutation', toolsUpdateStateMachineTransitionById?: { __typename?: 'ToolsStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };
-
-export type ToolsDeleteStateMachineTransitionByIdMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-  constraint?: InputMaybe<QueryStatementInput>;
-}>;
-
-
-export type ToolsDeleteStateMachineTransitionByIdMutation = { __typename?: 'Mutation', toolsDeleteStateMachineTransitionById?: { __typename?: 'ToolsStateMachineTransition', rowId: number, machineId: string, fromStateId: string, toStateId: string, isAutomatic: boolean, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'ToolsStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null, fromState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, toState?: { __typename?: 'ToolsStateMachineState', id: string, rowId: number, code: string, name: string, color?: string | null, isInitial: boolean, isMinimum: boolean, sort?: number | null } | null, roles?: Array<{ __typename?: 'IamRole', id: string, rowId: number, name: string, code?: string | null, defaultRedirection?: string | null, hasHiddenVerticalNavigation?: boolean | null, isMaster: boolean } | null> | null } | null };

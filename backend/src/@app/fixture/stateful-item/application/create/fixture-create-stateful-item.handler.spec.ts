@@ -1,5 +1,5 @@
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
-import { TOOLS_STATE_MACHINE_TRANSITIONER } from '@bridges/tools/state-machine/index.js';
+import { AUTOMATION_STATE_MACHINE_TRANSITIONER } from '@bridges/automation/state-machine/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { FixtureFindStatefulItemByIdService } from '../find/fixture-find-stateful-item-by-id.service.js';
@@ -33,7 +33,7 @@ describe('FixtureCreateStatefulItemHandler', () => {
         { provide: FixtureCreateStatefulItemService, useValue: createService },
         { provide: FixtureFindStatefulItemByIdService, useValue: findByIdService },
         { provide: DRIZZLE_CONNECTION, useValue: db },
-        { provide: TOOLS_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
+        { provide: AUTOMATION_STATE_MACHINE_TRANSITIONER, useValue: transitioner },
       ],
     }).compile();
 

@@ -31,6 +31,7 @@
     "StatefulItem": "Elemento con estado",
     "StatefulItemDetails": "Detalles del elemento con estado",
     "StatefulItemDetailsDescription": "Completa la información del elemento con estado.",
-    "NoStatefulItemsFound": "No se encontraron elementos con estado."
+    "NoStatefulItemsFound": "No se encontraron elementos con estado.",
+    "StateMachineState": "Estado"
   }
 }

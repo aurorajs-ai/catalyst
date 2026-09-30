@@ -42,7 +42,7 @@ describe('auroraFieldSchemas', () => {
     // m2m pivot) + BusinessPartnerPortalLegalEntityContact (T-130, the legal-entity contact
     // subscribed to notification types) + FiscalTaxGroup, FiscalTax, FiscalPosition,
     // FiscalTaxPosition (add-fiscal-bounded-context, the fiscal catalog) + the 6 state-machine
-    // aggregates of `tools` (ToolsStateMachineMachine, Category, State, Transition,
+    // aggregates of `automation` (AutomationStateMachineMachine, Category, State, Transition,
     // TransitionRole, History — add-configurable-state-machine) + FixtureStatefulItem (its consumer)
     // + BusinessPartnerPortalPurchaseInvoicePositionTax (T-126, the taxes read on an invoice line) +
     // BusinessPartnerPortalPurchaseInvoiceTaxBreakdown (T-127, the tax table of an invoice).

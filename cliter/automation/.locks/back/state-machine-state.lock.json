@@ -1,0 +1,185 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:364ac5cccce9b665082cf4228e36ad198d47ce21",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:daf4f62de138ae116e89cb66c206219d5433595e",
+      "path": "backend/src/@app/automation/state-machine-state/application/automation-state-machine-state.payload-types.ts"
+    },
+    {
+      "integrity": "sha1:37873c085bcf60c09b20ec6ac786e39a9d87a40c",
+      "path": "backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.handler.ts"
+    },
+    {
+      "integrity": "sha1:155d054388975cfd75982a8439b785c033d6a322",
+      "path": "backend/src/@app/automation/state-machine-state/application/create/automation-create-state-machine-state.service.ts"
+    },
+    {
+      "integrity": "sha1:58b0556722a65891d338967cd4755c2167ec30e6",
+      "path": "backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:94b338de4cebaa0d1497654210767795c7adbd35",
+      "path": "backend/src/@app/automation/state-machine-state/application/delete/automation-delete-state-machine-state-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:218ad6dcbe2ba847c55d6abfee9236b407b0598d",
+      "path": "backend/src/@app/automation/state-machine-state/application/find/automation-find-state-machine-state-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c16c6a8db78b4afa6a2ae9c933349607f3776e71",
+      "path": "backend/src/@app/automation/state-machine-state/application/find/automation-find-state-machine-state-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:03aae77ac40ea339dab0f59ebb36a19b7279eb7d",
+      "path": "backend/src/@app/automation/state-machine-state/application/find/automation-find-state-machine-state.handler.ts"
+    },
+    {
+      "integrity": "sha1:4faf9c8b284f5264a9a7054e80002846b02f7ef6",
+      "path": "backend/src/@app/automation/state-machine-state/application/find/automation-find-state-machine-state.service.ts"
+    },
+    {
+      "integrity": "sha1:595e153a06bc30de61e9362707bb4b8cfd1fce6f",
+      "path": "backend/src/@app/automation/state-machine-state/application/get/automation-get-state-machine-states.handler.ts"
+    },
+    {
+      "integrity": "sha1:51640543877fee50a5fa99a02340751231404e24",
+      "path": "backend/src/@app/automation/state-machine-state/application/get/automation-get-state-machine-states.service.ts"
+    },
+    {
+      "integrity": "sha1:aef5ef98362ec163bbbcee781a56748aee4eb1d1",
+      "path": "backend/src/@app/automation/state-machine-state/application/paginate/automation-paginate-state-machine-states.handler.ts"
+    },
+    {
+      "integrity": "sha1:b9a41a6a9703710535e947a64ad9b7d7f829507a",
+      "path": "backend/src/@app/automation/state-machine-state/application/paginate/automation-paginate-state-machine-states.service.ts"
+    },
+    {
+      "integrity": "sha1:fe2d6be57f4a84bd4d541f4fa379026ee3dc62b9",
+      "path": "backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:162960c5f0ebed53211b39619e55684363f975d2",
+      "path": "backend/src/@app/automation/state-machine-state/application/update/automation-update-state-machine-state-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5752454ead792e32013956a31d38b43d8ab602e5",
+      "path": "backend/src/@app/automation/state-machine-state/domain/automation-state-machine-state.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:2e1f0b3dce2268781c5c9251e5a8e42b1e622d3b",
+      "path": "backend/src/@app/automation/state-machine-state/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:aba48a170b099f00c9fdc856f53eb09b9a0065cf",
+      "path": "backend/src/@app/automation/state-machine-state/index.ts"
+    },
+    {
+      "integrity": "sha1:c05b2dcea02e5f267c60601f8c1c3b16c1aa2215",
+      "path": "backend/src/@app/automation/state-machine-state/infrastructure/drizzle/automation-drizzle-state-machine-state.repository.ts"
+    },
+    {
+      "integrity": "sha1:e15f5b0028215e6b3e168f7f09acf0ce33696e55",
+      "path": "backend/src/@app/automation/state-machine-state/infrastructure/drizzle/automation-drizzle-state-machine-state.schema.ts"
+    },
+    {
+      "integrity": "sha1:97482fc050ea01a835516d31b37c22879fd13001",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:c94873df4a1b356cd2ad1d833f0947c9341e49b9",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-create-state-machine-state.controller.ts"
+    },
+    {
+      "integrity": "sha1:05324aaee6612d8d052b66c6df7b786c5260f1d4",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-delete-state-machine-state-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:a39800f9cf249f44138eb68d0cb75644491911e6",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-find-state-machine-state-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:c4ca2300e28b3437500502c7260d6b08dcd00c9b",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-find-state-machine-state.controller.ts"
+    },
+    {
+      "integrity": "sha1:f445453908ebf440de47ac218aa4790d0efeffbd",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-get-state-machine-states.controller.ts"
+    },
+    {
+      "integrity": "sha1:35e4e680bb5b06081c2214ffba4c3f204652731d",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-paginate-state-machine-states.controller.ts"
+    },
+    {
+      "integrity": "sha1:ff2069a290d99458f507733da91bf0190dfb4917",
+      "path": "backend/src/@api/automation/state-machine-state/controllers/automation-update-state-machine-state-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:ffc6bb49ac917d1a2fc52babeb2070ae44eb17a5",
+      "path": "backend/src/@api/automation/state-machine-state/dto/automation-state-machine-state.dto.ts"
+    },
+    {
+      "integrity": "sha1:3d76433bbbff236b760a8ec3be11122305ee8d80",
+      "path": "backend/src/@api/automation/state-machine-state/dto/automation-create-state-machine-state.dto.ts"
+    },
+    {
+      "integrity": "sha1:9d0c39e7fb237081baa8cc92aad225f7f49463b7",
+      "path": "backend/src/@api/automation/state-machine-state/dto/automation-update-state-machine-state-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:71e9ceb4c05cc87396c8ee098c9165ecb493d57d",
+      "path": "backend/src/@api/automation/state-machine-state/dto/automation-update-state-machine-states.dto.ts"
+    },
+    {
+      "integrity": "sha1:22efcc70c9bfeb71f222cf544714b829a960b001",
+      "path": "backend/src/@api/automation/state-machine-state/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:caafbc332ec3680c95a5a4de09b69eec2ba5e224",
+      "path": "backend/src/@api/automation/state-machine-state/graphql/automation-state-machine-state.graphql"
+    },
+    {
+      "integrity": "sha1:dcf05ee2151ae8bbf674aaf9a309a0cf9f835724",
+      "path": "backend/src/@api/automation/state-machine-state/index.ts"
+    },
+    {
+      "integrity": "sha1:a124e4049c4fdf1459231e25be840edde21c7ad6",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-create-state-machine-state.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0c31fb7269e8f626a7d12e6a009ff065910ca5dd",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-delete-state-machine-state-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:292fee5300e75b1d9887b4d14ede12b962de0533",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-find-state-machine-state-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:5a8b97ed777dabe070cb04037cd8eb215f0566c7",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-find-state-machine-state.resolver.ts"
+    },
+    {
+      "integrity": "sha1:66c97996dd7e30ef47fa5172f578d1cd7dc38ff0",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-get-state-machine-states.resolver.ts"
+    },
+    {
+      "integrity": "sha1:dadc66faffc60e2cd4c912e4d0086dc6e94137b1",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-paginate-state-machine-states.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3a0537afb6446bf0091e8c0853e941c7f66934bd",
+      "path": "backend/src/@api/automation/state-machine-state/resolvers/automation-update-state-machine-state-by-id.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

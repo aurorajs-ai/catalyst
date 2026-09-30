@@ -30,6 +30,7 @@ async function copyApplication() {
       '!public/**',
       '!src/@api/**',
       '!src/@app/**',
+      '!src/@bridges/automation',
       '!src/@bridges/common',
       '!src/@bridges/fiscal',
       '!src/@bridges/iam',
@@ -220,6 +221,10 @@ function cleanAppModule() {
   codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
   codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'ToolsModule');
 
+  // remove AutomationModule (workflow-capability BC, shipped with no scaffold, like `tools`)
+  codeWriter.removeImport(sourceFile, '@api/automation/automation.module.js');
+  codeWriter.removeDecoratorProperty(sourceFile, 'AppModule', 'Module', 'imports', 'AutomationModule');
+
   // remove FixtureModule (T-163 follow-up A — design D8: the fixture BC exists only to prove
   // framework capabilities end to end, has no business logic, and must never reach a scaffolded
   // app; removing it is explicitly reversible — deleting the BC plus a drop migration)
@@ -281,12 +286,14 @@ function cleanBridgesModule() {
     'bridges.module.ts',
   ]);
 
+  codeWriter.removeImport(sourceFile, '@api/automation/automation.module.js');
   codeWriter.removeImport(sourceFile, '@api/common/common.module.js');
   codeWriter.removeImport(sourceFile, '@api/iam/iam.module.js');
   codeWriter.removeImport(sourceFile, '@api/o-auth/o-auth.module.js');
   codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
   codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
 
+  codeWriter.removeImport(sourceFile, '@bridges/automation/state-machine/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/fiscal/geography/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/client/index.js');
@@ -302,6 +309,7 @@ function cleanBridgesModule() {
   codeWriter.removeImport(sourceFile, '@aurora/modules/index.js');
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AuthenticationModule');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'AutomationModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'CommonModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'IamModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'OAuthModule');
@@ -310,6 +318,9 @@ function cleanBridgesModule() {
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountCacheInvalidatorBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineReaderBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineRegistrarBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineTransitionerBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'businessPartnerProjectorBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'fiscalGeographyReaderBridge');
@@ -323,6 +334,9 @@ function cleanBridgesModule() {
 
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_CACHE_INVALIDATOR');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_READER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_REGISTRAR');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_TRANSITIONER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'FISCAL_GEOGRAPHY_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
