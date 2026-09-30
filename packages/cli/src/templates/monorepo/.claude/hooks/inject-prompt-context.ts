@@ -32,8 +32,8 @@
  * `{ hookSpecificOutput: { hookEventName, additionalContext, sessionTitle? } }`.
  * `additionalContext` carries the concatenated BR/HR/task/skill blocks (injected
  * before the user prompt); `sessionTitle` is the verified task id, present only
- * when the prompt names an existing task. Nothing is written when there is
- * neither context nor a title.
+ * when the prompt is the `/task <id>` command AND that task exists on the board.
+ * Nothing is written when there is neither context nor a title.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -251,7 +251,7 @@ function runInjection(): void {
   // Task block third, BEFORE the skill block (design.md — Hook extension: "the block is emitted
   // before the skill block, which the existing spec pins as last"). States the fact only — the
   // intent judgment (work it vs ask about it) stays with the orchestrator's Task Gate.
-  // The verified task id doubles as the session title (same id, one source).
+  // The verified task id doubles as the session title, but only under the `/task <id>` command.
   const taskOutput = buildTaskBlock(resolveBoardRoot(repoRoot), promptLower);
   if (taskOutput !== null) blocks.push(taskOutput.block);
 
@@ -262,8 +262,13 @@ function runInjection(): void {
   const skillPointersOutput = buildSkillPointersBlock(repoRoot, promptLower);
   if (skillPointersOutput !== null) blocks.push(skillPointersOutput);
 
-  const output = buildHookOutput(blocks.join(''), taskOutput?.taskId ?? null);
+  const output = buildHookOutput(blocks.join(''), isTaskCommand(prompt) ? (taskOutput?.taskId ?? null) : null);
   if (output !== null) process.stdout.write(output);
+}
+
+/** Whether the prompt is the `/task <id>` command; the id itself is verified by `buildTaskBlock`. */
+export function isTaskCommand(prompt: string): boolean {
+  return /^\/task\s+\S/i.test(prompt.trim());
 }
 
 /**
