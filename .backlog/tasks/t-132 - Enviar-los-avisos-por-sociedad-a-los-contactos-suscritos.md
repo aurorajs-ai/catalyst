@@ -4,7 +4,7 @@ title: Enviar los avisos por sociedad a los contactos suscritos
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:30'
-updated_date: '2026-09-30 07:25'
+updated_date: '2026-09-30 08:00'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -37,16 +37,30 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El servicio envía solo a contactos activos suscritos al tipo de aviso de esa sociedad, con test que falla si se quita el filtro
-- [ ] #2 Una sociedad sin contactos suscritos no produce envío ni error
-- [ ] #3 Un fallo del Mailer no revierte la operación de la factura que originó el aviso
-- [ ] #4 El asunto y el cuerpo del correo salen de claves i18n en español e inglés
+- [x] #1 El servicio envía solo a contactos activos suscritos al tipo de aviso de esa sociedad, con test que falla si se quita el filtro
+- [x] #2 Una sociedad sin contactos suscritos no produce envío ni error
+- [x] #3 Un fallo del Mailer no revierte la operación de la factura que originó el aviso
+- [x] #4 El asunto y el cuerpo del correo salen de claves i18n en español e inglés
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Scoped tests pass with the command declared in the task
-- [ ] #2 Prettier and barrels lint pass on the diff
-- [ ] #3 Every acceptance criterion is checked with evidence
-- [ ] #4 PR opened to main or to the parent branch
+- [x] #1 Scoped tests pass with the command declared in the task
+- [x] #2 Prettier and barrels lint pass on the diff
+- [x] #3 Every acceptance criterion is checked with evidence
+- [x] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Evidencia de los criterios (spec: backend/src/@app/business-partner-portal/shared/services/business-partner-portal-notice-notification.service.spec.ts):
+- #1: tests en :120 y :140. Filtro legalEntityId + isActive + notificationTypes contains en el servicio :50-58; quitar cualquiera de las tres cláusulas hace fallar los tests (mutación medida). contains -> arrayContains (@>) en packages/core-back/src/infrastructure/persistence/drizzle/drizzle.criteria.ts:191.
+- #2: test en :161 (resuelve, no envía, no registra error).
+- #3: test en :178 (el fallo de sendMail no se propaga, se registra y los demás contactos reciben el correo).
+- #4: claves notice.subject/body en backend/src/i18n/{es,en}/businessPartnerPortal.json; tests en :199, :228, :259-:291 (claves en los dos idiomas con los mismos placeholders; la plantilla .mjml se renderiza en es y en).
+- Decisión humana: MailerService es dependencia obligatoria (sin @Optional); el idioma sale de un nuevo langId del contacto (null -> idioma de respaldo de la plataforma).
+- Verificación: 2 jueces ciegos + re-juicio APPROVED; /code-review medium sin defectos nuevos. Suite acotada 351/351 tres veces; test:packager 264/264.
+
+PR: https://github.com/avvale/aurora-catalyst/pull/363
+<!-- SECTION:NOTES:END -->
