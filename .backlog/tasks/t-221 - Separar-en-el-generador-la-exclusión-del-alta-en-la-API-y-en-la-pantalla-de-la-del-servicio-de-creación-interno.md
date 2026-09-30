@@ -3,10 +3,10 @@ id: T-221
 title: >-
   Separar en el generador la exclusión del alta en la API y en la pantalla de la
   del servicio de creación interno
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-29 18:16'
-updated_date: '2026-09-30 10:48'
+updated_date: '2026-09-30 10:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -84,5 +84,10 @@ PR mergeado: tarea completada.
 created: 2026-09-30 10:48
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-221 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-09-30 10:56
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->

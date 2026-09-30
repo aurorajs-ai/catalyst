@@ -4,7 +4,7 @@ title: Renombrar la sesión a la tarea que nombra el prompt
 status: In Progress
 assignee: []
 created_date: '2026-09-30 08:32'
-updated_date: '2026-09-30 09:25'
+updated_date: '2026-09-30 10:56'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -36,10 +36,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [x] #1 Un prompt que nombra una tarea existente fija el título de la sesión a su id (T-nn o T-nn.m) mediante hookSpecificOutput.sessionTitle
-- [x] #2 Un prompt que nombra otra tarea después vuelve a renombrar la sesión
-- [x] #3 Sin tarea en el prompt, tarea inexistente o fallo de la CLI de backlog: el título no cambia
-- [x] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
+- [ ] #1 El comando /task T-nn (o T-nn.m) fija el título de la sesión al id verificado mediante hookSpecificOutput.sessionTitle
+- [ ] #2 Un prompt que nombra una tarea sin el comando /task inyecta su bloque de contexto pero no cambia el título
+- [ ] #3 Con /task, si la tarea no existe o la CLI de backlog falla, el título no cambia
+- [ ] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
 <!-- AC:END -->
 
 ## Definition of Done
@@ -72,4 +72,6 @@ Verificación: pnpm test:hooks 219/219; dispatch.test.ts 163/163; hr:lint-barrel
 - **Fallos de entorno:** ninguno
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #365
+
+Cambio de requisito del propietario (2026-09-30): renombrar en cualquier mención dispersaba el foco; el título solo cambia con el comando /task T-nn.
 <!-- SECTION:NOTES:END -->
