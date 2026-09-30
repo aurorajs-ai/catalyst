@@ -94,6 +94,8 @@ export type HttpMethod =
   | 'put'
   | 'trace';
 
+import type { ExcludedOperationEntry } from './excluded-operations.js';
+
 // Re-exported from widget-type.ts for backwards-compatible imports.
 import { WidgetType } from './widget-type.js';
 
@@ -280,7 +282,7 @@ export interface RelationshipPivot {
   /** Templates skipped when generating the pivot module. */
   excludedFiles?: string[];
   /** CRUD operations skipped when generating the pivot module. */
-  excludedOperations?: string[];
+  excludedOperations?: ExcludedOperationEntry[];
   hasAuditing?: boolean;
   hasOAuth?: boolean;
   hasTenant?: boolean;
@@ -301,7 +303,7 @@ export interface ModuleDefinitionSchema {
   /** Templates skipped when generating this module. */
   excludedFiles?: string[];
   /** CRUD operations skipped when generating this module. */
-  excludedOperations?: string[];
+  excludedOperations?: ExcludedOperationEntry[];
   /** Frontend-only presentation metadata (icon, grammatical gender, ...). */
   front?: {
     /**

@@ -1,0 +1,15 @@
+import { IamBaselineViewHandlers, IamBaselineViewServices, IamDrizzleBaselineViewRepository } from './baseline-view/index.js';
+
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+export const IamHandlers = [
+  ...IamBaselineViewHandlers
+];
+export const IamServices = [
+  ...IamBaselineViewServices
+];
+export const IamRepositories = [
+  IamDrizzleBaselineViewRepository
+];

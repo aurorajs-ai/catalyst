@@ -153,7 +153,7 @@ export function findDeclaredSurfaceObligations(params: {
   const sdlIsExcluded = !isFilePathAllowed(
     excludedArtifact,
     excludedFiles,
-    [],
+    {},
     boundedContextName,
     moduleName,
     moduleNames,

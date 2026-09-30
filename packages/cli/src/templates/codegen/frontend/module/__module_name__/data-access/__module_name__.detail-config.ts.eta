@@ -12,8 +12,8 @@
   // gate, or it imports/re-exports a mutation the sibling file no longer
   // exports (createMutation/updateByIdMutation), a TS2305 the schema never
   // catches at codegen time (only a consumer's `ng build` would).
-  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create');
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
 
   const importItems = ['findByIdQuery'];
   if (!createExcluded) importItems.push('createMutation');

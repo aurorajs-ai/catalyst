@@ -35,12 +35,12 @@ import gql from 'graphql-tag';
      schema (this change's whole point); surfaced across ~11 modules on the first real `--force`
      regen. Mirror the backend template's gate here so a module that excludes e.g. `deleteById`
      does not get a frontend document calling a mutation the backend never emitted. */
-  const allowCreate = !it.filters.isOperationExcluded(it.schema, 'create');
-  const allowInsert = !it.filters.isOperationExcluded(it.schema, 'createBatch');
-  const allowUpdateById = !it.filters.isOperationExcluded(it.schema, 'updateById');
-  const allowUpdate = !it.filters.isOperationExcluded(it.schema, 'update');
-  const allowDeleteById = !it.filters.isOperationExcluded(it.schema, 'deleteById');
-  const allowDelete = !it.filters.isOperationExcluded(it.schema, 'delete');
+  const allowCreate = !it.filters.isOperationExcluded(it.schema, 'create', 'ui');
+  const allowInsert = !it.filters.isOperationExcluded(it.schema, 'createBatch', 'ui');
+  const allowUpdateById = !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
+  const allowUpdate = !it.filters.isOperationExcluded(it.schema, 'update', 'ui');
+  const allowDeleteById = !it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui');
+  const allowDelete = !it.filters.isOperationExcluded(it.schema, 'delete', 'ui');
 
   const typeItems = [];
   for (const op of [opPaginate, opGet, opFindById, opFind]) {

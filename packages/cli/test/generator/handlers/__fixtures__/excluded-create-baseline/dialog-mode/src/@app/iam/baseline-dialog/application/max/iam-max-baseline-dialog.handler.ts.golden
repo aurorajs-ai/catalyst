@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamMaxBaselineDialogService } from '@app/iam/baseline-dialog/application/max/iam-max-baseline-dialog.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamMaxBaselineDialogHandler
+{
+  constructor(
+    private readonly maxService: IamMaxBaselineDialogService,
+  ) {}
+
+  async main(
+    column: string,
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number>
+  {
+    return await this.maxService.main(
+      column,
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

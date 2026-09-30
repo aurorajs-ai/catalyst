@@ -7,11 +7,17 @@
  */
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 
+import type { ExcludedLayer, ExcludedOperationsSource } from './excluded-operations.js';
 import type { AdditionalApi, Property } from './model.js';
 
 import { isPathAllowedByExclusions } from '../utils/path-allowed.js';
 import { toCamelCase, toKebabCase } from '../utils/string-utils.js';
 import { DELETED_AT_FIELD, DETAIL_MODE, TIMESTAMP_FIELDS } from './config.js';
+import {
+  excludedLayersOf,
+  isExcludedFromEveryLayer,
+  isExcludedFromLayer,
+} from './excluded-operations.js';
 import { getPropertyName, isAllowProperty } from './property-mappers.js';
 import {
   isCreateOnly,
@@ -926,16 +932,24 @@ export function hasAdditionalApiMutations(apis: AdditionalApi[]): boolean {
 }
 
 /**
- * Returns true when the given operation is listed in the schema's
- * `excludedOperations` array. Handles a missing or empty array gracefully.
+ * With a layer: true when the operation is excluded from that layer. Without
+ * one: true when it is excluded from EVERY layer it has — what a guard that
+ * needs the operation gone entirely must ask (a partial exclusion leaves part
+ * of its surface emitted). Handles a missing or empty list gracefully.
  *
- * Templates call: it.filters.isOperationExcluded(it.schema, 'delete')
+ * Templates call: it.filters.isOperationExcluded(it.schema, 'delete') — the
+ * frontend gates add the layer: it.filters.isOperationExcluded(it.schema, 'create', 'ui')
  */
 export function isOperationExcluded(
-  schema: { excludedOperations?: string[] },
+  schema: ExcludedOperationsSource,
   operation: string,
+  layer?: ExcludedLayer,
 ): boolean {
-  return (schema.excludedOperations ?? []).includes(operation);
+  const layers = excludedLayersOf(schema);
+
+  return layer === undefined
+    ? isExcludedFromEveryLayer(layers, operation)
+    : isExcludedFromLayer(layers, operation, layer);
 }
 
 /**
@@ -983,20 +997,21 @@ export function isAllowFile(
  *    have been embedded in (mirrors the list template's `dialogEmitted`
  *    derivation).
  */
-export function isFormComponentEmitted(schema: {
-  excludedFiles?: string[];
-  excludedOperations?: string[];
-  front?: { detailMode?: string };
-  moduleName: string;
-}): boolean {
+export function isFormComponentEmitted(
+  schema: ExcludedOperationsSource & {
+    excludedFiles?: string[];
+    front?: { detailMode?: string };
+    moduleName: string;
+  },
+): boolean {
   const modKebab = toKebabCase(schema.moduleName);
   if (!isAllowFile(`${modKebab}-form.component.ts`, schema.excludedFiles)) {
     return false;
   }
 
   if (schema.front?.detailMode === DETAIL_MODE.DIALOG) {
-    const createExcluded = isOperationExcluded(schema, 'create');
-    const updateByIdExcluded = isOperationExcluded(schema, 'updateById');
+    const createExcluded = isOperationExcluded(schema, 'create', 'ui');
+    const updateByIdExcluded = isOperationExcluded(schema, 'updateById', 'ui');
     if (createExcluded && updateByIdExcluded) return false;
   }
 
@@ -1010,10 +1025,9 @@ export function isFormComponentEmitted(schema: {
  * Pass `''` as operation to check only excludedFiles.
  */
 export function isAllowPath(
-  schema: {
+  schema: ExcludedOperationsSource & {
     boundedContextName: string;
     excludedFiles?: string[];
-    excludedOperations?: string[];
     moduleName: string;
     moduleNames: string;
   },
@@ -1022,7 +1036,7 @@ export function isAllowPath(
 ): boolean {
   return isPathAllowedByExclusions(
     schema.excludedFiles,
-    schema.excludedOperations,
+    excludedLayersOf(schema),
     schema.boundedContextName,
     schema.moduleName,
     schema.moduleNames,

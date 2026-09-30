@@ -6,6 +6,7 @@ import YAML from 'yaml';
 
 import type { ModuleDefinitionSchema } from '../../../src/generator/domain/model.js';
 
+import { excludedLayersOf } from '../../../src/generator/domain/excluded-operations.js';
 import {
   assertRelationshipModulePathsExist,
   loadSchema,
@@ -1042,6 +1043,282 @@ describe('schema-loader', () => {
         expect(message).to.include('nowhereformat');
         expect(message).to.not.include('Invalid format');
       }
+    });
+  });
+
+  describe('excludedOperations layers (add-excluded-operation-layers)', () => {
+    let tempDir: string;
+
+    beforeEach(() => {
+      tempDir = join(tmpdir(), `aurora-schema-layers-${Date.now()}-${Math.random()}`);
+      mkdirSync(tempDir, { recursive: true });
+    });
+
+    afterEach(() => {
+      rmSync(tempDir, { force: true, recursive: true });
+    });
+
+    const createOnlyModule = {
+      aggregateProperties: [
+        { createOnly: true, maxLength: 36, name: 'code', nullable: false, type: 'varchar' },
+      ],
+    };
+
+    function loadWithExcludedOperations(
+      excludedOperations: unknown,
+      overrides: Record<string, unknown> = {},
+    ): ModuleDefinitionSchema {
+      const schemaDir = join(tempDir, 'cliter', 'iam');
+      mkdirSync(schemaDir, { recursive: true });
+      writeFileSync(
+        join(schemaDir, 'user.aurora.yaml'),
+        YAML.stringify({ ...validSchema, ...overrides, excludedOperations }),
+        'utf8',
+      );
+      return loadSchema('iam', 'user', tempDir);
+    }
+
+    function loadError(excludedOperations: unknown): string {
+      try {
+        loadWithExcludedOperations(excludedOperations);
+      } catch (error) {
+        return (error as Error).message;
+      }
+
+      return expect.fail('expected the load to fail');
+    }
+
+    describe('resolution', () => {
+      it('resolves a plain string to every layer the operation has', () => {
+        const result = loadWithExcludedOperations(['create', 'deleteById', 'count', 'updateAndIncrement']);
+
+        expect(excludedLayersOf(result)).to.deep.equal({
+          count: ['api', 'app'],
+          create: ['api', 'app', 'ui'],
+          deleteById: ['ui'],
+          updateAndIncrement: ['app'],
+        });
+      });
+
+      it('keeps a plain operation with no generated layer declared, with no layers', () => {
+        const result = loadWithExcludedOperations(['find']);
+
+        expect(excludedLayersOf(result)).to.deep.equal({ find: [] });
+      });
+
+      it('resolves a qualified entry to the listed layers only', () => {
+        const result = loadWithExcludedOperations([{ layers: ['api', 'ui'], operation: 'create' }]);
+
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'ui'] });
+      });
+
+      it('resolves a mixed list of plain and qualified entries', () => {
+        const result = loadWithExcludedOperations([
+          'deleteById',
+          { layers: ['api', 'ui'], operation: 'create' },
+        ]);
+
+        expect(excludedLayersOf(result)).to.deep.equal({
+          create: ['api', 'ui'],
+          deleteById: ['ui'],
+        });
+      });
+
+      it('combines two entries of one operation as the union of their layers, in canonical order', () => {
+        const result = loadWithExcludedOperations([
+          { layers: ['ui'], operation: 'create' },
+          { layers: ['api'], operation: 'create' },
+        ]);
+
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'ui'] });
+      });
+
+      it('lets a plain string widen a qualified entry of the same operation to every layer', () => {
+        const result = loadWithExcludedOperations([{ layers: ['api'], operation: 'create' }, 'create']);
+
+        expect(excludedLayersOf(result)).to.deep.equal({ create: ['api', 'app', 'ui'] });
+      });
+
+      it('resolves to no excluded operation when the YAML declares none', () => {
+        const schemaDir = join(tempDir, 'cliter', 'iam');
+        mkdirSync(schemaDir, { recursive: true });
+        writeFileSync(join(schemaDir, 'user.aurora.yaml'), YAML.stringify(validSchema), 'utf8');
+
+        expect(excludedLayersOf(loadSchema('iam', 'user', tempDir))).to.deep.equal({});
+      });
+
+      it('leaves the declared list untouched on the schema', () => {
+        const declared = ['deleteById', { layers: ['api', 'ui'], operation: 'create' }];
+
+        expect(loadWithExcludedOperations(declared).excludedOperations).to.deep.equal(declared);
+      });
+
+      it('saves the declared list back and never the resolved layers', () => {
+        const declared = ['deleteById', { layers: ['api', 'ui'], operation: 'create' }];
+        saveSchema(loadWithExcludedOperations(declared), tempDir);
+
+        const saved = YAML.parse(readFileSync(join(tempDir, 'cliter', 'iam', 'user.aurora.yaml'), 'utf8'));
+
+        expect(saved.excludedOperations).to.deep.equal(declared);
+      });
+    });
+
+    describe('createOnly requires upsert excluded from every layer (design D6)', () => {
+      it('refuses a partial exclusion of upsert, with the same message as no exclusion at all', () => {
+        let message = '';
+        try {
+          loadWithExcludedOperations([{ layers: ['api'], operation: 'upsert' }], createOnlyModule);
+        } catch (error) {
+          message = (error as Error).message;
+        }
+
+        expect(message).to.include('declares "createOnly" but does not exclude "upsert"');
+        expect(message).to.include('code');
+      });
+
+      it('accepts a qualified entry that lists every layer of upsert', () => {
+        const result = loadWithExcludedOperations(
+          [{ layers: ['api', 'app'], operation: 'upsert' }],
+          createOnlyModule,
+        );
+
+        expect(excludedLayersOf(result)).to.deep.equal({ upsert: ['api', 'app'] });
+      });
+
+      it('accepts two qualified entries that together cover every layer of upsert', () => {
+        expect(() =>
+          loadWithExcludedOperations(
+            [
+              { layers: ['api'], operation: 'upsert' },
+              { layers: ['app'], operation: 'upsert' },
+            ],
+            createOnlyModule,
+          ),
+        ).to.not.throw();
+      });
+
+      it('still accepts the plain string upsert', () => {
+        expect(() => loadWithExcludedOperations(['upsert'], createOnlyModule)).to.not.throw();
+      });
+    });
+
+    describe('load errors', () => {
+      it('rejects a layer the operation does not have, naming the module, the entry and the supported layers', () => {
+        const message = loadError([{ layers: ['api'], operation: 'deleteById' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('{"layers":["api"],"operation":"deleteById"}');
+        expect(message).to.match(/supported layers.*\bui\b/i);
+      });
+
+      it('rejects the frontend layer on an operation with no frontend emission', () => {
+        const message = loadError([{ layers: ['ui'], operation: 'count' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('"operation":"count"');
+        expect(message).to.match(/supported layers.*\bapi\b.*\bapp\b/i);
+      });
+
+      it('rejects an unknown layer name, naming the valid layer names', () => {
+        const message = loadError([{ layers: ['handler'], operation: 'create' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('handler');
+        expect(message).to.match(/\bapi\b.*\bapp\b.*\bui\b/);
+      });
+
+      it('rejects an unknown operation in a qualified entry', () => {
+        const message = loadError([{ layers: ['api'], operation: 'frobnicate' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('frobnicate');
+      });
+
+      it('rejects a qualified entry of an operation with no generated layer', () => {
+        const message = loadError([{ layers: ['api'], operation: 'find' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('"operation":"find"');
+      });
+
+      it('rejects an entry without layers', () => {
+        const message = loadError([{ operation: 'create' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('{"operation":"create"}');
+      });
+
+      it('rejects an entry without operation', () => {
+        const message = loadError([{ layers: ['api'] }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('{"layers":["api"]}');
+      });
+
+      it('rejects an entry with empty layers', () => {
+        const message = loadError([{ layers: [], operation: 'create' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('"layers":[]');
+      });
+
+      it('rejects an entry whose layers are not a list', () => {
+        const message = loadError([{ layers: 'api', operation: 'create' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('"layers":"api"');
+      });
+
+      it('rejects an entry with a key other than operation and layers', () => {
+        const message = loadError([{ extra: true, layers: ['api'], operation: 'create' }]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('extra');
+      });
+
+      it('rejects an entry that is neither a string nor an object', () => {
+        const message = loadError([42]);
+
+        expect(message).to.include('iam/user');
+        expect(message).to.include('42');
+      });
+
+      it('validates the excludedOperations of a many-to-many pivot, naming the pivot module', () => {
+        const schemaDir = join(tempDir, 'cliter', 'iam');
+        mkdirSync(schemaDir, { recursive: true });
+        writeFileSync(
+          join(schemaDir, 'user.aurora.yaml'),
+          YAML.stringify({
+            ...validSchema,
+            aggregateProperties: [
+              {
+                name: 'tags',
+                nullable: true,
+                relationship: {
+                  aggregateName: 'IamTag',
+                  avoidConstraint: false,
+                  field: '',
+                  modulePath: 'iam/tag',
+                  pivot: {
+                    aggregateName: 'IamUserTag',
+                    aggregateProperties: [{ name: 'id', nullable: false, primaryKey: true, type: 'id' }],
+                    boundedContextName: 'iam',
+                    excludedOperations: [{ layers: ['api'], operation: 'deleteById' }],
+                    moduleName: 'user-tag',
+                    moduleNames: 'user-tags',
+                  },
+                  singularName: 'tag',
+                  type: 'many-to-many',
+                },
+                type: 'relationship',
+              },
+            ],
+          }),
+          'utf8',
+        );
+
+        expect(() => loadSchema('iam', 'user', tempDir)).to.throw(/iam\/user-tag/);
+      });
     });
   });
 

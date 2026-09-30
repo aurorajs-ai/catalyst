@@ -25,11 +25,11 @@
       "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/state-machine-machine.columns.ts"
     },
     {
-      "integrity": "sha1:0f58b44944ebbe4d2bf6dbc36e4fc2d5f99a45df",
+      "integrity": "sha1:e8d81fb7c71ffdcc2723da6b4621c31763deca45",
       "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/state-machine-machine.detail-config.ts"
     },
     {
-      "integrity": "sha1:2de03c2b8baca73842abf6a35227fa55879a3178",
+      "integrity": "sha1:8f437d54a56ff24375c9020a2b853e6f3b9baf25",
       "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/data-access/state-machine-machine.graphql.ts"
     },
     {
@@ -57,7 +57,7 @@
       "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/state-machine-machine-list-actions-cell.component.ts"
     },
     {
-      "integrity": "sha1:0778ee79fcbb27d8d2080a5e5386089b68e2fa27",
+      "integrity": "sha1:d39143ab8f89ff16507f3914d5e9a931d8842048",
       "path": "frontend/src/app/domains/admin/apps/tools/state-machine-machine/features/state-machine-machine-list.component.ts"
     },
     {

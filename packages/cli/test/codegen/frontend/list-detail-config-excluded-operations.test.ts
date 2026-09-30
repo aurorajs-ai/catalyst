@@ -32,7 +32,9 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
   };
 }
 
-function schemaWithExclusions(excludedOperations: string[]): ModuleDefinitionSchema {
+function schemaWithExclusions(
+  excludedOperations: NonNullable<ModuleDefinitionSchema['excludedOperations']>,
+): ModuleDefinitionSchema {
   return {
     aggregateName: 'OAuthAccessToken',
     aggregateProperties: [
@@ -63,6 +65,25 @@ describe('frontend codegen — list-config/detail-config respect excludedOperati
       const out = render(TEMPLATE_DETAIL_CONFIG, buildTemplateData(schemaWithExclusions(['updateById'])));
       expect(out).to.not.include('mutationUpdateObject');
       expect(out).to.not.include('updateByIdMutation');
+      expect(out).to.include('mutationCreateObject: createMutation');
+    });
+
+    // add-excluded-operation-layers: the mutation object belongs to the `ui` layer.
+    it('create excluded from [api, ui]: no mutationCreateObject property, no createMutation import; keeps mutationUpdateObject', () => {
+      const out = render(
+        TEMPLATE_DETAIL_CONFIG,
+        buildTemplateData(schemaWithExclusions([{ layers: ['api', 'ui'], operation: 'create' }])),
+      );
+      expect(out).to.not.include('mutationCreateObject');
+      expect(out).to.not.include('createMutation');
+      expect(out).to.include('mutationUpdateObject: updateByIdMutation');
+    });
+
+    it('create excluded from [api] only: mutationCreateObject and its import are still emitted', () => {
+      const out = render(
+        TEMPLATE_DETAIL_CONFIG,
+        buildTemplateData(schemaWithExclusions([{ layers: ['api'], operation: 'create' }])),
+      );
       expect(out).to.include('mutationCreateObject: createMutation');
     });
 

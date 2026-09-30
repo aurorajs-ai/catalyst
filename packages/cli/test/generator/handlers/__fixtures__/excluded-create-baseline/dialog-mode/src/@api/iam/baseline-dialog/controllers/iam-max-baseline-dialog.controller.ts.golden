@@ -1,0 +1,41 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamMaxBaselineDialogHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-dialog')
+@Controller('iam/baseline-dialog/max')
+export class IamMaxBaselineDialogController
+{
+  constructor(
+    private readonly handler: IamMaxBaselineDialogHandler,
+  ) {}
+
+  @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Max a column of baseline-dialogs according to query' })
+  @ApiOkResponse({ description: 'The column maximum has been found successfully.', type: Number })
+  @ApiQuery({ name: 'field', type: String })
+  @ApiQuery({ name: 'queryStatement', type: Object })
+  @ApiQuery({ name: 'constraint', type: Object })
+    async main(
+    @Body('field') field: string,
+        @Body('query') queryStatement?: QueryStatement,
+    @Body('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  )
+  {
+    return await this.handler.main(
+      field,
+            queryStatement,
+      constraint,
+      {
+        timezone,
+      },
+    );
+  }
+}

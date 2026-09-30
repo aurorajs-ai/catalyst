@@ -47,7 +47,9 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
   };
 }
 
-function schemaWithExclusions(excludedOperations: string[]): ModuleDefinitionSchema {
+function schemaWithExclusions(
+  excludedOperations: NonNullable<ModuleDefinitionSchema['excludedOperations']>,
+): ModuleDefinitionSchema {
   return {
     aggregateName: 'IamPermission',
     aggregateProperties: [
@@ -96,6 +98,38 @@ describe('frontend codegen — graphql.ts documents respect excludedOperations',
       }
     });
   }
+
+  // add-excluded-operation-layers: the mutation document belongs to the `ui` layer.
+  it('create excluded from [api, ui]: no createMutation, every other write document survives', () => {
+    const out = render(
+      TEMPLATE_GRAPHQL,
+      buildTemplateData(schemaWithExclusions([{ layers: ['api', 'ui'], operation: 'create' }])),
+    );
+
+    expect(out).to.not.include(exportOf('createMutation'));
+    for (const [operation, exportedDocument] of VERBS) {
+      if (operation === 'create') continue;
+      expect(out, `${exportedDocument} must survive`).to.include(exportOf(exportedDocument));
+    }
+  });
+
+  it('create excluded from [api] only: createMutation is still emitted', () => {
+    const out = render(
+      TEMPLATE_GRAPHQL,
+      buildTemplateData(schemaWithExclusions([{ layers: ['api'], operation: 'create' }])),
+    );
+
+    expect(out).to.include(exportOf('createMutation'));
+  });
+
+  it('create excluded from [app] only: createMutation is still emitted', () => {
+    const out = render(
+      TEMPLATE_GRAPHQL,
+      buildTemplateData(schemaWithExclusions([{ layers: ['app'], operation: 'create' }])),
+    );
+
+    expect(out).to.include(exportOf('createMutation'));
+  });
 
   it('the read documents are never gated by a write exclusion', () => {
     const out = render(

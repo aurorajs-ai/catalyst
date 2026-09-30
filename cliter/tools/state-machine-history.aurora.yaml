@@ -95,6 +95,10 @@ aggregateProperties:
 excludedOperations:
   - count
   - createBatch
+  - operation: create
+    layers:
+      - api
+      - ui
   - delete
   - deleteById
   - getRaw
@@ -106,10 +110,7 @@ excludedOperations:
   - updateById
   - upsert
 excludedFiles:
-  - src/@api/tools/state-machine-history/controllers/tools-create-state-machine-history.controller.ts
-  - src/@api/tools/state-machine-history/resolvers/tools-create-state-machine-history.resolver.ts
   - src/@api/tools/state-machine-history/dto/tools-create-state-machine-history.dto.ts
-  - src/@app/tools/state-machine-history/application/create/tools-create-state-machine-history.handler.ts
   - src/@api/tools/state-machine-history/controllers/tools-delete-state-machine-history-by-id.controller.ts
   - src/@api/tools/state-machine-history/resolvers/tools-delete-state-machine-history-by-id.resolver.ts
   - src/@app/tools/state-machine-history/application/delete/tools-delete-state-machine-history-by-id.handler.ts

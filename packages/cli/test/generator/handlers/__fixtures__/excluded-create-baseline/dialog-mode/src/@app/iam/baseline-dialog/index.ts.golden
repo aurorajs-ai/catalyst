@@ -1,0 +1,121 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+// 1 - export domain
+export * from './domain/index.js';
+
+// 2 - export infrastructure
+export { iamBaselineDialogTable } from './infrastructure/drizzle/iam-drizzle-baseline-dialog.schema.js';
+export { IamDrizzleBaselineDialogRepository } from './infrastructure/drizzle/iam-drizzle-baseline-dialog.repository.js';
+
+// 3 - import services
+import { IamCreateBaselineDialogsService } from './application/create/iam-create-baseline-dialogs.service.js';
+import { IamPaginateBaselineDialogsService } from './application/paginate/iam-paginate-baseline-dialogs.service.js';
+import { IamGetBaselineDialogsService } from './application/get/iam-get-baseline-dialogs.service.js';
+import { IamFindBaselineDialogService } from './application/find/iam-find-baseline-dialog.service.js';
+import { IamFindBaselineDialogByIdService } from './application/find/iam-find-baseline-dialog-by-id.service.js';
+import { IamGetRawBaselineDialogsService } from './application/get/iam-get-raw-baseline-dialogs.service.js';
+import { IamCountBaselineDialogService } from './application/count/iam-count-baseline-dialog.service.js';
+import { IamMaxBaselineDialogService } from './application/max/iam-max-baseline-dialog.service.js';
+import { IamMinBaselineDialogService } from './application/min/iam-min-baseline-dialog.service.js';
+import { IamSumBaselineDialogService } from './application/sum/iam-sum-baseline-dialog.service.js';
+import { IamUpdateBaselineDialogByIdService } from './application/update/iam-update-baseline-dialog-by-id.service.js';
+import { IamUpdateBaselineDialogsService } from './application/update/iam-update-baseline-dialogs.service.js';
+import { IamUpdateAndIncrementBaselineDialogsService } from './application/update/iam-update-and-increment-baseline-dialogs.service.js';
+import { IamUpsertBaselineDialogService } from './application/upsert/iam-upsert-baseline-dialog.service.js';
+import { IamDeleteBaselineDialogByIdService } from './application/delete/iam-delete-baseline-dialog-by-id.service.js';
+import { IamDeleteBaselineDialogsService } from './application/delete/iam-delete-baseline-dialogs.service.js';
+
+// 4 - import handlers
+import { IamCreateBaselineDialogsHandler } from './application/create/iam-create-baseline-dialogs.handler.js';
+import { IamPaginateBaselineDialogsHandler } from './application/paginate/iam-paginate-baseline-dialogs.handler.js';
+import { IamGetBaselineDialogsHandler } from './application/get/iam-get-baseline-dialogs.handler.js';
+import { IamGetRawBaselineDialogsHandler } from './application/get/iam-get-raw-baseline-dialogs.handler.js';
+import { IamFindBaselineDialogByIdHandler } from './application/find/iam-find-baseline-dialog-by-id.handler.js';
+import { IamFindBaselineDialogHandler } from './application/find/iam-find-baseline-dialog.handler.js';
+import { IamCountBaselineDialogHandler } from './application/count/iam-count-baseline-dialog.handler.js';
+import { IamMaxBaselineDialogHandler } from './application/max/iam-max-baseline-dialog.handler.js';
+import { IamMinBaselineDialogHandler } from './application/min/iam-min-baseline-dialog.handler.js';
+import { IamSumBaselineDialogHandler } from './application/sum/iam-sum-baseline-dialog.handler.js';
+import { IamUpdateBaselineDialogByIdHandler } from './application/update/iam-update-baseline-dialog-by-id.handler.js';
+import { IamUpdateBaselineDialogsHandler } from './application/update/iam-update-baseline-dialogs.handler.js';
+import { IamUpsertBaselineDialogHandler } from './application/upsert/iam-upsert-baseline-dialog.handler.js';
+import { IamDeleteBaselineDialogByIdHandler } from './application/delete/iam-delete-baseline-dialog-by-id.handler.js';
+import { IamDeleteBaselineDialogsHandler } from './application/delete/iam-delete-baseline-dialogs.handler.js';
+
+// 5 - export services
+export {
+      IamCreateBaselineDialogsService,
+      IamPaginateBaselineDialogsService,
+      IamGetBaselineDialogsService,
+      IamFindBaselineDialogService,
+      IamFindBaselineDialogByIdService,
+      IamGetRawBaselineDialogsService,
+      IamCountBaselineDialogService,
+      IamMaxBaselineDialogService,
+      IamMinBaselineDialogService,
+      IamSumBaselineDialogService,
+      IamUpdateBaselineDialogByIdService,
+      IamUpdateBaselineDialogsService,
+      IamUpdateAndIncrementBaselineDialogsService,
+      IamUpsertBaselineDialogService,
+      IamDeleteBaselineDialogByIdService,
+      IamDeleteBaselineDialogsService,
+  };
+
+// 6 - export handlers
+export {
+      IamCreateBaselineDialogsHandler,
+      IamPaginateBaselineDialogsHandler,
+      IamGetBaselineDialogsHandler,
+      IamGetRawBaselineDialogsHandler,
+      IamFindBaselineDialogByIdHandler,
+      IamFindBaselineDialogHandler,
+      IamCountBaselineDialogHandler,
+      IamMaxBaselineDialogHandler,
+      IamMinBaselineDialogHandler,
+      IamSumBaselineDialogHandler,
+      IamUpdateBaselineDialogByIdHandler,
+      IamUpdateBaselineDialogsHandler,
+      IamUpsertBaselineDialogHandler,
+      IamDeleteBaselineDialogByIdHandler,
+      IamDeleteBaselineDialogsHandler,
+    };
+
+export const IamBaselineDialogHandlers = [
+      IamCreateBaselineDialogsHandler,
+      IamPaginateBaselineDialogsHandler,
+      IamGetBaselineDialogsHandler,
+      IamGetRawBaselineDialogsHandler,
+      IamFindBaselineDialogByIdHandler,
+      IamFindBaselineDialogHandler,
+      IamCountBaselineDialogHandler,
+      IamMaxBaselineDialogHandler,
+      IamMinBaselineDialogHandler,
+      IamSumBaselineDialogHandler,
+      IamUpdateBaselineDialogByIdHandler,
+      IamUpdateBaselineDialogsHandler,
+      IamUpsertBaselineDialogHandler,
+      IamDeleteBaselineDialogByIdHandler,
+      IamDeleteBaselineDialogsHandler,
+    ];
+
+export const IamBaselineDialogServices = [
+      IamCreateBaselineDialogsService,
+      IamPaginateBaselineDialogsService,
+      IamGetBaselineDialogsService,
+      IamFindBaselineDialogService,
+      IamFindBaselineDialogByIdService,
+      IamGetRawBaselineDialogsService,
+      IamCountBaselineDialogService,
+      IamMaxBaselineDialogService,
+      IamMinBaselineDialogService,
+      IamSumBaselineDialogService,
+      IamUpdateBaselineDialogByIdService,
+      IamUpdateBaselineDialogsService,
+      IamUpdateAndIncrementBaselineDialogsService,
+      IamUpsertBaselineDialogService,
+      IamDeleteBaselineDialogByIdService,
+      IamDeleteBaselineDialogsService,
+  ];

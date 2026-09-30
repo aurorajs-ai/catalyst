@@ -1,0 +1,29 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamCountBaselineViewService } from '@app/iam/baseline-view/application/count/iam-count-baseline-view.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class IamCountBaselineViewHandler
+{
+  constructor(
+    private readonly countService: IamCountBaselineViewService,
+  ) {}
+
+  async main(
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number>
+  {
+    return await this.countService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

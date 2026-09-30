@@ -1,0 +1,34 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSampleDto, IamCreateBaselineViewDto } from '@api/iam/baseline-view/index.js';
+import { IamCreateBaselineViewsHandler } from '@app/iam/baseline-view/index.js';
+import { Timezone } from '@aurorajs.dev/core-back';
+import { Body, Controller, Post } from '@nestjs/common';
+import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+
+@ApiTags('[iam] baseline-view')
+@Controller('iam/baseline-views/create')
+export class IamCreateBaselineViewsController
+{
+  constructor(
+    private readonly handler: IamCreateBaselineViewsHandler,
+  ) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Create baseline-views in batch' })
+  @ApiCreatedResponse({ description: 'The records has been created successfully.' , type: [IamBaselineViewDto]})
+  @ApiBody({ type: [IamCreateBaselineViewDto]})
+    async main(
+    @Body() payload: IamCreateBaselineViewDto[],
+        @Timezone() timezone?: string,
+          ) {
+    return await this.handler.main(
+      payload,
+            {
+        timezone,
+                      },
+    );
+  }
+}

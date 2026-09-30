@@ -1,0 +1,11 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/iam/baseline-dialog.aurora.yaml
+ */
+import { findByIdQuery, updateByIdMutation } from './baseline-dialog.graphql';
+
+export const BASELINE_DIALOG_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationUpdateObject: updateByIdMutation,
+} as const;

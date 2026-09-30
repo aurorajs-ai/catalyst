@@ -187,8 +187,8 @@
          persisting via shell.save(..., 'edit') (an UPDATE, never
          deleteById, which would remove the WHOLE aggregate). Gated on
          `updateById` not excluded — the update mutation IS the transport. */
-  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
   const hasDeleteTranslationTable = isI18nTable && !deleteByIdExcluded;
   const hasDeleteTranslationEmbedded = isEmbeddedI18n && !updateByIdExcluded;
   const hasDeleteTranslation = hasDeleteTranslationTable || hasDeleteTranslationEmbedded;

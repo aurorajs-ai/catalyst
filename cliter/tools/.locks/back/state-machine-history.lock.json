@@ -49,7 +49,7 @@
       "path": "backend/src/@app/tools/state-machine-history/domain/index.ts"
     },
     {
-      "integrity": "sha1:0b08eba873b48356cb04c86ef9530cdfbf011762",
+      "integrity": "sha1:fd7e8fa60602cd3c289e6e7cc00ba1fdf523da5b",
       "path": "backend/src/@app/tools/state-machine-history/index.ts"
     },
     {
@@ -123,6 +123,10 @@
     {
       "integrity": "sha1:6954fcd18f447f481865f3d2046d309a75b06319",
       "path": "backend/src/@api/tools/state-machine-history/resolvers/tools-paginate-state-machine-histories.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1758ab769ea6f39d0ad4c258ba7fb52855d9dc05",
+      "path": "backend/src/@app/tools/state-machine-history/application/create/tools-create-state-machine-history.handler.ts"
     }
   ],
   "version": "0.2.0"

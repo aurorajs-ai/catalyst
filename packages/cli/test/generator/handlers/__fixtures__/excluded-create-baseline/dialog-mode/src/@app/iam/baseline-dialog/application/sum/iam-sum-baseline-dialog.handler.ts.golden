@@ -1,0 +1,30 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamSumBaselineDialogService } from '@app/iam/baseline-dialog/application/sum/iam-sum-baseline-dialog.service.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class IamSumBaselineDialogHandler
+{
+  constructor(
+    private readonly sumService: IamSumBaselineDialogService,
+  ) {}
+
+  async main(
+    column: string,
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<number>
+  {
+    return await this.sumService.main(
+      column,
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

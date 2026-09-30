@@ -13,6 +13,7 @@ import {
   SCHEMA_DEFINITION_EXTENSION,
   VALID_PROPERTY_TYPES,
 } from './config.js';
+import { isExcludedFromEveryLayer, resolveExcludedOperations } from './excluded-operations.js';
 import { moduleNameFromModulePath } from './relations-builder.js';
 
 /**
@@ -257,9 +258,11 @@ function validateAndNormalizePropertyFlags(
   i18nStrategy: 'embedded' | 'table' | undefined,
   yamlPath: string,
 ): void {
-  if (!Array.isArray(properties)) return;
+  // Rejects a malformed or unsupported layer-qualified entry for this scope
+  // (the module, or the pivot this function recurses into) before any rule below.
+  const excluded = resolveExcludedOperations(excludedOperations, `${boundedContextName}/${moduleName}`);
 
-  const excluded = Array.isArray(excludedOperations) ? (excludedOperations as string[]) : [];
+  if (!Array.isArray(properties)) return;
 
   for (const raw of properties) {
     const propertyPath = `${boundedContextName}/${moduleName}.${String(raw.name)}`;
@@ -368,7 +371,7 @@ function validateAndNormalizePropertyFlags(
     // `*.field-schema.ts` file — the runtime `createOnly` guard along with
     // it. Either shape leaves the module broken independent of `createOnly`,
     // so this gate does not try to detect it.
-    if (raw.createOnly === true && !excluded.includes('upsert')) {
+    if (raw.createOnly === true && !isExcludedFromEveryLayer(excluded, 'upsert')) {
       throw new Error(
         `YAML schema error in "${yamlPath}": aggregate "${aggregateName}" property "${propertyPath}" ` +
           `declares "createOnly" but does not exclude "upsert" in "excludedOperations". The generated ` +
@@ -706,7 +709,7 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
     applyPropertyDefaults(schema.aggregateProperties);
   }
 
-  return {
+  const withDefaults: ModuleDefinitionSchema = {
     ...schema,
     additionalApis: schema.additionalApis ?? [],
     excludedFiles: schema.excludedFiles ?? [],
@@ -724,6 +727,15 @@ function addDefaults(schema: ModuleDefinitionSchema): ModuleDefinitionSchema {
       gender: schema.front?.gender ?? GENDER.MASCULINE,
     },
   };
+
+  // Nothing is stored: readers resolve from the declared list. Resolving here
+  // makes a malformed declaration fail at load.
+  resolveExcludedOperations(
+    schema.excludedOperations,
+    `${schema.boundedContextName}/${schema.moduleName}`,
+  );
+
+  return withDefaults;
 }
 
 function stripPropertyDefaults(properties: Property[]): void {

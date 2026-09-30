@@ -1,0 +1,56 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam
+*/
+export const boundedContexts = [
+  {
+    id      : '43bf8c22-0049-5919-8a79-cc76f87691be',
+    name    : 'Iam',
+    root    : 'iam',
+    sort    : 0,
+    isActive: true,
+  },
+];
+
+export const permissions = [
+  { id: '61a21938-be3f-5fb3-85ce-a97df7f7956c',  name: 'iam.access', boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be', roleIds: []},
+
+  /* #region iam.baselineDialog */
+  {
+    id: '60ffbcd3-5d0e-5265-9b12-e0f131d944c7',
+    name: 'iam.baselineDialog.access',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'd7485b95-f8b1-5e45-ad98-381615defaa6',
+    name: 'iam.baselineDialog.get',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '8db6158e-0ce5-50c0-b86d-fadd49f8bd95',
+    name: 'iam.baselineDialog.create',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '06dc0b73-7162-5bf9-9923-d7a6221bde5d',
+    name: 'iam.baselineDialog.update',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: 'ce0339fa-d092-5734-bd53-71fa5a8eaedb',
+    name: 'iam.baselineDialog.upsert',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  {
+    id: '171d2441-e8bd-59da-a7d9-15045c3ee9c4',
+    name: 'iam.baselineDialog.delete',
+    boundedContextId: '43bf8c22-0049-5919-8a79-cc76f87691be',
+    roleIds: [],
+  },
+  /* #endregion iam.baselineDialog */
+];

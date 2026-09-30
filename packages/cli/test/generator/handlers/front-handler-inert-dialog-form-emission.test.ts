@@ -88,6 +88,31 @@ describe('inert dialog (follow-up #7) — *-form.component.ts file-tree emission
     expect(fs.existsSync(formFilePath())).to.equal(false);
   });
 
+  // add-excluded-operation-layers: only the `ui` layer decides whether the dialog can be opened.
+  it('dialog mode + create excluded from [api, ui] AND updateById excluded: does NOT write <mod>-form.component.ts, and the features barrel does not export it', async () => {
+    const schema = makeSchema({
+      excludedOperations: [{ layers: ['api', 'ui'], operation: 'create' }, 'updateById'],
+    });
+    await generateModuleFiles(buildCtx(schema), makeResult());
+
+    expect(fs.existsSync(formFilePath())).to.equal(false);
+    expect(fs.readFileSync(path.join(path.dirname(formFilePath()), 'index.ts'), 'utf8')).to.not.contain(
+      'label-form.component',
+    );
+  });
+
+  it('dialog mode + create excluded from [api] only AND updateById excluded: STILL writes <mod>-form.component.ts and exports it', async () => {
+    const schema = makeSchema({
+      excludedOperations: [{ layers: ['api'], operation: 'create' }, 'updateById'],
+    });
+    await generateModuleFiles(buildCtx(schema), makeResult());
+
+    expect(fs.existsSync(formFilePath())).to.equal(true);
+    expect(fs.readFileSync(path.join(path.dirname(formFilePath()), 'index.ts'), 'utf8')).to.contain(
+      'label-form.component',
+    );
+  });
+
   it('(complementary) dialog mode + create allowed: STILL writes <mod>-form.component.ts', async () => {
     const schema = makeSchema({ excludedOperations: ['updateById'] });
     await generateModuleFiles(buildCtx(schema), makeResult());

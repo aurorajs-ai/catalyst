@@ -1,0 +1,117 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+// 1 - export DTOs
+export { IamBaselineDialogDto } from './dto/iam-baseline-dialog.dto.js';
+export { IamCreateBaselineDialogDto } from './dto/iam-create-baseline-dialog.dto.js';
+export { IamUpdateBaselineDialogByIdDto } from './dto/iam-update-baseline-dialog-by-id.dto.js';
+export { IamUpdateBaselineDialogsDto } from './dto/iam-update-baseline-dialogs.dto.js';
+
+// 2 - export controllers
+export {
+      IamCreateBaselineDialogsController,
+      IamPaginateBaselineDialogsController,
+      IamGetBaselineDialogsController,
+      IamGetRawBaselineDialogsController,
+      IamFindBaselineDialogByIdController,
+      IamFindBaselineDialogController,
+      IamUpdateBaselineDialogByIdController,
+      IamUpdateBaselineDialogsController,
+      IamUpsertBaselineDialogController,
+      IamDeleteBaselineDialogByIdController,
+      IamDeleteBaselineDialogsController,
+      IamCountBaselineDialogController,
+      IamSumBaselineDialogController,
+      IamMaxBaselineDialogController,
+      IamMinBaselineDialogController,
+    };
+
+// 3 - export resolvers
+export {
+      IamCreateBaselineDialogsResolver,
+      IamPaginateBaselineDialogsResolver,
+      IamGetBaselineDialogsResolver,
+      IamGetRawBaselineDialogsResolver,
+      IamFindBaselineDialogByIdResolver,
+      IamFindBaselineDialogResolver,
+      IamUpdateBaselineDialogByIdResolver,
+      IamUpdateBaselineDialogsResolver,
+      IamUpsertBaselineDialogResolver,
+      IamDeleteBaselineDialogByIdResolver,
+      IamDeleteBaselineDialogsResolver,
+      IamCountBaselineDialogResolver,
+      IamSumBaselineDialogResolver,
+      IamMaxBaselineDialogResolver,
+      IamMinBaselineDialogResolver,
+    };
+
+// 4 - import controllers
+import { IamCreateBaselineDialogsController } from './controllers/iam-create-baseline-dialogs.controller.js';
+import { IamPaginateBaselineDialogsController } from './controllers/iam-paginate-baseline-dialogs.controller.js';
+import { IamGetBaselineDialogsController } from './controllers/iam-get-baseline-dialogs.controller.js';
+import { IamGetRawBaselineDialogsController } from './controllers/iam-get-raw-baseline-dialogs.controller.js';
+import { IamFindBaselineDialogByIdController } from './controllers/iam-find-baseline-dialog-by-id.controller.js';
+import { IamFindBaselineDialogController } from './controllers/iam-find-baseline-dialog.controller.js';
+import { IamUpdateBaselineDialogByIdController } from './controllers/iam-update-baseline-dialog-by-id.controller.js';
+import { IamUpdateBaselineDialogsController } from './controllers/iam-update-baseline-dialogs.controller.js';
+import { IamUpsertBaselineDialogController } from './controllers/iam-upsert-baseline-dialog.controller.js';
+import { IamDeleteBaselineDialogByIdController } from './controllers/iam-delete-baseline-dialog-by-id.controller.js';
+import { IamDeleteBaselineDialogsController } from './controllers/iam-delete-baseline-dialogs.controller.js';
+import { IamCountBaselineDialogController } from './controllers/iam-count-baseline-dialog.controller.js';
+import { IamSumBaselineDialogController } from './controllers/iam-sum-baseline-dialog.controller.js';
+import { IamMaxBaselineDialogController } from './controllers/iam-max-baseline-dialog.controller.js';
+import { IamMinBaselineDialogController } from './controllers/iam-min-baseline-dialog.controller.js';
+
+// 5 - import resolvers
+import { IamCreateBaselineDialogsResolver } from './resolvers/iam-create-baseline-dialogs.resolver.js';
+import { IamPaginateBaselineDialogsResolver } from './resolvers/iam-paginate-baseline-dialogs.resolver.js';
+import { IamGetBaselineDialogsResolver } from './resolvers/iam-get-baseline-dialogs.resolver.js';
+import { IamGetRawBaselineDialogsResolver } from './resolvers/iam-get-raw-baseline-dialogs.resolver.js';
+import { IamFindBaselineDialogByIdResolver } from './resolvers/iam-find-baseline-dialog-by-id.resolver.js';
+import { IamFindBaselineDialogResolver } from './resolvers/iam-find-baseline-dialog.resolver.js';
+import { IamUpdateBaselineDialogByIdResolver } from './resolvers/iam-update-baseline-dialog-by-id.resolver.js';
+import { IamUpdateBaselineDialogsResolver } from './resolvers/iam-update-baseline-dialogs.resolver.js';
+import { IamUpsertBaselineDialogResolver } from './resolvers/iam-upsert-baseline-dialog.resolver.js';
+import { IamDeleteBaselineDialogByIdResolver } from './resolvers/iam-delete-baseline-dialog-by-id.resolver.js';
+import { IamDeleteBaselineDialogsResolver } from './resolvers/iam-delete-baseline-dialogs.resolver.js';
+import { IamCountBaselineDialogResolver } from './resolvers/iam-count-baseline-dialog.resolver.js';
+import { IamSumBaselineDialogResolver } from './resolvers/iam-sum-baseline-dialog.resolver.js';
+import { IamMaxBaselineDialogResolver } from './resolvers/iam-max-baseline-dialog.resolver.js';
+import { IamMinBaselineDialogResolver } from './resolvers/iam-min-baseline-dialog.resolver.js';
+
+export const IamBaselineDialogApiControllers = [
+        IamCreateBaselineDialogsController,
+      IamPaginateBaselineDialogsController,
+      IamGetBaselineDialogsController,
+      IamGetRawBaselineDialogsController,
+      IamFindBaselineDialogByIdController,
+      IamFindBaselineDialogController,
+      IamUpdateBaselineDialogByIdController,
+      IamUpdateBaselineDialogsController,
+      IamUpsertBaselineDialogController,
+      IamDeleteBaselineDialogByIdController,
+      IamDeleteBaselineDialogsController,
+      IamCountBaselineDialogController,
+      IamSumBaselineDialogController,
+      IamMaxBaselineDialogController,
+      IamMinBaselineDialogController,
+    ];
+
+export const IamBaselineDialogApiResolvers = [
+      IamCreateBaselineDialogsResolver,
+      IamPaginateBaselineDialogsResolver,
+      IamGetBaselineDialogsResolver,
+      IamGetRawBaselineDialogsResolver,
+      IamFindBaselineDialogByIdResolver,
+      IamFindBaselineDialogResolver,
+      IamUpdateBaselineDialogByIdResolver,
+      IamUpdateBaselineDialogsResolver,
+      IamUpsertBaselineDialogResolver,
+      IamDeleteBaselineDialogByIdResolver,
+      IamDeleteBaselineDialogsResolver,
+      IamCountBaselineDialogResolver,
+      IamSumBaselineDialogResolver,
+      IamMaxBaselineDialogResolver,
+      IamMinBaselineDialogResolver,
+    ];

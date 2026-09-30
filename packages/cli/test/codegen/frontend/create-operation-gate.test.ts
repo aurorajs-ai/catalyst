@@ -50,7 +50,7 @@ function buildTemplateData(schema: ModuleDefinitionSchema): Record<string, unkno
 
 function withExcludedOperations(
   schema: ModuleDefinitionSchema,
-  excludedOperations: string[],
+  excludedOperations: NonNullable<ModuleDefinitionSchema['excludedOperations']>,
 ): ModuleDefinitionSchema {
   return { ...schema, excludedOperations };
 }
@@ -132,6 +132,57 @@ describe('frontend codegen — create-operation gate', () => {
         const out = render(TEMPLATE_LIST, buildTemplateData(schema));
 
         expect(out).to.include('routerLink="new"');
+      });
+    });
+  });
+
+  // add-excluded-operation-layers: the New affordance belongs to the `ui` layer.
+  describe('layer-qualified create exclusion', () => {
+    it('(g) create excluded from [api, ui]: no routerLink="new" anchor (view mode), table and toolbar untouched', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(loadSchema('iam', 'account-delete-excluded'), [
+          { layers: ['api', 'ui'], operation: 'create' },
+        ]);
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.not.include('routerLink="new"');
+        expect(out).to.include('au-data-table');
+      });
+    });
+
+    it('(h) create excluded from [api, ui]: no New button nor onNew() handler (dialog mode), dialog shell and edit intact', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(loadSchema('iam', 'account-dialog-delete-excluded'), [
+          { layers: ['api', 'ui'], operation: 'create' },
+        ]);
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.not.include('onNew()');
+        expect(out).to.include('hlm-dialog');
+        expect(out).to.include('onEdit(');
+        expect(out).to.include('onDialogSave(');
+      });
+    });
+
+    it('(i) create excluded from [api] only: the New anchor is still emitted (view mode)', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(loadSchema('iam', 'account-delete-excluded'), [
+          { layers: ['api'], operation: 'create' },
+        ]);
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('routerLink="new"');
+      });
+    });
+
+    it('(j) create excluded from [api] only: the New button and onNew() are still emitted (dialog mode)', () => {
+      withFixturesCwd(() => {
+        const schema = withExcludedOperations(loadSchema('iam', 'account-dialog-delete-excluded'), [
+          { layers: ['api'], operation: 'create' },
+        ]);
+        const out = render(TEMPLATE_LIST, buildTemplateData(schema));
+
+        expect(out).to.include('onNew()');
       });
     });
   });

@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { Pagination } from '@api/graphql.js';
+import { IamPaginateBaselineDialogsHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamPaginateBaselineDialogsResolver
+{
+  constructor(
+    private readonly handler: IamPaginateBaselineDialogsHandler,
+  ) {}
+
+  @Query('iamPaginateBaselineDialogs')
+    async main(
+        @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+      ): Promise<Pagination>
+  {
+    return await this.handler.main(
+            queryStatement,
+      constraint,
+      {
+        timezone,
+              },
+    );
+  }
+}

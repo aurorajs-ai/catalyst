@@ -22,6 +22,7 @@ import {
   hasI18nProperties,
   isAllowFile,
   isFormComponentEmitted,
+  isOperationExcluded,
   singleLine,
   uuid,
 } from '../../../src/generator/domain/property-filters.js';
@@ -653,6 +654,89 @@ describe('property-filters', () => {
     });
   });
 
+  describe('isOperationExcluded (add-excluded-operation-layers)', () => {
+    describe('with a layer', () => {
+      it('answers true for every layer the operation has when it is a plain string', () => {
+        const schema = { excludedOperations: ['create'] };
+
+        expect(isOperationExcluded(schema, 'create', 'api')).to.be.true;
+        expect(isOperationExcluded(schema, 'create', 'app')).to.be.true;
+        expect(isOperationExcluded(schema, 'create', 'ui')).to.be.true;
+      });
+
+      it('answers true only for the layers a qualified entry lists', () => {
+        const schema = { excludedOperations: [{ layers: ['api', 'ui'] as ('api' | 'ui')[], operation: 'create' }] };
+
+        expect(isOperationExcluded(schema, 'create', 'api')).to.be.true;
+        expect(isOperationExcluded(schema, 'create', 'ui')).to.be.true;
+        expect(isOperationExcluded(schema, 'create', 'app')).to.be.false;
+      });
+
+      it('answers false for an operation the schema does not list', () => {
+        expect(isOperationExcluded({ excludedOperations: ['create'] }, 'updateById', 'ui')).to.be.false;
+        expect(isOperationExcluded({}, 'create', 'ui')).to.be.false;
+      });
+
+      it('answers false for a layer the plain-string operation does not have', () => {
+        expect(isOperationExcluded({ excludedOperations: ['count'] }, 'count', 'ui')).to.be.false;
+      });
+
+      it('follows a swapped declared list on a copy of the schema', () => {
+        const schema = { excludedOperations: ['create'] };
+        const copy = { ...schema, excludedOperations: [{ layers: ['app' as const], operation: 'create' }] };
+
+        expect(isOperationExcluded(copy, 'create', 'app')).to.be.true;
+        expect(isOperationExcluded(copy, 'create', 'ui')).to.be.false;
+      });
+    });
+
+    describe('without a layer (excluded from every layer the operation has)', () => {
+      it('answers true for a plain string', () => {
+        expect(isOperationExcluded({ excludedOperations: ['create'] }, 'create')).to.be.true;
+      });
+
+      it('answers false when a qualified entry leaves a layer emitted', () => {
+        const schema = { excludedOperations: [{ layers: ['api', 'ui'] as ('api' | 'ui')[], operation: 'create' }] };
+
+        expect(isOperationExcluded(schema, 'create')).to.be.false;
+      });
+
+      it('answers true when a qualified entry lists every layer', () => {
+        const schema = {
+          excludedOperations: [{ layers: ['api', 'app', 'ui'] as ('api' | 'app' | 'ui')[], operation: 'create' }],
+        };
+
+        expect(isOperationExcluded(schema, 'create')).to.be.true;
+      });
+
+      it('answers true when two entries together cover every layer', () => {
+        const schema = {
+          excludedOperations: [
+            { layers: ['api'] as 'api'[], operation: 'upsert' },
+            { layers: ['app'] as 'app'[], operation: 'upsert' },
+          ],
+        };
+
+        expect(isOperationExcluded(schema, 'upsert')).to.be.true;
+      });
+
+      it('answers true for a frontend-only operation whose only layer is excluded', () => {
+        const schema = { excludedOperations: [{ layers: ['ui'] as 'ui'[], operation: 'updateById' }] };
+
+        expect(isOperationExcluded(schema, 'updateById')).to.be.true;
+      });
+
+      it('answers true for a plain operation that has no generated layer, as it always did', () => {
+        expect(isOperationExcluded({ excludedOperations: ['find'] }, 'find')).to.be.true;
+      });
+
+      it('answers false for an operation the schema does not list', () => {
+        expect(isOperationExcluded({ excludedOperations: ['create'] }, 'delete')).to.be.false;
+        expect(isOperationExcluded({}, 'create')).to.be.false;
+      });
+    });
+  });
+
   // harden-generator-emission-contract, section 5 follow-up #7 amendment:
   // the ONE shared predicate both `front.handler.ts` (file emitter) and
   // `features/index.ts.eta` (barrel) must consume, so the two can no longer
@@ -708,6 +792,26 @@ describe('property-filters', () => {
         isFormComponentEmitted({
           excludedOperations: ['create', 'updateById'],
           moduleName: 'access-token',
+        }),
+      ).to.be.true;
+    });
+
+    it('returns false in dialog mode when create is excluded from the ui layer and updateById is excluded', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: [{ layers: ['api', 'ui'], operation: 'create' }, 'updateById'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'user',
+        }),
+      ).to.be.false;
+    });
+
+    it('returns true in dialog mode when create keeps its ui layer, whatever else is excluded', () => {
+      expect(
+        isFormComponentEmitted({
+          excludedOperations: [{ layers: ['api', 'app'], operation: 'create' }, 'updateById'],
+          front: { detailMode: 'dialog' },
+          moduleName: 'user',
         }),
       ).to.be.true;
     });
