@@ -3267,4 +3267,21 @@ describe('buildHookRunners — the hook subprocess environment', () => {
 
     assert.equal(seen[0].BACKLOG_DISPATCH_ACTIVE, '1');
   });
+
+  // The hook writes a JSON envelope; the worker prompt must receive the plain markdown inside it.
+  it('runInjectPromptContext returns the envelope additionalContext, not the raw JSON', () => {
+    const context = '---\n# El prompt nombra la tarea T-1\n---\n';
+    const envelope = JSON.stringify({
+      hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: context, sessionTitle: 'T-1' },
+    });
+    const runners = buildHookRunners('/repo', '/slots/dispatch-a', MAIN_CHECKOUT, () => envelope);
+
+    assert.equal(runners.runInjectPromptContext('T-1'), context);
+  });
+
+  it('runInjectPromptContext returns an empty string when the hook wrote nothing', () => {
+    const runners = buildHookRunners('/repo', '/slots/dispatch-a', MAIN_CHECKOUT, () => '');
+
+    assert.equal(runners.runInjectPromptContext('nothing relevant'), '');
+  });
 });

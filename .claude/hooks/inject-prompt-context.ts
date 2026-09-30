@@ -14,8 +14,8 @@
  *     block emits nothing instead of dereferencing `undefined.byId` and crashing.
  *   - If the repo root cannot be located, injection is skipped entirely.
  *   - The whole `main()` body runs inside a try/catch whose handler is exit(0),
- *     so any unexpected throw still leaves the prompt unblocked (after emitting
- *     whatever was already written).
+ *     so any unexpected throw still leaves the prompt unblocked (stdout is
+ *     written once, at the very end, so a throw leaves it empty).
  *   - `isInvokedDirectly()` (below `main()`) resolves this file's real path
  *     against the process entrypoint before running `main()` at all. If that
  *     resolution fails (`realpathSync` throws), the guard returns `false` and
@@ -28,8 +28,12 @@
  *     the guard, not open.
  *
  * Hook contract: reads JSON from stdin (Claude Code provides
- * `{ prompt, cwd, ... }`), writes context text to stdout (anything written
- * gets injected before the user prompt).
+ * `{ prompt, cwd, ... }`), writes ONE JSON object to stdout:
+ * `{ hookSpecificOutput: { hookEventName, additionalContext, sessionTitle? } }`.
+ * `additionalContext` carries the concatenated BR/HR/task/skill blocks (injected
+ * before the user prompt); `sessionTitle` is the verified task id, present only
+ * when the prompt names an existing task. Nothing is written when there is
+ * neither context nor a title.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
@@ -169,8 +173,8 @@ function main(): void {
   try {
     runInjection();
   } catch {
-    // Any unexpected throw must not lose the prompt. Whatever was already
-    // written to stdout stays; we simply exit cleanly.
+    // Any unexpected throw must not lose the prompt. Nothing has been written
+    // yet (stdout is emitted once, at the end); we simply exit cleanly.
     process.exit(0);
   }
 }
@@ -234,35 +238,47 @@ function runInjection(): void {
   // BR block first — its bytes are PRESERVED exactly (the regression baseline).
   // `null` means "BR produced nothing" (index missing, malformed, or no matching
   // rules), which is the case today since the BR catalog is empty.
+  const blocks: string[] = [];
   const businessRulesOutput = buildBusinessRulesBlock(repoRoot, promptLower);
-  if (businessRulesOutput !== null) {
-    process.stdout.write(businessRulesOutput);
-  }
+  if (businessRulesOutput !== null) blocks.push(businessRulesOutput);
 
   // HR block second — a SEPARATE labeled block with CONSTRAINT framing. Degrades
   // to `null` (writes nothing) when the HR index is absent/malformed/irrelevant,
   // so the combined stdout stays byte-identical to the BR-only baseline.
   const harnessRulesOutput = buildHarnessRulesBlock(repoRoot, promptLower);
-  if (harnessRulesOutput !== null) {
-    process.stdout.write(harnessRulesOutput);
-  }
+  if (harnessRulesOutput !== null) blocks.push(harnessRulesOutput);
 
   // Task block third, BEFORE the skill block (design.md — Hook extension: "the block is emitted
   // before the skill block, which the existing spec pins as last"). States the fact only — the
   // intent judgment (work it vs ask about it) stays with the orchestrator's Task Gate.
+  // The verified task id doubles as the session title (same id, one source).
   const taskOutput = buildTaskBlock(resolveBoardRoot(repoRoot), promptLower);
-  if (taskOutput !== null) {
-    process.stdout.write(taskOutput);
-  }
+  if (taskOutput !== null) blocks.push(taskOutput.block);
 
   // Skills block fourth and LAST (spec: "The skill block is emitted last"). No
   // missing-index stderr notice here (unlike HR, D7): an absent skill index is
   // the expected state on a fresh clone before the first SessionStart, not a
   // degraded enforcement posture worth flagging.
   const skillPointersOutput = buildSkillPointersBlock(repoRoot, promptLower);
-  if (skillPointersOutput !== null) {
-    process.stdout.write(skillPointersOutput);
-  }
+  if (skillPointersOutput !== null) blocks.push(skillPointersOutput);
+
+  const output = buildHookOutput(blocks.join(''), taskOutput?.taskId ?? null);
+  if (output !== null) process.stdout.write(output);
+}
+
+/**
+ * Serializes the hook's single stdout payload. Plain text and JSON cannot share stdout, so the
+ * context travels in `additionalContext`. `null` (write nothing) when there is neither context
+ * nor a title — the empty-stdout behavior of a prompt that matches nothing.
+ */
+export function buildHookOutput(context: string, sessionTitle: string | null): string | null {
+  if (context === '' && sessionTitle === null) return null;
+  const hookSpecificOutput: Record<string, string> = {
+    hookEventName: 'UserPromptSubmit',
+    additionalContext: context,
+  };
+  if (sessionTitle !== null) hookSpecificOutput.sessionTitle = sessionTitle;
+  return JSON.stringify({ hookSpecificOutput });
 }
 
 /**
@@ -430,11 +446,18 @@ export function isDispatchedRun(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.BACKLOG_DISPATCH_ACTIVE === '1';
 }
 
+/** The task block plus the verified id it was built for (also used as the session title). */
+export interface TaskBlockResult {
+  block: string;
+  taskId: string;
+}
+
 /**
  * Builds the third labeled block: the task the prompt names, verified against the real board.
  * Implements `specs/backlog-task-lifecycle/spec.md` — "Entrada-de-prompt gate" (the MECHANICAL
  * half only: match, verify, attach; the intent judgment — work it vs ask about it — stays with
- * the orchestrator's Task Gate). Fails open (`null`) on every path: no `task_prefix` to read, no
+ * the orchestrator's Task Gate). Returns the block together with the verified `taskId`, so the
+ * caller never re-derives the id. Fails open (`null`) on every path: no `task_prefix` to read, no
  * match in the prompt, the task absent, or a CLI failure/timeout.
  */
 export function buildTaskBlock(
@@ -442,7 +465,7 @@ export function buildTaskBlock(
   promptLower: string,
   viewTask: TaskViewRunner = runBacklogTaskView,
   dispatched: boolean = isDispatchedRun(),
-): string | null {
+): TaskBlockResult | null {
   const prefix = readTaskPrefix(boardRoot);
   if (!prefix) return null;
 
@@ -477,7 +500,7 @@ export function buildTaskBlock(
       : `Hecho verificado: ${taskId} existe en el tablero. Si el prompt expresa intención de trabajarla (no solo una pregunta), sigue la Task Gate (ZEROTH gate) del CLAUDE.md raíz.`,
   );
 
-  return lines.join('\n') + '\n';
+  return { block: lines.join('\n') + '\n', taskId };
 }
 
 /**
