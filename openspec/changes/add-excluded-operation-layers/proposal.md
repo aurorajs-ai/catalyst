@@ -6,7 +6,7 @@
 
 - `excludedOperations` accepts, next to the plain string, a layer-qualified entry: `{ operation: <op>, layers: [api | app | ui, ...] }`. A plain string keeps its current meaning: every layer the operation has.
 - Three layers: `api` (the `@api` controller and resolver files of the operation, and every emission gated by them — barrel entries, the SDL mutation field), `app` (the `@app` handler AND service), `ui` (frontend route, New button, mutation document, detail-config mutation object, resolver options, dialog wiring).
-- The loader normalizes every entry once into a per-operation set of excluded layers. The exclusion helpers answer per layer; the frontend gates ask for `ui`, the path filter decides `api` vs `app` from the path prefix.
+- The loader validates the declaration at load. Every reader resolves the declared list through one pure function into a per-operation set of excluded layers, and nothing derived is stored on the schema. The exclusion helpers answer per layer; the frontend gates ask for `ui`, the path filter decides `api` vs `app` from the path prefix.
 - A layer the operation does not have, an unknown layer name, or a malformed entry is a load-time error naming the module, the entry and the supported layers.
 - The existing guards (`getRaw` on masked or tenant modules, `upsert` on tenant or `createOnly` modules, the frontend operation-name collision check) keep requiring the FULL exclusion of the operation.
 - The official grammar grows a version: `aurora-2.1.json` in the external `aurora-json-schema` repository, with positive and negative fixtures and the catalog entry. Publishing to SchemaStore stays a human step.
@@ -22,7 +22,7 @@ None.
 
 ### Modified Capabilities
 
-- `module-generation-cli`: the `excludedOperations` grammar gains the layer-qualified entry, its load-time normalization and validation, the byte-identical guarantee for plain strings, and the `aurora-2.1` grammar version.
+- `module-generation-cli`: the `excludedOperations` grammar gains the layer-qualified entry, its load-time validation and single resolution function, the byte-identical guarantee for plain strings, and the `aurora-2.1` grammar version.
 - `backend-module-generator`: a layer-qualified exclusion splits `@api` from `@app` emission; operation-exclusion guards keep demanding full exclusion.
 - `frontend-graphql-documents`: the frontend gates of "Frontend emission respects `excludedOperations` end-to-end" read the `ui` layer, and the collision guard keeps filtering only fully excluded operations.
 - `create-only-property-semantics`: the `createOnly` ⇒ `upsert` guard is satisfied only by a full exclusion of `upsert`.
