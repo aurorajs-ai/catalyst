@@ -4,7 +4,7 @@ title: Crear el desglose de impuestos por tipo de la factura
 status: In Progress
 assignee: []
 created_date: '2026-09-18 16:18'
-updated_date: '2026-09-30 07:25'
+updated_date: '2026-09-30 07:42'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -48,10 +48,10 @@ Files to touch:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El módulo tiene relación many-to-one con la cabecera, y taxId many-to-one al catálogo de impuestos que puede quedar vacío cuando el impuesto leído no casa
-- [ ] #2 Cada fila guarda percentage, base, amount (cuota) y label (texto que imprime la factura), sin depender de la FK al catálogo; no hay ningún campo de deducibilidad
-- [ ] #3 La cabecera declara la relación one-to-many hacia el desglose
-- [ ] #4 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
+- [x] #1 El módulo tiene relación many-to-one con la cabecera, y taxId many-to-one al catálogo de impuestos que puede quedar vacío cuando el impuesto leído no casa
+- [x] #2 Cada fila guarda percentage, base, amount (cuota) y label (texto que imprime la factura), sin depender de la FK al catálogo; no hay ningún campo de deducibilidad
+- [x] #3 La cabecera declara la relación one-to-many hacia el desglose
+- [x] #4 catalyst generate emite backend y frontend sin ficheros .origin pendientes, y pnpm db:check pasa
 <!-- AC:END -->
 
 ## Definition of Done
@@ -61,3 +61,15 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Módulo purchase-invoice-tax-breakdown generado con el CLI, copiando la forma de purchase-invoice-position-tax más el campo base.
+- AC1: purchase-invoice-tax-breakdown.aurora.yaml:30-41 (purchaseInvoiceHeaderId, many-to-one, nullable: false) y :44-57 (taxId, many-to-one a FiscalTax, nullable: true); migration.sql: purchase_invoice_header_id uuid NOT NULL, tax_id uuid.
+- AC2: YAML :60-89 con label varchar(128), percentage numeric(5,2), base numeric(12,2) y amount numeric(12,2), todos independientes de taxId; sin campo de deducibilidad.
+- AC3: purchase-invoice-header.aurora.yaml:305-317 declara taxBreakdowns one-to-many.
+- AC4: catalyst generate back y front sin .origin pendientes (los 4 .origin se rechazaron porque solo quitaban personalizaciones); pnpm db:check: Sin drift. Migración 20260930072849_add-purchase-invoice-tax-breakdown.
+Espejo del packager regenerado con publish.mjs. Tipos de backend y frontend sin errores. El comando de test declarado no encuentra ficheros: el módulo es generado y no tiene specs. El spec 'exactly five aggregates declare a masked property' falla igual en main (agregados del BC fixture); fuera de alcance.
+Verificación: judgment-day con dos jueces (hay migración): 1 WARNING real (espejo) y 1 SUGGESTION (comentario), corregidos; re-juicio aprobado. /code-review medium sin hallazgos.
+<!-- SECTION:NOTES:END -->
