@@ -6,6 +6,7 @@ import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-p
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
 import { BusinessPartnerPortalPurchaseInvoicePositionFieldSchema } from '@app/business-partner-portal/purchase-invoice-position/domain/index.js';
+import { BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema } from '@app/business-partner-portal/purchase-invoice-tax-breakdown/domain/index.js';
 import { BusinessPartnerPortalSupplierDocumentFieldSchema } from '@app/business-partner-portal/supplier-document/domain/index.js';
 import { FiscalPositionFieldSchema } from '@app/fiscal/position/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
@@ -246,6 +247,12 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     type: 'relation',
     cardinality: 'many',
     target: () => BusinessPartnerPortalPurchaseInvoicePositionFieldSchema,
+  },
+  {
+    name: 'taxBreakdowns',
+    type: 'relation',
+    cardinality: 'many',
+    target: () => BusinessPartnerPortalPurchaseInvoiceTaxBreakdownFieldSchema,
   },
   {
     name: 'supplierDocument',

@@ -302,6 +302,19 @@ aggregateProperties:
       avoidConstraint: true
     description: |
       One-to-many relationship with purchase invoice positions. Each invoice contains one or more positions representing products, services, or expenses received from the supplier. NULL or empty is invalid for a complete invoice (at least one position is required). Positions contain detailed information about quantities, prices, taxes, and expense categories. Used to calculate invoice totals and provide itemized expense tracking.
+  - name: taxBreakdowns
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: taxBreakdown
+      aggregateName: BusinessPartnerPortalPurchaseInvoiceTaxBreakdown
+      modulePath: business-partner-portal/purchase-invoice-tax-breakdown
+      key: purchaseInvoiceHeaderId
+      field: purchaseInvoiceHeader
+      avoidConstraint: true
+    description: |
+      One-to-many relationship with the tax breakdown of the invoice: one row per tax of the tax table printed on the paper invoice (rate, taxable base, tax amount). Independent of the taxes of each position. NULL or empty when the invoice shows no tax table or the extraction does not detect it.
   - name: supplierDocument
     type: relationship
     nullable: true
