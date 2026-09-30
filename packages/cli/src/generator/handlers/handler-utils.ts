@@ -11,6 +11,7 @@ import type {
 import type { FileLogger, GenerateOptions } from '../engine/file-manager.js';
 
 import { GENDER, PROPERTY_TYPE, RELATIONSHIP_TYPE } from '../domain/config.js';
+import { excludedLayersOf } from '../domain/excluded-operations.js';
 import { hasI18nProperties } from '../domain/property-filters.js';
 import { WidgetType } from '../domain/widget-type.js';
 
@@ -71,7 +72,7 @@ export function buildOptions(
   return {
     boundedContextName: schema.boundedContextName,
     excludedFiles: schema.excludedFiles,
-    excludedOperations: schema.excludedOperations,
+    excludedOperations: excludedLayersOf(schema),
     force: ctx.flags.force,
     lockFiles: ctx.lockFiles,
     moduleName: schema.moduleName,

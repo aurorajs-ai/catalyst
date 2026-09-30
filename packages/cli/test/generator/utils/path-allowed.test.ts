@@ -5,7 +5,71 @@ import {
   isPathAllowedByExclusions,
 } from '../../../src/generator/utils/path-allowed.js';
 
+const API_CREATE_PATHS = [
+  'src/@api/iam/user/controllers/iam-create-user.controller.ts',
+  'src/@api/iam/user/controllers/iam-create-user.controller.spec.ts',
+  'src/@api/iam/user/resolvers/iam-create-user.resolver.ts',
+  'src/@api/iam/user/resolvers/iam-create-user.resolver.spec.ts',
+];
+
+const APP_CREATE_PATHS = [
+  'src/@app/iam/user/application/create/iam-create-user.handler.ts',
+  'src/@app/iam/user/application/create/iam-create-user.handler.spec.ts',
+  'src/@app/iam/user/application/create/iam-create-user.service.ts',
+  'src/@app/iam/user/application/create/iam-create-user.service.spec.ts',
+];
+
+function pathAllowedByExclusions(layers: Record<string, ('api' | 'app' | 'ui')[]>, filePath: string): boolean {
+  return isPathAllowedByExclusions(undefined, layers, 'iam', 'user', 'users', 'create', ...filePath.split('/'));
+}
+
+function filePathAllowed(layers: Record<string, ('api' | 'app' | 'ui')[]>, filePath: string): boolean {
+  return isFilePathAllowed(filePath, [], layers, 'iam', 'user', 'users');
+}
+
 describe('path-allowed', () => {
+  describe('layer-qualified exclusion (add-excluded-operation-layers)', () => {
+    const readers = { isFilePathAllowed: filePathAllowed, isPathAllowedByExclusions: pathAllowedByExclusions };
+
+    for (const [readerName, isAllowed] of Object.entries(readers)) {
+      describe(readerName, () => {
+        it('with create excluded from [api, ui], rejects the @api create controller and resolver paths and their specs', () => {
+          for (const filePath of API_CREATE_PATHS) {
+            expect(isAllowed({ create: ['api', 'ui'] }, filePath), filePath).to.be.false;
+          }
+        });
+
+        it('with create excluded from [api, ui], still allows the @app create handler and service paths and their specs', () => {
+          for (const filePath of APP_CREATE_PATHS) {
+            expect(isAllowed({ create: ['api', 'ui'] }, filePath), filePath).to.be.true;
+          }
+        });
+
+        it('with create excluded from [app], rejects the @app paths and allows the @api paths', () => {
+          for (const filePath of APP_CREATE_PATHS) {
+            expect(isAllowed({ create: ['app'] }, filePath), filePath).to.be.false;
+          }
+
+          for (const filePath of API_CREATE_PATHS) {
+            expect(isAllowed({ create: ['app'] }, filePath), filePath).to.be.true;
+          }
+        });
+
+        it('with create excluded from every layer, rejects the @api and the @app paths', () => {
+          for (const filePath of [...API_CREATE_PATHS, ...APP_CREATE_PATHS]) {
+            expect(isAllowed({ create: ['api', 'app', 'ui'] }, filePath), filePath).to.be.false;
+          }
+        });
+
+        it('with create excluded only from [ui], allows every backend path', () => {
+          for (const filePath of [...API_CREATE_PATHS, ...APP_CREATE_PATHS]) {
+            expect(isAllowed({ create: ['ui'] }, filePath), filePath).to.be.true;
+          }
+        });
+      });
+    }
+  });
+
   describe('isPathAllowedByExclusions', () => {
     it('returns true when no exclusions', () => {
       expect(
@@ -49,7 +113,7 @@ describe('path-allowed', () => {
       expect(
         isPathAllowedByExclusions(
           undefined,
-          ['create'],
+          { create: ['api', 'app', 'ui'] },
           'iam',
           'user',
           'users',
@@ -63,7 +127,7 @@ describe('path-allowed', () => {
       expect(
         isPathAllowedByExclusions(
           undefined,
-          ['create'],
+          { create: ['api', 'app', 'ui'] },
           'iam',
           'user',
           'users',
@@ -80,7 +144,7 @@ describe('path-allowed', () => {
         isFilePathAllowed(
           'src/@api/iam/user/controllers/test.ts',
           [],
-          [],
+          {},
           'iam',
           'user',
           'users',
@@ -93,7 +157,7 @@ describe('path-allowed', () => {
         isFilePathAllowed(
           'src/@api/iam/user/test.ts',
           ['src/@api/iam/user/test.ts'],
-          [],
+          {},
           'iam',
           'user',
           'users',
@@ -106,7 +170,7 @@ describe('path-allowed', () => {
         isFilePathAllowed(
           'some/prefix/test.ts',
           ['test.ts'],
-          [],
+          {},
           'iam',
           'user',
           'users',
@@ -119,7 +183,7 @@ describe('path-allowed', () => {
         isFilePathAllowed(
           'src/@app/iam/user/something.ts',
           ['src/@app/**'],
-          [],
+          {},
           'iam',
           'user',
           'users',
@@ -132,7 +196,7 @@ describe('path-allowed', () => {
         isFilePathAllowed(
           'src/@api/iam/user/something.ts',
           ['src/@app/**'],
-          [],
+          {},
           'iam',
           'user',
           'users',
@@ -145,7 +209,7 @@ describe('path-allowed', () => {
         isFilePathAllowed(
           'src/@api/iam/user/controllers/iam-create-user.controller.ts',
           [],
-          ['create'],
+          { create: ['api', 'app', 'ui'] },
           'iam',
           'user',
           'users',

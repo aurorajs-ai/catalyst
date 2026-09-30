@@ -57,7 +57,7 @@
       "path": "backend/src/@app/tools/state-machine-machine/domain/index.ts"
     },
     {
-      "integrity": "sha1:b21ecf391ca05f3882218a229cec2d9054afa112",
+      "integrity": "sha1:235154557eb2fdd42661d5271b2d19d6cf61c8cf",
       "path": "backend/src/@app/tools/state-machine-machine/index.ts"
     },
     {
@@ -143,6 +143,10 @@
     {
       "integrity": "sha1:b963aac37e3eb1454a0951965ccbda29f04c3bed",
       "path": "backend/src/@api/tools/state-machine-machine/resolvers/tools-update-state-machine-machine-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:72cfa0135e42eaf3b6813c11587d79ec9e0c50d9",
+      "path": "backend/src/@app/tools/state-machine-machine/application/create/tools-create-state-machine-machine.handler.ts"
     }
   ],
   "version": "0.2.0"

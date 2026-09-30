@@ -10,12 +10,12 @@
 
   // Gate for excludedOperations: 'delete' — when true, the delete button and its
   // related input/method are omitted so the component compiles without unused symbols.
-  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui');
   // judgment-day follow-up (static-graphql-documents dual review): same rationale
   // for `updateById` — the Edit button/lápiz and its input/method are omitted
   // when the aggregate excludes the update operation. Independent from
   // deleteByIdExcluded above.
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
 
   const lucideIcons = ['lucideMoreHorizontal'];
   if (!updateByIdExcluded) lucideIcons.push('lucidePencil');

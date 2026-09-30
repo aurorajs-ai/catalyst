@@ -1,0 +1,39 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamFindBaselineDialogByIdService } from '@app/iam/baseline-dialog/application/find/iam-find-baseline-dialog-by-id.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-dialog/domain/index.js';
+import { Format, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+@Injectable()
+export class IamFindBaselineDialogByIdHandler
+{
+  constructor(
+    private readonly findByIdService: IamFindBaselineDialogByIdService,
+  ) {}
+
+  @Format(IamBaselineSampleFieldSchema)
+  async main(
+            id: string,
+        constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineDialog>
+  {
+    const baselineDialog = await this.findByIdService.main(
+            id,
+            constraint,
+      handlerMeta,
+    );
+
+    if (!baselineDialog) {
+      throw new NotFoundException(
+        `IamBaselineSample with id: ${id}, not found`,
+      );
+    }
+
+    return baselineDialog;
+  }
+}

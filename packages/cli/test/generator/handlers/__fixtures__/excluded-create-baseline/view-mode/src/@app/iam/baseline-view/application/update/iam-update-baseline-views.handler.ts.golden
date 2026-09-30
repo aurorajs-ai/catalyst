@@ -1,0 +1,44 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-view.aurora.yaml
+*/
+import { IamBaselineSample, IamUpdateBaselineViewsInput } from '@api/graphql.js';
+import { IamGetBaselineViewsService } from '@app/iam/baseline-view/application/get/iam-get-baseline-views.service.js';
+import { IamUpdateBaselineViewsService } from '@app/iam/baseline-view/application/update/iam-update-baseline-views.service.js';
+import { IamBaselineSampleFieldSchema } from '@app/iam/baseline-view/domain/index.js';
+import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+
+@Injectable()
+export class IamUpdateBaselineViewsHandler
+{
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly updateService: IamUpdateBaselineViewsService,
+    private readonly getService: IamGetBaselineViewsService,
+  ) {}
+
+  @EmitEvent('iam.baselineView.updated')
+  @ApplySchema({ schema: IamBaselineSampleFieldSchema, operation: 'update' })
+  async main(
+    payload: IamUpdateBaselineViewsInput,
+        queryStatement?: QueryStatement,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<IamBaselineView[]>
+  {
+    await this.updateService.main(
+      payload,
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+
+    return await this.getService.main(
+      queryStatement,
+      constraint,
+      handlerMeta,
+    );
+  }
+}

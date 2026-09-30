@@ -1,0 +1,32 @@
+/**
+* @aurora-catalyst-generated
+* @source cliter/iam/baseline-dialog.aurora.yaml
+*/
+import { IamBaselineSample } from '@api/graphql.js';
+import { IamDeleteBaselineDialogByIdHandler } from '@app/iam/baseline-dialog/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Mutation, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+export class IamDeleteBaselineDialogByIdResolver
+{
+  constructor(
+    private readonly handler: IamDeleteBaselineDialogByIdHandler,
+  ) {}
+
+  @Mutation('iamDeleteBaselineDialogById')
+    async main(
+            @Args('id') id: string,
+        @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+          ): Promise<IamBaselineDialog>
+  {
+    return await this.handler.main(
+                  id,
+            constraint,
+      {
+        timezone,
+                      },
+    );
+  }
+}

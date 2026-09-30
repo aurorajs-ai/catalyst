@@ -84,8 +84,8 @@
      only needs the combined visibility flag, since the CONFIRM action's
      transport lives entirely in the detail component's method body. */
   const ccHasDeleteTranslation =
-    (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
-    (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
+    (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui')) ||
+    (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
 
   /* migrate-custom-field-capture-to-signal-forms: the custom-field record is
      part of the HOST's own Signal Form (design D1-D2), so a

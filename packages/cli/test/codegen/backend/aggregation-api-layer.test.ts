@@ -154,7 +154,9 @@ function makeTenantPropertyMissingCtx(schema: ModuleDefinitionSchema): Generatio
 
 // --- fixture for the validateTenantAwareNoConstraintOperationsExclusion
 // describe block (item A, extended to cover upsert alongside getRaw) ---
-function makeTenantSchemaWithExclusions(excludedOperations: string[]): ModuleDefinitionSchema {
+function makeTenantSchemaWithExclusions(
+  excludedOperations: NonNullable<ModuleDefinitionSchema['excludedOperations']>,
+): ModuleDefinitionSchema {
   return makeTenantPropertyMissingSchema({
     aggregateProperties: [
       { name: 'id', nullable: false, primaryKey: true, type: 'id' },
@@ -549,6 +551,27 @@ describe('backend codegen — aggregation @api layer', () => {
 
     it('does NOT throw when BOTH getRaw and upsert ARE excluded', () => {
       const schema = makeTenantSchemaWithExclusions(['getRaw', 'upsert']);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.not.throw();
+    });
+
+    // add-excluded-operation-layers, design D6: the guard needs the operation gone from
+    // EVERY layer — a partial exclusion leaves part of the unscoped endpoint emitted.
+    it('throws when getRaw is excluded only from the api layer', () => {
+      const schema = makeTenantSchemaWithExclusions([{ layers: ['api'], operation: 'getRaw' }, 'upsert']);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/getRaw/);
+    });
+
+    it('throws when upsert is excluded only from the app layer', () => {
+      const schema = makeTenantSchemaWithExclusions(['getRaw', { layers: ['app'], operation: 'upsert' }]);
+      expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.throw(/upsert/);
+    });
+
+    it('does NOT throw when getRaw and upsert are excluded from every layer by qualified entries', () => {
+      const schema = makeTenantSchemaWithExclusions([
+        { layers: ['api', 'app'], operation: 'getRaw' },
+        { layers: ['api'], operation: 'upsert' },
+        { layers: ['app'], operation: 'upsert' },
+      ]);
       expect(() => validateTenantAwareNoConstraintOperationsExclusion(schema)).to.not.throw();
     });
 

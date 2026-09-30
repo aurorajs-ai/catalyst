@@ -784,6 +784,8 @@ export function validateOperationNameCollision(
     opUpdate: 'update',
     opUpdateById: 'updateById',
   };
+  // No layer on purpose: only a FULL exclusion drops the name, so this guard is
+  // never narrower than what the run emits.
   const standardOperationNames = new Set(
     Object.entries(standardOperations)
       .filter(([key]) => {

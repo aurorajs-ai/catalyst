@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import type { ExcludedOperationEntry } from '../../../../src/generator/domain/excluded-operations.js';
+
 import { CodeWriter } from '../../../../src/generator/engine/code-writer/code-writer.js';
 
 interface Sandbox {
@@ -46,7 +48,7 @@ function makeCodeWriter(
   srcDir: string,
   detailMode?: 'dialog' | 'view',
   hasI18n = false,
-  excludedOperations: string[] = [],
+  excludedOperations: ExcludedOperationEntry[] = [],
 ): CodeWriter {
   return new CodeWriter({
     aggregateName: 'IamUser',
@@ -272,6 +274,59 @@ describe('CodeWriter.generateFrontRoutes', () => {
       expect(out).not.to.contain('userNewResolver');
       expect(out).not.to.contain('userDetailResolver');
       expect(out).to.contain('userListResolver');
+    });
+
+    // add-excluded-operation-layers: the route belongs to the `ui` layer.
+    it('create excluded from [api, ui], view mode: omits /new and the i18n variant, keeps /edit/:id', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', true, [
+        { layers: ['api', 'ui'], operation: 'create' },
+      ]).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).not.to.contain("path: 'user/new/:id/:langId'");
+      expect(out).not.to.contain('userNewResolver');
+      expect(out).to.contain("path: 'user/edit/:id'");
+    });
+
+    it('create excluded from [api] only, view mode: keeps /new, its i18n variant and the NewResolver', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', true, [
+        { layers: ['api'], operation: 'create' },
+      ]).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/new/:id/:langId'");
+      expect(out).to.contain('userNewResolver');
+    });
+
+    it('updateById excluded from [ui], view mode: omits /edit/:id like the plain string', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view', false, [
+        { layers: ['ui'], operation: 'updateById' },
+      ]).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user/edit/:id'");
+      expect(out).to.contain("path: 'user/new'");
+    });
+
+    it('reconciliation: create later excluded from [api, ui] removes the stale /new route', async () => {
+      writeRoutesFile(sandbox.srcDir, 'iam');
+
+      await makeCodeWriter(sandbox.srcDir, 'view').generateFrontRoutes();
+      await makeCodeWriter(sandbox.srcDir, 'view', false, [
+        { layers: ['api', 'ui'], operation: 'create' },
+      ]).generateFrontRoutes();
+
+      const out = readRoutes(sandbox.srcDir, 'iam');
+      expect(out).not.to.contain("path: 'user/new'");
+      expect(out).to.contain("path: 'user/edit/:id'");
     });
 
     it('neither excluded: unaffected (baseline, no regression)', async () => {

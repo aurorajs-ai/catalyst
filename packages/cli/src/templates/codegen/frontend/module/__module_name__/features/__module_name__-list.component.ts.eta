@@ -30,19 +30,19 @@
   // Gate for excludedOperations: 'delete' — when true, all delete-related UI
   // (confirmation dialog, viewChild, signal, handlers, and their imports) is
   // suppressed so the component compiles cleanly under Angular strict mode.
-  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById');
+  const deleteByIdExcluded = it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui');
   // static-graphql-documents (R1 follow-up): mirrors the SAME rationale for
   // `create` — a "New <Aggregate>" affordance pointing at a route the
   // code-writer no longer emits (create excluded) or a mutation the backend
   // never implements is a dead click, not a harmless no-op. Gates ONLY the
   // New button + (dialog mode) its onNew() handler.
-  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create');
+  const createExcluded = it.filters.isOperationExcluded(it.schema, 'create', 'ui');
   // judgment-day follow-up (static-graphql-documents dual review): the SAME
   // rationale applies to `updateById` — the lápiz/Edit affordance (cell
   // wiring, dialog-mode fetch-and-open-edit, view-mode navigate-to-edit-route)
   // is gated independently. `deleteById` has its OWN independent gate
   // (deleteByIdExcluded, below) — the three gates are orthogonal.
-  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById');
+  const updateByIdExcluded = it.filters.isOperationExcluded(it.schema, 'updateById', 'ui');
 
   // harden-generator-emission-contract (section 5, follow-ups #6/#7):
   // `isDialog` alone used to gate BOTH the dead-Router import/injection and

@@ -1,0 +1,113 @@
+# @aurora-catalyst-generated
+# @source cliter/iam/baseline-view.aurora.yaml
+
+type IamBaselineSample {
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamCreateBaselineViewInput
+{
+  id: ID!
+  name: GraphQLString!
+  code: GraphQLString
+  isActive: GraphQLBoolean!
+}
+
+input IamUpdateBaselineViewByIdInput {
+  id: ID!
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+
+input IamUpdateBaselineViewsInput {
+  id: ID
+  name: GraphQLString
+  code: GraphQLString
+  isActive: GraphQLBoolean
+}
+type Query {
+  iamFindBaselineView(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamFindBaselineViewById(
+    id: ID
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamGetBaselineViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+  iamGetRawBaselineViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Any
+
+  iamPaginateBaselineViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+
+  iamCountBaselineView(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Int
+
+  iamSumBaselineView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  iamMaxBaselineView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+  iamMinBaselineView(
+    field: String!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Float
+
+}
+
+type Mutation {
+  iamCreateBaselineViews(
+    payload: [IamCreateBaselineViewInput]!
+  ): Boolean!
+
+  iamUpdateBaselineViewById(
+    payload: IamUpdateBaselineViewByIdInput!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamUpdateBaselineViews(
+    payload: IamUpdateBaselineViewsInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+  iamUpsertBaselineView(
+    payload: IamUpdateBaselineViewByIdInput!
+  ): IamBaselineSample
+
+  iamDeleteBaselineViewById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): IamBaselineSample
+
+  iamDeleteBaselineViews(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [IamBaselineSample]!
+
+}

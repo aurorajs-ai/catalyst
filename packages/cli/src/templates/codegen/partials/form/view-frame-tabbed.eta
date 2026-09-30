@@ -79,8 +79,8 @@
      see the identical block in view-frame.eta (duplicated toolbar, same
      parked-refactor note above) for the full rationale. */
   const ccHasDeleteTranslation =
-    (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById')) ||
-    (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById'));
+    (ccIsI18nTable && !it.filters.isOperationExcluded(it.schema, 'deleteById', 'ui')) ||
+    (ccIsEmbeddedI18n && !it.filters.isOperationExcluded(it.schema, 'updateById', 'ui'));
 
   // migrate-custom-field-capture-to-signal-forms: same uniform Save gate as
   // view-frame.eta — see that file for the full rationale.

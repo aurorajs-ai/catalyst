@@ -2,10 +2,12 @@
 
 import path from 'node:path';
 
+import type { ExcludedLayer, ExcludedOperationLayers } from '../domain/excluded-operations.js';
+
 import { toKebabCase } from './string-utils.js';
 
 // prettier-ignore
-const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
+export const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     count: [
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.spec.ts'],
         ['src', '@api', '__bounded_context_name__', '__module_name__', 'controllers', '__bounded_context_name__-count-__module_name__.controller.ts'],
@@ -119,6 +121,22 @@ const OPERATIONS_PATTERN_PATHS: Record<string, string[][]> = {
     ],
 };
 
+/** The layer a pattern path belongs to, from its `@api` / `@app` segment. */
+export function layerOfPattern(parts: string[]): ExcludedLayer {
+  return parts[1] === '@api' ? 'api' : 'app';
+}
+
+/**
+ * The artifact paths of `operation` that an exclusion of `layers` removes: a
+ * path is suppressed only when its OWN layer is excluded. An operation with no
+ * pattern entry (plain `updateById`, `find`) has none.
+ */
+function patternsOfExcludedLayers(operation: string, layers: ExcludedLayer[]): string[][] {
+  if (!Object.hasOwn(OPERATIONS_PATTERN_PATHS, operation)) return [];
+
+  return OPERATIONS_PATTERN_PATHS[operation].filter((parts) => layers.includes(layerOfPattern(parts)));
+}
+
 function resolvePatternPaths(
   patterns: string[][],
   boundedContextName: string,
@@ -151,7 +169,7 @@ function resolvePatternPaths(
  */
 export function isPathAllowedByExclusions(
   excludedFiles: string[] | undefined,
-  excludedOperations: string[] | undefined,
+  excludedOperations: ExcludedOperationLayers | undefined,
   boundedContextName: string,
   moduleName: string,
   moduleNames: string,
@@ -170,24 +188,19 @@ export function isPathAllowedByExclusions(
   )
     return false;
 
-  if (Array.isArray(excludedOperations) && excludedOperations.length > 0) {
-    const patterns = OPERATIONS_PATTERN_PATHS[operation];
-    if (patterns) {
-      const resolved = resolvePatternPaths(
-        patterns,
-        boundedContextName,
-        moduleName,
-        moduleNames,
-      );
-      const normalizedResolved = new Set(
-        [...resolved].map((p) => p.split(path.sep).join('/')),
-      );
-      if (
-        excludedOperations.includes(operation) &&
-        normalizedResolved.has(filePath)
-      ) {
-        return false;
-      }
+  if (excludedOperations && Object.hasOwn(excludedOperations, operation)) {
+    const patterns = patternsOfExcludedLayers(operation, excludedOperations[operation]);
+    const resolved = resolvePatternPaths(
+      patterns,
+      boundedContextName,
+      moduleName,
+      moduleNames,
+    );
+    const normalizedResolved = new Set(
+      [...resolved].map((p) => p.split(path.sep).join('/')),
+    );
+    if (normalizedResolved.has(filePath)) {
+      return false;
     }
   }
 
@@ -198,7 +211,7 @@ export function isPathAllowedByExclusions(
 export function isFilePathAllowed(
   targetPath: string,
   excludedFiles: string[],
-  excludedOperations: string[],
+  excludedOperations: ExcludedOperationLayers,
   boundedContextName: string,
   moduleName: string,
   moduleNames: string,
@@ -222,26 +235,21 @@ export function isFilePathAllowed(
     }
   }
 
-  if (excludedOperations.length > 0) {
-    for (const operation of excludedOperations) {
-      const patterns = OPERATIONS_PATTERN_PATHS[operation];
-      if (!patterns) continue;
+  for (const [operation, layers] of Object.entries(excludedOperations)) {
+    const resolved = resolvePatternPaths(
+      patternsOfExcludedLayers(operation, layers),
+      boundedContextName,
+      moduleName,
+      moduleNames,
+    );
 
-      const resolved = resolvePatternPaths(
-        patterns,
-        boundedContextName,
-        moduleName,
-        moduleNames,
-      );
-
-      for (const resolvedPath of resolved) {
-        const normalizedResolved = resolvedPath.split(path.sep).join('/');
-        if (
-          normalizedPath === normalizedResolved ||
-          normalizedPath.endsWith(normalizedResolved)
-        ) {
-          return false;
-        }
+    for (const resolvedPath of resolved) {
+      const normalizedResolved = resolvedPath.split(path.sep).join('/');
+      if (
+        normalizedPath === normalizedResolved ||
+        normalizedPath.endsWith(normalizedResolved)
+      ) {
+        return false;
       }
     }
   }
