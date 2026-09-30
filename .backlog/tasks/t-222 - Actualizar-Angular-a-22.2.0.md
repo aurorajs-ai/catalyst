@@ -1,10 +1,10 @@
 ---
 id: T-222
 title: Actualizar Angular a 22.2.0
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-30 07:30'
-updated_date: '2026-09-30 13:09'
+updated_date: '2026-09-30 18:11'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -84,3 +84,12 @@ Fuera de alcance: aurora-field-schemas.spec.ts («exactly five aggregates declar
 
 DoD #2: pnpm hr:lint-barrels devuelve exit 2 (solo avisos informativos HR-BARRELS-004 en .ts que ya existían y que este cambio no toca; el diff no tiene ningún .ts). Prettier: los package.json del diff están formateados; frontend/angular.json ya estaba sin formatear en main, y la línea añadida no cambia eso.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-30 18:11
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
