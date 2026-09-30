@@ -18,6 +18,7 @@ import { ToolsPaginateStateMachineCategoriesService } from './application/pagina
 import { ToolsUpdateStateMachineCategoryByIdService } from './application/update/tools-update-state-machine-category-by-id.service.js';
 
 // 4 - import handlers
+import { ToolsCreateStateMachineCategoryHandler } from './application/create/tools-create-state-machine-category.handler.js';
 import { ToolsFindStateMachineCategoryByIdHandler } from './application/find/tools-find-state-machine-category-by-id.handler.js';
 import { ToolsFindStateMachineCategoryHandler } from './application/find/tools-find-state-machine-category.handler.js';
 import { ToolsGetStateMachineCategoriesHandler } from './application/get/tools-get-state-machine-categories.handler.js';
@@ -36,6 +37,7 @@ export {
 
 // 6 - export handlers
 export {
+  ToolsCreateStateMachineCategoryHandler,
   ToolsFindStateMachineCategoryByIdHandler,
   ToolsFindStateMachineCategoryHandler,
   ToolsGetStateMachineCategoriesHandler,
@@ -44,6 +46,7 @@ export {
 };
 
 export const ToolsStateMachineCategoryHandlers = [
+  ToolsCreateStateMachineCategoryHandler,
   ToolsPaginateStateMachineCategoriesHandler,
   ToolsGetStateMachineCategoriesHandler,
   ToolsFindStateMachineCategoryByIdHandler,

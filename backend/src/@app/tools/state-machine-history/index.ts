@@ -17,6 +17,7 @@ import { ToolsGetStateMachineHistoriesService } from './application/get/tools-ge
 import { ToolsPaginateStateMachineHistoriesService } from './application/paginate/tools-paginate-state-machine-histories.service.js';
 
 // 4 - import handlers
+import { ToolsCreateStateMachineHistoryHandler } from './application/create/tools-create-state-machine-history.handler.js';
 import { ToolsFindStateMachineHistoryByIdHandler } from './application/find/tools-find-state-machine-history-by-id.handler.js';
 import { ToolsFindStateMachineHistoryHandler } from './application/find/tools-find-state-machine-history.handler.js';
 import { ToolsGetStateMachineHistoriesHandler } from './application/get/tools-get-state-machine-histories.handler.js';
@@ -33,6 +34,7 @@ export {
 
 // 6 - export handlers
 export {
+  ToolsCreateStateMachineHistoryHandler,
   ToolsFindStateMachineHistoryByIdHandler,
   ToolsFindStateMachineHistoryHandler,
   ToolsGetStateMachineHistoriesHandler,
@@ -40,6 +42,7 @@ export {
 };
 
 export const ToolsStateMachineHistoryHandlers = [
+  ToolsCreateStateMachineHistoryHandler,
   ToolsPaginateStateMachineHistoriesHandler,
   ToolsGetStateMachineHistoriesHandler,
   ToolsFindStateMachineHistoryByIdHandler,

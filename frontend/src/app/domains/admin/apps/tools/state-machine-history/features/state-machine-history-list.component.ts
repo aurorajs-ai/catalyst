@@ -28,7 +28,7 @@ import {
 } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideHistory, lucidePlus } from '@ng-icons/lucide';
+import { lucideHistory } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { type ToolsStateMachineHistory } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
@@ -48,7 +48,7 @@ import { StateMachineHistoryListActionsCell } from './state-machine-history-list
     TableSearch,
     HlmButtonImports,
   ],
-  providers: [provideIcons({ lucidePlus, lucideHistory }), provideTranslocoScope('tools')],
+  providers: [provideIcons({ lucideHistory }), provideTranslocoScope('tools')],
   host: { class: 'block' },
   template: `
     <div
