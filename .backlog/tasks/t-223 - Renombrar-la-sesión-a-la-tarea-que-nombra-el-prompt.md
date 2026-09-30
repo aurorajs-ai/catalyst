@@ -1,0 +1,49 @@
+---
+id: T-223
+title: Renombrar la sesión a la tarea que nombra el prompt
+status: In Progress
+assignee: []
+created_date: '2026-09-30 08:32'
+labels:
+  - 'tier:medium'
+  - 'lane:frontier'
+  - 'path:direct'
+  - 'mode:supervised'
+  - 'bc:harness'
+dependencies: []
+priority: medium
+type: enhancement
+ordinal: 95001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: la sesión de Claude Code no indica en qué tarea se trabaja; /resume muestra títulos genéricos y nada desincentiva mezclar tareas en una sesión.
+
+Evidencia: petición del propietario (sesión 2026-09-30). Claude no puede ejecutar /rename; Claude Code 2.1.285 acepta hookSpecificOutput.sessionTitle en UserPromptSubmit.
+
+Hecho cuando: un prompt que nombra una tarea existente deja la sesión titulada con su id.
+
+Test command: pnpm test:hooks
+
+Files to touch:
+- .claude/hooks/inject-prompt-context.ts
+- .claude/hooks/inject-prompt-context.test.ts
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Un prompt que nombra una tarea existente fija el título de la sesión a su id (T-nn o T-nn.m) mediante hookSpecificOutput.sessionTitle
+- [ ] #2 Un prompt que nombra otra tarea después vuelve a renombrar la sesión
+- [ ] #3 Sin tarea en el prompt, tarea inexistente o fallo de la CLI de backlog: el título no cambia
+- [ ] #4 Los bloques BR, HR, tarea y skills se siguen inyectando con el mismo contenido, ahora vía additionalContext
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->
