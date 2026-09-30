@@ -42,17 +42,17 @@ Rejected: a fourth `handler` layer (a vocabulary for one case nobody has asked f
 
 **The create DTO is outside every layer (decided).** `api` is exactly today's `@api` entries of `OPERATIONS_PATTERN_PATHS` — the controller, the resolver and the SDL mutation field they gate — with no DTO pattern added. Reason: a plain `create` already emits the DTO today (Context), so adding it would change the output of the 8 plain-`create` YAMLs and a plain string would no longer equal its all-layers qualified form (D3, T-221 AC #4). The three state-machine YAMLs therefore keep their `dto/tools-create-<module>.dto.ts` line in `excludedFiles`. Rejected: adding the DTO to the `create` pattern entry (breaks D3 for every existing plain-`create` module).
 
-### D2 — Normalize once at load; helpers answer per layer
+### D2 — Validate at load, resolve on read through one function; helpers answer per layer
 
-The loader resolves `excludedOperations` into a per-operation set of excluded layers (a plain map of operation → layer list, or an equivalent plain structure that survives the handler options and template context). A plain string expands to every layer the operation supports (D4 table).
+The loader validates `excludedOperations` (a malformed entry fails before anything is written) and stores nothing. One pure function, `excludedLayersOf`, resolves the declared list into a per-operation set of excluded layers (a plain map of operation → layer list); the exclusion helpers call it and the handler options carry its result. A plain string expands to every layer the operation supports (D4 table).
 
 - `isOperationExcluded(schema, op, layer?)`: with a layer, answers for that layer — the frontend gates, the route writer and `isFormComponentEmitted` ask `ui`. Without a layer it answers "excluded from ALL of the operation's layers", which is exactly the semantics the guards need (D6).
 - `isPathAllowedByExclusions` / `isFilePathAllowed` derive the layer from the path prefix (`src/@api/` → `api`, `src/@app/` → `app`) and suppress a pattern path only when its operation is excluded from that layer.
 - Call sites keep their shape: templates keep calling `isAllowPath(schema, 'create', …path)` and `isOperationExcluded(schema, 'create')`; only the frontend readers add the `'ui'` argument.
 
-The raw YAML value stays untouched on the schema for anything that re-serializes it (the sheets spread); the resolved structure is what the generator reads. The `string[]` declarations in `model.ts`, `file-manager.ts`, `code-writer.ts` and `sheets/domain/types.ts` widen to the item union (raw) or the resolved type (generator side) — no `as unknown as` (HR-ACL-001).
+The raw YAML value stays untouched on the schema for anything that re-serializes it (the sheets spread); the resolved map is what the generator reads, recomputed from the declared list on every read (the lists are tiny), so a copy of a schema with a swapped list never carries a stale answer. The `string[]` declarations in `model.ts`, `file-manager.ts`, `code-writer.ts` and `sheets/domain/types.ts` widen to the item union (raw) or the resolved type (generator side) — no `as unknown as` (HR-ACL-001).
 
-Rejected: each reader parsing the raw list (the drift `isFormComponentEmitted` was created to end); a second YAML key such as `excludedLayers` (two keys that must agree on the same operation).
+Rejected: caching the resolved map on the schema (hidden derived state that goes stale on a copy); each reader parsing the raw list (the drift `isFormComponentEmitted` was created to end); a second YAML key such as `excludedLayers` (two keys that must agree on the same operation).
 
 ### D3 — A plain string keeps its meaning
 
@@ -90,7 +90,7 @@ TDD for every generator change (red → green → refactor). Runner: `pnpm cli:t
 
 ## Risks / Trade-offs
 
-- [A reader keeps calling the raw list with `.includes`] → a TypeScript type change on the schema's resolved field makes a raw `.includes(op)` over objects fail compilation or show up in review; the D3 equality test catches any output drift.
+- [A reader keeps calling the raw list with `.includes`] → every reader goes through `isOperationExcluded` / `isAllowPath`, so a raw `.includes(op)` over the declared list would show up in review; the D3 equality test catches any output drift.
 - [Qualified entries reach a code path that expects strings (sheets, lock file)] → measured: sheets never serialize the key and the spread preserves objects; the lock file does not read it.
 - [The collision guard aborts on a collision that cannot occur for a `ui`-excluded operation] → accepted (D6); remedy in the error message.
 - [Regenerating the state-machine modules pulls unrelated template drift] → per-file `.origin` reconciliation, relevance first; drift is rejected, not adopted as a rider.
