@@ -123,6 +123,8 @@ The runtime GraphQL field-composition mechanism SHALL be removed entirely. The s
 
 The frontend codegen SHALL respect the schema's `excludedOperations` array across the FULL emission surface it reaches, not only the raw `<module>.graphql.ts` document — a mutation the backend does not implement (an operation excluded there, or simply absent from the schema) MUST NOT be referenced anywhere in the generated frontend, whether as a document, a config property, a route, or a UI affordance. This closes a gap the change's own validation surfaced: `<module>.graphql.ts` previously emitted `createMutation`/`insertMutation`/`updateByIdMutation`/`updateMutation`/`deleteByIdMutation`/`deleteMutation` unconditionally, regardless of `excludedOperations` — unlike the backend SDL template, which already gates every one of the six via `isAllowPath`/`isOperationExcluded`. Never validated before this change wired `documents` into `graphql-codegen` (its whole purpose).
 
+The frontend gate SHALL read the `ui` layer of the operation (see `module-generation-cli`, "`excludedOperations` accepts a layer-qualified entry"). An operation is excluded from the frontend when it is listed as a plain string (every layer, `ui` included) or as a layer-qualified entry whose `layers` include `ui`. A qualified entry WITHOUT `ui` (for example `{ operation: create, layers: [api] }`) leaves the whole frontend surface of the operation emitted, even though the backend no longer implements the mutation: the YAML declares, the generator does not infer, and the resulting missing mutation is visible at the consumer's build. Every gate listed below, the `<mod>/new` and `<mod>/edit/:id` route emission, and the "no inert dialog" / form-emission decision SHALL use this same `ui` reading.
+
 The gate applies per verb, independently:
 
 - `create` excluded ⇒ `<module>.graphql.ts` MUST NOT emit `createMutation` (nor its `<Op>Mutation`/`<Op>MutationVariables` type imports); `<MOD>_DETAIL_CONFIG` MUST NOT emit `mutationCreateObject`; the route code-writer MUST NOT emit `<mod>/new` (nor its i18n `<mod>/new/:id/:langId` variant); the list-component MUST NOT emit the "New" button, its `onNew()` handler (dialog mode), the `lucidePlus` icon import/registration, or (view mode) the `RouterLink` import, UNLESS something else on the page still needs them.
@@ -189,6 +191,28 @@ This requirement does NOT cover custom, bespoke-shaped `additionalApis` (declara
 - **THEN** the call rejects with a descriptive error naming the create operation as excluded
 - **AND** no GraphQL mutation is attempted
 
+#### Scenario: create excluded from api and ui — the frontend create surface disappears
+
+- **GIVEN** an aggregate whose `excludedOperations` contains `{ operation: create, layers: [api, ui] }`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` does not export `createMutation`
+- **AND** `<MOD>_DETAIL_CONFIG` does not have a `mutationCreateObject` property
+- **AND** the bounded context's routes file does not gain a `<mod>/new` route nor its i18n `<mod>/new/:id/:langId` variant
+- **AND** `<mod>-list.component.ts` does not render a "New" button nor emit `onNew()`
+
+#### Scenario: create excluded only from api — the frontend is emitted as declared
+
+- **GIVEN** an aggregate whose `excludedOperations` contains `{ operation: create, layers: [api] }`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<module>.graphql.ts` exports `createMutation`, the `<mod>/new` route is emitted and the list renders the "New" button
+
+#### Scenario: dialog mode with create and updateById both excluded from ui emits no dialog
+
+- **GIVEN** an aggregate with `front.detailMode: dialog` whose `excludedOperations` contains `{ operation: create, layers: [api, ui] }` and `updateById`
+- **WHEN** the frontend module codegen runs
+- **THEN** `<mod>-list.component.ts` contains no dialog block and consumes `useGraphqlList`
+- **AND** `<mod>-form.component.ts` is not emitted
+
 ### Requirement: masked-on-read scalars (`secret` and `password`) are excluded from the aggregate fragment
 
 The `<Aggregate>Fields` GraphQL fragment MUST NOT select any `secret`-typed or `password`-typed scalar, whether the property belongs directly to the fragment's aggregate or to a related aggregate reached through a nested relation sub-selection (many-to-many, many-to-one, or one-to-one nav block). Both types are masked to `undefined` on every read (`secret` by design, `password` by `BR-OAUTH-APPLICATION-001`'s hash-and-mask), so selecting either would either fail GraphQL validation or fetch a field that is guaranteed null; both are dropped from the selection entirely. The exclusion is a dedicated masked-read guard (`isMaskedReadProperty`: `secret` OR `password`) applied at the fragment's per-property emission point, independent of the existing `isAllowProperty` gate so that backend write inputs are unaffected. This requirement's `password` coverage is a scope extension approved by the user during implementation (design.md D10) — it broadens the fragment omission introduced for `secret` to the pre-existing `password` type, which shares the same read-side guarantee.
@@ -217,3 +241,19 @@ The `<Aggregate>Fields` GraphQL fragment MUST NOT select any `secret`-typed or `
 
 - **WHEN** any object-body read operation (`getQuery`, `findByIdQuery`, `findQuery`, and additionalApi queries) spreads `...<Aggregate>Fields`
 - **THEN** none of those documents SHALL request a `secret`-typed or `password`-typed field, since the fragment they spread never selects either
+
+### Requirement: The operation-name collision guard filters only fully excluded operations
+
+The pre-emission collision guard between `additionalApis` names and the module's standard operation names SHALL remove a standard operation from its comparison set only when that operation is excluded from every layer it has. An operation excluded from some layers only keeps its name in the set. The guard is thereby never narrower than what the run emits — a name the frontend or the SDL still declares cannot slip past it — at the cost of aborting on a collision whose document a `ui`-excluded operation would not emit; the remedy stays renaming the `additionalApi` or excluding the operation fully.
+
+#### Scenario: A partially excluded operation still collides
+
+- **GIVEN** an aggregate whose `excludedOperations` contains `{ operation: create, layers: [api] }` and an `additionalApi` of `resolverType: mutation` whose derived name equals `<Bc>Create<Mod>`
+- **WHEN** the frontend module codegen runs
+- **THEN** generation aborts before any file is written, naming the `<bc>/<module>`, the colliding name and the remedy
+
+#### Scenario: A fully excluded operation does not collide
+
+- **GIVEN** the same aggregate with `create` listed as a plain string
+- **WHEN** the frontend module codegen runs
+- **THEN** the collision guard does not abort on `<Bc>Create<Mod>`
