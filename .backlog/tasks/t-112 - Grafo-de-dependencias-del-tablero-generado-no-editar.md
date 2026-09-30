@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-09-30 22:18'
+updated_date: '2026-09-30 22:37'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -37,7 +37,7 @@ LISTAS — sin dependencias abiertas
   T-166 [To Do] - Decidir en la fecha límite si se activa el plan de reserva con meta
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
-  T-176 [To Do] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
+  T-176 [In Progress] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
   T-178 [To Do] - Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo encrypted
   T-224 [In Progress] - Mover la máquina de estados de tools a un contexto nuevo automation
 EN ESPERA
