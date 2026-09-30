@@ -72,6 +72,22 @@ aggregateProperties:
     description: |
       Email address where the subscribed notices are delivered via the platform Mailer. Required —
       a contact exists only to receive notices. Indexed for lookup.
+  - name: langId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: CommonLang
+      modulePath: common/lang
+      key: id
+      field: lang
+      avoidConstraint: true
+    description: |
+      Language in which this contact receives notice emails. Foreign key to the platform language
+      catalog (common/lang); the constraint is avoided because the catalog may be served by a
+      non-table adapter. NULL means the platform fallback language is used.
+    widget:
+      type: select
   - name: notificationTypes
     type: array
     arrayOptions:

@@ -8,40 +8,66 @@ import {
   DEFAULT_PAGE_SIZE,
   getRelationsNode,
   queryFindById,
+  queryGet,
   queryPaginate,
   type DataTableData,
 } from '@aurora';
-import { type BusinessPartnerPortalLegalEntityContact } from '@src/src/app/aurora.types';
-import { map } from 'rxjs';
+import {
+  type BusinessPartnerPortalLegalEntityContact,
+  type CommonLang,
+} from '@src/src/app/aurora.types';
+import { forkJoin, map } from 'rxjs';
+import { LANG_LIST_CONFIG } from '../../../common/lang';
 import { getLegalEntityContactStandaloneColumns } from '../legal-entity-contact.columns';
 import { LEGAL_ENTITY_CONTACT_DETAIL_CONFIG } from './legal-entity-contact.detail-config';
 import { LEGAL_ENTITY_CONTACT_LIST_CONFIG } from './legal-entity-contact.list-config';
-export const legalEntityContactListResolver: ResolveFn<
-  DataTableData<BusinessPartnerPortalLegalEntityContact>
-> = () => {
+export const legalEntityContactListResolver: ResolveFn<{
+  pagination: DataTableData<BusinessPartnerPortalLegalEntityContact>;
+  langOptions: CommonLang[];
+}> = () => {
   const { queryPagination, paginationKey } = LEGAL_ENTITY_CONTACT_LIST_CONFIG;
   const relations = getRelationsNode(getLegalEntityContactStandaloneColumns());
-  return queryPaginate<BusinessPartnerPortalLegalEntityContact>(queryPagination, paginationKey, {
-    query: {
-      offset: 0,
-      limit: DEFAULT_PAGE_SIZE,
-      order: buildSortOrder([]),
-      relations,
+  const pagination$ = queryPaginate<BusinessPartnerPortalLegalEntityContact>(
+    queryPagination,
+    paginationKey,
+    {
+      query: {
+        offset: 0,
+        limit: DEFAULT_PAGE_SIZE,
+        order: buildSortOrder([]),
+        relations,
+      },
     },
-  });
+  );
+  const langOptions$ = queryGet(LANG_LIST_CONFIG.queryGet, LANG_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as CommonLang[]));
+  return forkJoin({ pagination: pagination$, langOptions: langOptions$ });
 };
 
-export const legalEntityContactNewResolver: ResolveFn<boolean> = () => {
-  return true;
+export const legalEntityContactNewResolver: ResolveFn<{
+  langOptions: CommonLang[];
+}> = () => {
+  const langOptions$ = queryGet(LANG_LIST_CONFIG.queryGet, LANG_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as CommonLang[]));
+  return forkJoin({ langOptions: langOptions$ });
 };
 
 export const legalEntityContactDetailResolver: ResolveFn<
-  BusinessPartnerPortalLegalEntityContact | null
+  {
+    item: BusinessPartnerPortalLegalEntityContact | null;
+    langOptions: CommonLang[];
+  } | null
 > = (route) => {
   const id = route.paramMap.get('id');
   if (!id) return null;
   const { queryObject, objectKey } = LEGAL_ENTITY_CONTACT_DETAIL_CONFIG;
-  return queryFindById(queryObject, objectKey, id).pipe(
+  const item$ = queryFindById(queryObject, objectKey, id).pipe(
     map((item) => (item ?? null) as BusinessPartnerPortalLegalEntityContact | null),
   );
+  const langOptions$ = queryGet(LANG_LIST_CONFIG.queryGet, LANG_LIST_CONFIG.getKey, {
+    query: { order: buildSortOrder([]) },
+  }).pipe(map((rows) => rows as CommonLang[]));
+  return forkJoin({ item: item$, langOptions: langOptions$ });
 };

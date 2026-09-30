@@ -21,6 +21,7 @@ export const businessPartnerPortalLegalEntityContactTable = pgTable(
     legalEntityId: uuid('legal_entity_id').notNull(),
     name: varchar('name', { length: 128 }).notNull(),
     email: varchar('email', { length: 128 }).notNull(),
+    langId: uuid('lang_id'),
     notificationTypes: varchar('notification_types').array(),
     isActive: boolean('is_active').notNull().default(true),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
