@@ -63,6 +63,16 @@ describe('renderDependencyGraph — ready tasks', () => {
     // A Done dependency is not a reason to wait, and it is not listed at all — it is Done, not open.
     assert.doesNotMatch(text, /T-2/);
   });
+
+  it('prints the task title right after its status, and nothing when the task has no title', () => {
+    const board = boardOf(
+      makeTask({ id: 'T-1', status: TASK_STATUS.TO_DO, title: 'Subir facturas a mano' }),
+      makeTask({ id: 'T-2', status: TASK_STATUS.TO_DO }),
+    );
+    const lines = renderDependencyGraph(board).split('\n');
+    assert.ok(lines.includes('  T-1 [To Do] - Subir facturas a mano'));
+    assert.ok(lines.includes('  T-2 [To Do]'));
+  });
 });
 
 describe('renderDependencyGraph — waiting tasks', () => {
@@ -77,6 +87,15 @@ describe('renderDependencyGraph — waiting tasks', () => {
     const waitingLine = text.split('\n').find((line) => line.includes('T-3'));
     assert.ok(waitingLine, 'expected a line naming T-3');
     assert.match(waitingLine!, /espera a: T-1, T-2/);
+  });
+
+  it('prints a waiting task title between its status and what it waits for', () => {
+    const board = boardOf(
+      makeTask({ id: 'T-2', status: TASK_STATUS.TO_DO, title: 'Portal de facturas', dependsOn: ['T-1'] }),
+      makeTask({ id: 'T-1', status: TASK_STATUS.TO_DO }),
+    );
+    const lines = renderDependencyGraph(board).split('\n');
+    assert.ok(lines.includes('  T-2 [To Do] - Portal de facturas  espera a: T-1'));
   });
 
   it('lists a task with two waiting parents exactly once', () => {
