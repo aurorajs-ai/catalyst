@@ -1,19 +1,20 @@
 ---
 id: T-134
 title: Construir el motor de reglas genérico con registro por contexto
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-30 07:33'
+updated_date: '2026-09-30 13:30'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'mode:supervised'
-  - 'bc:rules-engine'
+  - 'bc:automation'
 milestone: m-17
 dependencies:
   - T-133
+  - T-224
 documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: high
@@ -28,7 +29,9 @@ Problema: el PRD IAG7 (F8) pide un motor de reglas configurable y acumulativo. E
 Evidencia: ningún contexto de cliter/ tiene motor de reglas; la F8+ de la Fase 2 ya exige añadir acciones en el propio IAG7.
 Hecho cuando: un contexto inscribe sus campos comparables y sus acciones, el cliente configura reglas con orden de ejecución, y el motor evalúa un elemento y ejecuta todas las acciones cuyas condiciones se cumplen.
 
-Artefactos nuevos permitidos: ninguno decidido. El lugar del motor se decide en /opsx:explore con el propietario, por la puerta de artefactos arquitectónicos. Los módulos CRUD de Reglas y Buzones del PRD pertenecen al motor, no al portal.
+Lugar decidido el 2026-09-30: módulos nuevos del motor en el contexto automation, junto a la máquina de estados (T-224 crea el contexto y mueve la máquina). Motor propio, sin librería de npm. Decisiones del explore en las notas.
+
+Artefactos nuevos permitidos: los módulos del motor de reglas dentro de automation (cliter/automation/, backend/src/@app/automation/, @bridges/automation/rules-engine/, frontend automation) y el puerto de inscripción en @bridges. Los módulos CRUD de Reglas y Buzones del PRD pertenecen al motor, no al portal.
 
 Test command: pnpm --filter aurora-back test
 <!-- SECTION:DESCRIPTION:END -->
@@ -52,3 +55,33 @@ Test command: pnpm --filter aurora-back test
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+## Decisiones del explore (2026-09-30)
+
+- Lugar: contexto nuevo automation con los dos motores (máquina de estados y reglas) como módulos separados. Descartados: tools (cajón de sastre), un contexto rules-engine aislado, @aurora y core-back (sin YAML no hay pantallas generadas, criterio #4).
+- Relación entre motores: dos motores separados con un punto de integración estrecho, como en la industria (Jira Automation, Odoo base.automation, Camunda BPMN→DMN). El motor llama a la máquina con la acción «pasar a estado X» (TOOLS_STATE_MACHINE_TRANSITIONER/READER, que T-224 renombra). La máquina no conoce el motor.
+- Disparo futuro «al entrar en el estado X, ejecuta acciones»: se resolverá con un evento que emite la máquina y escucha el motor (patrón B), sin ciclo entre módulos. No se construye ahora.
+- Sin librería: ninguna de npm cubre tablas editables, estado por fila, guardas por rol ni el registro de acciones por contexto. Evaluadas y descartadas: xstate, robot3, json-rules-engine (no ejecuta acciones, sin exists, misma prioridad en paralelo), @gorules/zen-engine (binario nativo, modelo JDM), json-logic-engine.
+- Diseño que se copia: separación hecho/operador/almanac de json-rules-engine (cada hecho se calcula una vez por evaluación); semántica COLLECT / RULE ORDER de DMN como nombre de la evaluación acumulativa; definición por nombre e implementación en un registro aparte (XState).
+- Bucles: por defecto, una acción no vuelve a disparar reglas (Jira, Drools no-loop). Aplica al encadenado de T-140.
+- Aprobaciones (contabilidad → jefe X o Y → área y nacional): fuera de alcance. Si llega, es un módulo aparte de automation (como Approval Processes de Salesforce) que se enchufa a la máquina con una guarda por nombre (columna opcional guardCode en la transición). No se construye ahora.
+- Etiquetas de tipo «issues» (Orion): son atributos del elemento, no estados paralelos. El motor las lee como un hecho más.
+
+## Abierto para /opsx:propose
+
+- Tablas: base de 6 (rule, rule_condition, rule_action con parámetros jsonb, mailbox, destination_code, pivote destination_code_mailbox). Hasta 9 si el registro vuelca su catálogo al arrancar (rule_entity, rule_field, rule_action_type) para que las pantallas generadas muestren desplegables en lugar de códigos de texto. Sin decidir.
+- El registro de campos, operadores y acciones es código (inscripción al arrancar por un puerto en @bridges, como TOOLS_STATE_MACHINE_REGISTRAR). El historial de ejecuciones es del consumidor (F14), no del motor.
+- No existe entidad de buzones ni puerto de envío de correo; solo el transporte SMTP de @aurora/modules/mailer. La acción de reenvío es T-138.
+<!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-09-30 13:29
+---
+Decidido en el explore del 2026-09-30: máquina de estados y motor de reglas viven en un contexto nuevo automation. T-134 debe ejecutarse después de T-224 (mover la máquina de estados de tools a automation). Las dependencias de T-134 están congeladas por estar In Progress; este comentario registra el orden. La etiqueta bc:rules-engine queda desfasada: el contexto es automation.
+---
+<!-- COMMENTS:END -->
