@@ -1,16 +1,10 @@
 /**
  * Backend codegen — seeder dedup by natural key + deterministic seed ids.
  *
- * Verifies (tasks.md §0, seeder-dedup-by-natural-key):
+ * Verifies (tasks.md §0, seeder-dedup-by-natural-key) the deterministic seed ids. The upsert
+ * conflict keys (`root` / `name`) now live in the IAM collector, not in an emitted seeder.
  *
- * 1. Seeder template (`__bounded_context_name__.seeder.ts.eta`):
- *    - `permissionSeeder.seedAll` uses `conflictAttributes: ['name']`
- *      and `updateOnDuplicate: ['boundedContextId']`
- *    - `boundedContextSeeder.seedAll` uses `conflictAttributes: ['root']`
- *      and `updateOnDuplicate: ['name', 'sort', 'isActive']`
- *    - Neither `conflictAttributes` list contains `'id'`
- *
- * 2. Seed template (`__bounded_context_name__.seed.ts.eta`):
+ * 1. Seed template (`__bounded_context_name__.seed.ts.eta`):
  *    - The bounded-context `id` is stable (identical across two renders of
  *      the same BC — i.e. v5 deterministic, not random v4).
  *    - The `<bc>.access` permission `id` is also stable across two renders.
@@ -41,18 +35,12 @@ function templatePath(...segments: string[]): string {
   return path.join(TEMPLATES_DIR, ...segments);
 }
 
-// Minimal schema — the seeder and seed templates only need boundedContextName
+// Minimal schema — the seed template only needs boundedContextName
 // (no aggregateProperties required for these BC-level templates).
 const TOOLS_SCHEMA = {
   aggregateProperties: [],
   boundedContextName: 'tools',
 };
-
-const SEEDER_TPL = templatePath(
-  'backend',
-  '@api',
-  '__bounded_context_name__.seeder.ts.eta',
-);
 
 const SEED_TPL = templatePath(
   'backend',
@@ -74,44 +62,7 @@ const EXPECTED_ACCESS_PERMISSION_ID = '66609fd9-76d0-56d4-b33a-dabfaa6a225e';
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('backend codegen — seeder dedup by natural key (seeder-dedup-by-natural-key §0)', () => {
-  describe('seeder template — natural-key dedup assertions (§0.1/0.3)', () => {
-    let rendered: string;
-
-    before(() => {
-      rendered = render(SEEDER_TPL, { schema: TOOLS_SCHEMA });
-    });
-
-    describe('permissionSeeder.seedAll — conflict on name (Drizzle conflictTarget — retarget-cli-codegen-to-drizzle §7.3)', () => {
-      it("uses conflictTarget: ['name'] for permissions", () => {
-        expect(rendered).to.include("conflictTarget: ['name']");
-      });
-
-      it('does NOT use the Sequelize updateOnDuplicate/conflictAttributes option NAMES (renamed to the Drizzle-native conflictTarget/conflictUpdateFields)', () => {
-        expect(rendered).to.not.match(/updateOnDuplicate/);
-        expect(rendered).to.not.match(/conflictAttributes/);
-      });
-
-      it("does NOT use conflictTarget: ['id'] for permissions", () => {
-        expect(rendered).to.not.include("conflictTarget: ['id']");
-      });
-
-      it("restricts the ON CONFLICT SET payload to conflictUpdateFields: ['boundedContextId'] — parity with the old Sequelize updateOnDuplicate allowlist, so a re-seed never clobbers a permission's other fields", () => {
-        expect(rendered).to.include("conflictUpdateFields: ['boundedContextId']");
-      });
-    });
-
-    describe('boundedContextSeeder.seedAll — conflict on root (Drizzle conflictTarget)', () => {
-      it("uses conflictTarget: ['root'] for bounded contexts", () => {
-        expect(rendered).to.include("conflictTarget: ['root']");
-      });
-
-      it("restricts the ON CONFLICT SET payload to conflictUpdateFields: ['name', 'sort', 'isActive'] — parity with the old Sequelize updateOnDuplicate allowlist", () => {
-        expect(rendered).to.include("conflictUpdateFields: ['name', 'sort', 'isActive']");
-      });
-    });
-  });
-
+describe('backend codegen — deterministic seed ids (seeder-dedup-by-natural-key §0)', () => {
   describe('seed template — deterministic v5 id assertions (§0.2/0.4)', () => {
     let render1: string;
     let render2: string;

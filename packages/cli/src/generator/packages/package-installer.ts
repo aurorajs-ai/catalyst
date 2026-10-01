@@ -1,7 +1,16 @@
 import type { Project, SourceFile } from 'ts-morph';
 
+import type { CodeWriter } from '../engine/code-writer/code-writer.js';
+
 /** Context passed to each package install script. */
 export interface PackageInstallerContext {
+  /**
+   * Factory: build a `CodeWriter` bound to the given bounded context, rooted at
+   * `backend/src`. Mirrors the frontend context's factory. Installers use it to drive
+   * the generator's own idempotent registration primitives (the two Drizzle aggregators),
+   * which read only the bounded-context and aggregate names, not a full schema.
+   */
+  codeWriterFor: (boundedContextName: string) => CodeWriter;
   /**
    * Resolved absolute path to the backend workspace root (the directory that
    * contains `src/`, `tsconfig.json`, `.env`, etc.). Use this for file-system

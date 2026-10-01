@@ -16,7 +16,7 @@
  * deactivation via the `custom-field-entity` admin screen MUST survive every
  * reboot of the registering BC. Both the create and update paths go through
  * the generated HANDLERS (not the services) so `@ApplySchema`/`@EmitEvent`
- * fire, mirroring `IamBoundedContextSeederAdapter`.
+ * fire, mirroring `IamBoundedContextWriterAdapter`.
  */
 import {
   ToolsCreateCustomFieldEntityHandler,

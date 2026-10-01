@@ -2,9 +2,10 @@
  * Hub's outward-facing write port for the IAM permission BC.
  *
  * Provides per-row create/find/delete/attach operations needed by the HUB
- * registration and deprovisioning transactions. These operations are distinct
- * from the bulk-upsert `IIamPermissionSeeder.seedAll` (boot-time seeding);
- * hence a dedicated `*Writer` sibling port.
+ * registration and deprovisioning transactions. Boot-time registration of a
+ * bounded context's own permissions goes through a `BoundedContextDeclaration`,
+ * not a port: this port covers the runtime rows hub creates and deletes in its
+ * own transaction.
  *
  * Write port: hub has no domain vocabulary for "permission" — it relays data
  * that semantically belongs to IAM. DTOs reuse canonical upstream types

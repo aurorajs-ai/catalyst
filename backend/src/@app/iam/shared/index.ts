@@ -4,6 +4,7 @@ export * from './functions/iam-managed-by.function.js';
 export * from './functions/iam-resolve-account-tenants.function.js';
 export * from './iam-bootstrap.constants.js';
 export * from './iam-shared.types.js';
+export * from './services/index.js';
 // Cross-BC ports moved to `@bridges/iam/client/ports/` per the
 // catalyst-cross-bounded-context-ports skill. iam declares its outward face
 // in @bridges/iam/, never in @app/iam/.

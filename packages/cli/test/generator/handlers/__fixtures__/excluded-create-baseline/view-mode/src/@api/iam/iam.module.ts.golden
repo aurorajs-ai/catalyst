@@ -2,9 +2,10 @@
 * @aurora-catalyst-generated
 * @source cliter/iam
 */
+import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
-import { IamSeeder } from './iam.seeder.js';
 import { IamHandlers, IamServices, IamRepositories } from '@app/iam/index.js';
 import { IamBaselineViewApiControllers, IamBaselineViewApiResolvers } from './baseline-view/index.js';
 
@@ -16,7 +17,7 @@ import { IamBaselineViewApiControllers, IamBaselineViewApiResolvers } from './ba
     ...IamBaselineViewApiControllers
   ],
   providers: [
-    IamSeeder,
+    { provide: BoundedContextDeclaration, useValue: new BoundedContextDeclaration(boundedContexts, permissions) },
     ...IamHandlers,
     ...IamServices,
     ...IamRepositories,

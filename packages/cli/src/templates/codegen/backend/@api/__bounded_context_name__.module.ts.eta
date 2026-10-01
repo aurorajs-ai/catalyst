@@ -2,9 +2,10 @@
 * @aurora-catalyst-generated
 * @source cliter/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>
 */
+import { boundedContexts, permissions } from '<%= it.config.APP_CONTAINER %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>/<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.seed.js';
 import { SharedModule } from '<%= it.config.AURORA_LOCAL_PACKAGE %>/shared.module.js';
+import { BoundedContextDeclaration } from '<%= it.config.AURORA_CORE_BACK %>';
 import { Module } from '@nestjs/common';
-import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder } from './<%= it.fmt.toKebabCase(it.schema.boundedContextName) %>.seeder.js';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder } from '
   ],
   controllers: [],
   providers: [
-    <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Seeder,
+    { provide: BoundedContextDeclaration, useValue: new BoundedContextDeclaration(boundedContexts, permissions) },
   ],
 })
 export class <%= it.fmt.toPascalCase(it.schema.boundedContextName) %>Module {}

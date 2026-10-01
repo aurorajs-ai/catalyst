@@ -1,0 +1,47 @@
+/**
+ * Pins the single package catalog (`PACKAGES`) that `catalyst add <package>` installs from:
+ * four entries, each declaring its halves explicitly. The CLI never probes a template
+ * directory to decide whether a half exists, so a wrong table here installs the wrong halves.
+ */
+
+import { expect } from 'chai';
+
+import * as config from '../../../src/generator/domain/config.js';
+import { PACKAGES } from '../../../src/generator/domain/config.js';
+
+describe('PACKAGES catalog', () => {
+  it('holds exactly the four packages of the spec, with their members and halves', () => {
+    const table = PACKAGES.map((p) => ({
+      halves: p.halves,
+      members: p.members,
+      packageFolder: p.packageFolder,
+    }));
+
+    expect(table).to.deep.equal([
+      { halves: ['back'], members: undefined, packageFolder: 'authorization-code' },
+      {
+        halves: ['back', 'front'],
+        members: ['iam', 'o-auth', 'tools'],
+        packageFolder: 'identity',
+      },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'queue-manager' },
+      { halves: ['back', 'front'], members: undefined, packageFolder: 'tools' },
+    ]);
+  });
+
+  it('declares a non-empty halves list on every entry', () => {
+    for (const p of PACKAGES) {
+      expect(p.halves, `${p.packageFolder}.halves`).to.be.an('array').that.is.not.empty;
+    }
+  });
+
+  it('offers no standalone iam or o-auth entry', () => {
+    const standalone = PACKAGES.filter((p) => ['iam', 'o-auth'].includes(p.packageFolder));
+    expect(standalone).to.have.length(0);
+  });
+
+  it('no longer exports the two split catalogs', () => {
+    expect(config).to.not.have.property('BACK_PACKAGES');
+    expect(config).to.not.have.property('FRONT_PACKAGES');
+  });
+});

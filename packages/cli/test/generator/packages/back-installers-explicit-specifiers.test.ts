@@ -3,11 +3,11 @@
  * (packages/cli/src/generator/packages/installers/**), the separate hand-built-specifier
  * surface from the `.eta` codegen templates covered by group 6.
  *
- * `authorization-code` is the representative installer: it is wired into `BACK_PACKAGES`
- * (reachable via `catalyst add back`) and its `ctx.sourceFile(...)` segments match the real
+ * `authorization-code` is the representative installer: it is wired into `PACKAGES`
+ * (reachable via `catalyst add authorization-code`) and its `ctx.sourceFile(...)` segments match the real
  * scaffold layout (`src/@aurora/shared.module.ts`, `src/@aurora/decorators/auth.decorator.ts`),
  * so running its `install()` end-to-end against an in-memory project exercises the same
- * `ImportDriver.createImportItems` call path a real `catalyst add back` invocation would.
+ * `ImportDriver.createImportItems` call path a real `catalyst add authorization-code` invocation would.
  */
 
 import { expect } from 'chai';
@@ -69,6 +69,9 @@ function makeContext(): PackageInstallerContext {
   project.createSourceFile(join(cwd, 'src', 'app.module.ts'), STUB_APP_MODULE);
 
   return {
+    codeWriterFor() {
+      throw new Error('codeWriterFor is not used by the authorization-code installer');
+    },
     cwd,
     async exec() {},
     async install() {},

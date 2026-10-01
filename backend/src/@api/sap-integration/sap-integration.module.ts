@@ -41,7 +41,9 @@ import {
   SapPublicCloudAdapter,
 } from '@app/sap-integration/infrastructure/index.js';
 import { SapClient } from '@app/sap-integration/infrastructure/services/index.js';
+import { boundedContexts, permissions } from '@app/sap-integration/sap-integration.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { SapQueueModule } from '@config/bullmq/index.js';
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
@@ -51,7 +53,6 @@ import {
   SapIntegrationSapEventLogApiControllers,
   SapIntegrationSapEventLogApiResolvers,
 } from './sap-event-log/index.js';
-import { SapIntegrationSeeder } from './sap-integration.seeder.js';
 import {
   SapIntegrationSapSyncErrorApiControllers,
   SapIntegrationSapSyncErrorApiResolvers,
@@ -78,7 +79,10 @@ import {
     ...SapIntegrationSapSyncErrorApiControllers,
   ],
   providers: [
-    SapIntegrationSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ...SapIntegrationHandlers,
     ...SapIntegrationServices,
     ...SapIntegrationRepositories,

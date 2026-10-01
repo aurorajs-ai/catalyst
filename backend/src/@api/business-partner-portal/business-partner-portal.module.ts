@@ -36,7 +36,12 @@ import {
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
 /* #endregion customizations */
+import {
+  boundedContexts,
+  permissions,
+} from '@app/business-partner-portal/business-partner-portal.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
 import {
   BusinessPartnerPortalBusinessPartnerLegalEntityApiControllers,
@@ -105,6 +110,10 @@ import {
     ...BusinessPartnerPortalPurchaseInvoiceTaxBreakdownApiControllers,
   ],
   providers: [
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     BusinessPartnerPortalSeeder,
     /* #region customizations */
     BusinessPartnerPortalIamProvisioningService,

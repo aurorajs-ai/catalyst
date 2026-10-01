@@ -2,11 +2,12 @@
  * @aurora-catalyst-generated
  * @source cliter/fiscal
  */
+import { boundedContexts, permissions } from '@app/fiscal/fiscal.seed.js';
 import { FiscalHandlers, FiscalRepositories, FiscalServices } from '@app/fiscal/index.js';
 import { FiscalCatalogSeeder } from '@app/fiscal/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
-import { FiscalSeeder } from './fiscal.seeder.js';
 import { FiscalPositionApiControllers, FiscalPositionApiResolvers } from './position/index.js';
 import { FiscalTaxGroupApiControllers, FiscalTaxGroupApiResolvers } from './tax-group/index.js';
 import {
@@ -24,10 +25,14 @@ import { FiscalTaxApiControllers, FiscalTaxApiResolvers } from './tax/index.js';
     ...FiscalTaxPositionApiControllers,
   ],
   providers: [
-    FiscalSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     // manually maintained, re-apply after regen: boot-time seed of the default fiscal catalog —
     // seeds once, only when no FiscalTaxGroup row exists yet, inside one transaction; distinct
-    // from FiscalSeeder above, which only seeds IAM bounded-context/permission rows.
+    // from the BoundedContextDeclaration above, which only hands the IAM bounded context and
+    // permissions to the IAM collector.
     FiscalCatalogSeeder,
     ...FiscalHandlers,
     ...FiscalServices,

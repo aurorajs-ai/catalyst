@@ -34,9 +34,11 @@ import {
   ReportingUpdateReportByIdService,
   ReportingUpdateReportExecutionCacheHandler,
 } from '@app/reporting/report/index.js';
+import { boundedContexts, permissions } from '@app/reporting/reporting.seed.js';
 import { ReportingSystemReportLoaderService } from '@app/reporting/shared/services/reporting-system-report-loader.service.js';
 import { ExecuteReportService, ReportEngineModule, ReportRegistry } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
 import {
   ReportingReportCategoryApiControllers,
@@ -63,6 +65,10 @@ import { ReportingSeeder } from './reporting.seeder.js';
     ...ReportingReportCategoryApiControllers,
   ],
   providers: [
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ReportingSeeder,
     ReportingSeedReportCategoriesService,
     ReportingSystemReportLoaderService,

@@ -1,7 +1,8 @@
 /**
  * Supplier-side write port: bulk-upsert `tools/key-value` records as part of a
- * consumer BC's boot-time seeding (same pipeline as `IIamBoundedContextSeeder`
- * and `IIamPermissionSeeder`).
+ * consumer BC's boot-time seeding. Key-values are `tools` data the consumer needs
+ * stored, so this is a port; a BC's own IAM bounded context and permissions are a
+ * `BoundedContextDeclaration` instead.
  *
  * Write port: consumers have no domain vocabulary for "key-value config", they
  * relay seed data that semantically belongs to `tools`. The DTO reuses the

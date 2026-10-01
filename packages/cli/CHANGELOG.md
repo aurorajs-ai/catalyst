@@ -81,6 +81,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layout (`@app/modules/...`) that no longer exists and crashed on the first
   `ctx.sourceFile()` call. Their useful logic is absorbed into the new
   `identity` installer.
+- **`installers/ms-entra-id.ts`**, an unreachable installer that targeted the
+  same pre-restructure layout: no catalog entry named it and no template tree
+  existed for it.
 
 ### Changed
 
@@ -174,6 +177,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   spec naming) and the contract are formalized in the new OpenSpec
   capability `module-generation-cli` (change:
   `rename-load-command-to-generate`).
+
+- **BREAKING CHANGE — `catalyst add <package>`, one catalog, the `tools`
+  package, and bounded contexts that no longer seed through IAM.**
+  - `catalyst add back|front` is replaced by `catalyst add [PACKAGE]`
+    (`--force`/`--verbose` keep their meaning). `back` and `front` are no
+    longer accepted: they fail as an unknown package and the error lists the
+    valid ones. **Migration:** `catalyst add back identity` and
+    `catalyst add front identity` become a single `catalyst add identity`;
+    likewise `catalyst add queue-manager`, `catalyst add authorization-code`.
+    With no argument the command prompts once from the catalog.
+  - One package catalog replaces the two. Each package declares the halves it
+    installs (`authorization-code`: backend only; `identity`, `queue-manager`
+    and `tools`: backend and frontend), and one invocation installs every
+    declared half, backend first. Workspaces are validated before anything is
+    copied, so a wrong working directory leaves `backend/` and `frontend/`
+    untouched.
+  - New `tools` package (key-value, procedures, migrations, custom fields),
+    installable on an application without identity.
+  - `identity` now installs `tools` as a third member, on both halves, because
+    `o-auth` reads the `tools` key-value store at runtime. Installing `tools`
+    and then `identity` converges on one wiring.
+  - The generator no longer emits `<bc>.seeder.ts`. The generated bounded
+    context module provides a `BoundedContextDeclaration` (from
+    `@aurorajs.dev/core-back`, `>=4.5.0`) built from its `<bc>.seed.ts`, and
+    IAM collects the declarations at boot. Existing `<bc>.seeder.ts` files are
+    not deleted by `catalyst generate`; delete them by hand.
+  - The `IAM_BOUNDED_CONTEXT_SEEDER` and `IAM_PERMISSION_SEEDER` bridges are
+    gone from the `iam` package, and `@bridges/providers/index.ts` is now
+    extended by each installer instead of rewritten.
 
 ### Fixed
 

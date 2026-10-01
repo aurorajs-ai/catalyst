@@ -156,39 +156,29 @@ Where to source the upstream type, in order of preference:
 2. **The supplier's GraphQL `*Input` type** from `@api/graphql` (e.g. `IamCreatePermissionInput`). Already the shape the supplier's own handlers accept.
 3. **The supplier's domain DTO** if one exists. Rare.
 
-The DTO is supplier-shaped → **the port file lives in the supplier's territory** (`@bridges/<supplier-bc>/<resource>/ports/`), next to the adapter under `<resource>/adapters/`. The port is essentially the supplier's driving interface for cross-BC writes — a single contract that any consumer in the project can inject by token. Naming follows the supplier (`iam-bounded-context-seeder.port.ts` under `@bridges/iam/bounded-context/ports/`), not the consumer.
+The DTO is supplier-shaped → **the port file lives in the supplier's territory** (`@bridges/<supplier-bc>/<resource>/ports/`), next to the adapter under `<resource>/adapters/`. The port is essentially the supplier's driving interface for cross-BC writes — a single contract that any consumer in the project can inject by token. Naming follows the supplier (`tools-key-value-seeder.port.ts` under `@bridges/tools/key-value/ports/`), not the consumer.
 
 The adapter is a pass-through with no mapping. **Naming exceptions for write ports**:
 
 - Port file/token: **supplier-prefixed** (matches its directory), not consumer-prefixed.
 - DTO: imported verbatim from upstream, carries NO `<Consumer>` prefix at all.
-- Port interface (`I<Supplier><Thing>` like `IIamBoundedContextSeeder`) and bridge entry still follow their normal naming, anchored on the supplier.
+- Port interface (`I<Supplier><Thing>` like `IToolsKeyValueSeeder`) and bridge entry still follow their normal naming, anchored on the supplier.
 
-Canonical example — `o-auth`'s bootstrap seeder needs to write iam bounded contexts and permissions:
+A write port fits data the supplier must STORE or ACT ON for the caller. Registering a BC's own IAM bounded context and permissions is a hand-off with no answer, so it is not a write port: see "Declaration and collector vs port".
+
+Canonical example — a BC's bootstrap seeder (`business-partner-portal`, `o-auth`, `production-planning`) needs `tools` to store its key-values:
 
 ```ts
-// Port — @bridges/iam/bounded-context/ports/iam-bounded-context-seeder.port.ts
-import type { RepositoryOptions, SeederBoundedContext } from '@aurorajs.dev/core-back';
+// Port — @bridges/tools/key-value/ports/tools-key-value-seeder.port.ts
+import type { ToolsCreateKeyValueInput } from '@api/graphql.js';
+import type { RepositoryOptions } from '@aurorajs.dev/core-back';
 
-export interface IIamBoundedContextSeeder {
-  seedAll(items: SeederBoundedContext[], options: RepositoryOptions): Promise<void>;
+export interface IToolsKeyValueSeeder {
+  seedAll(items: ToolsCreateKeyValueInput[], options: RepositoryOptions): Promise<void>;
 }
 ```
 
-```ts
-// Adapter — @bridges/iam/bounded-context/adapters/iam-bounded-context-seeder.adapter.ts
-@Injectable()
-export class IamBoundedContextSeederAdapter implements IIamBoundedContextSeeder {
-  constructor(private readonly handler: IamCreateBoundedContextsHandler) {}
-
-  async seedAll(items: SeederBoundedContext[], options: RepositoryOptions): Promise<void> {
-    await this.handler.main(items, {
-      timezone: process.env.TZ,
-      repositoryOptions: options,
-    });
-  }
-}
-```
+The adapter (`ToolsKeyValueSeederAdapter`, in `@bridges/tools/key-value/adapters/`) wraps `ToolsCreateKeyValuesHandler` and passes `options` through as `repositoryOptions`. The IAM writers (`IAM_BOUNDED_CONTEXT_WRITER`, `IAM_PERMISSION_WRITER`, under `@bridges/iam/`) are the second live example: `hub` relays per-app rows that belong to IAM, inside its own transaction.
 
 Token, bridge entry, and `BridgesModule` registration follow the canonical pattern — only the DTO source and the port's file location differ.
 
@@ -225,6 +215,25 @@ When both hold, the **supplier** owns the one contract every future consumer sha
 > - **No** (the consumer relays data that semantically belongs to a peer supplier, no platform-capability angle) → reuse the supplier's or framework's existing type, and place the port in the **supplier's** territory. **Write port.**
 
 When in doubt: writes default to **write port** (reuse upstream, port in supplier territory); reads default to **read port** (hand-write DTO, port in consumer territory) unless both platform-capability conditions above hold. Mixing within the same port (e.g. a method that both reads-projecting and writes-relaying) is a smell — split it.
+
+## Declaration and collector vs port
+
+A port answers a question at runtime. A declaration hands data over and expects no answer. Pick by what the dependency does, not by which BC receives the data.
+
+| The BC... | Use | Example |
+|---|---|---|
+| only HANDS data to another BC and reads nothing back | a declaration provided in its own module, and a collector in the receiver | every BC registers its IAM bounded context and permissions; BCs contribute report cubes |
+| NEEDS an answer while serving a request | a port in `@bridges/` and an adapter in the supplier (HR-BRIDGES-002) | `o-auth` reads the impersonation deny-list through `TOOLS_KEY_VALUE_CONFIG` |
+
+**Registration with IAM (the declaration case).**
+
+- The contributing BC provides `{ provide: BoundedContextDeclaration, useValue: new BoundedContextDeclaration(boundedContexts, permissions) }` in its own module, built from its `@app/<bc>/<bc>.seed.ts`. `BoundedContextDeclaration` is a framework class from `@aurorajs.dev/core-back`.
+- `IamBoundedContextDeclarationCollector` (`@app/iam/shared/services/`) finds every instance through `DiscoveryService.getProviders()` and an `instanceof` check. At `onApplicationBootstrap` it upserts all bounded contexts in one statement, awaits it, then upserts all permissions in one statement. One merged upsert per table means a permission name declared twice fails the boot instead of silently re-parenting.
+- Without IAM nothing collects the declarations and they stay inert. The contributing BC imports core-back only, so no port, token, adapter or bridge provider exists for this hand-off and no cycle can form between the BC and identity. HR-BRIDGES-002 is honored, not amended.
+
+**What the declaration does not give.** The collector writes every bounded context before any permission, and finishes inside its own hook. It does not order itself against the other providers of `IamModule`. Two installed copies of `@aurorajs.dev/core-back` make every declaration invisible to the `instanceof` check, and the visible symptom is an IAM with no bounded contexts.
+
+**What stays a port.** When the consumer needs an answer, the dependency is real and stays declared. `o-auth` reads the `tools` key-value store at runtime, so the package that carries `o-auth` carries `tools` too (`catalyst add identity` installs `iam`, `o-auth` and `tools`). Do not turn such a read into a declaration, and do not model a pure data hand-off as a write port.
 
 ## End-to-end walkthrough: `iam → o-auth`
 
@@ -354,7 +363,7 @@ export class OAuthModule {}
 
 **Why every identifier carries a BC prefix:** Symbol tokens live in a single global DI namespace; without prefix, `CLIENT_READER` from iam and `CLIENT_READER` from message would collide. Once we prefix tokens, prefixing the surrounding type identifiers (interface, DTO) and file names keeps everything self-disambiguating in grep results and import statements. Only the interface name and DTO need the I-prefix for TypeScript interface convention — the file paths already say where they live.
 
-**Write-port variant — the BC prefix flips to the supplier.** For write ports with upstream-typed DTOs, the port lives in the supplier's territory (see "Port variants"). The `<consumer-bc>-` prefix in the table above becomes `<supplier-bc>-` for the port file, the token file, and the token const. The port interface becomes `I<Supplier><Thing>`. The DTO carries no prefix at all (imported verbatim from upstream). Only the bridge file/const stays consumer-prefixed, because the bridge wires a consumer's intent into the supplier's port. Example: `IIamBoundedContextSeeder` lives at `@bridges/iam/bounded-context/ports/iam-bounded-context-seeder.port.ts`; the bridge entry remains `oAuthBoundedContextSeederBridge`-style if registered from a specific consumer — though in practice today's seeder bridges (`iamBoundedContextSeederBridge`, `iamPermissionSeederBridge`) are also supplier-anchored because they serve any consumer.
+**Write-port variant — the BC prefix flips to the supplier.** For write ports with upstream-typed DTOs, the port lives in the supplier's territory (see "Port variants"). The `<consumer-bc>-` prefix in the table above becomes `<supplier-bc>-` for the port file, the token file, and the token const. The port interface becomes `I<Supplier><Thing>`. The DTO carries no prefix at all (imported verbatim from upstream). Only the bridge file/const stays consumer-prefixed, because the bridge wires a consumer's intent into the supplier's port. Example: `IToolsKeyValueSeeder` lives at `@bridges/tools/key-value/ports/tools-key-value-seeder.port.ts`; its bridge entry (`toolsKeyValueSeederBridge`) is also supplier-anchored because it serves any consumer.
 
 ## Forbidden antipatterns
 
@@ -426,7 +435,7 @@ You never need to know the signature of `OAuthFindClientByIdService.main(id, con
 - **Adapter on the supplier side, not the consumer side**: the supplier IS responsible for knowing how to translate its own model into the contract that consumers demand (DDD Customer/Supplier). If you put the adapter consumer-side, the consumer imports the concrete service and you reintroduce the coupling you wanted to remove.
 - **`useExisting` in the bridge entry, not `useClass`**: `useExisting` reuses the singleton instance of the adapter. `useClass` would create a second separate instance per token injection. Stick with `useExisting`.
 - **`@Global()` only on `BridgesModule` and `SharedModule`**: do NOT apply it to any other module out of convenience. Both ARE composition roots; any other use is an antipattern.
-- **Minimal consumer DTO for read ports; upstream type verbatim for write ports**: read ports are where the consumer says "this is what I need" — the supplier translates, the adapter does the work, only the adapter breaks if the supplier renames internals. Write ports relay data the supplier owns, so the port DTO IS the supplier's input contract reused as-is (`SeederBoundedContext` from core-back, `*Input` from `@api/graphql`); hand-writing a near-duplicate adds drift without ACL value. See "Port variants" above.
+- **Minimal consumer DTO for read ports; upstream type verbatim for write ports**: read ports are where the consumer says "this is what I need" — the supplier translates, the adapter does the work, only the adapter breaks if the supplier renames internals. Write ports relay data the supplier owns, so the port DTO IS the supplier's input contract reused as-is (`RepositoryOptions` from core-back, `*Input` from `@api/graphql`); hand-writing a near-duplicate adds drift without ACL value. See "Port variants" above.
 - **Adapter is named after the supplier, bridge is named after the consumer**: the adapter file/class says "I am o-auth's client-reader" (`o-auth-client-reader.adapter.ts` / `OAuthClientReaderAdapter`). The bridge entry says "I wire iam's client-reader to its supplier" (`iam-client-reader.bridge.ts` / `iamClientReaderBridge`). This split lets one supplier adapter serve multiple consumer ports without renaming, and lets each consumer's bridge entry sit in their conceptual side of the wiring.
 
 ## Alternative pattern: zero-leak (consider for sensitive supplier services)
@@ -500,7 +509,7 @@ export class BridgesModule {}
 
 **Migration policy:** when migrating canonical → zero-leak, do it for the entire BC at once (all adapters at once). Mixing both variants within the same BC fragments the mental model.
 
-**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. Phase 3 (`iam-bounded-context-seeder`, `iam-permission-seeder`, 2026-05-26) introduced the first write ports, consuming `SeederBoundedContext` / `SeederPermission` / `RepositoryOptions` from `@aurorajs.dev/core-back`. All five follow the zero-leak variant. The "Differences" table is documentation of the migration history, not a live choice.
+**What the Aurora Catalyst repo uses:** zero-leak across all cross-BC adapters as of 2026-05-24 (Phase 2 refactor). Phase 1 (`iam-client-reader`) and Phase 2 (`credential-verifier`, `account-loader`) are read ports. The write ports that followed (`TOOLS_KEY_VALUE_SEEDER`, `IAM_BOUNDED_CONTEXT_WRITER`, `IAM_PERMISSION_WRITER`) consume `RepositoryOptions` from `@aurorajs.dev/core-back` or the supplier's `*Input` type, and follow the zero-leak variant too. The "Differences" table is documentation of the migration history, not a live choice.
 
 ## When NOT to apply this pattern
 
