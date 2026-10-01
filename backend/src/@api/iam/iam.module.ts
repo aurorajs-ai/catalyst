@@ -13,7 +13,10 @@
  */
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
-import { accountsByRoleCube } from '@app/iam/shared/index.js';
+import {
+  accountsByRoleCube,
+  IamBoundedContextDeclarationCollector,
+} from '@app/iam/shared/index.js';
 import { ReportEngineModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import {
@@ -32,6 +35,7 @@ import {
 import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters/index.js';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/index.js';
 import { Module } from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
 import { IamAccountApiControllers, IamAccountApiResolvers } from './account/index.js';
 import {
   IamBoundedContextApiControllers,
@@ -55,7 +59,7 @@ import { IamTenantApiControllers, IamTenantApiResolvers } from './tenant/index.j
 import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
 
 @Module({
-  imports: [SharedModule, ReportEngineModule.forFeature([accountsByRoleCube])],
+  imports: [DiscoveryModule, SharedModule, ReportEngineModule.forFeature([accountsByRoleCube])],
   controllers: [
     ...IamTagApiControllers,
     ...IamBoundedContextApiControllers,
@@ -71,6 +75,8 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
   providers: [
     IamSeeder,
     IamBootstrapSeeder,
+    // Registers every BoundedContextDeclaration in the app. Not exported: nothing injects it.
+    IamBoundedContextDeclarationCollector,
     ...IamHandlers,
     ...IamServices,
     ...IamRepositories,
