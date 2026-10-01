@@ -9,7 +9,7 @@
  *   - A failed mutation leaves the operator's session completely untouched.
  */
 import { DOCUMENT } from '@angular/common';
-import { HttpClient, type HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, type HttpParams } from '@angular/common/http';
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
@@ -327,8 +327,8 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
 });
 
 /**
- * `check()` is what every route guard calls (`authenticationPasswordGuard` → `check()` → redirect
- * to `/auth/sign-in` when false). These tests use the REAL `TokenStore` on purpose: a stub that
+ * `check()` is what every route guard calls (`authenticationLocalGuard` → `check()` → authorization
+ * request when false). These tests use the REAL `TokenStore` on purpose: a stub that
  * answers `refreshToken: () => 'refresh'` invents a shape production never creates for an
  * impersonation credential (access-token-only, design D4) and would hide the whole class of bugs
  * where `check()` treats a missing refresh token as "no session".
@@ -575,5 +575,58 @@ describe('AuthenticationAuroraAdapterService — signOut() during an impersonate
     expect(result).toBe(true);
     expect(formsPosted(post)).toEqual([{ token: 'own-refresh', client_id: 'aurora' }]);
     expect(store.authenticated()).toBe(false);
+  });
+});
+
+/**
+ * `signIn()` only creates the hub session cookie (`POST /o-auth/sign-in`, 204): the tokens come
+ * later from the authorization code redeemed at `/auth/callback`, so it must never touch the store.
+ */
+describe('AuthenticationAuroraAdapterService — signIn()', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  function setup(post: ReturnType<typeof vi.fn>) {
+    const store = new TokenStore();
+    const setCredentials = vi.spyOn(store, 'setCredentials');
+    const clear = vi.spyOn(store, 'clear');
+    const { service } = makeServiceWithStore(store, post);
+    return { store, setCredentials, clear, service };
+  }
+
+  it('POSTs the credentials as JSON to /o-auth/sign-in with cookies enabled and never touches the token store', async () => {
+    const post = vi.fn().mockReturnValue(of(null));
+    const { store, setCredentials, clear, service } = setup(post);
+
+    const result = await firstValueFrom(
+      service.signIn({ email: 'user@example.com', password: 'secret-pass' }),
+    );
+
+    expect(result).toBe(true);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith(
+      'http://localhost:8080/api/o-auth/sign-in',
+      { username: 'user@example.com', password: 'secret-pass' },
+      { withCredentials: true },
+    );
+    expect(setCredentials).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
+    expect(store.authenticated()).toBe(false);
+  });
+
+  it('surfaces the HTTP error and leaves the token store untouched when the credentials are rejected', async () => {
+    const rejection = new HttpErrorResponse({
+      status: 400,
+      error: { statusCode: 400, error: 'invalid_grant' },
+    });
+    const post = vi.fn().mockReturnValue(throwError(() => rejection));
+    const { setCredentials, clear, service } = setup(post);
+
+    await expect(
+      firstValueFrom(service.signIn({ email: 'user@example.com', password: 'wrong-pass' })),
+    ).rejects.toBe(rejection);
+
+    expect(setCredentials).not.toHaveBeenCalled();
+    expect(clear).not.toHaveBeenCalled();
   });
 });

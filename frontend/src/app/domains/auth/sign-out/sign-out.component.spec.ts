@@ -2,14 +2,16 @@
  * Tests for SignOutComponent.
  *
  * The component must navigate differently depending on the configured auth strategy:
- *   - AUTH_STRATEGY.PASSWORD            → navigate to '/auth/sign-in' (local form).
+ *   - AUTH_STRATEGY.LOCAL               → top-level navigation to this backend's RP-initiated
+ *                                         logout (`${api.rest}/o-auth/logout`) so the hub session
+ *                                         cookie is revoked too and no silent re-login can happen.
  *   - AUTH_STRATEGY.AUTHORIZATION_CODE  → top-level navigation to the satellite's own BFF
  *                                         logout endpoint (`${api.rest}/auth/logout`) via
  *                                         window.location.href. The BFF (not the frontend)
  *                                         owns the hub URL (D2/D8).
  *
- * We test the exported pure functions (`signOutDestinationForStrategy`,
- * `buildBffLogoutUrl`) and the component behaviour so that changing the production
+ * We test the exported pure functions (`buildLocalLogoutUrl`, `buildBffLogoutUrl`) and the
+ * component behaviour so that changing the production
  * logic immediately breaks these tests.
  *
  * TDD: tests for the BFF-redirect navigation were written BEFORE the navigation target
@@ -30,9 +32,9 @@ import { vi } from 'vitest';
 vi.mock('environments/environment', () => ({
   environment: {
     api: { rest: 'http://localhost:8080/api', graphql: 'http://localhost:8080/graphql' },
-    authStrategy: 'password' as 'password' | 'authorization-code',
+    authStrategy: 'local' as 'local' | 'authorization-code',
     lang: { base: 'es', fallback: 'es', langs: ['es', 'en'] },
-    oAuth: { applicationCode: 'aurora', applicationSecret: 'secret' },
+    oAuth: { applicationCode: 'aurora' },
     production: false,
     debug: false,
   },
@@ -40,47 +42,21 @@ vi.mock('environments/environment', () => ({
 
 import { environment } from 'environments/environment';
 import { AUTH_STRATEGY } from '../../../../environments/environment.type';
-import SignOutComponent, {
-  buildBffLogoutUrl,
-  signOutDestinationForStrategy,
-} from './sign-out.component';
+import SignOutComponent, { buildBffLogoutUrl, buildLocalLogoutUrl } from './sign-out.component';
 
-// ── signOutDestinationForStrategy — password strategy ────────────────────────
+// ── buildLocalLogoutUrl — unit tests ──────────────────────────────────────────
 
-describe('signOutDestinationForStrategy — password strategy', () => {
-  beforeEach(() => {
-    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.PASSWORD;
-  });
+describe('buildLocalLogoutUrl', () => {
+  it('targets this backend o-auth/logout with the client_id and a /signed-out return URL', () => {
+    const url = new URL(
+      buildLocalLogoutUrl('http://localhost:8080/api', 'aurora', 'http://localhost:4200'),
+    );
 
-  it('returns /auth/sign-in so the user lands on the local login form', () => {
-    const destination = signOutDestinationForStrategy(AUTH_STRATEGY.PASSWORD);
-    // This test FAILS if the condition is inverted in sign-out.component.ts.
-    expect(destination).toBe('/auth/sign-in');
-  });
-
-  it('does NOT return null for password strategy (must use Angular Router)', () => {
-    const destination = signOutDestinationForStrategy(AUTH_STRATEGY.PASSWORD);
-    expect(destination).not.toBeNull();
-  });
-});
-
-// ── signOutDestinationForStrategy — authorization-code strategy ───────────────
-
-describe('signOutDestinationForStrategy — authorization-code strategy', () => {
-  beforeEach(() => {
-    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.AUTHORIZATION_CODE;
-  });
-
-  it('returns null so the component performs a top-level navigation to the hub instead of Angular Router', () => {
-    const destination = signOutDestinationForStrategy(AUTH_STRATEGY.AUTHORIZATION_CODE);
-    // Under AUTHORIZATION_CODE, sign-out navigates via window.location.href (hub bounce),
-    // NOT via the Angular Router. Returning null signals that router navigation is skipped.
-    expect(destination).toBeNull();
-  });
-
-  it('does NOT return /auth/sign-in in authorization-code mode (would trigger noLocalAuthGuard re-auth)', () => {
-    const destination = signOutDestinationForStrategy(AUTH_STRATEGY.AUTHORIZATION_CODE);
-    expect(destination).not.toBe('/auth/sign-in');
+    expect(`${url.origin}${url.pathname}`).toBe('http://localhost:8080/api/o-auth/logout');
+    expect(url.searchParams.get('client_id')).toBe('aurora');
+    expect(url.searchParams.get('post_logout_redirect_uri')).toBe(
+      'http://localhost:4200/signed-out',
+    );
   });
 });
 
@@ -143,7 +119,7 @@ describe('SignOutComponent — authorization-code strategy — navigates to BFF 
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.PASSWORD;
+    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.LOCAL;
   });
 
   it('navigates to the BFF /auth/logout URL via window.location.href (not Angular Router)', () =>
@@ -228,52 +204,78 @@ describe('SignOutComponent — authorization-code strategy — navigates to BFF 
     }));
 });
 
-// ── SignOutComponent — password strategy — uses Angular Router ────────────────
+// ── SignOutComponent — local strategy — RP-initiated logout of this backend ───
 
-describe('SignOutComponent — password strategy — uses Angular Router', () => {
+describe('SignOutComponent — local strategy — navigates to /o-auth/logout', () => {
+  let assignedHref: string;
+
   beforeEach(() => {
-    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.PASSWORD;
+    assignedHref = '';
+    vi.stubGlobal('location', {
+      ...window.location,
+      get href() {
+        return assignedHref;
+      },
+      set href(v: string) {
+        assignedHref = v;
+      },
+      origin: 'http://localhost:4200',
+    });
+    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.LOCAL;
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it('navigates via Angular Router to /auth/sign-in (not window.location.href)', () =>
-    new Promise<void>((resolve) => {
-      const signOutSpy = vi.fn().mockReturnValue(of(true));
-      const navigateSpy = vi.fn().mockResolvedValue(true);
+  function setup(signOut: ReturnType<typeof vi.fn>) {
+    const navigateSpy = vi.fn().mockResolvedValue(true);
+    const httpPostSpy = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        SignOutComponent,
+        { provide: AuthenticationService, useValue: { signOut } },
+        { provide: Router, useValue: { navigate: navigateSpy } },
+        { provide: HttpClient, useValue: { post: httpPostSpy } },
+        { provide: TokenStore, useValue: { refreshToken: vi.fn().mockReturnValue('') } },
+      ],
+    });
+    return { navigateSpy, httpPostSpy, component: TestBed.inject(SignOutComponent) };
+  }
 
-      let hrefWasSet = false;
+  it('revokes and clears through signOut(), then navigates to /o-auth/logout with client_id and the /signed-out return URL', () =>
+    new Promise<void>((resolve) => {
+      const callOrder: string[] = [];
+      const signOutSpy = vi
+        .fn()
+        .mockReturnValue(of(true).pipe(tap(() => callOrder.push('signOut'))));
       vi.stubGlobal('location', {
         ...window.location,
         get href() {
-          return '';
+          return assignedHref;
         },
-        set href(_v: string) {
-          hrefWasSet = true;
+        set href(v: string) {
+          callOrder.push('navigation');
+          assignedHref = v;
         },
         origin: 'http://localhost:4200',
       });
+      const { navigateSpy, httpPostSpy, component } = setup(signOutSpy);
 
-      TestBed.configureTestingModule({
-        providers: [
-          SignOutComponent,
-          { provide: AuthenticationService, useValue: { signOut: signOutSpy } },
-          { provide: Router, useValue: { navigate: navigateSpy } },
-          // HttpClient and TokenStore provided even for PASSWORD to satisfy DI,
-          // but httpPost must NOT be called (asserted in Task 6.2 tests).
-          { provide: HttpClient, useValue: { post: vi.fn() } },
-          { provide: TokenStore, useValue: { refreshToken: vi.fn().mockReturnValue('') } },
-        ],
-      });
-
-      const component = TestBed.inject(SignOutComponent);
       component.ngOnInit();
 
       setTimeout(() => {
-        expect(navigateSpy).toHaveBeenCalledWith(['/auth/sign-in']);
-        expect(hrefWasSet).toBe(false);
+        const url = new URL(assignedHref);
+        expect(`${url.origin}${url.pathname}`).toBe('http://localhost:8080/api/o-auth/logout');
+        expect(url.searchParams.get('client_id')).toBe('aurora');
+        expect(url.searchParams.get('post_logout_redirect_uri')).toBe(
+          'http://localhost:4200/signed-out',
+        );
+        // Local credentials are cleared (signOut completes) BEFORE the browser leaves.
+        expect(callOrder).toEqual(['signOut', 'navigation']);
+        // Neither the Angular Router nor the satellite BFF revocation is involved.
+        expect(navigateSpy).not.toHaveBeenCalled();
+        expect(httpPostSpy).not.toHaveBeenCalled();
         resolve();
       }, 0);
     }));
@@ -308,7 +310,7 @@ describe('Task 5.3 — AUTHORIZATION_CODE navigates to BFF /auth/logout (not hub
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.PASSWORD;
+    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.LOCAL;
   });
 
   it('navigates to ${api.rest}/auth/logout — the satellite BFF, not the hub directly', () =>
@@ -448,7 +450,7 @@ describe('Task 6.2 — AUTHORIZATION_CODE strategy revokes hub token via POST /a
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.PASSWORD;
+    (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.LOCAL;
   });
 
   it('calls POST {api.rest}/auth/logout with the refresh token for AUTHORIZATION_CODE strategy', () =>
@@ -557,10 +559,10 @@ describe('Task 6.2 — AUTHORIZATION_CODE strategy revokes hub token via POST /a
       }, 0);
     }));
 
-  it('does NOT call POST /auth/logout for PASSWORD strategy (only AUTHORIZATION_CODE)', () =>
+  it('does NOT call POST /auth/logout for LOCAL strategy (only AUTHORIZATION_CODE)', () =>
     new Promise<void>((resolve) => {
-      // Switch to password strategy.
-      (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.PASSWORD;
+      // Switch to the local strategy.
+      (environment as { authStrategy: string }).authStrategy = AUTH_STRATEGY.LOCAL;
 
       const tokenStoreMock = { refreshToken: vi.fn().mockReturnValue(REFRESH_TOKEN) };
       const signOutSpy = vi.fn().mockReturnValue(of(true));
@@ -580,7 +582,7 @@ describe('Task 6.2 — AUTHORIZATION_CODE strategy revokes hub token via POST /a
       component.ngOnInit();
 
       setTimeout(() => {
-        // PASSWORD strategy must NOT call the hub revocation endpoint.
+        // The local strategy must NOT call the BFF revocation endpoint.
         expect(httpPostSpy).not.toHaveBeenCalled();
         resolve();
       }, 0);

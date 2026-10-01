@@ -1,27 +1,23 @@
 /**
- * Tests for the post-login routing decision in LoginForm.
+ * Tests for LoginForm.
  *
- * Decision logic (in handlePostLoginNavigation):
- *   - With `?continue=<url>` query param: POST /session with access token
- *     (withCredentials: true) → navigate full-page via window.location.href.
- *   - Without `?continue=`: delegates to `LandingResolverService.apply(redirectURL)` — the resolver
- *     validates and navigates asynchronously, once the account load settles. `LoginForm` itself no
- *     longer injects `Router`.
+ * The form only creates the hub session (`signIn` → 204 + cookie) and then ALWAYS follows its
+ * validated `continue` URL by full-page navigation — the same path for the SPA and the satellites.
+ * Without a safe `continue` it starts the authorization request instead of rendering.
  *
- * We test `handlePostLoginNavigation` directly to decouple from template
- * rendering, TranslocoDirective, and SignalForms dependencies.
+ * We drive the component class directly to decouple from template rendering, TranslocoDirective
+ * and SignalForms rendering.
  */
-import { HttpClient } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { AuthenticationService, LandingResolverService } from '@aurora';
+import { AuthenticationService, readPendingAuthorizationRequest } from '@aurora';
 import { environment } from 'environments/environment';
 import { of, throwError, type Observable } from 'rxjs';
 import { vi } from 'vitest';
 
 import { LoginForm, isSafeContinueUrl, resolveContinueNavigationTarget } from './login-form';
-import { OAuthSessionService } from './oauth-session.service';
 
 const makeActivatedRoute = (queryParams: Record<string, string> = {}) => ({
   snapshot: {
@@ -36,7 +32,6 @@ const API_ORIGIN = new URL(environment.api.rest).origin;
 const CONTINUE_URL = `${API_ORIGIN}/api/o-auth/authorize?response_type=code&client_id=myapp&state=xyz`;
 
 const EVIL_URL = 'https://evil.example/x';
-const EVIL_URL_LOOK_ALIKE = 'https://evil.example/api/o-auth/authorize?foo=bar';
 
 // ── isSafeContinueUrl unit tests ────────────────────────────────────────────
 
@@ -108,395 +103,17 @@ describe('resolveContinueNavigationTarget', () => {
   });
 });
 
-// ── Without continue param ─────────────────────────────────────────────────
+// ── Component behavior ──────────────────────────────────────────────────────
 
-describe('LoginForm — handlePostLoginNavigation — without continue param', () => {
-  let component: LoginForm;
-  let applySpy: ReturnType<typeof vi.fn>;
-  let establishSessionSpy: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    applySpy = vi.fn();
-    establishSessionSpy = vi.fn();
-
-    TestBed.configureTestingModule({
-      providers: [
-        LoginForm,
-        { provide: LandingResolverService, useValue: { apply: applySpy } },
-        { provide: OAuthSessionService, useValue: { establishSession: establishSessionSpy } },
-        {
-          provide: AuthenticationService,
-          useValue: {
-            signIn: vi.fn(),
-            signInUsingRefreshToken: vi.fn(),
-            signOut: vi.fn(),
-            signUp: vi.fn(),
-            forgotPassword: vi.fn(),
-            resetPassword: vi.fn(),
-            check: vi.fn(),
-          },
-        },
-        // No 'continue' param — redirectURL present
-        { provide: ActivatedRoute, useValue: makeActivatedRoute({ redirectURL: '/dashboard' }) },
-        { provide: HttpClient, useValue: { post: vi.fn() } },
-      ],
-    });
-
-    component = TestBed.inject(LoginForm);
-  });
-
-  it('delegates to the landing resolver with the raw redirectURL value when continue is absent', () =>
-    new Promise<void>((resolve) => {
-      component.handlePostLoginNavigation('access-token-abc').subscribe({
-        complete: () => {
-          expect(establishSessionSpy).not.toHaveBeenCalled();
-          // Raw, unvalidated: the resolver decides (capability frontend-role-ui-preferences).
-          expect(applySpy).toHaveBeenCalledWith('/dashboard');
-          resolve();
-        },
-      });
-    }));
-});
-
-// "no params at all" variant gets its own describe so beforeEach can configure cleanly
-describe('LoginForm — handlePostLoginNavigation — no redirectURL and no continue', () => {
-  let applySpy: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    applySpy = vi.fn();
-
-    TestBed.configureTestingModule({
-      providers: [
-        LoginForm,
-        { provide: LandingResolverService, useValue: { apply: applySpy } },
-        { provide: OAuthSessionService, useValue: { establishSession: vi.fn() } },
-        {
-          provide: AuthenticationService,
-          useValue: {
-            signIn: vi.fn(),
-            signInUsingRefreshToken: vi.fn(),
-            signOut: vi.fn(),
-            signUp: vi.fn(),
-            forgotPassword: vi.fn(),
-            resetPassword: vi.fn(),
-            check: vi.fn(),
-          },
-        },
-        { provide: ActivatedRoute, useValue: makeActivatedRoute({}) }, // no params at all
-        { provide: HttpClient, useValue: { post: vi.fn() } },
-      ],
-    });
-  });
-
-  it('delegates to the landing resolver with null when neither redirectURL nor continue are present', () =>
-    new Promise<void>((resolve) => {
-      const comp = TestBed.inject(LoginForm);
-
-      comp.handlePostLoginNavigation('any-token').subscribe({
-        complete: () => {
-          expect(applySpy).toHaveBeenCalledWith(null);
-          resolve();
-        },
-      });
-    }));
-});
-
-// ── Open-redirect validation ────────────────────────────────────────────────
-
-describe('LoginForm — handlePostLoginNavigation — open-redirect guard', () => {
-  let component: LoginForm;
-  let applySpy: ReturnType<typeof vi.fn>;
-  let establishSessionSpy: ReturnType<typeof vi.fn>;
-
-  const setupWith = (continueParam: string) => {
-    applySpy = vi.fn();
-    establishSessionSpy = vi.fn().mockReturnValue(of(null));
-
-    TestBed.configureTestingModule({
-      providers: [
-        LoginForm,
-        { provide: LandingResolverService, useValue: { apply: applySpy } },
-        { provide: OAuthSessionService, useValue: { establishSession: establishSessionSpy } },
-        {
-          provide: AuthenticationService,
-          useValue: {
-            signIn: vi.fn(),
-            signInUsingRefreshToken: vi.fn(),
-            signOut: vi.fn(),
-            signUp: vi.fn(),
-            forgotPassword: vi.fn(),
-            resetPassword: vi.fn(),
-            check: vi.fn(),
-          },
-        },
-        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: continueParam }) },
-        { provide: HttpClient, useValue: { post: vi.fn() } },
-      ],
-    });
-
-    component = TestBed.inject(LoginForm);
-  };
-
-  it('should NOT navigate to an off-allowlist continue URL (evil.example) — falls through to the default branch with no redirectURL', () =>
-    new Promise<void>((resolve) => {
-      setupWith(EVIL_URL);
-
-      vi.stubGlobal('location', { ...window.location, href: '' });
-      let assignedHref = '';
-      vi.stubGlobal('location', {
-        ...window.location,
-        get href() {
-          return assignedHref;
-        },
-        set href(v: string) {
-          assignedHref = v;
-        },
-      });
-
-      component.handlePostLoginNavigation('token').subscribe({
-        complete: () => {
-          // Must NOT navigate to the evil URL; falls through to the default branch, which
-          // delegates to the resolver with null (no redirectURL was ever present, only continue).
-          expect(assignedHref).not.toBe(EVIL_URL);
-          expect(applySpy).toHaveBeenCalledWith(null);
-          expect(establishSessionSpy).not.toHaveBeenCalled();
-          vi.unstubAllGlobals();
-          resolve();
-        },
-      });
-    }));
-
-  it('should NOT navigate to an evil.example URL that contains /api/o-auth/authorize path', () =>
-    new Promise<void>((resolve) => {
-      setupWith(EVIL_URL_LOOK_ALIKE);
-
-      let assignedHref = '';
-      vi.stubGlobal('location', {
-        ...window.location,
-        get href() {
-          return assignedHref;
-        },
-        set href(v: string) {
-          assignedHref = v;
-        },
-      });
-
-      component.handlePostLoginNavigation('token').subscribe({
-        complete: () => {
-          expect(assignedHref).not.toBe(EVIL_URL_LOOK_ALIKE);
-          expect(applySpy).toHaveBeenCalledWith(null);
-          vi.unstubAllGlobals();
-          resolve();
-        },
-      });
-    }));
-});
-
-// ── With continue param ────────────────────────────────────────────────────
-
-describe('LoginForm — handlePostLoginNavigation — with continue param', () => {
-  let component: LoginForm;
-  let establishSessionSpy: ReturnType<typeof vi.fn>;
-  let applySpy: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    establishSessionSpy = vi.fn();
-    applySpy = vi.fn();
-
-    TestBed.configureTestingModule({
-      providers: [
-        LoginForm,
-        { provide: LandingResolverService, useValue: { apply: applySpy } },
-        { provide: OAuthSessionService, useValue: { establishSession: establishSessionSpy } },
-        {
-          provide: AuthenticationService,
-          useValue: {
-            signIn: vi.fn(),
-            signInUsingRefreshToken: vi.fn(),
-            signOut: vi.fn(),
-            signUp: vi.fn(),
-            forgotPassword: vi.fn(),
-            resetPassword: vi.fn(),
-            check: vi.fn(),
-          },
-        },
-        { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: CONTINUE_URL }) },
-        { provide: HttpClient, useValue: { post: vi.fn() } },
-      ],
-    });
-
-    component = TestBed.inject(LoginForm);
-  });
-
-  it('should call OAuthSessionService.establishSession with the access token', () =>
-    new Promise<void>((resolve) => {
-      establishSessionSpy.mockReturnValue(of(null));
-      vi.stubGlobal('location', { ...window.location, href: '' });
-
-      component.handlePostLoginNavigation('my-access-token').subscribe({
-        complete: () => {
-          expect(establishSessionSpy).toHaveBeenCalledWith('my-access-token');
-          vi.unstubAllGlobals();
-          resolve();
-        },
-      });
-    }));
-
-  it('should navigate to the continue URL via window.location.href after session is established', () =>
-    new Promise<void>((resolve) => {
-      establishSessionSpy.mockReturnValue(of(null));
-
-      let assignedHref = '';
-      vi.stubGlobal('location', {
-        ...window.location,
-        get href() {
-          return assignedHref;
-        },
-        set href(v: string) {
-          assignedHref = v;
-        },
-      });
-
-      component.handlePostLoginNavigation('my-access-token').subscribe({
-        complete: () => {
-          expect(assignedHref).toBe(CONTINUE_URL);
-          vi.unstubAllGlobals();
-          resolve();
-        },
-      });
-    }));
-
-  it('should NOT call the landing resolver when continue is present (ADDED requirement: the continue branch performs no landing resolution)', () =>
-    new Promise<void>((resolve) => {
-      establishSessionSpy.mockReturnValue(of(null));
-      vi.stubGlobal('location', { ...window.location, href: '' });
-
-      component.handlePostLoginNavigation('my-access-token').subscribe({
-        complete: () => {
-          expect(applySpy).not.toHaveBeenCalled();
-          vi.unstubAllGlobals();
-          resolve();
-        },
-      });
-    }));
-
-  it('should propagate errors from establishSession', () =>
-    new Promise<void>((resolve) => {
-      const mockError = new Error('Session establishment failed');
-      establishSessionSpy.mockReturnValue(throwError(() => mockError));
-
-      component.handlePostLoginNavigation('bad-token').subscribe({
-        next: () => {},
-        error: (err: unknown) => {
-          expect(err).toBe(mockError);
-          resolve();
-        },
-      });
-    }));
-});
-
-// ── Bare-path continue navigates to backend origin ────────────────────────────
-
-describe('LoginForm — handlePostLoginNavigation — bare-path continue targets backend origin', () => {
-  it('navigates to the backend origin (not :4200) when continue is a bare /api/o-auth/authorize path', () =>
-    new Promise<void>((resolve) => {
-      const establishSessionSpy = vi.fn().mockReturnValue(of(null));
-      const barePath = '/api/o-auth/authorize?response_type=code&state=s1';
-      const expectedTarget = `${new URL(environment.api.rest).origin}${barePath}`;
-
-      TestBed.configureTestingModule({
-        providers: [
-          LoginForm,
-          { provide: LandingResolverService, useValue: { apply: vi.fn() } },
-          { provide: OAuthSessionService, useValue: { establishSession: establishSessionSpy } },
-          {
-            provide: AuthenticationService,
-            useValue: {
-              signIn: vi.fn(),
-              signInUsingRefreshToken: vi.fn(),
-              signOut: vi.fn(),
-              signUp: vi.fn(),
-              forgotPassword: vi.fn(),
-              resetPassword: vi.fn(),
-              check: vi.fn(),
-            },
-          },
-          { provide: ActivatedRoute, useValue: makeActivatedRoute({ continue: barePath }) },
-          { provide: HttpClient, useValue: { post: vi.fn() } },
-        ],
-      });
-
-      const component = TestBed.inject(LoginForm);
-
-      let assignedHref = '';
-      vi.stubGlobal('location', {
-        ...window.location,
-        get href() {
-          return assignedHref;
-        },
-        set href(v: string) {
-          assignedHref = v;
-        },
-      });
-
-      component.handlePostLoginNavigation('token').subscribe({
-        complete: () => {
-          // Must target the BACKEND origin, not the frontend origin (:4200)
-          expect(assignedHref).toBe(expectedTarget);
-          expect(assignedHref.startsWith('http://localhost:4200')).toBe(false);
-          vi.unstubAllGlobals();
-          resolve();
-        },
-      });
-    }));
-});
-
-// ── attemptAuthenticatedContinue — SSO fast-path ─────────────────────────────
-
-/**
- * Helper: builds a TestBed config with configurable AuthenticationService.check
- * and OAuthSessionService.establishSession, plus a given ActivatedRoute.
- */
-const makeAttemptAuthTestBed = (
-  checkReturnValue: Observable<boolean>,
-  establishSessionSpy: ReturnType<typeof vi.fn>,
-  queryParams: Record<string, string>,
-) => {
-  const checkSpy = vi.fn().mockReturnValue(checkReturnValue);
-
-  TestBed.configureTestingModule({
-    providers: [
-      LoginForm,
-      { provide: LandingResolverService, useValue: { apply: vi.fn() } },
-      { provide: OAuthSessionService, useValue: { establishSession: establishSessionSpy } },
-      {
-        provide: AuthenticationService,
-        useValue: {
-          signIn: vi.fn(),
-          signInUsingRefreshToken: vi.fn(),
-          signOut: vi.fn(),
-          signUp: vi.fn(),
-          forgotPassword: vi.fn(),
-          resetPassword: vi.fn(),
-          check: checkSpy,
-        },
-      },
-      { provide: ActivatedRoute, useValue: makeActivatedRoute(queryParams) },
-      { provide: HttpClient, useValue: { post: vi.fn() } },
-    ],
-  });
-
-  return TestBed.inject(LoginForm);
-};
-
-describe('LoginForm — attemptAuthenticatedContinue — SSO fast-path', () => {
-  // Stub window.location.href as a settable property so we can observe navigations.
+describe('LoginForm', () => {
   let assignedHref: string;
 
   beforeEach(() => {
+    sessionStorage.clear();
     assignedHref = '';
     vi.stubGlobal('location', {
       ...window.location,
+      origin: 'http://localhost:4200',
       get href() {
         return assignedHref;
       },
@@ -508,106 +125,119 @@ describe('LoginForm — attemptAuthenticatedContinue — SSO fast-path', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    sessionStorage.clear();
   });
 
-  it('(1) authenticated + valid continue → calls establishSession with the access token AND navigates; emits true', () =>
-    new Promise<void>((resolve) => {
-      const establishSessionSpy = vi.fn().mockReturnValue(of(null));
-      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {
-        continue: CONTINUE_URL,
+  const setup = (queryParams: Record<string, string>, signIn?: Observable<boolean>) => {
+    const signInSpy = vi.fn().mockReturnValue(signIn ?? of(true));
+    TestBed.configureTestingModule({
+      providers: [
+        LoginForm,
+        { provide: AuthenticationService, useValue: { signIn: signInSpy } },
+        { provide: ActivatedRoute, useValue: makeActivatedRoute(queryParams) },
+      ],
+    });
+    const component = TestBed.inject(LoginForm);
+    component.loginModel.set({ email: 'user@example.com', password: 'secret-pass' });
+    return { component, signInSpy };
+  };
+
+  const submit = (component: LoginForm) => component.login({ preventDefault: vi.fn() } as never);
+
+  describe('without a safe continue', () => {
+    it.each([
+      ['no continue param', {}],
+      ['an off-origin continue', { continue: EVIL_URL }],
+    ])(
+      'starts the authorization request on init (%s) instead of rendering the form',
+      async (_label, params) => {
+        const { component } = setup(params);
+
+        expect(component.showForm).toBe(false);
+        component.ngOnInit();
+        // The PKCE challenge is derived asynchronously; wait for the navigation it ends with.
+        await vi.waitFor(() => expect(assignedHref).not.toBe(''));
+
+        expect(readPendingAuthorizationRequest()).not.toBeNull();
+        const url = new URL(assignedHref);
+        expect(url.pathname).toBe('/api/o-auth/authorize');
+        expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+        expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:4200/auth/callback');
+      },
+    );
+
+    it('never follows an unsafe continue after a successful sign-in', () => {
+      const { component, signInSpy } = setup({ continue: EVIL_URL });
+
+      submit(component);
+
+      expect(signInSpy).not.toHaveBeenCalled();
+      expect(assignedHref).not.toBe(EVIL_URL);
+    });
+  });
+
+  describe('with a safe continue', () => {
+    it('renders the form and does not start an authorization request on init', () => {
+      const { component } = setup({ continue: CONTINUE_URL });
+
+      component.ngOnInit();
+
+      expect(component.showForm).toBe(true);
+      expect(readPendingAuthorizationRequest()).toBeNull();
+      expect(assignedHref).toBe('');
+    });
+
+    it('signs in with the form credentials and follows continue by full-page navigation', () => {
+      const { component, signInSpy } = setup({ continue: CONTINUE_URL });
+
+      submit(component);
+
+      expect(signInSpy).toHaveBeenCalledWith({
+        email: 'user@example.com',
+        password: 'secret-pass',
       });
+      expect(assignedHref).toBe(CONTINUE_URL);
+      expect(component.loading()).toBe(false);
+    });
 
-      // Prime localStorage so getAccessToken() returns a known token.
-      const fakeToken = 'sso-access-token';
-      localStorage.setItem('credentials', btoa(JSON.stringify({ accessToken: fakeToken })));
+    it('navigates to the backend origin (not :4200) when continue is a bare path', () => {
+      const barePath = '/api/o-auth/authorize?response_type=code&state=s1';
+      const { component } = setup({ continue: barePath });
 
-      component.attemptAuthenticatedContinue().subscribe({
-        next: (result) => {
-          expect(result).toBe(true);
-          expect(establishSessionSpy).toHaveBeenCalledWith(fakeToken);
-          expect(assignedHref).toBe(CONTINUE_URL);
-        },
-        complete: () => {
-          localStorage.removeItem('credentials');
-          resolve();
-        },
+      submit(component);
+
+      expect(assignedHref).toBe(`${API_ORIGIN}${barePath}`);
+    });
+
+    it('shows InvalidCredentials inline and does not navigate on HTTP 400 invalid_grant', () => {
+      const rejection = new HttpErrorResponse({
+        status: 400,
+        error: { statusCode: 400, error: 'invalid_grant' },
       });
-    }));
+      const { component } = setup(
+        { continue: CONTINUE_URL },
+        throwError(() => rejection),
+      );
 
-  it('(2) NOT authenticated + valid continue → does NOT call establishSession, does NOT navigate; emits false', () =>
-    new Promise<void>((resolve) => {
-      const establishSessionSpy = vi.fn();
-      const component = makeAttemptAuthTestBed(of(false), establishSessionSpy, {
-        continue: CONTINUE_URL,
-      });
+      submit(component);
 
-      component.attemptAuthenticatedContinue().subscribe({
-        next: (result) => {
-          expect(result).toBe(false);
-          expect(establishSessionSpy).not.toHaveBeenCalled();
-          expect(assignedHref).toBe('');
-        },
-        complete: resolve,
-      });
-    }));
+      expect(component.signInError()).toBe('auth.signIn.errors.InvalidCredentials');
+      expect(assignedHref).toBe('');
+      expect(component.loading()).toBe(false);
+    });
 
-  it('(3) no continue param → emits false without calling check or establishSession', () =>
-    new Promise<void>((resolve) => {
-      const establishSessionSpy = vi.fn();
-      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {});
+    it('does not claim invalid credentials for any other failure', () => {
+      const failure = new HttpErrorResponse({ status: 500, error: { error: 'server_error' } });
+      const { component } = setup(
+        { continue: CONTINUE_URL },
+        throwError(() => failure),
+      );
 
-      component.attemptAuthenticatedContinue().subscribe({
-        next: (result) => {
-          expect(result).toBe(false);
-          expect(establishSessionSpy).not.toHaveBeenCalled();
-          expect(assignedHref).toBe('');
-        },
-        complete: resolve,
-      });
-    }));
+      submit(component);
 
-  it('(4) authenticated + UNSAFE continue → does NOT navigate; emits false', () =>
-    new Promise<void>((resolve) => {
-      const establishSessionSpy = vi.fn();
-      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {
-        continue: EVIL_URL,
-      });
-
-      component.attemptAuthenticatedContinue().subscribe({
-        next: (result) => {
-          expect(result).toBe(false);
-          expect(establishSessionSpy).not.toHaveBeenCalled();
-          expect(assignedHref).toBe('');
-        },
-        complete: resolve,
-      });
-    }));
-
-  it('(5) authenticated + valid continue but establishSession errors → does NOT navigate; emits false', () =>
-    new Promise<void>((resolve) => {
-      const sessionError = new Error('Session POST failed');
-      const establishSessionSpy = vi.fn().mockReturnValue(throwError(() => sessionError));
-      const component = makeAttemptAuthTestBed(of(true), establishSessionSpy, {
-        continue: CONTINUE_URL,
-      });
-
-      // Prime localStorage with a token.
-      localStorage.setItem('credentials', btoa(JSON.stringify({ accessToken: 'any-token' })));
-
-      component.attemptAuthenticatedContinue().subscribe({
-        next: (result) => {
-          expect(result).toBe(false);
-          expect(assignedHref).toBe('');
-        },
-        complete: () => {
-          localStorage.removeItem('credentials');
-          resolve();
-        },
-        error: () => {
-          // Should NOT reach here — catchError swallows the error and emits false.
-          localStorage.removeItem('credentials');
-          throw new Error('attemptAuthenticatedContinue should not propagate errors');
-        },
-      });
-    }));
+      expect(component.signInError()).toBeNull();
+      expect(assignedHref).toBe('');
+      expect(component.loading()).toBe(false);
+    });
+  });
 });

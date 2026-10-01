@@ -9,6 +9,7 @@
  */
 
 import { DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import '@angular/compiler';
 import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -24,7 +25,6 @@ import {
   type TranslocoLoader,
 } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import { Apollo } from 'apollo-angular';
 import { forkJoin, lastValueFrom, Observable, of, throwError } from 'rxjs';
 import navigationEn from '../../../../public/i18n/navigation/en.json';
 import navigationEs from '../../../../public/i18n/navigation/es.json';
@@ -32,7 +32,7 @@ import { CurrentAccountService } from '../authentication/shared/current-account.
 import { SessionRecoveryCoordinatorService } from '../authentication/shared/session-recovery-coordinator.service';
 import { TokenStore } from '../authentication/shared/token-store.service';
 import { createAuroraGraphqlLinks } from './apollo.factory';
-import type { GraphQLAuthHandler, GraphQLErrorHandler } from './graphql.types';
+import type { GraphQLErrorHandler } from './graphql.types';
 import { auroraGraphqlErrorHandlerFactory } from './handlers/aurora-graphql-error.handler';
 
 // ---------------------------------------------------------------------------
@@ -63,6 +63,14 @@ function jwt(payload: Record<string, unknown>, expOffsetSeconds: number): string
 
 const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
+/** A `POST /o-auth/token` success body (RFC 6749 §5.1). */
+const tokenResponse = (accessToken: string, refreshToken: string) => ({
+  access_token: accessToken,
+  refresh_token: refreshToken,
+  token_type: 'Bearer',
+  expires_in: 900,
+});
+
 /**
  * Drives the composed link chain and collects results / errors.
  * Resolves with the emitted result (if any), or resolves with null when the
@@ -92,16 +100,6 @@ function executeLink(
   });
 }
 
-/** A GraphQLAuthHandler stub that never returns a Basic header — every operation falls through to
- * the Bearer branch of headersLink. */
-function noopAuthHandler(): GraphQLAuthHandler {
-  return {
-    async getAuthorizationHeader(): Promise<string | null> {
-      return null;
-    },
-  };
-}
-
 interface MockErrorHandler extends GraphQLErrorHandler {
   handleGraphQLErrorsSpy: ReturnType<typeof vi.fn>;
   handleNetworkErrorSpy: ReturnType<typeof vi.fn>;
@@ -119,23 +117,20 @@ function makeErrorHandler(): MockErrorHandler {
 }
 
 /** Wires a REAL `SessionRecoveryCoordinatorService` around the given (real) `TokenStore`, with a
- * controllable Apollo `mutate` (the only network call the coordinator itself makes). */
-function wireCoordinatorInjector(options: {
-  store: TokenStore;
-  mutate?: ReturnType<typeof vi.fn>;
-}): {
+ * controllable `HttpClient.post` (the only network call the coordinator itself makes). */
+function wireCoordinatorInjector(options: { store: TokenStore; post?: ReturnType<typeof vi.fn> }): {
   injector: Injector;
-  mutate: ReturnType<typeof vi.fn>;
+  post: ReturnType<typeof vi.fn>;
   navigate: ReturnType<typeof vi.fn>;
   load: ReturnType<typeof vi.fn>;
 } {
-  const mutate = options.mutate ?? vi.fn();
+  const post = options.post ?? vi.fn();
   const navigate = vi.fn().mockResolvedValue(true);
   const load = vi.fn();
   const injector = Injector.create({
     providers: [
       { provide: TokenStore, useValue: options.store },
-      { provide: Apollo, useValue: { mutate } },
+      { provide: HttpClient, useValue: { post } },
       { provide: Router, useValue: { navigate } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: CurrentAccountService, useValue: { load } },
@@ -143,7 +138,7 @@ function wireCoordinatorInjector(options: {
       SessionRecoveryCoordinatorService,
     ],
   });
-  return { injector, mutate, navigate, load };
+  return { injector, post, navigate, load };
 }
 
 /** Minimal GQL query document required by ApolloLink */
@@ -170,18 +165,18 @@ const DUMMY_QUERY = {
 /** Success result returned by the terminating mock link on the second call. */
 const SUCCESS_RESULT = { data: { dummy: 'ok' } };
 
-/** Same shape as DUMMY_QUERY but named as one of BASIC_AUTH_OPERATIONS, so headersLink attaches
- * client-Basic headers instead of a Bearer token. */
-const BASIC_QUERY = {
+/** A mutation-shaped operation: no operation name selects any special treatment in the link chain
+ * (there are no client-Basic operations any more). */
+const MUTATION_QUERY = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'mutation',
-      name: { kind: 'Name', value: 'oAuthCreateToken' },
+      name: { kind: 'Name', value: 'issueToken' },
       selectionSet: {
         kind: 'SelectionSet',
-        selections: [{ kind: 'Field', name: { kind: 'Name', value: 'oAuthCreateToken' } }],
+        selections: [{ kind: 'Field', name: { kind: 'Name', value: 'issueToken' } }],
       },
     },
   ],
@@ -259,12 +254,8 @@ describe('createAuroraGraphqlLinks — retry re-attaches fresh Bearer via the co
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh-token-123' });
 
-    const mutate = vi.fn().mockReturnValue(
-      of({
-        data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'refresh-token-456' } },
-      }),
-    );
-    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn().mockReturnValue(of(tokenResponse(ROTATED, 'refresh-token-456')));
+    const { injector } = wireCoordinatorInjector({ store, post });
 
     const recordedHeaders: Array<string | undefined> = [];
     const terminatingLink = makeTerminatingMockLink(recordedHeaders);
@@ -272,7 +263,6 @@ describe('createAuroraGraphqlLinks — retry re-attaches fresh Bearer via the co
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: terminatingLink,
@@ -284,7 +274,7 @@ describe('createAuroraGraphqlLinks — retry re-attaches fresh Bearer via the co
     expect(recordedHeaders[0]).toBeUndefined();
     expect(recordedHeaders[1]).toBe(`Bearer ${ROTATED}`);
     expect(result).toEqual(SUCCESS_RESULT);
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
   });
 
   it('does NOT terminate the operation when the refresh grant succeeds', async () => {
@@ -292,17 +282,12 @@ describe('createAuroraGraphqlLinks — retry re-attaches fresh Bearer via the co
     const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh-token-123' });
-    const mutate = vi
-      .fn()
-      .mockReturnValue(
-        of({ data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'r2' } } }),
-      );
-    const { injector, navigate } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn().mockReturnValue(of(tokenResponse(ROTATED, 'r2')));
+    const { injector, navigate } = wireCoordinatorInjector({ store, post });
 
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: makeTerminatingMockLink([]),
@@ -401,7 +386,6 @@ describe('normal (non-retry) error paths are unchanged', () => {
     return {
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink,
@@ -441,8 +425,8 @@ describe('normal (non-retry) error paths are unchanged', () => {
   it('does NOT run access-token recovery for a 401 whose message matches the legacy text but carries no invalid_token code', async () => {
     const store = new TokenStore();
     store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
-    const mutate = vi.fn();
-    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn();
+    const { injector } = wireCoordinatorInjector({ store, post });
     const legacyShape = new ApolloLink(
       () =>
         new Observable((observer) => {
@@ -466,7 +450,7 @@ describe('normal (non-retry) error paths are unchanged', () => {
     const link = createAuroraGraphqlLinks({ ...baseDeps(store, legacyShape), injector });
     await executeLink(link, DUMMY_QUERY);
 
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
   });
 
   // Was: 'terminates and signs out for OAuthRefreshToken 404 errors'. Reversed deliberately — the
@@ -497,12 +481,11 @@ describe('normal (non-retry) error paths are unchanged', () => {
       });
     });
 
-    const { injector, navigate, mutate } = wireCoordinatorInjector({ store });
+    const { injector, navigate, post } = wireCoordinatorInjector({ store });
     const errorHandler = makeErrorHandler();
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler,
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: notFoundTerminating,
@@ -511,7 +494,7 @@ describe('normal (non-retry) error paths are unchanged', () => {
     const result = await executeLink(link, DUMMY_QUERY);
 
     expect(navigate).not.toHaveBeenCalledWith(['/auth/sign-in']);
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(store.authenticated()).toBe(true);
     // "surfaced to the caller through the generic path": handleGraphQLErrors fires the toast AND
     // the original result (still carrying the error) is emitted downstream, not swallowed.
@@ -598,39 +581,6 @@ describe('normal (non-retry) error paths are unchanged', () => {
 
     expect(deps.errorHandler.handleNetworkErrorSpy).toHaveBeenCalledOnce();
   });
-
-  it('attaches Bearer header on the first call when getAuthorizationHeader supplies it', async () => {
-    const validToken = 'valid-not-expired-token';
-    const recordedHeaders: Array<string | undefined> = [];
-    const successTerminating = new ApolloLink((operation) => {
-      const headers =
-        (operation.getContext() as { headers?: Record<string, string> }).headers ?? {};
-      recordedHeaders.push(headers['Authorization']);
-      return new Observable((observer) => {
-        observer.next(SUCCESS_RESULT);
-        observer.complete();
-      });
-    });
-
-    const store = new TokenStore();
-    const { injector } = wireCoordinatorInjector({ store });
-    const link = createAuroraGraphqlLinks({
-      translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
-      errorHandler: makeErrorHandler(),
-      authHandler: {
-        async getAuthorizationHeader(): Promise<string | null> {
-          return `Bearer ${validToken}`;
-        },
-      },
-      tokenStore: store,
-      injector,
-      httpLink: successTerminating,
-    });
-
-    await executeLink(link, DUMMY_QUERY);
-
-    expect(recordedHeaders[0]).toBe(`Bearer ${validToken}`);
-  });
 });
 
 describe('retry-once guard (D5)', () => {
@@ -648,18 +598,13 @@ describe('retry-once guard (D5)', () => {
     const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
-    const mutate = vi
-      .fn()
-      .mockReturnValue(
-        of({ data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'r2' } } }),
-      );
-    const { injector, navigate } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn().mockReturnValue(of(tokenResponse(ROTATED, 'r2')));
+    const { injector, navigate } = wireCoordinatorInjector({ store, post });
 
     const result = await executeLink(
       createAuroraGraphqlLinks({
         translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
         errorHandler: makeErrorHandler(),
-        authHandler: noopAuthHandler(),
         tokenStore: store,
         injector,
         httpLink: alwaysUnauthorizedLink,
@@ -672,7 +617,7 @@ describe('retry-once guard (D5)', () => {
     // The refresh grant fired exactly once — the second 401 (from the retried op) flows straight
     // out of forward()'s Observable to the subscriber, bypassing errorLink entirely (Apollo v4
     // forward() semantics), so it never re-enters the coordinator.
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
     expect(navigate).not.toHaveBeenCalledWith(['/auth/sign-in']);
     expect(result).toMatchObject({
       errors: [expect.objectContaining({ message: 'Unauthorized' })],
@@ -709,12 +654,8 @@ describe('retry-once guard (D5)', () => {
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
     const stampedGeneration = store.identityGeneration();
 
-    const mutate = vi
-      .fn()
-      .mockReturnValue(
-        of({ data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'r2' } } }),
-      );
-    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn().mockReturnValue(of(tokenResponse(ROTATED, 'r2')));
+    const { injector } = wireCoordinatorInjector({ store, post });
     const coordinator = injector.get(SessionRecoveryCoordinatorService);
     const recoverForOperation = vi.spyOn(coordinator, 'recoverForOperation');
     const terminate = vi.spyOn(coordinator, 'terminate');
@@ -723,7 +664,6 @@ describe('retry-once guard (D5)', () => {
       createAuroraGraphqlLinks({
         translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
         errorHandler: makeErrorHandler(),
-        authHandler: noopAuthHandler(),
         tokenStore: store,
         injector,
         httpLink: twiceUnauthorizedLink,
@@ -745,13 +685,12 @@ describe('retry-once guard (D5)', () => {
     const EXPIRED = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh' });
-    const mutate = vi.fn().mockReturnValue(throwError(() => new Error('invalid_grant')));
-    const { injector, navigate } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn().mockReturnValue(throwError(() => new Error('invalid_grant')));
+    const { injector, navigate } = wireCoordinatorInjector({ store, post });
 
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: makeTerminatingMockLink([]),
@@ -772,14 +711,13 @@ describe('impersonation-issued operation is terminated (never retried) and rolls
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED });
 
-    const { injector, navigate, load, mutate } = wireCoordinatorInjector({ store });
+    const { injector, navigate, load, post } = wireCoordinatorInjector({ store });
     // Would succeed on a retry (so a bug that retries anyway is observable), but the operation
     // must never reach it a second time.
     const terminatingLink = makeTerminatingMockLink([]);
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: terminatingLink,
@@ -788,7 +726,7 @@ describe('impersonation-issued operation is terminated (never retried) and rolls
     const result = await executeLink(link, DUMMY_QUERY);
 
     expect(result).toBeNull(); // terminated, never retried
-    expect(mutate).not.toHaveBeenCalled(); // no refresh grant for a non-renewable credential
+    expect(post).not.toHaveBeenCalled(); // no refresh grant for a non-renewable credential
     expect(store.isImpersonating()).toBe(false);
     expect(store.accessToken()).toBe(OPERATOR_ACCESS);
     expect(load).toHaveBeenCalled();
@@ -805,18 +743,16 @@ describe('task 3.1 — the re-send window', () => {
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
     let releaseGate: (() => void) | undefined;
-    const mutate = vi.fn().mockImplementation(
+    const post = vi.fn().mockImplementation(
       () =>
         new Observable((observer) => {
           releaseGate = () => {
-            observer.next({
-              data: { oAuthCreateToken: { accessToken: OPERATOR_ROTATED, refreshToken: 'r2' } },
-            });
+            observer.next(tokenResponse(OPERATOR_ROTATED, 'r2'));
             observer.complete();
           };
         }),
     );
-    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const { injector } = wireCoordinatorInjector({ store, post });
 
     const recordedHeaders: Array<string | undefined> = [];
     const httpLink = new ApolloLink((operation) => {
@@ -832,7 +768,6 @@ describe('task 3.1 — the re-send window', () => {
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink,
@@ -840,7 +775,7 @@ describe('task 3.1 — the re-send window', () => {
 
     const resultPromise = executeLink(link, DUMMY_QUERY);
     await flush();
-    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledTimes(1);
 
     // An impersonation becomes active WHILE the refresh grant is still in flight.
     const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
@@ -914,7 +849,6 @@ describe('task 4.1 — a terminated operation still informs the operator', () =>
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: gatedHttpLink,
@@ -945,7 +879,7 @@ describe('task 4.2 — one notice for N concurrent terminal failures; none for a
     const store = new TokenStore();
     store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, -60) }); // no refresh token at all
 
-    const { injector, mutate } = wireCoordinatorInjector({ store });
+    const { injector, post } = wireCoordinatorInjector({ store });
     const httpLink = new ApolloLink(
       () =>
         new Observable((observer) => {
@@ -956,7 +890,6 @@ describe('task 4.2 — one notice for N concurrent terminal failures; none for a
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink,
@@ -968,7 +901,7 @@ describe('task 4.2 — one notice for N concurrent terminal failures; none for a
       executeLink(link, DUMMY_QUERY),
     ]);
 
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
     expect(toastInfo).toHaveBeenCalledTimes(1);
     expect(store.authenticated()).toBe(false);
   });
@@ -977,17 +910,12 @@ describe('task 4.2 — one notice for N concurrent terminal failures; none for a
     const store = new TokenStore();
     store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, -60), refreshToken: 'refresh' });
     const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
-    const mutate = vi
-      .fn()
-      .mockReturnValue(
-        of({ data: { oAuthCreateToken: { accessToken: ROTATED, refreshToken: 'r2' } } }),
-      );
-    const { injector } = wireCoordinatorInjector({ store, mutate });
+    const post = vi.fn().mockReturnValue(of(tokenResponse(ROTATED, 'r2')));
+    const { injector } = wireCoordinatorInjector({ store, post });
 
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: makeTerminatingMockLink([]),
@@ -1079,7 +1007,6 @@ describe('refused impersonation → translated toast (navigation scope)', () => 
     const link = createAuroraGraphqlLinks({
       translocoService: transloco,
       errorHandler,
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink: refusalLink(
@@ -1144,54 +1071,36 @@ describe('finding 2: terminate() must not destroy a session a stale operation wa
   // Removed: 'leaves the operator session untouched when the identity changed before a late 404
   // (isRefreshInvalid) arrives'. Its subject, the `isRefreshInvalid` branch, no longer exists — a
   // 404 `OAuthRefreshToken` now falls through to the generic toast path, which never calls
-  // `coordinator.terminate()` and therefore never touches `TokenStore` at all. The hazard this test
-  // guarded against (a late failure from a stale identity generation destroying a DIFFERENT,
-  // currently valid session) cannot occur any more for this shape, by construction — there is
-  // nothing left to re-point the scenario at. The equivalent generation-aware protection for the
-  // access-expiry path (the branch that DOES still call `terminate()`) remains covered by "task
-  // 3.2" and "task 4.1" below, and by the sibling test right after this comment for the
-  // unconditional Basic-call-site case.
-  it('still terminates the Basic call site (oAuthCreateToken/oAuthRevokeToken) UNCONDITIONALLY, with no generation check, after an identity change', async () => {
-    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
+  // `coordinator.terminate()` and therefore never touches `TokenStore` at all. The generation-aware
+  // protection for the access-expiry path (the branch that DOES still call `terminate()`) is covered
+  // by "task 3.2" and "task 4.1" below.
+  it('treats every operation alike: Bearer header, refresh recovery, never a Basic header or an unconditional sign-out', async () => {
+    const EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
     const store = new TokenStore();
-    store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
+    store.setCredentials({ accessToken: EXPIRED, refreshToken: 'refresh-token-123' });
+    const post = vi.fn().mockReturnValue(of(tokenResponse(ROTATED, 'r2')));
+    const { injector, navigate } = wireCoordinatorInjector({ store, post });
 
-    let observerRef:
-      | { next: (v: import('@apollo/client/core').ApolloLink.Result) => void; complete: () => void }
-      | undefined;
-    const gatedHttpLink = new ApolloLink(
-      () =>
-        new Observable<import('@apollo/client/core').ApolloLink.Result>((observer) => {
-          observerRef = observer;
-        }),
-    );
-
-    const { injector, navigate } = wireCoordinatorInjector({ store });
+    const recordedHeaders: Array<string | undefined> = [];
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
-      httpLink: gatedHttpLink,
+      httpLink: makeTerminatingMockLink(recordedHeaders),
     });
 
-    const resultPromise = executeLink(link, BASIC_QUERY);
-    await flush();
+    const result = await executeLink(link, MUTATION_QUERY);
 
-    // Identity changes WHILE this client-Basic operation is in flight — a check here (mistakenly
-    // added by a future edit) would wrongly SKIP a sign-out that is genuinely needed.
-    store.beginImpersonation({
-      accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600),
-    });
-
-    observerRef?.next(ACCESS_EXPIRY_RESULT);
-    observerRef?.complete();
-    const result = await resultPromise;
-
-    expect(result).toBeNull();
-    expect(navigate).toHaveBeenCalledWith(['/auth/sign-in']);
-    expect(store.authenticated()).toBe(false);
+    // No Basic header on either attempt, and the 401 went through the refresh path (a retry with
+    // the rotated Bearer) instead of a terminal sign-out.
+    expect(recordedHeaders.some((header) => header?.startsWith('Basic'))).toBe(false);
+    expect(recordedHeaders[1]).toBe(`Bearer ${ROTATED}`);
+    expect(result).toEqual(SUCCESS_RESULT);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(store.authenticated()).toBe(true);
   });
 });
 
@@ -1215,7 +1124,7 @@ describe('task 5 — concurrent expiries against the same impersonation credenti
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED }); // no refreshToken
 
-    const { injector, navigate, load, mutate } = wireCoordinatorInjector({ store });
+    const { injector, navigate, load, post } = wireCoordinatorInjector({ store });
     const endImpersonationSpy = vi.spyOn(store, 'endImpersonation');
 
     const N = 3;
@@ -1235,7 +1144,6 @@ describe('task 5 — concurrent expiries against the same impersonation credenti
     const link = createAuroraGraphqlLinks({
       translocoService: { translate: (key: string) => key } as unknown as TranslocoService,
       errorHandler: makeErrorHandler(),
-      authHandler: noopAuthHandler(),
       tokenStore: store,
       injector,
       httpLink,
@@ -1263,6 +1171,6 @@ describe('task 5 — concurrent expiries against the same impersonation credenti
     expect(toastInfo).toHaveBeenCalledTimes(1);
     expect(toastInfo).toHaveBeenCalledWith('navigation.Impersonation.ExpiredNotice');
     // No refresh grant at all — a grant against a credential with no refresh token would be a bug.
-    expect(mutate).not.toHaveBeenCalled();
+    expect(post).not.toHaveBeenCalled();
   });
 });

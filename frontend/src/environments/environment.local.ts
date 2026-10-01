@@ -10,7 +10,7 @@ const backendOrigin = `http://localhost:${AURORA_BACKEND_PORT}`;
 export const environment: Environment = {
   production: false,
   debug: true,
-  authStrategy: 'password',
+  authStrategy: 'local',
   api: {
     graphql: `${backendOrigin}/graphql`,
     rest: `${backendOrigin}/api`,
@@ -25,7 +25,6 @@ export const environment: Environment = {
   },
   oAuth: {
     applicationCode: 'aurora',
-    applicationSecret: 'aurora-dev-secret',
   },
   appearance: {
     theme: 'theme-neutral',

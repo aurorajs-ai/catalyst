@@ -53,16 +53,16 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 
 ## 8. Frontend — sign-in, guard, sign-out and strategy (AC#1, AC#2)
 
-- [ ] 8.1 RED: `authentication-aurora-adapter.service.spec.ts` — `signIn` POSTs JSON to `/o-auth/sign-in` with credentials enabled and never touches `TokenStore`; `signOut` revokes through the coordinator over REST; verify it fails
-- [ ] 8.2 GREEN: implement the adapter changes; remove `oAuthCreateToken` / `oAuthRevokeToken` from `authentication.graphql.ts`, `ClientGrantType` and `CreateTokenInput` from `authentication.types.ts`; verify 8.1 passes
-- [ ] 8.3 RED: specs for the local-strategy guard (authenticated → true; unauthenticated → starts the authorization request with the requested URL, `/sign-out` excluded), `aurora.provider.spec.ts` (`'local'` → that guard), `no-local-auth.guard.spec.ts` and `sign-out.component.spec.ts` (local: revoke, clear, navigate to `/o-auth/logout?client_id&post_logout_redirect_uri=<origin>/signed-out`) with environments that have no `applicationSecret`; verify they fail
-- [ ] 8.4 GREEN: replace `AUTH_STRATEGY.PASSWORD` with `LOCAL = 'local'`, drop `applicationSecret` from `environment.type.ts` and every `environments/*.ts`, replace `authenticationPasswordGuard` with the local-strategy guard (default of `AUTH_GUARD`), update `aurora.provider.ts` and the sign-out component; verify 8.3 passes
-- [ ] 8.5 RED: `login-form.spec.ts` — success follows `continue` by full-page navigation; `invalid_grant` (HTTP 400) shows `InvalidCredentials` inline without a global toast; no safe `continue` → the authorization request starts; verify it fails
-- [ ] 8.6 GREEN: rewrite `login-form.ts` (remove `attemptAuthenticatedContinue`, the landing branch, `getAccessToken`, the `OAuthSessionService` dependency); delete `oauth-session.service.ts` + spec; verify 8.5 passes
-- [ ] 8.7 RED: `apollo.factory.spec.ts` — no operation gets a Basic header and no `isBasicOperation` branch exists; verify it fails
-- [ ] 8.8 GREEN: delete `aurora-graphql-auth.handler.ts` + spec, `GRAPHQL_AUTH_HANDLER`, `GraphQLAuthHandler`, the `authHandler` dependency and the Basic branch of the error link, and their barrel exports; verify 8.7 passes and `rg "applicationSecret|BASIC_AUTH_OPERATIONS|GRAPHQL_AUTH_HANDLER|Basic \\$\\{" frontend/src` is empty (AC#1)
-- [ ] 8.9 RED → GREEN: `account-form.component.spec.ts` — a `USER` account offers `AUTHORIZATION_CODE` clients; change `account-form.component.ts` accordingly; remove `client.GrantType.PASSWORD` from `public/i18n/o-auth/{en,es}.json`; verify the spec passes
-- [ ] 8.10 Run the whole frontend suite (`pnpm --filter aurora-front test`) and `pnpm --filter aurora-front build`; verify both succeed
+- [x] 8.1 RED: `authentication-aurora-adapter.service.spec.ts` — `signIn` POSTs JSON to `/o-auth/sign-in` with credentials enabled and never touches `TokenStore`; `signOut` revokes through the coordinator over REST; verify it fails
+- [x] 8.2 GREEN: implement the adapter changes; remove `oAuthCreateToken` / `oAuthRevokeToken` from `authentication.graphql.ts`, `ClientGrantType` and `CreateTokenInput` from `authentication.types.ts`; verify 8.1 passes
+- [x] 8.3 RED: specs for the local-strategy guard (authenticated → true; unauthenticated → starts the authorization request with the requested URL, `/sign-out` excluded), `aurora.provider.spec.ts` (`'local'` → that guard), `no-local-auth.guard.spec.ts` and `sign-out.component.spec.ts` (local: revoke, clear, navigate to `/o-auth/logout?client_id&post_logout_redirect_uri=<origin>/signed-out`) with environments that have no `applicationSecret`; verify they fail
+- [x] 8.4 GREEN: replace `AUTH_STRATEGY.PASSWORD` with `LOCAL = 'local'`, drop `applicationSecret` from `environment.type.ts` and every `environments/*.ts`, replace `authenticationPasswordGuard` with the local-strategy guard (default of `AUTH_GUARD`), update `aurora.provider.ts` and the sign-out component; verify 8.3 passes
+- [x] 8.5 RED: `login-form.spec.ts` — success follows `continue` by full-page navigation; `invalid_grant` (HTTP 400) shows `InvalidCredentials` inline without a global toast; no safe `continue` → the authorization request starts; verify it fails
+- [x] 8.6 GREEN: rewrite `login-form.ts` (remove `attemptAuthenticatedContinue`, the landing branch, `getAccessToken`, the `OAuthSessionService` dependency); delete `oauth-session.service.ts` + spec; verify 8.5 passes
+- [x] 8.7 RED: `apollo.factory.spec.ts` — no operation gets a Basic header and no `isBasicOperation` branch exists; verify it fails
+- [x] 8.8 GREEN: delete `aurora-graphql-auth.handler.ts` + spec, `GRAPHQL_AUTH_HANDLER`, `GraphQLAuthHandler`, the `authHandler` dependency and the Basic branch of the error link, and their barrel exports; verify 8.7 passes and `rg "applicationSecret|BASIC_AUTH_OPERATIONS|GRAPHQL_AUTH_HANDLER|Basic \\$\\{" frontend/src` is empty (AC#1)
+- [x] 8.9 RED → GREEN: `account-form.component.spec.ts` — a `USER` account offers `AUTHORIZATION_CODE` clients; change `account-form.component.ts` accordingly; remove `client.GrantType.PASSWORD` from `public/i18n/o-auth/{en,es}.json`; verify the spec passes
+- [x] 8.10 Run the whole frontend suite (`pnpm --filter aurora-front test`) and `pnpm --filter aurora-front build`; verify both succeed
 
 ## 9. Tests that used the PASSWORD grant (AC#3, AC#4, AC#5)
 

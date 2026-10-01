@@ -1,5 +1,5 @@
 export * from './guards/adapters/authentication-disabled.guard';
-export * from './guards/adapters/authentication-password.guard';
+export * from './guards/adapters/authentication-local.guard';
 export * from './guards/adapters/authorization-code.guard';
 export * from './guards/adapters/no-local-auth.guard';
 export * from './guards/authentication.guard';
