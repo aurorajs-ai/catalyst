@@ -354,13 +354,14 @@ describe('JwtSignerAdapter', () => {
   });
 
   describe('verifyAccessToken', () => {
-    it('returns { jti, accountId, actorId: null } for a valid access token', async () => {
+    it('returns { jti, accountId, clientId, actorId: null } for a valid access token', async () => {
       const input = accessInput();
       const { token } = await adapter.signAccess(input);
 
       expect(adapter.verifyAccessToken(token)).toEqual({
         jti: input.jti,
         accountId: input.sub,
+        clientId: input.clientId,
         actorId: null,
       });
     });
@@ -372,6 +373,7 @@ describe('JwtSignerAdapter', () => {
       expect(adapter.verifyAccessToken(token)).toEqual({
         jti: input.jti,
         accountId: input.sub,
+        clientId: input.clientId,
         actorId: input.act?.sub,
       });
     });

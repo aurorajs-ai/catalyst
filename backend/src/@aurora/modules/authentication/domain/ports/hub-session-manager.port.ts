@@ -28,11 +28,15 @@ export interface IHubSessionManager {
   verifyHubSession(token: string): { sessionId: string; accountId: string } | null;
 
   /**
-   * Verifies an access JWT (signature, issuer, `typ: at+jwt`) and returns its `jti`, account id
-   * and actor id (`act.sub`, null on a normal token), or null on failure. Only the token itself
-   * is verified: whether its row is still live is the caller's check.
+   * Verifies an access JWT (signature, issuer, `typ: at+jwt`) and returns its `jti`, account id,
+   * issuing client (`client_id` claim = the application code the token was issued to) and actor id
+   * (`act.sub`, null on a normal token), or null on failure. Only the token itself is verified:
+   * whether its row is still live is the caller's check.
    */
-  verifyAccessToken(
-    token: string,
-  ): { jti: string; accountId: string; actorId: string | null } | null;
+  verifyAccessToken(token: string): {
+    jti: string;
+    accountId: string;
+    clientId: string | null;
+    actorId: string | null;
+  } | null;
 }
