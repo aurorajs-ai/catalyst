@@ -108,6 +108,6 @@
 
 ## 10. Quality gates (fresh context, not the implementer)
 
-- [ ] 10.1 Run `/security-review` over the change's diff (permission-registration wiring in `iam/`). Confirm the D8 points and fix confirmed findings before 10.2.
+- [x] 10.1 Run `/security-review` over the change's diff (permission-registration wiring in `iam/`). Confirm the D8 points and fix confirmed findings before 10.2. Evidence: run over `80e00cc73..HEAD` (the branch's own commits): no findings; the four D8 points confirmed (static declarations only, no request path to the collector, `roleIds: []` everywhere, no unauthenticated write path); an unregistered permission fails closed in `AuthorizationPermissionsGuard`; `catalyst add` accepts only the catalog's fixed `packageFolder` values.
 - [ ] 10.2 Run `judgment-day`: two blind judges, the orchestrator verifies every severe finding, fix, one scoped re-judge. Add `/code-review high`, because the diff touches `packages/`. The judges also check test quality: each new test must fail if the logic it covers breaks.
 - [ ] 10.3 Tick every T-234 acceptance criterion with its evidence before opening the PR. Release core-back (`pnpm release:core-back`, MINOR) before any CLI release that ships the new floor. The CLI release that ships this change is a MAJOR (`pnpm release:cli`, 2.0.0 → 3.0.0, breaking `add` surface), published only after T-176 lifts the warning in `scripts/release-cli.ts`.
