@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import { IndentationText, Project, QuoteKind } from 'ts-morph';
 import { NewLineKind } from 'typescript';
 
+import type { PackageDefinition } from '../domain/config.js';
 import type { GenerationContext, ModuleDefinitionSchema } from '../domain/model.js';
 import type { FrontPackageInstaller } from '../packages/front-package-installer.js';
 
@@ -20,7 +21,6 @@ import {
   DASHBOARD_CONTAINER,
   DASHBOARD_TRANSLATIONS,
   DETAIL_MODE,
-  FRONT_PACKAGES,
 } from '../domain/config.js';
 import { buildPivotSchema } from '../domain/model.js';
 import { getStandardOperationNames } from '../domain/operation-names.js';
@@ -119,10 +119,16 @@ export async function newFrontApp(
 
 const execFileAsync = promisify(execFile);
 
+/**
+ * Frontend half of `catalyst add <package>`: copies the package's frontend template trees into
+ * `frontend/` and runs its frontend installer. Workspace validation is the caller's job
+ * (`addPackage` checks every declared half before any copy).
+ */
 export async function addFrontPackage(
-  packageFolder: string,
+  definition: PackageDefinition,
   flags: GenerationContext['flags'],
 ): Promise<string | undefined> {
+  const { packageFolder } = definition;
   if (!packageFolder) throw new Error('Package folder is required');
 
   // D2: resolve a single resolvedFrontendDir used for BOTH the copy destination
@@ -131,33 +137,10 @@ export async function addFrontPackage(
   const monorepoRoot = process.cwd();
   const resolvedFrontendDir = join(monorepoRoot, 'frontend');
 
-  // Guard: ensure we are running from the monorepo root by confirming that
-  // both the frontend `src/` directory AND `tsconfig.json` exist. The tsconfig
-  // check must come BEFORE any file copy so we don't leave a partial copy when
-  // `new Project({ tsConfigFilePath })` would throw later in the installer.
-  const expectedSrcDir = join(resolvedFrontendDir, 'src');
-  if (!fs.existsSync(expectedSrcDir)) {
-    throw new Error(
-      `Expected a frontend workspace at "${resolvedFrontendDir}" (looking for "${expectedSrcDir}"), ` +
-        `but that directory does not exist. ` +
-        `Run "catalyst add frontend" from the monorepo root (the directory that contains the "frontend/" folder).`,
-    );
-  }
-
-  const expectedTsConfig = join(resolvedFrontendDir, 'tsconfig.json');
-  if (!fs.existsSync(expectedTsConfig)) {
-    throw new Error(
-      `Expected a TypeScript configuration at "${expectedTsConfig}", ` +
-        `but that file does not exist. ` +
-        `Run "catalyst add frontend" from the monorepo root (the directory that contains the "frontend/" folder).`,
-    );
-  }
-
-  const definition = FRONT_PACKAGES.find((p) => p.packageFolder === packageFolder);
   const force = flags.force ?? false;
   const allSkipped: string[] = [];
 
-  if (definition?.members && definition.members.length > 0) {
+  if (definition.members && definition.members.length > 0) {
     // Meta-package: copy each member template tree into the frontend workspace dir.
     for (const member of definition.members) {
       const memberSrc = join(

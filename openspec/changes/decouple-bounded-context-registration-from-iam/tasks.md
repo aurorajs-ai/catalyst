@@ -25,7 +25,7 @@
 
 ## 5. `catalyst add <package>`, single catalog, and the tools package (CLI)
 
-- [ ] 5.1 Write failing tests for the command and the catalog (design D11):
+- [x] 5.1 Write failing tests for the command and the catalog (design D11):
   - **Command parsing** (`test/commands/add` or the existing command-test location): `catalyst add tools` installs with no prompt; `catalyst add` with no argument prompts once from `PACKAGES`; `catalyst add back`, `catalyst add front` and `catalyst add nope` fail before any copy and list the valid packages; there is no `scope` argument.
   - **Catalog** (`domain/config.ts`): `PACKAGES` equals the four-entry table of the spec, each with a required, non-empty `halves` (`authorization-code` `['back']`; `identity`, `queue-manager` and `tools` `['back','front']`). `identity.members` is `['iam','o-auth','tools']`. There is no `iam`/`o-auth` entry. `BACK_PACKAGES` and `FRONT_PACKAGES` are no longer exported.
   - **Dispatch** (`addPackage`):
@@ -38,7 +38,7 @@
     - `--force` and `--verbose` reach both halves.
 
   Verify they fail with `pnpm cli:test`.
-- [ ] 5.2 Implement the command and dispatch:
+- [x] 5.2 Implement the command and dispatch:
   - in `packages/cli/src/commands/add/index.ts`, replace the `scope` argument with an optional `package` positional, keep `--force`/`--verbose`, and prompt from `PACKAGES` only when the package is omitted;
   - in `domain/config.ts`, replace `BACK_PACKAGES`/`FRONT_PACKAGES` with `PACKAGES`, and add `PackageHalf` and the required `halves` field;
   - add `addPackage`, which validates the workspaces, then runs the back half, then the front half;
@@ -46,15 +46,15 @@
   - change their error texts to "Run "catalyst add" from the monorepo root".
 
   Verify 5.1 passes.
-- [ ] 5.3 Delete the unreachable `packages/cli/src/generator/packages/installers/ms-entra-id.ts`. Verify `rg "ms-entra-id" packages/cli/src/generator packages/cli/test` is empty and `pnpm cli:build` succeeds.
-- [ ] 5.4 Write failing tests in `packages/cli/test/generator/packages/`:
+- [x] 5.3 Delete the unreachable `packages/cli/src/generator/packages/installers/ms-entra-id.ts`. Verify `rg "ms-entra-id" packages/cli/src/generator packages/cli/test` is empty and `pnpm cli:build` succeeds.
+- [x] 5.4 Write failing tests in `packages/cli/test/generator/packages/`:
   - `wireBridgesModule` emits no seeder import, bridge or token, and imports `IAM_CLIENT_READER` from `@bridges/iam/client/index.js` (`package-helpers.bridges.test.ts`).
   - The additive barrel helper keeps existing lines and adds only the missing ones; identity after tools keeps the tools lines (`package-helpers.barrel.test.ts`).
   - `wireToolsBackend` wires `ToolsModule`, the four bridges, the four tokens from the module barrels, the providers barrel and both Drizzle aggregators (seven field-schema entries), and is idempotent on a second run.
   - `back-handler-meta-package.test.ts` and `front-handler-meta-package.test.ts`: each half of `identity` copies three members (`iam`, `o-auth`, `tools`).
 
   Verify they fail with `pnpm cli:test`.
-- [ ] 5.5 Implement in `packages/cli/src/generator/packages/package-helpers.ts`:
+- [x] 5.5 Implement in `packages/cli/src/generator/packages/package-helpers.ts`:
   - remove the seeder entries from `wireBridgesModule` and fix the `IAM_CLIENT_READER` specifier;
   - replace `authBridgesProvidersBarrel` with the additive `ensureBridgesProvidersExports`;
   - add `wireToolsBackend`;
@@ -62,10 +62,10 @@
   - add a `codeWriterFor` factory to the back-installer context (`back.handler.ts`, `package-installer.ts`), mirroring the frontend one.
 
   Verify the 5.4 helper tests pass.
-- [ ] 5.6 Rewrite `packages/cli/src/generator/packages/installers/tools.ts` to call `wireToolsBackend`, format the touched files, and run `runGraphqlTypes` last. Make `installers/identity.ts` call `ensureBridgesProvidersExports` for its three files and `wireToolsBackend`, before formatting and typings. Verify 5.4 passes in full.
-- [ ] 5.7 Write failing tests for the shared `wireToolsFrontend` (in the style of `front-package-helpers.swap.test.ts`). It must produce the `tools` route, the `toolsNavigation` and `toolsIcons` spreads, and the `CustomFieldCatalogService` → `CustomFieldCatalogToolsAdapter` binding in `aurora.provider.ts`, each exactly once after two runs. Cover both callers: the frontend `tools` installer alone, the frontend `identity` installer alone, and `tools` then `identity`. Verify they fail with `pnpm cli:test`.
-- [ ] 5.8 Implement `wireToolsFrontend`, with an idempotent binding helper, in `front-package-helpers.ts`. Add `packages/cli/src/generator/packages/installers/front/tools.ts`, which calls it and formats the touched files. Make `installers/front/identity.ts` call it after the `iam`/`o-auth` loop and the adapter swap, before its format pass. Update the frontend identity installer's doc comment and post-install banner to mention `tools`. Verify 5.7 passes.
-- [ ] 5.9 Regenerate `packages/cli/docs/add.md` with `oclif readme --multi` (run inside `packages/cli`, as its `prepack` does). Add a `**BREAKING CHANGE**` entry under `## [Unreleased]` in `packages/cli/CHANGELOG.md` covering the following, and naming the migration (`catalyst add back`/`front` → `catalyst add <package>`):
+- [x] 5.6 Rewrite `packages/cli/src/generator/packages/installers/tools.ts` to call `wireToolsBackend`, format the touched files, and run `runGraphqlTypes` last. Make `installers/identity.ts` call `ensureBridgesProvidersExports` for its three files and `wireToolsBackend`, before formatting and typings. Verify 5.4 passes in full.
+- [x] 5.7 Write failing tests for the shared `wireToolsFrontend` (in the style of `front-package-helpers.swap.test.ts`). It must produce the `tools` route, the `toolsNavigation` and `toolsIcons` spreads, and the `CustomFieldCatalogService` → `CustomFieldCatalogToolsAdapter` binding in `aurora.provider.ts`, each exactly once after two runs. Cover both callers: the frontend `tools` installer alone, the frontend `identity` installer alone, and `tools` then `identity`. Verify they fail with `pnpm cli:test`.
+- [x] 5.8 Implement `wireToolsFrontend`, with an idempotent binding helper, in `front-package-helpers.ts`. Add `packages/cli/src/generator/packages/installers/front/tools.ts`, which calls it and formats the touched files. Make `installers/front/identity.ts` call it after the `iam`/`o-auth` loop and the adapter swap, before its format pass. Update the frontend identity installer's doc comment and post-install banner to mention `tools`. Verify 5.7 passes.
+- [x] 5.9 Regenerate `packages/cli/docs/add.md` with `oclif readme --multi` (run inside `packages/cli`, as its `prepack` does). Add a `**BREAKING CHANGE**` entry under `## [Unreleased]` in `packages/cli/CHANGELOG.md` covering the following, and naming the migration (`catalyst add back`/`front` → `catalyst add <package>`):
   - `catalyst add back|front` replaced by `catalyst add [PACKAGE]`;
   - one catalog, with every declared half installed;
   - the `tools` package;

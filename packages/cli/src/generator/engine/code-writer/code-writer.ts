@@ -1820,7 +1820,10 @@ export class CodeWriter {
    * existing.
    */
   async registerModuleInFieldSchemaRegistry(
-    schema: ModuleDefinitionSchema,
+    schema: Pick<
+      ModuleDefinitionSchema,
+      'aggregateName' | 'boundedContextName' | 'hasCustomFields' | 'moduleName'
+    >,
   ): Promise<void> {
     const bcKebab = toKebabCase(schema.boundedContextName);
     const modKebab = toKebabCase(schema.moduleName);
