@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 16:27'
+updated_date: '2026-10-01 16:54'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -63,3 +63,9 @@ Files to touch:
 - [ ] #3 Every acceptance criterion is checked with evidence
 - [ ] #4 PR opened to main or to the parent branch
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decisión 2026-10-01 (criterio #3): no hay ninguna instalación en producción y la tabla tiene 0 filas medidas en desarrollo. La migración elimina status y añade state_id NOT NULL sin traslado de datos; una base de datos con filas falla de forma visible al migrar. Las transiciones manuales se siembran sin roles (fail-closed) hasta que un administrador los asigne.
+<!-- SECTION:NOTES:END -->
