@@ -3,10 +3,10 @@ id: T-234
 title: >-
   Instalar tools sin identity: los BC declaran su BC y sus permisos sin depender
   de IAM
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-10-01 12:55'
-updated_date: '2026-10-01 22:07'
+updated_date: '2026-10-01 22:22'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -69,4 +69,24 @@ Evidencia de los AC (change openspec decouple-bounded-context-registration-from-
 - AC #4: catalyst add tools (sin preguntas) instala backend y frontend; entrada tools en PACKAGES con halves ['back','front'].
 
 PR: https://github.com/avvale/aurora-catalyst/pull/385
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #385
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-01 22:22
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
