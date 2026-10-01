@@ -1,10 +1,10 @@
 ---
 id: T-136
 title: Añadir la condición proveedor pertenece a la sociedad de la factura
-status: To Do
+status: Queued
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-18 20:32'
+updated_date: '2026-10-01 16:25'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
@@ -19,7 +19,7 @@ documentation:
   - .backlog/docs/iag7/PRD_Portal_Proveedores_IAG7.md
 priority: medium
 type: feature
-ordinal: 14001
+ordinal: 1000
 ---
 
 ## Description
