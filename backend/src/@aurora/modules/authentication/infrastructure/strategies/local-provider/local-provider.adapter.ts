@@ -6,7 +6,7 @@ import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
 import { InvalidTokenError } from '../../../domain/errors/index.js';
 import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../domain/ports/index.js';
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
-import { ACCESS_TOKEN_TYP, TOKEN_ISSUER } from '../../../domain/token-format.js';
+import { ACCESS_TOKEN_TYP, readActorId, TOKEN_ISSUER } from '../../../domain/token-format.js';
 import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
 import { readBearerTokenTyp } from '../bearer-token-header.js';
 
@@ -71,13 +71,7 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
     // Per-request claims. They are applied to a copy of the account and never to the cached one:
     // the cache entry is keyed by account id alone and shared by every token of that account
     // (cache purity, D3 of add-account-impersonation).
-    const actor = payload.act;
-    const actorId =
-      typeof actor === 'object' &&
-      actor !== null &&
-      typeof (actor as { sub?: unknown }).sub === 'string'
-        ? (actor as { sub: string }).sub
-        : null;
+    const actorId = readActorId(payload);
     const audience = typeof payload.aud === 'string' ? payload.aud : null;
 
     // F5: ALWAYS return a copy, never the cached object by reference — a downstream mutation of

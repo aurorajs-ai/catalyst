@@ -9,9 +9,7 @@ import {
   type IAccessTokenStateReader,
   type IAccountLoader,
 } from '../../domain/ports/index.js';
-import { buildJwtAccountCacheKey } from './cache-key.js';
-
-const CACHE_TTL_MS = 300_000; // 5 min — mirrors AuroraHubConsumerAdapter
+import { buildJwtAccountCacheKey, CACHE_TTL_MS } from './cache-key.js';
 
 /**
  * The one liveness check of a signature-valid access token, shared by the HTTP strategy

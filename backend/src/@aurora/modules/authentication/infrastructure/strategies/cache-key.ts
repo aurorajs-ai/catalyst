@@ -15,3 +15,9 @@ export const buildJwtAccountCacheKey = (accountId: string): string => `jwt-accou
  * the account-keyed entry, which a satellite never reads.
  */
 export const buildJwtTokenCacheKey = (jti: string): string => `jwt-token-account:${jti}`;
+
+/**
+ * TTL of both account cache entries (5 min). For a satellite it is also the bound within which a
+ * hub revocation reaches it.
+ */
+export const CACHE_TTL_MS = 300_000;
