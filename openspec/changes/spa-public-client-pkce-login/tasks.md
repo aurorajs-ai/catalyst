@@ -39,8 +39,8 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 
 ## 6. Backend — bootstrap seeder (AC#4)
 
-- [ ] 6.1 RED: `o-auth-bootstrap.seeder.spec.ts` — non-empty `o_auth_application` → no write; empty → `aurora` with `NONE` and no secret, `AUTHORIZATION_CODE` client `a0000000-0000-4000-8000-000000000011` with redirect `${OAUTH_SIGN_IN_FRONTEND_URL}/auth/callback` (default `http://localhost:4200/auth/callback`), pivot; no bcrypt call; verify it fails
-- [ ] 6.2 GREEN: rewrite the seeder per design D9 step 3, delete `BOOTSTRAP_OAUTH_APP_SECRET` and the reconcile branch; verify 6.1 passes and `rg "BOOTSTRAP_OAUTH_APP_SECRET|aurora-dev-secret" backend/src` is empty
+- [x] 6.1 RED: `o-auth-bootstrap.seeder.spec.ts` — non-empty `o_auth_application` → no write; empty → `aurora` with `NONE` and no secret, `AUTHORIZATION_CODE` client `a0000000-0000-4000-8000-000000000011` with redirect `${OAUTH_SIGN_IN_FRONTEND_URL}/auth/callback` (default `http://localhost:4200/auth/callback`), pivot; no bcrypt call; verify it fails
+- [x] 6.2 GREEN: rewrite the seeder per design D9 step 3, delete `BOOTSTRAP_OAUTH_APP_SECRET` and the reconcile branch; verify 6.1 passes and `rg "BOOTSTRAP_OAUTH_APP_SECRET|aurora-dev-secret" backend/src` is empty
 
 ## 7. Frontend — PKCE, callback and REST token calls (AC#1, AC#2)
 

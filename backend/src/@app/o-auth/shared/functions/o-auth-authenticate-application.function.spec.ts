@@ -23,9 +23,9 @@ const bcryptCompareMock = bcrypt.compare as Mock;
 
 const APPLICATION_CODE = 'aurora';
 // The plaintext a confidential client presents over HTTP Basic
-const APPLICATION_SECRET_PLAINTEXT = 'aurora-dev-secret';
+const APPLICATION_SECRET_PLAINTEXT = 'confidential-client-secret';
 // A bcrypt hash of the plaintext (stored in the DB)
-const APPLICATION_SECRET_HASH = '$2b$10$someHashOfAuroraDevSecret.xxxxx';
+const APPLICATION_SECRET_HASH = '$2b$10$someHashOfTheSecret.xxxxx';
 
 const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
