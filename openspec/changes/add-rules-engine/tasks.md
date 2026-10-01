@@ -95,8 +95,8 @@
 
 ## 13. Verification gates (fresh context, not the implementer)
 
-- [ ] 13.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/rules-engine/spec.md` and `specs/rules-engine-consumer/spec.md`, classifying each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; any partial or missing item returns to implementation before 13.2
-- [ ] 13.2 `/security-review` over the change's diff (the new generated endpoints and permissions of ten modules, the `parameters` jsonb input, the guards, the evaluator running consumer code inside a transaction); fix confirmed findings and verify the affected tests pass
+- [x] 13.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/rules-engine/spec.md` and `specs/rules-engine-consumer/spec.md`, classifying each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; any partial or missing item returns to implementation before 13.2
+- [x] 13.2 `/security-review` over the change's diff (the new generated endpoints and permissions of ten modules, the `parameters` jsonb input, the guards, the evaluator running consumer code inside a transaction); fix confirmed findings and verify the affected tests pass
 - [ ] 13.3 `judgment-day` with two blind judges, orchestrator-verified findings and one scoped re-judge; judges assess test quality ("would this test fail if the logic broke?"); fix verified findings and verify the suites pass
 
 ## 14. Close
