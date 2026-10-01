@@ -15,7 +15,12 @@ import { ConfigModule } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import { AuthenticationModule } from './authentication.module.js';
-import { ACCOUNT_LOADER, HUB_SESSION_MANAGER, JWT_SIGNER } from './domain/ports/index.js';
+import {
+  ACCESS_TOKEN_STATE_READER,
+  ACCOUNT_LOADER,
+  HUB_SESSION_MANAGER,
+  JWT_SIGNER,
+} from './domain/ports/index.js';
 import { AnonymousAccountLoaderAdapter } from './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js';
 import { JwtSignerAdapter } from './infrastructure/strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from './infrastructure/strategies/local-provider/local-provider.adapter.js';
@@ -160,6 +165,9 @@ import { Module } from '@nestjs/common';
   providers: [
     AnonymousAccountLoaderAdapter,
     { provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter },
+    // Fail-closed stand-in for the access-token state reader the packager binds in the scaffold:
+    // no row is ever found, so no local-provider token authenticates.
+    { provide: ACCESS_TOKEN_STATE_READER, useValue: { findById: () => Promise.resolve(null) } },
     // LocalProviderAdapter is the real consumer of ACCOUNT_LOADER. Including it here
     // is what makes the test meaningful: it proves the anonymous binding resolves the
     // actual crash scenario, not just an abstract token lookup.
