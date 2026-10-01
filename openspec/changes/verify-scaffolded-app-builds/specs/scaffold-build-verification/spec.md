@@ -18,8 +18,8 @@ MUST load with `node -e "await import('./dist/src/app.module.js')"`, with no han
 
 ### Requirement: Both stacks of `catalyst new` plus the identity package build
 
-A project assembled with `catalyst new` and then `catalyst add back identity` and
-`catalyst add front identity` MUST compile on both stacks with no hand edit. This is the frontend
+A project assembled with `catalyst new` and then `catalyst add identity` MUST compile on both stacks
+with no hand edit. This is the frontend
 unit that must compile: the scaffold frontend's authentication module consumes the
 `OAuthCreateTokenInput`, `OAuthRevokeTokenInput` and `OAuthCreateImpersonateTokenInput` GraphQL types,
 which only the identity package ships, so a frontend assembled by `catalyst new` alone is not a unit
@@ -27,12 +27,12 @@ that compiles.
 
 #### Scenario: The backend compiles with identity installed
 
-- **WHEN** `catalyst add back identity` runs in a project assembled by `catalyst new`
+- **WHEN** `catalyst add identity` runs with no TTY in a project assembled by `catalyst new`
 - **THEN** `pnpm --filter aurora-back build` exits 0
 
 #### Scenario: The frontend compiles with identity installed
 
-- **WHEN** `catalyst add front identity` runs after `catalyst add back identity`
+- **WHEN** `catalyst add identity` has installed both halves
 - **THEN** `pnpm --filter aurora-front build` exits 0, its `prebuild` GraphQL codegen included
 
 #### Scenario: The frontend dependency floor resolves a core-front that carries the Query DSL
@@ -47,8 +47,8 @@ that compiles.
 A CI job MUST, on every pull request that touches the packager or what `catalyst new` and
 `catalyst add` read, build the CLI from the repository, assemble a project with it outside the
 repository tree, and run the checks of the two requirements above in this order: backend build of
-the `new` project, graph load, `add back identity`, `add front identity`, backend build, frontend
-build. Any failing step fails the job.
+the `new` project, graph load, `add identity`, backend build, frontend build. Any failing step fails
+the job.
 
 #### Scenario: A pull request that touches the scaffold runs the job
 
@@ -67,8 +67,9 @@ build. Any failing step fails the job.
 
 - **WHEN** the job starts
 - **THEN** it installs the CLI with `pnpm --dir packages/cli install --frozen-lockfile`, builds it
-  with `pnpm cli:build`, and runs `catalyst` as `node packages/cli/bin/run.js`, never a published
-  version
+  with `pnpm cli:build`, and runs `catalyst` as `node packages/cli/bin/run.js` with standard input
+  closed, never a published version, so a prompt opened by mistake fails the step instead of hanging
+  it
 
 #### Scenario: The job needs no service and no secret
 
@@ -98,6 +99,12 @@ with the top-level array or object member that uses it.
 - **WHEN** an import into a subtree that did not ship is removed from a composition file
 - **THEN** every `imports`/`providers`/`exports` element, spread and object property that used one of
   its names is removed too, and no identifier is left without a declaration
+
+#### Scenario: An identifier with no declaration and no import is pruned
+
+- **WHEN** a composition file lists, in a top-level array or object, an identifier that is neither
+  declared nor imported in it (such as a bridge const whose `@bridges/providers` import was removed)
+- **THEN** that member is removed as if its import had been pruned
 
 #### Scenario: Cross-BC relation entries follow the pruned schema
 
