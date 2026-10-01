@@ -11,7 +11,7 @@ to end by a `fixture` entity with no business logic.
 ### Requirement: The consumer owns its current state as a read-only relation
 
 A consuming entity SHALL store its current state in a `stateId` column that is a many-to-one
-relation to `tools/state-machine-state`, declared `readOnly: true` in its YAML. The generated
+relation to `automation/state-machine-state`, declared `readOnly: true` in its YAML. The generated
 create, update and bulk writes SHALL therefore reject a payload carrying `stateId`. The column
 SHALL change only through the consumer's own handlers calling the transition port.
 
@@ -24,6 +24,11 @@ SHALL change only through the consumer's own handlers calling the transition por
 
 - **WHEN** a client calls the consumer's generated create with a `stateId`
 - **THEN** the request is rejected with a 400
+
+#### Scenario: The state relation resolves to the automation type
+
+- **WHEN** a client reads a fixture item requesting its `state` relation
+- **THEN** the relation resolves to an `AutomationStateMachineState` carrying the stored state
 
 ### Requirement: The state change and its history share one transaction
 
@@ -46,9 +51,9 @@ the from state.
 
 ### Requirement: Transitions are requested through the bridges port
 
-A consumer SHALL request entries and transitions only by injecting the `tools` state-machine port
-tokens exported by `BridgesModule` (HR-BRIDGES-002), never by importing `tools` application code.
-A consumer SHALL register its machine at boot through the registrar token.
+A consumer SHALL request entries and transitions only by injecting the `automation` state-machine
+port tokens exported by `BridgesModule` (HR-BRIDGES-002), never by importing `automation`
+application code. A consumer SHALL register its machine at boot through the registrar token.
 
 #### Scenario: Fixture transition endpoint
 
@@ -66,9 +71,9 @@ A consumer SHALL register its machine at boot through the registrar token.
 
 A consumer listing SHALL filter by category with a query DSL relation predicate through the state
 relation, `where: { state: { category: { code: { in: [...] } } } }`, including the paginated
-count. No category-specific filter code SHALL exist in the consumer or in `tools`. The cross-BC
-relation from the consumer to `tools/state-machine-state` SHALL be declared in the relations
-assembly point (HR-BRIDGES-002 E2).
+count. No category-specific filter code SHALL exist in the consumer or in `automation`. The
+cross-BC relation from the consumer to `automation/state-machine-state` SHALL be declared in the
+relations assembly point (HR-BRIDGES-002 E2).
 
 #### Scenario: Filter fixture items by category
 
