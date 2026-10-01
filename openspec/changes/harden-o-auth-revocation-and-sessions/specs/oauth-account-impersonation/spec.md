@@ -32,6 +32,12 @@ When the frontend ends an impersonation (stop impersonation, sign-out or session
 - **THEN** the impersonation access token is sent to the revoke flow with `tokenTypeHint = "access_token"`
 - **AND** the operator's own credentials are restored regardless of the outcome of that call
 
+#### Scenario: A stale stash behind the operator's own token revokes nothing
+
+- **GIVEN** an origin stash left in storage while the ACTIVE access token carries no `act` claim
+- **WHEN** stop impersonation is invoked
+- **THEN** it reports failure, sends no revoke request and leaves the active credentials untouched
+
 #### Scenario: Signing out while impersonating revokes both credentials
 
 - **WHEN** the operator signs out during an impersonation

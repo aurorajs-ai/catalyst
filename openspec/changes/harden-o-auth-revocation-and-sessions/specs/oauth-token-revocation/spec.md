@@ -45,6 +45,28 @@ The revoke flow (`POST /api/o-auth/revoke` and `oAuthRevokeToken`, RFC 7009 §2.
 - **WHEN** a valid revoke request presents an access JWT that fails verification or whose row does not exist
 - **THEN** the response is a success and no row changes
 
+### Requirement: Revocation is bound to the issuing client
+
+Per RFC 7009 §2.1 the system SHALL revoke a token only when it was issued to the authenticated client. For an access token the `client_id` claim MUST equal the authenticated application's `code`. For a refresh token the `clientId` of its paired access row MUST belong to the authenticated application's clients (the binding the refresh grant applies). A token issued to another client SHALL be a silent no-op that returns the same success body (RFC 7009 §2.2), so the response never reveals whether the token exists. When the paired access row of a refresh token has already been purged by retention, the binding cannot be checked: the refresh token SHALL still be revoked, and the missing access row SHALL NOT cause an error.
+
+#### Scenario: Access token of another client is not revoked
+
+- **GIVEN** a live access token issued to application A
+- **WHEN** application B authenticates and presents it to the revoke flow
+- **THEN** the response is a success and the token row stays live
+
+#### Scenario: Refresh token of another client is not revoked
+
+- **GIVEN** a live refresh token whose paired access row belongs to a client of application A
+- **WHEN** application B authenticates and presents it to the revoke flow
+- **THEN** the response is a success and neither row changes
+
+#### Scenario: Refresh token whose access row was purged is still revoked
+
+- **GIVEN** a live refresh token whose paired access row no longer exists
+- **WHEN** its application presents it to the revoke flow
+- **THEN** the response is a success and the refresh token row is `isRevoked = true`
+
 ### Requirement: Account-wide revocation on deactivation and password change
 
 When an account stops being active, or the password of its user changes, the system SHALL revoke every access token, every refresh token and every hub session of that account in the same request that performs the write. IAM triggers the revocation through a cross-BC port declared in `@bridges/iam/` and implemented by an `o-auth` adapter in `@bridges/o-auth/` (HR-BRIDGES-002); IAM code never reaches `o-auth` internals. The trigger covers every IAM write path that can set `isActive` to `false` or change `password`, single-record and bulk. Revocation is idempotent: already-revoked rows stay revoked and no error is raised.

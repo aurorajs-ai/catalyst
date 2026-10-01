@@ -41,7 +41,7 @@ The adapter at `backend/src/@aurora/modules/authentication/infrastructure/strate
 
 ### Requirement: End-to-end authentication behavior is unchanged
 
-When `OAUTH_STRATEGY` resolves to a JWT mode (`aurora-hub` or `local-provider`), the system MUST validate incoming Bearer tokens against the claim set and header defined by `oauth-token-issuance` ("JWT payload contains only minimal claims"); tokens in the previous `aci` format are no longer accepted. Every rejection by `AuthenticationJwtGuard` MUST follow RFC 6750 §3: HTTP 401, body `{ "statusCode": 401, "error": "invalid_token", "error_description": <string> }`, and on REST responses the header `WWW-Authenticate: Bearer error="invalid_token"`. `AuthenticationJwtGuard.handleRequest` MUST NOT be weakened by the `none` mode. No environment variable other than `OAUTH_STRATEGY` SHALL need to change for the hub's JWT modes; a satellite additionally relies on `OAUTH_APPLICATION_CODE` for the `aud` check.
+When `OAUTH_STRATEGY` resolves to a JWT mode (`aurora-hub` or `local-provider`), the system MUST validate incoming Bearer tokens against the claim set and header defined by `oauth-token-issuance` ("JWT payload contains only minimal claims"); tokens in the previous `aci` format are no longer accepted. Every rejection by `AuthenticationJwtGuard` MUST follow RFC 6750 §3: HTTP 401, body `{ "statusCode": 401, "error": "invalid_token", "error_description": <string> }`, and on REST responses the header `WWW-Authenticate: Bearer error="invalid_token"`. The `error_description` MUST be the fixed text `The access token is missing or invalid.` unless the rejection is an `InvalidTokenError`, whose own description is used; the guard MUST NOT echo the passport library's raw message (it can disclose internals such as the expected audience). `AuthenticationJwtGuard.handleRequest` MUST NOT be weakened by the `none` mode. No environment variable other than `OAUTH_STRATEGY` SHALL need to change for the hub's JWT modes; a satellite additionally relies on `OAUTH_APPLICATION_CODE` for the `aud` check.
 
 #### Scenario: Valid token end-to-end
 
@@ -55,6 +55,7 @@ When `OAUTH_STRATEGY` resolves to a JWT mode (`aurora-hub` or `local-provider`),
 - **THEN** the response is HTTP 401 with body containing `{ "statusCode": 401, "error": "invalid_token" }` and an `error_description`
 - **AND** the response carries `WWW-Authenticate: Bearer error="invalid_token"`
 - **AND** the rejection is produced by `AuthenticationJwtGuard.handleRequest`
+- **AND** the `error_description` does not contain any text produced by the passport library
 
 #### Scenario: GraphQL rejection carries the same error code
 
