@@ -20,3 +20,19 @@
 - **WHEN** an administrator `admin-9` impersonates account `abc-123`
 - **THEN** the issued token's `sub` is `"abc-123"` and its `act.sub` is `"admin-9"`
 - **AND** it carries no `aci` claim
+
+### Requirement: Ending an impersonation revokes its access token
+
+When the frontend ends an impersonation (stop impersonation, sign-out or session recovery while impersonating), it SHALL revoke the impersonation access token through the revoke flow with `tokenTypeHint` `access_token` before restoring or clearing the operator session. The revocation is best-effort: the local unwind never waits for or depends on it.
+
+#### Scenario: Stopping an impersonation revokes the impersonation token
+
+- **GIVEN** an operator impersonating an account
+- **WHEN** the operator stops the impersonation
+- **THEN** the impersonation access token is sent to the revoke flow with `tokenTypeHint = "access_token"`
+- **AND** the operator's own credentials are restored regardless of the outcome of that call
+
+#### Scenario: Signing out while impersonating revokes both credentials
+
+- **WHEN** the operator signs out during an impersonation
+- **THEN** the impersonation access token is revoked as an access token and the operator's refresh token is revoked

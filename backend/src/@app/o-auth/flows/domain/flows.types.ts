@@ -164,9 +164,9 @@ export interface OAuthAuthorizeRedirectResult {
 export interface OAuthRevokeTokenInput {
   clientId: string;
   clientSecret: string;
-  /** The token to revoke. For this provider the revocable credential is the refresh token. */
+  /** The token to revoke: a refresh token (opaque) or an access token (JWT). */
   token: string;
-  /** RFC 7009 §2.1 hint; accepted but not required — the service treats `token` as a refresh token. */
+  /** RFC 7009 §2.1 hint; advisory — the service tells the two kinds apart by verifying the value. */
   tokenTypeHint?: string;
 }
 

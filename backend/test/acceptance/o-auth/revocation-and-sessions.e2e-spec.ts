@@ -318,6 +318,24 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
     });
   });
 
+  describe('access token revocation through RFC 7009 (AC #3)', () => {
+    it('revoking an access token directly rejects it on the very next request', async () => {
+      const principal = await createPrincipal();
+      const { access_token } = await login(principal);
+      await me(access_token).expect(200);
+
+      await request(app.getHttpServer())
+        .post('/o-auth/revoke')
+        .set('Authorization', basicAuth)
+        .set('Content-Type', 'application/x-www-form-urlencoded')
+        .send(`token=${access_token}&token_type_hint=access_token`)
+        .expect(200);
+
+      const res = await me(access_token).expect(401);
+      expect(res.body).toMatchObject({ statusCode: 401, error: 'invalid_token' });
+    });
+  });
+
   describe('refresh rotation (AC #2)', () => {
     it('concurrent refresh yields exactly one pair, and reusing a rotated token kills the family', async () => {
       const principal = await createPrincipal();
@@ -330,7 +348,11 @@ describe('o-auth — revocation and hub sessions (e2e)', () => {
       expect(winners).toHaveLength(1);
       expect(losers).toHaveLength(1);
       expect(losers[0].body.error).toBe('invalid_grant');
-      const rotated = winners[0].body.refresh_token as string;
+      // The loser must not have touched the family: the winner's pair still works end to end.
+      await me(winners[0].body.access_token as string).expect(200);
+      const winnerRefresh = await refreshGrant(winners[0].body.refresh_token as string);
+      expect([200, 201]).toContain(winnerRefresh.status);
+      const rotated = winnerRefresh.body.refresh_token as string;
 
       // Presenting the already-rotated token again is reuse: invalid_grant AND the family dies.
       const reuse = await refreshGrant(original).expect(400);

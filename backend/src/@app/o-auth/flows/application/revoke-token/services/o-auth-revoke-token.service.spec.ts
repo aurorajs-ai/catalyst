@@ -13,7 +13,10 @@ import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
-import { ACCOUNT_CACHE_INVALIDATOR } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  ACCOUNT_CACHE_INVALIDATOR,
+  HUB_SESSION_MANAGER,
+} from '@aurora/modules/authentication/domain/ports/index.js';
 import { Test, TestingModule } from '@nestjs/testing';
 import { InvalidClientError } from '../../../domain/errors/index.js';
 import type { OAuthRevokeTokenInput } from '../../../domain/flows.types.js';
@@ -46,6 +49,7 @@ describe('OAuthRevokeTokenService', () => {
   let refreshTokenRepo: { find: Mock; updateById: Mock };
   let accessTokenRepo: { find: Mock; updateById: Mock };
   let cacheInvalidator: { invalidate: Mock };
+  let hubSessionManager: { verifyAccessToken: Mock };
 
   beforeEach(async () => {
     findApplication = { main: vi.fn().mockResolvedValue(buildApplication()) };
@@ -64,6 +68,8 @@ describe('OAuthRevokeTokenService', () => {
       updateById: vi.fn().mockResolvedValue(undefined),
     };
     cacheInvalidator = { invalidate: vi.fn().mockResolvedValue(undefined) };
+    // Refresh tokens are opaque, so by default the presented value does not verify as an access JWT.
+    hubSessionManager = { verifyAccessToken: vi.fn().mockReturnValue(null) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -72,6 +78,7 @@ describe('OAuthRevokeTokenService', () => {
         { provide: OAuthDrizzleRefreshTokenRepository, useValue: refreshTokenRepo },
         { provide: OAuthDrizzleAccessTokenRepository, useValue: accessTokenRepo },
         { provide: ACCOUNT_CACHE_INVALIDATOR, useValue: cacheInvalidator },
+        { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
       ],
     }).compile();
 
@@ -160,6 +167,81 @@ describe('OAuthRevokeTokenService', () => {
 
       expect(result).toEqual({ revoked: true });
       expect(refreshTokenRepo.updateById).toHaveBeenCalled();
+    });
+  });
+
+  describe('access token revocation (RFC 7009 §2.1: the endpoint accepts access tokens too)', () => {
+    const ACCESS_JTI = 'jti-1111-1111-1111-111111111111';
+
+    beforeEach(() => {
+      hubSessionManager.verifyAccessToken.mockReturnValue({
+        jti: ACCESS_JTI,
+        accountId: ACCOUNT_ID,
+        actorId: 'operator-1',
+      });
+      accessTokenRepo.findById = vi
+        .fn()
+        .mockResolvedValue({ id: ACCESS_JTI, accountId: ACCOUNT_ID, isRevoked: false });
+    });
+
+    it('revokes the access row by jti and evicts the account cache when the value verifies as an access JWT', async () => {
+      const result = await service.main(
+        buildInput({ token: 'a.b.c', tokenTypeHint: 'access_token' }),
+      );
+
+      expect(hubSessionManager.verifyAccessToken).toHaveBeenCalledWith('a.b.c');
+      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({ id: ACCESS_JTI, isRevoked: true });
+      expect(cacheInvalidator.invalidate).toHaveBeenCalledWith(ACCOUNT_ID);
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
+      expect(result).toEqual({ revoked: true });
+    });
+
+    it('detects an access JWT even without a token_type_hint', async () => {
+      await service.main(buildInput({ token: 'a.b.c' }));
+
+      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({ id: ACCESS_JTI, isRevoked: true });
+    });
+
+    it('is a successful no-op when the access row is unknown', async () => {
+      accessTokenRepo.findById = vi.fn().mockResolvedValue(null);
+
+      const result = await service.main(buildInput({ token: 'a.b.c' }));
+
+      expect(result).toEqual({ revoked: true });
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(cacheInvalidator.invalidate).not.toHaveBeenCalled();
+    });
+
+    it('is a successful no-op when the access row is already revoked', async () => {
+      accessTokenRepo.findById = vi
+        .fn()
+        .mockResolvedValue({ id: ACCESS_JTI, accountId: ACCOUNT_ID, isRevoked: true });
+
+      const result = await service.main(buildInput({ token: 'a.b.c' }));
+
+      expect(result).toEqual({ revoked: true });
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+    });
+
+    it('is a successful no-op for an invalid access JWT hinted as access_token', async () => {
+      hubSessionManager.verifyAccessToken.mockReturnValue(null);
+      refreshTokenRepo.find.mockResolvedValue(null);
+
+      const result = await service.main(
+        buildInput({ token: 'forged.jwt.value', tokenTypeHint: 'access_token' }),
+      );
+
+      expect(result).toEqual({ revoked: true });
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+    });
+
+    it('still revokes the row when cache eviction fails (best-effort)', async () => {
+      cacheInvalidator.invalidate.mockRejectedValue(new Error('cache down'));
+
+      const result = await service.main(buildInput({ token: 'a.b.c' }));
+
+      expect(result).toEqual({ revoked: true });
+      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({ id: ACCESS_JTI, isRevoked: true });
     });
   });
 

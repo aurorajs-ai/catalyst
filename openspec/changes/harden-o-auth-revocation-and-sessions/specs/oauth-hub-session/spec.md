@@ -53,7 +53,7 @@ The system SHALL accept as a Bearer access token only a JWT whose header `typ` i
 #### Scenario: Foreign origin rejected
 
 - **WHEN** the request carries a valid access token and `Origin: https://evil.example`, not in the allowlist
-- **THEN** the response is HTTP 403
+- **THEN** the response is HTTP 403 with a body carrying `error: "access_denied"` and an `error_description`
 - **AND** no `Set-Cookie` header is emitted and no `o_auth_session` row is written
 
 #### Scenario: Missing Origin rejected
