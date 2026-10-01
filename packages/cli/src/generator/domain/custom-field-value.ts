@@ -35,12 +35,16 @@ export function getCustomFieldValueTableName(schema: ModuleDefinitionSchema): st
 }
 
 /** `<AggregateName>CustomFieldValue` — the GraphQL type / FieldSchema-target naming root. */
-export function getCustomFieldValueAggregateName(schema: ModuleDefinitionSchema): string {
+export function getCustomFieldValueAggregateName(
+  schema: Pick<ModuleDefinitionSchema, 'aggregateName'>,
+): string {
   return `${schema.aggregateName}CustomFieldValue`;
 }
 
 /** `<AggregateName>CustomFieldValueFieldSchema` — target symbol referenced by the parent's relation entry. */
-export function getCustomFieldValueFieldSchemaSymbol(schema: ModuleDefinitionSchema): string {
+export function getCustomFieldValueFieldSchemaSymbol(
+  schema: Pick<ModuleDefinitionSchema, 'aggregateName'>,
+): string {
   return `${getCustomFieldValueAggregateName(schema)}FieldSchema`;
 }
 

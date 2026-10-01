@@ -431,41 +431,47 @@ export const DTO_TYPES: Record<string, DtoTypeBuilder> = {
   varchar: () => 'string',
 };
 
+/** The workspace a package installs into: `back` is `backend/`, `front` is `frontend/`. */
+export type PackageHalf = 'back' | 'front';
+
 export interface PackageDefinition {
   /**
+   * Required, with no default: a missing declaration fails type-checking instead of silently
+   * meaning "both". The CLI installs exactly these halves and never probes a template directory
+   * to infer one.
+   */
+  halves: readonly PackageHalf[];
+  /**
    * When set, `packageFolder` is a meta-package: these member template dirs are
-   * copied (in order) before the meta-package installer runs.
+   * copied (in order) before the meta-package installer runs, on every declared half.
    */
   members?: string[];
   name: string;
   packageFolder: string;
 }
 
-export const BACK_PACKAGES: PackageDefinition[] = [
+/** Single catalog behind `catalyst add [PACKAGE]`. `tools` is an identity member because `o-auth` reads its key-value store at runtime. */
+export const PACKAGES: PackageDefinition[] = [
   {
+    halves: ['back'],
     name: 'Authorization Code',
     packageFolder: 'authorization-code',
   },
   {
-    members: ['iam', 'o-auth'],
-    name: 'Identity (IAM + OAuth)',
+    halves: ['back', 'front'],
+    members: ['iam', 'o-auth', 'tools'],
+    name: 'Identity (IAM + OAuth + Tools)',
     packageFolder: 'identity',
   },
   {
+    halves: ['back', 'front'],
     name: 'Queue Manager',
     packageFolder: 'queue-manager',
   },
-];
-
-export const FRONT_PACKAGES: PackageDefinition[] = [
   {
-    members: ['iam', 'o-auth'],
-    name: 'Identity (IAM + OAuth)',
-    packageFolder: 'identity',
-  },
-  {
-    name: 'Queue Manager',
-    packageFolder: 'queue-manager',
+    halves: ['back', 'front'],
+    name: 'Tools',
+    packageFolder: 'tools',
   },
 ];
 

@@ -2,27 +2,24 @@ import select from '@inquirer/select';
 import { Args, Command, Flags } from '@oclif/core';
 import ora from 'ora';
 
-import {
-  BACK_PACKAGES,
-  FRONT_PACKAGES,
-  type PackageDefinition,
-} from '../../generator/domain/config.js';
-import { addBackPackage } from '../../generator/handlers/back.handler.js';
-import { addFrontPackage } from '../../generator/handlers/front.handler.js';
+import { type PackageDefinition, PACKAGES } from '../../generator/domain/config.js';
+import { addPackage } from '../../generator/handlers/add-package.handler.js';
 
 export default class Add extends Command {
   static override args = {
-    scope: Args.string({
-      description: 'Scope where the command will act.',
-      options: ['back', 'front'],
-      required: true,
+    package: Args.string({
+      description:
+        'Package to add. Omit it to pick one from a list. Each package installs every half it declares (backend, frontend).',
+      options: PACKAGES.map((pkg) => pkg.packageFolder),
+      required: false,
     }),
   };
   static override description = 'Add an Aurora package to an existing project.';
   static override examples = [
-    '<%= config.bin %> add back',
-    '<%= config.bin %> add front',
-    '<%= config.bin %> add back --force',
+    '<%= config.bin %> add tools',
+    '<%= config.bin %> add identity',
+    '<%= config.bin %> add identity --force',
+    '<%= config.bin %> add',
   ];
   static override flags = {
     force: Flags.boolean({
@@ -41,51 +38,25 @@ export default class Add extends Command {
   public async run(): Promise<void> {
     const { args, flags } = await this.parse(Add);
 
-    switch (args.scope) {
-      case 'back': {
-        const definition = await this.selectPackageDefinition(BACK_PACKAGES);
-        const spinner = ora(`Installing ${definition.name} package...`).start();
-        try {
-          const postInstallMessage = await addBackPackage(
-            definition.packageFolder,
-            flags,
-          );
-          spinner.succeed(`Backend package "${definition.name}" added.`);
-          if (postInstallMessage) this.log(postInstallMessage);
-        } catch (error) {
-          spinner.fail(
-            `Failed to install backend package "${definition.name}": ${(error as Error).message}`,
-          );
-          throw error;
-        }
+    const definition = args.package
+      ? PACKAGES.find((p) => p.packageFolder === args.package)!
+      : await this.selectPackageDefinition(PACKAGES);
 
-        break;
-      }
-
-      case 'front': {
-        const definition = await this.selectPackageDefinition(FRONT_PACKAGES);
-        const spinner = ora(`Installing ${definition.name} package...`).start();
-        try {
-          const postInstallMessage = await addFrontPackage(
-            definition.packageFolder,
-            flags,
-          );
-          spinner.succeed(`Frontend package "${definition.name}" added.`);
-          if (postInstallMessage) this.log(postInstallMessage);
-        } catch (error) {
-          spinner.fail(
-            `Failed to install frontend package "${definition.name}": ${(error as Error).message}`,
-          );
-          throw error;
-        }
-
-        break;
-      }
+    const spinner = ora(`Installing ${definition.name} package...`).start();
+    try {
+      const postInstallMessage = await addPackage(definition, flags);
+      spinner.succeed(`Package "${definition.name}" added.`);
+      if (postInstallMessage) this.log(postInstallMessage);
+    } catch (error) {
+      spinner.fail(
+        `Failed to install package "${definition.name}": ${(error as Error).message}`,
+      );
+      throw error;
     }
   }
 
-  private async selectPackageDefinition(
-    packages: PackageDefinition[],
+  protected async selectPackageDefinition(
+    packages: readonly PackageDefinition[],
   ): Promise<PackageDefinition> {
     const packageFolder = await select({
       choices: packages.map((pkg) => ({
