@@ -66,15 +66,15 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 
 ## 9. Tests that used the PASSWORD grant (AC#3, AC#4, AC#5)
 
-- [ ] 9.1 Rewrite the token acquisition of `revocation-and-sessions.e2e-spec.ts`, `masked-property-query-guard.e2e-spec.ts` and `oauth-bootstrap-seeder-idempotency.e2e-spec.ts` to sign-in → authorize (cookie + PKCE) → token, with a local function per file (design D12); switch the `PASSWORD` client of `business-partner-portal-iam-provisioning.e2e-spec.ts` to `AUTHORIZATION_CODE`; add e2e cases for sign-in Origin rejection, no token on sign-in, and a public client refreshing and revoking without a secret; verify they type-check (`pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`)
+- [x] 9.1 Rewrite the token acquisition of `revocation-and-sessions.e2e-spec.ts`, `masked-property-query-guard.e2e-spec.ts` and `oauth-bootstrap-seeder-idempotency.e2e-spec.ts` to sign-in → authorize (cookie + PKCE) → token, with a local function per file (design D12); switch the `PASSWORD` client of `business-partner-portal-iam-provisioning.e2e-spec.ts` to `AUTHORIZATION_CODE`; add e2e cases for sign-in Origin rejection, no token on sign-in, and a public client refreshing and revoking without a secret; verify they type-check (`pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`)
 
 ## 10. CLI template mirror (AC#6)
 
-- [ ] 10.1 Run `node scripts/packager/publish.mjs`; verify `packages/cli/src/templates/**` carries the new files and none of the removed ones (`rg "applicationSecret|o-auth-session.controller|o-auth-create-token.resolver|aurora-graphql-auth" packages/cli/src/templates` is empty) and `pnpm cli:test` passes
+- [x] 10.1 Run `node scripts/packager/publish.mjs`; verify `packages/cli/src/templates/**` carries the new files and none of the removed ones (`rg "applicationSecret|o-auth-session.controller|o-auth-create-token.resolver|aurora-graphql-auth" packages/cli/src/templates` is empty) and `pnpm cli:test` passes
 
 ## 11. Documentation (AC#1–AC#6)
 
-- [ ] 11.1 Update `cliter/o-auth/CONTEXT.md` to the present state (grant types without PASSWORD, public/confidential applications, sign-in flow, hub session creation, loopback rule), `backend/README.md` (login walkthrough with sign-in + authorize + token), and the worked examples of `backend/.claude/skills/catalyst-handler-composer/SKILL.md` and `backend/.claude/skills/catalyst-project-structure/SKILL.md`; then invoke `catalyst-update-skill-registry`; verify no doc mentions `grant_type=password`, `POST /o-auth/session` or `oAuthCreateToken`
+- [x] 11.1 Update `cliter/o-auth/CONTEXT.md` to the present state (grant types without PASSWORD, public/confidential applications, sign-in flow, hub session creation, loopback rule), `backend/README.md` (login walkthrough with sign-in + authorize + token), and the worked examples of `backend/.claude/skills/catalyst-handler-composer/SKILL.md` and `backend/.claude/skills/catalyst-project-structure/SKILL.md`; then invoke `catalyst-update-skill-registry`; verify no doc mentions `grant_type=password`, `POST /o-auth/session` or `oAuthCreateToken`
 - [ ] 11.2 (Optional) Add `@rule` JSDoc citations of the successor rules in the authorize matcher, the sign-in controller and `oAuthAuthenticateApplication` once `/business-rules:promote` assigns their ids
 
 ## 12. Verification gates
