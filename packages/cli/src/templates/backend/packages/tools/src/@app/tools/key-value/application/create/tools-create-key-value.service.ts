@@ -1,0 +1,19 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/key-value.aurora.yaml
+ */
+import { ToolsCreateKeyValueInput } from '@api/graphql.js';
+import { ToolsDrizzleKeyValueRepository } from '@app/tools/key-value/infrastructure/drizzle/tools-drizzle-key-value.repository.js';
+import { HandlerMeta } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class ToolsCreateKeyValueService {
+  constructor(private readonly repository: ToolsDrizzleKeyValueRepository) {}
+
+  async main(payload: ToolsCreateKeyValueInput, handlerMeta?: HandlerMeta): Promise<void> {
+    await this.repository.create(payload, {
+      createOptions: handlerMeta?.repositoryOptions,
+    });
+  }
+}

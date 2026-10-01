@@ -1,0 +1,8 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/custom-field-definition.aurora.yaml
+ */
+export { default as CustomFieldDefinitionDetailComponent } from './custom-field-definition-detail.component';
+export * from './custom-field-definition-form.component';
+export * from './custom-field-definition-list-actions-cell.component';
+export { default as CustomFieldDefinitionListComponent } from './custom-field-definition-list.component';

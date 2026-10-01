@@ -1,0 +1,160 @@
+# @aurora-catalyst-generated
+# @source cliter/tools/custom-field-definition.aurora.yaml
+enum ToolsCustomFieldDefinitionTypeEnum {
+  TEXT
+  NUMBER
+  DATE
+  BOOLEAN
+  SELECT
+  MULTISELECT
+  ENCRYPTED
+}
+
+type ToolsCustomFieldDefinition {
+  """
+  Unique identifier for the custom field definition. UUID v4 format, generated automatically on creation. This is the value every consumer's <entity>_custom_field_value.definitionId soft-references: a plain uuid, with no physical cross-schema FK.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all custom field definition records.
+  """
+  rowId: GraphQLInt!
+  """
+  Machine identifier for the definition. Stable, globally unique, used to resolve the definition programmatically (e.g. seeds, integration code). MUST be fixed at creation and MUST stay immutable for the definition's whole lifetime — only label_i18n is editable. Immutability is enforced by hand-written validation in the update handler (business rule BR-TOOLS-CUSTOM-FIELD-001).
+  """
+  key: GraphQLString!
+  """
+  Foreign key to the custom_field_group this definition belongs to. Required — every definition SHALL belong to exactly one group. Creating a definition without groupId MUST be rejected by the generated FieldSchema validation, never by hand-written code.
+  """
+  groupId: ID!
+  group: ToolsCustomFieldGroup
+  """
+  Human-readable, translatable label of the field, keyed by locale — e.g. { "en": "Preferred contact method", "es": "Método de contacto preferido" }. Display-only; never used to resolve the definition (that is key's job). Locale keys are validated against the active system-language list (coreLangs) by the create/update handler.
+  """
+  labelI18n: JSON
+  """
+  Data type of the field's values. TEXT: free text (value_text). NUMBER: decimal, rounded to scale before persisting (value_number). DATE: date-only (value_date). BOOLEAN: true/false (value_boolean). SELECT: single choice among the definition's custom_field_option catalog (value_option_id). MULTISELECT: multiple choices (value_option_ids array). ENCRYPTED: a string stored as ciphertext (value_encrypted), never returned by the API, recoverable only server-side. A type outside this set is rejected by the generated FieldSchema enum validation. Fixed at creation and immutable afterward: changing it would leave existing rows in the old value column, unreadable under the new one.
+  """
+  type: ToolsCustomFieldDefinitionTypeEnum!
+  """
+  Number of decimal digits a NUMBER-type value is rounded to before being persisted in value_number. Round before validating: the decimal handler counts the digits of the raw toString(), so an unrounded native float is rejected for exceeding its precision. Meaningful only when type is NUMBER; NULL for every other type.
+  """
+  scale: GraphQLInt
+  """
+  Whether a value for this definition is mandatory. Enforced at the value-submission boundary of the consuming entity — a submission that leaves a required definition of an associated group without a non-null value is rejected. NOT enforced atomically inside the parent aggregate's generated create handler. Defaults to false (optional).
+  """
+  required: GraphQLBoolean!
+  """
+  Whether this definition's values participate in the consuming entity's general (free-text) search box. Only meaningful for TEXT, SELECT, and MULTISELECT — a NUMBER/DATE/BOOLEAN column would type-mismatch an iLike. Defaults to false; the admin opts a field into general search explicitly.
+  """
+  searchable: GraphQLBoolean!
+  """
+  Whether this definition's values are exposed as a per-column filter on the consuming entity's list. Defaults to false; the admin opts a field into filtering explicitly.
+  """
+  filterable: GraphQLBoolean!
+  """
+  Display order of this definition among the other definitions of its group, on the consuming entity's form. Ascending, NULLs last (after every definition that has a sort), ties broken by rowId ascending — the same type and comparator as custom_field_group.sort, so both orders share one ordering rule.
+  """
+  sort: GraphQLInt
+  """
+  CSS utility classes merged over the definition type's default width classes on the consuming entity's form (the merge, owned by custom-field-value-frontend, lets an administrator class win only where it conflicts with the default, e.g. md:col-span-4 replaces the default md width without losing col-span-12). NULL keeps the default width classes unchanged.
+  """
+  classes: GraphQLString
+  """
+  Timestamp when the record was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Soft delete timestamp. NULL indicates an active definition. Soft-deleting a definition with live values never destroys them: the definition is marked inactive so the reader raises not-found/inactive and consumers stop surfacing it, while its already-persisted values are retained.
+  """
+  deletedAt: GraphQLISODateTime
+  translatedLocales: [GraphQLString!]
+}
+
+input ToolsCreateCustomFieldDefinitionInput {
+  id: ID!
+  key: GraphQLString!
+  groupId: ID!
+  labelI18n: JSON
+  type: ToolsCustomFieldDefinitionTypeEnum!
+  scale: GraphQLInt
+  required: GraphQLBoolean!
+  searchable: GraphQLBoolean!
+  filterable: GraphQLBoolean!
+  sort: GraphQLInt
+  classes: GraphQLString
+}
+
+input ToolsUpdateCustomFieldDefinitionByIdInput {
+  id: ID!
+  key: GraphQLString
+  groupId: ID
+  labelI18n: JSON
+  scale: GraphQLInt
+  required: GraphQLBoolean
+  searchable: GraphQLBoolean
+  filterable: GraphQLBoolean
+  sort: GraphQLInt
+  classes: GraphQLString
+}
+
+input ToolsUpdateCustomFieldDefinitionsInput {
+  id: ID
+  key: GraphQLString
+  groupId: ID
+  labelI18n: JSON
+  scale: GraphQLInt
+  required: GraphQLBoolean
+  searchable: GraphQLBoolean
+  filterable: GraphQLBoolean
+  sort: GraphQLInt
+  classes: GraphQLString
+}
+type Query {
+  toolsFindCustomFieldDefinition(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): ToolsCustomFieldDefinition
+
+  toolsFindCustomFieldDefinitionById(
+    id: ID
+    constraint: QueryStatementInput
+  ): ToolsCustomFieldDefinition
+
+  toolsGetCustomFieldDefinitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsCustomFieldDefinition]!
+
+  toolsPaginateCustomFieldDefinitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  toolsCreateCustomFieldDefinition(
+    payload: ToolsCreateCustomFieldDefinitionInput!
+  ): ToolsCustomFieldDefinition
+
+  toolsCreateCustomFieldDefinitions(payload: [ToolsCreateCustomFieldDefinitionInput]!): Boolean!
+
+  toolsUpdateCustomFieldDefinitionById(
+    payload: ToolsUpdateCustomFieldDefinitionByIdInput!
+    constraint: QueryStatementInput
+  ): ToolsCustomFieldDefinition
+
+  toolsDeleteCustomFieldDefinitionById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): ToolsCustomFieldDefinition
+
+  toolsDeleteCustomFieldDefinitions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [ToolsCustomFieldDefinition]!
+}

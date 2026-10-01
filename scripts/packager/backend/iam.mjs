@@ -18,8 +18,6 @@ async function copyIam() {
     fse.copy('backend/src/@bridges/iam', `${PUBLISH}/src/@bridges/iam`),
     fse.copy('backend/src/@bridges/providers/account-loader.bridge.ts', `${PUBLISH}/src/@bridges/providers/account-loader.bridge.ts`),
     fse.copy('backend/src/@bridges/providers/credential-verifier.bridge.ts', `${PUBLISH}/src/@bridges/providers/credential-verifier.bridge.ts`),
-    fse.copy('backend/src/@bridges/providers/iam-bounded-context-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-bounded-context-seeder.bridge.ts`),
-    fse.copy('backend/src/@bridges/providers/iam-permission-seeder.bridge.ts', `${PUBLISH}/src/@bridges/providers/iam-permission-seeder.bridge.ts`),
     // Optional artifacts — not every BC ships acceptance tests / postman collections.
     copyIfExists('backend/test/acceptance/iam', `${PUBLISH}/test/acceptance/iam`),
     copyIfExists('backend/postman/iam', `${PUBLISH}/postman/iam`),

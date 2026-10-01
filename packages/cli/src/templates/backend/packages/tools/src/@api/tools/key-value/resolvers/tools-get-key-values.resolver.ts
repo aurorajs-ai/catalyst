@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/tools/key-value.aurora.yaml
+ */
+import { ToolsKeyValue } from '@api/graphql.js';
+import { ToolsGetKeyValuesHandler } from '@app/tools/key-value/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('tools.keyValue.get')
+export class ToolsGetKeyValuesResolver {
+  constructor(private readonly handler: ToolsGetKeyValuesHandler) {}
+
+  @Query('toolsGetKeyValues')
+  async main(
+    @Args('query') queryStatement?: QueryStatement,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<ToolsKeyValue[]> {
+    return await this.handler.main(queryStatement, constraint, {
+      timezone,
+    });
+  }
+}
