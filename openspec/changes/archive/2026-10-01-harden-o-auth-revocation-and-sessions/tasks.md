@@ -93,7 +93,7 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 - [x] 10.1 Add `null-access-token-state-reader.adapter.ts` under `@aurora/modules/authentication/infrastructure/strategies/local-provider/` with its spec (returns `null`); verify the spec passes
 - [x] 10.2 Patch `scripts/packager/backend/application.mjs`: strip `accessTokenStateReaderBridge`, `iamAccountSessionRevokerBridge` and their exported tokens from the scaffold `bridges.module.ts`; bind `ACCESS_TOKEN_STATE_READER` to the null reader in the scaffold `authentication.module.ts`; verify a packager dry run shows no scaffold `tsc` error caused by this change's pieces (baseline leftovers are owned by `verify-scaffolded-app-builds`)
-- [ ] 10.3 Regenerate the mirror `packages/cli/src/templates/{backend,frontend}/**` with the packager; verify `cli-template-drift-check` passes locally (no diff after a second run)
+- [x] 10.3 Regenerate the mirror `packages/cli/src/templates/{backend,frontend}/**` with the packager; verify `cli-template-drift-check` passes locally (no diff after a second run)
 
 ## 11. E2E (acceptance)
 
@@ -127,4 +127,4 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 14. After archive
 
-- [ ] 14.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-OAUTH-ACCESSTOKEN-002, BR-OAUTH-HUBSESSION-001, BR-OAUTH-CREDENTIAL-002 and scaffold the new rules declared in the proposal; fill their bodies in Spanish; verify `pnpm br:generate && pnpm br:validate`
+- [x] 14.1 After `/opsx:archive`, run `/business-rules:promote` to derogate BR-OAUTH-ACCESSTOKEN-002, BR-OAUTH-HUBSESSION-001, BR-OAUTH-CREDENTIAL-002 and scaffold the new rules declared in the proposal; fill their bodies in Spanish; verify `pnpm br:generate && pnpm br:validate`
