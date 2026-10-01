@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 11:39'
+updated_date: '2026-10-01 11:53'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,9 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-136 [To Do] - Añadir la condición proveedor pertenece a la sociedad de la factura
-  T-138 [To Do] - Añadir la acción de reenvío del PDF por correo
-  T-139 [To Do] - Construir el panel de administración visual del motor de reglas
+  T-134 [In Progress] - Construir el motor de reglas genérico con registro por contexto
   T-141 [To Do] - Adoptar la máquina de estados en la factura de compra con la configuración inicial del PRD
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
@@ -45,7 +43,10 @@ LISTAS — sin dependencias abiertas
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-227 [In Progress] - Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones
 EN ESPERA
-  T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-141
+  T-136 [To Do] - Añadir la condición proveedor pertenece a la sociedad de la factura  espera a: T-134
+  T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-134, T-141
+  T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-134
+  T-139 [To Do] - Construir el panel de administración visual del motor de reglas  espera a: T-134
   T-144 [To Do] - Crear el registro de trazabilidad de la factura  espera a: T-141
   T-146 [To Do] - Extraer y clasificar cada documento recibido con un job de cola  espera a: T-141
   T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
@@ -65,7 +66,7 @@ EN ESPERA
   T-142 [To Do] - Identificar el proveedor y la sociedad de una factura por CIF  espera a: T-141, T-147
   T-148 [To Do] - Casar los impuestos leídos con el catálogo y validar la aritmética de la factura  espera a: T-147
   T-167 [To Do] - Crear el módulo acme y capturar con un modelo el localizador y el código de reparto  espera a: T-147, T-164
-  T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura  espera a: T-141, T-142
+  T-135 [To Do] - Inscribir en el motor de reglas los campos y acciones de la factura  espera a: T-134, T-141, T-142
   T-143 [To Do] - Controlar las facturas duplicadas por NIF del proveedor y número de factura  espera a: T-142
   T-168 [To Do] - Archivar en el SFTP de cada sociedad las facturas enviadas a SAP  espera a: T-141, T-144, T-159, T-167
   T-140 [To Do] - Definir y añadir las acciones avanzadas y el encadenado de reglas  espera a: T-135
