@@ -103,5 +103,5 @@
 
 - [x] 14.1 Tick every T-134 acceptance criterion with its evidence (test name or file:line); verify all eight are checked
 - [x] 14.2 Record in the task notes the deferred follow-up of design D15 (a dedicated `automation` skill, pending owner consent under the Architectural Artifact Gate)
-- [ ] 14.3 Commit with conventional commits and open the PR from `task/T-134` to `main`; verify the PR URL
+- [x] 14.3 Commit with conventional commits and open the PR from `task/T-134` to `main`; verify the PR URL
 - [ ] 14.4 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-AUTOMATION-RULES-ENGINE rules into `cliter/automation/business-rules/rules-engine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0
