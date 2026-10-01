@@ -1,0 +1,64 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-mailbox
+moduleNames: rules-engine-mailboxes
+aggregateName: AutomationRulesEngineMailbox
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: masculine
+  outlineIcon: lucideAtSign
+  solidIcon: lucideAtSign
+  displayField: "{name} <{email}>"
+description: |
+  Module for the mailboxes the rules engine can notify: a name and a unique email address. A mailbox is grouped into destination codes (many-to-many), and a mail action resolves a destination code to its mailboxes. Plain configuration administered by the client with no deploy.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the mailbox. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all mailbox records.
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the mailbox owner or team shown in the admin screens and in the destination snapshot handed to actions.
+  - name: email
+    type: varchar
+    maxLength: 128
+    nullable: false
+    index: unique
+    description: |
+      Email address of the mailbox. Unique: one row per address, so a destination code can never list the same address twice through two rows.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the mailbox was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - getRaw
+  - max
+  - min
+  - sum
+  - updateAndIncrement
