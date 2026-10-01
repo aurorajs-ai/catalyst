@@ -10,9 +10,9 @@ deploy, and the machine validates every transition and records its history.
 
 ### Requirement: The core knows no concrete category
 
-The `tools` state machine SHALL contain no hard-coded category, state or transition. Every category
-code SHALL come from the consuming bounded context's registration, scoped to one machine (one
-machine per `entityType`). Two machines MAY declare the same category code independently.
+The `automation` state machine SHALL contain no hard-coded category, state or transition. Every
+category code SHALL come from the consuming bounded context's registration, scoped to one machine
+(one machine per `entityType`). Two machines MAY declare the same category code independently.
 
 #### Scenario: Categories come only from the consumer
 
@@ -142,7 +142,7 @@ activating it. The machine SHALL NOT carry a dedicated "reserved" flag.
 
 ### Requirement: Consumer registration at boot
 
-A consumer SHALL register its machine at boot through a port in `@bridges/tools` (per
+A consumer SHALL register its machine at boot through a port in `@bridges/automation` (per
 HR-BRIDGES-002) with its `entityType`, label, categories, minimum states and an initial
 configuration (other states and transitions with their roles). On every boot the registration
 SHALL ensure the machine, each declared category and each declared minimum state exist, found by
@@ -256,3 +256,51 @@ exist.
 
 - **WHEN** a consumer asks for state `ERROR` of `FixtureStatefulItem`
 - **THEN** it receives that state's id and category code
+### Requirement: The state machine is owned by the automation bounded context
+
+The state machine SHALL be owned by the `automation` bounded context, and every name that carries
+a bounded-context prefix SHALL carry `automation`. This covers the tables
+(`automation_state_machine_*`), the permissions (`automation.stateMachine*.*`), the GraphQL types
+and operations (`AutomationStateMachine*`, `automation*StateMachine*`), the REST paths and admin
+routes (`/automation/state-machine-*`), and the translated error keys
+(`automation.error.stateMachine*`). The `tools` bounded context SHALL expose no state-machine
+table, permission, operation, route or port. Moving the machine SHALL NOT change what it
+validates, authorizes or records (BR-AUTOMATION-STATE-MACHINE-001 to -007 are unchanged). A database
+that held state-machine rows before the move SHALL hold the same rows afterwards, with the same
+identifiers. The move SHALL purge the `tools.stateMachine*` permissions and their role links, so
+no permission remains that guards no endpoint.
+
+#### Scenario: Configuration and history survive the move
+
+- **WHEN** a database holds a machine, its categories, states, transitions, transition roles and
+  history rows under the `tools` tables, and the move's migrations run
+- **THEN** the `automation_state_machine_*` tables hold the same rows with the same identifiers
+- **AND** no `tools_state_machine_*` table exists
+
+#### Scenario: Registration finds the existing machine after the move
+
+- **WHEN** the application boots after the migrations with a consumer whose machine already
+  existed before the move
+- **THEN** the registration does not seed the initial configuration again
+- **AND** the client's edits made before the move are kept
+
+#### Scenario: The admin API answers under automation
+
+- **WHEN** an account holding `automation.stateMachineState.get` paginates states through
+  `automationPaginateStateMachineStates`
+- **THEN** the states are returned
+- **AND** no `toolsPaginateStateMachineStates` operation exists in the GraphQL schema
+
+#### Scenario: The old permissions are gone
+
+- **WHEN** the move's migrations have run and the application has booted
+- **THEN** no `iam_permission` row is named `tools.stateMachine%` and no role link points to one
+- **AND** the 36 `automation.stateMachine*` permissions exist under the `automation` bounded
+  context
+
+#### Scenario: Rejections carry automation error keys
+
+- **WHEN** a client tries to delete a minimum state
+- **THEN** the request is rejected with the translation key
+  `automation.error.stateMachineMinimumNotDeletable`, and the error message is translated in the
+  backend and the admin panel
