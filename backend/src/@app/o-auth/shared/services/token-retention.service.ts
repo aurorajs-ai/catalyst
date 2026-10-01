@@ -34,8 +34,9 @@ export interface OAuthRawSqlConnection {
 /**
  * Daily scheduled task (03:00 UTC) that purges expired tokens, expired hub sessions and old
  * credential audit rows from the database. Retention windows are configurable via env vars:
- *   - OAUTH_ACCESS_TOKEN_RETENTION_DAYS (default 7), measured from `expiresAt`
- *   - OAUTH_REFRESH_TOKEN_RETENTION_DAYS (default 7), measured from `expiresAt`
+ *   - OAUTH_ACCESS_TOKEN_RETENTION_DAYS (default 7), measured from `expiresAt`; a row a refresh
+ *     token still references is never purged (the refresh grant needs it)
+ *   - OAUTH_REFRESH_TOKEN_RETENTION_DAYS (default 7), measured from `expiresAt`; purged first
  *   - OAUTH_SESSION_RETENTION_DAYS (default 7), measured from `expiresAt`
  *   - OAUTH_CREDENTIAL_RETENTION_DAYS (default 90), measured from `createdAt`
  *
@@ -114,14 +115,26 @@ export class TokenRetentionService {
 
       // Raw parameterized DELETEs on the physical tables (D3c). Hard delete —
       // same semantics as the incumbent's `destroy({ force: true })`.
-      const access =
-        (await tx.execute(sql`DELETE FROM o_auth_access_token WHERE expires_at < ${accessCutoff}`))
-          .rowCount ?? 0;
+      // Refresh runs FIRST: the refresh grant needs the paired access row, so an
+      // access row is kept while any refresh row still references it. The refresh
+      // token outlives the access token (30 d vs 1 h), so without the guard an
+      // idle user would get `invalid_grant` once the access row aged out.
       const refresh =
         (
           await tx.execute(
             sql`DELETE FROM o_auth_refresh_token WHERE expires_at < ${refreshCutoff}`,
           )
+        ).rowCount ?? 0;
+      const access =
+        (
+          await tx.execute(sql`
+            DELETE FROM o_auth_access_token
+            WHERE expires_at < ${accessCutoff}
+              AND NOT EXISTS (
+                SELECT 1 FROM o_auth_refresh_token r
+                WHERE r.access_token_id = o_auth_access_token.id
+              )
+          `)
         ).rowCount ?? 0;
       const session =
         (await tx.execute(sql`DELETE FROM o_auth_session WHERE expires_at < ${sessionCutoff}`))

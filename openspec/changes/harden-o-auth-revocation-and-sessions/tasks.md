@@ -115,6 +115,7 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 - [x] 12b.2 Revoke flow accepts access tokens (hint or `at+jwt` verification); frontend revokes the impersonation token on stop/sign-out/unwind
 - [x] 12b.3 Origin 403 carries `error: access_denied` and `error_description`
 - [x] 12b.4 e2e AC #2: the winner's new access and refresh tokens are proven usable after the race
+- [x] 12b.5 Retention purge keeps an access row that a live refresh token references (refresh DELETE first, access DELETE guarded by NOT EXISTS), so an idle user's refresh grant does not fail with `invalid_grant`
 
 ## 13. Verification gates
 
