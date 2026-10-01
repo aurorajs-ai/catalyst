@@ -9,6 +9,10 @@ import {
 import { AutomationCreateRulesEngineConditionService } from '@app/automation/rules-engine-condition/application/create/automation-create-rules-engine-condition.service.js';
 import { AutomationFindRulesEngineConditionByIdService } from '@app/automation/rules-engine-condition/application/find/automation-find-rules-engine-condition-by-id.service.js';
 import { AutomationRulesEngineConditionFieldSchema } from '@app/automation/rules-engine-condition/domain/index.js';
+import { AutomationFindRulesEngineFieldByIdService } from '@app/automation/rules-engine-field/index.js';
+import { AutomationFindRulesEngineOperatorByIdService } from '@app/automation/rules-engine-operator/index.js';
+import { AutomationFindRulesEngineRuleByIdService } from '@app/automation/rules-engine-rule/index.js';
+import { assertAutomationRulesEngineCondition } from '@app/automation/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -19,6 +23,11 @@ export class AutomationCreateRulesEngineConditionHandler {
     private readonly eventEmitter: EventEmitter2,
     private readonly createService: AutomationCreateRulesEngineConditionService,
     private readonly findByIdService: AutomationFindRulesEngineConditionByIdService,
+    /* #region AI customizations */
+    private readonly ruleFindByIdService: AutomationFindRulesEngineRuleByIdService,
+    private readonly fieldFindByIdService: AutomationFindRulesEngineFieldByIdService,
+    private readonly operatorFindByIdService: AutomationFindRulesEngineOperatorByIdService,
+    /* #endregion AI customizations */
   ) {}
 
   @EmitEvent('automation.rulesEngineCondition.created')
@@ -27,6 +36,23 @@ export class AutomationCreateRulesEngineConditionHandler {
     payload: AutomationCreateRulesEngineConditionInput,
     handlerMeta?: HandlerMeta,
   ): Promise<AutomationRulesEngineCondition> {
+    /* #region AI customizations */
+    const [rule, field, operator] = await Promise.all([
+      this.ruleFindByIdService.main(payload.ruleId, {}, handlerMeta),
+      this.fieldFindByIdService.main(payload.fieldId, {}, handlerMeta),
+      this.operatorFindByIdService.main(payload.operatorId, {}, handlerMeta),
+    ]);
+
+    assertAutomationRulesEngineCondition({
+      ruleId: payload.ruleId,
+      ruleEntityId: rule?.entityId,
+      fieldId: payload.fieldId,
+      fieldEntityId: field?.entityId,
+      operator,
+      value: payload.value,
+    });
+    /* #endregion AI customizations */
+
     await this.createService.main(payload, handlerMeta);
 
     return await this.findByIdService.main(payload.id, {}, handlerMeta);
