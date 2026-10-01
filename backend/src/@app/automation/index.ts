@@ -1,4 +1,54 @@
 import {
+  AutomationDrizzleRulesEngineActionTypeRepository,
+  AutomationRulesEngineActionTypeHandlers,
+  AutomationRulesEngineActionTypeServices,
+} from './rules-engine-action-type/index.js';
+import {
+  AutomationDrizzleRulesEngineActionRepository,
+  AutomationRulesEngineActionHandlers,
+  AutomationRulesEngineActionServices,
+} from './rules-engine-action/index.js';
+import {
+  AutomationDrizzleRulesEngineConditionRepository,
+  AutomationRulesEngineConditionHandlers,
+  AutomationRulesEngineConditionServices,
+} from './rules-engine-condition/index.js';
+import {
+  AutomationDrizzleRulesEngineDestinationCodeMailboxRepository,
+  AutomationRulesEngineDestinationCodeMailboxHandlers,
+  AutomationRulesEngineDestinationCodeMailboxServices,
+} from './rules-engine-destination-code-mailbox/index.js';
+import {
+  AutomationDrizzleRulesEngineDestinationCodeRepository,
+  AutomationRulesEngineDestinationCodeHandlers,
+  AutomationRulesEngineDestinationCodeServices,
+} from './rules-engine-destination-code/index.js';
+import {
+  AutomationDrizzleRulesEngineEntityRepository,
+  AutomationRulesEngineEntityHandlers,
+  AutomationRulesEngineEntityServices,
+} from './rules-engine-entity/index.js';
+import {
+  AutomationDrizzleRulesEngineFieldRepository,
+  AutomationRulesEngineFieldHandlers,
+  AutomationRulesEngineFieldServices,
+} from './rules-engine-field/index.js';
+import {
+  AutomationDrizzleRulesEngineMailboxRepository,
+  AutomationRulesEngineMailboxHandlers,
+  AutomationRulesEngineMailboxServices,
+} from './rules-engine-mailbox/index.js';
+import {
+  AutomationDrizzleRulesEngineOperatorRepository,
+  AutomationRulesEngineOperatorHandlers,
+  AutomationRulesEngineOperatorServices,
+} from './rules-engine-operator/index.js';
+import {
+  AutomationDrizzleRulesEngineRuleRepository,
+  AutomationRulesEngineRuleHandlers,
+  AutomationRulesEngineRuleServices,
+} from './rules-engine-rule/index.js';
+import {
   AutomationDrizzleStateMachineCategoryRepository,
   AutomationStateMachineCategoryHandlers,
   AutomationStateMachineCategoryServices,
@@ -40,6 +90,16 @@ export const AutomationHandlers = [
   ...AutomationStateMachineTransitionHandlers,
   ...AutomationStateMachineTransitionRoleHandlers,
   ...AutomationStateMachineHistoryHandlers,
+  ...AutomationRulesEngineEntityHandlers,
+  ...AutomationRulesEngineFieldHandlers,
+  ...AutomationRulesEngineOperatorHandlers,
+  ...AutomationRulesEngineActionTypeHandlers,
+  ...AutomationRulesEngineMailboxHandlers,
+  ...AutomationRulesEngineDestinationCodeHandlers,
+  ...AutomationRulesEngineDestinationCodeMailboxHandlers,
+  ...AutomationRulesEngineRuleHandlers,
+  ...AutomationRulesEngineConditionHandlers,
+  ...AutomationRulesEngineActionHandlers,
 ];
 export const AutomationServices = [
   ...AutomationStateMachineMachineServices,
@@ -48,6 +108,16 @@ export const AutomationServices = [
   ...AutomationStateMachineTransitionServices,
   ...AutomationStateMachineTransitionRoleServices,
   ...AutomationStateMachineHistoryServices,
+  ...AutomationRulesEngineEntityServices,
+  ...AutomationRulesEngineFieldServices,
+  ...AutomationRulesEngineOperatorServices,
+  ...AutomationRulesEngineActionTypeServices,
+  ...AutomationRulesEngineMailboxServices,
+  ...AutomationRulesEngineDestinationCodeServices,
+  ...AutomationRulesEngineDestinationCodeMailboxServices,
+  ...AutomationRulesEngineRuleServices,
+  ...AutomationRulesEngineConditionServices,
+  ...AutomationRulesEngineActionServices,
 ];
 export const AutomationRepositories = [
   AutomationDrizzleStateMachineMachineRepository,
@@ -56,4 +126,14 @@ export const AutomationRepositories = [
   AutomationDrizzleStateMachineTransitionRepository,
   AutomationDrizzleStateMachineTransitionRoleRepository,
   AutomationDrizzleStateMachineHistoryRepository,
+  AutomationDrizzleRulesEngineEntityRepository,
+  AutomationDrizzleRulesEngineFieldRepository,
+  AutomationDrizzleRulesEngineOperatorRepository,
+  AutomationDrizzleRulesEngineActionTypeRepository,
+  AutomationDrizzleRulesEngineMailboxRepository,
+  AutomationDrizzleRulesEngineDestinationCodeRepository,
+  AutomationDrizzleRulesEngineDestinationCodeMailboxRepository,
+  AutomationDrizzleRulesEngineRuleRepository,
+  AutomationDrizzleRulesEngineConditionRepository,
+  AutomationDrizzleRulesEngineActionRepository,
 ];

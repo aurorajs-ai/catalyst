@@ -18,10 +18,10 @@
 
 ## 3. Automation generation
 
-- [ ] 3.1 Generate backend for the nine modules in sequence (`catalyst generate back module --name=automation/<module>`; the destination-code run emits the pivot); verify the application create services of the four catalog modules exist and their `@api` create and delete files do not
-- [ ] 3.2 Check `git status` for `automation.seed.ts` and revert any hunk not caused by the new modules; verify the seed holds unique permission names only (the regen-review hook reports no duplicate) and the state-machine permissions are intact; reconcile every `.origin` one file at a time with `catalyst origin diff` and verify `catalyst origin list` is empty
-- [ ] 3.3 Generate the drizzle migration with `pnpm db:generate --name add-rules-engine-tables`; verify it only creates the ten `automation_rules_engine_*` tables, their indexes and FKs, and `pnpm db:check` is clean
-- [ ] 3.4 Verify no `crossBcRelations` entry was added for the rules-engine modules and `npx vitest run src/@config/drizzle/aurora-drizzle-schema.spec.ts` still passes with `CROSS_BC_INVENTORY` unchanged
+- [x] 3.1 Generate backend for the nine modules in sequence (`catalyst generate back module --name=automation/<module>`; the destination-code run emits the pivot); verify the application create services of the four catalog modules exist and their `@api` create and delete files do not
+- [x] 3.2 Check `git status` for `automation.seed.ts` and revert any hunk not caused by the new modules; verify the seed holds unique permission names only (the regen-review hook reports no duplicate) and the state-machine permissions are intact; reconcile every `.origin` one file at a time with `catalyst origin diff` and verify `catalyst origin list` is empty
+- [x] 3.3 Generate the drizzle migration with `pnpm db:generate --name add-rules-engine-tables`; verify it only creates the ten `automation_rules_engine_*` tables, their indexes and FKs, and `pnpm db:check` is clean
+- [x] 3.4 Verify no `crossBcRelations` entry was added for the rules-engine modules and `npx vitest run src/@config/drizzle/aurora-drizzle-schema.spec.ts` still passes with `CROSS_BC_INVENTORY` unchanged
 
 ## 4. Save-time guards (hand-written in generated handlers)
 

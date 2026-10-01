@@ -7,7 +7,6 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  gender: masculine
   outlineIcon: lucideZap
   solidIcon: lucideZap
   displayField: "{label}"

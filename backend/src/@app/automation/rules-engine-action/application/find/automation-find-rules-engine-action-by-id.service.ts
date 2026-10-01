@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-action.aurora.yaml
+ */
+import { AutomationRulesEngineAction } from '@api/graphql.js';
+import { AutomationDrizzleRulesEngineActionRepository } from '@app/automation/rules-engine-action/infrastructure/drizzle/automation-drizzle-rules-engine-action.repository.js';
+import { HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AutomationFindRulesEngineActionByIdService {
+  constructor(private readonly repository: AutomationDrizzleRulesEngineActionRepository) {}
+
+  async main(
+    id: string,
+    constraint?: QueryStatement,
+    handlerMeta?: HandlerMeta,
+  ): Promise<AutomationRulesEngineAction> {
+    const rulesEngineAction = await this.repository.findById(id, {
+      constraint,
+      handlerMeta,
+    });
+
+    return rulesEngineAction;
+  }
+}

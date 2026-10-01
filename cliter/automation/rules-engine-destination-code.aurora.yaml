@@ -7,7 +7,6 @@ hasOAuth: true
 hasTenant: false
 hasAuditing: true
 front:
-  gender: masculine
   outlineIcon: lucideContact
   solidIcon: lucideContact
   displayField: "{code} - {name}"
@@ -71,7 +70,7 @@ aggregateProperties:
               modulePath: automation/rules-engine-destination-code
               field: rulesEngineDestinationCode
               avoidConstraint: true
-          - name: rulesEngineMailboxId
+          - name: mailboxId
             type: id
             primaryKey: true
             nullable: false
@@ -79,7 +78,7 @@ aggregateProperties:
               type: many-to-one
               aggregateName: AutomationRulesEngineMailbox
               modulePath: automation/rules-engine-mailbox
-              field: rulesEngineMailbox
+              field: mailbox
               avoidConstraint: true
         excludedOperations:
           - count
