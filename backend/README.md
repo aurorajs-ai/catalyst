@@ -75,7 +75,14 @@ To run this backend as the identity authority:
    # Retention windows for the daily 03:00 UTC purge job (defaults shown)
    OAUTH_ACCESS_TOKEN_RETENTION_DAYS=7
    OAUTH_REFRESH_TOKEN_RETENTION_DAYS=7
+   OAUTH_SESSION_RETENTION_DAYS=7      # hub sessions (`o_auth_session`), measured from `expiresAt`
    OAUTH_CREDENTIAL_RETENTION_DAYS=90
+
+   # Login lockout (defaults shown): after N consecutive failed password verifications the
+   # account is locked for the given seconds and answers like a wrong password, even with the
+   # right one. A successful login resets the counter.
+   OAUTH_LOGIN_MAX_ATTEMPTS=5
+   OAUTH_LOGIN_LOCK_SECONDS=900        # 15 min
 
    # Rate limiting on /oauth/token (defaults shown — 5 req/min per IP)
    THROTTLE_OAUTH_TOKEN_LIMIT=5

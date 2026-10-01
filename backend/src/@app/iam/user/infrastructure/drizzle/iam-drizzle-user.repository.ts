@@ -17,6 +17,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
+import { eq, sql } from 'drizzle-orm';
 
 @Injectable()
 export class IamDrizzleUserRepository extends DrizzleCatalystRepository<
@@ -36,5 +37,37 @@ export class IamDrizzleUserRepository extends DrizzleCatalystRepository<
     this.table = iamUserTable;
     this.queryKey = 'iamUser';
     this.aggregateName = 'IamUser';
+  }
+
+  /**
+   * Counts one failed login in ONE statement, so concurrent failures are all counted (no lost
+   * update). At `maxAttempts` the counter resets to 0 and `locked_until` becomes
+   * `now() + lockSeconds`; both assignments read the pre-update row, as Postgres evaluates every
+   * SET expression against the old values.
+   *
+   * Manually maintained.
+   */
+  async recordFailedLogin(userId: string, maxAttempts: number, lockSeconds: number): Promise<void> {
+    const attempts = iamUserTable.failedLoginAttempts;
+
+    await this.db
+      .update(iamUserTable)
+      .set({
+        failedLoginAttempts: sql`CASE WHEN ${attempts} + 1 >= ${maxAttempts} THEN 0 ELSE ${attempts} + 1 END`,
+        lockedUntil: sql`CASE WHEN ${attempts} + 1 >= ${maxAttempts} THEN now() + make_interval(secs => ${lockSeconds}) ELSE ${iamUserTable.lockedUntil} END`,
+      })
+      .where(eq(iamUserTable.id, userId));
+  }
+
+  /**
+   * Clears the failed-login counter and the lock after a successful login.
+   *
+   * Manually maintained.
+   */
+  async resetFailedLogins(userId: string): Promise<void> {
+    await this.db
+      .update(iamUserTable)
+      .set({ failedLoginAttempts: 0, lockedUntil: null })
+      .where(eq(iamUserTable.id, userId));
   }
 }
