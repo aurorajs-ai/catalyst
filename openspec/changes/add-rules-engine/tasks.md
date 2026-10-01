@@ -82,9 +82,9 @@
 
 ## 11. Packager and documentation
 
-- [ ] 11.1 In `scripts/packager/backend/application.mjs`, remove the `@bridges/automation/rules-engine/index.js` import, the two `automationRulesEngine*Bridge` providers and the two `AUTOMATION_RULES_ENGINE_*` exports from the mirrored `bridges.module.ts`, following the state-machine lines; verify `pnpm test:packager` passes
-- [ ] 11.2 Update `cliter/automation/CONTEXT.md`: the ten modules in the table and a "Rules engine capability" section (ports, registration, evaluation semantics, failure isolation, consumer contract, `MOVE_TO_STATE`, destinations, live example); verify every module in `cliter/automation/` appears in the table
-- [ ] 11.3 Update `cliter/fixture/CONTEXT.md` with the rules-engine proof, the `channel` column, its `automation` dependency and its removal steps; verify the removal list names the registration provider and the acceptance suite
+- [x] 11.1 In `scripts/packager/backend/application.mjs`, remove the `@bridges/automation/rules-engine/index.js` import, the two `automationRulesEngine*Bridge` providers and the two `AUTOMATION_RULES_ENGINE_*` exports from the mirrored `bridges.module.ts`, following the state-machine lines; verify `pnpm test:packager` passes
+- [x] 11.2 Update `cliter/automation/CONTEXT.md`: the ten modules in the table and a "Rules engine capability" section (ports, registration, evaluation semantics, failure isolation, consumer contract, `MOVE_TO_STATE`, destinations, live example); verify every module in `cliter/automation/` appears in the table
+- [x] 11.3 Update `cliter/fixture/CONTEXT.md` with the rules-engine proof, the `channel` column, its `automation` dependency and its removal steps; verify the removal list names the registration provider and the acceptance suite
 - [ ] 11.4 Optional: add `@rule` JSDoc citations to the run function, guards and `MOVE_TO_STATE` service once `/business-rules:promote` assigns ids
 
 ## 12. Hygiene
