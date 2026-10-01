@@ -195,10 +195,13 @@ describe('CurrentAccountIamAdapter — defaultRedirection', () => {
   it('resolves to the FIRST role carrying a non-null value, ignoring an earlier null', () => {
     apolloMock.query.mockReturnValue(
       of(
-        makeIamAccountResponse([], [
-          { id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: null },
-          { id: 'r2', defaultRedirection: '/production', hasHiddenVerticalNavigation: null },
-        ]),
+        makeIamAccountResponse(
+          [],
+          [
+            { id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: null },
+            { id: 'r2', defaultRedirection: '/production', hasHiddenVerticalNavigation: null },
+          ],
+        ),
       ),
     );
     const adapter = makeAdapter(apolloMock);
@@ -211,9 +214,10 @@ describe('CurrentAccountIamAdapter — defaultRedirection', () => {
   it('is null when no role of the session carries a defaultRedirection', () => {
     apolloMock.query.mockReturnValue(
       of(
-        makeIamAccountResponse([], [
-          { id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: null },
-        ]),
+        makeIamAccountResponse(
+          [],
+          [{ id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: null }],
+        ),
       ),
     );
     const adapter = makeAdapter(apolloMock);
@@ -226,10 +230,13 @@ describe('CurrentAccountIamAdapter — defaultRedirection', () => {
   it('skips a role whose defaultRedirection is an EMPTY STRING, same as null (nit: reconciled with the spec — an empty string is not a path)', () => {
     apolloMock.query.mockReturnValue(
       of(
-        makeIamAccountResponse([], [
-          { id: 'r1', defaultRedirection: '', hasHiddenVerticalNavigation: null },
-          { id: 'r2', defaultRedirection: '/production', hasHiddenVerticalNavigation: null },
-        ]),
+        makeIamAccountResponse(
+          [],
+          [
+            { id: 'r1', defaultRedirection: '', hasHiddenVerticalNavigation: null },
+            { id: 'r2', defaultRedirection: '/production', hasHiddenVerticalNavigation: null },
+          ],
+        ),
       ),
     );
     const adapter = makeAdapter(apolloMock);
@@ -240,16 +247,19 @@ describe('CurrentAccountIamAdapter — defaultRedirection', () => {
     expect(adapter.defaultRedirection()).toBe('/production');
   });
 
-  it('exposes an external URL raw, unvalidated — validation is the landing resolver\'s job', () => {
+  it("exposes an external URL raw, unvalidated — validation is the landing resolver's job", () => {
     apolloMock.query.mockReturnValue(
       of(
-        makeIamAccountResponse([], [
-          {
-            id: 'r1',
-            defaultRedirection: 'https://external-app.example/portal',
-            hasHiddenVerticalNavigation: null,
-          },
-        ]),
+        makeIamAccountResponse(
+          [],
+          [
+            {
+              id: 'r1',
+              defaultRedirection: 'https://external-app.example/portal',
+              hasHiddenVerticalNavigation: null,
+            },
+          ],
+        ),
       ),
     );
     const adapter = makeAdapter(apolloMock);
@@ -285,10 +295,13 @@ describe('CurrentAccountIamAdapter — hasHiddenVerticalNavigation', () => {
   it('is true when ANY role of the session sets it, even if an earlier one does not', () => {
     apolloMock.query.mockReturnValue(
       of(
-        makeIamAccountResponse([], [
-          { id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: false },
-          { id: 'r2', defaultRedirection: null, hasHiddenVerticalNavigation: true },
-        ]),
+        makeIamAccountResponse(
+          [],
+          [
+            { id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: false },
+            { id: 'r2', defaultRedirection: null, hasHiddenVerticalNavigation: true },
+          ],
+        ),
       ),
     );
     const adapter = makeAdapter(apolloMock);
@@ -301,9 +314,10 @@ describe('CurrentAccountIamAdapter — hasHiddenVerticalNavigation', () => {
   it('treats a null flag as false when no role sets it true', () => {
     apolloMock.query.mockReturnValue(
       of(
-        makeIamAccountResponse([], [
-          { id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: null },
-        ]),
+        makeIamAccountResponse(
+          [],
+          [{ id: 'r1', defaultRedirection: null, hasHiddenVerticalNavigation: null }],
+        ),
       ),
     );
     const adapter = makeAdapter(apolloMock);

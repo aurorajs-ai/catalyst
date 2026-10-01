@@ -1,4 +1,4 @@
-import type { OAuthClientIdentification } from '../../flows/domain/flows.types.js';
+import type { OAuthClientIdentification } from '../../flows/domain/index.js';
 import { oAuthParseBasicAuth } from './o-auth-parse-basic-auth.function.js';
 
 /**

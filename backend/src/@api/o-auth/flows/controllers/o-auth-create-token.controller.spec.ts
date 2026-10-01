@@ -164,7 +164,11 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: 'cli', clientSecret: 'sec', clientAuthMethod: 'basic' }),
+        expect.objectContaining({
+          clientId: 'cli',
+          clientSecret: 'sec',
+          clientAuthMethod: 'basic',
+        }),
       );
     });
 

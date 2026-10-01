@@ -206,7 +206,10 @@ describe('OAuthAuthorizeHandler', () => {
         mockResolveClientWithoutSecret.mockResolvedValue(LOOPBACK_CLIENT);
 
         await expect(
-          handler.main({ ...BASE_INPUT, redirectUri: 'http://evil.example.com:4200/auth/callback' }),
+          handler.main({
+            ...BASE_INPUT,
+            redirectUri: 'http://evil.example.com:4200/auth/callback',
+          }),
         ).rejects.toBeInstanceOf(BadRequestException);
       });
 

@@ -6,7 +6,10 @@ vi.mock('bcrypt', () => ({
   compare: vi.fn((presented: string, stored: string) => Promise.resolve(presented === stored)),
 }));
 
-import { OAuthApplicationTokenEndpointAuthMethodEnum, OAuthClientGrantTypeEnum } from '@api/graphql.js';
+import {
+  OAuthApplicationTokenEndpointAuthMethodEnum,
+  OAuthClientGrantTypeEnum,
+} from '@api/graphql.js';
 import { BadRequestException, InternalServerErrorException, Logger } from '@nestjs/common';
 import type { Mock } from 'vitest';
 import {
@@ -243,7 +246,9 @@ describe('oAuthResolveApplicationClientWithoutSecret', () => {
     const findApplication = buildFind(
       vi
         .fn()
-        .mockResolvedValue(buildApplication({ clients: [{ id: 'cli-x', grantType: 'REFRESH_TOKEN' }] })),
+        .mockResolvedValue(
+          buildApplication({ clients: [{ id: 'cli-x', grantType: 'REFRESH_TOKEN' }] }),
+        ),
     );
 
     await expect(
