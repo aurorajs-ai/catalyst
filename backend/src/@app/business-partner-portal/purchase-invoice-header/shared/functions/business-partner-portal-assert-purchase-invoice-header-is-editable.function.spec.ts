@@ -18,7 +18,9 @@ describe('businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable', () => {
       businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(invoiceIn('SENT'));
       expect.unreachable('the guard must throw');
     } catch (error) {
+      // The Apollo driver only keeps `originalError` when the body carries `statusCode`.
       expect((error as ConflictException).getResponse()).toMatchObject({
+        statusCode: 409,
         translation: 'business-partner-portal.error.purchaseInvoiceNotEditable',
         params: { invoiceNumber: 'PINV-2026-0001' },
       });
