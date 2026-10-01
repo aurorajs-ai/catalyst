@@ -95,7 +95,11 @@ carry the data and the admin screens; you consume it through three ports in
    fromStateId, toStateId, isAutomatic, account, options)` and writes the new `stateId` only after
    the port accepts. Pass the transaction in `options.transaction` (`handlerMeta.repositoryOptions`)
    so the history row and the state change commit or roll back together. Forward the current
-   account with `@CurrentAccount()` for manual transitions.
+   account with `@CurrentAccount()` for manual transitions. `isAutomatic` skips the role check, so
+   it is an in-process argument chosen by the consumer's code, never read from the payload: API
+   callers always run a manual transition with their account, and an `additionalApis` input must
+   not accept it (`fixture-transition-stateful-item.handler.ts` takes it as a trailing `options`
+   argument that its resolver and controller never pass).
 5. **Filter by category** with the query DSL, no dedicated code:
    `where: { state: { category: { code: { in: [...] } } } }`.
 
@@ -112,10 +116,9 @@ color, `categoryCode`, `isInitial`) or `null`.
 - Minimum states cannot be deleted or change category; their name and color stay editable. The
   initial state can be neither unflagged nor deleted; marking another state initial moves the flag.
 - Clients cannot create or delete machines or categories, and history exposes no write operation.
-  Their YAML keeps `create` (the registrar needs the application create service) and drops the
-  public create API through `excludedFiles`; the frontend create entry points (`/new` route, "new"
-  button, create mutation) are removed by hand in the generated files, so a `--force` regen brings
-  them back until the generator can express it (T-221).
+  Their YAML keeps the application create service (the registrar uses it) and excludes `create`
+  from the `api` and `ui` layers with `excludedOperations: - operation: create, layers: [api, ui]`,
+  so the generator emits no public create endpoint, `/new` route, "new" button or create mutation.
 - A state that appears in history cannot be deleted (foreign key); retire it by removing its
   incoming transitions.
 - The `automation` BC is stripped from `catalyst new` scaffolds, like `tools`, and is not offered by
@@ -265,10 +268,12 @@ invalid JSON blocks the save. A regen leaves a `.origin` to reconcile; keep thos
   fails on an unregistered provider or a cycle. `app.init()` goes further: `DrizzleMigrationsRunner`
   runs migrate-on-boot in `onModuleInit` against the database in `.env`, shared across worktrees,
   and every registration runs. The e2e suites boot the app, so the user launches them.
-- **The same `entityType` (or operator code) cannot be registered twice in one process.** The second
-  registration throws `... is already registered`. A spec that boots `AppModule` already holds the
-  fixture's registrations; give a test-only entity its own `entityType` (the rules-engine e2e uses
-  `E2eRulesEngineProbe`).
+- **The same rules-engine `entityType` (or operator code) cannot be registered twice in one
+  process.** The second registration throws `... is already registered`. A spec that boots
+  `AppModule` already holds the fixture's registrations; give a test-only entity its own
+  `entityType` (the rules-engine e2e uses `E2eRulesEngineProbe`). The state-machine registrar does
+  not throw: registering an existing `entityType` reuses that machine silently, so two consumers
+  must never share an `entityType`.
 
 ---
 
