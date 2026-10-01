@@ -8,6 +8,7 @@
  * of the old boolean `IMPERSONATED_REQUEST_CONTEXT_KEY`.
  */
 
+import { DOCUMENT } from '@angular/common';
 import '@angular/compiler';
 import { Injector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -138,6 +139,7 @@ function wireCoordinatorInjector(options: {
       { provide: Router, useValue: { navigate } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       { provide: CurrentAccountService, useValue: { load } },
+      { provide: DOCUMENT, useValue: document },
       SessionRecoveryCoordinatorService,
     ],
   });

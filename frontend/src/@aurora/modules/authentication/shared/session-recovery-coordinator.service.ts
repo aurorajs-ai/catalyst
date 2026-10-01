@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, Injector } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -47,8 +47,7 @@ export class SessionRecoveryCoordinatorService {
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly currentAccount = inject(CurrentAccountService);
-  // DOCUMENT is resolved only on the (rare) reload path, so callers that never reload need none.
-  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
 
   private refreshFlight: Promise<RefreshResult> | null = null;
   private unwindFlight: Promise<boolean> | null = null;
@@ -232,7 +231,7 @@ export class SessionRecoveryCoordinatorService {
     // shared origin slot in every tab. Reload instead, so it rehydrates like a new tab.
     const incoming = readCredentials();
     if (incoming && !this.sameIdentityAsMemory(incoming.accessToken)) {
-      this.injector.get(DOCUMENT).defaultView?.location.reload();
+      this.document.defaultView?.location.reload();
       return Promise.resolve('reloading');
     }
 

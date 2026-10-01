@@ -8,6 +8,7 @@
  *     unwinds the stack and delegates the same way.
  *   - A failed mutation leaves the operator's session completely untouched.
  */
+import { DOCUMENT } from '@angular/common';
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
@@ -70,6 +71,7 @@ function makeInjector(deps: {
       { provide: CurrentAccountService, useValue: { load: deps.load } },
       { provide: LandingResolverService, useValue: { apply: deps.apply ?? vi.fn() } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      { provide: DOCUMENT, useValue: document },
       SessionRecoveryCoordinatorService,
     ],
   });
@@ -339,6 +341,7 @@ function makeServiceWithStore(
       { provide: CurrentAccountService, useValue: { load } },
       { provide: LandingResolverService, useValue: { apply } },
       { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      { provide: DOCUMENT, useValue: document },
       SessionRecoveryCoordinatorService,
     ],
   });

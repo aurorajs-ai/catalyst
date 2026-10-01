@@ -124,6 +124,7 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
         // this is DI plumbing only: AuthenticationAuroraAdapterService's constructor now injects
         // LandingResolverService unconditionally.
         { provide: LandingResolverService, useValue: { apply: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -166,17 +167,10 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
 });
 
 describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested while a grant is pending joins it', () => {
-  const reload = vi.fn();
-  const navigate = vi.fn().mockResolvedValue(true);
-  beforeEach(() => {
-    reload.mockClear();
-    navigate.mockClear();
-  });
-
   function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
     const injector = Injector.create({
       providers: [
-        { provide: DOCUMENT, useValue: { defaultView: { location: { reload } } } },
+        { provide: DOCUMENT, useValue: document },
         { provide: TokenStore, useValue: store },
         { provide: Apollo, useValue: { mutate } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
@@ -234,6 +228,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -287,6 +282,7 @@ describe('SessionRecoveryCoordinatorService — task 2.4: a terminal sign-out ha
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -347,6 +343,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -395,6 +392,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -436,6 +434,7 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -475,6 +474,7 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -518,6 +518,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -575,6 +576,7 @@ describe('SessionRecoveryCoordinatorService — JD-1: concurrent operations unde
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -641,6 +643,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -677,6 +680,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -716,6 +720,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -958,6 +963,10 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
       'a different user signed in on a sibling tab',
       { accessToken: jwt({ sub: 'other-user' }, 3600), refreshToken: 'o1' },
     ],
+    [
+      'the same account under a different actor (sub matches, act.sub differs)',
+      { accessToken: jwt({ sub: 'actor-1', act: { sub: 'other-actor' } }, 3600) },
+    ],
   ])('stored credential of another identity: %s', (_label, storedPair) => {
     const ORIGIN = {
       accessToken: jwt({ sub: 'actor-1', jti: 'origin' }, 3600),
@@ -1023,6 +1032,7 @@ describe('SessionRecoveryCoordinatorService — terminal sign-out during an impe
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
