@@ -160,6 +160,31 @@ The authentication module SHALL declare in `@aurora/modules/authentication/domai
 - **WHEN** `LocalProviderAdapter.validate` runs for a token with `jti = X`
 - **THEN** it calls the port with `X` exactly once
 
+### Requirement: The WebSocket handshake applies the same liveness check as the HTTP guard
+
+Every WebSocket gateway that authenticates a handshake with a bearer access token SHALL apply the same liveness check as `LocalProviderAdapter.validate` after the signature and `typ` verification: the access-token row (by `jti`, through the access-token state port, never cached) MUST exist, not be revoked, not be expired and belong to the token's `sub`, and the account MUST exist and be active. The check SHALL live in ONE injectable of the authentication module used by both the HTTP strategy and the gateways, not be copied. A handshake failing it SHALL be refused exactly as an invalid token is: `next(new Error('unauthorized'))`, no account id on the socket and no room joined.
+
+#### Scenario: Revoked token is refused at the handshake
+
+- **GIVEN** a signature-valid access token whose row is `is_revoked = true` (logout, deactivation or password change)
+- **WHEN** a socket handshake presents it
+- **THEN** the connection is refused as `unauthorized`
+
+#### Scenario: Token without a live row is refused at the handshake
+
+- **WHEN** a signature-valid access token whose `jti` matches no row, or whose row is expired, is presented in a handshake
+- **THEN** the connection is refused as `unauthorized`
+
+#### Scenario: Token of an inactive account is refused at the handshake
+
+- **WHEN** a token with a live row is presented in a handshake for an account whose `isActive` is `false`
+- **THEN** the connection is refused as `unauthorized`
+
+#### Scenario: Live token is accepted at the handshake
+
+- **WHEN** a token with a live row of an active account is presented in a handshake
+- **THEN** the connection proceeds and the socket carries the account id
+
 ### Requirement: A clean scaffold provides a fail-closed default for the access-token state port
 
 The published backend scaffold, which ships without the `o-auth` and `iam` bounded contexts or their bridges, MUST bind the access-token state token to a framework-default adapter that lives under `@aurora/modules/authentication/`, has zero imports from `@app/`, `@api/` or any bounded context, and returns `null` for every id, so `AuthenticationModule` resolves at bootstrap and any `local-provider` token is rejected rather than accepted. As with the default `ACCOUNT_LOADER`, the binding SHALL be inserted only by the packager into the scaffold's `authentication.module.ts`; the catalyst source module MUST NOT register it, and the scaffold's `bridges.module.ts` MUST NOT reference the o-auth/iam bridge providers introduced by this change.

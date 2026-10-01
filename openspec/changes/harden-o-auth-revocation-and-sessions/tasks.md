@@ -62,6 +62,8 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 - [ ] 6.6 GREEN: implement the row load in the cookie read path; verify 6.5 passes
 - [ ] 6.7 RED → GREEN: `o-auth-logout.controller.spec.ts` — revokes the row named by `jti`, clears the cookie, idempotent without cookie/row; implement; verify the spec passes
 - [ ] 6.8 RED → GREEN: `token-retention.service.spec.ts` — fourth DELETE on `o_auth_session` by `expires_at` with `OAUTH_SESSION_RETENTION_DAYS` (default 7) inside the same transaction; returns `{ access, refresh, session, credential }`; implement; verify the spec passes
+- [ ] 6.9 RED: `production-planning-production-dashboard.gateway.spec.ts` — with the real liveness service over mocked state reader/account loader/cache: revoked row ⇒ handshake refused; missing or expired row ⇒ refused; inactive account ⇒ refused; live row ⇒ accepted with `accountId` on the socket; verify it fails
+- [ ] 6.10 GREEN: extract the row and account checks of `LocalProviderAdapter.validate` into one injectable (`AccessTokenLivenessService`) of the authentication module, exported from the module and the strategies barrel; `LocalProviderAdapter` and the gateway handshake both call it (no copy); verify 6.9 and `local-provider.adapter.spec.ts` pass
 
 ## 7. Account-wide revocation IAM → o-auth (AC #1, #4)
 
