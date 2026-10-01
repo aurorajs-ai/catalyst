@@ -11,7 +11,7 @@ front:
   solidIcon: lucideReceipt
   displayField: invoiceNumber
 description: |
-  Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and status tracking. Each invoice is linked to a business partner (supplier), to the legal entity (receiving company) and to a fiscal position from the fiscal bounded context, and contains multiple invoice lines. Carries the payment method as printed on the invoice (label, plus the matching outgoing catalog entry when there is one), the posting date, and a frozen snapshot of the supplier and receiving-company fiscal data as printed on the invoice. Amounts are stored in the currency read from the invoice, without currency conversion. The externalId stores the acknowledgement identifier returned by SAP when the portal sends the invoice through the BTP API. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-position (line items), business-partner (supplier data), legal-entity (receiving company), payment-method (catalog of payment methods), fiscal/position (fiscal position).
+  Purchase invoice module representing invoices received from suppliers/vendors. Manages invoice header information including totals, taxes, payment terms, and its lifecycle through the configurable state machine (see stateId). Each invoice is linked to a business partner (supplier), to the legal entity (receiving company) and to a fiscal position from the fiscal bounded context, and contains multiple invoice lines. Carries the payment method as printed on the invoice (label, plus the matching outgoing catalog entry when there is one), the posting date, and a frozen snapshot of the supplier and receiving-company fiscal data as printed on the invoice. Amounts are stored in the currency read from the invoice, without currency conversion. The externalId stores the acknowledgement identifier returned by SAP when the portal sends the invoice through the BTP API. Used for accounts payable, expense tracking, and vendor payment management. Related modules: purchase-invoice-position (line items), business-partner (supplier data), legal-entity (receiving company), payment-method (catalog of payment methods), fiscal/position (fiscal position).
 aggregateProperties:
   - name: id
     type: id
@@ -181,23 +181,19 @@ aggregateProperties:
     indexName: bpp_pur_inv_hdr_due_date
     description: |
       Date when payment to the supplier is due. May be specified on supplier invoice or calculated from invoiceDate plus payment terms (paymentTermDays). Used for accounts payable scheduling, cash flow planning, and avoiding late payment penalties. NULL indicates no specific due date or special terms. Important for managing working capital and supplier relationships.
-  - name: status
-    type: enum
-    enumOptions:
-      - DRAFT
-      - RECEIVED
-      - APPROVED
-      - PAID
-      - PARTIALLY_PAID
-      - OVERDUE
-      - CANCELLED
-      - REFUNDED
+  - name: stateId
+    type: id
     nullable: false
-    defaultValue: DRAFT
-    index: index
-    indexName: bpp_pur_inv_hdr_status
+    readOnly: true
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationStateMachineState
+      modulePath: automation/state-machine-state
+      key: id
+      field: state
+      avoidConstraint: true
     description: |
-      Current status of the purchase invoice. DRAFT: Being prepared, not yet received or fully entered. RECEIVED: Invoice received from supplier, pending approval. APPROVED: Approved for payment, awaiting processing. PAID: Fully paid to supplier. PARTIALLY_PAID: Partial payment made, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided or rejected. REFUNDED: Paid but refunded by supplier. Used for workflow control, approval routing, and payment scheduling.
+      Current lifecycle state of the invoice, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). The state belongs to a category (entry, review, waiting, ready to send, sent, error, archived) that the code reasons on. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row. An invoice in the sent or archived category cannot be edited.
   - name: subtotal
     type: decimal
     decimals:
@@ -244,7 +240,7 @@ aggregateProperties:
     nullable: false
     defaultValue: 0
     description: |
-      Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). When paidAmount equals totalAmount, status should be PAID. When paidAmount is between 0 and totalAmount, status should be PARTIALLY_PAID. Important for cash flow tracking.
+      Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking.
   - name: currencyCode
     type: char
     length: 3
@@ -344,7 +340,11 @@ aggregateProperties:
     type: dateTime
     nullable: true
     description: |
-      Soft delete timestamp. NULL indicates an active invoice. When set, the invoice is hidden from normal queries but preserved for audit purposes and historical data integrity. Deleted invoices cannot be modified but remain accessible for reporting and compliance. Used for data retention policies while maintaining referential integrity. Consider using CANCELLED status instead for voided invoices.
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+additionalApis:
+  - path: business-partner-portal/purchase-invoice-header/transition
+    resolverType: mutation
+    httpMethod: post
 excludedOperations:
   - count
   - createBatch

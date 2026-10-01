@@ -2,10 +2,13 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { DateCell, EnumCell, type DataTableColumnDef } from '@aurora';
+import { DateCell, type DataTableColumnDef } from '@aurora';
 import { TranslocoService } from '@jsverse/transloco';
 import { type BusinessPartnerPortalPurchaseInvoiceHeader } from '@src/src/app/aurora.types';
 import { flexRenderComponent } from '@tanstack/angular-table';
+// #region customizations
+import { PurchaseInvoiceHeaderStateBadge } from './features/purchase-invoice-header-state-badge.component';
+// #endregion
 
 export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
   translator?: TranslocoService;
@@ -307,18 +310,45 @@ export const getPurchaseInvoiceHeaderStandaloneColumns = (properties?: {
       cell: () => flexRenderComponent(DateCell, { inputs: {} }),
     },
     {
-      accessorKey: 'status',
-      id: 'status',
-      size: 120,
+      accessorFn: (row) => row.state?.name ?? '',
+      id: 'state.name',
+      size: 220,
+      minSize: 140,
+      relation: { association: 'state' },
       label: () =>
-        translator?.translate('business-partner-portal.purchase-invoice-header.Status') ?? 'Status',
+        translator?.translate(
+          'business-partner-portal.purchase-invoice-header.StateMachineState',
+        ) ?? 'StateMachineState',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      // #region customizations
+      // The state's own color, set in the machine configuration; exports keep the plain name.
+      cell: (info) =>
+        flexRenderComponent(PurchaseInvoiceHeaderStateBadge, {
+          inputs: {
+            name: info.row.original.state?.name,
+            color: info.row.original.state?.color,
+          },
+        }),
+    },
+    // The category is the stable vocabulary the code reasons on: filtering by it groups the
+    // client-defined states (all review states, everything sent or archived).
+    {
+      accessorFn: (row) => row.state?.category?.label ?? '',
+      id: 'state.category.label',
+      size: 180,
+      minSize: 120,
+      relation: { association: 'state', include: [{ association: 'category' }] },
+      label: () =>
+        translator?.translate('business-partner-portal.purchase-invoice-header.StateCategory') ??
+        'StateCategory',
       sortable: true,
       filterable: true,
       exportable: true,
-      cell: () =>
-        flexRenderComponent(EnumCell, {
-          inputs: { prefix: 'business-partner-portal.purchase-invoice-header.Status' },
-        }),
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+      // #endregion
     },
     {
       accessorKey: 'subtotal',

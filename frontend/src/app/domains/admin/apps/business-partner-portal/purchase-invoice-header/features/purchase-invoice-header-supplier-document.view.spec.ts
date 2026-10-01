@@ -1,7 +1,6 @@
 import '@angular/compiler';
 import { getRelationsNode } from '@aurora';
 import {
-  BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum,
   BusinessPartnerPortalSupplierDocumentReceptionChannelEnum,
   BusinessPartnerPortalSupplierDocumentStatusEnum,
   type BusinessPartnerPortalPurchaseInvoiceHeader,
@@ -51,7 +50,7 @@ function makeInvoice(
     invoiceNumber: 'PINV-2024-001',
     paidAmount: 0,
     paymentMethodLabel: 'Bank transfer',
-    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum.DRAFT,
+    stateId: 'state-1',
     subtotal: 0,
     taxAmount: 0,
     totalAmount: 0,

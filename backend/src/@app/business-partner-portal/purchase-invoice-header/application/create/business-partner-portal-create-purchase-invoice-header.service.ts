@@ -2,10 +2,10 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
-import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput } from '@api/graphql.js';
 import { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from '@app/business-partner-portal/purchase-invoice-header/infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository.js';
 import { HandlerMeta } from '@aurorajs.dev/core-back';
 import { Injectable } from '@nestjs/common';
+import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload } from '../business-partner-portal-purchase-invoice-header.payload-types.js';
 
 @Injectable()
 export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderService {
@@ -14,7 +14,7 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderService {
   ) {}
 
   async main(
-    payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
+    payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload,
     handlerMeta?: HandlerMeta,
   ): Promise<void> {
     await this.repository.create(payload, {
