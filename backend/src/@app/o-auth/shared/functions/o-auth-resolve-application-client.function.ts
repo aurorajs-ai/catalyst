@@ -2,6 +2,7 @@ import { type OAuthClient, OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import type { QueryStatement } from '@aurorajs.dev/core-back';
 import { InternalServerErrorException, Logger } from '@nestjs/common';
 import { InvalidRequestError, UnauthorizedClientError } from '../../flows/domain/errors/index.js';
+import type { OAuthClientIdentification } from '../../flows/domain/flows.types.js';
 import {
   oAuthAuthenticateApplication,
   type OAuthFindApplicationPort,
@@ -83,7 +84,7 @@ const findApplicationByCode = async (findApplication: OAuthFindApplicationPort, 
  */
 export const oAuthResolveApplicationClient = async (
   findApplication: OAuthFindApplicationPort,
-  args: { clientId: string; clientSecret: string; grantType: OAuthClientGrantTypeEnum },
+  args: OAuthClientIdentification & { grantType: OAuthClientGrantTypeEnum },
 ): Promise<OAuthClient> => {
   const application = await oAuthAuthenticateApplication(findApplication, args);
   return selectClientByGrantType(application.clients, args.clientId, args.grantType);

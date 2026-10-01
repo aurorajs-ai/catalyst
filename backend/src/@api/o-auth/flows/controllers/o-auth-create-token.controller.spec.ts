@@ -54,9 +54,8 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
 
       await expect(
         controller.main(basic('cli', 'sec'), undefined, 'jest/test', buildRequest(), {
-          grant_type: 'password',
-          username: 'u',
-          password: 'p',
+          grant_type: 'refresh_token',
+          refresh_token: 'r',
         }),
       ).rejects.toBeInstanceOf(UnsupportedMediaTypeException);
       expect(handler.main).not.toHaveBeenCalled();
@@ -67,9 +66,8 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
 
       await expect(
         controller.main(basic('cli', 'sec'), 'application/json', 'jest/test', buildRequest(), {
-          grant_type: 'password',
-          username: 'u',
-          password: 'p',
+          grant_type: 'refresh_token',
+          refresh_token: 'r',
         }),
       ).rejects.toBeInstanceOf(UnsupportedMediaTypeException);
     });
@@ -82,7 +80,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         'application/x-www-form-urlencoded; charset=utf-8',
         'jest/test',
         buildRequest(),
-        { grant_type: 'password', username: 'u', password: 'p' },
+        { grant_type: 'refresh_token', refresh_token: 'r' },
       );
 
       expect(handler.main).toHaveBeenCalledTimes(1);
@@ -98,46 +96,92 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         FORM_URLENCODED,
         'jest/test',
         buildRequest(),
-        { grant_type: 'password', username: 'carlos', password: 'hunter2' },
+        { grant_type: 'refresh_token', refresh_token: 'opaque-current' },
       );
 
       expect(handler.main).toHaveBeenCalledWith(
         expect.objectContaining({
           clientId: 'aurora-cli',
           clientSecret: 'top-secret-12345',
+          clientAuthMethod: 'basic',
         }),
       );
     });
 
-    it('forwards EMPTY client credentials when Authorization header is missing', async () => {
+    it('identifies a public client by the client_id form parameter when there is no Authorization header', async () => {
       await buildModule();
 
       await controller.main(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
-        grant_type: 'password',
-        username: 'u',
-        password: 'p',
+        grant_type: 'refresh_token',
+        refresh_token: 'r',
+        client_id: 'aurora',
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({
+          clientId: 'aurora',
+          clientSecret: null,
+          clientAuthMethod: 'none',
+        }),
       );
     });
 
-    it('forwards EMPTY client credentials when Authorization scheme is not Basic', async () => {
+    it('never reads a client_secret form parameter', async () => {
+      await buildModule();
+
+      await controller.main(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'refresh_token',
+        refresh_token: 'r',
+        client_id: 'aurora',
+        client_secret: 'smuggled-in-the-body',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientSecret: null, clientAuthMethod: 'none' }),
+      );
+    });
+
+    it('forwards an EMPTY client_id when there is neither an Authorization header nor a client_id', async () => {
+      await buildModule();
+
+      await controller.main(undefined, FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'refresh_token',
+        refresh_token: 'r',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: '', clientSecret: null, clientAuthMethod: 'none' }),
+      );
+    });
+
+    it('lets the Basic header win over a client_id form parameter', async () => {
+      await buildModule();
+
+      await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
+        grant_type: 'refresh_token',
+        refresh_token: 'r',
+        client_id: 'someone-else',
+      });
+
+      expect(handler.main).toHaveBeenCalledWith(
+        expect.objectContaining({ clientId: 'cli', clientSecret: 'sec', clientAuthMethod: 'basic' }),
+      );
+    });
+
+    it('forwards EMPTY Basic credentials when Authorization scheme is not Basic', async () => {
       await buildModule();
 
       await controller.main('Bearer some-token', FORM_URLENCODED, 'jest/test', buildRequest(), {
-        grant_type: 'password',
-        username: 'u',
-        password: 'p',
+        grant_type: 'refresh_token',
+        refresh_token: 'r',
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({ clientId: '', clientSecret: '', clientAuthMethod: 'basic' }),
       );
     });
 
-    it('forwards EMPTY client credentials when Basic header is malformed (no colon)', async () => {
+    it('forwards EMPTY Basic credentials when Basic header is malformed (no colon)', async () => {
       await buildModule();
 
       await controller.main(
@@ -145,17 +189,17 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         FORM_URLENCODED,
         'jest/test',
         buildRequest(),
-        { grant_type: 'password', username: 'u', password: 'p' },
+        { grant_type: 'refresh_token', refresh_token: 'r' },
       );
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ clientId: '', clientSecret: '' }),
+        expect.objectContaining({ clientId: '', clientSecret: '', clientAuthMethod: 'basic' }),
       );
     });
   });
 
   describe('grant_type normalization', () => {
-    it('maps grant_type=password to canonical PASSWORD', async () => {
+    it('maps grant_type=password to UNSUPPORTED (the grant no longer exists)', async () => {
       await buildModule();
 
       await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
@@ -165,12 +209,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({
-          grantType: 'PASSWORD',
-          rawGrantType: 'password',
-          username: 'carlos',
-          password: 'hunter2',
-        }),
+        expect.objectContaining({ grantType: 'UNSUPPORTED', rawGrantType: 'password' }),
       );
     });
 
@@ -247,7 +286,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         FORM_URLENCODED,
         'Mozilla/5.0',
         buildRequest({ ip: '203.0.113.42' }),
-        { grant_type: 'password', username: 'u', password: 'p' },
+        { grant_type: 'refresh_token', refresh_token: 'r' },
       );
 
       expect(handler.main).toHaveBeenCalledWith(
@@ -263,7 +302,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         FORM_URLENCODED,
         undefined,
         { ip: undefined } as unknown as Request,
-        { grant_type: 'password', username: 'u', password: 'p' },
+        { grant_type: 'refresh_token', refresh_token: 'r' },
       );
 
       expect(handler.main).toHaveBeenCalledWith(
@@ -288,7 +327,7 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
         FORM_URLENCODED,
         'jest/test',
         buildRequest(),
-        { grant_type: 'password', username: 'u', password: 'p' },
+        { grant_type: 'refresh_token', refresh_token: 'r' },
       );
 
       expect(result).toEqual({
@@ -305,14 +344,14 @@ describe('OAuthCreateTokenController (transport — pure mapping)', () => {
       await buildModule();
 
       await controller.main(basic('cli', 'sec'), FORM_URLENCODED, 'jest/test', buildRequest(), {
-        grant_type: 'password',
+        grant_type: 'refresh_token',
         // intentionally NOT strings — controller must guard with `typeof === 'string'`
-        username: 123,
-        password: null,
+        refresh_token: 123,
+        code: null,
       });
 
       expect(handler.main).toHaveBeenCalledWith(
-        expect.objectContaining({ username: undefined, password: undefined }),
+        expect.objectContaining({ refreshToken: undefined, code: undefined }),
       );
     });
   });

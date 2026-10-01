@@ -1,6 +1,7 @@
 export * from './functions/o-auth-authenticate-application.function.js';
 export * from './functions/o-auth-generate-application-secret.function.js';
 export * from './functions/o-auth-hash-refresh-token.function.js';
+export * from './functions/o-auth-identify-client.function.js';
 export * from './functions/o-auth-is-allowed-origin.function.js';
 export * from './functions/o-auth-parse-basic-auth.function.js';
 export * from './functions/o-auth-parse-hub-session-cookie.function.js';

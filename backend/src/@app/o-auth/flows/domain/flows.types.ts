@@ -20,36 +20,32 @@ export interface OAuthCreateTokenResponse {
   refresh_token: string;
 }
 
-/** Inputs the password-grant sub-handler receives (after the composite handler strips the discriminator). */
-export interface OAuthCreateTokenPasswordInput {
+/**
+ * How a request identified its client at the token and revocation endpoints (RFC 6749 §2.3.1):
+ *   - `basic`: the HTTP Basic header carried `client_id:client_secret`.
+ *   - `none`: no Basic header; the client named itself with the `client_id` form parameter and
+ *     `clientSecret` is `null`. A `client_secret` form parameter is never read.
+ *
+ * The transports only report what the request carried. Whether that is acceptable is decided
+ * against the application's declared `tokenEndpointAuthMethod` by `oAuthAuthenticateApplication`.
+ */
+export interface OAuthClientIdentification {
   clientId: string;
-  clientSecret: string;
-  username: string;
-  password: string;
-  ipAddress: string | null;
-  userAgent: string | null;
+  clientSecret: string | null;
+  clientAuthMethod: 'basic' | 'none';
 }
 
 /** Inputs the refresh-grant sub-handler receives (after the composite handler strips the discriminator). */
-export interface OAuthCreateTokenRefreshInput {
-  clientId: string;
-  clientSecret: string;
+export interface OAuthCreateTokenRefreshInput extends OAuthClientIdentification {
   refreshToken: string;
   ipAddress: string | null;
   userAgent: string | null;
 }
 
 /** Inputs the authorization-code grant sub-service receives (after the composite handler strips the discriminator). */
-export interface OAuthCreateTokenAuthorizationCodeInput {
+export interface OAuthCreateTokenAuthorizationCodeInput extends OAuthClientIdentification {
   /** The authorization code issued by `GET /api/o-auth/authorize`. */
   code: string;
-  /**
-   * Public client identifier — the `OAuthApplication.code` value (not a UUID).
-   * Used to resolve the application + technical `OAuthClient` for this grant.
-   */
-  clientId: string;
-  /** Client secret for confidential clients (HTTP Basic authentication). */
-  clientSecret: string;
   /** Must exactly match the `redirect_uri` recorded when the code was issued. */
   redirectUri: string;
   /** PKCE code verifier — raw random string whose S256 hash must match the stored code_challenge. */
@@ -59,14 +55,14 @@ export interface OAuthCreateTokenAuthorizationCodeInput {
 }
 
 /**
- * Canonical input accepted by the composite `OAuthCreateTokenHandler`. Both transports
- * (REST controller + GraphQL resolver) parse their on-wire shape into THIS shape, with
- * `grantType` already normalized to the canonical enum, and call `handler.main(input)`.
+ * Canonical input accepted by the composite `OAuthCreateTokenHandler`. The REST controller
+ * parses its on-wire shape into THIS shape, with `grantType` already normalized to the
+ * canonical enum, and calls `handler.main(input)`.
  *
  * The handler owns:
- *   - Client-credential validation (RFC 6749 §2.3.1: missing client → `invalid_client`).
- *   - Grant-required field validation (RFC 6749 §5.2: missing `username`/`password` for
- *     PASSWORD, missing `refreshToken` for REFRESH_TOKEN → `invalid_request`).
+ *   - Client identification (RFC 6749 §2.3.1: missing `client_id` → `invalid_client`).
+ *   - Grant-required field validation (RFC 6749 §5.2: missing `refreshToken` for
+ *     REFRESH_TOKEN → `invalid_request`).
  *   - Unsupported grant dispatch (RFC 6749 §5.2: anything other than the supported set
  *     → `unsupported_grant_type`).
  *
@@ -79,16 +75,10 @@ export interface OAuthCreateTokenAuthorizationCodeInput {
  * could not be mapped to a known canonical value. The handler rejects it with
  * `unsupported_grant_type`.
  */
-export interface OAuthCreateTokenInput {
-  grantType: 'PASSWORD' | 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'UNSUPPORTED';
+export interface OAuthCreateTokenInput extends OAuthClientIdentification {
+  grantType: 'REFRESH_TOKEN' | 'AUTHORIZATION_CODE' | 'UNSUPPORTED';
   /** Raw on-wire grant string when `grantType === 'UNSUPPORTED'`; useful for telemetry. */
   rawGrantType?: string;
-  clientId: string;
-  clientSecret: string;
-  /** Required when `grantType === 'PASSWORD'`. */
-  username?: string;
-  /** Required when `grantType === 'PASSWORD'`. */
-  password?: string;
   /** Required when `grantType === 'REFRESH_TOKEN'`. */
   refreshToken?: string;
   /** Required when `grantType === 'AUTHORIZATION_CODE'`. The authorization code from the redirect. */
@@ -152,18 +142,16 @@ export interface OAuthAuthorizeRedirectResult {
 
 /**
  * Canonical input accepted by the composite `OAuthRevokeTokenHandler` (RFC 7009 token
- * revocation). Both transports (REST `POST /api/o-auth/revoke` + GraphQL `oAuthRevokeToken`)
- * parse their on-wire shape into THIS shape and call `handler.main(input)`.
+ * revocation). The REST controller (`POST /api/o-auth/revoke`) parses its on-wire shape into
+ * THIS shape and calls `handler.main(input)`.
  *
- * The handler owns the cheap presence checks — `invalid_client` on missing client
- * credentials (RFC 7009 §2.1 / RFC 6749 §2.3.1), `invalid_request` on a missing `token`. The
+ * The handler owns the cheap presence checks — `invalid_client` on a missing `client_id`
+ * (RFC 7009 §2.1 / RFC 6749 §2.3.1), `invalid_request` on a missing `token`. The
  * service authenticates the client against the store and revokes the token. Unknown,
  * malformed, and already-revoked tokens collapse to a successful no-op (RFC 7009 §2.2) so the
  * endpoint never reveals whether a token existed.
  */
-export interface OAuthRevokeTokenInput {
-  clientId: string;
-  clientSecret: string;
+export interface OAuthRevokeTokenInput extends OAuthClientIdentification {
   /** The token to revoke: a refresh token (opaque) or an access token (JWT). */
   token: string;
   /** RFC 7009 §2.1 hint; advisory — the service tells the two kinds apart by verifying the value. */
