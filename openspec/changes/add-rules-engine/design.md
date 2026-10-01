@@ -271,7 +271,9 @@ the same path a consumer uses for a new operator (AC2).
    rules. If the rule matches, run its actions one at a time, each in its own savepoint (D7),
    before moving to the next rule.
 4. **Invalidate the almanac** (clear every memoized fact) after every rule that ran at least one
-   action, whether it succeeded or failed. The next rule resolves its facts again.
+   action, whether it succeeded or failed. The next rule resolves its facts again. An action whose
+   type is not registered (D8) is reported but never runs, so a rule whose actions are all
+   unregistered does not invalidate: nothing it did can have changed a fact.
 5. Return the result of D4, rules in the order they ran. Nothing is persisted by the engine.
 
 Consequences, stated plainly:
