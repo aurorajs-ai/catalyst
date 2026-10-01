@@ -294,6 +294,27 @@ describe('AuthenticationAuroraAdapterService — stopImpersonation', () => {
     expect(apply).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  it("reports FALSE and never revokes the operator's OWN token when a stale stash sits behind a non-impersonation active token", async () => {
+    const store = new TokenStore();
+    store.setCredentials({ accessToken: normalToken('stale-op'), refreshToken: 'stale-refresh' });
+    store.beginImpersonation({ accessToken: impersonationToken() });
+    // The impersonation credential is replaced by the operator's own live token (e.g. a sibling
+    // tab signed in again) while the old stash stays in its slot.
+    const own = { accessToken: normalToken('operator-now'), refreshToken: 'own-refresh' };
+    store.setCredentials(own);
+    const { service, mutate, apply } = makeServiceWithStore(store);
+
+    const result = await firstValueFrom(service.stopImpersonation());
+
+    // Non-tautological: without the `isImpersonating()` guard the active token is revoked as an
+    // "impersonation token" — the operator kills their own session — and the stale stash is
+    // restored over their live credentials.
+    expect(result).toBe(false);
+    expect(mutate).not.toHaveBeenCalled();
+    expect(store.accessToken()).toBe(own.accessToken);
+    expect(apply).not.toHaveBeenCalled();
+  });
 });
 
 /**
