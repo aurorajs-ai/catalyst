@@ -1,8 +1,8 @@
 ## 1. Framework contract (core-back)
 
-- [ ] 1.1 Write the failing spec `packages/core-back/src/domain/<placement>/bounded-context-declaration.spec.ts`. It asserts that `new BoundedContextDeclaration(bcs, perms)` exposes both lists by reference as readonly properties, and that the class is exported from the package root. Verify it fails with `pnpm --filter @aurorajs.dev/core-back test`.
-- [ ] 1.2 Implement `BoundedContextDeclaration` (design D1), using `SeederBoundedContext`/`SeederPermission`. Its doc comment states the D6 boundary (hand data → declaration; need an answer → port) and the two-copies `instanceof` caveat. Export it through the domain barrels. Verify 1.1 passes, `pnpm --filter @aurorajs.dev/core-back build` succeeds, and `pnpm test:boundary` stays green.
-- [ ] 1.3 Bump `packages/core-back/package.json` to the next MINOR (4.5.0). Raise the floor in `scripts/packager/backend/application.mjs` (`editPackageJson`) to `^4.5.0`, with a comment entry naming this change. Verify `pnpm test:packager` passes.
+- [x] 1.1 Write the failing spec `packages/core-back/src/domain/<placement>/bounded-context-declaration.spec.ts`. It asserts that `new BoundedContextDeclaration(bcs, perms)` exposes both lists by reference as readonly properties, and that the class is exported from the package root. Verify it fails with `pnpm --filter @aurorajs.dev/core-back test`.
+- [x] 1.2 Implement `BoundedContextDeclaration` (design D1), using `SeederBoundedContext`/`SeederPermission`. Its doc comment states the D6 boundary (hand data → declaration; need an answer → port) and the two-copies `instanceof` caveat. Export it through the domain barrels. Verify 1.1 passes, `pnpm --filter @aurorajs.dev/core-back build` succeeds, and `pnpm test:boundary` stays green.
+- [x] 1.3 Bump `packages/core-back/package.json` to the next MINOR (4.5.0). Raise the floor in `scripts/packager/backend/application.mjs` (`editPackageJson`) to `^4.5.0`, with a comment entry naming this change. Verify `pnpm test:packager` passes.
 
 ## 2. IAM collector (TDD)
 
