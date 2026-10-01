@@ -65,7 +65,7 @@
       "path": "backend/src/@app/fixture/stateful-item/application/update/fixture-update-stateful-item-by-id.service.ts"
     },
     {
-      "integrity": "sha1:d2b2a6c5589d32ad9b604b32830e1326943480d5",
+      "integrity": "sha1:9f4d2032087221c7eca7fbe64e74a007e1e8a52b",
       "path": "backend/src/@app/fixture/stateful-item/domain/fixture-stateful-item.field-schema.ts"
     },
     {
@@ -81,7 +81,7 @@
       "path": "backend/src/@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.repository.ts"
     },
     {
-      "integrity": "sha1:873788b6edb9f2f5e3b28108096be1b789b3e9ee",
+      "integrity": "sha1:0df0fb0b9efd1097e3899eb1d706ab89f1c77f8e",
       "path": "backend/src/@app/fixture/stateful-item/infrastructure/drizzle/fixture-drizzle-stateful-item.schema.ts"
     },
     {
@@ -125,19 +125,19 @@
       "path": "backend/src/@api/fixture/stateful-item/controllers/fixture-update-stateful-item-by-id.controller.ts"
     },
     {
-      "integrity": "sha1:65c2f8e10c9cf818e804dfd0b476af824a330fbd",
+      "integrity": "sha1:0d8f996d61dadbe5803c18fd0b07ec4b4ccd0f60",
       "path": "backend/src/@api/fixture/stateful-item/dto/fixture-stateful-item.dto.ts"
     },
     {
-      "integrity": "sha1:1a8e8c7a9796218a55c18b58a5e7172ff17de617",
+      "integrity": "sha1:975bc30cba768688ce6f57671d5fa807afa2b7e3",
       "path": "backend/src/@api/fixture/stateful-item/dto/fixture-create-stateful-item.dto.ts"
     },
     {
-      "integrity": "sha1:18fc638bd9e039eb2f65eba5f09d50077995bc47",
+      "integrity": "sha1:6ddc171c9246f93eab34616a21d3f44cb03c28dc",
       "path": "backend/src/@api/fixture/stateful-item/dto/fixture-update-stateful-item-by-id.dto.ts"
     },
     {
-      "integrity": "sha1:fe835e01466e631ad722438d2df886faea9d822e",
+      "integrity": "sha1:7f04b3a97427e099aad661e3cd8b212c78960c86",
       "path": "backend/src/@api/fixture/stateful-item/dto/fixture-update-stateful-items.dto.ts"
     },
     {
@@ -145,7 +145,7 @@
       "path": "backend/src/@api/fixture/stateful-item/dto/index.ts"
     },
     {
-      "integrity": "sha1:ab56e03afc61cd2629f51231e908536b0497f606",
+      "integrity": "sha1:f18c95a9cd14799fa1bef2802064fb616c34c453",
       "path": "backend/src/@api/fixture/stateful-item/graphql/fixture-stateful-item.graphql"
     },
     {

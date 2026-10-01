@@ -1749,11 +1749,13 @@ export interface FixtureUpdateCustomFieldParentsInput {
 export interface FixtureCreateStatefulItemInput {
     id: string;
     code: GraphQLString;
+    channel?: Nullable<GraphQLString>;
 }
 
 export interface FixtureUpdateStatefulItemByIdInput {
     id: string;
     code?: Nullable<GraphQLString>;
+    channel?: Nullable<GraphQLString>;
 }
 
 export interface FixtureTransitionStatefulItemInput {
@@ -1764,6 +1766,7 @@ export interface FixtureTransitionStatefulItemInput {
 export interface FixtureUpdateStatefulItemsInput {
     id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
+    channel?: Nullable<GraphQLString>;
 }
 
 export interface HubCreateAppAccountInput {
@@ -4676,6 +4679,7 @@ export interface FixtureStatefulItem {
     id: string;
     rowId: GraphQLInt;
     code: GraphQLString;
+    channel?: Nullable<GraphQLString>;
     stateId: string;
     state?: Nullable<AutomationStateMachineState>;
     createdAt?: Nullable<GraphQLISODateTime>;

@@ -35,6 +35,18 @@ export const getStatefulItemStandaloneColumns = (properties?: {
       cell: (info) => `${info.getValue<string>() ?? ''}`,
     },
     {
+      accessorKey: 'channel',
+      id: 'channel',
+      size: 200,
+      minSize: 120,
+      label: () => translator?.translate('fixture.stateful-item.Channel') ?? 'Channel',
+      sortable: true,
+      searchable: true,
+      filterable: true,
+      exportable: true,
+      cell: (info) => `${info.getValue<string>() ?? ''}`,
+    },
+    {
       accessorFn: (row) => row.state?.name ?? '',
       id: 'state.name',
       size: 220,
