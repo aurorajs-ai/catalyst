@@ -123,7 +123,7 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 - [x] 13.2 SPEC CONFORMITY — fresh-context, read-only verifier walks every requirement and scenario of the delta specs and classifies implemented / partial / missing with file:line and covering test; partial/missing go back to implementation before 13.3
 - [x] 13.3 `/security-review` over the change diff in fresh context (auth surface, guards, public endpoint, crypto/session handling); fix confirmed findings
 - [x] 13.4 `judgment-day` (two blind judges, orchestrator-verified findings, fix, one scoped re-judge) plus `/code-review high` because the diff touches `packages/`; verify the final verdict is clean
-- [ ] 13.5 Tick every T-227 acceptance criterion (#1..#10) with evidence before opening the PR
+- [x] 13.5 Tick every T-227 acceptance criterion (#1..#10) with evidence before opening the PR
 
 ## 14. After archive
 
