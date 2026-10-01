@@ -28,9 +28,9 @@ files (`@aurora-catalyst-generated`) are not TDD'd. `AC#n` = acceptance criterio
 
 ## 4. Backend — sign-in and the session convergence point (AC#3)
 
-- [ ] 4.1 RED: specs for `o-auth-complete-sign-in.service.ts` (creates exactly one session for the account id, returns id + expiry) and `o-auth-sign-in.handler.ts` (missing fields → `invalid_request` before verifying; verifier `null` → `InvalidGrantError`; success → convergence service called once, no token/credential service touched); verify they fail
-- [ ] 4.2 GREEN: implement both under `@app/o-auth/flows/application/sign-in/`, register them in the `@app/o-auth/flows` barrels; verify 4.1 passes
-- [ ] 4.3 RED: `o-auth-sign-in.controller.spec.ts` — foreign/missing `Origin` → 403 `access_denied` and the handler is not called; success → 204, `Cache-Control: no-store`, cookie set via `createSessionCookie`; throttle metadata uses `THROTTLE_OAUTH_SIGN_IN_*`; verify it fails
+- [x] 4.1 RED: specs for `o-auth-complete-sign-in.service.ts` (creates exactly one session for the account id, returns id + expiry) and `o-auth-sign-in.handler.ts` (missing fields → `invalid_request` before verifying; verifier `null` → `InvalidGrantError`; success → convergence service called once, no token/credential service touched); verify they fail
+- [x] 4.2 GREEN: implement both under `@app/o-auth/flows/application/sign-in/`, register them in the `@app/o-auth/flows` barrels; verify 4.1 passes
+- [x] 4.3 RED: `o-auth-sign-in.controller.spec.ts` — foreign/missing `Origin` → 403 `access_denied` and the handler is not called; success → 204, `Cache-Control: no-store`, cookie set via `createSessionCookie`; throttle metadata uses `THROTTLE_OAUTH_SIGN_IN_*`; verify it fails
 - [ ] 4.4 GREEN: implement `@api/o-auth/flows/controllers/o-auth-sign-in.controller.ts` and add it to `OAuthFlowsApiControllers`; verify 4.3 passes and `rg "createSession\(" backend/src -g '!*.spec.ts'` shows one caller (the convergence service)
 
 ## 5. Backend — removals (AC#1, AC#4)

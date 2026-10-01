@@ -92,6 +92,25 @@ export interface OAuthCreateTokenInput extends OAuthClientIdentification {
 }
 
 /**
+ * Input accepted by `OAuthSignInHandler` (`POST /api/o-auth/sign-in`). The transport passes the
+ * JSON body fields as-is; the handler rejects a missing or empty one with `invalid_request`.
+ */
+export interface OAuthSignInInput {
+  username?: string;
+  password?: string;
+}
+
+/**
+ * Result of a successful sign-in: the verified account and the session created for it. The
+ * controller needs all three to sign the `hub_session` cookie. No token is part of it.
+ */
+export interface OAuthSignInResult {
+  accountId: string;
+  sessionId: string;
+  expiresAt: Date;
+}
+
+/**
  * Input accepted by `OAuthAuthorizeHandler` for the Authorization Code flow entry point
  * (`GET /api/o-auth/authorize`). Carries the RFC 6749 §4.1.1 + RFC 7636 PKCE query parameters,
  * plus the accountId extracted from the hub_session cookie (null when no session is present).

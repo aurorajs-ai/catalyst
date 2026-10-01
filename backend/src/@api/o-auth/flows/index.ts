@@ -11,6 +11,7 @@ export {
   OAuthLogoutController,
   OAuthRevokeTokenController,
   OAuthSessionController,
+  OAuthSignInController,
 };
 
 // 2 - export resolvers
@@ -24,6 +25,7 @@ import { OAuthGetJwksController } from './controllers/o-auth-get-jwks.controller
 import { OAuthLogoutController } from './controllers/o-auth-logout.controller.js';
 import { OAuthRevokeTokenController } from './controllers/o-auth-revoke-token.controller.js';
 import { OAuthSessionController } from './controllers/o-auth-session.controller.js';
+import { OAuthSignInController } from './controllers/o-auth-sign-in.controller.js';
 
 // 4 - import resolvers
 import { OAuthCreateImpersonateTokenResolver } from './resolvers/o-auth-create-impersonate-token.resolver.js';
@@ -38,6 +40,7 @@ export const OAuthFlowsApiControllers = [
   OAuthLogoutController,
   OAuthRevokeTokenController,
   OAuthSessionController,
+  OAuthSignInController,
 ];
 
 export const OAuthFlowsApiResolvers = [
