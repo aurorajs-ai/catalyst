@@ -8,6 +8,7 @@ vi.mock('bcrypt', () => ({
 import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleRefreshTokenRepository } from '@app/o-auth/refresh-token/index.js';
+import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
 import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
@@ -93,26 +94,17 @@ describe('OAuthRevokeTokenService', () => {
       expect(result).toEqual({ revoked: true });
     });
 
-    it('looks up the refresh token via the Aurora Query DSL (where.token.eq), not just any argument', async () => {
+    it('looks up the refresh token by the SHA-256 digest of the presented value, with no masked-property exemption', async () => {
       const input = buildInput({ token: 'the-exact-presented-refresh-token' });
 
       await service.main(input);
 
       const [findArgs] = refreshTokenRepo.find.mock.calls[0];
       expect(findArgs.queryStatement.where).toEqual({
-        token: { eq: 'the-exact-presented-refresh-token' },
+        tokenHash: { eq: oAuthHashRefreshToken('the-exact-presented-refresh-token') },
       });
-    });
-
-    it('passes a masked-property-query-guard exemption naming "token" with a written reason', async () => {
-      await service.main(buildInput());
-
-      const [findArgs] = refreshTokenRepo.find.mock.calls[0];
-      expect(findArgs.exemption).toBeDefined();
-      expect(findArgs.exemption.aggregate).toBe('OAuthRefreshToken');
-      expect(findArgs.exemption.properties).toEqual(['token']);
-      expect(typeof findArgs.exemption.reason).toBe('string');
-      expect(findArgs.exemption.reason.length).toBeGreaterThan(0);
+      expect(findArgs.exemption).toBeUndefined();
+      expect(JSON.stringify(findArgs)).not.toContain('the-exact-presented-refresh-token');
     });
   });
 

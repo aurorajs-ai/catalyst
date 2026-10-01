@@ -10,6 +10,10 @@ import { HttpStatus, UnauthorizedException } from '@nestjs/common';
  */
 export class InvalidClientError extends UnauthorizedException {
   constructor() {
-    super({ statusCode: HttpStatus.UNAUTHORIZED, error: 'invalid_client' });
+    super({
+      statusCode: HttpStatus.UNAUTHORIZED,
+      error: 'invalid_client',
+      error_description: 'Client authentication failed.',
+    });
   }
 }

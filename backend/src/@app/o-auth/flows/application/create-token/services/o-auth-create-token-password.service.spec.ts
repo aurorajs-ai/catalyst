@@ -10,6 +10,7 @@ import { OAuthCreateAccessTokenService } from '@app/o-auth/access-token/index.js
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
+import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
 import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
@@ -33,6 +34,7 @@ const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
 const CLIENT_ID = 'cli-1111-1111-1111-111111111111';
 const APPLICATION_CODE = 'aurora';
 const APPLICATION_SECRET = 'top-secret-12345';
+const REFRESH_VALUE = 'opaque-refresh-token-64-chars-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX';
 
 const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
@@ -73,7 +75,7 @@ describe('OAuthCreateTokenPasswordService', () => {
         expiresAt: new Date(Date.now() + 3600_000),
       }),
       signRefresh: vi.fn().mockResolvedValue({
-        token: 'opaque-refresh-token-64-chars-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+        token: REFRESH_VALUE,
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
@@ -138,6 +140,47 @@ describe('OAuthCreateTokenPasswordService', () => {
 
       const credentialPayload = createCredential.main.mock.calls[0][0] as { userAgent: string };
       expect(credentialPayload.userAgent).toHaveLength(255);
+    });
+  });
+
+  describe('token storage and claims (design D2, D3)', () => {
+    it('signs the JWT with the access row id as jti and the Basic application code as client', async () => {
+      await handler.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as { id: string };
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith({
+        sub: ACCOUNT_ID,
+        jti: accessRow.id,
+        clientId: APPLICATION_CODE,
+      });
+    });
+
+    it('persists no access JWT value and no access name', async () => {
+      await handler.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(accessRow).not.toHaveProperty('token');
+      expect(accessRow).not.toHaveProperty('name');
+      expect(JSON.stringify(accessRow)).not.toContain('header.payload.signature');
+    });
+
+    it('stores only the SHA-256 digest of the refresh token, in a brand-new family', async () => {
+      await handler.main(buildInput());
+
+      const refreshRow = createRefreshToken.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(refreshRow.tokenHash).toBe(oAuthHashRefreshToken(REFRESH_VALUE));
+      expect(refreshRow).not.toHaveProperty('token');
+      expect(JSON.stringify(refreshRow)).not.toContain(REFRESH_VALUE);
+      expect(refreshRow.familyId).toEqual(expect.stringMatching(/^[0-9a-f-]{36}$/));
+    });
+
+    it('starts a different family on every grant', async () => {
+      await handler.main(buildInput());
+      await handler.main(buildInput());
+
+      const first = createRefreshToken.main.mock.calls[0][0] as { familyId: string };
+      const second = createRefreshToken.main.mock.calls[1][0] as { familyId: string };
+      expect(first.familyId).not.toBe(second.familyId);
     });
   });
 

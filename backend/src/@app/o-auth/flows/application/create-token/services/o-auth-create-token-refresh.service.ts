@@ -9,8 +9,8 @@ import {
   OAuthCreateRefreshTokenService,
   OAuthDrizzleRefreshTokenRepository,
 } from '@app/o-auth/refresh-token/index.js';
-import { oAuthAuthenticateApplication } from '@app/o-auth/shared/index.js';
-import { unsafeAllowMaskedPropertyQuery, type QueryStatement } from '@aurorajs.dev/core-back';
+import { oAuthAuthenticateApplication, oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
+import type { QueryStatement } from '@aurorajs.dev/core-back';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
@@ -54,13 +54,20 @@ export class OAuthCreateTokenRefreshService {
       clientSecret: payload.clientSecret,
     });
 
-    // 2. Look up the refresh token by its `token` value. All failure modes (unknown,
-    // expired, revoked) collapse to a single `invalid_grant`.
+    // 2. Look up the refresh token by the digest of the presented value (only the digest is
+    // stored). Unknown and expired collapse to a single `invalid_grant`.
     const refreshRow = await this.findRefreshToken(payload.refreshToken);
     if (!refreshRow) throw new InvalidGrantError();
-    if (refreshRow.isRevoked) throw new InvalidGrantError();
     // Drizzle rows carry timestamps as ISO strings (schema mode:'string'); normalize via Date.
     if (refreshRow.expiresAt && new Date(refreshRow.expiresAt).getTime() < Date.now()) {
+      throw new InvalidGrantError();
+    }
+
+    // Reuse: a revoked token was already rotated (or logged out), so presenting it again means
+    // the chain leaked. Kill the whole family and the access tokens paired with it.
+    if (refreshRow.isRevoked) {
+      const accessTokenIds = await this.refreshTokenRepo.revokeFamily(refreshRow.familyId);
+      await this.accessTokenRepo.revokeByIds(accessTokenIds);
       throw new InvalidGrantError();
     }
 
@@ -82,7 +89,7 @@ export class OAuthCreateTokenRefreshService {
     const issuingClientId = accessRow.clientId;
     const accountId = accessRow.accountId;
 
-    // 5. Confirm the account is still loadable.
+    // 5. Confirm the account is still loadable and active.
     // Also refreshes dPermissions and dTenants from the account's current roles/tenant
     // assignment (opt-in recompute paths on the IAccountLoader port). Fail-soft: the loader
     // never throws on a refresh failure — it returns the stored snapshot and logs the error.
@@ -90,27 +97,33 @@ export class OAuthCreateTokenRefreshService {
       refreshPermissions: true,
       refreshTenants: true,
     });
-    if (!account) throw new InvalidGrantError();
+    if (!account || !account.isActive) throw new InvalidGrantError();
 
-    // 6. Single-use rotation (RFC 6819 §5.2.2.3): mark BOTH old tokens as revoked
-    // BEFORE issuing new ones. If the new-issue step fails after revocation, the user
-    // is left without a session — better than leaving an old token valid alongside.
-    await this.refreshTokenRepo.updateById({ id: refreshRow.id, isRevoked: true });
-    await this.accessTokenRepo.updateById({ id: accessRow.id, isRevoked: true });
+    // 6. Single-use rotation (RFC 6819 §5.2.2.3): the conditional update lets exactly one request
+    // revoke the old token. The loser of a race gets `invalid_grant` and nothing else happens: its
+    // family is NOT revoked, because it is indistinguishable from two tabs of one browser
+    // refreshing at once. The old access row is revoked BEFORE issuing the new pair: if issuing
+    // fails afterwards the user is left without a session, which beats two live sessions.
+    const rotated = await this.refreshTokenRepo.revokeIfActive(refreshRow.id);
+    if (!rotated) throw new InvalidGrantError();
+    await this.accessTokenRepo.revokeByIds([accessRow.id]);
 
-    // 7. Issue new access + refresh.
-    const newAccess = await this.jwtSigner.signAccess({ aci: account.id });
-    const newRefresh = await this.jwtSigner.signRefresh();
-
+    // 7. Issue new access + refresh. The access row id is generated first because it is the JWT
+    // `jti`: the guard resolves the row from it on every request.
     const newAccessTokenId = randomUUID();
     const newRefreshTokenId = randomUUID();
+
+    const newAccess = await this.jwtSigner.signAccess({
+      sub: account.id,
+      jti: newAccessTokenId,
+      clientId: application.code,
+    });
+    const newRefresh = await this.jwtSigner.signRefresh();
 
     await this.createAccessToken.main({
       id: newAccessTokenId,
       clientId: issuingClientId,
       accountId: account.id,
-      token: newAccess.token,
-      name: null,
       isRevoked: false,
       expiresAt: newAccess.expiresAt,
     });
@@ -118,7 +131,8 @@ export class OAuthCreateTokenRefreshService {
     await this.createRefreshToken.main({
       id: newRefreshTokenId,
       accessTokenId: newAccessTokenId,
-      token: newRefresh.token,
+      tokenHash: oAuthHashRefreshToken(newRefresh.token),
+      familyId: refreshRow.familyId,
       isRevoked: false,
       expiresAt: newRefresh.expiresAt,
     });
@@ -141,19 +155,12 @@ export class OAuthCreateTokenRefreshService {
     };
   }
 
-  /** Find a refresh token row by its plaintext token value. Returns null when not found. */
+  /** Find a refresh token row by the digest of the presented value. Returns null when not found. */
   private async findRefreshToken(token: string): Promise<OAuthRefreshToken | null> {
     return await this.refreshTokenRepo.find({
-      queryStatement: { where: { token: { eq: token } } } satisfies QueryStatement,
-      // masked-property-query-guard: `token` is `type: 'secret'` on OAuthRefreshToken. RFC 6749
-      // §6 requires resolving the row by the EXACT presented token — there is no other column to
-      // look it up by — so this lookup is exempted, named and reasoned, per design D4.
-      exemption: unsafeAllowMaskedPropertyQuery({
-        aggregate: 'OAuthRefreshToken',
-        properties: ['token'],
-        reason:
-          'RFC 6749 §6 refresh grant: the refresh-token row must be resolved by the exact presented token value; no other column identifies it.',
-      }),
+      queryStatement: {
+        where: { tokenHash: { eq: oAuthHashRefreshToken(token) } },
+      } satisfies QueryStatement,
     });
   }
 }
