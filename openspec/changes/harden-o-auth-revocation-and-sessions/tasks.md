@@ -105,8 +105,8 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 12. Documentation and rules
 
-- [ ] 12.1 Update `cliter/o-auth/CONTEXT.md` (session module, token storage, revocation model, claim set) and `cliter/hub/CONTEXT.md` (satellite `aud`, issuer); verify no statement contradicts the specs (present state only)
-- [ ] 12.2 Update `backend/README.md` (auth section: claims, env vars, Origin rule); verify links resolve
+- [x] 12.1 Update `cliter/o-auth/CONTEXT.md` (session module, token storage, revocation model, claim set) and `cliter/hub/CONTEXT.md` (satellite `aud`, issuer); verify no statement contradicts the specs (present state only)
+- [x] 12.2 Update `backend/README.md` (auth section: claims, env vars, Origin rule); verify links resolve
 - [ ] 12.3 (Optional) Add `@rule` JSDoc citations once the new rule ids exist (after promote)
 
 ## 13. Verification gates
