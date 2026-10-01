@@ -84,10 +84,10 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 9. Frontend (standard claims, invalid_token)
 
-- [ ] 9.1 RED: `authentication.spec.ts` / `token-store.service.spec.ts` — `getAccountId` reads `sub`, `getActorAccountId` reads `act.sub`, no `aci` fallback; verify it fails
-- [ ] 9.2 GREEN: implement in `frontend/src/@aurora/modules/authentication/shared/authentication.ts`; verify 9.1 passes
-- [ ] 9.3 RED → GREEN: `apollo.factory` spec — `{ statusCode: 401, error: 'invalid_token' }` triggers access-token recovery, independent of `message`; implement at `apollo.factory.ts:138`; verify the spec passes
-- [ ] 9.4 Reconcile regenerated `o-auth/access-token`, `o-auth/refresh-token`, `iam/user` admin modules (no `token`/`name`/`deletedAt`; lockout fields not editable); verify `pnpm --filter aurora-front build` passes
+- [x] 9.1 RED: `authentication.spec.ts` / `token-store.service.spec.ts` — `getAccountId` reads `sub`, `getActorAccountId` reads `act.sub`, no `aci` fallback; verify it fails
+- [x] 9.2 GREEN: implement in `frontend/src/@aurora/modules/authentication/shared/authentication.ts`; verify 9.1 passes
+- [x] 9.3 RED → GREEN: `apollo.factory` spec — `{ statusCode: 401, error: 'invalid_token' }` triggers access-token recovery, independent of `message`; implement at `apollo.factory.ts:138`; verify the spec passes
+- [x] 9.4 Reconcile regenerated `o-auth/access-token`, `o-auth/refresh-token`, `iam/user` admin modules (no `token`/`name`/`deletedAt`; lockout fields not editable); verify `pnpm --filter aurora-front build` passes
 
 ## 10. Scaffold packager and CLI mirror
 

@@ -124,18 +124,18 @@ export const createAuroraGraphqlLinks = ({
   const errorLink = new ErrorLink(({ error, operation, forward }) => {
     if (CombinedGraphQLErrors.is(error)) {
       // Classify the auth failures we care about by their backend originalError.
-      const hasOriginal = (statusCode: number, prefix: string): boolean =>
+      const hasOriginal = (statusCode: number, errorCode: string): boolean =>
         error.errors.some((graphqlError) => {
           const ext = graphqlError.extensions as Record<string, unknown> | undefined;
           const original = ext?.['originalError'] as GraphQLOriginalError | undefined;
           if (!original) return false;
 
-          const msg = typeof original.message === 'string' ? original.message : '';
-          return original.statusCode === statusCode && msg.startsWith(prefix);
+          return original.statusCode === statusCode && original.error === errorCode;
         });
 
-      // Access token expired (Bearer no longer accepted) — recoverable via refresh.
-      const isAccessExpiry = hasOriginal(401, 'OAuthAccessToken not allowed');
+      // Bearer no longer accepted (expired, revoked, row gone): RFC 6750 `invalid_token`.
+      // Recoverable via refresh; never matched on `message`, which is free text.
+      const isAccessExpiry = hasOriginal(401, 'invalid_token');
 
       // No `isRefreshInvalid` classification here (deliberately removed): the genuine refresh-grant
       // failure is `InvalidGrantError`, an HTTP 400 `{statusCode: 400, error: 'invalid_grant'}`,

@@ -274,13 +274,13 @@ function makeJwt(payload: Record<string, unknown>): string {
 }
 
 function normalToken(aci = 'actor-1', expOffsetSeconds = 3600): string {
-  return makeJwt({ aci, exp: Math.floor(Date.now() / 1000) + expOffsetSeconds });
+  return makeJwt({ sub: aci, exp: Math.floor(Date.now() / 1000) + expOffsetSeconds });
 }
 
 function impersonationToken(expOffsetSeconds = 900): string {
   return makeJwt({
-    aci: 'target-1',
-    act: { aci: 'actor-1' },
+    sub: 'target-1',
+    act: { sub: 'actor-1' },
     exp: Math.floor(Date.now() / 1000) + expOffsetSeconds,
   });
 }
@@ -392,7 +392,7 @@ describe('AuthenticationAuroraAdapterService — check() during an impersonated 
       refreshToken: 'operator-refresh',
     });
     const ROTATED = `${btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${btoa(
-      JSON.stringify({ aci: 'actor-1', jti: 'rotated', exp: Math.floor(Date.now() / 1000) + 3600 }),
+      JSON.stringify({ sub: 'actor-1', jti: 'rotated', exp: Math.floor(Date.now() / 1000) + 3600 }),
     )}.fake-signature`;
     const mutate = vi.fn().mockReturnValue(
       of({

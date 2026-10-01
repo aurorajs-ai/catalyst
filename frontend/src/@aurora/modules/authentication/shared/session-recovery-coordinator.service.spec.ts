@@ -67,9 +67,9 @@ function gatedMutate(result: unknown): { mutate: ReturnType<typeof vi.fn>; relea
 
 describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant across the guard and the error link', () => {
   it('sends exactly ONE refresh grant when the route guard and an unrelated failed operation both need recovery against the same (both-expired) credential, and neither clears the session nor bounces to sign-in', async () => {
-    const OPERATOR_EXPIRED = jwt({ aci: 'actor-1' }, -60);
-    const IMPERSONATION_EXPIRED = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
-    const OPERATOR_REFRESHED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const OPERATOR_EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const IMPERSONATION_EXPIRED = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
+    const OPERATOR_REFRESHED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
 
     const store = new TokenStore();
     // Fixture rule: BOTH tokens expired. Operator has a refresh token; the impersonation credential
@@ -153,8 +153,8 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
   }
 
   it('two concurrent recoverForOperation calls under the same generation send only ONE grant', async () => {
-    const ACCESS = jwt({ aci: 'actor-1' }, -60);
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'r' }, 3600);
+    const ACCESS = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'r' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: ACCESS, refreshToken: 'refresh' });
 
@@ -184,7 +184,7 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
 
 describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh proceed under separate flights', () => {
   it('an unwind completes without waiting for a still-pending, unrelated refresh grant', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, -60);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
@@ -213,7 +213,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
     expect(refreshOutcome).toBeUndefined(); // still pending
 
     // A brand-new impersonation starts and IMMEDIATELY expires; operation B was issued under it.
-    const IMPERSONATION_EXPIRED = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
+    const IMPERSONATION_EXPIRED = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED });
     const genImpersonation = store.identityGeneration();
 
@@ -236,7 +236,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
 
 describe('SessionRecoveryCoordinatorService — task 2.4: a terminal sign-out has one owner', () => {
   it('several operations failing in a session-ending way produce exactly one sign-out and one notice', async () => {
-    const ACCESS = jwt({ aci: 'actor-1' }, -60);
+    const ACCESS = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     // No refresh token at all — the refresh grant cannot even be attempted, so every caller
     // reaches the terminal sign-out path.
@@ -289,7 +289,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
   function terminalSetup(revokeResult: 'ok' | 'fail') {
     const store = new TokenStore();
     store.setCredentials({
-      accessToken: jwt({ aci: 'actor-1' }, -60),
+      accessToken: jwt({ sub: 'actor-1' }, -60),
       refreshToken: 'live-refresh',
     });
 
@@ -349,7 +349,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
 
   it('does not attempt a revocation when there is no refresh token to revoke', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60) });
+    store.setCredentials({ accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60) });
 
     const mutate = vi.fn();
     const injector = Injector.create({
@@ -380,8 +380,8 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
    * refreshToken, or that has no stash at all, cannot fail for this defect.
    */
   it('unwinds the impersonation before reading the refresh token, so the revocation targets the OPERATOR token and both slots end empty', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS }); // no refreshToken
@@ -427,7 +427,7 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
   it('clears the store and fires the single notice even when the revocation never settles', async () => {
     const store = new TokenStore();
     store.setCredentials({
-      accessToken: jwt({ aci: 'actor-1' }, 3600),
+      accessToken: jwt({ sub: 'actor-1' }, 3600),
       refreshToken: 'live-refresh',
     });
 
@@ -468,7 +468,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
    * reaches the stale branch instead of the happy path.
    */
   it('fires a best-effort revocation of the NEW token when the identity changed mid-flight, and does not install it', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, -60);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
@@ -494,7 +494,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
     expect(mutate).toHaveBeenCalledTimes(1); // the grant request itself
 
     // The identity changes WHILE the grant is in flight — a real impersonation swap.
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
 
     release();
@@ -524,12 +524,12 @@ describe('SessionRecoveryCoordinatorService — JD-1: concurrent operations unde
    */
   it('three operations stamped with a generation invalidated by the same identity change produce exactly ONE OperationNotCompletedNotice, and all three terminate', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const staleGeneration = store.identityGeneration();
 
     // A real identity transition invalidates `staleGeneration` for every operation stamped with it.
     store.beginImpersonation({
-      accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600),
+      accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600),
     });
 
     const injector = Injector.create({
@@ -585,11 +585,11 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
    * grounds that its production caller looks dead.
    */
   it('leaves the store untouched, sends no revocation, and does not navigate when the stamped generation is stale', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
     const staleGeneration = store.identityGeneration(); // generation N — stamped when X was sent
 
@@ -623,7 +623,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
 
   it('still terminates when the stamped generation matches the current one (no regression on the real defect)', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const gen = store.identityGeneration();
 
     const mutate = vi.fn().mockImplementation(
@@ -664,7 +664,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
    * stash — which is exactly what makes this branch reachable.
    */
   function noStashFixture() {
-    const IMPERSONATION_EXPIRED_NO_STASH = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
+    const IMPERSONATION_EXPIRED_NO_STASH = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: IMPERSONATION_EXPIRED_NO_STASH });
     expect(store.isImpersonating()).toBe(true);
