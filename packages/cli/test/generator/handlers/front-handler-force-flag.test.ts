@@ -90,6 +90,9 @@ describe('addFrontPackage — force / skip-existing semantics', () => {
       // of whether the installer ran (dist absent in ts-node env).
       expect(message).to.include('Skipped');
       expect(message).to.include('--force');
+      expect(message).to.include('already installed or customised');
+      expect(message).to.include('your changes included');
+      expect(message).not.to.include('Re-run with --force');
 
       const content = fs.readFileSync(targetPath, 'utf8');
       expect(content).to.equal('// user content');

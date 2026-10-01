@@ -175,7 +175,7 @@ export async function addFrontPackage(
 
   if (allSkipped.length > 0 && !force) {
     const skipNotice =
-      `⚠ Skipped ${allSkipped.length} existing file(s). Re-run with --force to overwrite them.`;
+      `⚠ Skipped ${allSkipped.length} existing file(s): already installed or customised. --force overwrites them, your changes included.`;
     return installerMessage
       ? `${installerMessage}\n${skipNotice}`
       : skipNotice;

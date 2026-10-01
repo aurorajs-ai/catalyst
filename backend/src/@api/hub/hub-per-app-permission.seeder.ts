@@ -20,7 +20,7 @@
  *
  * MANUALLY MAINTAINED — H2.5, design D6 (boot reconciliation).
  */
-// From @app/iam/shared (leaf constants), NOT @api/iam/iam-bootstrap.seeder: that
+// From @app/iam/shared, NOT @api/iam/iam-bootstrap.seeder: that
 // reverse-layer import (@app → @api) closes a module-load cycle — NestJS surfaces
 // it as "A circular dependency has been detected inside HubModule" (an undefined
 // entry in HubModule's providers array).
