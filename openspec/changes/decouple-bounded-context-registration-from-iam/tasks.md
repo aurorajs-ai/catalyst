@@ -87,9 +87,9 @@
 
 ## 7. Skills and documentation
 
-- [ ] 7.1 Add the "Declaration and collector vs port" section to `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` (design D6). Replace the `IIamBoundedContextSeeder` write-port example and the seeder mentions in "Naming conventions" and in the zero-leak history paragraph with live examples (`TOOLS_KEY_VALUE_SEEDER`, `IAM_*_WRITER`). In `backend/.claude/skills/catalyst-tools/SKILL.md`, replace the "same pattern as the IAM seeder ports" sentence. Also replace the statement that an application installing `tools` "must add the binding by hand": `catalyst add tools` (and `catalyst add identity`) now binds `CustomFieldCatalogService`. Verify `rg "IAM_BOUNDED_CONTEXT_SEEDER|IAM_PERMISSION_SEEDER" backend/.claude` is empty.
-- [ ] 7.2 Regenerate the scaffold copies of both skills (`node scripts/packager/backend/application.mjs`, or `publish.mjs`). Verify `packages/cli/src/templates/backend/application/.claude/skills/{catalyst-cross-bounded-context-ports,catalyst-tools}/SKILL.md` are byte-identical to their sources.
-- [ ] 7.3 Invoke the `catalyst-update-skill-registry` skill (`.claude/skills/catalyst-update-skill-registry/SKILL.md`). Verify `.claude/skills/REGISTRY.md` is regenerated and shows no drift.
+- [x] 7.1 Add the "Declaration and collector vs port" section to `backend/.claude/skills/catalyst-cross-bounded-context-ports/SKILL.md` (design D6). Replace the `IIamBoundedContextSeeder` write-port example and the seeder mentions in "Naming conventions" and in the zero-leak history paragraph with live examples (`TOOLS_KEY_VALUE_SEEDER`, `IAM_*_WRITER`). In `backend/.claude/skills/catalyst-tools/SKILL.md`, replace the "same pattern as the IAM seeder ports" sentence. Also replace the statement that an application installing `tools` "must add the binding by hand": `catalyst add tools` (and `catalyst add identity`) now binds `CustomFieldCatalogService`. Verify `rg "IAM_BOUNDED_CONTEXT_SEEDER|IAM_PERMISSION_SEEDER" backend/.claude` is empty.
+- [x] 7.2 Regenerate the scaffold copies of both skills (`node scripts/packager/backend/application.mjs`, or `publish.mjs`). Verify `packages/cli/src/templates/backend/application/.claude/skills/{catalyst-cross-bounded-context-ports,catalyst-tools}/SKILL.md` are byte-identical to their sources.
+- [x] 7.3 Invoke the `catalyst-update-skill-registry` skill (`.claude/skills/catalyst-update-skill-registry/SKILL.md`). Verify `.claude/skills/REGISTRY.md` is regenerated and shows no drift.
 
 ## 8. Spec conformity (fresh context, read-only verifier)
 
