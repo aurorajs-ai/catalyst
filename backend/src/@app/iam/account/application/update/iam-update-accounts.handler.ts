@@ -9,7 +9,11 @@ import { IamUpdateAccountsService } from '@app/iam/account/application/update/ia
 import { IamAccountFieldSchema } from '@app/iam/account/domain/index.js';
 import { iamForeignManagedWhere, iamStripWindowingKeys } from '@app/iam/shared/index.js';
 import { ApplySchema, EmitEvent, HandlerMeta, QueryStatement } from '@aurorajs.dev/core-back';
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  IAM_ACCOUNT_SESSION_REVOKER,
+  IIamAccountSessionRevoker,
+} from '@bridges/iam/account-session/index.js';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -19,6 +23,8 @@ export class IamUpdateAccountsHandler {
     private readonly updateService: IamUpdateAccountsService,
     private readonly getService: IamGetAccountsService,
     private readonly countService: IamCountAccountService,
+    @Inject(IAM_ACCOUNT_SESSION_REVOKER)
+    private readonly sessionRevoker: IIamAccountSessionRevoker,
   ) {}
 
   /**
@@ -149,7 +155,29 @@ export class IamUpdateAccountsHandler {
     }
     // #endregion
 
+    // #region matched ids to revoke (deactivation only)
+    // Resolved BEFORE the write, with the same `where` the UPDATE compiles: the write may stop
+    // the rows matching a filter that depends on `isActive`. Windowing keys are stripped on both
+    // channels because an `UPDATE ... WHERE` has no window, so the revoked set must not have one.
+    const deactivatedIds =
+      payload.isActive === false
+        ? (
+            await this.getService.main(
+              { where: queryStatement?.where },
+              iamStripWindowingKeys(constraint),
+              handlerMeta,
+            )
+          ).map((account) => account.id)
+        : [];
+    // #endregion
+
     await this.updateService.main(payload, queryStatement, constraint, handlerMeta);
+
+    // Synchronous after the write, not via `iam.account.updated` (fire-and-forget): a failed
+    // revocation fails the request instead of leaving tokens alive silently.
+    if (deactivatedIds.length > 0) {
+      await this.sessionRevoker.revokeAllForAccounts(deactivatedIds);
+    }
 
     return await this.getService.main(queryStatement, constraint, handlerMeta);
   }

@@ -8,6 +8,7 @@ export * from './business-partner-projector.bridge.js';
 export * from './credential-verifier.bridge.js';
 export * from './fiscal-geography-reader.bridge.js';
 export * from './iam-account-provisioner.bridge.js';
+export * from './iam-account-session-revoker.bridge.js';
 export * from './iam-bounded-context-seeder.bridge.js';
 export * from './iam-bounded-context-writer.bridge.js';
 export * from './iam-client-reader.bridge.js';

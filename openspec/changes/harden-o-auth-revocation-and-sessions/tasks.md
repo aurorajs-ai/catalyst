@@ -67,13 +67,13 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 7. Account-wide revocation IAM → o-auth (AC #1, #4)
 
-- [ ] 7.1 Add port `@bridges/iam/account-session/ports/iam-account-session-revoker.port.ts` + `.token.ts` + `ports/index.ts` + module `index.ts`; verify `tsc` and `pnpm back:lint` (boundaries) pass
-- [ ] 7.2 RED: `o-auth-revoke-account-sessions.service.spec.ts` — revokes access rows by account, their refresh rows, and session rows, in one transaction; idempotent; verify it fails
-- [ ] 7.3 GREEN: implement the service in `@app/o-auth/flows/application/revoke-token/services/`, adapter `@bridges/o-auth/session/adapters/o-auth-account-session-revoker.adapter.ts` (+ `adapters/index.ts`), zero-leak registration, bridge `@bridges/providers/iam-account-session-revoker.bridge.ts`, `bridges.module.ts`; verify 7.2 passes and the DI probe boots
-- [ ] 7.4 RED: `iam-update-account-by-id.handler.spec.ts` — revoker called with the id when `isActive` true→false or `payload.user.password` non-empty; not called otherwise; verify it fails
-- [ ] 7.5 GREEN: implement; verify 7.4 passes
-- [ ] 7.6 RED → GREEN: `iam-update-accounts.handler.spec.ts` — `isActive: false` revokes every matched id; implement; verify the spec passes
-- [ ] 7.7 RED → GREEN: `iam-update-user-by-id.handler.spec.ts` and `iam-update-users.handler.spec.ts` — non-empty `password` revokes the users' `accountId`s; implement; verify the specs pass
+- [x] 7.1 Add port `@bridges/iam/account-session/ports/iam-account-session-revoker.port.ts` + `.token.ts` + `ports/index.ts` + module `index.ts`; verify `tsc` and `pnpm back:lint` (boundaries) pass
+- [x] 7.2 RED: `o-auth-revoke-account-sessions.service.spec.ts` — revokes access rows by account, their refresh rows, and session rows, in one transaction; idempotent; verify it fails
+- [x] 7.3 GREEN: implement the service in `@app/o-auth/flows/application/revoke-token/services/`, adapter `@bridges/o-auth/session/adapters/o-auth-account-session-revoker.adapter.ts` (+ `adapters/index.ts`), zero-leak registration, bridge `@bridges/providers/iam-account-session-revoker.bridge.ts`, `bridges.module.ts`; verify 7.2 passes and the DI probe boots
+- [x] 7.4 RED: `iam-update-account-by-id.handler.spec.ts` — revoker called with the id when `isActive` true→false or `payload.user.password` non-empty; not called otherwise; verify it fails
+- [x] 7.5 GREEN: implement; verify 7.4 passes
+- [x] 7.6 RED → GREEN: `iam-update-accounts.handler.spec.ts` — `isActive: false` revokes every matched id; implement; verify the spec passes
+- [x] 7.7 RED → GREEN: `iam-update-user-by-id.handler.spec.ts` and `iam-update-users.handler.spec.ts` — non-empty `password` revokes the users' `accountId`s; implement; verify the specs pass
 
 ## 8. Login timing and lockout (AC #5, #8)
 

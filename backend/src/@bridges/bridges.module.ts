@@ -18,6 +18,7 @@ import {
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
 import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
+import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
 import {
   IAM_BOUNDED_CONTEXT_SEEDER,
@@ -39,6 +40,7 @@ import {
   credentialVerifierBridge,
   fiscalGeographyReaderBridge,
   iamAccountProvisionerBridge,
+  iamAccountSessionRevokerBridge,
   iamBoundedContextSeederBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
@@ -105,6 +107,7 @@ import { Global, Module } from '@nestjs/common';
     iamPermissionWriterBridge,
     iamTenantWriterBridge,
     iamAccountProvisionerBridge,
+    iamAccountSessionRevokerBridge,
     oAuthApplicationProvisionerBridge,
     accountCacheInvalidatorBridge,
     businessPartnerProjectorBridge,
@@ -132,6 +135,7 @@ import { Global, Module } from '@nestjs/common';
     IAM_PERMISSION_WRITER,
     IAM_TENANT_WRITER,
     IAM_ACCOUNT_PROVISIONER,
+    IAM_ACCOUNT_SESSION_REVOKER,
     OAUTH_APPLICATION_PROVISIONER,
     ACCOUNT_CACHE_INVALIDATOR,
     SAP_EVENT_PROJECTOR_TOKEN,

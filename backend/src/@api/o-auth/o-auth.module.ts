@@ -10,6 +10,7 @@ import { SharedModule } from '@aurora/shared.module.js';
 import { OAuthAccessTokenStateReaderAdapter } from '@bridges/o-auth/access-token/adapters/index.js';
 import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/index.js';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.js';
+import { OAuthAccountSessionRevokerAdapter } from '@bridges/o-auth/session/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -81,12 +82,14 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     OAuthClientReaderAdapter,
     OAuthApplicationProvisionerAdapter,
     OAuthAccessTokenStateReaderAdapter,
+    OAuthAccountSessionRevokerAdapter,
     ...OAuthSessionApiResolvers,
   ],
   exports: [
     OAuthClientReaderAdapter,
     OAuthApplicationProvisionerAdapter,
     OAuthAccessTokenStateReaderAdapter,
+    OAuthAccountSessionRevokerAdapter,
   ],
 })
 export class OAuthModule {}
