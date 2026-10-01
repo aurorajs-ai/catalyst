@@ -6083,6 +6083,13 @@ export type OAuthCreateScopeInput = {
   roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
+export type OAuthCreateSessionInput = {
+  accountId: Scalars['ID']['input'];
+  expiresAt: Scalars['GraphQLISODateTime']['input'];
+  id: Scalars['ID']['input'];
+  isRevoked: Scalars['GraphQLBoolean']['input'];
+};
+
 export type OAuthCreateTokenInput = {
   /** Authorization code for AUTHORIZATION_CODE grant (RFC 6749 §4.1.3). Required when grantType is AUTHORIZATION_CODE. */
   code?: InputMaybe<Scalars['String']['input']>;
@@ -6204,6 +6211,22 @@ export type OAuthScope = {
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
   /** Timestamp when the scope was last updated. Automatically updated on modification. */
+  updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+};
+
+export type OAuthSession = {
+  __typename?: 'OAuthSession';
+  /** ID of the account the session belongs to. Indexed so account-wide revocation (deactivation, password change) can revoke every session of one account. No relationship declared: the account lives in another bounded context (iam). */
+  accountId: Scalars['ID']['output'];
+  /** Timestamp when the session was created. Automatically set on creation. */
+  createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
+  /** Expiration timestamp of the session, equal to the cookie lifetime at creation. Used by the authorize endpoint to reject a session whose cookie outlived it and by the retention purge. */
+  expiresAt: Scalars['GraphQLISODateTime']['output'];
+  /** Unique identifier for the hub session. UUID v4 format, generated on creation and carried by the hub_session cookie as its `jti` claim. */
+  id: Scalars['ID']['output'];
+  /** Indicates whether the session has been revoked. Set to true on logout and on account-wide revocation; a revoked session is no longer accepted by the authorize endpoint even when its cookie has not expired. */
+  isRevoked: Scalars['GraphQLBoolean']['output'];
+  /** Timestamp when the session was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
 
@@ -6346,6 +6369,20 @@ export type OAuthUpdateScopesInput = {
   id?: InputMaybe<Scalars['ID']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   roleIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+export type OAuthUpdateSessionByIdInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id: Scalars['ID']['input'];
+  isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
+};
+
+export type OAuthUpdateSessionsInput = {
+  accountId?: InputMaybe<Scalars['ID']['input']>;
+  expiresAt?: InputMaybe<Scalars['GraphQLISODateTime']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  isRevoked?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
 };
 
 export type Pagination = {

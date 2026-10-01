@@ -7,12 +7,10 @@
     "ClientId": "ClientId",
     "ExpiresAt": "Expires At",
     "IsRevoked": "Revoked",
-    "Name": "Name",
     "NoAccessTokensFound": "No access tokens found.",
     "RefreshToken": "RefreshToken",
     "RowId": "Row ID",
-    "Title": "AccessTokens",
-    "Token": "Token"
+    "Title": "AccessTokens"
   },
   "application": {
     "Application": "Application",
@@ -82,7 +80,6 @@
     "RefreshTokenDetailsDescription": "Fill in the refresh token information.",
     "RowId": "RowId",
     "Title": "RefreshTokens",
-    "Token": "Token",
     "TokenHash": "TokenHash",
     "FamilyId": "FamilyId"
   },

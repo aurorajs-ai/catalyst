@@ -25,14 +25,14 @@ function futureExp(): number {
 
 /** A normal (non-impersonation) access token: no `act` claim. */
 function normalToken(aci = 'account-1'): string {
-  return makeJwt({ aci, iss: 'aurora', iat: Math.floor(Date.now() / 1000), exp: futureExp() });
+  return makeJwt({ sub: aci, iss: 'aurora', iat: Math.floor(Date.now() / 1000), exp: futureExp() });
 }
 
-/** An impersonation access token: carries `act.aci` for the real actor. */
+/** An impersonation access token: carries `act.sub` for the real actor. */
 function impersonationToken(targetAci: string, actorAci: string): string {
   return makeJwt({
-    aci: targetAci,
-    act: { aci: actorAci },
+    sub: targetAci,
+    act: { sub: actorAci },
     iss: 'aurora',
     iat: Math.floor(Date.now() / 1000),
     exp: futureExp(),

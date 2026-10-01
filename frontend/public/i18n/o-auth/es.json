@@ -8,12 +8,10 @@
     "ClientId": "Client",
     "ExpiresAt": "Finaliza en",
     "IsRevoked": "Revocado",
-    "Name": "Nombre",
     "NoAccessTokensFound": "No se encontraron access tokens.",
     "RefreshToken": "Refresh Token",
     "RowId": "Row Id",
-    "Title": "Access Tokens",
-    "Token": "Token"
+    "Title": "Access Tokens"
   },
   "application": {
     "Application": "Application",
@@ -83,7 +81,6 @@
     "RefreshTokenDetailsDescription": "Rellena la información del refresh token.",
     "RowId": "Id de Fila",
     "Title": "Refresh Tokens",
-    "Token": "Token",
     "TokenHash": "TokenHash",
     "FamilyId": "FamilyId"
   },

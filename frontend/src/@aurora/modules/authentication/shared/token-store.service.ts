@@ -38,7 +38,7 @@ function sameIdentity(a: IdentityTuple, b: IdentityTuple): boolean {
  *
  * `beginImpersonation`/`endImpersonation` add a SECOND slot (`originCredentials`) so an
  * operator's own session can be stashed behind an impersonated one and restored later.
- * `isImpersonating` deliberately derives from the ACTIVE access token's actor claim (`act.aci`),
+ * `isImpersonating` deliberately derives from the ACTIVE access token's actor claim (`act.sub`),
  * never from the presence of the stash — the stash is UX state that can go stale (another tab, a
  * hand-edited localStorage entry); the token is the only authority.
  */
