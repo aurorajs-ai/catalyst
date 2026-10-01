@@ -1,10 +1,10 @@
 ---
 id: T-134
 title: Construir el motor de reglas genérico con registro por contexto
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 11:52'
+updated_date: '2026-10-01 11:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -127,5 +127,10 @@ PR mergeado: tarea completada.
 created: 2026-10-01 11:52
 ---
 Done escrito a mano revertido a In Progress: la rama task/T-134 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-10-01 11:56
+---
+PR mergeado: tarea completada.
 ---
 <!-- COMMENTS:END -->
