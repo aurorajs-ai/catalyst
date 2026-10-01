@@ -1,17 +1,18 @@
 ---
 id: T-176
 title: 'El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo'
-status: In Progress
+status: To Do
 assignee: []
 created_date: '2026-09-20 20:48'
-updated_date: '2026-10-01 12:18'
+updated_date: '2026-10-01 12:55'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
   - 'path:sdd'
   - 'mode:supervised'
   - 'bc:cli'
-dependencies: []
+dependencies:
+  - T-234
 references:
   - T-174
   - T-170
@@ -86,4 +87,8 @@ El propietario elige la opción 1: el job de CI compila el backend de catalyst n
 ## Filtro de rutas del job (2026-10-01)
 
 El propietario acepta reducir el filtro del criterio 3: el job vigila packages/cli/src/templates/{backend,frontend,monorepo}, scripts/packager/ y el código que ejecutan new y add. Quedan fuera codegen/, ai/ y pipeline/, porque ni new ni add los leen.
+
+## T-176 espera a T-234 (2026-10-01)
+
+Decisión del propietario: tools debe poder instalarse sin identity; el desacoplamiento de @bridges no puede romperse en el seeder. T-234 desacopla el seeder generado de IAM y saca tools a un paquete propio. T-176 espera a T-234. La rama task/T-176 conserva el cambio OpenSpec revisado (commit c07910e3c); al retomar, D4 pasa de tools dentro de identity a tools como paquete propio.
 <!-- SECTION:NOTES:END -->
