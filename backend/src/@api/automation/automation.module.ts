@@ -7,6 +7,18 @@ import {
   AutomationRepositories,
   AutomationServices,
 } from '@app/automation/index.js';
+/* #region customizations */
+import {
+  AutomationRulesEngineBuiltInOperatorsRegistration,
+  AutomationRulesEngineDestinationResolverService,
+  AutomationRulesEngineMoveToStateService,
+  AutomationRulesEngineRegistryService,
+} from '@app/automation/shared/index.js';
+import {
+  AutomationRulesEngineEvaluatorAdapter,
+  AutomationRulesEngineRegistrarAdapter,
+} from '@bridges/automation/rules-engine/adapters/index.js';
+/* #endregion customizations */
 import { SharedModule } from '@aurora/shared.module.js';
 import {
   AutomationStateMachineReaderAdapter,
@@ -15,6 +27,46 @@ import {
 } from '@bridges/automation/state-machine/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { AutomationSeeder } from './automation.seeder.js';
+import {
+  AutomationRulesEngineActionTypeApiControllers,
+  AutomationRulesEngineActionTypeApiResolvers,
+} from './rules-engine-action-type/index.js';
+import {
+  AutomationRulesEngineActionApiControllers,
+  AutomationRulesEngineActionApiResolvers,
+} from './rules-engine-action/index.js';
+import {
+  AutomationRulesEngineConditionApiControllers,
+  AutomationRulesEngineConditionApiResolvers,
+} from './rules-engine-condition/index.js';
+import {
+  AutomationRulesEngineDestinationCodeMailboxApiControllers,
+  AutomationRulesEngineDestinationCodeMailboxApiResolvers,
+} from './rules-engine-destination-code-mailbox/index.js';
+import {
+  AutomationRulesEngineDestinationCodeApiControllers,
+  AutomationRulesEngineDestinationCodeApiResolvers,
+} from './rules-engine-destination-code/index.js';
+import {
+  AutomationRulesEngineEntityApiControllers,
+  AutomationRulesEngineEntityApiResolvers,
+} from './rules-engine-entity/index.js';
+import {
+  AutomationRulesEngineFieldApiControllers,
+  AutomationRulesEngineFieldApiResolvers,
+} from './rules-engine-field/index.js';
+import {
+  AutomationRulesEngineMailboxApiControllers,
+  AutomationRulesEngineMailboxApiResolvers,
+} from './rules-engine-mailbox/index.js';
+import {
+  AutomationRulesEngineOperatorApiControllers,
+  AutomationRulesEngineOperatorApiResolvers,
+} from './rules-engine-operator/index.js';
+import {
+  AutomationRulesEngineRuleApiControllers,
+  AutomationRulesEngineRuleApiResolvers,
+} from './rules-engine-rule/index.js';
 import {
   AutomationStateMachineCategoryApiControllers,
   AutomationStateMachineCategoryApiResolvers,
@@ -49,6 +101,16 @@ import {
     ...AutomationStateMachineTransitionApiControllers,
     ...AutomationStateMachineTransitionRoleApiControllers,
     ...AutomationStateMachineHistoryApiControllers,
+    ...AutomationRulesEngineEntityApiControllers,
+    ...AutomationRulesEngineFieldApiControllers,
+    ...AutomationRulesEngineOperatorApiControllers,
+    ...AutomationRulesEngineActionTypeApiControllers,
+    ...AutomationRulesEngineMailboxApiControllers,
+    ...AutomationRulesEngineDestinationCodeApiControllers,
+    ...AutomationRulesEngineDestinationCodeMailboxApiControllers,
+    ...AutomationRulesEngineRuleApiControllers,
+    ...AutomationRulesEngineConditionApiControllers,
+    ...AutomationRulesEngineActionApiControllers,
   ],
   providers: [
     AutomationSeeder,
@@ -63,17 +125,43 @@ import {
     AutomationStateMachineRegistrarAdapter,
     AutomationStateMachineTransitionerAdapter,
     AutomationStateMachineReaderAdapter,
+    /* #region customizations */
+    // Rules engine (add-rules-engine, design.md D4/D5/D12). The two adapters implement the open-host
+    // IAutomationRulesEngine{Registrar,Evaluator} ports (zero-leak, exported below); the registry,
+    // the destination resolver, the MOVE_TO_STATE service and the built-in operators boot provider
+    // are internal and are NOT exported.
+    AutomationRulesEngineRegistrarAdapter,
+    AutomationRulesEngineEvaluatorAdapter,
+    AutomationRulesEngineRegistryService,
+    AutomationRulesEngineDestinationResolverService,
+    AutomationRulesEngineMoveToStateService,
+    AutomationRulesEngineBuiltInOperatorsRegistration,
+    /* #endregion customizations */
     ...AutomationStateMachineMachineApiResolvers,
     ...AutomationStateMachineCategoryApiResolvers,
     ...AutomationStateMachineStateApiResolvers,
     ...AutomationStateMachineTransitionApiResolvers,
     ...AutomationStateMachineTransitionRoleApiResolvers,
     ...AutomationStateMachineHistoryApiResolvers,
+    ...AutomationRulesEngineEntityApiResolvers,
+    ...AutomationRulesEngineFieldApiResolvers,
+    ...AutomationRulesEngineOperatorApiResolvers,
+    ...AutomationRulesEngineActionTypeApiResolvers,
+    ...AutomationRulesEngineMailboxApiResolvers,
+    ...AutomationRulesEngineDestinationCodeApiResolvers,
+    ...AutomationRulesEngineDestinationCodeMailboxApiResolvers,
+    ...AutomationRulesEngineRuleApiResolvers,
+    ...AutomationRulesEngineConditionApiResolvers,
+    ...AutomationRulesEngineActionApiResolvers,
   ],
   exports: [
     AutomationStateMachineRegistrarAdapter,
     AutomationStateMachineTransitionerAdapter,
     AutomationStateMachineReaderAdapter,
+    /* #region customizations */
+    AutomationRulesEngineRegistrarAdapter,
+    AutomationRulesEngineEvaluatorAdapter,
+    /* #endregion customizations */
   ],
 })
 export class AutomationModule {}

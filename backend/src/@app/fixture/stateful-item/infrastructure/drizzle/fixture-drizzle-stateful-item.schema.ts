@@ -10,6 +10,7 @@ export const fixtureStatefulItemTable = pgTable(
     id: uuid('id').primaryKey(),
     rowId: bigint('row_id', { mode: 'number' }).generatedByDefaultAsIdentity().notNull(),
     code: varchar('code', { length: 64 }).notNull(),
+    channel: varchar('channel', { length: 64 }),
     stateId: uuid('state_id').notNull(),
     createdAt: timestamp('created_at', { mode: 'string', withTimezone: true }),
     updatedAt: timestamp('updated_at', { mode: 'string', withTimezone: true }),

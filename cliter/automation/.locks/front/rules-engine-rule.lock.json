@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/es.json"
+    },
+    {
+      "integrity": "sha1:f401be449b97a25937631a5d612e90b0236d335f",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
+    },
+    {
+      "integrity": "sha1:546f82ed8d658f9b680de66543bef8d75aa35430",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.routes.ts"
+    },
+    {
+      "integrity": "sha1:bf7439caf9e39e940fe95fe1a59eafd689b929ef",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
+    },
+    {
+      "integrity": "sha1:d1fc931590629204fa2bd494c9d3e23a275c000f",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/rules-engine-rule.columns.ts"
+    },
+    {
+      "integrity": "sha1:23bb92021830a3f35340a565d5c18ea0d6844b7b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/data-access/rules-engine-rule.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:44217d46890ff18479f9478d6bc8ef3968932b44",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/data-access/rules-engine-rule.graphql.ts"
+    },
+    {
+      "integrity": "sha1:d2fba1b4cbe1ee8ebaf65a23383159c554e7bf78",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/data-access/rules-engine-rule.list-config.ts"
+    },
+    {
+      "integrity": "sha1:6072dd165760468557282c52646d2c429592fef4",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/data-access/rules-engine-rule.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:01064d7f8cb378601e807793a4b1f8698413c5b9",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:00d5dbb197929e6007efe1b08b907147da1f8b2c",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/features/rules-engine-rule-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:27a6239a2446bd45f2488fc330c49bc1c0de0052",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/features/rules-engine-rule-form.component.ts"
+    },
+    {
+      "integrity": "sha1:6439bc99fed53ca467e5e596c0799e52c27fe829",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/features/rules-engine-rule-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:9f55453e94dd27a2a4ee2ee3dec637efb1e134d2",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/features/rules-engine-rule-list.component.ts"
+    },
+    {
+      "integrity": "sha1:968f006ab6cf5d04aebd90e9fd0abf7059ef258b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/features/index.ts"
+    },
+    {
+      "integrity": "sha1:f14f74600cc8e1017d6579129858511e95cf19e3",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-rule/index.ts"
+    },
+    {
+      "integrity": "sha1:96719bb0dfa6c6d647f44cbe9b2f9ed7651ee3bd",
+      "path": "frontend/src/app/domains/admin/apps/automation/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

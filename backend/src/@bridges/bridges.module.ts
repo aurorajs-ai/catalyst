@@ -12,6 +12,10 @@ import {
   CREDENTIAL_VERIFIER,
 } from '@aurora/modules/index.js';
 import {
+  AUTOMATION_RULES_ENGINE_EVALUATOR,
+  AUTOMATION_RULES_ENGINE_REGISTRAR,
+} from '@bridges/automation/rules-engine/index.js';
+import {
   AUTOMATION_STATE_MACHINE_READER,
   AUTOMATION_STATE_MACHINE_REGISTRAR,
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
@@ -30,6 +34,8 @@ import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production
 import {
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
+  automationRulesEngineEvaluatorBridge,
+  automationRulesEngineRegistrarBridge,
   automationStateMachineReaderBridge,
   automationStateMachineRegistrarBridge,
   automationStateMachineTransitionerBridge,
@@ -113,6 +119,8 @@ import { Global, Module } from '@nestjs/common';
     automationStateMachineRegistrarBridge,
     automationStateMachineTransitionerBridge,
     automationStateMachineReaderBridge,
+    automationRulesEngineRegistrarBridge,
+    automationRulesEngineEvaluatorBridge,
     storageAccountFileManagerBridge,
     storageAccountSignedUrlBridge,
   ],
@@ -137,6 +145,8 @@ import { Global, Module } from '@nestjs/common';
     AUTOMATION_STATE_MACHINE_REGISTRAR,
     AUTOMATION_STATE_MACHINE_TRANSITIONER,
     AUTOMATION_STATE_MACHINE_READER,
+    AUTOMATION_RULES_ENGINE_REGISTRAR,
+    AUTOMATION_RULES_ENGINE_EVALUATOR,
     STORAGE_ACCOUNT_FILE_MANAGER,
     STORAGE_ACCOUNT_SIGNED_URL,
     PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,

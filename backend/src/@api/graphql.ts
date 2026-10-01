@@ -262,6 +262,192 @@ export enum CoreSearchKeyLang {
     ietf = "ietf"
 }
 
+export interface AutomationCreateRulesEngineActionTypeInput {
+    id: string;
+    entityId: string;
+    code: GraphQLString;
+    label: GraphQLString;
+}
+
+export interface AutomationUpdateRulesEngineActionTypeByIdInput {
+    id: string;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineActionTypesInput {
+    id?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationCreateRulesEngineActionInput {
+    id: string;
+    ruleId: string;
+    actionTypeId: string;
+    parameters?: Nullable<JSON>;
+    sort: GraphQLInt;
+}
+
+export interface AutomationUpdateRulesEngineActionByIdInput {
+    id: string;
+    actionTypeId?: Nullable<string>;
+    parameters?: Nullable<JSON>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface AutomationUpdateRulesEngineActionsInput {
+    id?: Nullable<string>;
+    actionTypeId?: Nullable<string>;
+    parameters?: Nullable<JSON>;
+    sort?: Nullable<GraphQLInt>;
+}
+
+export interface AutomationCreateRulesEngineConditionInput {
+    id: string;
+    ruleId: string;
+    fieldId: string;
+    operatorId: string;
+    value?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineConditionByIdInput {
+    id: string;
+    fieldId?: Nullable<string>;
+    operatorId?: Nullable<string>;
+    value?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineConditionsInput {
+    id?: Nullable<string>;
+    fieldId?: Nullable<string>;
+    operatorId?: Nullable<string>;
+    value?: Nullable<GraphQLString>;
+}
+
+export interface AutomationCreateRulesEngineDestinationCodeMailboxInput {
+    rulesEngineDestinationCodeId: string;
+    mailboxId: string;
+}
+
+export interface AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput {
+    rulesEngineDestinationCodeId: string;
+    mailboxId: string;
+}
+
+export interface AutomationUpdateRulesEngineDestinationCodeMailboxesInput {
+    rulesEngineDestinationCodeId?: Nullable<string>;
+    mailboxId?: Nullable<string>;
+}
+
+export interface AutomationCreateRulesEngineDestinationCodeInput {
+    id: string;
+    code: GraphQLString;
+    name: GraphQLString;
+    mailboxIds?: Nullable<string[]>;
+}
+
+export interface AutomationUpdateRulesEngineDestinationCodeByIdInput {
+    id: string;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    mailboxIds?: Nullable<string[]>;
+}
+
+export interface AutomationUpdateRulesEngineDestinationCodesInput {
+    id?: Nullable<string>;
+    code?: Nullable<GraphQLString>;
+    name?: Nullable<GraphQLString>;
+    mailboxIds?: Nullable<string[]>;
+}
+
+export interface AutomationCreateRulesEngineEntityInput {
+    id: string;
+    entityType: GraphQLString;
+    label: GraphQLString;
+}
+
+export interface AutomationUpdateRulesEngineEntityByIdInput {
+    id: string;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineEntitiesInput {
+    id?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationCreateRulesEngineFieldInput {
+    id: string;
+    entityId: string;
+    code: GraphQLString;
+    label: GraphQLString;
+}
+
+export interface AutomationUpdateRulesEngineFieldByIdInput {
+    id: string;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineFieldsInput {
+    id?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationCreateRulesEngineMailboxInput {
+    id: string;
+    name: GraphQLString;
+    email: GraphQLString;
+}
+
+export interface AutomationUpdateRulesEngineMailboxByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    email?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineMailboxesInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    email?: Nullable<GraphQLString>;
+}
+
+export interface AutomationCreateRulesEngineOperatorInput {
+    id: string;
+    code: GraphQLString;
+    label: GraphQLString;
+}
+
+export interface AutomationUpdateRulesEngineOperatorByIdInput {
+    id: string;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationUpdateRulesEngineOperatorsInput {
+    id?: Nullable<string>;
+    label?: Nullable<GraphQLString>;
+}
+
+export interface AutomationCreateRulesEngineRuleInput {
+    id: string;
+    entityId: string;
+    name: GraphQLString;
+    priority: GraphQLInt;
+    isActive: GraphQLBoolean;
+}
+
+export interface AutomationUpdateRulesEngineRuleByIdInput {
+    id: string;
+    name?: Nullable<GraphQLString>;
+    priority?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
+export interface AutomationUpdateRulesEngineRulesInput {
+    id?: Nullable<string>;
+    name?: Nullable<GraphQLString>;
+    priority?: Nullable<GraphQLInt>;
+    isActive?: Nullable<GraphQLBoolean>;
+}
+
 export interface AutomationCreateStateMachineCategoryInput {
     id: string;
     machineId: string;
@@ -1563,11 +1749,13 @@ export interface FixtureUpdateCustomFieldParentsInput {
 export interface FixtureCreateStatefulItemInput {
     id: string;
     code: GraphQLString;
+    channel?: Nullable<GraphQLString>;
 }
 
 export interface FixtureUpdateStatefulItemByIdInput {
     id: string;
     code?: Nullable<GraphQLString>;
+    channel?: Nullable<GraphQLString>;
 }
 
 export interface FixtureTransitionStatefulItemInput {
@@ -1578,6 +1766,7 @@ export interface FixtureTransitionStatefulItemInput {
 export interface FixtureUpdateStatefulItemsInput {
     id?: Nullable<string>;
     code?: Nullable<GraphQLString>;
+    channel?: Nullable<GraphQLString>;
 }
 
 export interface HubCreateAppAccountInput {
@@ -2957,20 +3146,59 @@ export interface QueryStatementInput {
     offset?: Nullable<GraphQLInt>;
 }
 
-export interface AutomationStateMachineCategory {
+export interface AutomationRulesEngineActionType {
     id: string;
     rowId: GraphQLInt;
-    machineId: string;
-    machine?: Nullable<AutomationStateMachineMachine>;
+    entityId: string;
+    entity?: Nullable<AutomationRulesEngineEntity>;
     code: GraphQLString;
     label: GraphQLString;
-    sort?: Nullable<GraphQLInt>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface IQuery {
+    automationFindRulesEngineActionType(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
+    automationFindRulesEngineActionTypeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
+    automationGetRulesEngineActionTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType>[] | Promise<Nullable<AutomationRulesEngineActionType>[]>;
+    automationPaginateRulesEngineActionTypes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineAction(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineAction> | Promise<Nullable<AutomationRulesEngineAction>>;
+    automationFindRulesEngineActionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineAction> | Promise<Nullable<AutomationRulesEngineAction>>;
+    automationGetRulesEngineActions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineAction>[] | Promise<Nullable<AutomationRulesEngineAction>[]>;
+    automationPaginateRulesEngineActions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineCondition(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
+    automationFindRulesEngineConditionById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
+    automationGetRulesEngineConditions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition>[] | Promise<Nullable<AutomationRulesEngineCondition>[]>;
+    automationPaginateRulesEngineConditions(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineDestinationCodeMailbox(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox> | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>>;
+    automationFindRulesEngineDestinationCodeMailboxById(rulesEngineDestinationCodeId?: Nullable<string>, mailboxId?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox> | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>>;
+    automationGetRulesEngineDestinationCodeMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox>[] | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>[]>;
+    automationPaginateRulesEngineDestinationCodeMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineDestinationCode(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode> | Promise<Nullable<AutomationRulesEngineDestinationCode>>;
+    automationFindRulesEngineDestinationCodeById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode> | Promise<Nullable<AutomationRulesEngineDestinationCode>>;
+    automationGetRulesEngineDestinationCodes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode>[] | Promise<Nullable<AutomationRulesEngineDestinationCode>[]>;
+    automationPaginateRulesEngineDestinationCodes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineEntity(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineEntity> | Promise<Nullable<AutomationRulesEngineEntity>>;
+    automationFindRulesEngineEntityById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineEntity> | Promise<Nullable<AutomationRulesEngineEntity>>;
+    automationGetRulesEngineEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineEntity>[] | Promise<Nullable<AutomationRulesEngineEntity>[]>;
+    automationPaginateRulesEngineEntities(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineField(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField> | Promise<Nullable<AutomationRulesEngineField>>;
+    automationFindRulesEngineFieldById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField> | Promise<Nullable<AutomationRulesEngineField>>;
+    automationGetRulesEngineFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField>[] | Promise<Nullable<AutomationRulesEngineField>[]>;
+    automationPaginateRulesEngineFields(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineMailbox(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox> | Promise<Nullable<AutomationRulesEngineMailbox>>;
+    automationFindRulesEngineMailboxById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox> | Promise<Nullable<AutomationRulesEngineMailbox>>;
+    automationGetRulesEngineMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox>[] | Promise<Nullable<AutomationRulesEngineMailbox>[]>;
+    automationPaginateRulesEngineMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineOperator(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineOperator> | Promise<Nullable<AutomationRulesEngineOperator>>;
+    automationFindRulesEngineOperatorById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineOperator> | Promise<Nullable<AutomationRulesEngineOperator>>;
+    automationGetRulesEngineOperators(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineOperator>[] | Promise<Nullable<AutomationRulesEngineOperator>[]>;
+    automationPaginateRulesEngineOperators(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
+    automationFindRulesEngineRule(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineRule> | Promise<Nullable<AutomationRulesEngineRule>>;
+    automationFindRulesEngineRuleById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineRule> | Promise<Nullable<AutomationRulesEngineRule>>;
+    automationGetRulesEngineRules(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineRule>[] | Promise<Nullable<AutomationRulesEngineRule>[]>;
+    automationPaginateRulesEngineRules(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Pagination | Promise<Pagination>;
     automationFindStateMachineCategory(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationStateMachineCategory> | Promise<Nullable<AutomationStateMachineCategory>>;
     automationFindStateMachineCategoryById(id?: Nullable<string>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationStateMachineCategory> | Promise<Nullable<AutomationStateMachineCategory>>;
     automationGetStateMachineCategories(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationStateMachineCategory>[] | Promise<Nullable<AutomationStateMachineCategory>[]>;
@@ -3324,6 +3552,39 @@ export interface IQuery {
 }
 
 export interface IMutation {
+    automationUpdateRulesEngineActionTypeById(payload: AutomationUpdateRulesEngineActionTypeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineActionType> | Promise<Nullable<AutomationRulesEngineActionType>>;
+    automationCreateRulesEngineAction(payload: AutomationCreateRulesEngineActionInput): Nullable<AutomationRulesEngineAction> | Promise<Nullable<AutomationRulesEngineAction>>;
+    automationUpdateRulesEngineActionById(payload: AutomationUpdateRulesEngineActionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineAction> | Promise<Nullable<AutomationRulesEngineAction>>;
+    automationDeleteRulesEngineActionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineAction> | Promise<Nullable<AutomationRulesEngineAction>>;
+    automationCreateRulesEngineCondition(payload: AutomationCreateRulesEngineConditionInput): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
+    automationUpdateRulesEngineConditionById(payload: AutomationUpdateRulesEngineConditionByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
+    automationDeleteRulesEngineConditionById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineCondition> | Promise<Nullable<AutomationRulesEngineCondition>>;
+    automationCreateRulesEngineDestinationCodeMailbox(payload: AutomationCreateRulesEngineDestinationCodeMailboxInput): Nullable<AutomationRulesEngineDestinationCodeMailbox> | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>>;
+    automationCreateRulesEngineDestinationCodeMailboxes(payload: Nullable<AutomationCreateRulesEngineDestinationCodeMailboxInput>[]): boolean | Promise<boolean>;
+    automationUpdateRulesEngineDestinationCodeMailboxById(payload: AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox> | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>>;
+    automationUpdateRulesEngineDestinationCodeMailboxes(payload: AutomationUpdateRulesEngineDestinationCodeMailboxesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox>[] | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>[]>;
+    automationDeleteRulesEngineDestinationCodeMailboxById(rulesEngineDestinationCodeId: string, mailboxId: string, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox> | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>>;
+    automationDeleteRulesEngineDestinationCodeMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCodeMailbox>[] | Promise<Nullable<AutomationRulesEngineDestinationCodeMailbox>[]>;
+    automationCreateRulesEngineDestinationCode(payload: AutomationCreateRulesEngineDestinationCodeInput): Nullable<AutomationRulesEngineDestinationCode> | Promise<Nullable<AutomationRulesEngineDestinationCode>>;
+    automationCreateRulesEngineDestinationCodes(payload: Nullable<AutomationCreateRulesEngineDestinationCodeInput>[]): boolean | Promise<boolean>;
+    automationUpdateRulesEngineDestinationCodeById(payload: AutomationUpdateRulesEngineDestinationCodeByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode> | Promise<Nullable<AutomationRulesEngineDestinationCode>>;
+    automationUpdateRulesEngineDestinationCodes(payload: AutomationUpdateRulesEngineDestinationCodesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode>[] | Promise<Nullable<AutomationRulesEngineDestinationCode>[]>;
+    automationUpsertRulesEngineDestinationCode(payload: AutomationUpdateRulesEngineDestinationCodeByIdInput): Nullable<AutomationRulesEngineDestinationCode> | Promise<Nullable<AutomationRulesEngineDestinationCode>>;
+    automationDeleteRulesEngineDestinationCodeById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode> | Promise<Nullable<AutomationRulesEngineDestinationCode>>;
+    automationDeleteRulesEngineDestinationCodes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineDestinationCode>[] | Promise<Nullable<AutomationRulesEngineDestinationCode>[]>;
+    automationUpdateRulesEngineEntityById(payload: AutomationUpdateRulesEngineEntityByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineEntity> | Promise<Nullable<AutomationRulesEngineEntity>>;
+    automationUpdateRulesEngineFieldById(payload: AutomationUpdateRulesEngineFieldByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineField> | Promise<Nullable<AutomationRulesEngineField>>;
+    automationCreateRulesEngineMailbox(payload: AutomationCreateRulesEngineMailboxInput): Nullable<AutomationRulesEngineMailbox> | Promise<Nullable<AutomationRulesEngineMailbox>>;
+    automationCreateRulesEngineMailboxes(payload: Nullable<AutomationCreateRulesEngineMailboxInput>[]): boolean | Promise<boolean>;
+    automationUpdateRulesEngineMailboxById(payload: AutomationUpdateRulesEngineMailboxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox> | Promise<Nullable<AutomationRulesEngineMailbox>>;
+    automationUpdateRulesEngineMailboxes(payload: AutomationUpdateRulesEngineMailboxesInput, query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox>[] | Promise<Nullable<AutomationRulesEngineMailbox>[]>;
+    automationUpsertRulesEngineMailbox(payload: AutomationUpdateRulesEngineMailboxByIdInput): Nullable<AutomationRulesEngineMailbox> | Promise<Nullable<AutomationRulesEngineMailbox>>;
+    automationDeleteRulesEngineMailboxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox> | Promise<Nullable<AutomationRulesEngineMailbox>>;
+    automationDeleteRulesEngineMailboxes(query?: Nullable<QueryStatementInput>, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineMailbox>[] | Promise<Nullable<AutomationRulesEngineMailbox>[]>;
+    automationUpdateRulesEngineOperatorById(payload: AutomationUpdateRulesEngineOperatorByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineOperator> | Promise<Nullable<AutomationRulesEngineOperator>>;
+    automationCreateRulesEngineRule(payload: AutomationCreateRulesEngineRuleInput): Nullable<AutomationRulesEngineRule> | Promise<Nullable<AutomationRulesEngineRule>>;
+    automationUpdateRulesEngineRuleById(payload: AutomationUpdateRulesEngineRuleByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineRule> | Promise<Nullable<AutomationRulesEngineRule>>;
+    automationDeleteRulesEngineRuleById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationRulesEngineRule> | Promise<Nullable<AutomationRulesEngineRule>>;
     automationUpdateStateMachineCategoryById(payload: AutomationUpdateStateMachineCategoryByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationStateMachineCategory> | Promise<Nullable<AutomationStateMachineCategory>>;
     automationUpdateStateMachineMachineById(payload: AutomationUpdateStateMachineMachineByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<AutomationStateMachineMachine> | Promise<Nullable<AutomationStateMachineMachine>>;
     automationCreateStateMachineState(payload: AutomationCreateStateMachineStateInput): Nullable<AutomationStateMachineState> | Promise<Nullable<AutomationStateMachineState>>;
@@ -3683,6 +3944,124 @@ export interface IMutation {
     toolsDownScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsCheckScriptProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
     toolsRunScriptsProcedure(payload: ToolsUpdateProcedureByIdInput, constraint?: Nullable<QueryStatementInput>): boolean | Promise<boolean>;
+}
+
+export interface AutomationRulesEngineAction {
+    id: string;
+    rowId: GraphQLInt;
+    ruleId: string;
+    rule?: Nullable<AutomationRulesEngineRule>;
+    actionTypeId: string;
+    actionType?: Nullable<AutomationRulesEngineActionType>;
+    parameters?: Nullable<JSON>;
+    sort: GraphQLInt;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineCondition {
+    id: string;
+    rowId: GraphQLInt;
+    ruleId: string;
+    rule?: Nullable<AutomationRulesEngineRule>;
+    fieldId: string;
+    field?: Nullable<AutomationRulesEngineField>;
+    operatorId: string;
+    operator?: Nullable<AutomationRulesEngineOperator>;
+    value?: Nullable<GraphQLString>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineDestinationCodeMailbox {
+    rulesEngineDestinationCodeId: string;
+    rulesEngineDestinationCode?: Nullable<AutomationRulesEngineDestinationCode>;
+    mailboxId: string;
+    mailbox?: Nullable<AutomationRulesEngineMailbox>;
+}
+
+export interface AutomationRulesEngineDestinationCode {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    name: GraphQLString;
+    mailboxes?: Nullable<Nullable<AutomationRulesEngineMailbox>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineEntity {
+    id: string;
+    rowId: GraphQLInt;
+    entityType: GraphQLString;
+    label: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineField {
+    id: string;
+    rowId: GraphQLInt;
+    entityId: string;
+    entity?: Nullable<AutomationRulesEngineEntity>;
+    code: GraphQLString;
+    label: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineMailbox {
+    id: string;
+    rowId: GraphQLInt;
+    name: GraphQLString;
+    email: GraphQLString;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineOperator {
+    id: string;
+    rowId: GraphQLInt;
+    code: GraphQLString;
+    label: GraphQLString;
+    requiresValue: GraphQLBoolean;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationRulesEngineRule {
+    id: string;
+    rowId: GraphQLInt;
+    entityId: string;
+    entity?: Nullable<AutomationRulesEngineEntity>;
+    name: GraphQLString;
+    priority: GraphQLInt;
+    isActive: GraphQLBoolean;
+    conditions?: Nullable<Nullable<AutomationRulesEngineCondition>[]>;
+    actions?: Nullable<Nullable<AutomationRulesEngineAction>[]>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface AutomationStateMachineCategory {
+    id: string;
+    rowId: GraphQLInt;
+    machineId: string;
+    machine?: Nullable<AutomationStateMachineMachine>;
+    code: GraphQLString;
+    label: GraphQLString;
+    sort?: Nullable<GraphQLInt>;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
+    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface AutomationStateMachineHistory {
@@ -4300,6 +4679,7 @@ export interface FixtureStatefulItem {
     id: string;
     rowId: GraphQLInt;
     code: GraphQLString;
+    channel?: Nullable<GraphQLString>;
     stateId: string;
     state?: Nullable<AutomationStateMachineState>;
     createdAt?: Nullable<GraphQLISODateTime>;

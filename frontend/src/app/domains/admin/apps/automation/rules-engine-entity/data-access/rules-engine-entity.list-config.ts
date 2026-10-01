@@ -1,0 +1,12 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-entity.aurora.yaml
+ */
+import { getQuery, paginationQuery } from './rules-engine-entity.graphql';
+
+export const RULES_ENGINE_ENTITY_LIST_CONFIG = {
+  queryPagination: paginationQuery,
+  paginationKey: 'pagination',
+  queryGet: getQuery,
+  getKey: 'objects',
+} as const;
