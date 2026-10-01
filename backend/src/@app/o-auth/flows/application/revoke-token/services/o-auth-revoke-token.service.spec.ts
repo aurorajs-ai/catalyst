@@ -27,12 +27,13 @@ const APPLICATION_SECRET = 'top-secret-12345';
 const ACCESS_TOKEN_ID = 'tok-1111-1111-1111-111111111111';
 const REFRESH_TOKEN_ID = 'ref-1111-1111-1111-111111111111';
 const ACCOUNT_ID = 'acc-1111-1111-1111-111111111111';
+const ISSUING_CLIENT_ID = 'cli-1111';
 
 const buildApplication = (overrides: Record<string, unknown> = {}) => ({
   id: 'app-1111-1111-1111-111111111111',
   code: APPLICATION_CODE,
   secret: APPLICATION_SECRET,
-  clients: [{ id: 'cli-1111', grantType: 'PASSWORD' }],
+  clients: [{ id: ISSUING_CLIENT_ID, grantType: 'PASSWORD' }],
   ...overrides,
 });
 
@@ -47,7 +48,7 @@ describe('OAuthRevokeTokenService', () => {
   let service: OAuthRevokeTokenService;
   let findApplication: { main: Mock };
   let refreshTokenRepo: { find: Mock; updateById: Mock };
-  let accessTokenRepo: { find: Mock; updateById: Mock };
+  let accessTokenRepo: { findById: Mock; updateById: Mock; revokeByIds: Mock };
   let cacheInvalidator: { invalidate: Mock };
   let hubSessionManager: { verifyAccessToken: Mock };
 
@@ -62,10 +63,15 @@ describe('OAuthRevokeTokenService', () => {
       updateById: vi.fn().mockResolvedValue(undefined),
     };
     accessTokenRepo = {
-      // The accountId — needed to invalidate the cached JWT account — lives on the
-      // paired access token, not on the refresh token.
-      find: vi.fn().mockResolvedValue({ id: ACCESS_TOKEN_ID, accountId: ACCOUNT_ID }),
+      // The accountId — needed to invalidate the cached JWT account — and the issuing client live
+      // on the paired access token, not on the refresh token.
+      findById: vi.fn().mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        accountId: ACCOUNT_ID,
+        clientId: ISSUING_CLIENT_ID,
+      }),
       updateById: vi.fn().mockResolvedValue(undefined),
+      revokeByIds: vi.fn().mockResolvedValue(undefined),
     };
     cacheInvalidator = { invalidate: vi.fn().mockResolvedValue(undefined) };
     // Refresh tokens are opaque, so by default the presented value does not verify as an access JWT.
@@ -94,10 +100,7 @@ describe('OAuthRevokeTokenService', () => {
         id: REFRESH_TOKEN_ID,
         isRevoked: true,
       });
-      expect(accessTokenRepo.updateById).toHaveBeenCalledWith({
-        id: ACCESS_TOKEN_ID,
-        isRevoked: true,
-      });
+      expect(accessTokenRepo.revokeByIds).toHaveBeenCalledWith([ACCESS_TOKEN_ID]);
       expect(result).toEqual({ revoked: true });
     });
 
@@ -147,9 +150,10 @@ describe('OAuthRevokeTokenService', () => {
     it('does NOT invalidate when the paired access token has no accountId (guard against invalidate(null))', async () => {
       // accountId is nullable on the access token; a missing/null owner must skip eviction
       // rather than calling invalidate with a null key.
-      accessTokenRepo.find.mockResolvedValue({
+      accessTokenRepo.findById.mockResolvedValue({
         id: ACCESS_TOKEN_ID,
         accountId: null,
+        clientId: ISSUING_CLIENT_ID,
       });
 
       const result = await service.main(buildInput());
@@ -177,6 +181,7 @@ describe('OAuthRevokeTokenService', () => {
       hubSessionManager.verifyAccessToken.mockReturnValue({
         jti: ACCESS_JTI,
         accountId: ACCOUNT_ID,
+        clientId: APPLICATION_CODE,
         actorId: 'operator-1',
       });
       accessTokenRepo.findById = vi
@@ -245,6 +250,63 @@ describe('OAuthRevokeTokenService', () => {
     });
   });
 
+  describe('client binding (RFC 7009 §2.1: only the client the token was issued to may revoke it)', () => {
+    it('access token of ANOTHER client: silent success, nothing revoked, no cache eviction', async () => {
+      hubSessionManager.verifyAccessToken.mockReturnValue({
+        jti: 'jti-other',
+        accountId: ACCOUNT_ID,
+        clientId: 'another-application',
+        actorId: null,
+      });
+      accessTokenRepo.findById = vi
+        .fn()
+        .mockResolvedValue({ id: 'jti-other', accountId: ACCOUNT_ID, isRevoked: false });
+
+      const result = await service.main(buildInput({ token: 'a.b.c' }));
+
+      // RFC 7009 §2.2: the response is identical, so the caller learns nothing about the token.
+      expect(result).toEqual({ revoked: true });
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(cacheInvalidator.invalidate).not.toHaveBeenCalled();
+      // The token verified as an access JWT, so it never falls through to the refresh lookup.
+      expect(refreshTokenRepo.find).not.toHaveBeenCalled();
+    });
+
+    it('refresh token whose paired access row was issued to ANOTHER client: silent success, nothing revoked', async () => {
+      accessTokenRepo.findById.mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        accountId: ACCOUNT_ID,
+        clientId: 'cli-of-another-application',
+      });
+
+      const result = await service.main(buildInput());
+
+      expect(result).toEqual({ revoked: true });
+      expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
+      expect(cacheInvalidator.invalidate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('retention gap (access rows are purged long before refresh rows expire)', () => {
+    it('still revokes the refresh row and succeeds when the paired access row is gone', async () => {
+      accessTokenRepo.findById.mockResolvedValue(null);
+
+      const result = await service.main(buildInput());
+
+      expect(result).toEqual({ revoked: true });
+      expect(refreshTokenRepo.updateById).toHaveBeenCalledWith({
+        id: REFRESH_TOKEN_ID,
+        isRevoked: true,
+      });
+      // The no-throw bulk update, never `updateById`, which throws on a missing row.
+      expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).toHaveBeenCalledWith([ACCESS_TOKEN_ID]);
+      // No owner is known, so there is nothing to evict.
+      expect(cacheInvalidator.invalidate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('invalid_client', () => {
     it('throws InvalidClientError when the application is not found, without touching tokens', async () => {
       findApplication.main.mockRejectedValue(new Error('NotFound'));
@@ -284,6 +346,7 @@ describe('OAuthRevokeTokenService', () => {
       expect(result).toEqual({ revoked: true });
       expect(refreshTokenRepo.updateById).not.toHaveBeenCalled();
       expect(accessTokenRepo.updateById).not.toHaveBeenCalled();
+      expect(accessTokenRepo.revokeByIds).not.toHaveBeenCalled();
     });
   });
 });

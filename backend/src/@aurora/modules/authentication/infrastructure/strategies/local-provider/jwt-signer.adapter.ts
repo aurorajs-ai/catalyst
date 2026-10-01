@@ -10,6 +10,7 @@ import { resolveAuthenticationMode } from '../../../domain/resolve-authenticatio
 import {
   ACCESS_TOKEN_TYP,
   HUB_SESSION_TOKEN_TYP,
+  readActorId,
   TOKEN_ISSUER,
 } from '../../../domain/token-format.js';
 
@@ -192,18 +193,18 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
 
   verifyAccessToken(
     token: string,
-  ): { jti: string; accountId: string; actorId: string | null } | null {
+  ): { jti: string; accountId: string; clientId: string | null; actorId: string | null } | null {
     const verified = this.verifyOfType(token, ACCESS_TOKEN_TYP);
     if (!verified || typeof verified.sub !== 'string' || typeof verified.jti !== 'string') {
       return null;
     }
-    const actorId =
-      typeof verified.act === 'object' &&
-      verified.act !== null &&
-      typeof (verified.act as { sub?: unknown }).sub === 'string'
-        ? (verified.act as { sub: string }).sub
-        : null;
-    return { jti: verified.jti, accountId: verified.sub, actorId };
+    const clientId = typeof verified.client_id === 'string' ? verified.client_id : null;
+    return {
+      jti: verified.jti,
+      accountId: verified.sub,
+      clientId,
+      actorId: readActorId(verified),
+    };
   }
 
   /**

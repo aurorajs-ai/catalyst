@@ -64,7 +64,12 @@ describe('OAuthSessionController', () => {
     mockSessionService = {
       verifyAccessToken: vi
         .fn()
-        .mockReturnValue({ jti: TOKEN_ID, accountId: ACCOUNT_ID, actorId: null }),
+        .mockReturnValue({
+          jti: TOKEN_ID,
+          accountId: ACCOUNT_ID,
+          clientId: 'aurora',
+          actorId: null,
+        }),
       isAccessTokenLive: vi.fn().mockResolvedValue(true),
       createSession: vi
         .fn()
@@ -212,6 +217,7 @@ describe('OAuthSessionController', () => {
       mockSessionService.verifyAccessToken.mockReturnValue({
         jti: TOKEN_ID,
         accountId: ACCOUNT_ID,
+        clientId: 'aurora',
         actorId: 'operator-uuid',
       });
 

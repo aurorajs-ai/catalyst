@@ -37,7 +37,7 @@ export class OAuthRevokeTokenService {
 
   async main(payload: OAuthRevokeTokenInput): Promise<OAuthRevokeTokenResponse> {
     // 1. Authenticate the client (RFC 7009 §2.1). invalid_client on bad/unknown credentials.
-    await oAuthAuthenticateApplication(this.findApplication, {
+    const application = await oAuthAuthenticateApplication(this.findApplication, {
       clientId: payload.clientId,
       clientSecret: payload.clientSecret,
     });
@@ -48,7 +48,11 @@ export class OAuthRevokeTokenService {
     // impersonation token, which has no refresh token to be revoked through.
     const accessClaims = this.hubSessionManager.verifyAccessToken(payload.token);
     if (accessClaims) {
-      await this.revokeAccessToken(accessClaims.jti);
+      // RFC 7009 §2.1: only the client the token was issued to may revoke it. A token of another
+      // client is a silent no-op (§2.2: the response must not reveal it).
+      if (accessClaims.clientId === application.code) {
+        await this.revokeAccessToken(accessClaims.jti);
+      }
       return { revoked: true };
     }
 
@@ -61,23 +65,39 @@ export class OAuthRevokeTokenService {
       } satisfies QueryStatement,
     });
     if (refreshRow && !refreshRow.isRevoked) {
-      // The accountId — needed to evict the cached JWT account snapshot — lives on the paired
-      // access token, not on the refresh token. Read it before applying the revocation.
-      const accountId = await this.findAccountId(refreshRow.accessTokenId);
+      // The paired access row carries the issuing client and the accountId (needed to evict the
+      // cached JWT account snapshot); the refresh row has neither. It is read before revoking.
+      const accessRow = await this.accessTokenRepo.findById(refreshRow.accessTokenId);
+
+      // Same binding the refresh grant applies (RFC 6749 §10.4): the issuing client must belong to
+      // the authenticated application. The retention job purges access rows long before the
+      // refresh row expires; with the row gone the binding cannot be checked, and the holder of
+      // the refresh token plus valid client credentials may still revoke it.
+      if (accessRow && !this.belongsToApplication(application, accessRow.clientId)) {
+        return { revoked: true };
+      }
 
       // Revoke the refresh token AND its paired access token: the guard reads the access row on
-      // every request, so the access token stops working on the very next one.
+      // every request, so the access token stops working on the very next one. `revokeByIds` is
+      // used because `updateById` throws when the access row was already purged.
       await this.refreshTokenRepo.updateById({ id: refreshRow.id, isRevoked: true });
-      await this.accessTokenRepo.updateById({ id: refreshRow.accessTokenId, isRevoked: true });
+      await this.accessTokenRepo.revokeByIds([refreshRow.accessTokenId]);
 
       // Evict the cached account so a revoked token's stale permissions snapshot stops being
       // effective immediately, instead of lingering until the 5-min cache TTL expires.
-      if (accountId) {
-        await this.invalidateAccountCache(accountId);
+      if (accessRow?.accountId) {
+        await this.invalidateAccountCache(accessRow.accountId);
       }
     }
 
     return { revoked: true };
+  }
+
+  private belongsToApplication(
+    application: { clients?: Array<{ id?: string } | null> | null },
+    clientId: string,
+  ): boolean {
+    return (application.clients ?? []).some((client) => client?.id === clientId);
   }
 
   /** Revokes the access row named by `jti`; unknown or already-revoked rows are a no-op. */
@@ -89,14 +109,6 @@ export class OAuthRevokeTokenService {
     if (row.accountId) {
       await this.invalidateAccountCache(row.accountId);
     }
-  }
-
-  /** Resolve the owning accountId from the paired access token. Null when absent. */
-  private async findAccountId(accessTokenId: string): Promise<string | null> {
-    const accessRow = await this.accessTokenRepo.find({
-      queryStatement: { where: { id: { eq: accessTokenId } } } satisfies QueryStatement,
-    });
-    return accessRow?.accountId ?? null;
   }
 
   /**
