@@ -1,10 +1,10 @@
 ---
 id: T-224
 title: Mover la máquina de estados de tools a un contexto nuevo automation
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-09-30 13:29'
-updated_date: '2026-09-30 22:44'
+updated_date: '2026-10-01 06:41'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -63,4 +63,24 @@ Puertas: /security-review sin hallazgos (76/76 endpoints con el mismo @Auth); ju
 Pendiente tras el deploy: conceder a mano automation.access y los 36 automation.stateMachine* (37) a los roles que tenían los de tools.
 
 PR: https://github.com/avvale/aurora-catalyst/pull/373
+
+## Registro de ejecución
+
+- **Modo:** supervisada — desconocido
+- **Resultado del intento 1:** desconocido
+- **Rondas de corrección:** desconocido — revisor: desconocido
+- **Arreglos posteriores al merge:** ninguno conocido al cierre
+- **Intervenciones humanas:** desconocido — tipo: desconocido
+- **Fallos de entorno:** desconocido
+- **Tiempo de ciclo:** desconocido
+- **Fuente:** PR #373
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-10-01 06:41
+---
+PR mergeado: tarea completada.
+---
+<!-- COMMENTS:END -->
