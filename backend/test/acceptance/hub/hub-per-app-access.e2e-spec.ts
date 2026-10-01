@@ -600,8 +600,10 @@ describe('HUB — per-app IAM access permission (e2e)', () => {
      * must be a no-op: the findIdByName guard skips the already-converged rows.
      * Assert count = 1 for each (no duplicates).
      *
-     * The static HubSeeder upserts by id and never touches dynamic rows,
-     * confirming no interplay. This test calls the per-app seeder directly.
+     * The static hub bounded context is registered by the IAM declaration
+     * collector, which upserts by root and permission name and never touches
+     * the dynamic hub.app.<code>.access rows, so there is no interplay. This
+     * test calls the per-app seeder directly.
      */
 
     beforeAll(async () => {

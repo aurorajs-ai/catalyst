@@ -369,7 +369,7 @@ regenerates the GraphQL typings last. It MUST NOT install npm dependencies: ever
 #### Scenario: Tools wiring on a scaffold without identity
 
 - **WHEN** the backend `tools` installer finishes on an application without identity
-- **THEN** `bridges.module.ts` imports `ToolsModule` and lists exactly the four tools bridges and the four tools tokens
+- **THEN** `bridges.module.ts` imports `ToolsModule` and contains the four tools bridges and the four tools tokens, each once
 - **AND** the Drizzle schema aggregation spreads `toolsSchema` and `toolsRelations`, and the field-schema registry holds the seven `Tools*` entries
 - **AND** no specifier in any touched file names `iam` or `o-auth`
 
