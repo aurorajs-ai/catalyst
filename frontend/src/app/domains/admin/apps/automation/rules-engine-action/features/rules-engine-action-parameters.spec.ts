@@ -79,6 +79,30 @@ describe.each(forms)('%s — parameters as JSON text', (_name, componentType) =>
     expect(component.signalForm.parameters().errors()).toEqual([]);
   });
 
+  it.each(['[]', '5', '"x"', 'true', 'null'])(
+    'is invalid when the text parses to %s, which is not a JSON object',
+    (text) => {
+      const { component } = create({ ...validBase, parameters: null });
+
+      component.signalForm.parameters().value.set(text);
+
+      expect(
+        component.signalForm
+          .parameters()
+          .errors()
+          .map((e) => e.kind),
+      ).toEqual(['invalidJson']);
+    },
+  );
+
+  it.each(['{}', '{"a":1}'])('is valid when the text is the JSON object %s', (text) => {
+    const { component } = create({ ...validBase, parameters: null });
+
+    component.signalForm.parameters().value.set(text);
+
+    expect(component.signalForm.parameters().errors()).toEqual([]);
+  });
+
   it('does not emit save while the text is invalid', async () => {
     const { component, saved } = create({ ...validBase, parameters: null });
     component.signalForm.parameters().value.set('{ not json');
