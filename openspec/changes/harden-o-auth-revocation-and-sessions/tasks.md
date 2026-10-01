@@ -35,16 +35,16 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 4. Grants: hash, family, atomic rotation, inactive account (AC #1, #2, #6)
 
-- [ ] 4.1 RED: repository specs for `OAuthDrizzleRefreshTokenRepository.revokeIfActive` (true once, false on second call) and `revokeFamily` (returns paired access ids), `OAuthDrizzleAccessTokenRepository.revokeByIds`; verify they fail
-- [ ] 4.2 GREEN: implement the three methods modelled on `consumeCode`; verify 4.1 passes
-- [ ] 4.3 RED: `o-auth-create-token-refresh.service.spec.ts` — lookup by sha256 digest (no masked exemption); revoked row ⇒ family + paired access rows revoked and `invalid_grant`; `revokeIfActive` false ⇒ `invalid_grant`, no family revocation, nothing issued; inactive account ⇒ `invalid_grant`, no rotation; new refresh row inherits `familyId`, stores only `tokenHash`; access row id equals signed `jti`, JWT `client_id`/`aud` = Basic code, row `clientId` = issuing `OAuthClient.id`; verify it fails
-- [ ] 4.4 GREEN: implement in `o-auth-create-token-refresh.service.ts`; verify 4.3 passes
-- [ ] 4.5 RED: `o-auth-create-token-password.service.spec.ts` — new family, digest stored, no access value stored, `jti`/`client_id` signed; verify it fails
-- [ ] 4.6 GREEN: implement in the password service; verify 4.5 passes
-- [ ] 4.7 RED: `o-auth-create-token-authorization-code.service.spec.ts` — inactive bound account ⇒ `invalid_grant`, no tokens, no credential row; new family, digest, `jti`/`client_id`; verify it fails
-- [ ] 4.8 GREEN: implement in the authorization_code service; verify 4.7 passes
-- [ ] 4.9 RED → GREEN: `o-auth-revoke-token.service.spec.ts` — lookup by digest, no exemption, idempotent; implement; verify the spec passes
-- [ ] 4.10 RED → GREEN: every OAuth flow error carries `error_description`; `invalid_grant` has one description for all causes; implement in `@app/o-auth/flows/domain/errors/`; verify the error specs pass
+- [x] 4.1 RED: repository specs for `OAuthDrizzleRefreshTokenRepository.revokeIfActive` (true once, false on second call) and `revokeFamily` (returns paired access ids), `OAuthDrizzleAccessTokenRepository.revokeByIds`; verify they fail
+- [x] 4.2 GREEN: implement the three methods modelled on `consumeCode`; verify 4.1 passes
+- [x] 4.3 RED: `o-auth-create-token-refresh.service.spec.ts` — lookup by sha256 digest (no masked exemption); revoked row ⇒ family + paired access rows revoked and `invalid_grant`; `revokeIfActive` false ⇒ `invalid_grant`, no family revocation, nothing issued; inactive account ⇒ `invalid_grant`, no rotation; new refresh row inherits `familyId`, stores only `tokenHash`; access row id equals signed `jti`, JWT `client_id`/`aud` = Basic code, row `clientId` = issuing `OAuthClient.id`; verify it fails
+- [x] 4.4 GREEN: implement in `o-auth-create-token-refresh.service.ts`; verify 4.3 passes
+- [x] 4.5 RED: `o-auth-create-token-password.service.spec.ts` — new family, digest stored, no access value stored, `jti`/`client_id` signed; verify it fails
+- [x] 4.6 GREEN: implement in the password service; verify 4.5 passes
+- [x] 4.7 RED: `o-auth-create-token-authorization-code.service.spec.ts` — inactive bound account ⇒ `invalid_grant`, no tokens, no credential row; new family, digest, `jti`/`client_id`; verify it fails
+- [x] 4.8 GREEN: implement in the authorization_code service; verify 4.7 passes
+- [x] 4.9 RED → GREEN: `o-auth-revoke-token.service.spec.ts` — lookup by digest, no exemption, idempotent; implement; verify the spec passes
+- [x] 4.10 RED → GREEN: every OAuth flow error carries `error_description`; `invalid_grant` has one description for all causes; implement in `@app/o-auth/flows/domain/errors/`; verify the error specs pass
 
 ## 5. Impersonation (AC #7 groundwork, REST shape)
 

@@ -1,5 +1,7 @@
 import { BadRequestException, HttpStatus } from '@nestjs/common';
 
+const DESCRIPTION = 'Target account has no associated OAuth client and cannot be impersonated.';
+
 /**
  * The target account exists and is active but has no associated `clientId` (design D5). Distinct
  * error class from `ImpersonationTargetNotFoundError` on purpose — `clientId` is required to
@@ -19,7 +21,8 @@ export class ImpersonationTargetNoClientError extends BadRequestException {
     super({
       statusCode: HttpStatus.BAD_REQUEST,
       error: 'impersonation_target_no_client',
-      message: 'Target account has no associated OAuth client and cannot be impersonated.',
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.TargetNoClient',
     });
   }
