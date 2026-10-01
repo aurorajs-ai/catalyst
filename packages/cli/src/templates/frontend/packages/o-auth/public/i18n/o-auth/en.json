@@ -24,7 +24,10 @@
     "RowId": "RowId",
     "Secret": "Secret",
     "SecretLeaveEmptyToKeep": "Leave empty to keep the current secret",
-    "Title": "Applications"
+    "Title": "Applications",
+    "TokenEndpointAuthMethod": "Token endpoint auth method",
+    "TokenEndpointAuthMethod.NONE": "None (public client)",
+    "TokenEndpointAuthMethod.CLIENT_SECRET_BASIC": "Client secret (HTTP Basic)"
   },
   "authorization-code": {
     "AccountId": "AccountId",
@@ -55,7 +58,6 @@
     "GrantType": "Grant Type",
     "GrantType.AUTHORIZATION_CODE": "Authorization Code",
     "GrantType.CLIENT_CREDENTIALS": "Client Credentials",
-    "GrantType.PASSWORD": "Password",
     "GrantType.REFRESH_TOKEN": "Refresh Token",
     "GrantType.UNKNOWN": "Unknown",
     "IsActive": "IsActive",

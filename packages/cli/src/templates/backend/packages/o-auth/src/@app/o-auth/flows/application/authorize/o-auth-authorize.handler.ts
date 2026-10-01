@@ -1,7 +1,10 @@
 import { OAuthClientGrantTypeEnum } from '@api/graphql.js';
 import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthCreateAuthorizationCodeService } from '@app/o-auth/authorization-code/index.js';
-import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
+import {
+  oAuthRedirectUriMatches,
+  oAuthResolveApplicationClientWithoutSecret,
+} from '@app/o-auth/shared/index.js';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -20,8 +23,8 @@ const CODE_TTL_SECONDS_DEFAULT = 60;
  *     'plain' and absent method are rejected immediately (D3).
  *   - Client is resolved via oAuthResolveApplicationClient (grantType=AUTHORIZATION_CODE).
  *     Unknown or unauthorized clients throw BadRequestException — no redirect (D5 safe-redirect).
- *   - redirect_uri must exactly match OAuthClient.redirect (D5 safe-redirect).
- *     Mismatch throws BadRequestException — no redirect.
+ *   - redirect_uri must match OAuthClient.redirect exactly (D5 safe-redirect); an http loopback
+ *     registration ignores only the port (RFC 8252 §7.3). Mismatch throws BadRequestException — no redirect.
  *
  * Session path:
  *   - accountId null → 302 to {frontend}/sign-in?continue=<authorizeUrl> (D2).
@@ -82,7 +85,8 @@ export class OAuthAuthorizeHandler {
     if (!/^https?:\/\//i.test(client.redirect)) {
       throw new BadRequestException('Registered redirect_uri must be an absolute http(s) URL.');
     }
-    if (client.redirect !== input.redirectUri) {
+    // Exact match, except an http loopback registration ignores only the port (RFC 8252 §7.3).
+    if (!oAuthRedirectUriMatches(client.redirect, input.redirectUri)) {
       throw new BadRequestException('redirect_uri does not match client configuration.');
     }
     // RFC 6749 §3.1.2 forbids fragments in redirect URIs. If the registered redirect

@@ -31,9 +31,15 @@ export const OAuthApplicationFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'tokenEndpointAuthMethod',
+    type: 'enum',
+    nullable: false,
+    enumOptions: ['NONE', 'CLIENT_SECRET_BASIC'],
+  },
+  {
     name: 'secret',
     type: 'password',
-    nullable: false,
+    nullable: true,
     maxLength: 255,
   },
   {

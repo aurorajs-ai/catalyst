@@ -25,7 +25,10 @@
     "RowId": "Row Id",
     "Secret": "Secreto",
     "SecretLeaveEmptyToKeep": "Déjalo vacío para mantener el secreto actual",
-    "Title": "Aplicaciones"
+    "Title": "Aplicaciones",
+    "TokenEndpointAuthMethod": "Método de autenticación del endpoint de token",
+    "TokenEndpointAuthMethod.NONE": "Ninguno (cliente público)",
+    "TokenEndpointAuthMethod.CLIENT_SECRET_BASIC": "Secreto de cliente (HTTP Basic)"
   },
   "authorization-code": {
     "AccountId": "AccountId",
@@ -56,7 +59,6 @@
     "GrantType": "Tipo de concesión",
     "GrantType.AUTHORIZATION_CODE": "Código de autorización",
     "GrantType.CLIENT_CREDENTIALS": "Credenciales de cliente",
-    "GrantType.PASSWORD": "Contraseña",
     "GrantType.REFRESH_TOKEN": "Token de actualización",
     "GrantType.UNKNOWN": "Desconocido",
     "IsActive": "Activo",

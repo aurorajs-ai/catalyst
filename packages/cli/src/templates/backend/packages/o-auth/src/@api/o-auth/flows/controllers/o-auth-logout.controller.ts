@@ -3,6 +3,7 @@ import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import {
   oAuthParseHubSessionCookie,
+  oAuthRedirectOriginMatches,
   oAuthResolveApplicationClientWithoutSecret,
 } from '@app/o-auth/shared/index.js';
 import { BadRequestException, Controller, Get, Query, Req, Res } from '@nestjs/common';
@@ -114,12 +115,10 @@ export class OAuthLogoutController {
     // (it receives no code/token), so constraining it to the SAME ORIGIN as the
     // registered redirect is a sound anti-open-redirect boundary.
     //
-    // Both URLs are now known to be absolute http(s) (guards above passed), so
-    // new URL() is safe and will not throw a TypeError.
-    const registeredOrigin = new URL(registeredRedirect).origin;
-    const requestedOrigin = new URL(postLogoutRedirectUri).origin;
-
-    if (registeredOrigin !== requestedOrigin) {
+    // Both URLs are now known to be absolute http(s) (guards above passed). An http loopback
+    // registration ignores only the port (RFC 8252 §7.3): a worktree SPA on 4200+N shares the
+    // registration made for :4200.
+    if (!oAuthRedirectOriginMatches(registeredRedirect, postLogoutRedirectUri)) {
       throw new BadRequestException(
         'post_logout_redirect_uri origin does not match client configuration (anti-open-redirect).',
       );
