@@ -35,7 +35,7 @@
 
 ## 5. Ports (`@bridges/automation/rules-engine/ports`)
 
-- [ ] 5.1 Write the registrar and evaluator ports, the declaration, action-context, destination-snapshot and evaluation-result DTOs and the two tokens of design D4, the `ports/` barrel and the module barrel exporting ports only (HR-BARRELS-002); verify `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json` compiles
+- [x] 5.1 Write the registrar and evaluator ports, the declaration, action-context, destination-snapshot and evaluation-result DTOs and the two tokens of design D4, the `ports/` barrel and the module barrel exporting ports only (HR-BARRELS-002); verify `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json` compiles
 
 ## 6. Engine core (`@app/automation/shared`)
 
