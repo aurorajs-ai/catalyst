@@ -1,0 +1,153 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:364ac5cccce9b665082cf4228e36ad198d47ce21",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:99c0f9883ed0d3bf881705b69f66f4fa93fca70d",
+      "path": "backend/src/@app/automation/rules-engine-field/application/create/automation-create-rules-engine-field.handler.ts"
+    },
+    {
+      "integrity": "sha1:abe3e438659fc9219523d4815bf5fc7a5826a853",
+      "path": "backend/src/@app/automation/rules-engine-field/application/create/automation-create-rules-engine-field.service.ts"
+    },
+    {
+      "integrity": "sha1:8313c2ab66deddea8c5f9271c9358a32cc5ea3c2",
+      "path": "backend/src/@app/automation/rules-engine-field/application/find/automation-find-rules-engine-field-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:d5cf7ddbce271ea05cd926f5e7d03a5dd62b676a",
+      "path": "backend/src/@app/automation/rules-engine-field/application/find/automation-find-rules-engine-field-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:fca486d2e8089e932a0fefec40889182b855e3df",
+      "path": "backend/src/@app/automation/rules-engine-field/application/find/automation-find-rules-engine-field.handler.ts"
+    },
+    {
+      "integrity": "sha1:750708028f38fd70910eef026412f2b37f6bcc13",
+      "path": "backend/src/@app/automation/rules-engine-field/application/find/automation-find-rules-engine-field.service.ts"
+    },
+    {
+      "integrity": "sha1:d9eba1e4dc73df1502d57b059ea9410330caaf65",
+      "path": "backend/src/@app/automation/rules-engine-field/application/get/automation-get-rules-engine-fields.handler.ts"
+    },
+    {
+      "integrity": "sha1:1e0fdfb4bf3020fa5e03dd1534b1f9291989fe0a",
+      "path": "backend/src/@app/automation/rules-engine-field/application/get/automation-get-rules-engine-fields.service.ts"
+    },
+    {
+      "integrity": "sha1:ef181b90a5ce0360dda3c2ce71eddce33d076cdb",
+      "path": "backend/src/@app/automation/rules-engine-field/application/paginate/automation-paginate-rules-engine-fields.handler.ts"
+    },
+    {
+      "integrity": "sha1:91b01f69d0ba3f9213650a46b6bf9004ad90d2a1",
+      "path": "backend/src/@app/automation/rules-engine-field/application/paginate/automation-paginate-rules-engine-fields.service.ts"
+    },
+    {
+      "integrity": "sha1:87f54928266e4abd7eab3f60a8228aed76d299be",
+      "path": "backend/src/@app/automation/rules-engine-field/application/update/automation-update-rules-engine-field-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:3373cca59d39d79672044fb9dc2839a7393ca0cc",
+      "path": "backend/src/@app/automation/rules-engine-field/application/update/automation-update-rules-engine-field-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:89ec27cdea7861445c2880bd6aba806450413104",
+      "path": "backend/src/@app/automation/rules-engine-field/domain/automation-rules-engine-field.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:c36484de8befbe7db5c8aec3ca371d1f9f14d85b",
+      "path": "backend/src/@app/automation/rules-engine-field/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:0458acbabb02c8f5e2b508be6e78e623527e8311",
+      "path": "backend/src/@app/automation/rules-engine-field/index.ts"
+    },
+    {
+      "integrity": "sha1:16bfeafe777b1722e75a7bfe170a555445e58f82",
+      "path": "backend/src/@app/automation/rules-engine-field/infrastructure/drizzle/automation-drizzle-rules-engine-field.repository.ts"
+    },
+    {
+      "integrity": "sha1:811fa13485befe2a4bbef9d92a4e890babc095ec",
+      "path": "backend/src/@app/automation/rules-engine-field/infrastructure/drizzle/automation-drizzle-rules-engine-field.schema.ts"
+    },
+    {
+      "integrity": "sha1:97482fc050ea01a835516d31b37c22879fd13001",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:9c18bd8e36f17739a89531f782b585a6fd1e72ca",
+      "path": "backend/src/@api/automation/rules-engine-field/controllers/automation-find-rules-engine-field-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:415cefe563b12a708692cb2003cbcc057eee031e",
+      "path": "backend/src/@api/automation/rules-engine-field/controllers/automation-find-rules-engine-field.controller.ts"
+    },
+    {
+      "integrity": "sha1:fe2913e077cf33b132e9815da066b24dc1777d96",
+      "path": "backend/src/@api/automation/rules-engine-field/controllers/automation-get-rules-engine-fields.controller.ts"
+    },
+    {
+      "integrity": "sha1:76956e1e6a0449f38dd4213030b29eb6443a1e2c",
+      "path": "backend/src/@api/automation/rules-engine-field/controllers/automation-paginate-rules-engine-fields.controller.ts"
+    },
+    {
+      "integrity": "sha1:f90ccef0c0f9cb8f3f7048e56d990686a4693b92",
+      "path": "backend/src/@api/automation/rules-engine-field/controllers/automation-update-rules-engine-field-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8792903d0e8a56187d8607f3bb6f1325bc2e5cc3",
+      "path": "backend/src/@api/automation/rules-engine-field/dto/automation-rules-engine-field.dto.ts"
+    },
+    {
+      "integrity": "sha1:eb18013ce6af05c3593b88a73283f50f41db91ba",
+      "path": "backend/src/@api/automation/rules-engine-field/dto/automation-update-rules-engine-field-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:969981e018fc300bb4c467806687823bfbdfe1cc",
+      "path": "backend/src/@api/automation/rules-engine-field/dto/automation-update-rules-engine-fields.dto.ts"
+    },
+    {
+      "integrity": "sha1:f77c168b1814eb687394ea1bd91251a8c2f9cbd6",
+      "path": "backend/src/@api/automation/rules-engine-field/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:91096b3e624a13edb64f0a5ed183889e0f2c56c8",
+      "path": "backend/src/@api/automation/rules-engine-field/graphql/automation-rules-engine-field.graphql"
+    },
+    {
+      "integrity": "sha1:0cd6260325da5ba6df6a06ff65b7d406d18bdf1c",
+      "path": "backend/src/@api/automation/rules-engine-field/index.ts"
+    },
+    {
+      "integrity": "sha1:7e9f61060e41de811f930a9401f20299102ea39d",
+      "path": "backend/src/@api/automation/rules-engine-field/resolvers/automation-find-rules-engine-field-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:eedccdf843c066608082904d6b456508cb232d0b",
+      "path": "backend/src/@api/automation/rules-engine-field/resolvers/automation-find-rules-engine-field.resolver.ts"
+    },
+    {
+      "integrity": "sha1:65c9cd999db31042c7856f996032533e78baca70",
+      "path": "backend/src/@api/automation/rules-engine-field/resolvers/automation-get-rules-engine-fields.resolver.ts"
+    },
+    {
+      "integrity": "sha1:99ad985049715734d7e3b0a959664613355a7eb0",
+      "path": "backend/src/@api/automation/rules-engine-field/resolvers/automation-paginate-rules-engine-fields.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8585d67708f14ffb638a9dfe138715457211ce2e",
+      "path": "backend/src/@api/automation/rules-engine-field/resolvers/automation-update-rules-engine-field-by-id.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

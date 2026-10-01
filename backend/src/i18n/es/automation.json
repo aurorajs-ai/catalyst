@@ -10,6 +10,10 @@
     "stateMachineTransitionForbidden": "Ninguno de tus roles está autorizado para ejecutar esta transición.",
     "stateMachineAutomaticTransitionNotFound": "No existe ninguna transición automática del estado \"{fromStateName}\" al estado \"{toStateName}\" para \"{entityType}\".",
     "stateMachineManualTransitionNotFound": "No existe ninguna transición manual del estado \"{fromStateName}\" al estado \"{toStateName}\" para \"{entityType}\".",
-    "stateMachineTransitionStateForeign": "El estado \"{stateId}\" no pertenece a la máquina de esta transición."
+    "stateMachineTransitionStateForeign": "El estado \"{stateId}\" no pertenece a la máquina de esta transición.",
+    "rulesEngineConditionFieldForeign": "El campo \"{fieldId}\" no pertenece a la entidad de esta regla.",
+    "rulesEngineConditionValueRequired": "El operador \"{operatorCode}\" requiere un valor.",
+    "rulesEngineConditionValueForbidden": "El operador \"{operatorCode}\" no admite valor.",
+    "rulesEngineActionTypeForeign": "El tipo de acción \"{actionTypeId}\" no pertenece a la entidad de esta regla."
   }
 }

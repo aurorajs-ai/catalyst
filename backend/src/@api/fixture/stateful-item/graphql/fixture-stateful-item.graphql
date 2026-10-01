@@ -15,6 +15,10 @@ type FixtureStatefulItem {
   """
   code: GraphQLString!
   """
+  Free value set by the client that the rules engine fixture reads as a destination code (`RECORD_DESTINATIONS` by field `CHANNEL`). Absent on some items on purpose, to prove the `EXISTS` and `NOT_EXISTS` operators. Carries no business meaning.
+  """
+  channel: GraphQLString
+  """
   Current state of the item, a cross-BC relation to automation/state-machine-state. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
   """
   stateId: ID!
@@ -36,11 +40,13 @@ type FixtureStatefulItem {
 input FixtureCreateStatefulItemInput {
   id: ID!
   code: GraphQLString!
+  channel: GraphQLString
 }
 
 input FixtureUpdateStatefulItemByIdInput {
   id: ID!
   code: GraphQLString
+  channel: GraphQLString
 }
 
 """
@@ -55,6 +61,7 @@ input FixtureTransitionStatefulItemInput {
 input FixtureUpdateStatefulItemsInput {
   id: ID
   code: GraphQLString
+  channel: GraphQLString
 }
 type Query {
   fixtureFindStatefulItem(

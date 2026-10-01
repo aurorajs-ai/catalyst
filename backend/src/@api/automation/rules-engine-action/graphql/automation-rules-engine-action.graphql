@@ -1,0 +1,102 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-action.aurora.yaml
+
+type AutomationRulesEngineAction {
+  """
+  Unique identifier for the action. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all action records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the rule this action belongs to. Fixed at creation (createOnly): the action type check compares against the rule's entity, so the rule cannot change underneath it.
+  """
+  ruleId: ID!
+  rule: AutomationRulesEngineRule
+  """
+  Foreign key to the action type that runs. It must belong to the same entity as the action's rule; the create and update-by-id handlers reject an action type of another entity.
+  """
+  actionTypeId: ID!
+  actionType: AutomationRulesEngineActionType
+  """
+  Opaque, action-owned configuration (for example the stateCode of MOVE_TO_STATE or the destination code of a mail action). The rules engine stores it and hands it to the action handler exactly as sent, without reading, validating or migrating its content; a bad parameter fails its own action at evaluation and the result says why. This is NOT the "foreign aggregate ids in jsonb" case the schema rule warns about: it holds codes (a state code, a destination code, a field code), never foreign aggregate ids, because the engine never interprets it. NULL means the action takes no parameters.
+  """
+  parameters: JSON
+  """
+  Execution order of the action among the actions of its rule. Ascending; ties run by creation order (rowId).
+  """
+  sort: GraphQLInt!
+  """
+  Timestamp when the action was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineActionInput {
+  id: ID!
+  ruleId: ID!
+  actionTypeId: ID!
+  parameters: JSON
+  sort: GraphQLInt!
+}
+
+input AutomationUpdateRulesEngineActionByIdInput {
+  id: ID!
+  actionTypeId: ID
+  parameters: JSON
+  sort: GraphQLInt
+}
+
+input AutomationUpdateRulesEngineActionsInput {
+  id: ID
+  actionTypeId: ID
+  parameters: JSON
+  sort: GraphQLInt
+}
+type Query {
+  automationFindRulesEngineAction(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineAction
+
+  automationFindRulesEngineActionById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineAction
+
+  automationGetRulesEngineActions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineAction]!
+
+  automationPaginateRulesEngineActions(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateRulesEngineAction(
+    payload: AutomationCreateRulesEngineActionInput!
+  ): AutomationRulesEngineAction
+
+  automationUpdateRulesEngineActionById(
+    payload: AutomationUpdateRulesEngineActionByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineAction
+
+  automationDeleteRulesEngineActionById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineAction
+}

@@ -1,0 +1,26 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-action-type.aurora.yaml
+ */
+import { AutomationRulesEngineActionType } from '@api/graphql.js';
+import { AutomationFindRulesEngineActionTypeByIdHandler } from '@app/automation/rules-engine-action-type/index.js';
+import { Auth } from '@aurora/decorators/index.js';
+import { QueryStatement, Timezone } from '@aurorajs.dev/core-back';
+import { Args, Query, Resolver } from '@nestjs/graphql';
+
+@Resolver()
+@Auth('automation.rulesEngineActionType.get')
+export class AutomationFindRulesEngineActionTypeByIdResolver {
+  constructor(private readonly handler: AutomationFindRulesEngineActionTypeByIdHandler) {}
+
+  @Query('automationFindRulesEngineActionTypeById')
+  async main(
+    @Args('id') id: string,
+    @Args('constraint') constraint?: QueryStatement,
+    @Timezone() timezone?: string,
+  ): Promise<AutomationRulesEngineActionType> {
+    return await this.handler.main(id, constraint, {
+      timezone,
+    });
+  }
+}

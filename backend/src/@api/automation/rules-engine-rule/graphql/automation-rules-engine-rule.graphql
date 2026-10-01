@@ -1,0 +1,109 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-rule.aurora.yaml
+
+type AutomationRulesEngineRule {
+  """
+  Unique identifier for the rule. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all rule records.
+  """
+  rowId: GraphQLInt!
+  """
+  Foreign key to the rules-engine entity this rule evaluates. Fixed at creation (createOnly): moving a rule to another entity would leave its conditions and actions pointing at the old entity's catalog.
+  """
+  entityId: ID!
+  entity: AutomationRulesEngineEntity
+  """
+  Human-readable name of the rule shown in the admin screens and in the evaluation result.
+  """
+  name: GraphQLString!
+  """
+  Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it.
+  """
+  priority: GraphQLInt!
+  """
+  False takes the rule out of every evaluation: it is neither evaluated nor reported. Lets the client switch a rule off without deleting its conditions and actions.
+  """
+  isActive: GraphQLBoolean!
+  """
+  One-to-many navigation to the conditions of the rule, edited from the rule's own detail screen. The rule matches when every condition holds; a rule with no conditions always matches.
+  """
+  conditions: [AutomationRulesEngineCondition]
+  """
+  One-to-many navigation to the actions of the rule, edited from the rule's own detail screen. When the rule matches, its actions run one at a time by ascending sort, then creation order.
+  """
+  actions: [AutomationRulesEngineAction]
+  """
+  Timestamp when the rule was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineRuleInput {
+  id: ID!
+  entityId: ID!
+  name: GraphQLString!
+  priority: GraphQLInt!
+  isActive: GraphQLBoolean!
+}
+
+input AutomationUpdateRulesEngineRuleByIdInput {
+  id: ID!
+  name: GraphQLString
+  priority: GraphQLInt
+  isActive: GraphQLBoolean
+}
+
+input AutomationUpdateRulesEngineRulesInput {
+  id: ID
+  name: GraphQLString
+  priority: GraphQLInt
+  isActive: GraphQLBoolean
+}
+type Query {
+  automationFindRulesEngineRule(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineRule
+
+  automationFindRulesEngineRuleById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineRule
+
+  automationGetRulesEngineRules(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineRule]!
+
+  automationPaginateRulesEngineRules(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateRulesEngineRule(
+    payload: AutomationCreateRulesEngineRuleInput!
+  ): AutomationRulesEngineRule
+
+  automationUpdateRulesEngineRuleById(
+    payload: AutomationUpdateRulesEngineRuleByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineRule
+
+  automationDeleteRulesEngineRuleById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineRule
+}

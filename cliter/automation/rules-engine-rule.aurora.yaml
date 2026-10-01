@@ -1,0 +1,116 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: rules-engine-rule
+moduleNames: rules-engine-rules
+aggregateName: AutomationRulesEngineRule
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  gender: feminine
+  outlineIcon: lucideScale
+  solidIcon: lucideScale
+  displayField: name
+description: |
+  Module for the rules of the rules engine. A rule belongs to one entity and holds conditions and actions: when every condition holds, its actions run. Rules are evaluated one at a time in ascending priority (ties by creation order), so an earlier rule's actions are visible to the later ones. A rule with no conditions always matches; an inactive rule is neither evaluated nor reported. OR is expressed as two rules. Deleting a rule deletes its conditions and actions in the same transaction. Bulk writes are excluded so no path bypasses the handlers.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the rule. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all rule records.
+  - name: entityId
+    type: id
+    nullable: false
+    createOnly: true
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationRulesEngineEntity
+      modulePath: automation/rules-engine-entity
+      key: id
+      field: entity
+    description: |
+      Foreign key to the rules-engine entity this rule evaluates. Fixed at creation (createOnly): moving a rule to another entity would leave its conditions and actions pointing at the old entity's catalog.
+    widget:
+      type: select
+  - name: name
+    type: varchar
+    maxLength: 128
+    nullable: false
+    description: |
+      Human-readable name of the rule shown in the admin screens and in the evaluation result.
+  - name: priority
+    type: int
+    unsigned: true
+    nullable: false
+    description: |
+      Evaluation order of the rule among the rules of its entity. Ascending: the lowest number runs first, and ties run by creation order (rowId). The order is semantic, not cosmetic: a rule sees the effects of the actions of the rules before it.
+  - name: isActive
+    type: boolean
+    nullable: false
+    defaultValue: true
+    description: |
+      False takes the rule out of every evaluation: it is neither evaluated nor reported. Lets the client switch a rule off without deleting its conditions and actions.
+  - name: conditions
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: condition
+      aggregateName: AutomationRulesEngineCondition
+      modulePath: automation/rules-engine-condition
+      key: ruleId
+      avoidConstraint: true
+    widget:
+      type: grid-elements-manager
+    description: |
+      One-to-many navigation to the conditions of the rule, edited from the rule's own detail screen. The rule matches when every condition holds; a rule with no conditions always matches.
+  - name: actions
+    type: relationship
+    nullable: true
+    relationship:
+      type: one-to-many
+      singularName: action
+      aggregateName: AutomationRulesEngineAction
+      modulePath: automation/rules-engine-action
+      key: ruleId
+      avoidConstraint: true
+    widget:
+      type: grid-elements-manager
+    description: |
+      One-to-many navigation to the actions of the rule, edited from the rule's own detail screen. When the rule matches, its actions run one at a time by ascending sort, then creation order.
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp when the rule was created. Automatically set by the system. Part of the audit trail.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+excludedOperations:
+  - count
+  - createBatch
+  - delete
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - upsert

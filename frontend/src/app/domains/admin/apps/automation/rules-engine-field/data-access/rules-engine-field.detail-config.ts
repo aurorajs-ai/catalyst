@@ -1,0 +1,11 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-field.aurora.yaml
+ */
+import { findByIdQuery, updateByIdMutation } from './rules-engine-field.graphql';
+
+export const RULES_ENGINE_FIELD_DETAIL_CONFIG = {
+  queryObject: findByIdQuery,
+  objectKey: 'object',
+  mutationUpdateObject: updateByIdMutation,
+} as const;
