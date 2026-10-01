@@ -9,6 +9,7 @@ import type { Mock } from 'vitest';
 import { OAuthHubSessionService } from './o-auth-hub-session.service.js';
 
 const STUB_ACCOUNT_ID = 'account-uuid-1234';
+const STUB_SESSION_ID = 'session-uuid-5678';
 const STUB_TOKEN = 'eyJhbGciOiJSUzI1NiJ9.stub';
 
 describe('OAuthHubSessionService', () => {
@@ -22,8 +23,12 @@ describe('OAuthHubSessionService', () => {
   const buildModule = async (): Promise<void> => {
     hubSessionManager = {
       signHubSession: vi.fn().mockReturnValue(STUB_TOKEN),
-      verifyHubSession: vi.fn().mockReturnValue(STUB_ACCOUNT_ID),
-      verifyAccessToken: vi.fn().mockReturnValue(STUB_ACCOUNT_ID),
+      verifyHubSession: vi
+        .fn()
+        .mockReturnValue({ sessionId: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID }),
+      verifyAccessToken: vi
+        .fn()
+        .mockReturnValue({ jti: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID, actorId: null }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -57,27 +62,30 @@ describe('OAuthHubSessionService', () => {
 
   describe('signHubSession', () => {
     it('delegates to hubSessionManager.signHubSession and returns the token', () => {
-      const token = service.signHubSession(STUB_ACCOUNT_ID);
+      const token = service.signHubSession(STUB_SESSION_ID, STUB_ACCOUNT_ID);
 
-      expect(hubSessionManager.signHubSession).toHaveBeenCalledWith(STUB_ACCOUNT_ID);
+      expect(hubSessionManager.signHubSession).toHaveBeenCalledWith(
+        STUB_SESSION_ID,
+        STUB_ACCOUNT_ID,
+      );
       expect(token).toBe(STUB_TOKEN);
     });
   });
 
   describe('verifyHubSession', () => {
-    it('returns accountId when the hub session manager returns a non-null value', () => {
-      const accountId = service.verifyHubSession(STUB_TOKEN);
+    it('returns session and account ids when the hub session manager returns a non-null value', () => {
+      const verified = service.verifyHubSession(STUB_TOKEN);
 
-      expect(accountId).toBe(STUB_ACCOUNT_ID);
+      expect(verified).toEqual({ sessionId: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID });
       expect(hubSessionManager.verifyHubSession).toHaveBeenCalledWith(STUB_TOKEN);
     });
 
     it('returns null when the hub session manager returns null (invalid/expired token)', () => {
       hubSessionManager.verifyHubSession.mockReturnValueOnce(null);
 
-      const accountId = service.verifyHubSession(STUB_TOKEN);
+      const verified = service.verifyHubSession(STUB_TOKEN);
 
-      expect(accountId).toBeNull();
+      expect(verified).toBeNull();
     });
   });
 
@@ -86,7 +94,7 @@ describe('OAuthHubSessionService', () => {
       const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
-      service.createSessionCookie(mockRes, STUB_ACCOUNT_ID);
+      service.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID);
 
       expect(hubSessionManager.signHubSession).toHaveBeenCalledTimes(1);
       expect(mockCookieFn).toHaveBeenCalledWith(
@@ -132,7 +140,7 @@ describe('OAuthHubSessionService', () => {
       const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
-      noneService.createSessionCookie(mockRes, STUB_ACCOUNT_ID);
+      noneService.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID);
 
       expect(mockCookieFn).toHaveBeenCalledWith(
         'hub_session',
@@ -175,7 +183,7 @@ describe('OAuthHubSessionService', () => {
       const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
-      nanGuardService.createSessionCookie(mockRes, STUB_ACCOUNT_ID);
+      nanGuardService.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID);
 
       expect(mockCookieFn).toHaveBeenCalledWith(
         'hub_session',
@@ -187,19 +195,20 @@ describe('OAuthHubSessionService', () => {
     });
   });
 
-  describe('session establishment — verifyAccessTokenAndGetAccountId', () => {
+  describe('session establishment — verifyAccessToken', () => {
     it('returns null when the access token is invalid', async () => {
       hubSessionManager.verifyAccessToken.mockReturnValueOnce(null);
 
-      const result = service.verifyAccessTokenAndGetAccountId('bad-token');
+      const result = service.verifyAccessToken('bad-token');
       expect(result).toBeNull();
     });
 
-    it('returns the accountId (aci claim) when the access token is valid', async () => {
-      hubSessionManager.verifyAccessToken.mockReturnValueOnce(STUB_ACCOUNT_ID);
+    it('returns jti, accountId and actorId when the access token is valid', async () => {
+      const verified = { jti: STUB_SESSION_ID, accountId: STUB_ACCOUNT_ID, actorId: null };
+      hubSessionManager.verifyAccessToken.mockReturnValueOnce(verified);
 
-      const result = service.verifyAccessTokenAndGetAccountId(STUB_TOKEN);
-      expect(result).toBe(STUB_ACCOUNT_ID);
+      const result = service.verifyAccessToken(STUB_TOKEN);
+      expect(result).toEqual(verified);
     });
   });
 });

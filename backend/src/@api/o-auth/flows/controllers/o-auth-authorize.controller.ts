@@ -51,7 +51,9 @@ export class OAuthAuthorizeController {
   ): Promise<void> {
     // Extract the hub_session cookie accountId (null if absent or invalid).
     const rawCookie = parseHubSessionCookie(req.headers['cookie']);
-    const accountId = rawCookie ? this.sessionService.verifyHubSession(rawCookie) : null;
+    const accountId = rawCookie
+      ? (this.sessionService.verifyHubSession(rawCookie)?.accountId ?? null)
+      : null;
 
     const result = await this.handler.main({
       clientId: clientId ?? '',

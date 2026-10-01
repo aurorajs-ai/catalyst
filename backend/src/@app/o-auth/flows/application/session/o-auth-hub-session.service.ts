@@ -52,16 +52,16 @@ export class OAuthHubSessionService {
     this.secure = this.sameSite === 'none' ? true : configuredSecure;
   }
 
-  signHubSession(accountId: string): string {
-    return this.hubSessionManager.signHubSession(accountId);
+  signHubSession(sessionId: string, accountId: string): string {
+    return this.hubSessionManager.signHubSession(sessionId, accountId);
   }
 
-  verifyHubSession(token: string): string | null {
+  verifyHubSession(token: string): { sessionId: string; accountId: string } | null {
     return this.hubSessionManager.verifyHubSession(token);
   }
 
-  createSessionCookie(res: Response, accountId: string): void {
-    const token = this.signHubSession(accountId);
+  createSessionCookie(res: Response, sessionId: string, accountId: string): void {
+    const token = this.signHubSession(sessionId, accountId);
     res.cookie(COOKIE_NAME, token, {
       httpOnly: true,
       secure: this.secure,
@@ -82,7 +82,9 @@ export class OAuthHubSessionService {
     });
   }
 
-  verifyAccessTokenAndGetAccountId(accessToken: string): string | null {
+  verifyAccessToken(
+    accessToken: string,
+  ): { jti: string; accountId: string; actorId: string | null } | null {
     return this.hubSessionManager.verifyAccessToken(accessToken);
   }
 }

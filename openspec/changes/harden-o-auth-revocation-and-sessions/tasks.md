@@ -17,8 +17,8 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 2. Shared issuer, header and claim set (signer)
 
-- [ ] 2.1 RED: `jwt-signer.adapter.spec.ts` — access token has exactly `sub, jti, client_id, aud, iss, iat, exp` (+ `act.sub` for impersonation), header `typ: at+jwt` and `kid` equal to the JWKS kid; hub_session has `sub, jti, iss, iat, exp`, header `typ: hub-session+jwt`, no `type` claim; verify the spec fails
-- [ ] 2.2 GREEN: export one issuer constant and one `kid` function from `@aurora/modules/authentication/domain`; reuse the `kid` function in `o-auth-get-jwks.handler.ts`; change `IJwtSigner.signAccess({ sub, jti, clientId, act? })` and `IHubSessionManager` (`signHubSession(sessionId, accountId)`, `verifyHubSession → { sessionId, accountId }`, `verifyAccessToken → { jti, accountId, actorId }`, both checking header `typ`); verify 2.1 and `o-auth-get-jwks.handler.spec.ts` pass
+- [x] 2.1 RED: `jwt-signer.adapter.spec.ts` — access token has exactly `sub, jti, client_id, aud, iss, iat, exp` (+ `act.sub` for impersonation), header `typ: at+jwt` and `kid` equal to the JWKS kid; hub_session has `sub, jti, iss, iat, exp`, header `typ: hub-session+jwt`, no `type` claim; verify the spec fails
+- [x] 2.2 GREEN: export one issuer constant and one `kid` function from `@aurora/modules/authentication/domain`; reuse the `kid` function in `o-auth-get-jwks.handler.ts`; change `IJwtSigner.signAccess({ sub, jti, clientId, act? })` and `IHubSessionManager` (`signHubSession(sessionId, accountId)`, `verifyHubSession → { sessionId, accountId }`, `verifyAccessToken → { jti, accountId, actorId }`, both checking header `typ`); verify 2.1 and `o-auth-get-jwks.handler.spec.ts` pass
 
 ## 3. Guard: per-request row check, RFC 6750 (AC #1, #3)
 

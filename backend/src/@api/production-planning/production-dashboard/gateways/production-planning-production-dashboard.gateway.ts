@@ -125,7 +125,9 @@ export class ProductionPlanningProductionDashboardGateway
   afterInit(server: ProductionDashboardServer): void {
     server.use((socket, next) => {
       const token = this.extractToken(socket);
-      const accountId = token ? this.hubSessionManager.verifyAccessToken(token) : null;
+      const accountId = token
+        ? (this.hubSessionManager.verifyAccessToken(token)?.accountId ?? null)
+        : null;
 
       if (!accountId) {
         this.logger.warn(`[${socket.id}] rejected: missing or invalid access token`);

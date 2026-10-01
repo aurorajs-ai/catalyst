@@ -92,7 +92,11 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
     it('accepts a valid token from handshake.auth.token: stores accountId and calls next with no argument', () => {
       const middleware = captureMiddleware();
       const socket = buildHandshakeSocket({ auth: { token: 'good-token' } });
-      hubSessionManager.verifyAccessToken.mockReturnValue('account-1');
+      hubSessionManager.verifyAccessToken.mockReturnValue({
+        jti: 'jti-1',
+        accountId: 'account-1',
+        actorId: null,
+      });
       const next = vi.fn();
 
       middleware(socket, next);
@@ -104,7 +108,11 @@ describe('ProductionPlanningProductionDashboardGateway', () => {
     it('accepts a valid token from the Authorization Bearer header fallback', () => {
       const middleware = captureMiddleware();
       const socket = buildHandshakeSocket({ headers: { authorization: 'Bearer header-token' } });
-      hubSessionManager.verifyAccessToken.mockReturnValue('account-2');
+      hubSessionManager.verifyAccessToken.mockReturnValue({
+        jti: 'jti-2',
+        accountId: 'account-2',
+        actorId: null,
+      });
       const next = vi.fn();
 
       middleware(socket, next);

@@ -26,7 +26,7 @@ import { OAuthSessionController, resolveAccessToken } from './o-auth-session.con
 describe('OAuthSessionController', () => {
   let controller: OAuthSessionController;
   let mockSessionService: Mocked<
-    Pick<OAuthHubSessionService, 'verifyAccessTokenAndGetAccountId' | 'createSessionCookie'>
+    Pick<OAuthHubSessionService, 'verifyAccessToken' | 'createSessionCookie'>
   >;
 
   const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'status' | 'send'>> => {
@@ -42,7 +42,7 @@ describe('OAuthSessionController', () => {
 
   beforeEach(() => {
     mockSessionService = {
-      verifyAccessTokenAndGetAccountId: vi.fn(),
+      verifyAccessToken: vi.fn(),
       createSessionCookie: vi.fn(),
     };
 
@@ -52,7 +52,11 @@ describe('OAuthSessionController', () => {
   });
 
   it('sets Cache-Control: no-store and Pragma: no-cache before the 204 response', () => {
-    mockSessionService.verifyAccessTokenAndGetAccountId.mockReturnValue('account-uuid');
+    mockSessionService.verifyAccessToken.mockReturnValue({
+      jti: 'jti-uuid',
+      accountId: 'account-uuid',
+      actorId: null,
+    });
 
     const res = makeRes();
 
@@ -69,7 +73,11 @@ describe('OAuthSessionController', () => {
   });
 
   it('sets Cache-Control: no-store and Pragma: no-cache when token is from the Authorization header', () => {
-    mockSessionService.verifyAccessTokenAndGetAccountId.mockReturnValue('account-uuid');
+    mockSessionService.verifyAccessToken.mockReturnValue({
+      jti: 'jti-uuid',
+      accountId: 'account-uuid',
+      actorId: null,
+    });
 
     const res = makeRes();
 
