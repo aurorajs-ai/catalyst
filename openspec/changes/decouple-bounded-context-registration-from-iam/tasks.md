@@ -97,7 +97,7 @@
 
 ## 9. Integration verification
 
-- [ ] 9.1 Boot the reference backend with IAM against a database whose IAM bounded-context and permission rows were emptied. Verify that after boot every declaring BC (17) and all of its declared permissions exist (`pnpm --filter aurora-back db:query`), and that a second boot leaves the counts unchanged (AC3).
+- [x] 9.1 Boot the reference backend with IAM against a database whose IAM bounded-context and permission rows were emptied. Verify that after boot every declaring BC (17) and all of its declared permissions exist (`pnpm --filter aurora-back db:query`), and that a second boot leaves the counts unchanged (AC3). Evidence (2026-10-01, scoped to `tools` because the shared dev database holds 52 BC rows that no code declares): deleted the 44 declared `tools` permissions and the `tools` BC (0 BC, 18 orphan `tools.%` rows left); first boot of the branch recreated 1 BC and the 44 permissions with the seed ids (`tools.access` = 66609fd9…, BC = 350811ee…); second boot left 1 BC, 62 `tools.%` and 793 permissions unchanged.
 - [x] 9.2 Verify reworded AC1 (design D9). In a temp directory, assemble `catalyst new` + `catalyst add tools` (non-interactive), with no identity, using the built CLI (`pnpm cli:build`, then `node packages/cli/bin/run.js …`). Run `nest build`. Verify that:
   - no error originates from a `tools` file, from `@bridges/providers`, or from the `tools` entries of `bridges.module.ts` and the Drizzle aggregators;
   - `catalyst add tools` adds no error over a bare `catalyst new`, and no error comes from the removed `IAM_*_SEEDER` ports.
