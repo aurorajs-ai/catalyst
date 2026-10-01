@@ -1,6 +1,7 @@
 export * from './aggregate-base.js';
 export * from './api.js';
 export * from './arr.js';
+export * from './bounded-context-declaration.js';
 export * from './crypt.js';
 export * from './date-time.js';
 export * from './encrypt.js';
