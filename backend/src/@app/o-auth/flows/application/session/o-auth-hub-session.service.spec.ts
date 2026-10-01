@@ -17,6 +17,7 @@ import { OAuthHubSessionService } from './o-auth-hub-session.service.js';
 const STUB_ACCOUNT_ID = 'account-uuid-1234';
 const STUB_SESSION_ID = 'session-uuid-5678';
 const STUB_TOKEN = 'eyJhbGciOiJSUzI1NiJ9.stub';
+const EXPIRES_AT = new Date('2030-01-01T08:00:00.000Z');
 
 describe('OAuthHubSessionService', () => {
   let service: OAuthHubSessionService;
@@ -87,11 +88,14 @@ describe('OAuthHubSessionService', () => {
 
   describe('signHubSession', () => {
     it('delegates to hubSessionManager.signHubSession and returns the token', () => {
-      const token = service.signHubSession(STUB_SESSION_ID, STUB_ACCOUNT_ID);
+      const expiresAt = new Date(Date.now() + 60_000);
+
+      const token = service.signHubSession(STUB_SESSION_ID, STUB_ACCOUNT_ID, expiresAt);
 
       expect(hubSessionManager.signHubSession).toHaveBeenCalledWith(
         STUB_SESSION_ID,
         STUB_ACCOUNT_ID,
+        expiresAt,
       );
       expect(token).toBe(STUB_TOKEN);
     });
@@ -115,13 +119,19 @@ describe('OAuthHubSessionService', () => {
   });
 
   describe('createSessionCookie', () => {
-    it('sets a hub_session cookie with httpOnly, secure, sameSite=lax, and correct maxAge', () => {
+    it('sets a hub_session cookie with httpOnly, secure, sameSite=lax, and the expiry of the session row', () => {
       const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
-      service.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID);
+      service.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID, EXPIRES_AT);
 
+      // The JWT `exp` is signed from the SAME instant as the cookie and the row: one lifetime.
       expect(hubSessionManager.signHubSession).toHaveBeenCalledTimes(1);
+      expect(hubSessionManager.signHubSession).toHaveBeenCalledWith(
+        STUB_SESSION_ID,
+        STUB_ACCOUNT_ID,
+        EXPIRES_AT,
+      );
       expect(mockCookieFn).toHaveBeenCalledWith(
         'hub_session',
         STUB_TOKEN,
@@ -131,7 +141,7 @@ describe('OAuthHubSessionService', () => {
           // With OAUTH_SESSION_COOKIE_SECURE=false and sameSite=lax, secure should be false.
           secure: false,
           sameSite: 'lax',
-          maxAge: 28800 * 1000,
+          expires: EXPIRES_AT,
           path: '/',
         }),
       );
@@ -165,7 +175,7 @@ describe('OAuthHubSessionService', () => {
       const mockCookieFn = vi.fn();
       const mockRes = { cookie: mockCookieFn } as unknown as Response;
 
-      noneService.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID);
+      noneService.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID, EXPIRES_AT);
 
       expect(mockCookieFn).toHaveBeenCalledWith(
         'hub_session',
@@ -181,8 +191,8 @@ describe('OAuthHubSessionService', () => {
   describe('TTL NaN guard', () => {
     it('falls back to the 28800-second default when OAUTH_SESSION_COOKIE_TTL is non-numeric', async () => {
       // A misconfigured env var like OAUTH_SESSION_COOKIE_TTL='abc' makes Number('abc') return NaN
-      // → maxAge: NaN → browser treats the cookie as a session cookie (no expiry).
-      // The NaN guard must fall back to DEFAULT_TTL_SECONDS (28800).
+      // → an invalid expiry for the row, the cookie and the JWT. The guard must fall back to
+      // DEFAULT_TTL_SECONDS (28800).
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           OAuthHubSessionService,
@@ -205,18 +215,12 @@ describe('OAuthHubSessionService', () => {
       }).compile();
 
       const nanGuardService = module.get(OAuthHubSessionService);
-      const mockCookieFn = vi.fn();
-      const mockRes = { cookie: mockCookieFn } as unknown as Response;
+      const before = Date.now();
 
-      nanGuardService.createSessionCookie(mockRes, STUB_SESSION_ID, STUB_ACCOUNT_ID);
+      const { expiresAt } = await nanGuardService.createSession(STUB_ACCOUNT_ID);
 
-      expect(mockCookieFn).toHaveBeenCalledWith(
-        'hub_session',
-        STUB_TOKEN,
-        expect.objectContaining({
-          maxAge: 28800 * 1000, // falls back to DEFAULT_TTL_SECONDS
-        }),
-      );
+      expect(expiresAt.getTime()).toBeGreaterThanOrEqual(before + 28800 * 1000);
+      expect(expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 28800 * 1000);
     });
   });
 
@@ -267,10 +271,10 @@ describe('OAuthHubSessionService', () => {
   });
 
   describe('createSession', () => {
-    it('inserts a live row with the TTL of the cookie and returns its id', async () => {
+    it('inserts a live row with the TTL of the cookie and returns its id and expiry', async () => {
       const before = Date.now();
 
-      const sessionId = await service.createSession(STUB_ACCOUNT_ID);
+      const { sessionId, expiresAt } = await service.createSession(STUB_ACCOUNT_ID);
 
       expect(createSession.main).toHaveBeenCalledTimes(1);
       const inserted = createSession.main.mock.calls[0][0];
@@ -280,9 +284,14 @@ describe('OAuthHubSessionService', () => {
         isRevoked: false,
       });
       expect(sessionId).toMatch(/^[0-9a-f-]{36}$/);
-      const expiresAt = new Date(inserted.expiresAt).getTime();
-      expect(expiresAt).toBeGreaterThanOrEqual(before + 28800 * 1000);
-      expect(expiresAt).toBeLessThanOrEqual(Date.now() + 28800 * 1000);
+      expect(expiresAt.getTime()).toBeGreaterThanOrEqual(before + 28800 * 1000);
+      expect(expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 28800 * 1000);
+    });
+
+    it('returns exactly the instant it stored in the row: the cookie and its JWT reuse it', async () => {
+      const { expiresAt } = await service.createSession(STUB_ACCOUNT_ID);
+
+      expect(createSession.main.mock.calls[0][0].expiresAt).toBe(expiresAt.toISOString());
     });
   });
 

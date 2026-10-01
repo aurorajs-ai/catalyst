@@ -12,6 +12,7 @@ import {
   type AccessTokenState,
   type AuthenticatedAccount,
 } from '../../../domain/ports/index.js';
+import { TOKEN_ISSUER } from '../../../domain/token-format.js';
 import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
 import { buildJwtAccountCacheKey } from '../cache-key.js';
 import { LocalProviderAdapter } from './local-provider.adapter.js';
@@ -102,6 +103,12 @@ describe('LocalProviderAdapter', () => {
     }).compile();
 
     adapter = module.get(LocalProviderAdapter);
+  });
+
+  describe('passport options', () => {
+    it('verifies tokens against the issuer the signer stamps (a past mismatch rejected every token)', () => {
+      expect(adapter.getPassportOptions().issuer).toBe(TOKEN_ISSUER);
+    });
   });
 
   describe('impersonatedBy propagation', () => {

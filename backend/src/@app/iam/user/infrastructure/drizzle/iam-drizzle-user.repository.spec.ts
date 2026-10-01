@@ -9,17 +9,21 @@ interface FakeDb {
   update: Mock;
   set: Mock;
   where: Mock;
+  returning: Mock;
 }
 
 /**
  * Fake of the Drizzle update chain. It exposes NO `select`/`transaction`: a read-then-write
  * implementation (lost update under concurrency) would throw here instead of passing.
  */
-const buildDb = (): FakeDb => {
+const buildDb = (returningRows: unknown[] = []): FakeDb => {
+  // `where` is both the end of `resetFailedLogins` (awaited) and the middle of
+  // `reserveLoginAttempt` (chained into `returning`): a thenable that also exposes `returning`.
   const db: FakeDb = {
     update: vi.fn(() => db),
     set: vi.fn(() => db),
-    where: vi.fn().mockResolvedValue(undefined),
+    where: vi.fn(() => Object.assign(Promise.resolve(undefined), { returning: db.returning })),
+    returning: vi.fn().mockResolvedValue(returningRows),
   };
   return db;
 };
@@ -31,23 +35,24 @@ const buildRepository = (db: FakeDb): IamDrizzleUserRepository =>
   new IamDrizzleUserRepository(db as never, {} as never, {} as never);
 
 describe('IamDrizzleUserRepository', () => {
-  describe('recordFailedLogin', () => {
+  describe('reserveLoginAttempt', () => {
     it('is ONE atomic statement: the increment, the lock and the counter reset are computed in the database', async () => {
-      const db = buildDb();
+      const db = buildDb([{ id: USER_ID }]);
 
-      await buildRepository(db).recordFailedLogin(USER_ID, 5, 900);
+      await buildRepository(db).reserveLoginAttempt(USER_ID, 5, 900);
 
       expect(db.update).toHaveBeenCalledTimes(1);
       expect(db.set).toHaveBeenCalledTimes(1);
       expect(db.where).toHaveBeenCalledTimes(1);
+      expect(db.returning).toHaveBeenCalledTimes(1);
       const assignments = db.set.mock.calls[0][0] as { failedLoginAttempts: SQL; lockedUntil: SQL };
       expect(Object.keys(assignments).sort()).toEqual(['failedLoginAttempts', 'lockedUntil']);
     });
 
     it('increments, and at the limit resets the counter to 0 instead of storing the limit', async () => {
-      const db = buildDb();
+      const db = buildDb([{ id: USER_ID }]);
 
-      await buildRepository(db).recordFailedLogin(USER_ID, 5, 900);
+      await buildRepository(db).reserveLoginAttempt(USER_ID, 5, 900);
 
       const { failedLoginAttempts } = db.set.mock.calls[0][0] as { failedLoginAttempts: SQL };
       const { sql, params } = render(failedLoginAttempts);
@@ -57,9 +62,9 @@ describe('IamDrizzleUserRepository', () => {
     });
 
     it('at the limit sets lockedUntil = now + lock seconds, otherwise keeps it', async () => {
-      const db = buildDb();
+      const db = buildDb([{ id: USER_ID }]);
 
-      await buildRepository(db).recordFailedLogin(USER_ID, 5, 900);
+      await buildRepository(db).reserveLoginAttempt(USER_ID, 5, 900);
 
       const { lockedUntil } = db.set.mock.calls[0][0] as { lockedUntil: SQL };
       const { sql, params } = render(lockedUntil);
@@ -69,14 +74,25 @@ describe('IamDrizzleUserRepository', () => {
       expect(params).toEqual([5, 900]);
     });
 
-    it('targets only the given user', async () => {
-      const db = buildDb();
+    it('matches only the given user while it is NOT locked, evaluated by the database clock', async () => {
+      const db = buildDb([{ id: USER_ID }]);
 
-      await buildRepository(db).recordFailedLogin(USER_ID, 5, 900);
+      await buildRepository(db).reserveLoginAttempt(USER_ID, 5, 900);
 
       const { sql, params } = render(db.where.mock.calls[0][0] as SQL);
       expect(sql).toContain('"id" = $1');
+      expect(sql).toContain('"locked_until" is null');
+      expect(sql).toContain('"locked_until" <= now()');
       expect(params).toEqual([USER_ID]);
+    });
+
+    it('returns true when the row was reserved and false when the lock filter matched nothing', async () => {
+      await expect(
+        buildRepository(buildDb([{ id: USER_ID }])).reserveLoginAttempt(USER_ID, 5, 900),
+      ).resolves.toBe(true);
+      await expect(buildRepository(buildDb([])).reserveLoginAttempt(USER_ID, 5, 900)).resolves.toBe(
+        false,
+      );
     });
   });
 

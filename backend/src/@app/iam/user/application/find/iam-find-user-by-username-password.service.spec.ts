@@ -1,6 +1,8 @@
 // Verification contract (design D6): exactly one asynchronous `bcrypt.compare` on EVERY path
 // (unknown, inactive, locked, wrong, right), against a dummy hash of the stored cost whenever the
-// outcome is already decided; failures on an unlocked user are counted, success clears them.
+// outcome is already decided. Every attempt on an unlocked user is RESERVED atomically in the
+// database BEFORE the comparison (so concurrent guesses cannot all see an unlocked account);
+// success clears the counter, a failed reservation means locked.
 // Lookup is the Aurora Query DSL: `where.account.username` filters the PARENT (user) by the child
 // (account) via EXISTS, `relations.account: true` loads the child so `user.account.isActive` is
 // readable — two separate DSL blocks by design (D3a).
@@ -49,14 +51,14 @@ const buildUser = (
 
 describe('IamFindUserByUsernamePasswordService', () => {
   let service: IamFindUserByUsernamePasswordService;
-  let repository: { find: Mock; recordFailedLogin: Mock; resetFailedLogins: Mock };
+  let repository: { find: Mock; reserveLoginAttempt: Mock; resetFailedLogins: Mock };
   const compare = bcrypt.compare as unknown as Mock;
   const compareSync = bcrypt.compareSync as unknown as Mock;
 
   const buildService = async (env: Record<string, string | number> = {}): Promise<void> => {
     repository = {
       find: vi.fn(),
-      recordFailedLogin: vi.fn().mockResolvedValue(undefined),
+      reserveLoginAttempt: vi.fn().mockResolvedValue(true),
       resetFailedLogins: vi.fn().mockResolvedValue(undefined),
     };
     const config = {
@@ -210,14 +212,17 @@ describe('IamFindUserByUsernamePasswordService', () => {
   });
 
   describe('lockout (design D6)', () => {
-    it('records a failure on an unlocked active user whose password is wrong, with the env limits', async () => {
+    it('reserves the attempt with the env limits BEFORE comparing the password', async () => {
       await buildService({ OAUTH_LOGIN_MAX_ATTEMPTS: 3, OAUTH_LOGIN_LOCK_SECONDS: 60 });
       repository.find.mockResolvedValue(buildUser());
 
       await service.main(KNOWN_USERNAME, 'wrong-password');
 
-      expect(repository.recordFailedLogin).toHaveBeenCalledTimes(1);
-      expect(repository.recordFailedLogin).toHaveBeenCalledWith('u1', 3, 60);
+      expect(repository.reserveLoginAttempt).toHaveBeenCalledTimes(1);
+      expect(repository.reserveLoginAttempt).toHaveBeenCalledWith('u1', 3, 60);
+      expect(repository.reserveLoginAttempt.mock.invocationCallOrder[0]).toBeLessThan(
+        compare.mock.invocationCallOrder[0],
+      );
     });
 
     it('uses 5 attempts and 900 seconds by default', async () => {
@@ -225,38 +230,50 @@ describe('IamFindUserByUsernamePasswordService', () => {
 
       await service.main(KNOWN_USERNAME, 'wrong-password');
 
-      expect(repository.recordFailedLogin).toHaveBeenCalledWith('u1', 5, 900);
+      expect(repository.reserveLoginAttempt).toHaveBeenCalledWith('u1', 5, 900);
     });
 
-    it('records nothing for an unknown user or an inactive account', async () => {
+    it('reserves nothing for an unknown user or an inactive account', async () => {
       repository.find.mockResolvedValue(null);
       await service.main('does-not-exist', 'x');
       repository.find.mockResolvedValue(buildUser({ isActive: false }));
       await service.main(KNOWN_USERNAME, 'x');
 
-      expect(repository.recordFailedLogin).not.toHaveBeenCalled();
+      expect(repository.reserveLoginAttempt).not.toHaveBeenCalled();
     });
 
-    it('locked + correct password: null, counter untouched, nothing reset', async () => {
+    it('reservation refused (concurrent failures locked it): null with the RIGHT password, dummy hash compared', async () => {
+      // The earlier read still says "unlocked": only the atomic reservation knows better.
+      repository.find.mockResolvedValue(buildUser());
+      repository.reserveLoginAttempt.mockResolvedValue(false);
+
+      await expect(service.main(KNOWN_USERNAME, KNOWN_PASSWORD)).resolves.toBeNull();
+
+      expect(compare).toHaveBeenCalledTimes(1);
+      expect(compare).toHaveBeenCalledWith(KNOWN_PASSWORD, DUMMY_HASH);
+      expect(repository.resetFailedLogins).not.toHaveBeenCalled();
+    });
+
+    it('locked by the read + correct password: null, no reservation, nothing reset', async () => {
       repository.find.mockResolvedValue(
         buildUser({ lockedUntil: FUTURE(), failedLoginAttempts: 2 }),
       );
 
       await expect(service.main(KNOWN_USERNAME, KNOWN_PASSWORD)).resolves.toBeNull();
 
-      expect(repository.recordFailedLogin).not.toHaveBeenCalled();
+      expect(repository.reserveLoginAttempt).not.toHaveBeenCalled();
       expect(repository.resetFailedLogins).not.toHaveBeenCalled();
     });
 
-    it('locked + wrong password: null, counter untouched', async () => {
-      repository.find.mockResolvedValue(buildUser({ lockedUntil: FUTURE() }));
+    it('wrong password after a granted reservation: null and the counter is left as reserved', async () => {
+      repository.find.mockResolvedValue(buildUser());
 
       await expect(service.main(KNOWN_USERNAME, 'wrong-password')).resolves.toBeNull();
 
-      expect(repository.recordFailedLogin).not.toHaveBeenCalled();
+      expect(repository.resetFailedLogins).not.toHaveBeenCalled();
     });
 
-    it('success resets a non-zero counter', async () => {
+    it('success resets the counter the reservation incremented', async () => {
       const user = buildUser({ failedLoginAttempts: 3 });
       repository.find.mockResolvedValue(user);
 
@@ -271,16 +288,16 @@ describe('IamFindUserByUsernamePasswordService', () => {
 
       await expect(service.main(KNOWN_USERNAME, KNOWN_PASSWORD)).resolves.toBe(user);
 
+      expect(repository.reserveLoginAttempt).toHaveBeenCalledTimes(1);
       expect(repository.resetFailedLogins).toHaveBeenCalledWith('u1');
     });
 
-    it('success with clean counters writes nothing', async () => {
+    it('success with clean read counters still resets: the reservation incremented the row', async () => {
       repository.find.mockResolvedValue(buildUser());
 
       await service.main(KNOWN_USERNAME, KNOWN_PASSWORD);
 
-      expect(repository.resetFailedLogins).not.toHaveBeenCalled();
-      expect(repository.recordFailedLogin).not.toHaveBeenCalled();
+      expect(repository.resetFailedLogins).toHaveBeenCalledWith('u1');
     });
   });
 });

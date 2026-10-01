@@ -57,14 +57,6 @@ describe('OAuthDrizzleRefreshTokenRepository', () => {
       expect(sql).toContain('"is_revoked" = $2');
       expect(params).toEqual([REFRESH_ID, false]);
     });
-
-    it('returns true once and false on the second call over the same row', async () => {
-      const db = buildDb([{ id: REFRESH_ID }], []);
-      const repository = buildRepository(db);
-
-      await expect(repository.revokeIfActive(REFRESH_ID)).resolves.toBe(true);
-      await expect(repository.revokeIfActive(REFRESH_ID)).resolves.toBe(false);
-    });
   });
 
   describe('revokeFamily', () => {

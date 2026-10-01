@@ -13,8 +13,6 @@ import {
   TOKEN_ISSUER,
 } from '../../../domain/token-format.js';
 
-const DEFAULT_SESSION_TTL_SECONDS = 28800; // 8 hours
-
 const DEFAULT_PRIVATE_KEY_PATH = './.keys/oauth-private.key';
 const DEFAULT_ACCESS_TTL_SECONDS = 3600;
 const DEFAULT_REFRESH_TTL_SECONDS = 2592000;
@@ -61,7 +59,6 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
   private readonly jwtService: JwtService | null;
   private readonly accessTtlSeconds: number;
   private readonly refreshTtlSeconds: number;
-  private readonly sessionTtlSeconds: number;
   private readonly impersonationTtlSeconds: number;
   private readonly keyId: string;
 
@@ -76,7 +73,6 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
       this.jwtService = null;
       this.accessTtlSeconds = DEFAULT_ACCESS_TTL_SECONDS;
       this.refreshTtlSeconds = DEFAULT_REFRESH_TTL_SECONDS;
-      this.sessionTtlSeconds = DEFAULT_SESSION_TTL_SECONDS;
       this.impersonationTtlSeconds = DEFAULT_IMPERSONATION_TTL_SECONDS;
       this.keyId = '';
       return;
@@ -103,9 +99,6 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     );
     this.refreshTtlSeconds = Number(
       configService.get<string | number>('JWT_REFRESH_TTL_SECONDS', DEFAULT_REFRESH_TTL_SECONDS),
-    );
-    this.sessionTtlSeconds = Number(
-      configService.get<string | number>('OAUTH_SESSION_COOKIE_TTL', DEFAULT_SESSION_TTL_SECONDS),
     );
     this.impersonationTtlSeconds = parseImpersonationTtlSeconds(
       configService.get<string | number>(
@@ -175,15 +168,14 @@ export class JwtSignerAdapter implements IJwtSigner, IHubSessionManager {
     return Promise.resolve({ token, expiresAt });
   }
 
-  signHubSession(sessionId: string, accountId: string): string {
+  signHubSession(sessionId: string, accountId: string, expiresAt: Date): string {
     if (!this.jwtService) {
       // Typed (C12) so a caller can tell the MODE LIMITATION from a genuine signing failure.
       throw new TokenIssuanceDisabledError(this.mode);
     }
     return this.jwtService.sign(
-      { sub: accountId },
+      { sub: accountId, exp: Math.floor(expiresAt.getTime() / 1000) },
       {
-        expiresIn: this.sessionTtlSeconds,
         jwtid: sessionId,
         header: { alg: 'RS256', typ: HUB_SESSION_TOKEN_TYP, kid: this.keyId },
       },

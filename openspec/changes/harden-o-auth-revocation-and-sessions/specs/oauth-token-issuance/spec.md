@@ -63,76 +63,6 @@ On success, the handler SHALL:
 - **AND** the server logs an error naming the application code and the ambiguous grant
 - **AND** no client is selected by any heuristic and no token is issued
 
-### Requirement: Refresh token grant flow rotates the refresh token
-
-When `grant_type=refresh_token`, the endpoint MUST require the body parameter `refresh_token`. Before processing the token, the handler SHALL authenticate the client and resolve its technical configuration with the SAME two-phase procedure as the password grant, except the resolved `OAuthClient` MUST have `grantType=REFRESH_TOKEN`:
-
-1. Find the `OAuthApplication` by `code`; not found → `invalid_client`.
-2. Verify `client_secret` against the stored bcrypt hash using `bcrypt.compare`; mismatch → `invalid_client` (indistinguishable from not-found; dummy compare runs on not-found path for timing equivalence).
-3. Resolve the linked `OAuthClient` with `grantType=REFRESH_TOKEN`; none → `unauthorized_client`; exactly one → use it; multiple → ambiguous configuration, HTTP 500 (logged), never a heuristic pick.
-
-The handler SHALL then look up the `OAuthRefreshToken` row by the SHA-256 hex digest of the presented value (`tokenHash`). A missing or expired row MUST yield HTTP 400 `invalid_grant`. A row that is already revoked is a **reuse**: the handler MUST revoke every refresh token of that row's `familyId` and every access token paired with them, then respond `invalid_grant` (implements the new rule on refresh-token rotation in `o-auth/refresh-token`). The handler MUST reject with `invalid_grant` when the bound account is missing or inactive.
-
-Rotation MUST be atomic per row: the old refresh token is revoked by a conditional update that succeeds only while the row is still unrevoked; when that update affects zero rows (a concurrent request rotated it first) the request MUST be rejected with `invalid_grant` and MUST NOT issue tokens nor revoke the family. Successful refresh MUST:
-
-1. Revoke the old `OAuthRefreshToken` through the conditional update (single-use refresh tokens per RFC 6819 §5.2.2.3).
-2. Mark the associated old `OAuthAccessToken` as `isRevoked=true`.
-3. Issue a new access JWT and a new opaque refresh token following the same procedure as the password grant; the new refresh row inherits the old row's `familyId`.
-4. Persist new `OAuthAccessToken` (with `clientId` = the issuing `OAuthClient.id` of the old pair), `OAuthRefreshToken`, and `OAuthCredential` rows. The `OAuthCredential.grantType` MUST be `REFRESH_TOKEN`.
-5. Return HTTP 200 with the new pair.
-
-#### Scenario: Successful refresh
-
-- **WHEN** a request carries valid client auth (application with a linked `REFRESH_TOKEN` client), `grant_type=refresh_token` with a valid, non-expired, non-revoked `refresh_token` of an active account
-- **THEN** the response is HTTP 200 with new `access_token` and new `refresh_token`
-- **AND** the old `OAuthRefreshToken` row is updated to `isRevoked=true`
-- **AND** the old `OAuthAccessToken` row is updated to `isRevoked=true`
-- **AND** the new refresh row carries the same `familyId` as the old one
-- **AND** a new `OAuthCredential` row exists with `grantType=REFRESH_TOKEN`
-
-#### Scenario: Two concurrent refreshes with the same token yield at most one pair
-
-- **WHEN** two refresh requests present the same valid refresh token concurrently
-- **THEN** exactly one responds HTTP 200 with a new pair
-- **AND** the other responds HTTP 400 with `error: "invalid_grant"`
-- **AND** exactly one new refresh row exists in the family
-
-#### Scenario: Reuse of a revoked refresh token revokes the family
-
-- **GIVEN** refresh token R1 was rotated into R2 (R1 revoked, R2 live, same family)
-- **WHEN** a request presents R1 again
-- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
-- **AND** R2 and every access token paired with a refresh token of the family are `isRevoked=true`
-- **AND** a later request presenting R2 responds `invalid_grant`
-
-#### Scenario: Refresh with revoked token rejected
-
-- **WHEN** a request carries valid client auth and a `refresh_token` whose row has `isRevoked=true`
-- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
-- **AND** no new tokens are issued
-- **AND** every refresh and access token of that row's family is revoked (reuse detection)
-
-#### Scenario: Refresh for an inactive account rejected
-
-- **WHEN** a request presents a valid refresh token whose account has `isActive=false`
-- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
-- **AND** no new tokens are issued and the presented row is not rotated
-
-#### Scenario: Refresh with expired token rejected
-
-- **WHEN** a request carries valid client auth and a `refresh_token` whose `expiresAt` is in the past
-- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
-
-#### Scenario: Refresh with unknown token rejected
-
-- **WHEN** a request carries valid client auth and a `refresh_token` whose SHA-256 digest matches no row
-- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
-
-#### Scenario: Application without a REFRESH_TOKEN client rejected
-
-- **WHEN** a request carries valid client auth for an application that has NO linked `OAuthClient` with `grantType=REFRESH_TOKEN`
-- **THEN** the response is HTTP 400 with `error: "unauthorized_client"`
-
 ### Requirement: JWT payload contains only minimal claims
 
 The issued access JWT MUST contain exactly these claims and no others (RFC 9068 §2.2, RFC 7519 §4.1): `sub` (account id, UUID string), `jti` (the id of the `OAuthAccessToken` row persisted for this token), `client_id` (the `OAuthApplication.code` that requested the token), `aud` (equal to `client_id`), `iss` (the single issuer value shared by the signer and every verifier), `iat`, `exp`. An impersonation token MUST additionally carry `act` (RFC 8693 §4.1), an object whose `sub` is the UUID string of the account that requested the impersonation, and no other extra claim; tokens issued by the `password`, `refresh_token`, and `authorization_code` grants MUST NOT carry `act`. The token MUST NOT carry `aci`, `scope`, `dPermissions`, `dApplicationCodes`, `dTenants`, `roles`, `email`, `username`, or any other denormalized account data. The JOSE header MUST be `{ alg: "RS256", typ: "at+jwt", kid: <the kid published by the JWKS endpoint> }`. The token MUST be signed with RS256 using the private key loaded from `OAUTH_PRIVATE_KEY_PATH`.
@@ -252,6 +182,85 @@ The system MUST run a scheduled task at 03:00 UTC daily that DELETEs rows from `
 
 ## ADDED Requirements
 
+### Requirement: Refresh token grant rotates the refresh token and is bound to its issuing client
+
+When `grant_type=refresh_token`, the endpoint MUST require the body parameter `refresh_token`. Before processing the token, the handler SHALL authenticate the client application:
+
+1. Find the `OAuthApplication` by `code`; not found → `invalid_client`.
+2. Verify `client_secret` against the stored bcrypt hash using `bcrypt.compare`; mismatch → `invalid_client` (indistinguishable from not-found; dummy compare runs on not-found path for timing equivalence).
+
+No `OAuthClient` of a particular `grantType` is resolved: the refresh token is bound to the client that issued it (RFC 6749 §6, §10.4). After the refresh row and its paired access row are loaded, the issuing client of that access row MUST belong to the authenticated application; otherwise the response is `unauthorized_client`, before any rotation.
+
+The handler SHALL then look up the `OAuthRefreshToken` row by the SHA-256 hex digest of the presented value (`tokenHash`). A missing or expired row MUST yield HTTP 400 `invalid_grant`. A row that is already revoked is a **reuse**: the handler MUST revoke every refresh token of that row's `familyId` and every access token paired with them, then respond `invalid_grant` (implements the new rule on refresh-token rotation in `o-auth/refresh-token`). The handler MUST reject with `invalid_grant` when the paired access row is missing or already revoked (account-wide revocation revokes access rows before refresh rows, so a live refresh row can briefly point at a revoked access row), and when the bound account is missing or inactive.
+
+Rotation MUST be atomic per row: the old refresh token is revoked by a conditional update that succeeds only while the row is still unrevoked; when that update affects zero rows (a concurrent request rotated it first) the request MUST be rejected with `invalid_grant` and MUST NOT issue tokens nor revoke the family. Successful refresh MUST:
+
+1. Revoke the old `OAuthRefreshToken` through the conditional update (single-use refresh tokens per RFC 6819 §5.2.2.3).
+2. Mark the associated old `OAuthAccessToken` as `isRevoked=true`.
+3. Issue a new access JWT and a new opaque refresh token following the same procedure as the password grant; the new refresh row inherits the old row's `familyId`.
+4. Persist new `OAuthAccessToken` (with `clientId` = the issuing `OAuthClient.id` of the old pair), `OAuthRefreshToken`, and `OAuthCredential` rows. The `OAuthCredential.grantType` MUST be `REFRESH_TOKEN`.
+5. Return HTTP 200 with the new pair.
+
+#### Scenario: Successful refresh
+
+- **WHEN** a request carries valid client auth (the application owns the client that issued the token), `grant_type=refresh_token` with a valid, non-expired, non-revoked `refresh_token` of an active account
+- **THEN** the response is HTTP 200 with new `access_token` and new `refresh_token`
+- **AND** the old `OAuthRefreshToken` row is updated to `isRevoked=true`
+- **AND** the old `OAuthAccessToken` row is updated to `isRevoked=true`
+- **AND** the new refresh row carries the same `familyId` as the old one
+- **AND** a new `OAuthCredential` row exists with `grantType=REFRESH_TOKEN`
+
+#### Scenario: Two concurrent refreshes with the same token yield at most one pair
+
+- **WHEN** two refresh requests present the same valid refresh token concurrently
+- **THEN** exactly one responds HTTP 200 with a new pair
+- **AND** the other responds HTTP 400 with `error: "invalid_grant"`
+- **AND** exactly one new refresh row exists in the family
+
+#### Scenario: Reuse of a revoked refresh token revokes the family
+
+- **GIVEN** refresh token R1 was rotated into R2 (R1 revoked, R2 live, same family)
+- **WHEN** a request presents R1 again
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+- **AND** R2 and every access token paired with a refresh token of the family are `isRevoked=true`
+- **AND** a later request presenting R2 responds `invalid_grant`
+
+#### Scenario: Refresh with revoked token rejected
+
+- **WHEN** a request carries valid client auth and a `refresh_token` whose row has `isRevoked=true`
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+- **AND** no new tokens are issued
+- **AND** every refresh and access token of that row's family is revoked (reuse detection)
+
+#### Scenario: Refresh for an inactive account rejected
+
+- **WHEN** a request presents a valid refresh token whose account has `isActive=false`
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+- **AND** no new tokens are issued and the presented row is not rotated
+
+#### Scenario: Refresh with expired token rejected
+
+- **WHEN** a request carries valid client auth and a `refresh_token` whose `expiresAt` is in the past
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+
+#### Scenario: Refresh with unknown token rejected
+
+- **WHEN** a request carries valid client auth and a `refresh_token` whose SHA-256 digest matches no row
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+
+#### Scenario: Refresh with a revoked paired access row rejected
+
+- **GIVEN** a live refresh token whose paired access row is already `isRevoked=true`
+- **WHEN** a request presents that refresh token
+- **THEN** the response is HTTP 400 with `error: "invalid_grant"`
+- **AND** the presented row is not rotated and no new tokens are issued
+
+#### Scenario: Refresh token issued to another application rejected
+
+- **WHEN** a request carries valid client auth for an application that does NOT own the client recorded on the paired access row
+- **THEN** the response is HTTP 400 with `error: "unauthorized_client"`
+- **AND** no row is rotated and no new tokens are issued
+
 ### Requirement: OAuth error responses carry a human-readable description
 
 Every OAuth error body produced by the token, revocation, session and impersonation flows MUST carry, besides `error`, an `error_description` string (RFC 6749 §5.2) that names the failure class without revealing which credential, account or token state caused it. The `error` code values are unchanged. For `invalid_grant`, the description MUST be identical across unknown user, wrong password, inactive account, locked account, unknown/expired/revoked/reused refresh token, and inactive account at refresh or code exchange.
@@ -265,3 +274,11 @@ Every OAuth error body produced by the token, revocation, session and impersonat
 
 - **WHEN** a token request fails client authentication
 - **THEN** the body is `{ "error": "invalid_client", "error_description": <string> }`
+
+## REMOVED Requirements
+
+### Requirement: Refresh token grant flow rotates the refresh token
+
+**Reason**: The requirement restated that the resolved `OAuthClient` MUST have `grantType=REFRESH_TOKEN`, which the code has not done since refresh tokens were bound to their issuing client (RFC 6749 §6, §10.4), and its scenario "Application without a REFRESH_TOKEN client rejected" described a rejection that does not happen. A MODIFIED block cannot drop that scenario, so the requirement is replaced under a new name.
+
+**Migration**: Replaced by "Refresh token grant rotates the refresh token and is bound to its issuing client": the application is authenticated, the issuing client recorded on the paired access row must belong to it, and a revoked paired access row is `invalid_grant`.

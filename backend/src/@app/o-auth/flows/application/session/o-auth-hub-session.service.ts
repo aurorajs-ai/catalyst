@@ -50,7 +50,7 @@ export class OAuthHubSessionService {
       this.configService.get<string>('OAUTH_SESSION_COOKIE_TTL', String(DEFAULT_TTL_SECONDS)),
     );
     // Guard against a non-numeric env value (e.g. OAUTH_SESSION_COOKIE_TTL='') which would
-    // make Number() return NaN → maxAge: NaN → browser treats the cookie as session-only.
+    // make Number() return NaN → an invalid row expiry, cookie expiry and JWT `exp`.
     this.ttlSeconds = Number.isFinite(rawTtl) ? rawTtl : DEFAULT_TTL_SECONDS;
     const configuredSecure =
       this.configService.get<string>('OAUTH_SESSION_COOKIE_SECURE', 'false') === 'true';
@@ -65,22 +65,26 @@ export class OAuthHubSessionService {
     this.secure = this.sameSite === 'none' ? true : configuredSecure;
   }
 
-  signHubSession(sessionId: string, accountId: string): string {
-    return this.hubSessionManager.signHubSession(sessionId, accountId);
+  signHubSession(sessionId: string, accountId: string, expiresAt: Date): string {
+    return this.hubSessionManager.signHubSession(sessionId, accountId, expiresAt);
   }
 
   verifyHubSession(token: string): { sessionId: string; accountId: string } | null {
     return this.hubSessionManager.verifyHubSession(token);
   }
 
-  createSessionCookie(res: Response, sessionId: string, accountId: string): void {
-    const token = this.signHubSession(sessionId, accountId);
+  /**
+   * `expiresAt` is the one the session row was stored with (see `createSession`): the cookie
+   * expiry and the JWT `exp` both derive from it, so the three can never disagree.
+   */
+  createSessionCookie(res: Response, sessionId: string, accountId: string, expiresAt: Date): void {
+    const token = this.signHubSession(sessionId, accountId, expiresAt);
     res.cookie(COOKIE_NAME, token, {
       httpOnly: true,
       secure: this.secure,
       sameSite: this.sameSite,
       domain: this.domain,
-      maxAge: this.ttlSeconds * 1000,
+      expires: expiresAt,
       path: '/',
     });
   }
@@ -117,18 +121,22 @@ export class OAuthHubSessionService {
     );
   }
 
-  /** Inserts the session row for `accountId` and returns its id, which becomes the cookie `jti`. */
-  async createSession(accountId: string): Promise<string> {
+  /**
+   * Inserts the session row for `accountId` and returns its id (the cookie `jti`) and the expiry
+   * stored in the row: the single source of the session lifetime.
+   */
+  async createSession(accountId: string): Promise<{ sessionId: string; expiresAt: Date }> {
     const sessionId = randomUUID();
+    const expiresAt = new Date(Date.now() + this.ttlSeconds * 1000);
 
     await this.createSessionRow.main({
       id: sessionId,
       accountId,
       isRevoked: false,
-      expiresAt: new Date(Date.now() + this.ttlSeconds * 1000).toISOString(),
+      expiresAt: expiresAt.toISOString(),
     });
 
-    return sessionId;
+    return { sessionId, expiresAt };
   }
 
   /**

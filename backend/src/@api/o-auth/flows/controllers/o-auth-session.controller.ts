@@ -65,7 +65,11 @@ export class OAuthSessionController {
 
     const accessToken = resolveAccessToken(body, authorization);
     if (!accessToken) {
-      throw new UnauthorizedException({ error: 'missing_token', statusCode: 401 });
+      throw new UnauthorizedException({
+        error: 'missing_token',
+        statusCode: 401,
+        error_description: 'The access token is missing.',
+      });
     }
 
     const verified = this.sessionService.verifyAccessToken(accessToken);
@@ -74,7 +78,11 @@ export class OAuthSessionController {
       verified.actorId !== null ||
       !(await this.sessionService.isAccessTokenLive(verified.jti, verified.accountId))
     ) {
-      throw new UnauthorizedException({ error: 'invalid_token', statusCode: 401 });
+      throw new UnauthorizedException({
+        error: 'invalid_token',
+        statusCode: 401,
+        error_description: 'The access token is missing or invalid.',
+      });
     }
 
     // @Res() without passthrough: true hands full response control to Express —
@@ -83,8 +91,8 @@ export class OAuthSessionController {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Pragma', 'no-cache');
 
-    const sessionId = await this.sessionService.createSession(verified.accountId);
-    this.sessionService.createSessionCookie(res, sessionId, verified.accountId);
+    const { sessionId, expiresAt } = await this.sessionService.createSession(verified.accountId);
+    this.sessionService.createSessionCookie(res, sessionId, verified.accountId, expiresAt);
     res.status(204).send();
   }
 }

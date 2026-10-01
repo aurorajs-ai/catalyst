@@ -43,9 +43,10 @@ export class IamFindUserByUsernamePasswordService {
   // password matches; returns null otherwise. Critically, all failure modes (user not found,
   // password mismatch, account inactive, account locked) collapse to a single `null` return and
   // run exactly one asynchronous bcrypt comparison, to prevent username enumeration by response
-  // or by timing (RFC 6819 §5.3.4). Failed attempts on an unlocked account are counted and lock
-  // it temporarily; a locked account is refused even with the right password and its counter is
-  // left alone.
+  // or by timing (RFC 6819 §5.3.4). The attempt is reserved atomically in the database BEFORE the
+  // comparison: the lock state read above is only a fast path, so N concurrent guesses cannot all
+  // see an unlocked account. A refused reservation means locked; a correct password then still
+  // yields null and the counter is left alone.
   async main(username: string, password: string): Promise<IamUser | null> {
     // `DrizzleCatalystRepository#find` takes the DSL-native `QueryStatement`
     // shape directly (no cast needed): `relations.account: true` eager-loads
@@ -58,7 +59,11 @@ export class IamFindUserByUsernamePasswordService {
 
     const isActive = !!user?.account?.isActive;
     const isLocked = !!user?.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now();
-    const isCandidate = !!user && isActive && !isLocked;
+    const isCandidate =
+      !!user &&
+      isActive &&
+      !isLocked &&
+      (await this.repository.reserveLoginAttempt(user.id, this.maxAttempts, this.lockSeconds));
 
     // Always exactly one comparison, never the blocking `compareSync`: it would stall the event
     // loop for every concurrent request. Its result is meaningless unless the user is a candidate.
@@ -67,16 +72,9 @@ export class IamFindUserByUsernamePasswordService {
       isCandidate && user.password ? user.password : DUMMY_HASH,
     );
 
-    if (!user || !isActive || isLocked) return null;
+    if (!isCandidate || !user.password || !matches) return null;
 
-    if (!user.password || !matches) {
-      await this.repository.recordFailedLogin(user.id, this.maxAttempts, this.lockSeconds);
-      return null;
-    }
-
-    if (user.failedLoginAttempts > 0 || user.lockedUntil) {
-      await this.repository.resetFailedLogins(user.id);
-    }
+    await this.repository.resetFailedLogins(user.id);
 
     return user;
   }
