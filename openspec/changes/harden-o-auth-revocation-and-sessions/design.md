@@ -313,6 +313,16 @@ TDD'd.
 - [The account-cache invalidator evicts `jwt-account:<accountId>`, which no longer matches a
   satellite's `jti`-keyed entries] → on satellites the entry simply expires within the same 5-minute
   bound; the hub, where IAM writes happen, keeps the account-keyed cache and its invalidator.
+- [A refresh retried after a lost response is treated as reuse and revokes the family] → accepted by
+  the owner: no grace window. Rare, the logout is visible, no incident behind it; revisit on a real
+  incident.
+- [Two tabs impersonating at once can restore a stale operator stash] → accepted by the owner: the
+  origin slot refuses a second `beginImpersonation`, and a stale stash behind a non-`act` token is
+  never revoked nor restored by stop-impersonation.
+- [The account-lockout UPDATE adds ~1 ms] → accepted by the owner: only on the path of an existing,
+  active user.
+- [No index on `o_auth_access_token.account_id` for account-wide revocation] → accepted by the
+  owner: the table stays small under retention and the revocation is rare.
 
 ## Migration Plan
 

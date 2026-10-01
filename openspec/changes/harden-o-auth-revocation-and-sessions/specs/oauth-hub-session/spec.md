@@ -70,7 +70,7 @@ The system SHALL accept as a Bearer access token only a JWT whose header `typ` i
 
 ### Requirement: Only a live, non-impersonated access token creates a session
 
-`POST /api/o-auth/session` MUST create a session only from an access token that is signature-valid, `typ: at+jwt`, unexpired, whose `o_auth_access_token` row (by `jti`) exists, is not revoked and is not expired, and that carries NO `act` claim. A token carrying `act` (impersonation) MUST be rejected with HTTP 401 `invalid_token` and MUST NOT create a row nor set a cookie (implements the new rule on impersonation tokens in `o-auth/hub-session`).
+`POST /api/o-auth/session` MUST create a session only from an access token that is signature-valid, `typ: at+jwt`, unexpired, whose `o_auth_access_token` row (by `jti`) exists, is not revoked and is not expired, whose account exists and is active (the same liveness rule every authenticated request passes, implemented once), and that carries NO `act` claim. A token carrying `act` (impersonation) MUST be rejected with HTTP 401 `invalid_token` and MUST NOT create a row nor set a cookie (implements the new rule on impersonation tokens in `o-auth/hub-session`).
 
 #### Scenario: Impersonation token cannot create a hub session
 
@@ -81,4 +81,9 @@ The system SHALL accept as a Bearer access token only a JWT whose header `typ` i
 #### Scenario: Revoked access token cannot create a hub session
 
 - **WHEN** the presented access token's row is `is_revoked = true`
+- **THEN** the response is HTTP 401 with `error: "invalid_token"` and no cookie is set
+
+#### Scenario: Live token of an inactive account cannot create a hub session
+
+- **WHEN** the presented access token's row is live but its account is inactive
 - **THEN** the response is HTTP 401 with `error: "invalid_token"` and no cookie is set
