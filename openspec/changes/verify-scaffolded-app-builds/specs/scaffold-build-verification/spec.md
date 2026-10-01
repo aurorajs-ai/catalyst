@@ -1,170 +1,187 @@
 ## ADDED Requirements
 
-### Requirement: The scaffold the CLI distributes builds
+### Requirement: The backend assembled by `catalyst new` builds and its module graph loads
 
-Continuous integration MUST assemble a throwaway project from the committed scaffold mirror and
-**build it**, on both stacks. Freshness of the mirror is not evidence of correctness: at the time of
-this change the mirror was perfectly in sync — the drift check was green — while
-`templates/backend/application/src/app.module.ts` imported six `@api/*` modules the mirror does not
-ship and `@bridges/bridges.module.ts` five more specifiers. A `tsc` over an assembled project is what
-detects that class of defect.
+A backend assembled with `catalyst new` MUST compile with `nest build` and its compiled module graph
+MUST load with `node -e "await import('./dist/src/app.module.js')"`, with no hand edit in between.
 
-#### Scenario: A scaffold with an unresolvable import fails the build gate
+#### Scenario: A fresh scaffold backend compiles
 
-- **WHEN** the verification job assembles a project whose `app.module.ts` imports a module the
-  scaffold does not contain
-- **THEN** the backend build step fails and the job fails, naming the unresolved specifier
+- **WHEN** `catalyst new <app>` finishes and `pnpm --filter aurora-back build` runs inside `<app>`
+- **THEN** the build exits 0
 
-#### Scenario: A healthy scaffold passes
+#### Scenario: The compiled backend graph loads
 
-- **WHEN** the verification job assembles a project from a mirror whose wiring resolves entirely
-  inside the scaffold
-- **THEN** both the backend and the frontend build steps succeed and the job passes
+- **WHEN** `node -e "await import('./dist/src/app.module.js')"` runs inside `<app>/backend` after the
+  build
+- **THEN** it exits 0
 
-#### Scenario: Both stacks are built, backend first
+### Requirement: Both stacks of `catalyst new` plus the identity package build
 
-- **WHEN** the verification job runs to completion
-- **THEN** it has run the backend build (`nest build`) and the frontend build (`ng build`) as separate
-  steps, with the backend first, so a type error in the emitted backend fails before the slower
-  Angular compilation starts
+A project assembled with `catalyst new` and then `catalyst add back identity` and
+`catalyst add front identity` MUST compile on both stacks with no hand edit. This is the frontend
+unit that must compile: the scaffold frontend's authentication module consumes the
+`OAuthCreateTokenInput`, `OAuthRevokeTokenInput` and `OAuthCreateImpersonateTokenInput` GraphQL types,
+which only the identity package ships, so a frontend assembled by `catalyst new` alone is not a unit
+that compiles.
 
-#### Scenario: The gate needs no database and no running service
+#### Scenario: The backend compiles with identity installed
 
-- **WHEN** the verification job builds the assembled project
-- **THEN** it completes without provisioning PostgreSQL, without decrypting any secret and without
-  starting either application — the frontend's GraphQL types are generated from the backend's `.graphql`
-  files on disk, not from a served schema
+- **WHEN** `catalyst add back identity` runs in a project assembled by `catalyst new`
+- **THEN** `pnpm --filter aurora-back build` exits 0
 
-### Requirement: The scaffold is assembled through the CLI's own `new` command
+#### Scenario: The frontend compiles with identity installed
 
-The verification job MUST assemble the project by running `catalyst new` from a freshly built CLI, not
-by copying template directories. `catalyst new` is part of the surface under verification: it resolves
-the templates directory, copies the monorepo, backend and frontend trees, installs dependencies,
-seeds the backend `.env` and generates the GraphQL types. A hand-rolled copy would verify the
-templates while silently diverging from the assembler that ships to users.
+- **WHEN** `catalyst add front identity` runs after `catalyst add back identity`
+- **THEN** `pnpm --filter aurora-front build` exits 0, its `prebuild` GraphQL codegen included
 
-#### Scenario: The job builds the CLI before scaffolding
+#### Scenario: The frontend dependency floor resolves a core-front that carries the Query DSL
 
-- **WHEN** the verification job starts
-- **THEN** it installs the CLI's own dependencies with `pnpm --dir packages/cli install --frozen-lockfile`
-  and builds it with `pnpm cli:build`, because `packages/cli` is not a pnpm workspace member and
-  `pnpm --filter` cannot reach it
+- **WHEN** the scaffold frontend's `package.json` is read
+- **THEN** it requires `@aurorajs.dev/core-front` at `^2.0.1` or higher — the 1.x line does not export
+  the Query DSL symbols (`QueryStatement`, `WHERE_OPERATOR`, …) the copied sources import, and 2.0.0
+  was never published
 
-#### Scenario: A broken assembler fails the gate
+### Requirement: Continuous integration assembles the scaffold and builds it
 
-- **WHEN** `catalyst new` itself fails — a missing template directory, a failed install, a failed
-  GraphQL type generation
-- **THEN** the job fails at the scaffolding step, before any build step runs
+A CI job MUST, on every pull request that touches the packager or what `catalyst new` and
+`catalyst add` read, build the CLI from the repository, assemble a project with it outside the
+repository tree, and run the checks of the two requirements above in this order: backend build of
+the `new` project, graph load, `add back identity`, `add front identity`, backend build, frontend
+build. Any failing step fails the job.
 
-### Requirement: The backend packager derives what to remove from structural signals
+#### Scenario: A pull request that touches the scaffold runs the job
 
-The packager MUST decide what to strip from the emitted backend wiring by resolving the imports it
-finds, never by enumerating bounded-context names. Enumeration is the root defect this change
-retires: `cleanAppModule()` and `cleanBridgesModule()` listed BCs by hand, so every bounded context
-added after 2026-07-14 kept an import into a module the scaffold does not ship. The frontend packager
-already derives from a structural signal (`./apps/` in the import specifier); the backend gains the
-equivalent.
+- **WHEN** a pull request modifies `scripts/packager/**`, `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
+  `packages/cli/src/commands/{new,add}/**`, `packages/cli/src/generator/{handlers,packages}/**`,
+  `packages/cli/src/generator/domain/config.ts` or the workflow itself
+- **THEN** the job runs on that pull request
+
+#### Scenario: A scaffold that does not compile fails the job
+
+- **WHEN** any build or the graph load fails
+- **THEN** the job fails at that named step, so an install failure, an assembly failure and a build
+  failure are told apart
+
+#### Scenario: The job uses the CLI it builds
+
+- **WHEN** the job starts
+- **THEN** it installs the CLI with `pnpm --dir packages/cli install --frozen-lockfile`, builds it
+  with `pnpm cli:build`, and runs `catalyst` as `node packages/cli/bin/run.js`, never a published
+  version
+
+#### Scenario: The job needs no service and no secret
+
+- **WHEN** the job runs
+- **THEN** it provisions no database, decrypts no secret and starts neither application
+
+### Requirement: The application packager derives what does not ship from structure and imports
+
+The packager that emits `templates/backend/application` MUST decide what to leave out without any
+bounded-context name written in it. A bounded context is a directory of `backend/src/@app/`; the
+application template ships none. Its subtrees (`src/@app/<bc>`, `src/@api/<bc>`, `src/@bridges/<bc>`,
+`src/@config/<bc>`) are not copied, and neither is `src/@bridges/providers`, which the package
+installers write. In the composition files — `src/app.module.ts`, `src/@bridges/bridges.module.ts`,
+`src/@config/drizzle/aurora-drizzle-schema.ts`, `src/@config/drizzle/aurora-field-schemas.ts` and
+every barrel — each imported name that no longer resolves to a shipped declaration is removed together
+with the top-level array or object member that uses it.
 
 #### Scenario: A new bounded context needs no packager edit
 
-- **WHEN** a bounded context is added to `backend/src/@api/` and the mirror is regenerated
-- **THEN** the emitted wiring files carry no import into that bounded context, without anyone editing
-  a list of names in the packager
+- **WHEN** a bounded context is added under `backend/src/@app/` and wired into the composition files,
+  and the mirror is regenerated
+- **THEN** the emitted template carries no subtree of it and no reference to it, without anyone
+  editing the packager
 
-#### Scenario: Imports that belong in the scaffold survive
+#### Scenario: A pruned name leaves no use behind
 
-- **WHEN** the clean steps run over the emitted backend wiring
-- **THEN** every specifier that resolves inside the published tree is preserved — `@aurora/*`,
-  `@nestjs/*`, the `@bridges/*` subtrees that do ship, and relative imports such as
-  `./app.controller` — and only unresolvable ones are removed
+- **WHEN** an import into a subtree that did not ship is removed from a composition file
+- **THEN** every `imports`/`providers`/`exports` element, spread and object property that used one of
+  its names is removed too, and no identifier is left without a declaration
 
-#### Scenario: Removing an import removes its decorator entries
+#### Scenario: Cross-BC relation entries follow the pruned schema
 
-- **WHEN** an unresolvable module import is stripped from a wiring file
-- **THEN** the identifiers it provided are also removed from the module decorator's `imports`,
-  `exports` and `providers` arrays, leaving no dangling reference
+- **WHEN** `aurora-drizzle-schema.ts` is pruned
+- **THEN** every `crossBcRelations` entry that names a table no surviving `auroraDrizzleSchema` spread
+  provides is removed
 
-### Requirement: An incomplete backend clean step aborts the packager
+#### Scenario: The generator's anchors survive pruning
 
-The backend packager MUST throw when a clean step leaves an unresolvable specifier behind in an
-emitted wiring file, and the publish run MUST abort. The frontend has had this guard since its own
-clean steps went structural (`FORBIDDEN_SUBSTRING = 'apps'` over `WIRING_FILES_TO_CHECK`); the
-backend had none, which is why it emitted broken imports in silence for two weeks. `@api/` is an
-absolute signal on the backend tree: it ships empty, so no `@api/` import may survive.
+- **WHEN** every entry of an aggregator is pruned
+- **THEN** `auroraDrizzleSchema`, `auroraDrizzleRelations`, `crossBcRelations` and `auroraFieldSchemas`
+  remain declared as object literals, so `catalyst generate` can still register a bounded context in
+  them
 
-#### Scenario: A leftover unresolvable import aborts publishing
+#### Scenario: A use outside a composition position aborts the packager
 
-- **WHEN** the backend packager finishes its clean steps and a wiring file still contains a specifier
-  that resolves to nothing inside the published tree
-- **THEN** it throws an error naming the file and the offending specifier, exits non-zero, and
-  `scripts/packager/publish.mjs` aborts the whole publish run rather than leaving a half-published CLI
+- **WHEN** a name to prune is used in a type position, a call argument or a function body of a
+  composition file
+- **THEN** the packager throws an error naming the file and the identifier, and `publish.mjs` aborts
 
-#### Scenario: A clean tree reports the verification explicitly
+#### Scenario: Every specifier of the emitted template resolves
 
-- **WHEN** the clean steps leave no unresolvable specifier
-- **THEN** the packager logs that the wiring files were verified, mirroring the frontend's
-  `✓ Verified: no apps references in wiring files`
+- **WHEN** `pnpm test:packager` runs
+- **THEN** it asserts that every relative and aliased specifier under the application template's
+  `src/` resolves to a file in the template, with no list of accepted exceptions
 
-#### Scenario: The guard is unit-tested without running the whole packager
+### Requirement: A package ships no adapter for a bounded context the CLI does not distribute
 
-- **WHEN** the packager suite runs via `pnpm test:packager`
-- **THEN** the resolution-and-guard logic is exercised directly from `scripts/packager/lib/`, so the
-  guard is covered without executing the top-level publish scripts
+A bounded context is distributed when it has its own publisher under `scripts/packager/backend/`.
+A backend package publisher MUST NOT copy a file that imports from a bounded context the CLI does
+not distribute, and MUST prune the names that file provided from the package's composition files and
+barrels, logging each file it leaves out. Such a file is the supplier side of a cross-BC port whose
+consumer never ships (HR-BRIDGES-002 places it under the supplier's `@bridges/`).
 
-### Requirement: The verification job runs without anyone remembering
+#### Scenario: The iam package carries no production-planning adapter
 
-The gate MUST fire on pull requests that touch the scaffold mirror or the packager, on a schedule
-against the default branch, and on manual dispatch. A gate that depends on someone deciding to run it
-is the failure mode this change exists to close — the packager stayed broken for two weeks precisely
-because nothing fired. The schedule is not redundant with the path filter: a new release of
-`@aurorajs.dev/core-back` or `@aurorajs.dev/core-front` can break the scaffold with zero changes in
-this repository, because the scaffold ships no lockfile and resolves against npm at assembly time.
+- **WHEN** the `iam` package is published
+- **THEN** `src/@bridges/iam/account/adapters/` has no `iam-operator-account-reader.adapter.ts`, its
+  barrel does not re-export it, and `src/@api/iam/iam.module.ts` does not register
+  `IamOperatorAccountReaderAdapter`
 
-#### Scenario: A pull request that regenerates the mirror runs the gate
+#### Scenario: The identity overlay resolves
 
-- **WHEN** a pull request modifies `packages/cli/src/templates/{backend,frontend,monorepo}/**`,
-  `scripts/packager/**`, or the verification workflow itself
-- **THEN** the verification job runs on that pull request
+- **WHEN** `pnpm test:packager` runs
+- **THEN** it asserts that every relative and aliased specifier of the application template overlaid
+  with the `iam`, `o-auth` and `tools` package trees resolves inside that overlay
 
-#### Scenario: External dependency drift is caught without a pull request
+### Requirement: No packager helper ignores an element it was told to remove
 
-- **WHEN** no pull request touches the scaffold for days and a published Aurora core package changes
-  in a way that stops the scaffold from building
-- **THEN** the scheduled run against the default branch fails and surfaces it
+Every helper in `scripts/packager/lib/code-writer.mjs` that receives a named element to remove or
+rewrite MUST throw when the element is not there, naming the file and the element, as
+`removeImport` already does. This covers `removeDecoratorProperty`, `changeProviderUseClass`,
+`removeCallExpressionArgument`, `removeProviderFromArray`, `removeObjectProperty`,
+`removeArrayItemsByValue`, `removeSpreadAssignmentsFromObjectLiteral`,
+`removeObjectItemsByPropertyValue` and `removeBcEntriesFromNavObject`.
 
-#### Scenario: The gate can be forced before a release
+#### Scenario: A missing element aborts the publish
 
-- **WHEN** a maintainer is about to publish the CLI and wants the expensive gate on the exact commit
-- **THEN** the workflow can be triggered manually via `workflow_dispatch`
+- **WHEN** a packager script asks one of these helpers to remove an element the file does not contain
+- **THEN** the helper throws an error naming the file and the element, the script exits non-zero and
+  `publish.mjs` aborts
 
-#### Scenario: The workflow's path filter cannot silently narrow
+#### Scenario: A present element is removed as before
 
-- **WHEN** the packager suite runs
-- **THEN** a test asserts that the verification workflow's `paths:` filter still covers every
-  directory the gate must observe, the same protection `scripts/packager/drift-check-paths.test.mjs`
-  gives the drift check
+- **WHEN** the element is present
+- **THEN** the helper removes or rewrites it and leaves its siblings untouched
 
-### Requirement: The publish path carries a real check instead of a manual warning
+#### Scenario: A navigation removal fails only when no array holds the name
 
-Releasing the CLI MUST run the fast structural guard before bumping the version, and the
-`⚠️ NO PUBLICAR TODAVÍA` block in `scripts/release-cli.ts` MUST be gone. That comment is today the
-only guardrail against publishing a CLI that scaffolds a project which does not compile; it is
-replaced by an executable check, not by nothing. The full assemble-and-build gate is deliberately NOT
-run inside the release script — it adds twenty minutes and a network dependency to a manual
-operation, and `workflow_dispatch` already covers forcing it.
+- **WHEN** `removeBcEntriesFromNavObject` is asked to remove a spread or URL
+- **THEN** it throws only if no array of the navigation object contains it
 
-#### Scenario: The release aborts when the guard fails
+#### Scenario: The publish run has no dead removal
 
-- **WHEN** `pnpm release:cli` runs and the structural guard over the emitted wiring fails
-- **THEN** the release aborts before the version bump, the commit, the tag and the publish
+- **WHEN** `node scripts/packager/publish.mjs` runs over the current tree
+- **THEN** it completes, which means every named removal found its target — the `msEntraId` removal
+  runs only on the environment files that declare it
 
-#### Scenario: A clean guard lets the release proceed
+### Requirement: The CLI release script carries no do-not-publish notice
 
-- **WHEN** the guard passes
-- **THEN** the release continues through build, test, version bump, tag and publish as before
+`scripts/release-cli.ts` MUST NOT contain the `NO PUBLICAR TODAVÍA` notice. Whether the scaffold
+compiles is checked by the CI job of this capability, not by a comment a person has to read.
 
-#### Scenario: No manual do-not-publish notice remains
+#### Scenario: The notice is gone
 
-- **WHEN** `scripts/release-cli.ts` is read after this change
-- **THEN** it contains no `NO PUBLICAR` notice, and its header points at the verification gate as the
-  mechanism that keeps a broken scaffold from being published
+- **WHEN** `scripts/release-cli.ts` is searched for `NO PUBLICAR`
+- **THEN** there is no match
