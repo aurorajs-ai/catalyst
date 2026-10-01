@@ -3,20 +3,24 @@
  * @source cliter/partner
  */
 import { PartnerHandlers, PartnerRepositories, PartnerServices } from '@app/partner/index.js';
+import { boundedContexts, permissions } from '@app/partner/partner.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { BusinessPartnerProjectorAdapter } from '@bridges/partner/partner-replica/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
   PartnerPartnerReplicaApiControllers,
   PartnerPartnerReplicaApiResolvers,
 } from './partner-replica/index.js';
-import { PartnerSeeder } from './partner.seeder.js';
 
 @Module({
   imports: [SharedModule],
   controllers: [...PartnerPartnerReplicaApiControllers],
   providers: [
-    PartnerSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ...PartnerHandlers,
     ...PartnerServices,
     ...PartnerRepositories,

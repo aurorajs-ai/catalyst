@@ -18,13 +18,14 @@
  */
 import { QUEUE_INSPECTOR_PORT } from '@app/queue-manager/domain/ports/index.js';
 import { BullBoardQueueInspectorAdapter } from '@app/queue-manager/infrastructure/index.js';
+import { boundedContexts, permissions } from '@app/queue-manager/queue-manager.seed.js';
 import { QUEUE_REGISTRY_PROVIDERS } from '@app/queue-manager/queue-registry.providers.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { QueueManagerFlowsApiResolvers } from './flows/index.js';
-import { QueueManagerSeeder } from './queue-manager.seeder.js';
 
 @Module({
   imports: [
@@ -47,8 +48,10 @@ import { QueueManagerSeeder } from './queue-manager.seeder.js';
     }),
   ],
   providers: [
-    // Seeder — seeds the four tiered permissions at bootstrap
-    QueueManagerSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
 
     // Queue registry (Design D4, single-source).
     // QUEUE_REGISTRY_PROVIDERS is declared in @app/queue-manager/queue-registry.providers so it
