@@ -24,7 +24,10 @@
     "RowId": "RowId",
     "Secret": "Secret",
     "SecretLeaveEmptyToKeep": "Leave empty to keep the current secret",
-    "Title": "Applications"
+    "Title": "Applications",
+    "TokenEndpointAuthMethod": "Token endpoint auth method",
+    "TokenEndpointAuthMethod.NONE": "None (public client)",
+    "TokenEndpointAuthMethod.CLIENT_SECRET_BASIC": "Client secret (HTTP Basic)"
   },
   "authorization-code": {
     "AccountId": "AccountId",

@@ -6518,8 +6518,10 @@ export type OAuthApplication = {
   name: Scalars['GraphQLString']['output'];
   /** Auto-incrementing row identifier. Used for internal ordering and as a numeric alternative to UUID. */
   rowId: Scalars['GraphQLInt']['output'];
-  /** Application secret used for authentication. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. Always masked to undefined by @Format on read — declared nullable here to tolerate that. */
+  /** Application secret used for authentication by a CLIENT_SECRET_BASIC application; absent (null) for a NONE application. Stored as a bcrypt hash — never returned in plain text on any read path. Written through the password type handler (via @ApplySchema) which bcrypt-hashes the presented plaintext before storage. Verified at authentication time with bcrypt.compare(presentedPlaintext, storedHash). Setting or updating this field requires passing the new PLAINTEXT value (minimum 8 characters, enforced by the password type handler); the handler hashes it automatically. Always masked to `undefined` by `@Format` on read — declared nullable here to tolerate that. */
   secret?: Maybe<Scalars['GraphQLString']['output']>;
+  /** How the application authenticates at the token and revocation endpoints (RFC 7591 token_endpoint_auth_method). NONE: public client, identified only by its client_id in the form body, no secret (authorization code + PKCE, e.g. the SPA). CLIENT_SECRET_BASIC: confidential client, presents its secret with HTTP Basic authentication. */
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
   /** Timestamp when the application was last updated. Automatically updated on modification. */
   updatedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
 };
@@ -6531,6 +6533,11 @@ export type OAuthApplicationClient = {
   client?: Maybe<OAuthClient>;
   clientId: Scalars['ID']['output'];
 };
+
+export enum OAuthApplicationTokenEndpointAuthMethodEnum {
+  CLIENT_SECRET_BASIC = 'CLIENT_SECRET_BASIC',
+  NONE = 'NONE'
+}
 
 export type OAuthAuthorizationCode = {
   __typename?: 'OAuthAuthorizationCode';
@@ -6579,7 +6586,7 @@ export type OAuthClient = {
   createdAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
   /** Soft delete timestamp. NULL means active client. When set, client is excluded from normal queries but preserved for audit trail. */
   deletedAt?: Maybe<Scalars['GraphQLISODateTime']['output']>;
-  /** OAuth 2.0 grant type for this client. AUTHORIZATION_CODE: Web apps with server backend. CLIENT_CREDENTIALS: Machine-to-machine authentication. PASSWORD: Legacy username/password flow. REFRESH_TOKEN: Used to obtain new access tokens. */
+  /** OAuth 2.0 grant type for this client. AUTHORIZATION_CODE: Web apps with server backend. CLIENT_CREDENTIALS: Machine-to-machine authentication. REFRESH_TOKEN: Used to obtain new access tokens. */
   grantType: OAuthClientGrantTypeEnum;
   /** Unique identifier for the client. UUID v4 format, generated automatically on creation. */
   id: Scalars['ID']['output'];
@@ -6604,7 +6611,6 @@ export type OAuthClient = {
 export enum OAuthClientGrantTypeEnum {
   AUTHORIZATION_CODE = 'AUTHORIZATION_CODE',
   CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS',
-  PASSWORD = 'PASSWORD',
   REFRESH_TOKEN = 'REFRESH_TOKEN'
 }
 
@@ -6628,7 +6634,8 @@ export type OAuthCreateApplicationInput = {
   id: Scalars['ID']['input'];
   isMaster: Scalars['GraphQLBoolean']['input'];
   name: Scalars['GraphQLString']['input'];
-  secret: Scalars['GraphQLString']['input'];
+  secret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum;
 };
 
 export type OAuthCreateAuthorizationCodeInput = {
@@ -6883,6 +6890,7 @@ export type OAuthUpdateApplicationByIdInput = {
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tokenEndpointAuthMethod?: InputMaybe<OAuthApplicationTokenEndpointAuthMethodEnum>;
 };
 
 export type OAuthUpdateApplicationClientByIdInput = {
@@ -6902,6 +6910,7 @@ export type OAuthUpdateApplicationsInput = {
   isMaster?: InputMaybe<Scalars['GraphQLBoolean']['input']>;
   name?: InputMaybe<Scalars['GraphQLString']['input']>;
   secret?: InputMaybe<Scalars['GraphQLString']['input']>;
+  tokenEndpointAuthMethod?: InputMaybe<OAuthApplicationTokenEndpointAuthMethodEnum>;
 };
 
 export type OAuthUpdateAuthorizationCodeByIdInput = {
@@ -15531,7 +15540,7 @@ export type OAuthDeleteAccessTokenByIdMutationVariables = Exact<{
 
 export type OAuthDeleteAccessTokenByIdMutation = { __typename?: 'Mutation', oAuthDeleteAccessTokenById?: { __typename?: 'OAuthAccessToken', rowId: number, clientId: string, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null, refreshToken?: { __typename?: 'OAuthRefreshToken', id: string, rowId: number, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null } | null } | null };
 
-export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
+export type OAuthApplicationFieldsFragment = { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null };
 
 export type OAuthPaginateApplicationsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15547,7 +15556,7 @@ export type OAuthGetApplicationsQueryVariables = Exact<{
 }>;
 
 
-export type OAuthGetApplicationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null> };
+export type OAuthGetApplicationsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null> };
 
 export type OAuthFindApplicationByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -15555,7 +15564,7 @@ export type OAuthFindApplicationByIdQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindApplicationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthFindApplicationByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthFindApplicationQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15563,14 +15572,14 @@ export type OAuthFindApplicationQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindApplicationQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthFindApplicationQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthCreateApplicationMutationVariables = Exact<{
   payload: OAuthCreateApplicationInput;
 }>;
 
 
-export type OAuthCreateApplicationMutation = { __typename?: 'Mutation', oAuthCreateApplication?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthCreateApplicationMutation = { __typename?: 'Mutation', oAuthCreateApplication?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthUpdateApplicationByIdMutationVariables = Exact<{
   payload: OAuthUpdateApplicationByIdInput;
@@ -15578,7 +15587,7 @@ export type OAuthUpdateApplicationByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthUpdateApplicationByIdMutation = { __typename?: 'Mutation', oAuthUpdateApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthUpdateApplicationByIdMutation = { __typename?: 'Mutation', oAuthUpdateApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthDeleteApplicationByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15586,7 +15595,7 @@ export type OAuthDeleteApplicationByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthDeleteApplicationByIdMutation = { __typename?: 'Mutation', oAuthDeleteApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
+export type OAuthDeleteApplicationByIdMutation = { __typename?: 'Mutation', oAuthDeleteApplicationById?: { __typename?: 'OAuthApplication', rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean, createdAt?: string | null, updatedAt?: string | null, clients?: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null> | null } | null };
 
 export type OAuthAuthorizationCodeFieldsFragment = { __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null };
 
@@ -15653,7 +15662,7 @@ export type OAuthDeleteAuthorizationCodesMutationVariables = Exact<{
 
 export type OAuthDeleteAuthorizationCodesMutation = { __typename?: 'Mutation', oAuthDeleteAuthorizationCodes: Array<{ __typename?: 'OAuthAuthorizationCode', rowId: number, code: string, clientId: string, accountId: string, redirectUri: string, scopes?: any | null, codeChallenge?: string | null, codeChallengeMethod?: string | null, expiresAt: string, isUsed: boolean, createdAt?: string | null, updatedAt?: string | null, client?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean } | null } | null> };
 
-export type OAuthClientFieldsFragment = { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null };
+export type OAuthClientFieldsFragment = { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null };
 
 export type OAuthPaginateClientsQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15669,7 +15678,7 @@ export type OAuthGetClientsQueryVariables = Exact<{
 }>;
 
 
-export type OAuthGetClientsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null> };
+export type OAuthGetClientsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null } | null> };
 
 export type OAuthFindClientByIdQueryVariables = Exact<{
   id?: InputMaybe<Scalars['ID']['input']>;
@@ -15677,7 +15686,7 @@ export type OAuthFindClientByIdQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindClientByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthFindClientByIdQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null } | null };
 
 export type OAuthFindClientQueryVariables = Exact<{
   query?: InputMaybe<QueryStatementInput>;
@@ -15685,14 +15694,14 @@ export type OAuthFindClientQueryVariables = Exact<{
 }>;
 
 
-export type OAuthFindClientQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthFindClientQuery = { __typename?: 'Query', object?: { __typename?: 'OAuthClient', id: string, rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null } | null };
 
 export type OAuthCreateClientMutationVariables = Exact<{
   payload: OAuthCreateClientInput;
 }>;
 
 
-export type OAuthCreateClientMutation = { __typename?: 'Mutation', oAuthCreateClient?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthCreateClientMutation = { __typename?: 'Mutation', oAuthCreateClient?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null } | null };
 
 export type OAuthUpdateClientByIdMutationVariables = Exact<{
   payload: OAuthUpdateClientByIdInput;
@@ -15700,7 +15709,7 @@ export type OAuthUpdateClientByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthUpdateClientByIdMutation = { __typename?: 'Mutation', oAuthUpdateClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthUpdateClientByIdMutation = { __typename?: 'Mutation', oAuthUpdateClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null } | null };
 
 export type OAuthDeleteClientByIdMutationVariables = Exact<{
   id: Scalars['ID']['input'];
@@ -15708,7 +15717,7 @@ export type OAuthDeleteClientByIdMutationVariables = Exact<{
 }>;
 
 
-export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, isMaster: boolean } | null> | null } | null };
+export type OAuthDeleteClientByIdMutation = { __typename?: 'Mutation', oAuthDeleteClientById?: { __typename?: 'OAuthClient', rowId: number, grantType: OAuthClientGrantTypeEnum, scopeOptions?: Array<string> | null, name: string, isMaster: boolean, authUrl?: string | null, redirect?: string | null, accessTokenLifetimeSeconds?: number | null, refreshTokenLifetimeSeconds?: number | null, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, applications?: Array<{ __typename?: 'OAuthApplication', id: string, rowId: number, code: string, name: string, tokenEndpointAuthMethod: OAuthApplicationTokenEndpointAuthMethodEnum, isMaster: boolean } | null> | null } | null };
 
 export type OAuthRefreshTokenFieldsFragment = { __typename?: 'OAuthRefreshToken', rowId: number, accessTokenId: string, tokenHash: string, familyId: string, isRevoked: boolean, expiresAt?: string | null, createdAt?: string | null, updatedAt?: string | null, accessToken?: { __typename?: 'OAuthAccessToken', id: string, rowId: number, accountId?: string | null, isRevoked: boolean, expiresAt?: string | null } | null };
 
