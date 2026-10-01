@@ -11,6 +11,7 @@
  * Tasks 2.2-2.4 unit-test the coordinator directly (single flight, per-kind separation, one owner for
  * terminal sign-out).
  */
+import { DOCUMENT } from '@angular/common';
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
@@ -165,9 +166,17 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
 });
 
 describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested while a grant is pending joins it', () => {
+  const reload = vi.fn();
+  const navigate = vi.fn().mockResolvedValue(true);
+  beforeEach(() => {
+    reload.mockClear();
+    navigate.mockClear();
+  });
+
   function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
     const injector = Injector.create({
       providers: [
+        { provide: DOCUMENT, useValue: { defaultView: { location: { reload } } } },
         { provide: TokenStore, useValue: store },
         { provide: Apollo, useValue: { mutate } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
@@ -789,12 +798,21 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
   const ROTATED_ACCESS = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
   const EXPIRED_ACCESS = jwt({ sub: 'actor-1' }, -60);
 
+  const reload = vi.fn();
+  const navigate = vi.fn().mockResolvedValue(true);
+  beforeEach(() => {
+    reload.mockClear();
+    navigate.mockClear();
+  });
+
   function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
     const injector = Injector.create({
       providers: [
+        // The reload seam: the coordinator reloads through DOCUMENT, never the global location.
+        { provide: DOCUMENT, useValue: { defaultView: { location: { reload } } } },
         { provide: TokenStore, useValue: store },
         { provide: Apollo, useValue: { mutate } },
-        { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
+        { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
         SessionRecoveryCoordinatorService,
@@ -906,6 +924,82 @@ describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a c
     expect(mutate).not.toHaveBeenCalled();
     expect(outcome).toBe('retry');
     expect(tokenStore.refreshToken()).toBe('r2');
+  });
+  it('adopted same-identity pair whose access token is EXPIRED: one grant with the STORED refresh token, result persisted, retry', async () => {
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    const mutate = vi.fn().mockReturnValue(grantResult());
+    const coordinator = makeCoordinator(tokenStore, mutate);
+
+    // A sibling rotated r1 -> r2, but its access token already expired as well.
+    writeStored({ accessToken: jwt({ sub: 'actor-1', jti: 'sib' }, -30), refreshToken: 'r2' });
+
+    let outcome: string | undefined;
+    coordinator
+      .recoverForOperation(tokenStore.identityGeneration())
+      .subscribe((r) => (outcome = r));
+    await flush();
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0].variables.payload.refreshToken).toBe('r2');
+    expect(outcome).toBe('retry');
+    expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual({
+      accessToken: ROTATED_ACCESS,
+      refreshToken: 'r2',
+    });
+  });
+
+  describe.each([
+    [
+      'an impersonation started by a sibling tab',
+      { accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600) },
+    ],
+    [
+      'a different user signed in on a sibling tab',
+      { accessToken: jwt({ sub: 'other-user' }, 3600), refreshToken: 'o1' },
+    ],
+  ])('stored credential of another identity: %s', (_label, storedPair) => {
+    const ORIGIN = {
+      accessToken: jwt({ sub: 'actor-1', jti: 'origin' }, 3600),
+      refreshToken: 'op1',
+    };
+
+    async function run(via: 'operation' | 'guard') {
+      const tokenStore = new TokenStore();
+      tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+      const mutate = vi.fn();
+      const coordinator = makeCoordinator(tokenStore, mutate);
+      const clear = vi.spyOn(tokenStore, 'clear');
+      localStorage.setItem('credentials', btoa(JSON.stringify(storedPair)));
+      localStorage.setItem('originCredentials', btoa(JSON.stringify(ORIGIN)));
+
+      let result: unknown;
+      const result$: Observable<unknown> =
+        via === 'operation'
+          ? coordinator.recoverForOperation(tokenStore.identityGeneration())
+          : coordinator.recoverForGuard();
+      result$.subscribe((r) => (result = r));
+      await flush();
+      return { mutate, clear, result, tokenStore };
+    }
+
+    it.each(['operation', 'guard'] as const)(
+      'reloads the tab and neither refreshes, signs out nor clears (%s path)',
+      async (via) => {
+        const { mutate, clear, result } = await run(via);
+
+        expect(reload).toHaveBeenCalledTimes(1);
+        expect(mutate).not.toHaveBeenCalled();
+        expect(clear).not.toHaveBeenCalled();
+        expect(toastInfo).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+        expect(result).toBe(via === 'operation' ? 'terminate' : false);
+        expect(JSON.parse(atob(localStorage.getItem('originCredentials') as string))).toEqual(
+          ORIGIN,
+        );
+        expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual(storedPair);
+      },
+    );
   });
 });
 
