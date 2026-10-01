@@ -23,14 +23,21 @@ export class OAuthUpdateRefreshTokensDto {
   @ApiProperty({
     type: String,
     description:
-      'The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository.',
+      'Lowercase hex SHA-256 digest of the refresh token value; the value itself is never stored. A digest of a 384-bit random value needs no salt or slow hash and allows an exact indexed lookup when the client presents the token. It is not a credential, so it is not declared secret and the repository can query it without a masked-property exemption.',
   })
-  token?: string;
+  tokenHash?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Identifier shared by every refresh token descended from the same login (password or authorization_code grant). Refresh rotation inherits it; presenting an already-revoked token revokes the whole family, which ends a stolen token chain without touching other logins of the account.',
+  })
+  familyId?: string;
 
   @ApiProperty({
     type: Boolean,
     description:
-      'Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set to true on logout or security events.',
+      'Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, family revocation, account deactivation or password change. Presenting a revoked token is treated as reuse.',
     example: true,
   })
   isRevoked?: boolean;

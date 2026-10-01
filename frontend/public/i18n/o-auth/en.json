@@ -82,7 +82,9 @@
     "RefreshTokenDetailsDescription": "Fill in the refresh token information.",
     "RowId": "RowId",
     "Title": "RefreshTokens",
-    "Token": "Token"
+    "Token": "Token",
+    "TokenHash": "TokenHash",
+    "FamilyId": "FamilyId"
   },
   "scope": {
     "Code": "Code",

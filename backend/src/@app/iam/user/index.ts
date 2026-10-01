@@ -8,6 +8,11 @@ export * from './domain/index.js';
 // 2 - export infrastructure
 export { IamDrizzleUserRepository } from './infrastructure/drizzle/iam-drizzle-user.repository.js';
 export { iamUserTable } from './infrastructure/drizzle/iam-drizzle-user.schema.js';
+export type {
+  IamCreateUserPayload,
+  IamUpdateUserByIdPayload,
+  IamUpdateUsersPayload,
+} from './application/iam-user.payload-types.js';
 
 // 3 - import services
 import { IamCountUserService } from './application/count/iam-count-user.service.js';

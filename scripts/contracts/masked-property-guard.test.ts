@@ -42,18 +42,7 @@ const REGISTRY_FILE = path.join(BACKEND_SRC, '@config/drizzle/aurora-field-schem
  * exemption call sites is pinned"). Adding a new exemption anywhere in `backend/src` REQUIRES a
  * reviewed addition here; that is the point, not friction to route around.
  */
-const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; properties: string[] }[] = [
-  {
-    file: 'backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts',
-    aggregate: 'OAuthRefreshToken',
-    properties: ['token'],
-  },
-  {
-    file: 'backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts',
-    aggregate: 'OAuthRefreshToken',
-    properties: ['token'],
-  },
-];
+const REVIEWED_EXEMPTION_ALLOWLIST: { file: string; aggregate: string; properties: string[] }[] = [];
 
 /**
  * Aggregates whose repository exists but which have NO `*.field-schema.ts` of their own, so they

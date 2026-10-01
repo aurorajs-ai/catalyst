@@ -88,6 +88,7 @@ import { OAuthClientFieldSchema } from '@app/o-auth/client/domain/index.js';
 import { OAuthCredentialFieldSchema } from '@app/o-auth/credential/domain/index.js';
 import { OAuthRefreshTokenFieldSchema } from '@app/o-auth/refresh-token/domain/index.js';
 import { OAuthScopeFieldSchema } from '@app/o-auth/scope/domain/index.js';
+import { OAuthSessionFieldSchema } from '@app/o-auth/session/domain/index.js';
 import { PartnerPartnerReplicaFieldSchema } from '@app/partner/partner-replica/domain/index.js';
 import { ProductionPlanningAccountProductionOrderPositionFieldSchema } from '@app/production-planning/account-production-order-position/domain/index.js';
 import { ProductionPlanningEquipmentFormatFieldSchema } from '@app/production-planning/equipment-format/domain/index.js';
@@ -204,4 +205,5 @@ export const auroraFieldSchemas: Record<string, FieldSchema[]> = {
   AutomationStateMachineTransition: AutomationStateMachineTransitionFieldSchema,
   AutomationStateMachineTransitionRole: AutomationStateMachineTransitionRoleFieldSchema,
   AutomationStateMachineHistory: AutomationStateMachineHistoryFieldSchema,
+  OAuthSession: OAuthSessionFieldSchema,
 };

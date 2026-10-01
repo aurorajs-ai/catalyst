@@ -38,6 +38,7 @@ import {
   OAuthRefreshTokenApiResolvers,
 } from './refresh-token/index.js';
 import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.js';
+import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/index.js';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.
     ...OAuthScopeApiControllers,
     ...OAuthCredentialApiControllers,
     ...OAuthFlowsApiControllers,
+    ...OAuthSessionApiControllers,
   ],
   providers: [
     OAuthSeeder,
@@ -77,6 +79,7 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.
     TokenRetentionService,
     OAuthClientReaderAdapter,
     OAuthApplicationProvisionerAdapter,
+    ...OAuthSessionApiResolvers,
   ],
   exports: [OAuthClientReaderAdapter, OAuthApplicationProvisionerAdapter],
 })
