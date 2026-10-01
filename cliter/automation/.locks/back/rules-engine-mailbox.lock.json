@@ -1,0 +1,245 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:364ac5cccce9b665082cf4228e36ad198d47ce21",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:99bcb9b0d4b72c8d8c4331da42164b9d5ce56238",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/create/automation-create-rules-engine-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:16eb1b112b5822f2715ec18598bc29391080cad3",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/create/automation-create-rules-engine-mailbox.service.ts"
+    },
+    {
+      "integrity": "sha1:47e3d4e38ed532067022b1d6da40c242b873c0be",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/create/automation-create-rules-engine-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:f41d66ef972bf9d12a7fd86d2454cee0949f93ef",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/create/automation-create-rules-engine-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:4932951be04b595252d0604d99938ec0cd588f02",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/delete/automation-delete-rules-engine-mailbox-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:ad97ccadcef271952bc89ee912197f22dcf90510",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/delete/automation-delete-rules-engine-mailbox-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:2a22ea0e03f25c779ec522e1b6e5be09ad6a5d00",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/delete/automation-delete-rules-engine-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:ffc70ba487955a7112a3a7758b5bc6ff9882162f",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/delete/automation-delete-rules-engine-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:ab07d3b0c5d82603be91711e4f8eb0b01e52eed7",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/find/automation-find-rules-engine-mailbox-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:daa3699016c4b225a656766f9c380c638d405687",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/find/automation-find-rules-engine-mailbox-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:3c5729054ce1b4d205e24110dfda0dd39e4d928b",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/find/automation-find-rules-engine-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:a8b5a2abe3074c1e05f36b8926f979cd3775f8ca",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/find/automation-find-rules-engine-mailbox.service.ts"
+    },
+    {
+      "integrity": "sha1:0f72ea6c846b15766093964b6e427ff272c498e0",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/get/automation-get-rules-engine-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:bffbcb4968885a547e6187b58a467e8ee888577a",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/get/automation-get-rules-engine-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:718743501f13fa66261d6a3390c18d1aa97d2a1e",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/paginate/automation-paginate-rules-engine-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:9aded511343300d21a861c60f3951ac1a31b2bb6",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/paginate/automation-paginate-rules-engine-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:fd224c9ab324986984ae5691ebb4ba9df6af5fbe",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/update/automation-update-rules-engine-mailbox-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c6233f5501bcbd63c8a4dfe580d53a66abe53331",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/update/automation-update-rules-engine-mailbox-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:ed26cb82f6022fec50f3c166d55fa2d22a42cf44",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/update/automation-update-rules-engine-mailboxes.handler.ts"
+    },
+    {
+      "integrity": "sha1:2ad504438fb4840be41a2b5b37cf490520725754",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/update/automation-update-rules-engine-mailboxes.service.ts"
+    },
+    {
+      "integrity": "sha1:6d73610d01c0c472dae14ea63866fd041799d9cd",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/upsert/automation-upsert-rules-engine-mailbox.handler.ts"
+    },
+    {
+      "integrity": "sha1:b9142a9e04dc4ed6d013032085689b5d3ed0ae44",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/application/upsert/automation-upsert-rules-engine-mailbox.service.ts"
+    },
+    {
+      "integrity": "sha1:e70be4314eea616426894080b9e365b397d19429",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/domain/automation-rules-engine-mailbox.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:3333c01099713d800a7e464fb31c9d53e6103ef7",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:24ce890fd766d51e4484b511ca2ac9186c2283a2",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/index.ts"
+    },
+    {
+      "integrity": "sha1:6a0b076a229751039efa674deef39f1ebd6a4553",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/infrastructure/drizzle/automation-drizzle-rules-engine-mailbox.repository.ts"
+    },
+    {
+      "integrity": "sha1:77bf73ddf843dca16e506bb0787f29f89c5328e7",
+      "path": "backend/src/@app/automation/rules-engine-mailbox/infrastructure/drizzle/automation-drizzle-rules-engine-mailbox.schema.ts"
+    },
+    {
+      "integrity": "sha1:97482fc050ea01a835516d31b37c22879fd13001",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:98dfff5dd0989d1f8ecc8763f6224c16fe160342",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-create-rules-engine-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:449926dec8111ede771140483330a052f0a67590",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-create-rules-engine-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:af4a659b27f4e1fdaec2256de1f22571577d9481",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-delete-rules-engine-mailbox-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:86780beb58244bd0c6fa2aed5b281f0083bef734",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-delete-rules-engine-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:2b95192fa3ead15dbc9425e85dd2849704b0e205",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-find-rules-engine-mailbox-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:72cfaf7402267b33098e0f1645216d9afec88e5e",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-find-rules-engine-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:f9b4bf3f029a9b91b712604d10b5dd1004fffb32",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-get-rules-engine-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:f5368f79026091ba5fece86680dba5f2839795c1",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-paginate-rules-engine-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:020c25f307e07e38dc05a1169a5ecc5271cbd3c7",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-update-rules-engine-mailbox-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:06cd264da7f25fe38e472a1165c7e959f931101a",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-update-rules-engine-mailboxes.controller.ts"
+    },
+    {
+      "integrity": "sha1:1fc42b33f5c0649af3cfc306e845782c1673e286",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/controllers/automation-upsert-rules-engine-mailbox.controller.ts"
+    },
+    {
+      "integrity": "sha1:9bc47cfe1cacc7b0fc33d226a99ac8454d7d80d1",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/dto/automation-rules-engine-mailbox.dto.ts"
+    },
+    {
+      "integrity": "sha1:e9c60e0a34ada9d4afad1b954abeaad2ac2656b9",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/dto/automation-create-rules-engine-mailbox.dto.ts"
+    },
+    {
+      "integrity": "sha1:aa29528f6c46ea8b339881b8108a0222bfc18917",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/dto/automation-update-rules-engine-mailbox-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:6f60dc0edc3bfab4d54336918cb4643303209184",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/dto/automation-update-rules-engine-mailboxes.dto.ts"
+    },
+    {
+      "integrity": "sha1:6fa95e3655a775539d84c3541644b6070836eea8",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:f81a9f032353fb5bec0a8f7054455d138618a04a",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/graphql/automation-rules-engine-mailbox.graphql"
+    },
+    {
+      "integrity": "sha1:69f40a314af8aa2b7783e712b409c6036316435c",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/index.ts"
+    },
+    {
+      "integrity": "sha1:19f110d719e51802db5a269f684ba370a6eb279b",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-create-rules-engine-mailbox.resolver.ts"
+    },
+    {
+      "integrity": "sha1:ca077f6ce0f564120a3230aa34c5667f42f9d1b0",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-create-rules-engine-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:e8d6129d367c3dda7dc0de711e61444186b8df89",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-delete-rules-engine-mailbox-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:3867880a0dc70b24a405d5bb3f23e5a5130d989a",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-delete-rules-engine-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:36c12d461019f8ed0653d3ba5c8b3ad0cbb15e8c",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-find-rules-engine-mailbox-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0638534f2bcbf52366639184f814379dcfaccb2e",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-find-rules-engine-mailbox.resolver.ts"
+    },
+    {
+      "integrity": "sha1:cffa5028ab660eacab2b5f19e5e74fa28fc83dff",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-get-rules-engine-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:8c0db8bdeca8af5e17cc5fbbe7f28db7e766e00d",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-paginate-rules-engine-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:7603fa53936d843bcab29b63e88523b15e215757",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-update-rules-engine-mailbox-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:530f44459bbebd84661e807cdeb64d4f398890e0",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-update-rules-engine-mailboxes.resolver.ts"
+    },
+    {
+      "integrity": "sha1:1957b9b92d5a48fd03decc0abc8fd00f92209e84",
+      "path": "backend/src/@api/automation/rules-engine-mailbox/resolvers/automation-upsert-rules-engine-mailbox.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

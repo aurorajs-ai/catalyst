@@ -72,6 +72,7 @@
  *     service call, instead of relying on the write layer to silently ignore
  *     an unknown key.
  */
+import { BusinessPartnerKeysEnum } from '@api/business-partner-portal/shared/types/index.js';
 import {
   BusinessPartnerPortalBusinessPartnerTenantGroupInput,
   BusinessPartnerPortalCreateBusinessPartnerInput,
@@ -135,21 +136,6 @@ import {
 import { randomUUID } from 'node:crypto';
 
 /**
- * Config keys mirroring `BusinessPartnerKeysEnum`
- * (`@api/business-partner-portal/shared/types`). Declared locally rather than
- * imported: `@app/business-partner-portal/business-partner-portal.seed.ts`
- * already imports that enum from `@api/...` (an established precedent in this
- * BC), but this service sits at the shared/orchestration tier and keeping its
- * config-key literals local avoids depending on the enum's exact export path
- * for a plain set of 3 string constants. Values MUST match
- * `BusinessPartnerKeysEnum` verbatim — they are seeded together in
- * `business-partner-portal.seed.ts`.
- */
-const BPP_PARENT_TENANT_ID_KEY = 'BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID';
-const BPP_CONTACT_ROLE_ID_KEY = 'BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID';
-const BPP_OAUTH_CLIENT_ID_KEY = 'BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID';
-
-/**
  * The portal's own managing-module identity (T-201, design D6). Passed on every write this
  * service makes through `IIamTenantWriter`/`IIamAccountProvisioner` so IAM records `managedBy`
  * on the rows this portal provisions — IAM itself never hardcodes this literal; only its
@@ -198,7 +184,9 @@ export class BusinessPartnerPortalIamProvisioningService {
     tenant: BusinessPartnerPortalBusinessPartnerTenantGroupInput,
     options: RepositoryOptions,
   ): Promise<void> {
-    const parentTenantId = await this.resolveRequiredConfig(BPP_PARENT_TENANT_ID_KEY);
+    const parentTenantId = await this.resolveRequiredConfig(
+      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID,
+    );
 
     await this.tenantWriter.create(
       {
@@ -293,7 +281,9 @@ export class BusinessPartnerPortalIamProvisioningService {
       }
     }
 
-    const expectedParentId = await this.resolveRequiredConfig(BPP_PARENT_TENANT_ID_KEY);
+    const expectedParentId = await this.resolveRequiredConfig(
+      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID,
+    );
     if (tenantParentId !== expectedParentId) return;
 
     await this.tenantWriter.deleteById(tenantId, options, BPP_MANAGED_BY);
@@ -575,8 +565,8 @@ export class BusinessPartnerPortalIamProvisioningService {
     }
 
     const [roleId, clientId] = await Promise.all([
-      this.resolveRequiredConfig(BPP_CONTACT_ROLE_ID_KEY),
-      this.resolveRequiredConfig(BPP_OAUTH_CLIENT_ID_KEY),
+      this.resolveRequiredConfig(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID),
+      this.resolveRequiredConfig(BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID),
     ]);
 
     const accountId = randomUUID();
@@ -628,7 +618,9 @@ export class BusinessPartnerPortalIamProvisioningService {
 
     if (!account) return; // already gone — nothing to deprovision
 
-    const expectedClientId = await this.resolveRequiredConfig(BPP_OAUTH_CLIENT_ID_KEY);
+    const expectedClientId = await this.resolveRequiredConfig(
+      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID,
+    );
     if (account.clientId !== expectedClientId) return; // F1 — not BPP-provisioned, refuse
 
     const userId = account.user?.id;
@@ -672,7 +664,9 @@ export class BusinessPartnerPortalIamProvisioningService {
     contactTenantId: string | null | undefined,
   ): Promise<void> {
     const account = await this.accountLoader.loadById(accountId);
-    const expectedClientId = await this.resolveRequiredConfig(BPP_OAUTH_CLIENT_ID_KEY);
+    const expectedClientId = await this.resolveRequiredConfig(
+      BusinessPartnerKeysEnum.BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID,
+    );
 
     // Fail closed: a missing account, a missing tenant on the contact, or a missing membership
     // all mean "provenance not proven", never "assume it is ours".

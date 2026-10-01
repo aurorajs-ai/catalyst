@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/es.json"
+    },
+    {
+      "integrity": "sha1:154e2023585fced7382884810a3283c5e44e5e58",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
+    },
+    {
+      "integrity": "sha1:546f82ed8d658f9b680de66543bef8d75aa35430",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.routes.ts"
+    },
+    {
+      "integrity": "sha1:bf7439caf9e39e940fe95fe1a59eafd689b929ef",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
+    },
+    {
+      "integrity": "sha1:601e449b6007225da415d86689e955206c653e3d",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/rules-engine-condition.columns.ts"
+    },
+    {
+      "integrity": "sha1:3165e92a0757c0658b522fdd03904b5795eb9a30",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/data-access/rules-engine-condition.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:998d4268ad8bdae929f7eee955e3b3cc657d0f7f",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/data-access/rules-engine-condition.graphql.ts"
+    },
+    {
+      "integrity": "sha1:edce8604ffdf50f582747de6d8ecc4b4c230732b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/data-access/rules-engine-condition.list-config.ts"
+    },
+    {
+      "integrity": "sha1:2312d42edbf18b0647b760c42dc2298d6e336ff7",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/data-access/rules-engine-condition.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:39b83066845ad5551629c2a741c082a74f359cd2",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:060fffe90183180a64a2388b3f321de4d9d86984",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/features/rules-engine-condition-form-embed.component.ts"
+    },
+    {
+      "integrity": "sha1:8ebbac93fd27a373889407001bfb94c054dc567f",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/features/rules-engine-condition-form.component.ts"
+    },
+    {
+      "integrity": "sha1:dc93be6bf4717fc65593dd9c1586aec8a3187df5",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/features/rules-engine-condition-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:34755ef3021e0f810441b64899869ebab6cc546a",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/features/rules-engine-condition-list.component.ts"
+    },
+    {
+      "integrity": "sha1:a29f53f604699ec7dd9670662d4a78caba48ea3b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/features/index.ts"
+    },
+    {
+      "integrity": "sha1:e7b64f316bab7e1f636e97f6c227a2f1f38609b4",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-condition/index.ts"
+    },
+    {
+      "integrity": "sha1:96719bb0dfa6c6d647f44cbe9b2f9ed7651ee3bd",
+      "path": "frontend/src/app/domains/admin/apps/automation/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

@@ -147,5 +147,14 @@
   "StateMachineStates": "StateMachineStates",
   "StateMachineTransitions": "StateMachineTransitions",
   "StateMachineHistories": "StateMachineHistories",
-  "StatefulItems": "StatefulItems"
+  "StatefulItems": "StatefulItems",
+  "RulesEngineEntities": "Rules engine entities",
+  "RulesEngineFields": "Rules engine fields",
+  "RulesEngineOperators": "Rules engine operators",
+  "RulesEngineActionTypes": "Rules engine action types",
+  "RulesEngineConditions": "Rules engine conditions",
+  "RulesEngineActions": "Rules engine actions",
+  "RulesEngineMailboxes": "Rules engine mailboxes",
+  "RulesEngineDestinationCodes": "Rules engine destination codes",
+  "RulesEngineRules": "Rules engine rules"
 }

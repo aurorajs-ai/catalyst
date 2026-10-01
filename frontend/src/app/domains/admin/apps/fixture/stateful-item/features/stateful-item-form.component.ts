@@ -22,7 +22,7 @@ import { type FixtureStatefulItem } from '@src/src/app/aurora.types';
         novalidate
         (submit)="$event.preventDefault(); submit()"
       >
-        <hlm-field class="col-span-12 md:col-span-12">
+        <hlm-field class="col-span-12 md:col-span-6">
           <label hlmFieldLabel>
             {{ t('fixture.stateful-item.Code') }}
             <span
@@ -39,6 +39,21 @@ import { type FixtureStatefulItem } from '@src/src/app/aurora.types';
             hlmInput
           />
           @for (error of signalForm.code().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ error | validationMessage }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <hlm-field class="col-span-12 md:col-span-6">
+          <label hlmFieldLabel>
+            {{ t('fixture.stateful-item.Channel') }}
+          </label>
+          <input
+            id="channel"
+            [formField]="signalForm.channel"
+            hlmInput
+          />
+          @for (error of signalForm.channel().errors(); track error.kind) {
             <hlm-field-error [validator]="error.kind">
               {{ error | validationMessage }}
             </hlm-field-error>
@@ -73,17 +88,20 @@ export class StatefulItemFormComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     code: string;
+    channel: string;
   }>(() => {
     const init = this.initial();
     return {
       id: init?.id ?? null,
       code: init?.code ?? '',
+      channel: init?.channel ?? '',
     };
   });
 
   readonly signalForm = form(this.model, (path) => {
     required(path.code);
     maxLength(path.code, 64);
+    maxLength(path.channel, 64);
   });
 
   submit(): void {

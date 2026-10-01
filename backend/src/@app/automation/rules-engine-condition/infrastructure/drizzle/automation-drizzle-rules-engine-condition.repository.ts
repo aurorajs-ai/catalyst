@@ -1,0 +1,40 @@
+/**
+ * @aurora-catalyst-generated
+ * @source cliter/automation/rules-engine-condition.aurora.yaml
+ */
+import {
+  AutomationCreateRulesEngineConditionInput,
+  AutomationRulesEngineCondition,
+  AutomationUpdateRulesEngineConditionByIdInput,
+  AutomationUpdateRulesEngineConditionsInput,
+} from '@api/graphql.js';
+import { automationRulesEngineConditionTable } from '@app/automation/rules-engine-condition/infrastructure/drizzle/automation-drizzle-rules-engine-condition.schema.js';
+import {
+  AuditingRunner,
+  DRIZZLE_CONNECTION,
+  DrizzleCatalystRepository,
+  DrizzleCriteria,
+  type DrizzleDatabaseLike,
+} from '@aurorajs.dev/core-back';
+import { Inject, Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AutomationDrizzleRulesEngineConditionRepository extends DrizzleCatalystRepository<
+  typeof automationRulesEngineConditionTable.$inferSelect,
+  AutomationRulesEngineCondition,
+  AutomationCreateRulesEngineConditionInput,
+  AutomationUpdateRulesEngineConditionByIdInput,
+  AutomationUpdateRulesEngineConditionsInput
+> {
+  constructor(
+    @Inject(DRIZZLE_CONNECTION)
+    public readonly db: DrizzleDatabaseLike,
+    public readonly criteria: DrizzleCriteria,
+    public readonly auditingRunner: AuditingRunner,
+  ) {
+    super();
+    this.table = automationRulesEngineConditionTable;
+    this.queryKey = 'automationRulesEngineCondition';
+    this.aggregateName = 'AutomationRulesEngineCondition';
+  }
+}

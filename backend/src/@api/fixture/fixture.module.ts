@@ -3,7 +3,10 @@
  * @source cliter/fixture
  */
 import { FixtureHandlers, FixtureRepositories, FixtureServices } from '@app/fixture/index.js';
-import { FixtureStateMachineRegistration } from '@app/fixture/shared/index.js';
+import {
+  FixtureRulesEngineRegistration,
+  FixtureStateMachineRegistration,
+} from '@app/fixture/shared/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { Module } from '@nestjs/common';
 import {
@@ -30,6 +33,7 @@ import {
   providers: [
     FixtureSeeder,
     FixtureStateMachineRegistration,
+    FixtureRulesEngineRegistration,
     ...FixtureHandlers,
     ...FixtureServices,
     ...FixtureRepositories,

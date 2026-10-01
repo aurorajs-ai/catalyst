@@ -1,28 +1,24 @@
 ---
 name: catalyst-tools
 description: >
-  Platform tooling provided by the `tools` bounded context — five reusable capabilities you should
+  Platform tooling provided by the `tools` bounded context — four reusable capabilities you should
   reach for instead of reinventing them: key-value (runtime application-wide config / feature flags /
   encrypted secrets), procedures (lifecycle of Postgres FUNCTIONs / PROCEDUREs / TRIGGERs),
   migrations (DDL/DML schema evolution with activation + rollback), and custom-fields (runtime-defined
   fields captured on ANY consuming aggregate via `hasCustomFields: true`, with a generated write path,
-  required-field enforcement and filtering), and state-machine (a configurable lifecycle — states,
-  transitions, authorized roles, history — for ANY consuming entity, adopted through three ports;
-  it lives in the `automation` bounded context, documented here until a dedicated skill exists).
+  required-field enforcement and filtering).
   Trigger: whenever a design needs to STORE OR READ
   configuration at runtime, persist a feature flag, keep an encrypted credential, SEED a BC's
   configuration keys at bootstrap, INSTALL OR VERSION a stored procedure / function / trigger, EVOLVE
   THE DATABASE SCHEMA / run a one-shot data migration, let an ENTITY CAPTURE RUNTIME-DEFINED FIELDS
-  without a schema change, or give an entity a LIFECYCLE (statuses, allowed transitions, who may run
-  them, history) editable without a deploy — EVEN IF the user does not name the `tools` BC. Also fires when you see
+  without a schema change — EVEN IF the user does not name the `tools` BC. Also fires when you see
   `TOOLS_KEY_VALUE_CONFIG`, `IToolsKeyValueConfig`, `TOOLS_KEY_VALUE_SEEDER`, `IToolsKeyValueSeeder`,
   files under `database/migrations/` or `database/procedures/`, `run-scripts` endpoints,
   `hasCustomFields`, `customFieldValues`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER`,
-  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR`, `CustomFieldCatalogService`,
-  `AUTOMATION_STATE_MACHINE_REGISTRAR`, `AUTOMATION_STATE_MACHINE_TRANSITIONER`, `AUTOMATION_STATE_MACHINE_READER`,
-  or `state-machine-*` modules. Does NOT cover the webhook
-  module (not yet implemented) and does NOT replace `catalyst-cross-bounded-context-ports` for the
-  wiring mechanics — it points there.
+  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` or `CustomFieldCatalogService`. Does NOT cover the webhook
+  module (not yet implemented), the state machine and rules engine of the `automation` BC
+  (`catalyst-automation`), nor replace `catalyst-cross-bounded-context-ports` for the wiring
+  mechanics — it points there.
 license: MIT
 metadata:
   author: aurora
@@ -32,13 +28,12 @@ metadata:
 ## When to Use
 
 Reach for this skill at **design time**, before hand-rolling infrastructure. The `tools` BC already
-provides five battle-tested capabilities. Ask yourself, while shaping any feature:
+provides four battle-tested capabilities. Ask yourself, while shaping any feature:
 
 - "Does this need a value that changes without a redeploy?" → **key-value**
 - "Does this need DB-side logic (a function, trigger, heavy calc in SQL)?" → **procedures**
 - "Does this change the schema, or backfill/transform existing data?" → **migrations**
 - "Does an entity need operator-defined fields with no YAML change per field?" → **custom-fields**
-- "Does an entity have a lifecycle (statuses, allowed transitions, roles, history) the client edits?" → **state-machine**
 
 The decisive difference is **how each is consumed**, and it changes how you design:
 
@@ -48,11 +43,12 @@ The decisive difference is **how each is consumed**, and it changes how you desi
 | Install / version a Postgres FUNCTION, PROCEDURE or TRIGGER              | **procedures**     | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Add/alter a column, create a table, one-shot data migration             | **migrations**      | **Declarative (boot) + API**   | Drop a `.sql` file on disk; the boot seeder registers it; activate + `run-scripts` |
 | Runtime-defined fields on YOUR aggregate, no schema change per field      | **custom-fields**   | **Declarative (YAML) + generated code** | Set `hasCustomFields: true` on your module's YAML and regenerate         |
-| A lifecycle for YOUR aggregate: states, transitions, roles, history      | **state-machine**   | **Runtime ports + YAML relation** | Register at boot, `enter` on create, `transition` per change, `stateId` `readOnly` |
 
 `tools` is an infrastructure provider consumed by all other BCs. Its behavioral cross-BC surface is
-the set of ports it publishes (key-value, custom-fields; the state-machine ports belong to `automation`; see
+the set of ports it publishes (key-value, custom-fields; see
 [Critical: cross-BC access](#critical-cross-bc-access)).
+
+> A configurable lifecycle (state machine) or client-edited rules (rules engine) belong to the `automation` BC: see `backend/.claude/skills/catalyst-automation/SKILL.md`.
 
 > The **webhook** module is declared in YAML but has **no backend implementation yet** — out of
 > scope. Do not assume it works.
@@ -163,7 +159,8 @@ always stored as text; `type` drives parse/serialize. `SECRET` is transparently 
   `null` means.
 - **SECRETs are never cached** (security invariant). Don't design a hot-path that reads a secret on
   every request expecting cache speed.
-- **Key ≤ 64 chars**; use dot notation for namespacing (`app.feature.enabled`).
+- **Key naming norm: `<bc>.<area>.<name>`** — camelCase segments separated by dots, the same shape
+  as permissions (e.g. `oAuth.impersonation.privilegeDenylist`). Never `UPPER_SNAKE_CASE`. Key ≤ 64 chars.
 - **Bulk `update` (without id) is excluded** from the API; only `updateById`.
 
 ---
@@ -428,82 +425,6 @@ consumer; it is the reference implementation the generator produces.
 
 ---
 
-## state-machine — a configurable lifecycle for a consuming entity
-
-A state machine gives an aggregate states and transitions that live in tables the client edits with
-no deploy. The consumer declares its entity, categories and minimum states in code; the machine
-validates every transition, authorizes it by role and records a history row. Six modules in `automation`
-(`state-machine-machine`, `-category`, `-state`, `-transition`, `-transition-role` pivot, `-history`)
-carry the data and the admin screens; you consume it through three ports.
-
-> The state machine lives in the `automation` bounded context (`cliter/automation/`,
-> `@app/automation/`, `@bridges/automation/state-machine/`), not in `tools`. This section stays in this
-> skill until the rules engine (T-134) adds a second engine and a dedicated `automation` skill
-> becomes worth creating.
-
-### What belongs in the machine, and what does not
-
-| Belongs in the machine | Does NOT belong in it |
-| ---------------------- | --------------------- |
-| States (code, name, color, sort, category, initial and minimum flags) | Retry counting, backoff, scheduling: the consumer's job decides WHEN to request a transition |
-| Transitions (from, to, automatic or manual) and their authorized roles | Notices or side effects on entering a state |
-| One append-only history row per entry and per transition | A rule engine deciding whether a transition SHOULD happen |
-| Guards: same-machine rows, minimum states, one initial state | Concurrency control on the consumer's row: two concurrent transitions both read the same stored state and the later update wins; ordering is the consumer's job |
-
-### The consumer contract
-
-1. **YAML.** Declare `stateId` (`type: id`, `nullable: false`, `readOnly: true`) with a many-to-one
-   relationship to `AutomationStateMachineState` (`modulePath: automation/state-machine-state`, `field: state`).
-   `readOnly` removes the key from every generated input and makes `@ApplySchema` reject it, so no
-   generic create or update can move the state.
-2. **Register at boot.** A provider implementing `OnApplicationBootstrap` injects
-   `AUTOMATION_STATE_MACHINE_REGISTRAR` and calls `register(declaration)` with `entityType`, `label`,
-   `categories`, `minimumStates` and an optional `initialConfiguration` (other states, transitions,
-   `roleIds`). Entity, categories and minimum states are ensured on every boot and never updated;
-   the initial configuration is seeded once, when the machine did not exist. Exactly one state
-   across minimum and configured states is `isInitial`; a malformed declaration fails boot.
-3. **Enter on create.** The create handler opens a transaction, calls
-   `AUTOMATION_STATE_MACHINE_TRANSITIONER.enter(entityType, itemId, account, options)`, and persists the
-   returned state id as `stateId` (through the create SERVICE, which accepts `readOnly` fields).
-4. **Transition per change.** A YAML `additionalApis` operation (one handler shared by its resolver
-   and controller) reads the item's STORED `stateId`, calls `transition(entityType, itemId,
-   fromStateId, toStateId, isAutomatic, account, options)` and writes the new `stateId` only after
-   the port accepts. Pass the transaction in `options.transaction` (`handlerMeta.repositoryOptions`)
-   so the history row and the state change commit or roll back together. Forward the current
-   account with `@CurrentAccount()` for manual transitions.
-5. **Filter by category** with the query DSL, no dedicated code:
-   `where: { state: { category: { code: { in: [...] } } } }`.
-
-`AUTOMATION_STATE_MACHINE_READER.findStateByCode(entityType, code)` resolves a state (id, code, name,
-color, category code, initial flag) or `null`.
-
-### Semantics to know
-
-- A transition runs only when the row (from, to, mode) exists. Manual: the account must hold one of
-  the row's roles, and a row with no roles runs for nobody (fail-closed). Automatic: roles are
-  ignored and no account is recorded.
-- A state that is not initial and has no incoming transition is unreachable: that is how a reserved
-  state exists. There is no "reserved" flag.
-- Minimum states cannot be deleted or change category; their name and color stay editable. The
-  initial state can be neither unflagged nor deleted; marking another state initial moves the flag.
-- Clients cannot create or delete machines or categories, and history exposes no write operation.
-  Their YAML keeps `create` (the registrar needs the application create service) and drops the
-  public create API through `excludedFiles`; the frontend create entry points (`/new` route, "new"
-  button, create mutation) are removed by hand in the generated files, so a `--force` regen brings
-  them back until the generator can express it (T-221).
-- A state that appears in history cannot be deleted (foreign key); retire it by removing its
-  incoming transitions.
-- The `automation` BC is stripped from `catalyst new` scaffolds, like `tools`, and is not offered by
-  `catalyst add`, so the machine is not installable in a scaffolded application.
-
-### Live example
-
-`cliter/fixture/stateful-item.aurora.yaml`, its registration provider
-(`backend/src/@app/fixture/shared/services/fixture-state-machine.registration.ts`), its create and
-transition handlers, and `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`.
-
----
-
 ## Decision summary
 
 | You need…                                                | Use            | Authored where                              | Triggered how                          |
@@ -512,7 +433,7 @@ transition handlers, and `backend/test/acceptance/fixture/state-machine-capabili
 | A Postgres function / procedure / trigger                | **procedures** | `database/procedures/<name>/<N>.sql`        | Boot seed → activate → `run-scripts`   |
 | A schema change or one-shot data migration               | **migrations** | `database/migrations/<NNN>_<slug>.sql`      | Boot seed → activate → `run-scripts`   |
 | Operator-defined fields on your own aggregate             | **custom-fields** | `<bc>/<module>.aurora.yaml` (`hasCustomFields: true`) | `catalyst generate` — write path is generated |
-| A lifecycle (states, transitions, roles, history) for your aggregate | **state-machine** | `<bc>/<module>.aurora.yaml` (`stateId` `readOnly` relation) + a boot provider | Registrar at boot, `enter` on create, `transition` per change |
+| A lifecycle or client-edited rules for your aggregate | `automation` BC | See `catalyst-automation` | See `catalyst-automation` |
 
 ## Commands
 
@@ -535,7 +456,3 @@ POST /tools/migration/down-script     # rollback one migration
 - **Custom-field ports**: `backend/src/@bridges/tools/custom-field/ports/` (definition reader) and
   `backend/src/@bridges/tools/custom-field-entity/ports/` (entity registrar).
 - **Custom-field live example**: `cliter/fixture/`, `backend/test/acceptance/fixture/`.
-- **State-machine ports**: `backend/src/@bridges/automation/state-machine/ports/` (registrar, transitioner,
-  reader) and their adapters in `.../adapters/`.
-- **State-machine live example**: `cliter/fixture/stateful-item.aurora.yaml`,
-  `backend/test/acceptance/fixture/state-machine-capability.e2e-spec.ts`.

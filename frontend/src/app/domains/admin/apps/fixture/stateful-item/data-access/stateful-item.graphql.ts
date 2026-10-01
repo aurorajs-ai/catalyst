@@ -31,6 +31,7 @@ export const fixtureStatefulItemFields: TypedDocumentNode<
   fragment FixtureStatefulItemFields on FixtureStatefulItem {
     rowId
     code
+    channel
     stateId
     state {
       id

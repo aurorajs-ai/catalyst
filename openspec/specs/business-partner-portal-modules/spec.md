@@ -50,7 +50,7 @@ El frontend SHALL proporcionar las vistas list y detail generadas para los 9 mó
 - **THEN** todos los literales visibles resuelven traducción (ninguna clave cruda `businessPartnerPortal.*` en pantalla)
 
 ### Requirement: Permisos y key-values sembrados
-El seeder del BC SHALL crear el bounded context, sus permisos por módulo/operación y los 3 key-values de configuración `BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID`, `BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID` y `BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID` con `value: null` (los valores reales se fijan por entorno; los consume el follow-up `add-bpp-iam-provisioning`). La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
+El seeder del BC SHALL crear el bounded context, sus permisos por módulo/operación y los 3 key-values de configuración `businessPartnerPortal.iamProvisioning.parentTenantId`, `businessPartnerPortal.iamProvisioning.oAuthClientId` y `businessPartnerPortal.iamProvisioning.contactRoleId` con `value: null` (los valores reales se fijan por entorno; los consume el follow-up `add-bpp-iam-provisioning`). La asignación de permisos a roles es manual vía panel IAM (convención del proyecto).
 
 #### Scenario: Seed idempotente del BC
 - **WHEN** se ejecuta el seed del BC

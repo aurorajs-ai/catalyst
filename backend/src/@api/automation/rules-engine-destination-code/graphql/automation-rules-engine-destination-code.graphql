@@ -1,0 +1,114 @@
+# @aurora-catalyst-generated
+# @source cliter/automation/rules-engine-destination-code.aurora.yaml
+
+type AutomationRulesEngineDestinationCode {
+  """
+  Unique identifier for the destination code. UUID v4 format, generated automatically on creation.
+  """
+  id: ID!
+  """
+  Auto-incrementing numeric identifier. Used for efficient sorting and internal ordering. Unique across all destination code records.
+  """
+  rowId: GraphQLInt!
+  """
+  Business identifier of the destination, unique. Resolved by exact text match (the same rule as the EQUALS operator), so an item field holding "1" resolves the destination coded "1" and no other.
+  """
+  code: GraphQLString!
+  """
+  Human-readable name of the destination shown in the admin screens and handed to actions in the destination snapshot.
+  """
+  name: GraphQLString!
+  """
+  Many-to-many relationship defining the mailboxes that receive what is sent to this destination code. Managed through the automation_rules_engine_destination_code_mailbox pivot table. A mailbox deleted from its own screen leaves an orphan pivot row that resolves to nothing. NULL or empty means the destination has no recipients.
+  """
+  mailboxes: [AutomationRulesEngineMailbox]
+  """
+  Timestamp when the destination code was created. Automatically set by the system. Part of the audit trail.
+  """
+  createdAt: GraphQLISODateTime
+  """
+  Timestamp of the last update. Automatically updated by the system on each modification. Part of the audit trail.
+  """
+  updatedAt: GraphQLISODateTime
+  """
+  Legacy soft delete timestamp kept for schema consistency. Deletes in this platform are physical and no code reads or writes this column.
+  """
+  deletedAt: GraphQLISODateTime
+}
+
+input AutomationCreateRulesEngineDestinationCodeInput {
+  id: ID!
+  code: GraphQLString!
+  name: GraphQLString!
+  mailboxIds: [ID!]
+}
+
+input AutomationUpdateRulesEngineDestinationCodeByIdInput {
+  id: ID!
+  code: GraphQLString
+  name: GraphQLString
+  mailboxIds: [ID!]
+}
+
+input AutomationUpdateRulesEngineDestinationCodesInput {
+  id: ID
+  code: GraphQLString
+  name: GraphQLString
+  mailboxIds: [ID!]
+}
+type Query {
+  automationFindRulesEngineDestinationCode(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCode
+
+  automationFindRulesEngineDestinationCodeById(
+    id: ID
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCode
+
+  automationGetRulesEngineDestinationCodes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDestinationCode]!
+
+  automationPaginateRulesEngineDestinationCodes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): Pagination!
+}
+
+type Mutation {
+  automationCreateRulesEngineDestinationCode(
+    payload: AutomationCreateRulesEngineDestinationCodeInput!
+  ): AutomationRulesEngineDestinationCode
+
+  automationCreateRulesEngineDestinationCodes(
+    payload: [AutomationCreateRulesEngineDestinationCodeInput]!
+  ): Boolean!
+
+  automationUpdateRulesEngineDestinationCodeById(
+    payload: AutomationUpdateRulesEngineDestinationCodeByIdInput!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCode
+
+  automationUpdateRulesEngineDestinationCodes(
+    payload: AutomationUpdateRulesEngineDestinationCodesInput!
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDestinationCode]!
+
+  automationUpsertRulesEngineDestinationCode(
+    payload: AutomationUpdateRulesEngineDestinationCodeByIdInput!
+  ): AutomationRulesEngineDestinationCode
+
+  automationDeleteRulesEngineDestinationCodeById(
+    id: ID!
+    constraint: QueryStatementInput
+  ): AutomationRulesEngineDestinationCode
+
+  automationDeleteRulesEngineDestinationCodes(
+    query: QueryStatementInput
+    constraint: QueryStatementInput
+  ): [AutomationRulesEngineDestinationCode]!
+}
