@@ -129,6 +129,9 @@ All modules: `boundedContextName: automation`, `hasOAuth: true`, `hasTenant: fal
   precedent): the engine stores it and hands it to the action without reading it. It holds codes
   (a state code, a destination code, a field code), never foreign aggregate ids; the YAML
   description states this, as the jsonb rule of `catalyst-schema` requires.
+  The generator excludes jsonb from forms by design, so the action form (and its embed twin)
+  carries a hand-written JSON textarea in `/* #region AI customizations */` blocks: pretty-printed
+  text, empty text is NULL, invalid JSON blocks the save. A regen leaves a `.origin` to reconcile.
 - The pivot follows the m2m canon of `cliter/iam/role.aurora.yaml` (declared inside the
   destination-code YAML). A deleted mailbox leaves an orphan pivot row that resolves to nothing.
 - Bulk writes are excluded on the three guarded modules so no path bypasses the guards (D11).

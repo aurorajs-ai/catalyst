@@ -153,6 +153,7 @@
     "RuleId": "Rule",
     "ActionTypeId": "Action type",
     "Parameters": "Parameters",
+    "ParametersInvalidJson": "The parameters are not valid JSON.",
     "Sort": "Order",
     "Title": "Rules engine actions",
     "RulesEngineAction": "Rules engine action",

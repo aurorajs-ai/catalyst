@@ -3,16 +3,26 @@
  * @source cliter/automation/rules-engine-action.aurora.yaml
  */
 import { Component, effect, input, linkedSignal, output, signal } from '@angular/core';
-import { disabled, form, FormField, required, submit } from '@angular/forms/signals';
+import { disabled, form, FormField, required, submit, validate } from '@angular/forms/signals';
 import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+/* #region AI customizations */
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+/* #endregion AI customizations */
 import {
   type AutomationRulesEngineAction,
   type AutomationRulesEngineActionType,
 } from '@src/src/app/aurora.types';
+/* #region AI customizations */
+import {
+  isParametersTextValid,
+  parametersToText,
+  textToParameters,
+} from './rules-engine-action-parameters';
+/* #endregion AI customizations */
 
 @Component({
   selector: 'au-rules-engine-action-form',
@@ -23,6 +33,9 @@ import {
     HlmFieldImports,
     HlmInputImports,
     HlmSelectImports,
+    /* #region AI customizations */
+    HlmTextareaImports,
+    /* #endregion AI customizations */
   ],
   providers: [provideTranslocoScope('automation')],
   template: `
@@ -91,6 +104,25 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
+        <!-- #region AI customizations -->
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('automation.rules-engine-action.Parameters') }}
+          </label>
+          <textarea
+            id="parameters"
+            class="font-mono"
+            [formField]="signalForm.parameters"
+            rows="6"
+            hlmTextarea
+          ></textarea>
+          @for (error of signalForm.parameters().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ t('automation.rules-engine-action.ParametersInvalidJson') }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <!-- #endregion AI customizations -->
       </form>
     </ng-container>
   `,
@@ -124,7 +156,7 @@ export class RulesEngineActionFormComponent {
     id: string | null;
     ruleId: string | null;
     actionTypeId: string | null;
-    parameters: string | null;
+    parameters: string;
     sort: number | null;
   }>(() => {
     const init = this.initial();
@@ -132,7 +164,9 @@ export class RulesEngineActionFormComponent {
       id: init?.id ?? null,
       ruleId: init?.ruleId ?? null,
       actionTypeId: init?.actionTypeId ?? null,
-      parameters: init?.parameters ?? null,
+      /* #region AI customizations */
+      parameters: parametersToText(init?.parameters),
+      /* #endregion AI customizations */
       sort: init?.sort ?? 0,
     };
   });
@@ -148,16 +182,25 @@ export class RulesEngineActionFormComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.actionTypeId);
     required(path.sort);
+    /* #region AI customizations */
+    validate(path.parameters, ({ value }) =>
+      isParametersTextValid(value()) ? [] : [{ kind: 'invalidJson' }],
+    );
+    /* #endregion AI customizations */
     disabled(path.ruleId, { when: () => this.createOnlyEditTransport() });
   });
 
   submit(): void {
     submit(this.signalForm, async () => {
-      const { ruleId, ...createOnlyRest } = this.model();
+      /* #region AI customizations */
+      const { parameters, ...withRuleId } = this.model();
+      const model = { ...withRuleId, parameters: textToParameters(parameters) };
+      const { ruleId, ...createOnlyRest } = model;
+      /* #endregion AI customizations */
       this.save.emit(
         ((this.transportMode() ?? this.mode()) === 'edit'
           ? createOnlyRest
-          : this.model()) as unknown as AutomationRulesEngineAction,
+          : model) as unknown as AutomationRulesEngineAction,
       );
     });
   }
