@@ -1,13 +1,19 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import { Apollo } from 'apollo-angular';
+import { environment } from 'environments/environment';
 import { firstValueFrom, from, Observable } from 'rxjs';
-import { oAuthCreateToken, oAuthRevokeToken } from '../data-access/authentication.graphql';
-import { getAccountId, getActorAccountId, isTokenExpired, readCredentials } from './authentication';
-import { ClientGrantType, type OAuthTokens } from './authentication.types';
+import {
+  getAccountId,
+  getActorAccountId,
+  isTokenExpired,
+  readCredentials,
+  toOAuthTokens,
+} from './authentication';
+import type { OAuthTokenResponse } from './authentication.types';
 import { CurrentAccountService } from './current-account.service';
 import { TokenStore } from './token-store.service';
 
@@ -35,15 +41,17 @@ type RefreshResult = 'refreshed' | 'failed' | 'reloading';
  * (c) THE USER-FACING OUTCOME — exactly one notice per recovery event, on the coordinator's single
  *     exit (inside the flight body), never on a branch — so adding a branch cannot remove it.
  *
- * MAY inject `TokenStore` and `Apollo` eagerly (design.md constraint 2): it lives on the
- * `authentication` side of the `graphql → authentication` edge, so this does not create the
- * `Apollo ↔ AuthenticationService ↔ Apollo` cycle the `graphql` side must avoid. The `graphql` side
- * (the Apollo `ErrorLink`) MUST resolve this service LAZILY through a captured `Injector` instead.
+ * Owns every token-endpoint call of the SPA (refresh grant and revocations) as plain REST requests
+ * through `HttpClient`, never through Apollo: a failed refresh or revocation can therefore never
+ * re-enter the Apollo error link's refresh path. It lives on the `authentication` side of the
+ * `graphql → authentication` edge; the `graphql` side (the Apollo `ErrorLink`) MUST resolve this
+ * service LAZILY through a captured `Injector` so the Apollo client never depends on it at
+ * construction (design.md constraint 2).
  */
 @Injectable()
 export class SessionRecoveryCoordinatorService {
   private readonly tokenStore = inject(TokenStore);
-  private readonly apollo = inject(Apollo);
+  private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
   private readonly currentAccount = inject(CurrentAccountService);
@@ -263,17 +271,19 @@ export class SessionRecoveryCoordinatorService {
     const launchGeneration = this.tokenStore.identityGeneration();
 
     return firstValueFrom(
-      this.apollo.mutate<{ oAuthCreateToken: OAuthTokens }>({
-        mutation: oAuthCreateToken,
-        variables: { payload: { refreshToken, grantType: ClientGrantType.REFRESH_TOKEN } },
-        // Suppress the global toast for invalid_grant on refresh failures — this call runs
-        // transparently mid-session; the terminal sign-out notice covers the operator instead.
-        context: { skipGlobalErrors: ['invalid_grant'] },
-      }),
+      // Public client (RFC 6749 §2.1): `client_id` in the body, no Authorization header. A plain
+      // REST call, so an `invalid_grant` here is handled below and never reaches a global toast.
+      this.http.post<OAuthTokenResponse>(
+        `${environment.api.rest}/o-auth/token`,
+        this.form({
+          grant_type: 'refresh_token',
+          refresh_token: refreshToken,
+          client_id: environment.oAuth.applicationCode,
+        }),
+      ),
     ).then(
       (response): RefreshResult => {
-        const next = response.data?.oAuthCreateToken;
-        if (!next) return 'failed';
+        const next = toOAuthTokens(response);
         // The identity may have changed WHILE this round trip was in flight (a new impersonation
         // started). Installing a rotated credential for an identity that is no longer current
         // would silently overwrite it — never apply a stale grant. The grant already COMPLETED
@@ -337,8 +347,8 @@ export class SessionRecoveryCoordinatorService {
    *
    * `clear()` and the notice run UNCONDITIONALLY, before any network work: making the local end of
    * the session independent of the network is what keeps this method safe to await from the single
-   * sign-out flight even if the revocation itself never settles (`oAuthRevokeToken` is
-   * client-Basic-authenticated, so it succeeds with no user session — clearing first is safe). The
+   * sign-out flight even if the revocation itself never settles (the endpoint authenticates the
+   * client by `client_id`, so it succeeds with no user session — clearing first is safe). The
    * coordinator issues the revocation ITSELF rather than through `AuthenticationService`: the
    * adapter delegates `check()` to this service, so a call back into the adapter would close a DI
    * cycle inside `authentication`.
@@ -383,11 +393,27 @@ export class SessionRecoveryCoordinatorService {
   }
 
   private fireRevocation(payload: { token: string; tokenTypeHint?: string }): void {
-    firstValueFrom(
-      this.apollo.mutate<{ oAuthRevokeToken: boolean }>({
-        mutation: oAuthRevokeToken,
-        variables: { payload },
+    firstValueFrom(this.revoke(payload.token, payload.tokenTypeHint)).catch(() => undefined);
+  }
+
+  /**
+   * RFC 7009 revocation as a cold request: the caller decides whether to await it (`signOut()`,
+   * which must not let the browser abort it by navigating away) or to fire it and move on. A public
+   * client identifies itself with `client_id` in the body and sends no Authorization header.
+   */
+  revoke(token: string, tokenTypeHint?: string): Observable<unknown> {
+    return this.http.post(
+      `${environment.api.rest}/o-auth/revoke`,
+      this.form({
+        token,
+        ...(tokenTypeHint && { token_type_hint: tokenTypeHint }),
+        client_id: environment.oAuth.applicationCode,
       }),
-    ).catch(() => undefined);
+    );
+  }
+
+  /** An `HttpParams` body makes `HttpClient` send `application/x-www-form-urlencoded`. */
+  private form(fields: Record<string, string>): HttpParams {
+    return new HttpParams({ fromObject: fields });
   }
 }

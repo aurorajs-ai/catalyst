@@ -16,6 +16,14 @@ export interface CreateTokenInput {
   refreshToken?: string;
 }
 
+/** `POST /o-auth/token` success body (RFC 6749 §5.1, snake_case wire format). */
+export interface OAuthTokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+}
+
 export interface OAuthTokens {
   accessToken: string;
   /**
