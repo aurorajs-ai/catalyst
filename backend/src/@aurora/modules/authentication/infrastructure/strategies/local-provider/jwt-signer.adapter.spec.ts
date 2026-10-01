@@ -1,17 +1,35 @@
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
-import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { createHash, createPublicKey, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { TokenIssuanceDisabledError } from '../../../domain/errors/index.js';
 import { JwtSignerAdapter } from './jwt-signer.adapter.js';
 
+const accessInput = (
+  overrides: Partial<Parameters<JwtSignerAdapter['signAccess']>[0]> = {},
+): Parameters<JwtSignerAdapter['signAccess']>[0] => ({
+  sub: randomUUID(),
+  jti: randomUUID(),
+  clientId: 'HUB',
+  ...overrides,
+});
+
+const decodeHeader = (token: string): Record<string, unknown> =>
+  JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf-8')) as Record<
+    string,
+    unknown
+  >;
+
+const inOneMinute = (): Date => new Date(Date.now() + 60_000);
+
 describe('JwtSignerAdapter', () => {
   let tempDir: string;
   let privateKeyPath: string;
   let publicKey: string;
+  let expectedKid: string;
   let adapter: JwtSignerAdapter;
   let verifier: JwtService;
 
@@ -22,6 +40,11 @@ describe('JwtSignerAdapter', () => {
       publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
     });
     publicKey = keypair.publicKey;
+    // Same derivation the JWKS endpoint publishes: sha256 of the SPKI PEM, first 16 hex chars.
+    expectedKid = createHash('sha256')
+      .update(createPublicKey(publicKey).export({ format: 'pem', type: 'spki' }))
+      .digest('hex')
+      .substring(0, 16);
 
     tempDir = mkdtempSync(join(tmpdir(), 'jwt-signer-spec-'));
     privateKeyPath = join(tempDir, 'oauth-private.key');
@@ -57,67 +80,82 @@ describe('JwtSignerAdapter', () => {
   });
 
   describe('signAccess', () => {
-    it('issues a JWT with iss="Aurora Catalyst" and exactly the claims {aci, iss, iat, exp}', async () => {
-      const aci = randomUUID();
+    it('issues a JWT with exactly the claims {sub, jti, client_id, aud, iss, iat, exp}', async () => {
+      const input = accessInput({ clientId: 'HUB' });
 
-      const { token, expiresAt } = await adapter.signAccess({ aci });
+      const { token, expiresAt } = await adapter.signAccess(input);
 
       const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
 
-      expect(Object.keys(decoded).sort()).toEqual(['aci', 'exp', 'iat', 'iss']);
-      expect(decoded.aci).toBe(aci);
+      expect(Object.keys(decoded).sort()).toEqual([
+        'aud',
+        'client_id',
+        'exp',
+        'iat',
+        'iss',
+        'jti',
+        'sub',
+      ]);
+      expect(decoded.sub).toBe(input.sub);
+      expect(decoded.jti).toBe(input.jti);
+      expect(decoded.client_id).toBe('HUB');
+      expect(decoded.aud).toBe('HUB');
       expect(decoded.iss).toBe('Aurora Catalyst');
       expect(typeof decoded.iat).toBe('number');
       expect(typeof decoded.exp).toBe('number');
       expect(expiresAt).toBeInstanceOf(Date);
     });
 
-    it('signs with RS256 algorithm in the JWT header', async () => {
-      const { token } = await adapter.signAccess({ aci: randomUUID() });
+    it('signs with RS256, typ at+jwt and the kid the JWKS endpoint publishes', async () => {
+      const { token } = await adapter.signAccess(accessInput());
 
-      const header = JSON.parse(
-        Buffer.from(token.split('.')[0], 'base64url').toString('utf-8'),
-      ) as Record<string, unknown>;
+      const header = decodeHeader(token);
 
       expect(header.alg).toBe('RS256');
-      expect(header.typ).toBe('JWT');
+      expect(header.typ).toBe('at+jwt');
+      expect(header.kid).toBe(expectedKid);
     });
 
     it('respects JWT_ACCESS_TTL_SECONDS: exp - iat equals configured value', async () => {
-      const { token } = await adapter.signAccess({ aci: randomUUID() });
+      const { token } = await adapter.signAccess(accessInput());
 
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(3600);
     });
 
-    it('emits a fifth claim act:{aci} when an actor is supplied', async () => {
-      const aci = randomUUID();
-      const actorAci = randomUUID();
+    it('emits act:{sub} (and nothing else extra) when an actor is supplied', async () => {
+      const input = accessInput({ act: { sub: randomUUID() } });
 
-      const { token } = await adapter.signAccess({ aci, act: { aci: actorAci } });
+      const { token } = await adapter.signAccess(input);
 
       const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
 
-      expect(Object.keys(decoded).sort()).toEqual(['aci', 'act', 'exp', 'iat', 'iss']);
-      expect(decoded.aci).toBe(aci);
-      expect(decoded.act).toEqual({ aci: actorAci });
+      expect(Object.keys(decoded).sort()).toEqual([
+        'act',
+        'aud',
+        'client_id',
+        'exp',
+        'iat',
+        'iss',
+        'jti',
+        'sub',
+      ]);
+      expect(decoded.sub).toBe(input.sub);
+      expect(decoded.act).toEqual({ sub: input.act?.sub });
     });
 
-    it('never emits act:undefined when no actor is supplied — exactly four claims', async () => {
-      const { token } = await adapter.signAccess({ aci: randomUUID() });
+    it('never emits act:undefined when no actor is supplied', async () => {
+      const { token } = await adapter.signAccess(accessInput());
 
       const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
 
-      expect(Object.keys(decoded).sort()).toEqual(['aci', 'exp', 'iat', 'iss']);
       expect('act' in decoded).toBe(false);
     });
 
     it('honors a ttlSeconds override without disturbing JWT_ACCESS_TTL_SECONDS', async () => {
-      const aci = randomUUID();
-
-      const overridden = await adapter.signAccess({ aci }, { ttlSeconds: 900 });
-      const normal = await adapter.signAccess({ aci });
+      const overridden = await adapter.signAccess(accessInput(), { ttlSeconds: 900 });
+      const normal = await adapter.signAccess(accessInput());
 
       const decodedOverridden = verifier.verify<Record<string, number>>(overridden.token, {
         algorithms: ['RS256'],
@@ -131,7 +169,7 @@ describe('JwtSignerAdapter', () => {
     });
 
     it('defaults an impersonation token (act present, no explicit ttlSeconds) to JWT_IMPERSONATION_TTL_SECONDS', async () => {
-      const { token } = await adapter.signAccess({ aci: randomUUID(), act: { aci: randomUUID() } });
+      const { token } = await adapter.signAccess(accessInput({ act: { sub: randomUUID() } }));
 
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
@@ -175,10 +213,7 @@ describe('JwtSignerAdapter', () => {
     it('falls back to the 900s default when the configured value is non-numeric', async () => {
       const badAdapter = await buildAdapterWithImpersonationTtl('not-a-number');
 
-      const { token } = await badAdapter.signAccess({
-        aci: randomUUID(),
-        act: { aci: randomUUID() },
-      });
+      const { token } = await badAdapter.signAccess(accessInput({ act: { sub: randomUUID() } }));
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(900);
@@ -187,10 +222,7 @@ describe('JwtSignerAdapter', () => {
     it('falls back to the 900s default when the configured value is negative', async () => {
       const badAdapter = await buildAdapterWithImpersonationTtl(-100);
 
-      const { token } = await badAdapter.signAccess({
-        aci: randomUUID(),
-        act: { aci: randomUUID() },
-      });
+      const { token } = await badAdapter.signAccess(accessInput({ act: { sub: randomUUID() } }));
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(900);
@@ -199,10 +231,7 @@ describe('JwtSignerAdapter', () => {
     it('falls back to the 900s default when the configured value is zero', async () => {
       const badAdapter = await buildAdapterWithImpersonationTtl(0);
 
-      const { token } = await badAdapter.signAccess({
-        aci: randomUUID(),
-        act: { aci: randomUUID() },
-      });
+      const { token } = await badAdapter.signAccess(accessInput({ act: { sub: randomUUID() } }));
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(900);
@@ -211,10 +240,7 @@ describe('JwtSignerAdapter', () => {
     it('falls back to the 900s default when the configured value exceeds the sane upper clamp (3600s)', async () => {
       const badAdapter = await buildAdapterWithImpersonationTtl(999_999);
 
-      const { token } = await badAdapter.signAccess({
-        aci: randomUUID(),
-        act: { aci: randomUUID() },
-      });
+      const { token } = await badAdapter.signAccess(accessInput({ act: { sub: randomUUID() } }));
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(900);
@@ -223,10 +249,9 @@ describe('JwtSignerAdapter', () => {
     it('accepts a valid value at the upper boundary (3600s exactly)', async () => {
       const boundaryAdapter = await buildAdapterWithImpersonationTtl(3600);
 
-      const { token } = await boundaryAdapter.signAccess({
-        aci: randomUUID(),
-        act: { aci: randomUUID() },
-      });
+      const { token } = await boundaryAdapter.signAccess(
+        accessInput({ act: { sub: randomUUID() } }),
+      );
       const decoded = verifier.verify<Record<string, number>>(token, { algorithms: ['RS256'] });
 
       expect(decoded.exp - decoded.iat).toBe(3600);
@@ -266,75 +291,101 @@ describe('JwtSignerAdapter', () => {
   // same RS256 key pair. These tests verify the hub-session lifecycle methods.
 
   describe('signHubSession', () => {
-    it('returns a signed JWT string for the given accountId', () => {
-      const accountId = randomUUID();
+    it('signs exp from the given expiry, in whole seconds, ignoring OAUTH_SESSION_COOKIE_TTL', () => {
+      // The caller owns the session lifetime (it is also the row's expires_at): the signer must
+      // not recompute it from the env var.
+      const expiresAt = new Date(Date.now() + 5 * 3600_000 + 345);
 
-      const token = adapter.signHubSession(accountId);
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), expiresAt);
+
+      const decoded = verifier.verify<{ exp: number }>(token, { algorithms: ['RS256'] });
+      expect(decoded.exp).toBe(Math.floor(expiresAt.getTime() / 1000));
+    });
+
+    it('returns a signed JWT string', () => {
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), inOneMinute());
 
       expect(typeof token).toBe('string');
       expect(token.split('.')).toHaveLength(3); // RS256 JWT
     });
 
-    it('hub_session JWT carries { sub: accountId, type: hub_session }', () => {
+    it('carries exactly {sub, jti, iss, iat, exp} and no type claim', () => {
+      const sessionId = randomUUID();
       const accountId = randomUUID();
 
-      const token = adapter.signHubSession(accountId);
+      const token = adapter.signHubSession(sessionId, accountId, inOneMinute());
 
       const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
+      expect(Object.keys(decoded).sort()).toEqual(['exp', 'iat', 'iss', 'jti', 'sub']);
       expect(decoded.sub).toBe(accountId);
-      expect(decoded.type).toBe('hub_session');
+      expect(decoded.jti).toBe(sessionId);
+      expect(decoded.iss).toBe('Aurora Catalyst');
+      expect('type' in decoded).toBe(false);
+    });
+
+    it('sets header typ hub-session+jwt', () => {
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), inOneMinute());
+
+      const header = decodeHeader(token);
+
+      expect(header.alg).toBe('RS256');
+      expect(header.typ).toBe('hub-session+jwt');
     });
   });
 
   describe('verifyHubSession', () => {
-    it('returns the accountId for a valid hub_session token', () => {
+    it('returns { sessionId, accountId } for a valid hub session token', () => {
+      const sessionId = randomUUID();
       const accountId = randomUUID();
-      const token = adapter.signHubSession(accountId);
+      const token = adapter.signHubSession(sessionId, accountId, inOneMinute());
 
-      const result = adapter.verifyHubSession(token);
-
-      expect(result).toBe(accountId);
+      expect(adapter.verifyHubSession(token)).toEqual({ sessionId, accountId });
     });
 
     it('returns null for a tampered or invalid token', () => {
-      const result = adapter.verifyHubSession('not.a.valid.token');
-
-      expect(result).toBeNull();
+      expect(adapter.verifyHubSession('not.a.valid.token')).toBeNull();
     });
 
-    it('returns null for a regular access token (wrong type claim)', async () => {
-      const { token: accessToken } = await adapter.signAccess({ aci: randomUUID() });
+    it('returns null for a signature-valid access token (typ is the discriminator)', async () => {
+      const { token: accessToken } = await adapter.signAccess(accessInput());
 
-      // Access token has { aci } not { type: 'hub_session' } — must not pass hub session verify.
-      const result = adapter.verifyHubSession(accessToken);
-
-      expect(result).toBeNull();
+      expect(adapter.verifyHubSession(accessToken)).toBeNull();
     });
   });
 
   describe('verifyAccessToken', () => {
-    it('returns the accountId (aci claim) for a valid access token', async () => {
-      const aci = randomUUID();
-      const { token } = await adapter.signAccess({ aci });
+    it('returns { jti, accountId, clientId, actorId: null } for a valid access token', async () => {
+      const input = accessInput();
+      const { token } = await adapter.signAccess(input);
 
-      const result = adapter.verifyAccessToken(token);
+      expect(adapter.verifyAccessToken(token)).toEqual({
+        jti: input.jti,
+        accountId: input.sub,
+        clientId: input.clientId,
+        actorId: null,
+      });
+    });
 
-      expect(result).toBe(aci);
+    it('returns the actor id from act.sub for an impersonation token', async () => {
+      const input = accessInput({ act: { sub: randomUUID() } });
+      const { token } = await adapter.signAccess(input);
+
+      expect(adapter.verifyAccessToken(token)).toEqual({
+        jti: input.jti,
+        accountId: input.sub,
+        clientId: input.clientId,
+        actorId: input.act?.sub,
+      });
     });
 
     it('returns null for an invalid access token', () => {
-      const result = adapter.verifyAccessToken('invalid.token.here');
-
-      expect(result).toBeNull();
+      expect(adapter.verifyAccessToken('invalid.token.here')).toBeNull();
     });
 
-    it('returns null for a hub_session token (wrong claim shape)', () => {
-      const token = adapter.signHubSession(randomUUID());
+    it('returns null for a signature-valid hub session token (typ is the discriminator)', () => {
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), inOneMinute());
 
-      // hub_session JWT has { sub, type } not { aci } — must not return an aci claim.
-      const result = adapter.verifyAccessToken(token);
-
-      expect(result).toBeNull();
+      expect(adapter.verifyAccessToken(token)).toBeNull();
     });
   });
 });
@@ -374,10 +425,10 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
   // refuses with the typed error"): a revert to an untyped `new Error(...)` with the byte-identical
   // message must fail this test, which a message-only assertion cannot do.
   it('signAccess refuses with TokenIssuanceDisabledError naming OAUTH_STRATEGY=aurora-hub', async () => {
-    await expect(adapter.signAccess({ aci: 'test-id' })).rejects.toBeInstanceOf(
+    await expect(adapter.signAccess(accessInput())).rejects.toBeInstanceOf(
       TokenIssuanceDisabledError,
     );
-    await expect(adapter.signAccess({ aci: 'test-id' })).rejects.toThrow(
+    await expect(adapter.signAccess(accessInput())).rejects.toThrow(
       /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
     );
   });
@@ -390,8 +441,10 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
   });
 
   it('signHubSession refuses with TokenIssuanceDisabledError naming OAUTH_STRATEGY=aurora-hub', () => {
-    expect(() => adapter.signHubSession('test-id')).toThrow(TokenIssuanceDisabledError);
-    expect(() => adapter.signHubSession('test-id')).toThrow(
+    expect(() => adapter.signHubSession('session-id', 'test-id', inOneMinute())).toThrow(
+      TokenIssuanceDisabledError,
+    );
+    expect(() => adapter.signHubSession('session-id', 'test-id', inOneMinute())).toThrow(
       /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
     );
   });
@@ -430,8 +483,8 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (localAdapter as any).jwtService.signAsync = vi.fn().mockRejectedValue(signingFailure);
 
-      await expect(localAdapter.signAccess({ aci: 'test-id' })).rejects.toBe(signingFailure);
-      await expect(localAdapter.signAccess({ aci: 'test-id' })).rejects.not.toBeInstanceOf(
+      await expect(localAdapter.signAccess(accessInput())).rejects.toBe(signingFailure);
+      await expect(localAdapter.signAccess(accessInput())).rejects.not.toBeInstanceOf(
         TokenIssuanceDisabledError,
       );
     } finally {

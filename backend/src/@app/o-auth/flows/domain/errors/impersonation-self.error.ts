@@ -1,5 +1,7 @@
 import { ForbiddenException, HttpStatus } from '@nestjs/common';
 
+const DESCRIPTION = 'An account cannot impersonate itself.';
+
 /**
  * Anti-escalation veto V3 (design D5) — the target account id equals the requester's own
  * account id. A no-op that would nonetheless mint an `act`-bearing token for oneself and
@@ -18,7 +20,8 @@ export class ImpersonationSelfError extends ForbiddenException {
     super({
       statusCode: HttpStatus.FORBIDDEN,
       error: 'impersonation_self_forbidden',
-      message: 'An account cannot impersonate itself.',
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.Self',
     });
   }

@@ -4,7 +4,7 @@ title: Construir el motor de reglas genérico con registro por contexto
 status: Done
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-10-01 11:06'
+updated_date: '2026-10-01 11:56'
 labels:
   - 'tier:complex'
   - 'lane:frontier'
@@ -120,6 +120,16 @@ Decidido en el explore del 2026-09-30: máquina de estados y motor de reglas viv
 ---
 
 created: 2026-10-01 11:06
+---
+PR mergeado: tarea completada.
+---
+
+created: 2026-10-01 11:52
+---
+Done escrito a mano revertido a In Progress: la rama task/T-134 existe pero GitHub no reporta su PR como mergeada (estado: OPEN).
+---
+
+created: 2026-10-01 11:56
 ---
 PR mergeado: tarea completada.
 ---

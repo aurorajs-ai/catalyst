@@ -30,7 +30,8 @@ vi.mock('@app/o-auth/flows/index.js', () => ({
 
 // Mock the shared module so the controller's call to oAuthResolveApplicationClientWithoutSecret
 // can be controlled in tests without hitting the DB (same pattern as o-auth-authorize.handler.spec.ts).
-vi.mock('@app/o-auth/shared/index.js', () => ({
+vi.mock('@app/o-auth/shared/index.js', async (importActual) => ({
+  ...(await importActual<typeof import('@app/o-auth/shared/index.js')>()),
   oAuthResolveApplicationClientWithoutSecret: vi.fn(),
 }));
 
@@ -38,7 +39,7 @@ import type { OAuthFindApplicationService } from '@app/o-auth/application/index.
 import type { OAuthHubSessionService } from '@app/o-auth/flows/index.js';
 import { oAuthResolveApplicationClientWithoutSecret } from '@app/o-auth/shared/index.js';
 import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import type { Mock, Mocked } from 'vitest';
 import { OAuthLogoutController } from './o-auth-logout.controller.js';
 
@@ -68,6 +69,9 @@ const buildClient = (redirectOverride?: string | null) => ({
   redirect: redirectOverride !== undefined ? redirectOverride : REGISTERED_REDIRECT,
 });
 
+const makeReq = (cookie?: string): Request =>
+  ({ headers: cookie ? { cookie } : {} }) as unknown as Request;
+
 const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
   setHeader: vi.fn(),
   redirect: vi.fn(),
@@ -80,12 +84,17 @@ const makeRes = (): Mocked<Pick<Response, 'setHeader' | 'redirect'>> => ({
 describe('OAuthLogoutController', () => {
   let controller: OAuthLogoutController;
   let mockFindApplication: Mocked<Pick<OAuthFindApplicationService, 'main'>>;
-  let mockSessionService: Mocked<Pick<OAuthHubSessionService, 'clearSessionCookie'>>;
+  let mockSessionService: Mocked<
+    Pick<OAuthHubSessionService, 'clearSessionCookie' | 'revokeSessionByCookie'>
+  >;
 
   beforeEach(() => {
     vi.clearAllMocks();
     mockFindApplication = { main: vi.fn() };
-    mockSessionService = { clearSessionCookie: vi.fn() };
+    mockSessionService = {
+      clearSessionCookie: vi.fn(),
+      revokeSessionByCookie: vi.fn().mockResolvedValue(undefined),
+    };
 
     // Default: resolver returns a valid client.
     mockResolveClientWithoutSecret.mockResolvedValue(buildClient());
@@ -102,7 +111,13 @@ describe('OAuthLogoutController', () => {
     it('always calls clearSessionCookie unconditionally (idempotent)', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       expect(mockSessionService.clearSessionCookie).toHaveBeenCalledWith(res);
     });
@@ -114,7 +129,13 @@ describe('OAuthLogoutController', () => {
     it('302-redirects to post_logout_redirect_uri when it matches the client allowlist', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       expect(res.redirect).toHaveBeenCalledWith(ALLOWED_REDIRECT);
     });
@@ -122,7 +143,13 @@ describe('OAuthLogoutController', () => {
     it('sets Cache-Control: no-store before redirecting', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store');
       expect(res.redirect).toHaveBeenCalled();
@@ -139,6 +166,7 @@ describe('OAuthLogoutController', () => {
         CLIENT_ID,
         ALLOWED_REDIRECT,
         'csrf-state-token',
+        makeReq() as Request,
         res as unknown as Response,
       );
 
@@ -149,7 +177,13 @@ describe('OAuthLogoutController', () => {
     it('does NOT append state query parameter when state is absent', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       const redirectUrl = new URL(res.redirect.mock.calls[0][0] as unknown as string);
       expect(redirectUrl.searchParams.has('state')).toBe(false);
@@ -170,7 +204,13 @@ describe('OAuthLogoutController', () => {
       // Same origin → MUST be accepted (D4 rationale: single-valued OAuthClient.redirect).
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       // Must redirect, not throw.
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining(ALLOWED_REDIRECT));
@@ -181,7 +221,13 @@ describe('OAuthLogoutController', () => {
       mockResolveClientWithoutSecret.mockResolvedValue(buildClient(REGISTERED_REDIRECT));
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, REGISTERED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        REGISTERED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       expect(res.redirect).toHaveBeenCalledWith(expect.stringContaining(REGISTERED_REDIRECT));
     });
@@ -196,6 +242,7 @@ describe('OAuthLogoutController', () => {
           CLIENT_ID,
           'https://evil.example.com/phish',
           undefined,
+          makeReq() as Request,
           res as unknown as Response,
         ),
       ).rejects.toThrow(BadRequestException);
@@ -209,7 +256,13 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, '/relative-path', undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          '/relative-path',
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -227,6 +280,7 @@ describe('OAuthLogoutController', () => {
           CLIENT_ID,
           'http://attacker.example.com/phish',
           undefined,
+          makeReq() as Request,
           res as unknown as Response,
         ),
       ).rejects.toThrow(BadRequestException);
@@ -244,6 +298,7 @@ describe('OAuthLogoutController', () => {
           CLIENT_ID,
           'http://evil.example.com',
           undefined,
+          makeReq() as Request,
           res as unknown as Response,
         );
       } catch {
@@ -266,7 +321,13 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, '/signed-out', undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          '/signed-out',
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -282,6 +343,7 @@ describe('OAuthLogoutController', () => {
           CLIENT_ID,
           'ftp://files.example.com/out',
           undefined,
+          makeReq() as Request,
           res as unknown as Response,
         ),
       ).rejects.toThrow(BadRequestException);
@@ -296,7 +358,13 @@ describe('OAuthLogoutController', () => {
     it('delegates client resolution to oAuthResolveApplicationClientWithoutSecret', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       expect(mockResolveClientWithoutSecret).toHaveBeenCalledWith(
         mockFindApplication,
@@ -310,7 +378,13 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          ALLOWED_REDIRECT,
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -324,7 +398,13 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          ALLOWED_REDIRECT,
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(InternalServerErrorException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -338,7 +418,13 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main('', ALLOWED_REDIRECT, undefined, res as unknown as Response),
+        controller.main(
+          '',
+          ALLOWED_REDIRECT,
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
     });
 
@@ -348,7 +434,13 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          ALLOWED_REDIRECT,
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
@@ -360,10 +452,63 @@ describe('OAuthLogoutController', () => {
       const res = makeRes();
 
       await expect(
-        controller.main(CLIENT_ID, ALLOWED_REDIRECT, undefined, res as unknown as Response),
+        controller.main(
+          CLIENT_ID,
+          ALLOWED_REDIRECT,
+          undefined,
+          makeReq() as Request,
+          res as unknown as Response,
+        ),
       ).rejects.toThrow(BadRequestException);
 
       expect(res.redirect).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Server-side session revocation ───────────────────────────────────────────
+
+  describe('hub session row revocation', () => {
+    it('revokes the session named by the hub_session cookie', async () => {
+      const res = makeRes();
+
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq('hub_session=copied.cookie.value') as Request,
+        res as unknown as Response,
+      );
+
+      expect(mockSessionService.revokeSessionByCookie).toHaveBeenCalledWith('copied.cookie.value');
+    });
+
+    it('still revokes the session when the redirect destination is rejected', async () => {
+      await expect(
+        controller.main(
+          CLIENT_ID,
+          'http://evil.example.com',
+          undefined,
+          makeReq('hub_session=copied.cookie.value') as Request,
+          makeRes() as unknown as Response,
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockSessionService.revokeSessionByCookie).toHaveBeenCalledWith('copied.cookie.value');
+    });
+
+    it('is idempotent without a cookie: nothing to revoke, still redirects', async () => {
+      const res = makeRes();
+
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        undefined,
+        makeReq() as Request,
+        res as unknown as Response,
+      );
+
+      expect(mockSessionService.revokeSessionByCookie).not.toHaveBeenCalled();
+      expect(res.redirect).toHaveBeenCalledWith(ALLOWED_REDIRECT);
     });
   });
 
@@ -373,7 +518,13 @@ describe('OAuthLogoutController', () => {
     it('completes and redirects even when no hub_session cookie was set', async () => {
       const res = makeRes();
 
-      await controller.main(CLIENT_ID, ALLOWED_REDIRECT, 'state-value', res as unknown as Response);
+      await controller.main(
+        CLIENT_ID,
+        ALLOWED_REDIRECT,
+        'state-value',
+        makeReq() as Request,
+        res as unknown as Response,
+      );
 
       expect(res.redirect).toHaveBeenCalled();
       const redirectUrl = new URL(res.redirect.mock.calls[0][0] as unknown as string);

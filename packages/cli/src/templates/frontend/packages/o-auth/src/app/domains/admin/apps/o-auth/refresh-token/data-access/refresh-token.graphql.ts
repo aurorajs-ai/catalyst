@@ -27,10 +27,11 @@ export const oAuthRefreshTokenFields: TypedDocumentNode<OAuthRefreshTokenFieldsF
         id
         rowId
         accountId
-        name
         isRevoked
         expiresAt
       }
+      tokenHash
+      familyId
       isRevoked
       expiresAt
       createdAt

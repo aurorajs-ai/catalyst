@@ -6,6 +6,7 @@ import { PartnerModule } from '@api/partner/partner.module.js';
 import { StorageAccountModule } from '@api/storage-account/storage-account.module.js';
 import { ToolsModule } from '@api/tools/tools.module.js';
 import {
+  ACCESS_TOKEN_STATE_READER,
   ACCOUNT_CACHE_INVALIDATOR,
   ACCOUNT_LOADER,
   AuthenticationModule,
@@ -21,6 +22,7 @@ import {
   AUTOMATION_STATE_MACHINE_TRANSITIONER,
 } from '@bridges/automation/state-machine/index.js';
 import { FISCAL_GEOGRAPHY_READER } from '@bridges/fiscal/geography/index.js';
+import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { IAM_ACCOUNT_PROVISIONER } from '@bridges/iam/account/index.js';
 import { IAM_BOUNDED_CONTEXT_WRITER } from '@bridges/iam/bounded-context/index.js';
 import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
@@ -29,6 +31,7 @@ import { IAM_TENANT_WRITER } from '@bridges/iam/tenant/index.js';
 import { OAUTH_APPLICATION_PROVISIONER } from '@bridges/o-auth/application/index.js';
 import { PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER } from '@bridges/production-planning/operator-account/ports/index.js';
 import {
+  accessTokenStateReaderBridge,
   accountCacheInvalidatorBridge,
   accountLoaderBridge,
   automationRulesEngineEvaluatorBridge,
@@ -40,6 +43,7 @@ import {
   credentialVerifierBridge,
   fiscalGeographyReaderBridge,
   iamAccountProvisionerBridge,
+  iamAccountSessionRevokerBridge,
   iamBoundedContextWriterBridge,
   iamClientReaderBridge,
   iamPermissionWriterBridge,
@@ -97,10 +101,12 @@ import { Global, Module } from '@nestjs/common';
     credentialVerifierBridge,
     fiscalGeographyReaderBridge,
     accountLoaderBridge,
+    accessTokenStateReaderBridge,
     iamBoundedContextWriterBridge,
     iamPermissionWriterBridge,
     iamTenantWriterBridge,
     iamAccountProvisionerBridge,
+    iamAccountSessionRevokerBridge,
     oAuthApplicationProvisionerBridge,
     accountCacheInvalidatorBridge,
     businessPartnerProjectorBridge,
@@ -123,10 +129,12 @@ import { Global, Module } from '@nestjs/common';
     TOOLS_CUSTOM_FIELD_DEFINITION_READER,
     CREDENTIAL_VERIFIER,
     ACCOUNT_LOADER,
+    ACCESS_TOKEN_STATE_READER,
     IAM_BOUNDED_CONTEXT_WRITER,
     IAM_PERMISSION_WRITER,
     IAM_TENANT_WRITER,
     IAM_ACCOUNT_PROVISIONER,
+    IAM_ACCOUNT_SESSION_REVOKER,
     OAUTH_APPLICATION_PROVISIONER,
     ACCOUNT_CACHE_INVALIDATOR,
     SAP_EVENT_PROJECTOR_TOKEN,

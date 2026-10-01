@@ -123,7 +123,7 @@ export const businessPartnerPortalSupplierDocumentFields: TypedDocumentNode<
       registrationDate
       receivedDate
       dueDate
-      status
+      stateId
       subtotal
       taxAmount
       discountAmount

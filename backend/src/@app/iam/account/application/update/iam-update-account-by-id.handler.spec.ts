@@ -8,6 +8,7 @@ import { IamGetRolesService } from '@app/iam/role/index.js';
 import { IamPermissions } from '@app/iam/shared/index.js';
 import { IamGetTenantsService } from '@app/iam/tenant/index.js';
 import { IamUpdateUserByIdService } from '@app/iam/user/index.js';
+import { IAM_ACCOUNT_SESSION_REVOKER } from '@bridges/iam/account-session/index.js';
 import { mapToAuthenticatedAccount } from '@bridges/iam/account/adapters/iam-account-loader.adapter.js';
 import { IAM_CLIENT_READER } from '@bridges/iam/client/index.js';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -89,6 +90,7 @@ describe('IamUpdateAccountByIdHandler', () => {
   let clientReader: { findByIdWithApplications: Mock };
   let userUpdateByIdService: { main: Mock };
   let eventEmitter: { emit: Mock };
+  let sessionRevoker: { revokeAllForAccounts: Mock };
 
   beforeEach(async () => {
     updateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
@@ -101,6 +103,7 @@ describe('IamUpdateAccountByIdHandler', () => {
     };
     userUpdateByIdService = { main: vi.fn().mockResolvedValue(undefined) };
     eventEmitter = { emit: vi.fn() };
+    sessionRevoker = { revokeAllForAccounts: vi.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -113,6 +116,7 @@ describe('IamUpdateAccountByIdHandler', () => {
         { provide: IamGetTenantsService, useValue: getTenantsService },
         { provide: IAM_CLIENT_READER, useValue: clientReader },
         { provide: IamUpdateUserByIdService, useValue: userUpdateByIdService },
+        { provide: IAM_ACCOUNT_SESSION_REVOKER, useValue: sessionRevoker },
       ],
     }).compile();
 
@@ -759,6 +763,71 @@ describe('IamUpdateAccountByIdHandler', () => {
         response: { translation: 'iam.error.managedRecordLocked' },
       });
       expect(updateByIdService.main).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('account-wide session revocation (D5)', () => {
+    it('revokes the account sessions after the write when isActive goes true → false', async () => {
+      await handler.main(buildPayload({ isActive: false }), buildCaller());
+
+      expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledTimes(1);
+      expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledWith([ACCOUNT_ID]);
+      // The revocation runs AFTER the IAM write, never before it.
+      expect(updateByIdService.main.mock.invocationCallOrder[0]).toBeLessThan(
+        sessionRevoker.revokeAllForAccounts.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('revokes the account sessions when a non-empty user password is written', async () => {
+      await handler.main(
+        buildPayload({ user: { id: USER_ID, name: 'New Name', password: 'NewPass1!' } }),
+        buildCaller(),
+      );
+
+      expect(userUpdateByIdService.main).toHaveBeenCalledTimes(1);
+      expect(sessionRevoker.revokeAllForAccounts).toHaveBeenCalledWith([ACCOUNT_ID]);
+      expect(userUpdateByIdService.main.mock.invocationCallOrder[0]).toBeLessThan(
+        sessionRevoker.revokeAllForAccounts.mock.invocationCallOrder[0],
+      );
+    });
+
+    it.each([
+      ['only the email changes', buildPayload({ email: 'new@example.com' })],
+      ['isActive is set to true', buildPayload({ isActive: true })],
+      [
+        'the user is updated without a password',
+        buildPayload({ user: { id: USER_ID, name: 'New Name' } }),
+      ],
+    ])('revokes nothing when %s', async (_label, payload) => {
+      await handler.main(payload, buildCaller());
+
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+    });
+
+    it('revokes nothing when the account was already inactive', async () => {
+      findByIdService.main.mockResolvedValue(buildExisting({ isActive: false }));
+
+      await handler.main(buildPayload({ isActive: false }), buildCaller());
+
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+    });
+
+    it('does not revoke when the write is refused before it happens', async () => {
+      findByIdService.main.mockResolvedValue(null);
+
+      await expect(
+        handler.main(buildPayload({ isActive: false }), buildCaller()),
+      ).rejects.toThrow();
+
+      expect(sessionRevoker.revokeAllForAccounts).not.toHaveBeenCalled();
+    });
+
+    it('fails the request when the revocation fails (visible, never silent)', async () => {
+      sessionRevoker.revokeAllForAccounts.mockRejectedValue(new Error('revocation down'));
+
+      await expect(handler.main(buildPayload({ isActive: false }), buildCaller())).rejects.toThrow(
+        'revocation down',
+      );
     });
   });
 });

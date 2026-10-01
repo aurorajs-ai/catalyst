@@ -107,6 +107,20 @@ export class IamUserDto {
   meta?: any;
 
   @ApiProperty({
+    type: Number,
+    description:
+      'Consecutive failed password logins since the last success or lock. Incremented atomically by the login flow; when it reaches OAUTH_LOGIN_MAX_ATTEMPTS the account is locked and the counter returns to zero. Written only by the backend, never by a client.',
+  })
+  failedLoginAttempts: number;
+
+  @ApiProperty({
+    type: String,
+    description:
+      'Instant until which password login is refused for this user. NULL means not locked. While it lies in the future the login answers the same invalid_grant as a wrong password and does not touch the counter. Written only by the backend, never by a client.',
+  })
+  lockedUntil?: string;
+
+  @ApiProperty({
     type: String,
     description:
       'Timestamp when the user profile was created. Automatically set on record insertion. Part of audit trail for compliance and user lifecycle tracking. Used for reporting on user registration patterns and account age calculations. Important for GDPR data retention policies and user activity analysis.',

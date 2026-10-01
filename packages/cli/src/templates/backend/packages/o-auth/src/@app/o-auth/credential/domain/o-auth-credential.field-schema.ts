@@ -94,9 +94,4 @@ export const OAuthCredentialFieldSchema: FieldSchema[] = [
     type: 'dateTime',
     nullable: true,
   },
-  {
-    name: 'deletedAt',
-    type: 'dateTime',
-    nullable: true,
-  },
 ];

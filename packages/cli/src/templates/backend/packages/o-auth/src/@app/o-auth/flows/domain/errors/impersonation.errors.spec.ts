@@ -93,12 +93,15 @@ describe('Impersonation errors — response body carries message + translation',
         error: string;
         message: string;
         translation: string;
+        error_description: string;
       };
       expect(body.statusCode).toBe(statusCode);
       expect(body.error).toBe(error);
       expect(typeof body.message).toBe('string');
       expect(body.message.length).toBeGreaterThan(0);
       expect(body.translation).toBe(translation);
+      // RFC 6749 §5.2 name for the same human-readable text, for REST clients that read it.
+      expect(body.error_description).toBe(body.message);
     },
   );
 

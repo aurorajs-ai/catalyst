@@ -9,8 +9,10 @@ import { TokenRetentionService } from '@app/o-auth/shared/index.js';
 import { AuthenticationModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
 import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
+import { OAuthAccessTokenStateReaderAdapter } from '@bridges/o-auth/access-token/adapters/index.js';
 import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/index.js';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.js';
+import { OAuthAccountSessionRevokerAdapter } from '@bridges/o-auth/session/adapters/index.js';
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -40,6 +42,7 @@ import {
   OAuthRefreshTokenApiResolvers,
 } from './refresh-token/index.js';
 import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.js';
+import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/index.js';
 
 @Module({
   imports: [
@@ -58,6 +61,7 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.
     ...OAuthScopeApiControllers,
     ...OAuthCredentialApiControllers,
     ...OAuthFlowsApiControllers,
+    ...OAuthSessionApiControllers,
   ],
   providers: [
     {
@@ -83,7 +87,15 @@ import { OAuthScopeApiControllers, OAuthScopeApiResolvers } from './scope/index.
     TokenRetentionService,
     OAuthClientReaderAdapter,
     OAuthApplicationProvisionerAdapter,
+    OAuthAccessTokenStateReaderAdapter,
+    OAuthAccountSessionRevokerAdapter,
+    ...OAuthSessionApiResolvers,
   ],
-  exports: [OAuthClientReaderAdapter, OAuthApplicationProvisionerAdapter],
+  exports: [
+    OAuthClientReaderAdapter,
+    OAuthApplicationProvisionerAdapter,
+    OAuthAccessTokenStateReaderAdapter,
+    OAuthAccountSessionRevokerAdapter,
+  ],
 })
 export class OAuthModule {}

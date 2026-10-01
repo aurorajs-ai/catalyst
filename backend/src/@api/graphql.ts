@@ -42,17 +42,6 @@ export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
     OUTGOING = "OUTGOING"
 }
 
-export enum BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum {
-    DRAFT = "DRAFT",
-    RECEIVED = "RECEIVED",
-    APPROVED = "APPROVED",
-    PAID = "PAID",
-    PARTIALLY_PAID = "PARTIALLY_PAID",
-    OVERDUE = "OVERDUE",
-    CANCELLED = "CANCELLED",
-    REFUNDED = "REFUNDED"
-}
-
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
     EMAIL = "EMAIL",
     MANUAL = "MANUAL",
@@ -958,7 +947,6 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     discountAmount: GraphQLFloat;
@@ -996,7 +984,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     discountAmount?: Nullable<GraphQLFloat>;
@@ -1010,6 +997,11 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
     meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput {
+    id: string;
+    toStateId: string;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
@@ -1034,7 +1026,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     discountAmount?: Nullable<GraphQLFloat>;
@@ -2145,8 +2136,6 @@ export interface OAuthCreateAccessTokenInput {
     id: string;
     clientId: string;
     accountId?: Nullable<string>;
-    token: GraphQLString;
-    name?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthCreateRefreshTokenInput>;
@@ -2156,8 +2145,6 @@ export interface OAuthUpdateAccessTokenByIdInput {
     id: string;
     clientId?: Nullable<string>;
     accountId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokenByIdInput>;
@@ -2167,8 +2154,6 @@ export interface OAuthUpdateAccessTokensInput {
     id?: Nullable<string>;
     clientId?: Nullable<string>;
     accountId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthUpdateRefreshTokensInput>;
@@ -2330,7 +2315,8 @@ export interface OAuthCreateImpersonateTokenInput {
 export interface OAuthCreateRefreshTokenInput {
     id: string;
     accessTokenId: string;
-    token: GraphQLString;
+    tokenHash: GraphQLString;
+    familyId: string;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
@@ -2338,7 +2324,8 @@ export interface OAuthCreateRefreshTokenInput {
 export interface OAuthUpdateRefreshTokenByIdInput {
     id: string;
     accessTokenId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
+    tokenHash?: Nullable<GraphQLString>;
+    familyId?: Nullable<string>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
@@ -2346,7 +2333,8 @@ export interface OAuthUpdateRefreshTokenByIdInput {
 export interface OAuthUpdateRefreshTokensInput {
     id?: Nullable<string>;
     accessTokenId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
+    tokenHash?: Nullable<GraphQLString>;
+    familyId?: Nullable<string>;
     isRevoked?: Nullable<GraphQLBoolean>;
     expiresAt?: Nullable<GraphQLISODateTime>;
 }
@@ -2370,6 +2358,27 @@ export interface OAuthUpdateScopesInput {
     code?: Nullable<GraphQLString>;
     name?: Nullable<GraphQLString>;
     roleIds?: Nullable<string[]>;
+}
+
+export interface OAuthCreateSessionInput {
+    id: string;
+    accountId: string;
+    isRevoked: GraphQLBoolean;
+    expiresAt: GraphQLISODateTime;
+}
+
+export interface OAuthUpdateSessionByIdInput {
+    id: string;
+    accountId?: Nullable<string>;
+    isRevoked?: Nullable<GraphQLBoolean>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface OAuthUpdateSessionsInput {
+    id?: Nullable<string>;
+    accountId?: Nullable<string>;
+    isRevoked?: Nullable<GraphQLBoolean>;
+    expiresAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface PartnerCreatePartnerReplicaInput {
@@ -3631,6 +3640,7 @@ export interface IMutation {
     businessPartnerPortalCreatePurchaseInvoiceHeader(payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalUpdatePurchaseInvoiceHeaderById(payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalCreatePurchaseInvoicePositionTax(payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalDeletePurchaseInvoicePositionTaxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
@@ -4315,7 +4325,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    stateId: string;
+    state?: Nullable<AutomationStateMachineState>;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     discountAmount: GraphQLFloat;
@@ -4864,6 +4875,8 @@ export interface IamUser {
     twoFactorAuthenticationSecret?: Nullable<GraphQLString>;
     rememberToken?: Nullable<GraphQLString>;
     meta?: Nullable<JSON>;
+    failedLoginAttempts: GraphQLInt;
+    lockedUntil?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
@@ -4888,14 +4901,11 @@ export interface OAuthAccessToken {
     clientId: string;
     client?: Nullable<OAuthClient>;
     accountId?: Nullable<string>;
-    token?: Nullable<GraphQLString>;
-    name?: Nullable<GraphQLString>;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     refreshToken?: Nullable<OAuthRefreshToken>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthApplicationClient {
@@ -4992,12 +5002,12 @@ export interface OAuthRefreshToken {
     rowId: GraphQLInt;
     accessTokenId: string;
     accessToken?: Nullable<OAuthAccessToken>;
-    token?: Nullable<GraphQLString>;
+    tokenHash: GraphQLString;
+    familyId: string;
     isRevoked: GraphQLBoolean;
     expiresAt?: Nullable<GraphQLISODateTime>;
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
-    deletedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface OAuthScope {
@@ -5009,6 +5019,15 @@ export interface OAuthScope {
     createdAt?: Nullable<GraphQLISODateTime>;
     updatedAt?: Nullable<GraphQLISODateTime>;
     deletedAt?: Nullable<GraphQLISODateTime>;
+}
+
+export interface OAuthSession {
+    id: string;
+    accountId: string;
+    isRevoked: GraphQLBoolean;
+    expiresAt: GraphQLISODateTime;
+    createdAt?: Nullable<GraphQLISODateTime>;
+    updatedAt?: Nullable<GraphQLISODateTime>;
 }
 
 export interface PartnerPartnerReplica {

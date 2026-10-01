@@ -54,6 +54,8 @@ export const iamUserFields: TypedDocumentNode<IamUserFieldsFragment, unknown> = 
     langId
     isTwoFactorAuthenticationEnabled
     meta
+    failedLoginAttempts
+    lockedUntil
     createdAt
     updatedAt
   }

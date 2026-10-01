@@ -7,7 +7,7 @@ import { BusinessPartnerPortalFindPaymentMethodByIdService } from '@app/business
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/find/business-partner-portal-find-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 
@@ -105,5 +105,59 @@ describe('BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler — outgoi
       undefined,
       handlerMeta,
     );
+  });
+
+  describe('edition lock by state category', () => {
+    // Simulates the repository: the state and its category come back ONLY when the handler asks
+    // for them through `relations`, so a handler that forgets the relation sees an invoice with no
+    // state and the guard never fires.
+    const withCategory = (code: string) =>
+      findByIdService.main.mockImplementation(
+        async (_id: string, constraint?: { relations?: Record<string, any> }) =>
+          constraint?.relations?.state?.relations?.category
+            ? { ...persisted, state: { category: { code } } }
+            : persisted,
+      );
+
+    it.each(['SENT', 'ARCHIVED'])(
+      'rejects the edition of an invoice in the %s category — update service NOT called',
+      async (code) => {
+        withCategory(code);
+
+        await expect(
+          handler.main({ id, notes: 'late edit' } as any, undefined, handlerMeta as any),
+        ).rejects.toThrow(ConflictException);
+        expect(updateByIdService.main).not.toHaveBeenCalled();
+      },
+    );
+
+    it.each(['ENTRY', 'REVIEW', 'WAITING', 'READY_TO_SEND', 'ERROR'])(
+      'accepts the edition of an invoice in the %s category',
+      async (code) => {
+        withCategory(code);
+
+        await handler.main({ id, notes: 'checked' } as any, undefined, handlerMeta as any);
+
+        expect(updateByIdService.main).toHaveBeenCalledWith(
+          expect.objectContaining({ id, notes: 'checked' }),
+          undefined,
+          handlerMeta,
+        );
+      },
+    );
+
+    it('keeps the caller constraint on the update and the final read, whatever it asks for', async () => {
+      withCategory('ENTRY');
+      const constraint = { relations: { businessPartner: true } };
+
+      await handler.main({ id, notes: 'checked' } as any, constraint as any, handlerMeta as any);
+
+      expect(updateByIdService.main).toHaveBeenCalledWith(
+        expect.anything(),
+        constraint,
+        handlerMeta,
+      );
+      expect(findByIdService.main).toHaveBeenLastCalledWith(id, constraint, handlerMeta);
+    });
   });
 });

@@ -36,19 +36,6 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
     maxLength: 36,
   },
   {
-    name: 'token',
-    type: 'secret',
-    nullable: false,
-    maxLength: 2048,
-    rules: { minLength: 1 },
-  },
-  {
-    name: 'name',
-    type: 'varchar',
-    nullable: true,
-    maxLength: 128,
-  },
-  {
     name: 'isRevoked',
     type: 'boolean',
     nullable: false,
@@ -71,11 +58,6 @@ export const OAuthAccessTokenFieldSchema: FieldSchema[] = [
   },
   {
     name: 'updatedAt',
-    type: 'dateTime',
-    nullable: true,
-  },
-  {
-    name: 'deletedAt',
     type: 'dateTime',
     nullable: true,
   },

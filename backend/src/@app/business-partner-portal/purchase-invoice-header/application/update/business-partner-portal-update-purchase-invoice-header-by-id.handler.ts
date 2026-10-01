@@ -10,7 +10,10 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdService } from '@app/
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdService } from '@app/business-partner-portal/purchase-invoice-header/application/update/business-partner-portal-update-purchase-invoice-header-by-id.service.js';
 import { BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema } from '@app/business-partner-portal/purchase-invoice-header/domain/index.js';
 // #region customizations
-import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+  businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable,
+} from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 // #endregion
 import { ApplySchema, EmitEvent, HandlerMeta, Obj, QueryStatement } from '@aurorajs.dev/core-back';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -39,7 +42,13 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
     const purchaseInvoiceHeader = await this.findByIdService.main(
       payload.id,
-      constraint,
+      // #region customizations
+      // The edition lock reads the category of the current state, so the read asks for it.
+      {
+        ...constraint,
+        relations: { ...constraint?.relations, state: { relations: { category: true } } },
+      },
+      // #endregion
       handlerMeta,
     );
 
@@ -50,6 +59,9 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler {
     }
 
     // #region customizations
+    // An invoice sent to SAP or archived is no longer editable.
+    businessPartnerPortalAssertPurchaseInvoiceHeaderIsEditable(purchaseInvoiceHeader);
+
     // Only when the payload carries paymentMethodId: an update without it does not re-check.
     if (payload.paymentMethodId !== undefined) {
       await this.paymentMethodService.assertPaymentMethodIsOutgoing(

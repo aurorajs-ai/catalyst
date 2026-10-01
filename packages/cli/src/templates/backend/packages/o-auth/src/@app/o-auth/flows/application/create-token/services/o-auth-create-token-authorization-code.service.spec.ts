@@ -11,6 +11,7 @@ import { OAuthFindApplicationService } from '@app/o-auth/application/index.js';
 import { OAuthDrizzleAuthorizationCodeRepository } from '@app/o-auth/authorization-code/index.js';
 import { OAuthCreateCredentialService } from '@app/o-auth/credential/index.js';
 import { OAuthCreateRefreshTokenService } from '@app/o-auth/refresh-token/index.js';
+import { oAuthHashRefreshToken } from '@app/o-auth/shared/index.js';
 import type { Mock } from 'vitest';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
@@ -33,6 +34,7 @@ const APPLICATION_CODE = 'aurora-hub';
 const APPLICATION_SECRET = 'hub-secret-xyz';
 const REDIRECT_URI = 'https://satellite.example.com/callback';
 const CODE_VALUE = 'dGVzdC1jb2RlLXZhbHVl';
+const REFRESH_VALUE = 'opaque-refresh-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';
 
 const PKCE_VERIFIER = 'aurora-pkce-verifier-test-1234567890abcdefghij';
 const PKCE_CHALLENGE = createHash('sha256').update(PKCE_VERIFIER).digest('base64url');
@@ -87,14 +89,14 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
   let authCodeRepo: { consumeCode: Mock; find: Mock };
 
   beforeEach(async () => {
-    accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID }) };
+    accountLoader = { loadById: vi.fn().mockResolvedValue({ id: ACCOUNT_ID, isActive: true }) };
     jwtSigner = {
       signAccess: vi.fn().mockResolvedValue({
         token: 'access.jwt.token',
         expiresAt: new Date(Date.now() + 3600_000),
       }),
       signRefresh: vi.fn().mockResolvedValue({
-        token: 'opaque-refresh-token-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+        token: REFRESH_VALUE,
         expiresAt: new Date(Date.now() + 2_592_000_000),
       }),
     };
@@ -178,6 +180,41 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
 
       const [credentialPayload] = createCredential.main.mock.calls[0];
       expect(credentialPayload.ipAddress).toBeNull();
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Token storage and claims (design D2, D3)
+  // ────────────────────────────────────────────────────────────────────────────
+
+  describe('token storage and claims', () => {
+    it('signs the JWT with the access row id as jti and the Basic application code as client', async () => {
+      await service.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as { id: string };
+      expect(jwtSigner.signAccess).toHaveBeenCalledWith({
+        sub: ACCOUNT_ID,
+        jti: accessRow.id,
+        clientId: APPLICATION_CODE,
+      });
+    });
+
+    it('persists no access JWT value and no access name', async () => {
+      await service.main(buildInput());
+
+      const accessRow = createAccessToken.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(accessRow).not.toHaveProperty('token');
+      expect(accessRow).not.toHaveProperty('name');
+    });
+
+    it('stores only the SHA-256 digest of the refresh token, in a brand-new family', async () => {
+      await service.main(buildInput());
+
+      const refreshRow = createRefreshToken.main.mock.calls[0][0] as Record<string, unknown>;
+      expect(refreshRow.tokenHash).toBe(oAuthHashRefreshToken(REFRESH_VALUE));
+      expect(refreshRow).not.toHaveProperty('token');
+      expect(JSON.stringify(refreshRow)).not.toContain(REFRESH_VALUE);
+      expect(refreshRow.familyId).toEqual(expect.stringMatching(/^[0-9a-f-]{36}$/));
     });
   });
 
@@ -313,6 +350,23 @@ describe('OAuthCreateTokenAuthorizationCodeService', () => {
       // The code IS burned before account load — consume precedes load in the happy path
       // and this test locks that the code is consumed even when account load fails.
       expect(authCodeRepo.consumeCode).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // invalid_grant — account deactivated after the code was issued
+  // ────────────────────────────────────────────────────────────────────────────
+
+  describe('invalid_grant — inactive account', () => {
+    it('refuses to issue tokens and writes no rows for a code bound to an inactive account', async () => {
+      accountLoader.loadById.mockResolvedValue({ id: ACCOUNT_ID, isActive: false });
+
+      await expect(service.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+      expect(createAccessToken.main).not.toHaveBeenCalled();
+      expect(createRefreshToken.main).not.toHaveBeenCalled();
+      expect(createCredential.main).not.toHaveBeenCalled();
     });
   });
 });

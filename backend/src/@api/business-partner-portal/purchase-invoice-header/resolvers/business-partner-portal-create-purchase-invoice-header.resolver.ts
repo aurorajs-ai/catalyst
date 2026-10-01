@@ -1,6 +1,10 @@
 /**
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
+ *
+ * MANUALLY MAINTAINED — re-apply after regen:
+ *  - @CurrentAccount() forwarded to handlerMeta.currentAccount, so the state machine entry
+ *    records who created the invoice header.
  */
 import {
   BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
@@ -8,7 +12,8 @@ import {
 } from '@api/graphql.js';
 import { BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
 import { Auth } from '@aurora/decorators/index.js';
-import { Auditing, AuditingMeta, Timezone } from '@aurorajs.dev/core-back';
+import type { AuthenticatedAccount } from '@aurora/modules/authentication/domain/ports/index.js';
+import { Auditing, AuditingMeta, CurrentAccount, Timezone } from '@aurorajs.dev/core-back';
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 
 @Resolver()
@@ -19,10 +24,12 @@ export class BusinessPartnerPortalCreatePurchaseInvoiceHeaderResolver {
   @Mutation('businessPartnerPortalCreatePurchaseInvoiceHeader')
   async main(
     @Args('payload') payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput,
+    @CurrentAccount() currentAccount: AuthenticatedAccount,
     @Timezone() timezone?: string,
     @Auditing() auditing?: AuditingMeta,
   ): Promise<BusinessPartnerPortalPurchaseInvoiceHeader> {
     return await this.handler.main(payload, {
+      currentAccount,
       timezone,
       repositoryOptions: { auditing },
     });

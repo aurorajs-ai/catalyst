@@ -1,10 +1,13 @@
 // Sub-barrel import, not the '@aurora/modules/authentication' root barrel: the root barrel
 // evaluates AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/`
-// re-exports only this pure function, zero side-effects.
-import { resolveAuthenticationMode } from '@aurora/modules/authentication/domain/index.js';
+// re-exports only pure functions and constants, zero side-effects.
+import {
+  buildKeyId,
+  resolveAuthenticationMode,
+} from '@aurora/modules/authentication/domain/index.js';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHash, createPublicKey } from 'node:crypto';
+import { createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
@@ -68,9 +71,8 @@ export class OAuthGetJwksHandler {
     const keyObject = createPublicKey({ key: publicKeyPem, format: 'pem' });
     const jwk = keyObject.export({ format: 'jwk' }) as { n?: string; e?: string };
 
-    // Deterministic kid from the PEM content. Allows clients to cache by key id and
-    // detect rotation when the kid changes.
-    const kid = createHash('sha256').update(publicKeyPem).digest('hex').substring(0, 16);
+    // Same function the signer uses for the token header `kid`, so the two always agree.
+    const kid = buildKeyId(publicKeyPem);
 
     this.jwks = {
       keys: [

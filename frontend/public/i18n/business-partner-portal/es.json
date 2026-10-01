@@ -160,15 +160,8 @@
     "ReceivedDate": "Fecha de recepción",
     "RegistrationDate": "Fecha de registro",
     "RowId": "ID de fila",
-    "Status": "Estado",
-    "Status.APPROVED": "Approved",
-    "Status.CANCELLED": "Cancelled",
-    "Status.DRAFT": "Draft",
-    "Status.OVERDUE": "Overdue",
-    "Status.PAID": "Paid",
-    "Status.PARTIALLY_PAID": "Partially Paid",
-    "Status.RECEIVED": "Received",
-    "Status.REFUNDED": "Refunded",
+    "StateCategory": "Categoría del estado",
+    "StateMachineState": "Estado",
     "Subtotal": "Subtotal",
     "SupplierAddressLine1": "Dirección del proveedor (línea 1)",
     "SupplierAddressLine2": "Dirección del proveedor (línea 2)",
@@ -350,7 +343,8 @@
   },
   "error": {
     "businessPartnerLegalEntitiesRequired": "El proveedor debe tener al menos una sociedad asignada.",
-    "purchaseInvoicePaymentMethodMustBeOutgoing": "Una factura de compra solo puede usar una forma de pago de salida (la que se usa para pagar a proveedores)."
+    "purchaseInvoicePaymentMethodMustBeOutgoing": "Una factura de compra solo puede usar una forma de pago de salida (la que se usa para pagar a proveedores).",
+    "purchaseInvoiceNotEditable": "Esta factura de compra ya se ha enviado o archivado y no se puede editar."
   },
   "purchase-invoice-position-tax": {
     "Amount": "Importe",

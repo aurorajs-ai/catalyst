@@ -1,0 +1,69 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:2c675e851fbc0415415589e5c466e4e831a81cd7",
+      "path": "backend/src/@app/o-auth/session/application/create/o-auth-create-session.handler.ts"
+    },
+    {
+      "integrity": "sha1:59ec11b9d522f1e658f908e0ae251d7950b9175d",
+      "path": "backend/src/@app/o-auth/session/application/create/o-auth-create-session.service.ts"
+    },
+    {
+      "integrity": "sha1:a55714d2aed9ea8969a5e1dadbfdb68fa4f3a7e6",
+      "path": "backend/src/@app/o-auth/session/application/find/o-auth-find-session-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:8a3f68705c3ac52bb7b81849b46561c09fe61ffb",
+      "path": "backend/src/@app/o-auth/session/application/find/o-auth-find-session-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:93d8988dcf2307ac56c6678a1ac8281ac1412d05",
+      "path": "backend/src/@app/o-auth/session/application/find/o-auth-find-session.handler.ts"
+    },
+    {
+      "integrity": "sha1:f27c9f5fc42fbd33ff271fd897af4244b2eab150",
+      "path": "backend/src/@app/o-auth/session/application/find/o-auth-find-session.service.ts"
+    },
+    {
+      "integrity": "sha1:4c8bcf4d5c40dd508e302ffd084384bdb4c0f278",
+      "path": "backend/src/@app/o-auth/session/application/update/o-auth-update-session-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:157de9fec57665105b30c25c0ac2ba717f56485c",
+      "path": "backend/src/@app/o-auth/session/application/update/o-auth-update-session-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:6ea4d569bc16bebad61731ff8cf94c6f2304abc5",
+      "path": "backend/src/@app/o-auth/session/domain/o-auth-session.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:ae2a3ff557666d64772d807f5a8e0a66f31454f6",
+      "path": "backend/src/@app/o-auth/session/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:cabf6f13b85b946ae35fb555cd82e267f666bfe4",
+      "path": "backend/src/@app/o-auth/session/index.ts"
+    },
+    {
+      "integrity": "sha1:11288df90acaf56e65c48765c04dc4d3212d3579",
+      "path": "backend/src/@app/o-auth/session/infrastructure/drizzle/o-auth-drizzle-session.repository.ts"
+    },
+    {
+      "integrity": "sha1:43a222e20d3985e7a200031e2554a00d7c191350",
+      "path": "backend/src/@app/o-auth/session/infrastructure/drizzle/o-auth-drizzle-session.schema.ts"
+    },
+    {
+      "integrity": "sha1:708aed9cdd2f05dd85b0843a1888d383e4340a81",
+      "path": "backend/src/@api/o-auth/o-auth.seeder.ts"
+    },
+    {
+      "integrity": "sha1:48d13b6fd32c0d88ef32fad75ef3807850e06db3",
+      "path": "backend/src/@api/o-auth/session/index.ts"
+    },
+    {
+      "integrity": "sha1:b42a8c6feb3c4b6daa3f962cc03b3711ce2ecdc9",
+      "path": "backend/src/@api/o-auth/session/graphql/o-auth-session.graphql"
+    }
+  ],
+  "version": "0.2.0"
+}

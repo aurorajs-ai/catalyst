@@ -24,8 +24,14 @@ import {
 // generated Services array) per HR-MODULES-001 (no parallel module).
 import { BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService } from '@app/business-partner-portal/supplier-document/shared/index.js';
 // Guard that a purchase-invoice-header only references an OUTGOING payment method; consumed by
-// its create + update handlers.
-import { BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService } from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
+// its create + update handlers. The state machine registration declares the invoice lifecycle at
+// boot; the state-entered service decides what entering a state implies (the review notice) and is
+// consumed by the transition handler.
+import {
+  BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+  BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
+} from '@app/business-partner-portal/purchase-invoice-header/shared/index.js';
 // OCR provider bindings: the composition point owns the concrete provider choice
 // (HR-MODULES-001: spread here, no parallel module).
 import { businessPartnerPortalProviderBindings } from '@config/business-partner-portal/index.js';
@@ -118,6 +124,8 @@ import {
     BusinessPartnerPortalPaymentMethodCatalogSeeder,
     BusinessPartnerPortalSupplierDocumentPurchaseInvoiceLinkService,
     BusinessPartnerPortalPurchaseInvoiceHeaderPaymentMethodService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderStateEnteredService,
+    BusinessPartnerPortalPurchaseInvoiceHeaderStateMachineRegistration,
     ...businessPartnerPortalProviderBindings,
     /* #endregion customizations */
     ...BusinessPartnerPortalHandlers,

@@ -1,5 +1,4 @@
-// TDD RED phase (F3 Drizzle port) — rewrites the Sequelize-era spec to the raw-SQL
-// contract over DRIZZLE_CONNECTION (design D3c): advisory lock + 3 DELETEs run via
+// Raw-SQL contract over DRIZZLE_CONNECTION (design D3c): advisory lock + 4 DELETEs run via
 // `tx.execute(sql...)` inside ONE `db.transaction`, counts read from pg's rowCount.
 import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
 import { ConfigService } from '@nestjs/config';
@@ -37,11 +36,13 @@ describe('TokenRetentionService', () => {
     const lockAcquired = options.lockAcquired !== false;
 
     tx = { execute: vi.fn() };
-    // Call 1 = advisory lock SELECT; calls 2..4 = the three DELETEs (access/refresh/credential).
+    // Call 1 = advisory lock SELECT; calls 2..5 = the four DELETEs (refresh/access/session/credential).
+    // Refresh runs BEFORE access so the access DELETE's NOT EXISTS guard sees the post-purge refresh rows.
     tx.execute
       .mockResolvedValueOnce({ rows: [{ acquired: lockAcquired }] })
-      .mockResolvedValueOnce({ rows: [], rowCount: 3 })
       .mockResolvedValueOnce({ rows: [], rowCount: 5 })
+      .mockResolvedValueOnce({ rows: [], rowCount: 3 })
+      .mockResolvedValueOnce({ rows: [], rowCount: 7 })
       .mockResolvedValueOnce({ rows: [], rowCount: 12 });
 
     db = { transaction: vi.fn().mockImplementation(async (cb) => cb(tx)) };
@@ -63,23 +64,23 @@ describe('TokenRetentionService', () => {
     service = module.get(TokenRetentionService);
   };
 
-  it('purges all three tables with default cutoffs (7d / 7d / 90d) when lock is acquired', async () => {
+  it('purges all four tables with default cutoffs (7d / 7d / 7d / 90d) when lock is acquired', async () => {
     await buildModule();
     const before = Date.now();
 
     const result = await service.purge();
 
-    expect(result).toEqual({ access: 3, refresh: 5, credential: 12 });
+    expect(result).toEqual({ access: 3, refresh: 5, session: 7, credential: 12 });
     expect(db.transaction).toHaveBeenCalledTimes(1);
-    expect(tx.execute).toHaveBeenCalledTimes(4);
+    expect(tx.execute).toHaveBeenCalledTimes(5);
 
     // Call 1 — advisory lock inside the SAME transaction, lock id as a bound param.
     const lockQuery = tx.execute.mock.calls[0][0];
     expect(sqlText(lockQuery)).toContain('pg_try_advisory_xact_lock');
     expect(boundParams(lockQuery)).toEqual([expect.any(Number)]);
 
-    // Call 2 — access token DELETE with cutoff ≈ now - 7d as a bound param.
-    const accessQuery = tx.execute.mock.calls[1][0];
+    // Call 3 — access token DELETE with cutoff ≈ now - 7d as a bound param.
+    const accessQuery = tx.execute.mock.calls[2][0];
     expect(sqlText(accessQuery)).toContain('o_auth_access_token');
     expect(sqlText(accessQuery)).toContain('expires_at');
     const [accessCutoff] = boundParams(accessQuery) as [string];
@@ -103,32 +104,52 @@ describe('TokenRetentionService', () => {
     await buildModule({
       OAUTH_ACCESS_TOKEN_RETENTION_DAYS: 30,
       OAUTH_REFRESH_TOKEN_RETENTION_DAYS: 60,
+      OAUTH_SESSION_RETENTION_DAYS: 14,
       OAUTH_CREDENTIAL_RETENTION_DAYS: 365,
     });
     const before = Date.now();
 
     await service.purge();
 
-    const [accessCutoff] = boundParams(tx.execute.mock.calls[1][0]) as [string];
-    const [refreshCutoff] = boundParams(tx.execute.mock.calls[2][0]) as [string];
-    const [credentialCutoff] = boundParams(tx.execute.mock.calls[3][0]) as [string];
+    const [refreshCutoff] = boundParams(tx.execute.mock.calls[1][0]) as [string];
+    const [accessCutoff] = boundParams(tx.execute.mock.calls[2][0]) as [string];
+    const [sessionCutoff] = boundParams(tx.execute.mock.calls[3][0]) as [string];
+    const [credentialCutoff] = boundParams(tx.execute.mock.calls[4][0]) as [string];
 
     expect(new Date(accessCutoff).getTime()).toBeCloseTo(before - 30 * 24 * 60 * 60 * 1000, -3);
     expect(new Date(refreshCutoff).getTime()).toBeCloseTo(before - 60 * 24 * 60 * 60 * 1000, -3);
+    expect(new Date(sessionCutoff).getTime()).toBeCloseTo(before - 14 * 24 * 60 * 60 * 1000, -3);
     expect(new Date(credentialCutoff).getTime()).toBeCloseTo(
       before - 365 * 24 * 60 * 60 * 1000,
       -3,
     );
   });
 
-  it('uses `expires_at` for tokens and `created_at` for credentials', async () => {
+  it('uses `expires_at` for tokens and sessions and `created_at` for credentials', async () => {
     await buildModule();
 
     await service.purge();
 
     expect(sqlText(tx.execute.mock.calls[1][0])).toContain('expires_at');
     expect(sqlText(tx.execute.mock.calls[2][0])).toContain('expires_at');
-    expect(sqlText(tx.execute.mock.calls[3][0])).toContain('created_at');
-    expect(sqlText(tx.execute.mock.calls[3][0])).toContain('o_auth_credential');
+    expect(sqlText(tx.execute.mock.calls[3][0])).toContain('o_auth_session');
+    expect(sqlText(tx.execute.mock.calls[3][0])).toContain('expires_at');
+    expect(sqlText(tx.execute.mock.calls[4][0])).toContain('created_at');
+    expect(sqlText(tx.execute.mock.calls[4][0])).toContain('o_auth_credential');
+  });
+
+  it('deletes refresh rows BEFORE access rows, and the access DELETE spares rows a refresh row still references', async () => {
+    await buildModule();
+
+    await service.purge();
+
+    const refreshSql = sqlText(tx.execute.mock.calls[1][0]);
+    const accessSql = sqlText(tx.execute.mock.calls[2][0]);
+
+    expect(refreshSql).toContain('DELETE FROM o_auth_refresh_token');
+    expect(accessSql).toContain('DELETE FROM o_auth_access_token');
+    expect(accessSql).toContain('NOT EXISTS');
+    expect(accessSql).toContain('o_auth_refresh_token');
+    expect(accessSql).toContain('access_token_id');
   });
 });

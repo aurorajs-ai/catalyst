@@ -3,7 +3,6 @@
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
 import { BusinessPartnerPortalUpdateSupplierDocumentsDto } from '@api/business-partner-portal/supplier-document/index.js';
-import { BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum } from '@api/graphql.js';
 import { WrapperType } from '@aurorajs.dev/core-back';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -159,13 +158,6 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   dueDate?: string;
 
   @ApiProperty({
-    enum: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum,
-    description:
-      'Current status of the purchase invoice. DRAFT: Being prepared, not yet received or fully entered. RECEIVED: Invoice received from supplier, pending approval. APPROVED: Approved for payment, awaiting processing. PAID: Fully paid to supplier. PARTIALLY_PAID: Partial payment made, balance outstanding. OVERDUE: Past due date without full payment. CANCELLED: Voided or rejected. REFUNDED: Paid but refunded by supplier. Used for workflow control, approval routing, and payment scheduling.',
-  })
-  status?: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
-
-  @ApiProperty({
     type: Number,
     description:
       'Sum of all line items before taxes and discounts. Calculated automatically from invoice lines (sum of line subtotals). Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used as base for tax calculations and for expense categorization. Represents the gross cost of goods/services received.',
@@ -196,7 +188,7 @@ export class BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto {
   @ApiProperty({
     type: Number,
     description:
-      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). When paidAmount equals totalAmount, status should be PAID. When paidAmount is between 0 and totalAmount, status should be PARTIALLY_PAID. Important for cash flow tracking.',
+      'Amount already paid to the supplier. Accumulated from payment transactions. Stored in the invoice currency. Required field, defaults to 0.00 for new invoices. Used to calculate outstanding balance (totalAmount - paidAmount). Important for cash flow tracking.',
   })
   paidAmount?: number;
 

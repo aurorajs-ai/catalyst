@@ -59,6 +59,7 @@ export class OAuthCreateImpersonateTokenResolver {
       targetAccountId,
       requesterAccountId: currentAccount.id,
       requesterImpersonatedBy: currentAccount.impersonatedBy,
+      requesterAudience: currentAccount.audience,
       ipAddress: extractIp(context.req),
       userAgent: extractUserAgent(context.req),
     };
