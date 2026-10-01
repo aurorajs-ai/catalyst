@@ -1,5 +1,5 @@
 /**
- * Tests for the JWT payload decoding helpers (`isTokenExpired`, `getActorAccountId`).
+ * Tests for the JWT payload decoding helpers (`isTokenExpired`, `getAccountId`, `getActorAccountId`).
  *
  * Security finding F6 (fresh-context review of add-account-impersonation, gate 12.2): JWT
  * segments are base64URL (RFC 4648 §5 — `-`/`_`, no padding), NOT base64. `atob()` throws on `-`
@@ -8,7 +8,7 @@
  * the impersonation indicator could vanish while impersonation was still active. These tests
  * prove the fix decodes such tokens correctly.
  */
-import { getActorAccountId, isTokenExpired } from './authentication';
+import { getAccountId, getActorAccountId, isTokenExpired } from './authentication';
 
 /** Standalone base64url ENCODER for building test fixtures — independent of the DECODE fix. */
 function base64UrlEncode(json: string): string {
@@ -39,11 +39,27 @@ function pastExp(): number {
 const BASE64_SPECIAL_CHAR_FILLER = 'a>9v]enf>0I8?y%! ?';
 
 describe('base64url JWT payload decoding', () => {
+  describe('getAccountId', () => {
+    it('reads the standard `sub` claim', () => {
+      expect(getAccountId(makeToken({ sub: 'abc-123', exp: futureExp() }))).toBe('abc-123');
+    });
+
+    it('does not fall back to the legacy `aci` claim', () => {
+      expect(getAccountId(makeToken({ aci: 'abc-123', exp: futureExp() }))).toBeNull();
+    });
+
+    it('returns null for a non-string `sub`, a malformed token and no token', () => {
+      expect(getAccountId(makeToken({ sub: 42 }))).toBeNull();
+      expect(getAccountId('not-a-jwt')).toBeNull();
+      expect(getAccountId('')).toBeNull();
+    });
+  });
+
   describe('getActorAccountId', () => {
     it('decodes a payload whose base64url form contains "-" and "_" and yields the actor id (RED before the fix)', () => {
       const token = makeToken({
-        aci: 'target-account-1',
-        act: { aci: 'actor-account-1' },
+        sub: 'target-account-1',
+        act: { sub: 'actor-account-1' },
         iss: 'aurora',
         iat: Math.floor(Date.now() / 1000),
         exp: futureExp(),
@@ -58,9 +74,14 @@ describe('base64url JWT payload decoding', () => {
       expect(getActorAccountId(token)).toBe('actor-account-1');
     });
 
+    it('does not read the legacy `act.aci` claim', () => {
+      const token = makeToken({ sub: 'target', act: { aci: 'actor' }, exp: futureExp() });
+      expect(getActorAccountId(token)).toBeNull();
+    });
+
     it('returns null for a normal token with no actor claim', () => {
       const token = makeToken({
-        aci: 'account-1',
+        sub: 'account-1',
         iss: 'aurora',
         iat: Math.floor(Date.now() / 1000),
         exp: futureExp(),
@@ -78,8 +99,8 @@ describe('base64url JWT payload decoding', () => {
   describe('isTokenExpired', () => {
     it('decodes a payload whose base64url form contains "-" and "_" and reads its exp claim correctly', () => {
       const token = makeToken({
-        aci: 'target-account-1',
-        act: { aci: 'actor-account-1' },
+        sub: 'target-account-1',
+        act: { sub: 'actor-account-1' },
         iss: 'aurora',
         iat: Math.floor(Date.now() / 1000),
         exp: futureExp(),
@@ -96,7 +117,7 @@ describe('base64url JWT payload decoding', () => {
 
     it('reports an actually expired token as expired', () => {
       const token = makeToken({
-        aci: 'account-1',
+        sub: 'account-1',
         iss: 'aurora',
         iat: Math.floor(Date.now() / 1000) - 7200,
         exp: pastExp(),

@@ -325,7 +325,8 @@ Both variants assume an already-bootstrapped `INestApplication` set up in `befor
 authenticated account MUST hold the permission the endpoint's `@Auth(...)` decorator requires.
 
 Real: `backend/test/acceptance/o-auth/token-masking.e2e-spec.ts` seeds an account with
-`d_permissions` via a raw insert and signs a token for it directly through the real port:
+`d_permissions` via a raw insert and mints a bearer for it. A bearer is only valid with a live
+`o_auth_access_token` row, so e2e specs mint it with `test/acceptance/authentication/authentication-access-token.fixture.ts` (inserts the row and signs through the real port):
 
 ```typescript
 const insertAccount = async (id: string, permissions: string[]) => {
@@ -338,7 +339,7 @@ const insertAccount = async (id: string, permissions: string[]) => {
   `);
 };
 
-readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
+readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
 
 const res = await request(app.getHttpServer())
   .post('/graphql')

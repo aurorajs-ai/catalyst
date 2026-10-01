@@ -137,6 +137,8 @@
     "TwoFactorAuthenticationSecret": "TwoFactorAuthenticationSecret",
     "User": "User",
     "UserDetails": "User details",
-    "UserDetailsDescription": "Fill in the user information."
+    "UserDetailsDescription": "Fill in the user information.",
+    "FailedLoginAttempts": "FailedLoginAttempts",
+    "LockedUntil": "LockedUntil"
   }
 }

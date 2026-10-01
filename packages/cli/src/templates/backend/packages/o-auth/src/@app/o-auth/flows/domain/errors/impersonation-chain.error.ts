@@ -1,5 +1,7 @@
 import { ForbiddenException, HttpStatus } from '@nestjs/common';
 
+const DESCRIPTION = 'Impersonation cannot be started from within an already impersonated session.';
+
 /**
  * Anti-escalation veto V2 (design D5) — the requester's own access token already carries an
  * `act` claim, i.e. the request is made from WITHIN an impersonated session. Impersonation
@@ -19,7 +21,8 @@ export class ImpersonationChainError extends ForbiddenException {
     super({
       statusCode: HttpStatus.FORBIDDEN,
       error: 'impersonation_chain_forbidden',
-      message: 'Impersonation cannot be started from within an already impersonated session.',
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.Chain',
     });
   }
