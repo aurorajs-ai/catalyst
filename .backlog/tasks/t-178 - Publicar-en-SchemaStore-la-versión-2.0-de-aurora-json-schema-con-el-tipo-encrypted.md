@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-09-21 13:30'
-updated_date: '2026-10-01 11:06'
+updated_date: '2026-10-01 11:09'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -66,6 +66,8 @@ PR de la línea pragma en los 17 fixtures negativos: https://github.com/avvale/a
 - **Fallos de entorno:** desconocido
 - **Tiempo de ciclo:** desconocido
 - **Fuente:** PR #376
+
+2026-10-01: avvale/aurora-json-schema#9 y avvale/aurora-catalyst#376 fusionadas. El aurora-2.0.json de main es igual al de la PR #6439 de SchemaStore (jq -S); sus 4 checks pasan. Pendiente: que SchemaStore la fusione y publique (criterio 3).
 <!-- SECTION:NOTES:END -->
 
 ## Comments
