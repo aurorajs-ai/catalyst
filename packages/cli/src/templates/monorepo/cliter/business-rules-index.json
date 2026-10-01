@@ -1,11 +1,461 @@
 {
   "generatedAt": "1970-01-01T00:00:00.000Z",
   "totalFiles": 29,
-  "totalRules": 129,
-  "activeRules": 113,
-  "derogatedRules": 16,
+  "totalRules": 128,
+  "activeRules": 115,
+  "derogatedRules": 13,
   "proposedRules": 0,
   "byId": {
+    "BR-AUTOMATION-RULES-ENGINE-001": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-001",
+      "title": "La evaluación es acumulativa (COLLECT / RULE ORDER): se ejecutan las acciones de todas las reglas activas que se cumplen, por prioridad numérica ascendente y, a igual prioridad, por `rowId`; nunca en paralelo.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-002": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-002",
+      "title": "Una regla se cumple cuando se cumplen todas sus condiciones y una regla sin condiciones se cumple siempre; las reglas se procesan una a una: se evalúan sus condiciones y, si se cumple, se ejecutan sus acciones antes de pasar a la siguiente regla, de modo que una regla posterior ve los efectos de las anteriores y el orden de prioridad es semántico.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-003": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-003",
+      "title": "Cada hecho se memoriza durante la evaluación y la memoria se vacía tras cada regla que ejecutó al menos una acción, haya fallado o no; un hecho resuelto de nuevo tras una acción fallida ve el estado anterior a ella, porque su punto de guardado se deshizo.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-004": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-004",
+      "title": "Una acción que falla queda registrada como fallida en su resultado, deshace solo su propio punto de guardado y no impide ejecutar ni registrar las demás acciones de la evaluación.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-005": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-005",
+      "title": "Un campo, operador o tipo de acción que existe en el catálogo pero no está inscrito en el código produce un resultado de error explícito en la evaluación, nunca un salto silencioso.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-006": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-006",
+      "title": "El registro asegura en cada arranque la entidad, sus campos, sus tipos de acción y los operadores: crea lo que falta y no actualiza ni elimina lo existente; el cliente no crea ni elimina filas del catálogo.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-007": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-007",
+      "title": "Una condición solo usa campos de la entidad de su regla y lleva valor si y solo si su operador lo exige; una acción solo usa tipos de acción de la entidad de su regla.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-008": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-008",
+      "title": "Re-evaluar un elemento vuelve a ejecutar las acciones de todas las reglas que se cumplen; el motor no guarda historial (el registro es del consumidor); la evaluación es de una sola pasada: una acción no vuelve a disparar la evaluación y una regla ya evaluada no se vuelve a evaluar aunque una acción posterior cambie sus hechos.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-009": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-009",
+      "title": "La acción pasar a estado X usa una transición automática de la máquina de estados y no hace nada si el elemento ya está en X.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
+    "BR-AUTOMATION-RULES-ENGINE-010": {
+      "id": "BR-AUTOMATION-RULES-ENGINE-010",
+      "title": "Un código de destino se resuelve a sus buzones, y una acción puede resolverlo por un código fijo o por el valor de un campo del elemento; un código inexistente se resuelve a nada.",
+      "filePath": "cliter/automation/business-rules/rules-engine.md",
+      "bounded_contexts": [
+        "automation"
+      ],
+      "aggregates": [
+        "automation/rules-engine-entity",
+        "automation/rules-engine-field",
+        "automation/rules-engine-operator",
+        "automation/rules-engine-action-type",
+        "automation/rules-engine-rule",
+        "automation/rules-engine-condition",
+        "automation/rules-engine-action",
+        "automation/rules-engine-mailbox",
+        "automation/rules-engine-destination-code",
+        "automation/rules-engine-destination-code-mailbox"
+      ],
+      "paths": [
+        "cliter/automation/rules-engine-*.aurora.yaml",
+        "backend/src/@app/automation/rules-engine-*/**",
+        "backend/src/@app/automation/shared/**",
+        "backend/src/@bridges/automation/rules-engine/**"
+      ],
+      "keywords": [
+        "motor de reglas",
+        "rules engine",
+        "regla",
+        "rule",
+        "condición",
+        "condition",
+        "acción",
+        "action",
+        "prioridad",
+        "priority",
+        "código de destino",
+        "destination code",
+        "buzón",
+        "mailbox"
+      ],
+      "state": "active",
+      "severity": "blocking",
+      "last_updated": "2026-10-01"
+    },
     "BR-AUTOMATION-STATE-MACHINE-001": {
       "id": "BR-AUTOMATION-STATE-MACHINE-001",
       "title": "Un estado mínimo no se elimina y su `code` y su categoría son inmutables",
@@ -3021,7 +3471,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-002": {
       "id": "BR-IAM-ACCOUNT-002",
@@ -3121,7 +3571,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-003": {
       "id": "BR-IAM-ACCOUNT-003",
@@ -3221,7 +3671,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-004": {
       "id": "BR-IAM-ACCOUNT-004",
@@ -3321,7 +3771,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ACCOUNT-005": {
       "id": "BR-IAM-ACCOUNT-005",
@@ -3421,107 +3871,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-IAM-ACCOUNT-006": {
-      "id": "BR-IAM-ACCOUNT-006",
-      "title": "Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones",
-      "filePath": "cliter/iam/business-rules/account.md",
-      "bounded_contexts": [
-        "iam",
-        "o-auth"
-      ],
-      "aggregates": [
-        "iam/account",
-        "iam/tenant",
-        "iam/tenant-account",
-        "o-auth/application"
-      ],
-      "paths": [
-        "backend/src/@aurora/modules/authentication/domain/ports/account-loader.port.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.ts",
-        "backend/src/@bridges/iam/account/adapters/iam-account-loader.adapter.spec.ts",
-        "backend/src/@app/o-auth/flows/application/create-token/services/**",
-        "backend/src/@app/iam/shared/functions/iam-create-permissions-from-roles.function.ts",
-        "cliter/iam/account.aurora.yaml",
-        "backend/src/@app/iam/account/application/create/iam-create-account.handler.ts",
-        "backend/src/@app/iam/account/application/update/iam-update-account-by-id.handler.ts",
-        "backend/src/@app/iam/account/application/update/iam-update-accounts.handler.ts",
-        "backend/src/@app/iam/account/domain/iam-account.field-schema.ts",
-        "frontend/src/app/domains/admin/apps/iam/account/features/account-form.component.ts",
-        "backend/src/@app/iam/shared/functions/iam-resolve-account-tenants.function.ts",
-        "backend/src/@app/iam/tenant/application/create/iam-create-tenant.handler.ts",
-        "backend/src/@app/iam/tenant/application/create/iam-create-tenants.handler.ts",
-        "backend/src/@app/iam/tenant/application/update/iam-update-tenant-by-id.handler.ts",
-        "backend/src/@app/iam/tenant/application/update/iam-update-tenants.handler.ts",
-        "backend/src/@app/iam/tenant-account/application/create/iam-create-tenant-account.handler.ts",
-        "backend/src/@app/iam/account/infrastructure/drizzle/iam-drizzle-account.schema.ts",
-        "backend/src/database/migrations/drizzle/20260915113209_add-iam-account-has-add-child-tenants/**",
-        "backend/src/@app/iam/shared/functions/iam-managed-by.function.ts",
-        "backend/src/@app/iam/account/application/delete/iam-delete-account-by-id.handler.ts",
-        "backend/src/@app/iam/account/application/delete/iam-delete-accounts.handler.ts",
-        "backend/src/@app/business-partner-portal/shared/services/business-partner-portal-iam-provisioning.service.ts"
-      ],
-      "keywords": [
-        "dTenants",
-        "hasAddChildTenants",
-        "alcance de tenants",
-        "tenant scope",
-        "subárbol",
-        "subtree",
-        "escalada de privilegios",
-        "privilege escalation",
-        "iamResolveAccountTenants",
-        "adopción de huérfanos",
-        "orphan adoption",
-        "re-parentar",
-        "re-parenting",
-        "refreshTenants",
-        "membresía directa",
-        "direct membership",
-        "dPermissions",
-        "permisos denormalizados",
-        "denormalized permissions",
-        "emisión de token",
-        "token issuance",
-        "recompute",
-        "recálculo de permisos",
-        "permission refresh",
-        "write-only-if-changed",
-        "fail-soft",
-        "snapshot",
-        "iamCreatePermissionsFromRoles",
-        "IAccountLoader",
-        "IamAccountLoaderAdapter",
-        "orphan key",
-        "clave huérfana",
-        "tipo de cuenta inmutable",
-        "immutable account type",
-        "USER vs SERVICE",
-        "cuenta de servicio",
-        "service account",
-        "fila de usuario huérfana",
-        "orphan user row",
-        "columnas derivadas",
-        "derived columns",
-        "solo lectura",
-        "readonly",
-        "dApplicationCodes",
-        "readonly-property-semantics",
-        "sanitizeRecord",
-        "contrato público de escritura",
-        "public write contract",
-        "managedBy",
-        "managed_by",
-        "registro gestionado",
-        "managed record",
-        "iamAssertManagedRecordWritable",
-        "iamForeignManagedWhere",
-        "iamCallerManagedBy"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-27"
     },
     "BR-IAM-ROLE-001": {
       "id": "BR-IAM-ROLE-001",
@@ -3748,7 +4098,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-07-26"
     },
     "BR-IAM-USER-002": {
       "id": "BR-IAM-USER-002",
@@ -3785,81 +4135,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-IAM-USER-003": {
-      "id": "BR-IAM-USER-003",
-      "title": "Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea",
-      "filePath": "cliter/iam/business-rules/user.md",
-      "bounded_contexts": [
-        "iam"
-      ],
-      "aggregates": [
-        "iam/user"
-      ],
-      "paths": [
-        "cliter/iam/user.aurora.yaml",
-        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
-        "backend/src/@app/iam/user/application/find/**",
-        "backend/src/@app/iam/user/application/get/**",
-        "backend/src/@app/iam/user/application/paginate/**",
-        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts"
-      ],
-      "keywords": [
-        "campos sensibles",
-        "sensitive fields",
-        "enmascarado",
-        "masked read",
-        "tipo secret",
-        "secret type",
-        "twoFactorAuthenticationSecret",
-        "rememberToken",
-        "secreto TOTP",
-        "TOTP secret",
-        "lectura cruda por repositorio",
-        "raw repository read",
-        "IamUser"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-IAM-USER-004": {
-      "id": "BR-IAM-USER-004",
-      "title": "La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio)",
-      "filePath": "cliter/iam/business-rules/user.md",
-      "bounded_contexts": [
-        "iam"
-      ],
-      "aggregates": [
-        "iam/user"
-      ],
-      "paths": [
-        "cliter/iam/user.aurora.yaml",
-        "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
-        "backend/src/@app/iam/user/application/find/**",
-        "backend/src/@app/iam/user/application/get/**",
-        "backend/src/@app/iam/user/application/paginate/**",
-        "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts"
-      ],
-      "keywords": [
-        "campos sensibles",
-        "sensitive fields",
-        "enmascarado",
-        "masked read",
-        "tipo secret",
-        "secret type",
-        "twoFactorAuthenticationSecret",
-        "rememberToken",
-        "secreto TOTP",
-        "TOTP secret",
-        "lectura cruda por repositorio",
-        "raw repository read",
-        "IamUser"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-07-26"
     },
     "BR-NORTHWIND-SHIPMENT-001": {
       "id": "BR-NORTHWIND-SHIPMENT-001",
@@ -4021,7 +4297,7 @@
       ],
       "state": "derogated",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-03"
     },
     "BR-OAUTH-ACCESSTOKEN-002": {
       "id": "BR-OAUTH-ACCESSTOKEN-002",
@@ -4067,153 +4343,9 @@
         "exemption",
         "unsafeAllowMaskedPropertyQuery"
       ],
-      "state": "derogated",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-ACCESSTOKEN-003": {
-      "id": "BR-OAUTH-ACCESSTOKEN-003",
-      "title": "El access token se valida contra su fila (`jti`) en cada petición: fila ausente, revocada o caducada, o cuenta inactiva, se rechaza",
-      "filePath": "cliter/o-auth/business-rules/access-token.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/access-token",
-        "o-auth/refresh-token"
-      ],
-      "paths": [
-        "cliter/o-auth/access-token.aurora.yaml",
-        "cliter/o-auth/refresh-token.aurora.yaml",
-        "backend/src/@app/o-auth/access-token/**",
-        "backend/src/@app/o-auth/refresh-token/**",
-        "backend/src/@api/o-auth/access-token/**",
-        "backend/src/@api/o-auth/refresh-token/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
-        "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
-        "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
-      ],
-      "keywords": [
-        "masking",
-        "enmascarado",
-        "secret property type",
-        "tipo secret",
-        "token OAuth",
-        "OAuth token",
-        "lectura enmascarada",
-        "masked read",
-        "query-DSL aliasing",
-        "aggregation alias",
-        "iLike prefix oracle",
-        "oráculo de prefijo",
-        "residual exposure",
-        "exposición residual",
-        "masked-property-query-guard",
-        "guard de query",
-        "exención",
-        "exemption",
-        "unsafeAllowMaskedPropertyQuery"
-      ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-ACCESSTOKEN-004": {
-      "id": "BR-OAUTH-ACCESSTOKEN-004",
-      "title": "El valor del access token no se persiste y el refresh token se persiste solo como hash SHA-256 (sucesora de BR-OAUTH-ACCESSTOKEN-002)",
-      "filePath": "cliter/o-auth/business-rules/access-token.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/access-token",
-        "o-auth/refresh-token"
-      ],
-      "paths": [
-        "cliter/o-auth/access-token.aurora.yaml",
-        "cliter/o-auth/refresh-token.aurora.yaml",
-        "backend/src/@app/o-auth/access-token/**",
-        "backend/src/@app/o-auth/refresh-token/**",
-        "backend/src/@api/o-auth/access-token/**",
-        "backend/src/@api/o-auth/refresh-token/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
-        "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
-        "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
-      ],
-      "keywords": [
-        "masking",
-        "enmascarado",
-        "secret property type",
-        "tipo secret",
-        "token OAuth",
-        "OAuth token",
-        "lectura enmascarada",
-        "masked read",
-        "query-DSL aliasing",
-        "aggregation alias",
-        "iLike prefix oracle",
-        "oráculo de prefijo",
-        "residual exposure",
-        "exposición residual",
-        "masked-property-query-guard",
-        "guard de query",
-        "exención",
-        "exemption",
-        "unsafeAllowMaskedPropertyQuery"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-ACCESSTOKEN-005": {
-      "id": "BR-OAUTH-ACCESSTOKEN-005",
-      "title": "Ningún grant (password, refresh_token, authorization_code) emite tokens para una cuenta inactiva",
-      "filePath": "cliter/o-auth/business-rules/access-token.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/access-token",
-        "o-auth/refresh-token"
-      ],
-      "paths": [
-        "cliter/o-auth/access-token.aurora.yaml",
-        "cliter/o-auth/refresh-token.aurora.yaml",
-        "backend/src/@app/o-auth/access-token/**",
-        "backend/src/@app/o-auth/refresh-token/**",
-        "backend/src/@api/o-auth/access-token/**",
-        "backend/src/@api/o-auth/refresh-token/**",
-        "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
-        "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
-        "backend/src/@config/drizzle/aurora-field-schemas.ts",
-        "scripts/contracts/masked-property-guard.test.ts"
-      ],
-      "keywords": [
-        "masking",
-        "enmascarado",
-        "secret property type",
-        "tipo secret",
-        "token OAuth",
-        "OAuth token",
-        "lectura enmascarada",
-        "masked read",
-        "query-DSL aliasing",
-        "aggregation alias",
-        "iLike prefix oracle",
-        "oráculo de prefijo",
-        "residual exposure",
-        "exposición residual",
-        "masked-property-query-guard",
-        "guard de query",
-        "exención",
-        "exemption",
-        "unsafeAllowMaskedPropertyQuery"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-09-03"
     },
     "BR-OAUTH-APPLICATION-001": {
       "id": "BR-OAUTH-APPLICATION-001",
@@ -4465,7 +4597,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-08-31"
     },
     "BR-OAUTH-CREDENTIAL-002": {
       "id": "BR-OAUTH-CREDENTIAL-002",
@@ -4496,9 +4628,9 @@
         "credential audit trail",
         "impersonatorAccountId"
       ],
-      "state": "derogated",
+      "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-08-31"
     },
     "BR-OAUTH-CREDENTIAL-003": {
       "id": "BR-OAUTH-CREDENTIAL-003",
@@ -4531,40 +4663,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-CREDENTIAL-004": {
-      "id": "BR-OAUTH-CREDENTIAL-004",
-      "title": "El token de impersonación es solo access token, de TTL corto y no renovable, con respuesta REST RFC 6749 (sucesora de BR-OAUTH-CREDENTIAL-002)",
-      "filePath": "cliter/o-auth/business-rules/credential.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/credential"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/credential/**",
-        "backend/src/@app/o-auth/flows/application/impersonate-token/**",
-        "backend/src/@app/o-auth/flows/domain/impersonation-privilege-denylist.ts",
-        "backend/src/@api/o-auth/flows/controllers/o-auth-create-impersonate-token.controller.ts",
-        "backend/src/@api/o-auth/flows/resolvers/o-auth-create-impersonate-token.resolver.ts"
-      ],
-      "keywords": [
-        "impersonación",
-        "impersonation",
-        "act claim",
-        "actor claim",
-        "suplantación de cuenta",
-        "account impersonation",
-        "grantType IMPERSONATION",
-        "auditoría de credenciales",
-        "credential audit trail",
-        "impersonatorAccountId"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-08-31"
     },
     "BR-OAUTH-HUBSESSION-001": {
       "id": "BR-OAUTH-HUBSESSION-001",
@@ -4598,9 +4697,9 @@
         "cookie httpOnly",
         "clearCookie"
       ],
-      "state": "derogated",
+      "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-06-09"
     },
     "BR-OAUTH-HUBSESSION-002": {
       "id": "BR-OAUTH-HUBSESSION-002",
@@ -4636,148 +4735,7 @@
       ],
       "state": "active",
       "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-HUBSESSION-003": {
-      "id": "BR-OAUTH-HUBSESSION-003",
-      "title": "El logout revoca la fila de sesión y borra la cookie; `/authorize` exige fila viva (sucesora de BR-OAUTH-HUBSESSION-001)",
-      "filePath": "cliter/o-auth/business-rules/hub-session.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/hub-session"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/flows/application/session/**",
-        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
-      ],
-      "keywords": [
-        "logout",
-        "cierre de sesión",
-        "hub session",
-        "hub_session",
-        "RP-initiated logout",
-        "logout iniciado por RP",
-        "front-channel logout",
-        "post_logout_redirect_uri",
-        "same-origin",
-        "mismo origen",
-        "open redirect",
-        "redirección abierta",
-        "cookie httpOnly",
-        "clearCookie"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-HUBSESSION-004": {
-      "id": "BR-OAUTH-HUBSESSION-004",
-      "title": "`POST /o-auth/session` exige un `Origin` permitido (anti login CSRF)",
-      "filePath": "cliter/o-auth/business-rules/hub-session.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/hub-session"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/flows/application/session/**",
-        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
-      ],
-      "keywords": [
-        "logout",
-        "cierre de sesión",
-        "hub session",
-        "hub_session",
-        "RP-initiated logout",
-        "logout iniciado por RP",
-        "front-channel logout",
-        "post_logout_redirect_uri",
-        "same-origin",
-        "mismo origen",
-        "open redirect",
-        "redirección abierta",
-        "cookie httpOnly",
-        "clearCookie"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-HUBSESSION-005": {
-      "id": "BR-OAUTH-HUBSESSION-005",
-      "title": "Un token con `act` no puede crear una hub_session",
-      "filePath": "cliter/o-auth/business-rules/hub-session.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/hub-session"
-      ],
-      "paths": [
-        "backend/src/@app/o-auth/flows/application/session/**",
-        "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
-        "backend/src/@api/authorization-code/controllers/**",
-        "frontend/src/app/domains/auth/sign-out/**"
-      ],
-      "keywords": [
-        "logout",
-        "cierre de sesión",
-        "hub session",
-        "hub_session",
-        "RP-initiated logout",
-        "logout iniciado por RP",
-        "front-channel logout",
-        "post_logout_redirect_uri",
-        "same-origin",
-        "mismo origen",
-        "open redirect",
-        "redirección abierta",
-        "cookie httpOnly",
-        "clearCookie"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
-    },
-    "BR-OAUTH-REFRESHTOKEN-001": {
-      "id": "BR-OAUTH-REFRESHTOKEN-001",
-      "title": "Rotación atómica del refresh token; la reutilización de un refresh token revocado revoca toda su familia",
-      "filePath": "cliter/o-auth/business-rules/refresh-token.md",
-      "bounded_contexts": [
-        "o-auth"
-      ],
-      "aggregates": [
-        "o-auth/refresh-token"
-      ],
-      "paths": [
-        "cliter/o-auth/refresh-token.aurora.yaml",
-        "backend/src/@app/o-auth/refresh-token/**",
-        "backend/src/@app/o-auth/flows/application/create-token/**",
-        "backend/src/@app/o-auth/flows/application/revoke-token/**"
-      ],
-      "keywords": [
-        "refresh token",
-        "token de refresco",
-        "rotación",
-        "rotation",
-        "reutilización",
-        "reuse detection",
-        "familia de tokens",
-        "token family",
-        "single use",
-        "un solo uso",
-        "invalid_grant"
-      ],
-      "state": "active",
-      "severity": "blocking",
-      "last_updated": "2026-10-01"
+      "last_updated": "2026-06-09"
     },
     "BR-PROD-EQUIPMENT-001": {
       "id": "BR-PROD-EQUIPMENT-001",
@@ -7142,6 +7100,16 @@
   },
   "byBoundedContext": {
     "automation": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010",
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
       "BR-AUTOMATION-STATE-MACHINE-003",
@@ -7221,15 +7189,12 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003",
       "BR-IAM-TENANT-001",
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "o-auth": [
       "BR-HUB-APP-001",
@@ -7254,12 +7219,8 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005",
       "BR-OAUTH-APPLICATION-001",
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
@@ -7269,13 +7230,8 @@
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
       "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004",
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005",
-      "BR-OAUTH-REFRESHTOKEN-001"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "northwind": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -7340,6 +7296,126 @@
     ]
   },
   "byAggregate": {
+    "automation/rules-engine-entity": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-field": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-operator": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-action-type": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-rule": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-condition": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-action": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-mailbox": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-destination-code": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "automation/rules-engine-destination-code-mailbox": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
     "automation/state-machine-machine": [
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
@@ -7459,7 +7535,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -7487,7 +7562,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-OAUTH-APPLICATION-001"
     ],
     "o-auth/client": [
@@ -7575,7 +7649,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "iam/tenant-account": [
@@ -7583,8 +7656,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "iam/role": [
       "BR-IAM-ROLE-001",
@@ -7593,9 +7665,7 @@
     ],
     "iam/user": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "northwind/shipment": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -7604,18 +7674,11 @@
     ],
     "o-auth/access-token": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "o-auth/refresh-token": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005",
-      "BR-OAUTH-REFRESHTOKEN-001"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "o-auth/authorization-code": [
       "BR-OAUTH-AUTHCODE-001",
@@ -7627,15 +7690,11 @@
     "o-auth/credential": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "o-auth/hub-session": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "production-planning/equipment": [
       "BR-PROD-EQUIPMENT-001",
@@ -7745,6 +7804,174 @@
     ]
   },
   "byKeyword": {
+    "motor de reglas": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "rules engine": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "regla": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "rule": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "condición": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "condition": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "acción": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "action": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "prioridad": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "priority": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "código de destino": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "destination code": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "buzón": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
+    "mailbox": [
+      "BR-AUTOMATION-RULES-ENGINE-001",
+      "BR-AUTOMATION-RULES-ENGINE-002",
+      "BR-AUTOMATION-RULES-ENGINE-003",
+      "BR-AUTOMATION-RULES-ENGINE-004",
+      "BR-AUTOMATION-RULES-ENGINE-005",
+      "BR-AUTOMATION-RULES-ENGINE-006",
+      "BR-AUTOMATION-RULES-ENGINE-007",
+      "BR-AUTOMATION-RULES-ENGINE-008",
+      "BR-AUTOMATION-RULES-ENGINE-009",
+      "BR-AUTOMATION-RULES-ENGINE-010"
+    ],
     "máquina de estados": [
       "BR-AUTOMATION-STATE-MACHINE-001",
       "BR-AUTOMATION-STATE-MACHINE-002",
@@ -8051,9 +8278,7 @@
       "BR-BPP-004",
       "BR-BPP-005",
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "account lifecycle": [
       "BR-BPP-003",
@@ -8108,8 +8333,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "alcance de tenant": [
       "BR-BPP-003",
@@ -9513,8 +9737,7 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "migración idempotente": [
       "BR-HUB-APP-001",
@@ -9598,7 +9821,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-REPORT-001",
       "BR-REPORT-002",
       "BR-REPORT-003",
@@ -9620,32 +9842,28 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "alcance de tenants": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "subárbol": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "subtree": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "escalada de privilegios": [
       "BR-IAM-ACCOUNT-001",
@@ -9653,7 +9871,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -9664,7 +9881,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-ROLE-001",
       "BR-IAM-ROLE-002",
       "BR-IAM-ROLE-003"
@@ -9674,312 +9890,273 @@
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "adopción de huérfanos": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "orphan adoption": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "re-parentar": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "re-parenting": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "refreshtenants": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "membresía directa": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "direct membership": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "permisos denormalizados": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "denormalized permissions": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "emisión de token": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "token issuance": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "recompute": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "recálculo de permisos": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "permission refresh": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "write-only-if-changed": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "fail-soft": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "snapshot": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "iamcreatepermissionsfromroles": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "iaccountloader": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "iamaccountloaderadapter": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "orphan key": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "clave huérfana": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "tipo de cuenta inmutable": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "immutable account type": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "user vs service": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "cuenta de servicio": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "service account": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "fila de usuario huérfana": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "orphan user row": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "columnas derivadas": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "derived columns": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "solo lectura": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "readonly": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "dapplicationcodes": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "readonly-property-semantics": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "sanitizerecord": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "contrato público de escritura": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "public write contract": [
       "BR-IAM-ACCOUNT-001",
       "BR-IAM-ACCOUNT-002",
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
-      "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006"
+      "BR-IAM-ACCOUNT-005"
     ],
     "managedby": [
       "BR-IAM-ACCOUNT-001",
@@ -9987,7 +10164,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "managed_by": [
@@ -9996,7 +10172,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "registro gestionado": [
@@ -10005,7 +10180,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "managed record": [
@@ -10014,7 +10188,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "iamassertmanagedrecordwritable": [
@@ -10023,7 +10196,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "iamforeignmanagedwhere": [
@@ -10032,7 +10204,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "iamcallermanagedby": [
@@ -10041,7 +10212,6 @@
       "BR-IAM-ACCOUNT-003",
       "BR-IAM-ACCOUNT-004",
       "BR-IAM-ACCOUNT-005",
-      "BR-IAM-ACCOUNT-006",
       "BR-IAM-TENANT-001"
     ],
     "iam.sudo": [
@@ -10130,8 +10300,7 @@
       "BR-IAM-ROLE-003",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "impersonation": [
       "BR-IAM-ROLE-001",
@@ -10139,99 +10308,65 @@
       "BR-IAM-ROLE-003",
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "business-partner-portal": [
       "BR-IAM-TENANT-001"
     ],
     "campos sensibles": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "sensitive fields": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "enmascarado": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004",
       "BR-OAUTH-ACCESSTOKEN-001",
       "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005",
       "BR-OAUTH-APPLICATION-001"
     ],
     "masked read": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004",
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "tipo secret": [
       "BR-IAM-USER-001",
       "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004",
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "secret type": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "twofactorauthenticationsecret": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "remembertoken": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "secreto totp": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "totp secret": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "lectura cruda por repositorio": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "raw repository read": [
       "BR-IAM-USER-001",
-      "BR-IAM-USER-002",
-      "BR-IAM-USER-003",
-      "BR-IAM-USER-004"
+      "BR-IAM-USER-002"
     ],
     "sincronización de stock": [
       "BR-NORTHWIND-SHIPMENT-001",
@@ -10315,115 +10450,67 @@
     ],
     "masking": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "secret property type": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "token oauth": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "oauth token": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "lectura enmascarada": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "query-dsl aliasing": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "aggregation alias": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "ilike prefix oracle": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "oráculo de prefijo": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "residual exposure": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "exposición residual": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "masked-property-query-guard": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "guard de query": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "exención": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "exemption": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "unsafeallowmaskedpropertyquery": [
       "BR-OAUTH-ACCESSTOKEN-001",
-      "BR-OAUTH-ACCESSTOKEN-002",
-      "BR-OAUTH-ACCESSTOKEN-003",
-      "BR-OAUTH-ACCESSTOKEN-004",
-      "BR-OAUTH-ACCESSTOKEN-005"
+      "BR-OAUTH-ACCESSTOKEN-002"
     ],
     "secret hasheado": [
       "BR-OAUTH-APPLICATION-001"
@@ -10488,16 +10575,14 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-REFRESHTOKEN-001"
+      "BR-OAUTH-AUTHCODE-005"
     ],
     "single use": [
       "BR-OAUTH-AUTHCODE-001",
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-REFRESHTOKEN-001"
+      "BR-OAUTH-AUTHCODE-005"
     ],
     "consumo atómico": [
       "BR-OAUTH-AUTHCODE-001",
@@ -10539,8 +10624,7 @@
       "BR-OAUTH-AUTHCODE-002",
       "BR-OAUTH-AUTHCODE-003",
       "BR-OAUTH-AUTHCODE-004",
-      "BR-OAUTH-AUTHCODE-005",
-      "BR-OAUTH-REFRESHTOKEN-001"
+      "BR-OAUTH-AUTHCODE-005"
     ],
     "open redirect": [
       "BR-OAUTH-AUTHCODE-001",
@@ -10549,173 +10633,99 @@
       "BR-OAUTH-AUTHCODE-004",
       "BR-OAUTH-AUTHCODE-005",
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "act claim": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "actor claim": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "suplantación de cuenta": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "account impersonation": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "granttype impersonation": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "auditoría de credenciales": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "credential audit trail": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "impersonatoraccountid": [
       "BR-OAUTH-CREDENTIAL-001",
       "BR-OAUTH-CREDENTIAL-002",
-      "BR-OAUTH-CREDENTIAL-003",
-      "BR-OAUTH-CREDENTIAL-004"
+      "BR-OAUTH-CREDENTIAL-003"
     ],
     "logout": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "cierre de sesión": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "hub session": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "hub_session": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "rp-initiated logout": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "logout iniciado por rp": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "front-channel logout": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "post_logout_redirect_uri": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "same-origin": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "mismo origen": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "redirección abierta": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "cookie httponly": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "clearcookie": [
       "BR-OAUTH-HUBSESSION-001",
-      "BR-OAUTH-HUBSESSION-002",
-      "BR-OAUTH-HUBSESSION-003",
-      "BR-OAUTH-HUBSESSION-004",
-      "BR-OAUTH-HUBSESSION-005"
-    ],
-    "refresh token": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "token de refresco": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "rotación": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "rotation": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "reutilización": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "reuse detection": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "familia de tokens": [
-      "BR-OAUTH-REFRESHTOKEN-001"
-    ],
-    "token family": [
-      "BR-OAUTH-REFRESHTOKEN-001"
+      "BR-OAUTH-HUBSESSION-002"
     ],
     "equipment": [
       "BR-PROD-EQUIPMENT-001",
@@ -12061,6 +12071,66 @@
   },
   "byPath": [
     {
+      "pattern": "cliter/automation/rules-engine-*.aurora.yaml",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/automation/rules-engine-*/**",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
+      "pattern": "backend/src/@app/automation/shared/**",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
+      "pattern": "backend/src/@bridges/automation/rules-engine/**",
+      "ruleIds": [
+        "BR-AUTOMATION-RULES-ENGINE-001",
+        "BR-AUTOMATION-RULES-ENGINE-002",
+        "BR-AUTOMATION-RULES-ENGINE-003",
+        "BR-AUTOMATION-RULES-ENGINE-004",
+        "BR-AUTOMATION-RULES-ENGINE-005",
+        "BR-AUTOMATION-RULES-ENGINE-006",
+        "BR-AUTOMATION-RULES-ENGINE-007",
+        "BR-AUTOMATION-RULES-ENGINE-008",
+        "BR-AUTOMATION-RULES-ENGINE-009",
+        "BR-AUTOMATION-RULES-ENGINE-010"
+      ]
+    },
+    {
       "pattern": "cliter/automation/state-machine-*.aurora.yaml",
       "ruleIds": [
         "BR-AUTOMATION-STATE-MACHINE-001",
@@ -12893,8 +12963,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12904,8 +12973,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12915,8 +12983,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12927,7 +12994,6 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006",
         "BR-OAUTH-AUTHCODE-001",
         "BR-OAUTH-AUTHCODE-002",
         "BR-OAUTH-AUTHCODE-003",
@@ -12942,8 +13008,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12953,8 +13018,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12964,8 +13028,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12975,8 +13038,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12986,8 +13048,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -12997,8 +13058,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13008,8 +13068,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13019,8 +13078,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13031,7 +13089,6 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13042,8 +13099,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13054,7 +13110,6 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13066,7 +13121,6 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13077,8 +13131,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13088,8 +13141,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13099,8 +13151,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13111,7 +13162,6 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13122,8 +13172,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13133,8 +13182,7 @@
         "BR-IAM-ACCOUNT-002",
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
-        "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006"
+        "BR-IAM-ACCOUNT-005"
       ]
     },
     {
@@ -13145,7 +13193,6 @@
         "BR-IAM-ACCOUNT-003",
         "BR-IAM-ACCOUNT-004",
         "BR-IAM-ACCOUNT-005",
-        "BR-IAM-ACCOUNT-006",
         "BR-IAM-TENANT-001"
       ]
     },
@@ -13267,54 +13314,42 @@
       "pattern": "cliter/iam/user.aurora.yaml",
       "ruleIds": [
         "BR-IAM-USER-001",
-        "BR-IAM-USER-002",
-        "BR-IAM-USER-003",
-        "BR-IAM-USER-004"
+        "BR-IAM-USER-002"
       ]
     },
     {
       "pattern": "backend/src/@app/iam/user/domain/iam-user.field-schema.ts",
       "ruleIds": [
         "BR-IAM-USER-001",
-        "BR-IAM-USER-002",
-        "BR-IAM-USER-003",
-        "BR-IAM-USER-004"
+        "BR-IAM-USER-002"
       ]
     },
     {
       "pattern": "backend/src/@app/iam/user/application/find/**",
       "ruleIds": [
         "BR-IAM-USER-001",
-        "BR-IAM-USER-002",
-        "BR-IAM-USER-003",
-        "BR-IAM-USER-004"
+        "BR-IAM-USER-002"
       ]
     },
     {
       "pattern": "backend/src/@app/iam/user/application/get/**",
       "ruleIds": [
         "BR-IAM-USER-001",
-        "BR-IAM-USER-002",
-        "BR-IAM-USER-003",
-        "BR-IAM-USER-004"
+        "BR-IAM-USER-002"
       ]
     },
     {
       "pattern": "backend/src/@app/iam/user/application/paginate/**",
       "ruleIds": [
         "BR-IAM-USER-001",
-        "BR-IAM-USER-002",
-        "BR-IAM-USER-003",
-        "BR-IAM-USER-004"
+        "BR-IAM-USER-002"
       ]
     },
     {
       "pattern": "backend/src/@app/iam/user/application/update/iam-update-user-by-id.handler.ts",
       "ruleIds": [
         "BR-IAM-USER-001",
-        "BR-IAM-USER-002",
-        "BR-IAM-USER-003",
-        "BR-IAM-USER-004"
+        "BR-IAM-USER-002"
       ]
     },
     {
@@ -13353,102 +13388,70 @@
       "pattern": "cliter/o-auth/access-token.aurora.yaml",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "cliter/o-auth/refresh-token.aurora.yaml",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-REFRESHTOKEN-001"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/access-token/**",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/refresh-token/**",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005",
-        "BR-OAUTH-REFRESHTOKEN-001"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@api/o-auth/access-token/**",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@api/o-auth/refresh-token/**",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "backend/src/@config/drizzle/aurora-field-schemas.ts",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
       "pattern": "scripts/contracts/masked-property-guard.test.ts",
       "ruleIds": [
         "BR-OAUTH-ACCESSTOKEN-001",
-        "BR-OAUTH-ACCESSTOKEN-002",
-        "BR-OAUTH-ACCESSTOKEN-003",
-        "BR-OAUTH-ACCESSTOKEN-004",
-        "BR-OAUTH-ACCESSTOKEN-005"
+        "BR-OAUTH-ACCESSTOKEN-002"
       ]
     },
     {
@@ -13556,8 +13559,7 @@
       "ruleIds": [
         "BR-OAUTH-CREDENTIAL-001",
         "BR-OAUTH-CREDENTIAL-002",
-        "BR-OAUTH-CREDENTIAL-003",
-        "BR-OAUTH-CREDENTIAL-004"
+        "BR-OAUTH-CREDENTIAL-003"
       ]
     },
     {
@@ -13565,8 +13567,7 @@
       "ruleIds": [
         "BR-OAUTH-CREDENTIAL-001",
         "BR-OAUTH-CREDENTIAL-002",
-        "BR-OAUTH-CREDENTIAL-003",
-        "BR-OAUTH-CREDENTIAL-004"
+        "BR-OAUTH-CREDENTIAL-003"
       ]
     },
     {
@@ -13574,8 +13575,7 @@
       "ruleIds": [
         "BR-OAUTH-CREDENTIAL-001",
         "BR-OAUTH-CREDENTIAL-002",
-        "BR-OAUTH-CREDENTIAL-003",
-        "BR-OAUTH-CREDENTIAL-004"
+        "BR-OAUTH-CREDENTIAL-003"
       ]
     },
     {
@@ -13583,8 +13583,7 @@
       "ruleIds": [
         "BR-OAUTH-CREDENTIAL-001",
         "BR-OAUTH-CREDENTIAL-002",
-        "BR-OAUTH-CREDENTIAL-003",
-        "BR-OAUTH-CREDENTIAL-004"
+        "BR-OAUTH-CREDENTIAL-003"
       ]
     },
     {
@@ -13592,60 +13591,35 @@
       "ruleIds": [
         "BR-OAUTH-CREDENTIAL-001",
         "BR-OAUTH-CREDENTIAL-002",
-        "BR-OAUTH-CREDENTIAL-003",
-        "BR-OAUTH-CREDENTIAL-004"
+        "BR-OAUTH-CREDENTIAL-003"
       ]
     },
     {
       "pattern": "backend/src/@app/o-auth/flows/application/session/**",
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002",
-        "BR-OAUTH-HUBSESSION-003",
-        "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-002"
       ]
     },
     {
       "pattern": "backend/src/@api/o-auth/flows/controllers/o-auth-logout.controller.ts",
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002",
-        "BR-OAUTH-HUBSESSION-003",
-        "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-002"
       ]
     },
     {
       "pattern": "backend/src/@api/authorization-code/controllers/**",
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002",
-        "BR-OAUTH-HUBSESSION-003",
-        "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
+        "BR-OAUTH-HUBSESSION-002"
       ]
     },
     {
       "pattern": "frontend/src/app/domains/auth/sign-out/**",
       "ruleIds": [
         "BR-OAUTH-HUBSESSION-001",
-        "BR-OAUTH-HUBSESSION-002",
-        "BR-OAUTH-HUBSESSION-003",
-        "BR-OAUTH-HUBSESSION-004",
-        "BR-OAUTH-HUBSESSION-005"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/create-token/**",
-      "ruleIds": [
-        "BR-OAUTH-REFRESHTOKEN-001"
-      ]
-    },
-    {
-      "pattern": "backend/src/@app/o-auth/flows/application/revoke-token/**",
-      "ruleIds": [
-        "BR-OAUTH-REFRESHTOKEN-001"
+        "BR-OAUTH-HUBSESSION-002"
       ]
     },
     {

@@ -1,0 +1,65 @@
+---
+id: T-227
+title: 'Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones'
+status: In Progress
+assignee: []
+created_date: '2026-10-01 09:46'
+updated_date: '2026-10-01 10:03'
+labels:
+  - 'tier:complex'
+  - 'lane:frontier'
+  - 'path:sdd'
+  - 'mode:supervised'
+  - 'bc:o-auth'
+milestone: m-25
+dependencies: []
+priority: high
+type: bug
+ordinal: 99001
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Problema: o-auth tiene defectos de seguridad medidos en código que permiten seguir dentro del sistema sin derecho a hacerlo. Hay que corregirlos antes de construir el perfil, el reset de contraseña, el magic link y el 2FA.
+
+Evidencia: medido 2026-10-01.
+- D1: una cuenta inactiva sigue refrescando tokens; solo el grant PASSWORD comprueba isActive (@bridges/iam/account/adapters/iam-account-loader.adapter.ts:51-56).
+- D2: la rotación del refresh token no es atómica (create-token/services/o-auth-create-token-refresh.service.ts:61 y :98).
+- D3: el logout no invalida el access JWT hasta 1 h (revoke-token/services/o-auth-revoke-token.service.ts:60-61).
+- D4: cambiar la contraseña no revoca tokens (0 coincidencias de revoke en @app/iam y @api/iam).
+- D5: enumeración de usuarios por tiempo y bcrypt.compareSync bloqueante (@app/iam/user/application/find/iam-find-user-by-username-password.service.ts:31-33).
+- D6: access y refresh tokens guardados en claro (o-auth-refresh-token.field-schema.ts:32-33).
+- D7: un token de impersonación crea una hub_session normal (jwt-signer.adapter.ts:181-189 ignora act).
+- Sin bloqueo por cuenta tras fallos (solo throttle por IP).
+- Login CSRF: POST /o-auth/session acepta access_token urlencoded sin comprobar Origin (o-auth-session.controller.ts:42, main.ts:43).
+- hub_session es un JWT sin estado de 8 h: no se puede revocar en servidor.
+
+Hecho cuando: los defectos anteriores están corregidos con test que falla sin el arreglo. Se permiten cambios de esquema (no hay nada en producción).
+
+Fuera de alcance (decidido 2026-10-01): aplicar scopes al token; no hay aplicaciones externas previstas.
+
+Test command: pnpm --filter aurora-back test src/@app/o-auth/
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Una cuenta inactiva no obtiene tokens por refresh ni por authorization code, y el guard rechaza su access token
+- [ ] #2 Dos peticiones concurrentes con el mismo refresh token producen como máximo un par válido; la reutilización revoca la familia
+- [ ] #3 El logout invalida el access token antes de su caducidad
+- [ ] #4 Cambiar la contraseña revoca los tokens y las sesiones de la cuenta
+- [ ] #5 El login tarda lo mismo con un usuario inexistente y usa bcrypt asíncrono
+- [ ] #6 Los access y refresh tokens se guardan como hash, no en claro
+- [ ] #7 Un token con act no puede crear una hub_session
+- [ ] #8 Una cuenta se bloquea temporalmente tras N intentos fallidos de login
+- [ ] #9 Los endpoints que fijan cookie de sesión rechazan peticiones de otro origen
+- [ ] #10 La hub_session se puede revocar en servidor
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Scoped tests pass with the command declared in the task
+- [ ] #2 Prettier and barrels lint pass on the diff
+- [ ] #3 Every acceptance criterion is checked with evidence
+- [ ] #4 PR opened to main or to the parent branch
+<!-- DOD:END -->

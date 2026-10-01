@@ -7,7 +7,7 @@ TBD - created by archiving change add-bpp-iam-provisioning. Update Purpose after
 
 Al crear un `business-partner`, el sistema SHALL crear en el mismo acto un
 `IamTenant` hijo cuyo padre es el tenant identificado por el key-value
-`BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID`, con `id`, `name`, `code` e `isActive`
+`businessPartnerPortal.iamProvisioning.parentTenantId`, con `id`, `name`, `code` e `isActive`
 tomados del **grupo `tenant` anidado** del payload de creación (el
 `business-partner` no tiene columna `name`: el nombre de la empresa vive en su
 tenant). La escritura del partner y la del tenant SHALL ocurrir dentro de una
@@ -18,7 +18,7 @@ regla de provisión atómica del agregado `business-partner`.
 
 #### Scenario: Creación de partner crea su tenant hijo
 - **WHEN** un usuario autorizado crea un `business-partner` con su grupo `tenant` anidado
-- **THEN** existe un `IamTenant` cuyo padre es `BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID` y cuyo `name` coincide con el `tenant.name` enviado
+- **THEN** existe un `IamTenant` cuyo padre es `businessPartnerPortal.iamProvisioning.parentTenantId` y cuyo `name` coincide con el `tenant.name` enviado
 
 #### Scenario: Fallo del IAM revierte la creación del partner
 - **WHEN** la creación del `IamTenant` falla durante la creación de un `business-partner`
@@ -94,8 +94,8 @@ contacto y a través del port de aprovisionamiento de `@bridges/iam/account/`:
 
 - Al crear/editar un contacto con `isUser = true` sin cuenta previa, el sistema
   SHALL aprovisionar `IamAccount` + `IamUser` bajo el tenant del partner, usando
-  el rol `BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID` y el cliente OAuth
-  `BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID`.
+  el rol `businessPartnerPortal.iamProvisioning.contactRoleId` y el cliente OAuth
+  `businessPartnerPortal.iamProvisioning.oAuthClientId`.
 - Al editar un contacto con `isUser = true` que ya tiene cuenta, el sistema SHALL
   sincronizar la cuenta (no duplicar).
 - Al pasar `isUser` de `true` a `false`, o al borrar el contacto, el sistema

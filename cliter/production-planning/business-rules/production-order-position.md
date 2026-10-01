@@ -598,7 +598,7 @@ combinación (reasignación). Toda entrada — preservada incluida — se reescr
 ### Enunciado
 
 Los operarios de un position se eligen entre las cuentas IAM que tienen el role identificado
-por la clave-valor `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` (tools). El backend compone la
+por la clave-valor `productionPlanning.operatorAccount.roleId` (tools). El backend compone la
 oferta; si la clave falta, está inactiva o no hay cuentas con el role, devuelve lista vacía
 sin error, el selector no se muestra y el payload omite `accountIds` (campo ausente = no
 tocar el pivot). El filtro por role acota la **oferta**, no valida la entrada: un payload con
@@ -626,7 +626,7 @@ efecto hasta reiniciar el proceso backend.
 
 - `backend/src/@app/production-planning/production-order-position/application/get-operator-accounts/production-planning-get-operator-accounts-production-order-position.handler.ts:29-39` — lee la clave vía `TOOLS_KEY_VALUE_CONFIG` y delega en el puerto lector; `[]` si la clave falta o está inactiva.
 - `backend/src/@bridges/iam/account/adapters/iam-operator-account-reader.adapter.ts:25-29` — filtra cuentas con `where: { roles: { id: { eq: roleId } } }` y eager-load de `user` para las etiquetas.
-- `backend/src/@app/production-planning/production-planning.seed.ts:593` — siembra de la clave `PRODUCTION_PLANNING_OPERATOR_ROLE_ID`.
+- `backend/src/@app/production-planning/production-planning.seed.ts:593` — siembra de la clave `productionPlanning.operatorAccount.roleId`.
 - `backend/src/@app/production-planning/production-order-position/infrastructure/drizzle/production-planning-drizzle-production-order-position.repository.ts:48-121` — hooks `createdAggregateHook`/`updatedByIdAggregateHook`: reconciliación del pivot por diferencia de conjuntos.
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/data-access/production-order-position.derive.ts:305` (`operatorAccountOptions`), `:318` (`initialAccountIds`), `:334` (`accountIdsPayloadPatch` — la guarda omit-when-hidden).
 - `frontend/src/app/domains/admin/apps/production-planning/production-order-position/features/production-order-position-list.component.ts:460` — `loadOperatorAccounts`: carga única memoizada con reset del flag en error.

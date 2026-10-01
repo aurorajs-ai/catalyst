@@ -24,6 +24,12 @@ export const FixtureStatefulItemFieldSchema: FieldSchema[] = [
     rules: { minLength: 1 },
   },
   {
+    name: 'channel',
+    type: 'varchar',
+    nullable: true,
+    maxLength: 64,
+  },
+  {
     name: 'stateId',
     type: 'id',
     nullable: false,

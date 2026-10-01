@@ -293,6 +293,7 @@ function cleanBridgesModule() {
   codeWriter.removeImport(sourceFile, '@api/partner/partner.module.js');
   codeWriter.removeImport(sourceFile, '@api/tools/tools.module.js');
 
+  codeWriter.removeImport(sourceFile, '@bridges/automation/rules-engine/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/automation/state-machine/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/fiscal/geography/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/account-session/index.js');
@@ -320,6 +321,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accessTokenStateReaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountCacheInvalidatorBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationRulesEngineEvaluatorBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationRulesEngineRegistrarBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineReaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineRegistrarBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationStateMachineTransitionerBridge');
@@ -338,6 +341,8 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCESS_TOKEN_STATE_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_CACHE_INVALIDATOR');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_RULES_ENGINE_EVALUATOR');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_RULES_ENGINE_REGISTRAR');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_REGISTRAR');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_TRANSITIONER');

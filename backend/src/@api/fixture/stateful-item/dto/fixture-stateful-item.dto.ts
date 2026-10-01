@@ -31,6 +31,13 @@ export class FixtureStatefulItemDto {
   @ApiProperty({
     type: String,
     description:
+      'Free value set by the client that the rules engine fixture reads as a destination code (`RECORD_DESTINATIONS` by field `CHANNEL`). Absent on some items on purpose, to prove the `EXISTS` and `NOT_EXISTS` operators. Carries no business meaning.',
+  })
+  channel?: string;
+
+  @ApiProperty({
+    type: String,
+    description:
       'Current state of the item, a cross-BC relation to automation/state-machine-state, declared without a foreign key constraint (a cross-BC persistence dependency goes through the generated relations only). readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.',
     example: 'c2442fef-6312-500c-a95d-e14fde523046',
   })

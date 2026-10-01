@@ -1,0 +1,77 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/en.json"
+    },
+    {
+      "integrity": "sha1:5f36b2ea290645ee34d943220a14b54ee5ea5be5",
+      "path": "frontend/public/i18n/automation/es.json"
+    },
+    {
+      "integrity": "sha1:f5e10393d476e705822d1e24995aebcd634bc6a8",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.navigation.ts"
+    },
+    {
+      "integrity": "sha1:546f82ed8d658f9b680de66543bef8d75aa35430",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.routes.ts"
+    },
+    {
+      "integrity": "sha1:bf7439caf9e39e940fe95fe1a59eafd689b929ef",
+      "path": "frontend/src/app/domains/admin/apps/automation/automation.types.ts"
+    },
+    {
+      "integrity": "sha1:9168a72a4a4ff9d7e22618cb1fb03eaf557531ad",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/rules-engine-action-type.columns.ts"
+    },
+    {
+      "integrity": "sha1:e9ca87e5bb7124200e3ed5e817575f873d8c70a1",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.detail-config.ts"
+    },
+    {
+      "integrity": "sha1:866f4d2f0d60297188cefe000cc0a8e88e1b293c",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.graphql.ts"
+    },
+    {
+      "integrity": "sha1:621b26263da0cd10767327ee2c2a6a8add91d5d0",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.list-config.ts"
+    },
+    {
+      "integrity": "sha1:cfdfc2ab43c28b6c87251d1a24d6c8ceb070b2f9",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/rules-engine-action-type.resolvers.ts"
+    },
+    {
+      "integrity": "sha1:a759b272ff1b9c5713fdaad1835e8489884c066f",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/data-access/index.ts"
+    },
+    {
+      "integrity": "sha1:4db967ed461557ae5a99c0e4e4f4b2cf6f0616d3",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-detail.component.ts"
+    },
+    {
+      "integrity": "sha1:ddb4899409efea9c2eeb943389438b824bc0831d",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-form.component.ts"
+    },
+    {
+      "integrity": "sha1:2f36de5a6a21449d9c26d60aa91dc5336eb937c0",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-list-actions-cell.component.ts"
+    },
+    {
+      "integrity": "sha1:46cee5fd25ea21a1e56f870aeebd30f153f9f9ca",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/rules-engine-action-type-list.component.ts"
+    },
+    {
+      "integrity": "sha1:c15de24b45cdf84ae00439dd7d1c10477029a46b",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/features/index.ts"
+    },
+    {
+      "integrity": "sha1:a5b219b34cb65233300d4faaa6856b7ad4f19238",
+      "path": "frontend/src/app/domains/admin/apps/automation/rules-engine-action-type/index.ts"
+    },
+    {
+      "integrity": "sha1:96719bb0dfa6c6d647f44cbe9b2f9ed7651ee3bd",
+      "path": "frontend/src/app/domains/admin/apps/automation/index.ts"
+    }
+  ],
+  "version": "0.2.0"
+}
