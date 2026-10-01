@@ -26,6 +26,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const COUNTRY_GET_PERMISSION = 'common.country.get';
 
@@ -144,11 +148,12 @@ describe('common/country — sort by a table-i18n field (e2e, M2)', () => {
       VALUES (${I18N_IDS.cEn}, ${COUNTRY_C_ID}, ${EN_LANG_ID}, ${NAMES.cEn}, ${`e2e-country-i18n-sort-c-en-${SUFFIX}`}, NOW())
     `);
 
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
+    readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
+      await deleteAccessTokenFixtures(db);
       for (const id of Object.values(I18N_IDS)) {
         await db.execute(sql`DELETE FROM common_country_i18n WHERE id = ${id}`);
       }

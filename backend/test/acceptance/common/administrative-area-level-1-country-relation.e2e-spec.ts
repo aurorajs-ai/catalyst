@@ -37,6 +37,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const ADMINISTRATIVE_AREA_LEVEL_1_GET_PERMISSION = 'common.administrativeAreaLevel1.get';
 const COUNTRY_GET_PERMISSION = 'common.country.get';
@@ -137,11 +141,12 @@ describe('common/administrative-area-level-1 — country relation (e2e)', () => 
       VALUES (${ORPHAN_AREA_ID}, ${ORPHAN_COUNTRY_ID}, ${`Y${SUFFIX.slice(0, 7)}`}, 'E2E Orphan Area', ${`e2e-orphan-area-${SUFFIX}`}, NOW())
     `);
 
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
+    readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
+      await deleteAccessTokenFixtures(db);
       await db.execute(sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${AREA_ID}`);
       await db.execute(
         sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${ORPHAN_AREA_ID}`,

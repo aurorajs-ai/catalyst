@@ -97,10 +97,10 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 11. E2E (acceptance)
 
-- [ ] 11.1 Create `backend/test/acceptance/authentication/authentication-access-token.fixture.ts` (test support, not TDD'd, design D13): inserts the `o_auth_access_token` row (id = `jti`, account, issuing client, `expiresAt`) and signs `{ sub, jti, clientId }` through the real `JWT_SIGNER`; verify it compiles under `vitest.config.e2e.ts`
-- [ ] 11.2 Migrate the 13 specs that call `signAccess({ aci })` (`grep -rl signAccess backend/test`) to the fixture; verify `grep -rn "aci" backend/test` finds no token claim and each migrated spec compiles
-- [ ] 11.3 Add ONE line to the E2E section of `backend/.claude/skills/catalyst-backend-testing/SKILL.md` pointing e2e specs that need a bearer to `authentication-access-token.fixture.ts`; verify the line resolves to the file
-- [ ] 11.4 Run the `catalyst-update-skill-registry` skill; verify `.claude/skills/REGISTRY.md` is regenerated with no drift
+- [x] 11.1 Create `backend/test/acceptance/authentication/authentication-access-token.fixture.ts` (test support, not TDD'd, design D13): inserts the `o_auth_access_token` row (id = `jti`, account, issuing client, `expiresAt`) and signs `{ sub, jti, clientId }` through the real `JWT_SIGNER`; verify it compiles under `vitest.config.e2e.ts`
+- [x] 11.2 Migrate the 13 specs that call `signAccess({ aci })` (`grep -rl signAccess backend/test`) to the fixture; verify `grep -rn "aci" backend/test` finds no token claim and each migrated spec compiles
+- [x] 11.3 Add ONE line to the E2E section of `backend/.claude/skills/catalyst-backend-testing/SKILL.md` pointing e2e specs that need a bearer to `authentication-access-token.fixture.ts`; verify the line resolves to the file
+- [x] 11.4 Run the `catalyst-update-skill-registry` skill; verify `.claude/skills/REGISTRY.md` is regenerated with no drift
 - [ ] 11.5 Add `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts` (bearers minted with the fixture of 11.1); satellite cache bound covered by unit tasks 3.9–3.10: logout ⇒ next request 401 (AC #3); concurrent refresh ⇒ one pair, reuse ⇒ family dead (AC #2); deactivation and password change ⇒ token 401 and session unauthenticated (AC #1, #4); inactive refresh/code ⇒ `invalid_grant` (AC #1); impersonation token on `/o-auth/session` ⇒ 401 (AC #7); foreign/missing Origin ⇒ 403 (AC #9); logout ⇒ copied cookie dead (AC #10); N failures ⇒ locked, same body (AC #8); DB holds digest only (AC #6); verify the owner's `pnpm back:test:e2e` run is green
 
 ## 12. Documentation and rules
