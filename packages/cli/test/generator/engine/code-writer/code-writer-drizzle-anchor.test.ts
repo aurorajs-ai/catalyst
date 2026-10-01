@@ -150,9 +150,10 @@ const I18N_TABLE_PROPERTIES: Property[] = [
 ];
 
 /** The Drizzle-shaped @api module the template now emits — NO SequelizeModule.forFeature. */
-const DRIZZLE_MODULE_SOURCE = `import { SharedModule } from '@aurora/shared.module';
+const DRIZZLE_MODULE_SOURCE = `import { boundedContexts, permissions } from '@app/iam/iam.seed';
+import { SharedModule } from '@aurora/shared.module';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
-import { IamSeeder } from './iam.seeder';
 
 @Module({
   imports: [
@@ -160,7 +161,7 @@ import { IamSeeder } from './iam.seeder';
   ],
   controllers: [],
   providers: [
-    IamSeeder,
+    { provide: BoundedContextDeclaration, useValue: new BoundedContextDeclaration(boundedContexts, permissions) },
   ],
 })
 export class IamModule {}
