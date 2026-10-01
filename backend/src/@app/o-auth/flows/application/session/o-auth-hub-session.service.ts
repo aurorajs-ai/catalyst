@@ -1,16 +1,17 @@
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import {
   OAuthCreateSessionService,
   OAuthDrizzleSessionRepository,
   OAuthFindSessionByIdService,
 } from '@app/o-auth/session/index.js';
+import { InvalidTokenError } from '@aurora/modules/authentication/domain/errors/index.js';
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
+import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
@@ -44,7 +45,7 @@ export class OAuthHubSessionService {
     private readonly createSessionRow: OAuthCreateSessionService,
     private readonly findSessionRow: OAuthFindSessionByIdService,
     private readonly sessionRepo: OAuthDrizzleSessionRepository,
-    private readonly accessTokenRepo: OAuthDrizzleAccessTokenRepository,
+    private readonly accessTokenLiveness: AccessTokenLivenessService,
   ) {
     const rawTtl = Number(
       this.configService.get<string>('OAUTH_SESSION_COOKIE_TTL', String(DEFAULT_TTL_SECONDS)),
@@ -99,26 +100,29 @@ export class OAuthHubSessionService {
     });
   }
 
-  verifyAccessToken(
-    accessToken: string,
-  ): { jti: string; accountId: string; actorId: string | null } | null {
+  verifyAccessToken(accessToken: string): {
+    jti: string;
+    accountId: string;
+    clientId: string | null;
+    actorId: string | null;
+  } | null {
     return this.hubSessionManager.verifyAccessToken(accessToken);
   }
 
   /**
-   * Whether the access token row named by `jti` is live for `accountId`: present, not revoked,
-   * not expired and bound to that account. Read on every call, never cached.
+   * Whether the access token is live for `accountId`: row present, not revoked, not expired and
+   * bound to that account, and the account active. The rule has ONE source —
+   * `AccessTokenLivenessService`, the same check every request and WebSocket handshake pass — so a
+   * token that is rejected there can never mint a session here.
    */
   async isAccessTokenLive(jti: string, accountId: string): Promise<boolean> {
-    const row = await this.accessTokenRepo.findById(jti);
-
-    return (
-      !!row &&
-      !row.isRevoked &&
-      row.accountId === accountId &&
-      !!row.expiresAt &&
-      new Date(row.expiresAt).getTime() > Date.now()
-    );
+    try {
+      await this.accessTokenLiveness.assertLive(jti, accountId);
+      return true;
+    } catch (error) {
+      if (error instanceof InvalidTokenError) return false;
+      throw error;
+    }
   }
 
   /**

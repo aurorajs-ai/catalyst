@@ -1,13 +1,18 @@
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
-import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
 import {
   OAuthCreateSessionService,
   OAuthDrizzleSessionRepository,
   OAuthFindSessionByIdService,
 } from '@app/o-auth/session/index.js';
-import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
+import {
+  ACCESS_TOKEN_STATE_READER,
+  ACCOUNT_LOADER,
+  HUB_SESSION_MANAGER,
+} from '@aurora/modules/authentication/domain/ports/index.js';
+import { AccessTokenLivenessService } from '@aurora/modules/authentication/infrastructure/strategies/index.js';
+import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Response } from 'express';
@@ -30,7 +35,8 @@ describe('OAuthHubSessionService', () => {
   let createSession: { main: Mock };
   let findSessionById: { main: Mock };
   let sessionRepo: { update: Mock };
-  let accessTokenRepo: { findById: Mock };
+  let accessTokenState: { findById: Mock };
+  let accountLoader: { loadById: Mock };
 
   /** Providers every testing module of this suite needs besides the config. */
   const collaborators = () => [
@@ -38,14 +44,20 @@ describe('OAuthHubSessionService', () => {
     { provide: OAuthCreateSessionService, useValue: createSession },
     { provide: OAuthFindSessionByIdService, useValue: findSessionById },
     { provide: OAuthDrizzleSessionRepository, useValue: sessionRepo },
-    { provide: OAuthDrizzleAccessTokenRepository, useValue: accessTokenRepo },
+    // The REAL liveness service over faked ports: the rule under test lives in it, so a mock of
+    // the service itself would assert nothing.
+    AccessTokenLivenessService,
+    { provide: ACCESS_TOKEN_STATE_READER, useValue: accessTokenState },
+    { provide: ACCOUNT_LOADER, useValue: accountLoader },
+    { provide: CACHE_MANAGER, useValue: { get: vi.fn(), set: vi.fn() } },
   ];
 
   const buildModule = async (): Promise<void> => {
     createSession = { main: vi.fn().mockResolvedValue(undefined) };
     findSessionById = { main: vi.fn() };
     sessionRepo = { update: vi.fn().mockResolvedValue(undefined) };
-    accessTokenRepo = { findById: vi.fn() };
+    accessTokenState = { findById: vi.fn() };
+    accountLoader = { loadById: vi.fn() };
 
     hubSessionManager = {
       signHubSession: vi.fn().mockReturnValue(STUB_TOKEN),
@@ -251,11 +263,20 @@ describe('OAuthHubSessionService', () => {
       ...overrides,
     });
 
-    it('is true for a live row of the same account', async () => {
-      accessTokenRepo.findById.mockResolvedValue(row());
+    beforeEach(() => {
+      accessTokenState.findById.mockResolvedValue(row());
+      accountLoader.loadById.mockResolvedValue({ id: STUB_ACCOUNT_ID, isActive: true });
+    });
 
+    it('is true for a live row of an active account', async () => {
       await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(true);
-      expect(accessTokenRepo.findById).toHaveBeenCalledWith('token-1');
+      expect(accessTokenState.findById).toHaveBeenCalledWith('token-1');
+    });
+
+    it('is false for a live token whose account is INACTIVE (it must not mint a session)', async () => {
+      accountLoader.loadById.mockResolvedValue({ id: STUB_ACCOUNT_ID, isActive: false });
+
+      await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(false);
     });
 
     it.each([
@@ -264,7 +285,7 @@ describe('OAuthHubSessionService', () => {
       ['expired', row({ expiresAt: PAST() })],
       ['bound to another account', row({ accountId: 'someone-else' })],
     ])('is false when the row is %s', async (_label, stored) => {
-      accessTokenRepo.findById.mockResolvedValue(stored);
+      accessTokenState.findById.mockResolvedValue(stored);
 
       await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(false);
     });
