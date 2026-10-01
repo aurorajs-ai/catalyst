@@ -287,7 +287,7 @@ entirely in the loader, not in `core-back`.
 
 ## `excludedOperations`: plain and layer-qualified entries
 
-Each item of a module's `excludedOperations` is one of two forms, and both may share a list. Official grammar: `aurora-2.1` (`aurora-2.0` accepts plain strings only).
+Each item of a module's `excludedOperations` is one of two forms, and both may share a list. Official grammar: `aurora-2.0`.
 
 ```yaml
 excludedOperations:
