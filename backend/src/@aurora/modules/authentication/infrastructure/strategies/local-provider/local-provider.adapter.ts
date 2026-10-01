@@ -1,26 +1,16 @@
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Cache } from 'cache-manager';
 import type { Request } from 'express';
 import { readFileSync } from 'node:fs';
 import { ExtractJwt, type StrategyOptionsWithRequest } from 'passport-jwt';
 import { InvalidTokenError } from '../../../domain/errors/index.js';
-import {
-  ACCESS_TOKEN_STATE_READER,
-  ACCOUNT_LOADER,
-  type AuthenticatedAccount,
-  type IAccessTokenStateReader,
-  type IAccountLoader,
-  type IAuthenticationStrategy,
-} from '../../../domain/ports/index.js';
+import type { AuthenticatedAccount, IAuthenticationStrategy } from '../../../domain/ports/index.js';
 import { resolveAuthenticationMode } from '../../../domain/resolve-authentication-mode.js';
 import { ACCESS_TOKEN_TYP, TOKEN_ISSUER } from '../../../domain/token-format.js';
+import { AccessTokenLivenessService } from '../access-token-liveness.service.js';
 import { readBearerTokenTyp } from '../bearer-token-header.js';
-import { buildJwtAccountCacheKey } from '../cache-key.js';
 
 const DEFAULT_PUBLIC_KEY_PATH = './.keys/oauth-public.key';
-const CACHE_TTL_MS = 300_000; // 5 min — mirrors AuroraHubConsumerAdapter
 
 @Injectable()
 export class LocalProviderAdapter implements IAuthenticationStrategy {
@@ -28,10 +18,7 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
 
   constructor(
     configService: ConfigService,
-    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-    @Inject(ACCOUNT_LOADER) private readonly accountLoader: IAccountLoader,
-    @Inject(ACCESS_TOKEN_STATE_READER)
-    private readonly accessTokenStateReader: IAccessTokenStateReader,
+    private readonly accessTokenLiveness: AccessTokenLivenessService,
   ) {
     const mode = resolveAuthenticationMode(configService.get<string>('OAUTH_STRATEGY'));
 
@@ -77,20 +64,9 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
       throw new InvalidTokenError('The token lacks the sub or jti claim.');
     }
 
-    // Read on EVERY request and never cached: a signed token is only as valid as its row, so
-    // revocation (logout, deactivation, password change) takes effect on the next request. The
-    // account cache below holds account data only and never decides revocation.
-    const tokenState = await this.accessTokenStateReader.findById(tokenId);
-    if (
-      !tokenState ||
-      tokenState.isRevoked ||
-      tokenState.accountId !== accountId ||
-      // A row that cannot prove it is unexpired is not live.
-      !tokenState.expiresAt ||
-      Date.parse(tokenState.expiresAt) <= Date.now()
-    ) {
-      throw new InvalidTokenError('The access token is revoked, expired or unknown.');
-    }
+    // Row, expiry, account and active checks: one shared implementation, also used at the
+    // WebSocket handshake.
+    const account = await this.accessTokenLiveness.assertLive(tokenId, accountId);
 
     // Per-request claims. They are applied to a copy of the account and never to the cached one:
     // the cache entry is keyed by account id alone and shared by every token of that account
@@ -104,29 +80,8 @@ export class LocalProviderAdapter implements IAuthenticationStrategy {
         : null;
     const audience = typeof payload.aud === 'string' ? payload.aud : null;
 
-    const cacheKey = buildJwtAccountCacheKey(accountId);
-    const cached = await this.cacheManager.get<AuthenticatedAccount>(cacheKey);
-    if (cached) {
-      this.assertActive(cached);
-      // F5: ALWAYS return a copy, never the cached object by reference — a downstream mutation of
-      // `req.user` would otherwise corrupt the entry every future request for this account reads.
-      return { ...cached, impersonatedBy: actorId, audience };
-    }
-
-    const account = await this.accountLoader.loadById(accountId);
-    if (!account) {
-      throw new InvalidTokenError('The account of the access token no longer exists.');
-    }
-    this.assertActive(account);
-
-    await this.cacheManager.set(cacheKey, account, CACHE_TTL_MS);
-
+    // F5: ALWAYS return a copy, never the cached object by reference — a downstream mutation of
+    // `req.user` would otherwise corrupt the entry every future request for this account reads.
     return { ...account, impersonatedBy: actorId, audience };
-  }
-
-  private assertActive(account: AuthenticatedAccount): void {
-    if (!account.isActive) {
-      throw new InvalidTokenError('The account of the access token is inactive.');
-    }
   }
 }

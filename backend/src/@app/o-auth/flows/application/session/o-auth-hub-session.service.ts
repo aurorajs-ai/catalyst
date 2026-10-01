@@ -1,6 +1,12 @@
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+import {
+  OAuthCreateSessionService,
+  OAuthDrizzleSessionRepository,
+  OAuthFindSessionByIdService,
+} from '@app/o-auth/session/index.js';
 import {
   HUB_SESSION_MANAGER,
   type IHubSessionManager,
@@ -8,6 +14,7 @@ import {
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
+import { randomUUID } from 'node:crypto';
 
 const COOKIE_NAME = 'hub_session';
 const DEFAULT_TTL_SECONDS = 28800; // 8 hours
@@ -15,8 +22,10 @@ const DEFAULT_TTL_SECONDS = 28800; // 8 hours
 /**
  * Hub session cookie helper (Design Decision D2).
  *
- * Responsible for signing/verifying the hub_session JWT and setting/clearing
- * the httpOnly cookie. All cookie attributes are env-driven.
+ * Responsible for signing/verifying the hub_session JWT, setting/clearing the httpOnly cookie and
+ * the server-side `o_auth_session` row each cookie names: a cookie is only as valid as its row, so
+ * revoking the row (logout, deactivation, password change) ends the session. All cookie attributes
+ * are env-driven.
  *
  * Uses the HUB_SESSION_MANAGER port (RS256 key pair) so the hub_session token uses the same
  * key pair as access tokens — single key-management concern.
@@ -32,6 +41,10 @@ export class OAuthHubSessionService {
     @Inject(HUB_SESSION_MANAGER)
     private readonly hubSessionManager: IHubSessionManager,
     private readonly configService: ConfigService,
+    private readonly createSessionRow: OAuthCreateSessionService,
+    private readonly findSessionRow: OAuthFindSessionByIdService,
+    private readonly sessionRepo: OAuthDrizzleSessionRepository,
+    private readonly accessTokenRepo: OAuthDrizzleAccessTokenRepository,
   ) {
     const rawTtl = Number(
       this.configService.get<string>('OAUTH_SESSION_COOKIE_TTL', String(DEFAULT_TTL_SECONDS)),
@@ -86,5 +99,73 @@ export class OAuthHubSessionService {
     accessToken: string,
   ): { jti: string; accountId: string; actorId: string | null } | null {
     return this.hubSessionManager.verifyAccessToken(accessToken);
+  }
+
+  /**
+   * Whether the access token row named by `jti` is live for `accountId`: present, not revoked,
+   * not expired and bound to that account. Read on every call, never cached.
+   */
+  async isAccessTokenLive(jti: string, accountId: string): Promise<boolean> {
+    const row = await this.accessTokenRepo.findById(jti);
+
+    return (
+      !!row &&
+      !row.isRevoked &&
+      row.accountId === accountId &&
+      !!row.expiresAt &&
+      new Date(row.expiresAt).getTime() > Date.now()
+    );
+  }
+
+  /** Inserts the session row for `accountId` and returns its id, which becomes the cookie `jti`. */
+  async createSession(accountId: string): Promise<string> {
+    const sessionId = randomUUID();
+
+    await this.createSessionRow.main({
+      id: sessionId,
+      accountId,
+      isRevoked: false,
+      expiresAt: new Date(Date.now() + this.ttlSeconds * 1000).toISOString(),
+    });
+
+    return sessionId;
+  }
+
+  /**
+   * Resolves a `hub_session` cookie value to its session, or null when the cookie fails
+   * verification (signature, `typ`, expiry) or its row is missing, revoked, expired or bound to
+   * another account. The row is read on every call.
+   */
+  async findLiveSession(
+    cookieValue: string,
+  ): Promise<{ sessionId: string; accountId: string } | null> {
+    const verified = this.verifyHubSession(cookieValue);
+    if (!verified) return null;
+
+    const row = await this.findSessionRow.main(verified.sessionId);
+    if (
+      !row ||
+      row.isRevoked ||
+      row.accountId !== verified.accountId ||
+      new Date(row.expiresAt).getTime() <= Date.now()
+    ) {
+      return null;
+    }
+
+    return verified;
+  }
+
+  /**
+   * Revokes the session row named by a `hub_session` cookie value. Idempotent: an unverifiable
+   * cookie, a missing row or an already revoked one is a no-op.
+   */
+  async revokeSessionByCookie(cookieValue: string): Promise<void> {
+    const verified = this.verifyHubSession(cookieValue);
+    if (!verified) return;
+
+    await this.sessionRepo.update(
+      { isRevoked: true },
+      { queryStatement: { where: { id: { eq: verified.sessionId } } } },
+    );
   }
 }

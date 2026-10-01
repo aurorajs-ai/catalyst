@@ -1,6 +1,12 @@
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
 // AuthenticationModule, which HR-MODGRAPH-001 requires stay a leaf. `domain/ports` is
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
+import { OAuthDrizzleAccessTokenRepository } from '@app/o-auth/access-token/index.js';
+import {
+  OAuthCreateSessionService,
+  OAuthDrizzleSessionRepository,
+  OAuthFindSessionByIdService,
+} from '@app/o-auth/session/index.js';
 import { HUB_SESSION_MANAGER } from '@aurora/modules/authentication/domain/ports/index.js';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -20,7 +26,26 @@ describe('OAuthHubSessionService', () => {
     verifyAccessToken: Mock;
   };
 
+  let createSession: { main: Mock };
+  let findSessionById: { main: Mock };
+  let sessionRepo: { update: Mock };
+  let accessTokenRepo: { findById: Mock };
+
+  /** Providers every testing module of this suite needs besides the config. */
+  const collaborators = () => [
+    { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
+    { provide: OAuthCreateSessionService, useValue: createSession },
+    { provide: OAuthFindSessionByIdService, useValue: findSessionById },
+    { provide: OAuthDrizzleSessionRepository, useValue: sessionRepo },
+    { provide: OAuthDrizzleAccessTokenRepository, useValue: accessTokenRepo },
+  ];
+
   const buildModule = async (): Promise<void> => {
+    createSession = { main: vi.fn().mockResolvedValue(undefined) };
+    findSessionById = { main: vi.fn() };
+    sessionRepo = { update: vi.fn().mockResolvedValue(undefined) };
+    accessTokenRepo = { findById: vi.fn() };
+
     hubSessionManager = {
       signHubSession: vi.fn().mockReturnValue(STUB_TOKEN),
       verifyHubSession: vi
@@ -34,7 +59,7 @@ describe('OAuthHubSessionService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OAuthHubSessionService,
-        { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
+        ...collaborators(),
         {
           provide: ConfigService,
           useValue: {
@@ -118,7 +143,7 @@ describe('OAuthHubSessionService', () => {
       const module = await Test.createTestingModule({
         providers: [
           OAuthHubSessionService,
-          { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
+          ...collaborators(),
           {
             provide: ConfigService,
             useValue: {
@@ -161,7 +186,7 @@ describe('OAuthHubSessionService', () => {
       const module: TestingModule = await Test.createTestingModule({
         providers: [
           OAuthHubSessionService,
-          { provide: HUB_SESSION_MANAGER, useValue: hubSessionManager },
+          ...collaborators(),
           {
             provide: ConfigService,
             useValue: {
@@ -209,6 +234,131 @@ describe('OAuthHubSessionService', () => {
 
       const result = service.verifyAccessToken(STUB_TOKEN);
       expect(result).toEqual(verified);
+    });
+  });
+  describe('isAccessTokenLive', () => {
+    const FUTURE = (): string => new Date(Date.now() + 60_000).toISOString();
+    const PAST = (): string => new Date(Date.now() - 60_000).toISOString();
+    const row = (overrides: Record<string, unknown> = {}) => ({
+      id: 'token-1',
+      accountId: STUB_ACCOUNT_ID,
+      isRevoked: false,
+      expiresAt: FUTURE(),
+      ...overrides,
+    });
+
+    it('is true for a live row of the same account', async () => {
+      accessTokenRepo.findById.mockResolvedValue(row());
+
+      await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(true);
+      expect(accessTokenRepo.findById).toHaveBeenCalledWith('token-1');
+    });
+
+    it.each([
+      ['missing', null],
+      ['revoked', row({ isRevoked: true })],
+      ['expired', row({ expiresAt: PAST() })],
+      ['bound to another account', row({ accountId: 'someone-else' })],
+    ])('is false when the row is %s', async (_label, stored) => {
+      accessTokenRepo.findById.mockResolvedValue(stored);
+
+      await expect(service.isAccessTokenLive('token-1', STUB_ACCOUNT_ID)).resolves.toBe(false);
+    });
+  });
+
+  describe('createSession', () => {
+    it('inserts a live row with the TTL of the cookie and returns its id', async () => {
+      const before = Date.now();
+
+      const sessionId = await service.createSession(STUB_ACCOUNT_ID);
+
+      expect(createSession.main).toHaveBeenCalledTimes(1);
+      const inserted = createSession.main.mock.calls[0][0];
+      expect(inserted).toMatchObject({
+        id: sessionId,
+        accountId: STUB_ACCOUNT_ID,
+        isRevoked: false,
+      });
+      expect(sessionId).toMatch(/^[0-9a-f-]{36}$/);
+      const expiresAt = new Date(inserted.expiresAt).getTime();
+      expect(expiresAt).toBeGreaterThanOrEqual(before + 28800 * 1000);
+      expect(expiresAt).toBeLessThanOrEqual(Date.now() + 28800 * 1000);
+    });
+  });
+
+  describe('findLiveSession', () => {
+    const FUTURE = (): string => new Date(Date.now() + 60_000).toISOString();
+
+    it('returns the session when the cookie is valid and its row is live', async () => {
+      findSessionById.main.mockResolvedValue({
+        id: STUB_SESSION_ID,
+        accountId: STUB_ACCOUNT_ID,
+        isRevoked: false,
+        expiresAt: FUTURE(),
+      });
+
+      await expect(service.findLiveSession(STUB_TOKEN)).resolves.toEqual({
+        sessionId: STUB_SESSION_ID,
+        accountId: STUB_ACCOUNT_ID,
+      });
+      expect(findSessionById.main).toHaveBeenCalledWith(STUB_SESSION_ID);
+    });
+
+    it('returns null without reading the row when the cookie fails verification', async () => {
+      hubSessionManager.verifyHubSession.mockReturnValueOnce(null);
+
+      await expect(service.findLiveSession('an-access-jwt')).resolves.toBeNull();
+      expect(findSessionById.main).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['missing', null],
+      [
+        'revoked',
+        {
+          accountId: STUB_ACCOUNT_ID,
+          isRevoked: true,
+          expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        },
+      ],
+      [
+        'expired',
+        {
+          accountId: STUB_ACCOUNT_ID,
+          isRevoked: false,
+          expiresAt: new Date(Date.now() - 60_000).toISOString(),
+        },
+      ],
+      [
+        'of another account',
+        {
+          accountId: 'someone-else',
+          isRevoked: false,
+          expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        },
+      ],
+    ])('returns null when the row is %s', async (_label, stored) => {
+      findSessionById.main.mockResolvedValue(stored);
+
+      await expect(service.findLiveSession(STUB_TOKEN)).resolves.toBeNull();
+    });
+  });
+
+  describe('revokeSessionByCookie', () => {
+    it('sets is_revoked on the row named by the cookie jti', async () => {
+      await service.revokeSessionByCookie(STUB_TOKEN);
+
+      expect(sessionRepo.update).toHaveBeenCalledWith(
+        { isRevoked: true },
+        { queryStatement: { where: { id: { eq: STUB_SESSION_ID } } } },
+      );
+    });
+
+    it('does nothing when the cookie fails verification', async () => {
+      hubSessionManager.verifyHubSession.mockReturnValueOnce(null);
+
+      await expect(service.revokeSessionByCookie('garbage')).resolves.toBeUndefined();
+      expect(sessionRepo.update).not.toHaveBeenCalled();
     });
   });
 });
