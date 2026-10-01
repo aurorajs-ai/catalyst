@@ -3,16 +3,26 @@
  * @source cliter/automation/rules-engine-action.aurora.yaml
  */
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { form, FormField, required, submit } from '@angular/forms/signals';
+import { form, FormField, required, submit, validate } from '@angular/forms/signals';
 import { itemLabelOf, ValidationMessagePipe } from '@aurora';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+/* #region AI customizations */
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+/* #endregion AI customizations */
 import {
   type AutomationRulesEngineAction,
   type AutomationRulesEngineActionType,
 } from '@src/src/app/aurora.types';
+/* #region AI customizations */
+import {
+  isParametersTextValid,
+  parametersToText,
+  textToParameters,
+} from './rules-engine-action-parameters';
+/* #endregion AI customizations */
 
 @Component({
   selector: 'au-rules-engine-action-form-embed',
@@ -23,6 +33,9 @@ import {
     HlmFieldImports,
     HlmInputImports,
     HlmSelectImports,
+    /* #region AI customizations */
+    HlmTextareaImports,
+    /* #endregion AI customizations */
   ],
   providers: [provideTranslocoScope('automation')],
   template: `
@@ -91,6 +104,25 @@ import {
             </hlm-field-error>
           }
         </hlm-field>
+        <!-- #region AI customizations -->
+        <hlm-field class="col-span-12 md:col-span-12">
+          <label hlmFieldLabel>
+            {{ t('automation.rules-engine-action.Parameters') }}
+          </label>
+          <textarea
+            id="parameters"
+            class="font-mono"
+            [formField]="signalForm.parameters"
+            rows="6"
+            hlmTextarea
+          ></textarea>
+          @for (error of signalForm.parameters().errors(); track error.kind) {
+            <hlm-field-error [validator]="error.kind">
+              {{ t('automation.rules-engine-action.ParametersInvalidJson') }}
+            </hlm-field-error>
+          }
+        </hlm-field>
+        <!-- #endregion AI customizations -->
       </form>
     </ng-container>
   `,
@@ -119,14 +151,16 @@ export class RulesEngineActionFormEmbedComponent {
   protected readonly model = linkedSignal<{
     id: string | null;
     actionTypeId: string | null;
-    parameters: string | null;
+    parameters: string;
     sort: number | null;
   }>(() => {
     const init = this.initial();
     return {
       id: init?.id ?? null,
       actionTypeId: init?.actionTypeId ?? null,
-      parameters: init?.parameters ?? null,
+      /* #region AI customizations */
+      parameters: parametersToText(init?.parameters),
+      /* #endregion AI customizations */
       sort: init?.sort ?? 0,
     };
   });
@@ -134,6 +168,11 @@ export class RulesEngineActionFormEmbedComponent {
   readonly signalForm = form(this.model, (path) => {
     required(path.actionTypeId);
     required(path.sort);
+    /* #region AI customizations */
+    validate(path.parameters, ({ value }) =>
+      isParametersTextValid(value()) ? [] : [{ kind: 'invalidJson' }],
+    );
+    /* #endregion AI customizations */
   });
 
   submit(): void {
@@ -143,6 +182,9 @@ export class RulesEngineActionFormEmbedComponent {
     submit(this.signalForm, async () => {
       const payload = {
         ...this.model(),
+        /* #region AI customizations */
+        parameters: textToParameters(this.model().parameters),
+        /* #endregion AI customizations */
         ...((this.transportMode() ?? this.mode()) === 'edit' ? {} : { ruleId: this.parentValue() }),
       } as unknown as AutomationRulesEngineAction;
       this.save.emit(payload);

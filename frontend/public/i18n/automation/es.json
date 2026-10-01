@@ -153,6 +153,7 @@
     "RuleId": "Regla",
     "ActionTypeId": "Tipo de acción",
     "Parameters": "Parámetros",
+    "ParametersInvalidJson": "Los parámetros no son un JSON válido.",
     "Sort": "Orden",
     "Title": "Acciones del motor de reglas",
     "RulesEngineAction": "Acción del motor de reglas",
