@@ -6,6 +6,11 @@
 export * from './domain/index.js';
 
 // 2 - export infrastructure
+export type {
+  BusinessPartnerPortalCreatePurchaseInvoiceHeaderPayload,
+  BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdPayload,
+  BusinessPartnerPortalUpdatePurchaseInvoiceHeadersPayload,
+} from './application/business-partner-portal-purchase-invoice-header.payload-types.js';
 export { BusinessPartnerPortalDrizzlePurchaseInvoiceHeaderRepository } from './infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.repository.js';
 export { businessPartnerPortalPurchaseInvoiceHeaderTable } from './infrastructure/drizzle/business-partner-portal-drizzle-purchase-invoice-header.schema.js';
 
@@ -25,6 +30,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdHandler } from './app
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler } from './application/find/business-partner-portal-find-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler } from './application/get/business-partner-portal-get-purchase-invoice-headers.handler.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler } from './application/paginate/business-partner-portal-paginate-purchase-invoice-headers.handler.js';
+import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from './application/transition/business-partner-portal-transition-purchase-invoice-header.handler.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler } from './application/update/business-partner-portal-update-purchase-invoice-header-by-id.handler.js';
 
 // 5 - export services
@@ -46,6 +52,7 @@ export {
   BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersHandler,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersHandler,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
 };
 
@@ -57,6 +64,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderHandlers = [
   BusinessPartnerPortalFindPurchaseInvoiceHeaderHandler,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdHandler,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdHandler,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderServices = [

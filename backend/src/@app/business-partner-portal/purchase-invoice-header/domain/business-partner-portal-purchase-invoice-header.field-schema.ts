@@ -2,6 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/business-partner-portal/purchase-invoice-header.aurora.yaml
  */
+import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import { BusinessPartnerPortalBusinessPartnerFieldSchema } from '@app/business-partner-portal/business-partner/domain/index.js';
 import { BusinessPartnerPortalLegalEntityFieldSchema } from '@app/business-partner-portal/legal-entity/domain/index.js';
 import { BusinessPartnerPortalPaymentMethodFieldSchema } from '@app/business-partner-portal/payment-method/domain/index.js';
@@ -158,19 +159,17 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderFieldSchema: FieldSchema[
     nullable: true,
   },
   {
-    name: 'status',
-    type: 'enum',
+    name: 'stateId',
+    type: 'id',
     nullable: false,
-    enumOptions: [
-      'DRAFT',
-      'RECEIVED',
-      'APPROVED',
-      'PAID',
-      'PARTIALLY_PAID',
-      'OVERDUE',
-      'CANCELLED',
-      'REFUNDED',
-    ],
+    maxLength: 36,
+    readOnly: true,
+  },
+  {
+    name: 'state',
+    type: 'relation',
+    cardinality: 'one',
+    target: () => AutomationStateMachineStateFieldSchema,
   },
   {
     name: 'subtotal',

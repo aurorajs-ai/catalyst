@@ -5,6 +5,7 @@
 // 1 - export DTOs
 export { BusinessPartnerPortalCreatePurchaseInvoiceHeaderDto } from './dto/business-partner-portal-create-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-purchase-invoice-header.dto.js';
+export { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderDto } from './dto/business-partner-portal-transition-purchase-invoice-header.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdDto } from './dto/business-partner-portal-update-purchase-invoice-header-by-id.dto.js';
 export { BusinessPartnerPortalUpdatePurchaseInvoiceHeadersDto } from './dto/business-partner-portal-update-purchase-invoice-headers.dto.js';
 
@@ -16,6 +17,7 @@ export {
   BusinessPartnerPortalFindPurchaseInvoiceHeaderController,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersController,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersController,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController,
 };
 
@@ -27,6 +29,7 @@ export {
   BusinessPartnerPortalFindPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalGetPurchaseInvoiceHeadersResolver,
   BusinessPartnerPortalPaginatePurchaseInvoiceHeadersResolver,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver,
 };
 
@@ -37,6 +40,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdController } from './
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-find-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersController } from './controllers/business-partner-portal-get-purchase-invoice-headers.controller.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersController } from './controllers/business-partner-portal-paginate-purchase-invoice-headers.controller.js';
+import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController } from './controllers/business-partner-portal-transition-purchase-invoice-header.controller.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController } from './controllers/business-partner-portal-update-purchase-invoice-header-by-id.controller.js';
 
 // 5 - import resolvers
@@ -46,6 +50,7 @@ import { BusinessPartnerPortalFindPurchaseInvoiceHeaderByIdResolver } from './re
 import { BusinessPartnerPortalFindPurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-find-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalGetPurchaseInvoiceHeadersResolver } from './resolvers/business-partner-portal-get-purchase-invoice-headers.resolver.js';
 import { BusinessPartnerPortalPaginatePurchaseInvoiceHeadersResolver } from './resolvers/business-partner-portal-paginate-purchase-invoice-headers.resolver.js';
+import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver } from './resolvers/business-partner-portal-transition-purchase-invoice-header.resolver.js';
 import { BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver } from './resolvers/business-partner-portal-update-purchase-invoice-header-by-id.resolver.js';
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers = [
@@ -56,6 +61,7 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiControllers = [
   BusinessPartnerPortalFindPurchaseInvoiceHeaderController,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdController,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdController,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderController,
 ];
 
 export const BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers = [
@@ -66,4 +72,5 @@ export const BusinessPartnerPortalPurchaseInvoiceHeaderApiResolvers = [
   BusinessPartnerPortalFindPurchaseInvoiceHeaderResolver,
   BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdResolver,
   BusinessPartnerPortalDeletePurchaseInvoiceHeaderByIdResolver,
+  BusinessPartnerPortalTransitionPurchaseInvoiceHeaderResolver,
 ];

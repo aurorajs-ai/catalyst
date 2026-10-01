@@ -1,0 +1,330 @@
+/**
+ * E2E acceptance test — the purchase invoice lifecycle on the REAL state machine (T-141, PRD F9).
+ *
+ * Strategy: boot the full `AppModule` (real DB, real Drizzle) and drive the invoice over GraphQL
+ * with `supertest`, like `fixture/state-machine-capability.e2e-spec.ts`. What it proves that the
+ * unit specs cannot: the boot registration seeded the PRD machine, a transition the machine does
+ * not configure is rejected and leaves the stored state alone, a configured one passes and writes
+ * history, a manual edge with no roles is fail-closed, and the edition lock reads the real state
+ * category through the relation.
+ *
+ * Automatic transitions are requested by calling the handler directly, the way a consumer job
+ * would: the API input carries no `isAutomatic`. The machine, categories and states are permanent
+ * framework state written by the registration: this suite never deletes them. Everything else it
+ * creates (invoices, history rows, account, role) is removed in `afterAll`, keyed to this run's own
+ * ids — the dev database is shared with other worktrees.
+ */
+import { BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler } from '@app/business-partner-portal/purchase-invoice-header/index.js';
+import { JWT_SIGNER, type IJwtSigner } from '@aurora/modules/authentication/domain/ports/index.js';
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import request from 'supertest';
+import type { App } from 'supertest/types';
+import { AppModule } from '../../../src/app.module.js';
+
+const ENTITY_TYPE = 'BusinessPartnerPortalPurchaseInvoiceHeader';
+const RUN_KEY = randomUUID().slice(0, 8);
+
+const ROLE_ID = randomUUID();
+const ACCOUNT_ID = randomUUID();
+const BUSINESS_PARTNER_ID = randomUUID(); // no FK on business_partner_id: a bare id is enough
+const INVOICE_IDS = {
+  entry: randomUUID(),
+  skipped: randomUUID(),
+  pipeline: randomUUID(),
+  review: randomUUID(),
+  sent: randomUUID(),
+};
+
+const PERMISSIONS = [
+  'businessPartnerPortal.purchaseInvoiceHeader.get',
+  'businessPartnerPortal.purchaseInvoiceHeader.create',
+  'businessPartnerPortal.purchaseInvoiceHeader.update',
+];
+
+type Row = Record<string, unknown>;
+
+describe('business-partner-portal — purchase invoice state machine end to end (e2e)', () => {
+  let app: INestApplication<App>;
+  let moduleRef: TestingModule;
+  let db: NodePgDatabase;
+  let jwtSigner: IJwtSigner;
+  let tmpKeysDir: string;
+  let token: string;
+  let machineId: string;
+
+  const stateIds: Record<string, string> = {};
+
+  const rows = async (query: ReturnType<typeof sql>): Promise<Row[]> =>
+    (await db.execute<Row>(query)).rows;
+
+  function graphql(query: string, variables?: Record<string, unknown>) {
+    return request(app.getHttpServer())
+      .post('/graphql')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Content-Type', 'application/json')
+      .send({ query, variables });
+  }
+
+  const originalErrorOf = (body: {
+    errors?: { extensions?: { originalError?: Record<string, unknown> } }[];
+  }) => body.errors?.[0]?.extensions?.originalError;
+
+  const createInvoice = (id: string, invoiceNumber: string) =>
+    graphql(
+      `
+        mutation ($payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput!) {
+          businessPartnerPortalCreatePurchaseInvoiceHeader(payload: $payload) {
+            id
+            stateId
+          }
+        }
+      `,
+      {
+        payload: {
+          id,
+          invoiceNumber,
+          businessPartnerId: BUSINESS_PARTNER_ID,
+          invoiceDate: '2026-09-01',
+          subtotal: 100,
+          taxAmount: 21,
+          discountAmount: 0,
+          totalAmount: 121,
+          paidAmount: 0,
+          currencyCode: 'EUR',
+        },
+      },
+    );
+
+  const transitionInvoice = (id: string, toStateId: string) =>
+    graphql(
+      `
+        mutation ($payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput!) {
+          businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: $payload) {
+            id
+            stateId
+          }
+        }
+      `,
+      { payload: { id, toStateId } },
+    );
+
+  const updateNotes = (id: string, notes: string) =>
+    graphql(
+      `
+        mutation ($payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput!) {
+          businessPartnerPortalUpdatePurchaseInvoiceHeaderById(payload: $payload) {
+            id
+            notes
+          }
+        }
+      `,
+      { payload: { id, notes } },
+    );
+
+  /** A consumer job: an automatic transition, requested straight on the handler. */
+  const automaticTransition = (id: string, toCode: string) =>
+    moduleRef
+      .get(BusinessPartnerPortalTransitionPurchaseInvoiceHeaderHandler, { strict: false })
+      .main({ id, toStateId: stateIds[toCode] }, {}, { isAutomatic: true });
+
+  const invoiceState = async (id: string) =>
+    (
+      await rows(
+        sql`SELECT state_id FROM business_partner_portal_purchase_invoice_header WHERE id = ${id}`,
+      )
+    )[0]?.state_id;
+
+  const historyOf = (id: string) =>
+    rows(
+      sql`SELECT from_state_id, to_state_id, account_id, is_automatic
+          FROM automation_state_machine_history WHERE item_id = ${id} ORDER BY row_id`,
+    );
+
+  beforeAll(async () => {
+    process.env.OAUTH_STRATEGY = 'local-provider';
+
+    tmpKeysDir = mkdtempSync(join(tmpdir(), 'aurora-e2e-invoice-state-machine-keys-'));
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: 'pkcs1', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    const privateKeyPath = join(tmpKeysDir, 'oauth-private.key');
+    const publicKeyPath = join(tmpKeysDir, 'oauth-public.key');
+    writeFileSync(privateKeyPath, privateKey);
+    writeFileSync(publicKeyPath, publicKey);
+    process.env.OAUTH_PRIVATE_KEY_PATH = privateKeyPath;
+    process.env.OAUTH_PUBLIC_KEY_PATH = publicKeyPath;
+
+    moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+
+    db = moduleRef.get(DRIZZLE_CONNECTION, { strict: false });
+    jwtSigner = moduleRef.get(JWT_SIGNER, { strict: false });
+
+    await db.execute(sql`INSERT INTO iam_role (id, name, is_master, created_at)
+      VALUES (${ROLE_ID}, ${`e2e-bpp-invoice-role-${RUN_KEY}`}, false, NOW())`);
+    await db.execute(sql`
+      INSERT INTO iam_account
+        (id, type, email, username, is_active, client_id, d_application_codes, d_permissions, d_tenants, created_at)
+      VALUES (
+        ${ACCOUNT_ID}, 'USER', ${`e2e-bpp-invoice-${ACCOUNT_ID}@test.local`}, ${`e2e-bpp-invoice-${ACCOUNT_ID}`},
+        true, ${randomUUID()}, ARRAY[]::varchar[], ${JSON.stringify({ all: PERMISSIONS })}::jsonb,
+        ARRAY[]::uuid[], NOW()
+      )`);
+    await db.execute(
+      sql`INSERT INTO iam_role_account (role_id, account_id) VALUES (${ROLE_ID}, ${ACCOUNT_ID})`,
+    );
+    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+
+    machineId = (
+      await rows(
+        sql`SELECT id FROM automation_state_machine_machine WHERE entity_type = ${ENTITY_TYPE}`,
+      )
+    )[0].id as string;
+    for (const state of await rows(
+      sql`SELECT id, code FROM automation_state_machine_state WHERE machine_id = ${machineId}`,
+    )) {
+      stateIds[state.code as string] = state.id as string;
+    }
+  }, 120_000);
+
+  afterAll(async () => {
+    const list = sql.join(
+      Object.values(INVOICE_IDS).map((id) => sql`${id}`),
+      sql`, `,
+    );
+    await db.execute(sql`DELETE FROM automation_state_machine_history WHERE item_id IN (${list})`);
+    await db.execute(
+      sql`DELETE FROM business_partner_portal_purchase_invoice_header WHERE id IN (${list})`,
+    );
+    await db.execute(sql`DELETE FROM iam_role_account WHERE account_id = ${ACCOUNT_ID}`);
+    await db.execute(sql`DELETE FROM iam_account WHERE id = ${ACCOUNT_ID}`);
+    await db.execute(sql`DELETE FROM iam_role WHERE id = ${ROLE_ID}`);
+    await app.close();
+    rmSync(tmpKeysDir, { recursive: true, force: true });
+  });
+
+  describe('registration', () => {
+    it('seeds the seven categories and the eleven PRD states', async () => {
+      const categories = await rows(
+        sql`SELECT code FROM automation_state_machine_category WHERE machine_id = ${machineId}`,
+      );
+
+      expect(categories.map((c) => c.code as string).sort((a, b) => a.localeCompare(b))).toEqual(
+        ['ARCHIVED', 'ENTRY', 'ERROR', 'READY_TO_SEND', 'REVIEW', 'SENT', 'WAITING'].sort((a, b) =>
+          a.localeCompare(b),
+        ),
+      );
+      expect(Object.keys(stateIds)).toHaveLength(11);
+    });
+
+    it('leaves PENDING_APPROVAL reserved: no transition enters or leaves it', async () => {
+      const edges = await rows(
+        sql`SELECT 1 FROM automation_state_machine_transition
+            WHERE machine_id = ${machineId}
+              AND (to_state_id = ${stateIds.PENDING_APPROVAL} OR from_state_id = ${stateIds.PENDING_APPROVAL})`,
+      );
+
+      expect(edges).toHaveLength(0);
+    });
+  });
+
+  describe('entry', () => {
+    it('creates an invoice at the initial state and records the entry in the history', async () => {
+      const res = await createInvoice(INVOICE_IDS.entry, `E2E-${RUN_KEY}-ENTRY`);
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalCreatePurchaseInvoiceHeader.stateId).toBe(
+        stateIds.RECEIVED,
+      );
+      expect(await historyOf(INVOICE_IDS.entry)).toEqual([
+        expect.objectContaining({
+          from_state_id: null,
+          to_state_id: stateIds.RECEIVED,
+          account_id: ACCOUNT_ID,
+        }),
+      ]);
+    });
+  });
+
+  describe('transitions go through the machine', () => {
+    it('rejects a transition the machine does not configure and keeps the stored state', async () => {
+      await createInvoice(INVOICE_IDS.skipped, `E2E-${RUN_KEY}-SKIPPED`);
+
+      // RECEIVED -> SENT_TO_SAP has no edge in either mode.
+      const manual = await transitionInvoice(INVOICE_IDS.skipped, stateIds.SENT_TO_SAP);
+      expect(manual.body.errors).toBeDefined();
+      await expect(automaticTransition(INVOICE_IDS.skipped, 'SENT_TO_SAP')).rejects.toThrow();
+
+      expect(await invoiceState(INVOICE_IDS.skipped)).toBe(stateIds.RECEIVED);
+      expect(await historyOf(INVOICE_IDS.skipped)).toHaveLength(1);
+    });
+
+    it('runs a configured automatic transition with no account and records it', async () => {
+      await createInvoice(INVOICE_IDS.pipeline, `E2E-${RUN_KEY}-PIPELINE`);
+
+      await automaticTransition(INVOICE_IDS.pipeline, 'EXTRACTED');
+
+      expect(await invoiceState(INVOICE_IDS.pipeline)).toBe(stateIds.EXTRACTED);
+      expect((await historyOf(INVOICE_IDS.pipeline)).at(-1)).toMatchObject({
+        from_state_id: stateIds.RECEIVED,
+        to_state_id: stateIds.EXTRACTED,
+        account_id: null,
+        is_automatic: true,
+      });
+    });
+
+    it('is fail-closed on a manual edge whose roles nobody assigned', async () => {
+      await createInvoice(INVOICE_IDS.review, `E2E-${RUN_KEY}-REVIEW`);
+      await automaticTransition(INVOICE_IDS.review, 'EXTRACTED');
+      await automaticTransition(INVOICE_IDS.review, 'IN_REVIEW');
+
+      // IN_REVIEW -> EXTRACTED exists as a manual edge, shipped with no roles.
+      const res = await transitionInvoice(INVOICE_IDS.review, stateIds.EXTRACTED);
+
+      expect(res.body.errors).toBeDefined();
+      expect(await invoiceState(INVOICE_IDS.review)).toBe(stateIds.IN_REVIEW);
+    });
+  });
+
+  describe('edition lock by state category', () => {
+    it('lets an invoice in a non-locked category be edited', async () => {
+      const res = await updateNotes(INVOICE_IDS.pipeline, `edited ${RUN_KEY}`);
+
+      expect(res.body.errors).toBeUndefined();
+      expect(res.body.data.businessPartnerPortalUpdatePurchaseInvoiceHeaderById.notes).toBe(
+        `edited ${RUN_KEY}`,
+      );
+    });
+
+    it('rejects the edition of an invoice whose state is in the SENT category', async () => {
+      await createInvoice(INVOICE_IDS.sent, `E2E-${RUN_KEY}-SENT`);
+      await automaticTransition(INVOICE_IDS.sent, 'EXTRACTED');
+      await automaticTransition(INVOICE_IDS.sent, 'READY_TO_SEND');
+      await automaticTransition(INVOICE_IDS.sent, 'SENT_TO_SAP');
+
+      const res = await updateNotes(INVOICE_IDS.sent, `late edit ${RUN_KEY}`);
+
+      expect(originalErrorOf(res.body)).toMatchObject({
+        translation: 'business-partner-portal.error.purchaseInvoiceNotEditable',
+      });
+      expect(
+        (
+          await rows(
+            sql`SELECT notes FROM business_partner_portal_purchase_invoice_header WHERE id = ${INVOICE_IDS.sent}`,
+          )
+        )[0].notes,
+      ).toBeNull();
+    });
+  });
+});

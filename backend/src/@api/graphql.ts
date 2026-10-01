@@ -42,17 +42,6 @@ export enum BusinessPartnerPortalPaymentMethodDirectionEnum {
     OUTGOING = "OUTGOING"
 }
 
-export enum BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum {
-    DRAFT = "DRAFT",
-    RECEIVED = "RECEIVED",
-    APPROVED = "APPROVED",
-    PAID = "PAID",
-    PARTIALLY_PAID = "PARTIALLY_PAID",
-    OVERDUE = "OVERDUE",
-    CANCELLED = "CANCELLED",
-    REFUNDED = "REFUNDED"
-}
-
 export enum BusinessPartnerPortalSupplierDocumentReceptionChannelEnum {
     EMAIL = "EMAIL",
     MANUAL = "MANUAL",
@@ -958,7 +947,6 @@ export interface BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     discountAmount: GraphQLFloat;
@@ -996,7 +984,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     discountAmount?: Nullable<GraphQLFloat>;
@@ -1010,6 +997,11 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput {
     approvalNotes?: Nullable<GraphQLString>;
     supplierDocument?: Nullable<BusinessPartnerPortalUpdateSupplierDocumentByIdInput>;
     meta?: Nullable<JSON>;
+}
+
+export interface BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput {
+    id: string;
+    toStateId: string;
 }
 
 export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
@@ -1034,7 +1026,6 @@ export interface BusinessPartnerPortalUpdatePurchaseInvoiceHeadersInput {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status?: Nullable<BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum>;
     subtotal?: Nullable<GraphQLFloat>;
     taxAmount?: Nullable<GraphQLFloat>;
     discountAmount?: Nullable<GraphQLFloat>;
@@ -3631,6 +3622,7 @@ export interface IMutation {
     businessPartnerPortalCreatePurchaseInvoiceHeader(payload: BusinessPartnerPortalCreatePurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalUpdatePurchaseInvoiceHeaderById(payload: BusinessPartnerPortalUpdatePurchaseInvoiceHeaderByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalDeletePurchaseInvoiceHeaderById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
+    businessPartnerPortalTransitionPurchaseInvoiceHeader(payload: BusinessPartnerPortalTransitionPurchaseInvoiceHeaderInput): Nullable<BusinessPartnerPortalPurchaseInvoiceHeader> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoiceHeader>>;
     businessPartnerPortalCreatePurchaseInvoicePositionTax(payload: BusinessPartnerPortalCreatePurchaseInvoicePositionTaxInput): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalUpdatePurchaseInvoicePositionTaxById(payload: BusinessPartnerPortalUpdatePurchaseInvoicePositionTaxByIdInput, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
     businessPartnerPortalDeletePurchaseInvoicePositionTaxById(id: string, constraint?: Nullable<QueryStatementInput>): Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax> | Promise<Nullable<BusinessPartnerPortalPurchaseInvoicePositionTax>>;
@@ -4315,7 +4307,8 @@ export interface BusinessPartnerPortalPurchaseInvoiceHeader {
     registrationDate?: Nullable<GraphQLISODateTime>;
     receivedDate?: Nullable<GraphQLISODateTime>;
     dueDate?: Nullable<GraphQLISODateTime>;
-    status: BusinessPartnerPortalPurchaseInvoiceHeaderStatusEnum;
+    stateId: string;
+    state?: Nullable<AutomationStateMachineState>;
     subtotal: GraphQLFloat;
     taxAmount: GraphQLFloat;
     discountAmount: GraphQLFloat;
