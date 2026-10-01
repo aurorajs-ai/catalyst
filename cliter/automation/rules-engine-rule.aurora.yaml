@@ -40,6 +40,8 @@ aggregateProperties:
       field: entity
     description: |
       Foreign key to the rules-engine entity this rule evaluates. Fixed at creation (createOnly): moving a rule to another entity would leave its conditions and actions pointing at the old entity's catalog.
+    widget:
+      type: select
   - name: name
     type: varchar
     maxLength: 128

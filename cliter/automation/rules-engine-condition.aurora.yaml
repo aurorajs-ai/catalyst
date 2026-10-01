@@ -53,6 +53,8 @@ aggregateProperties:
       field: field
     description: |
       Foreign key to the field the condition reads. It must belong to the same entity as the condition's rule; the create and update-by-id handlers reject a field of another entity.
+    widget:
+      type: select
   - name: operatorId
     type: id
     nullable: false
@@ -64,6 +66,8 @@ aggregateProperties:
       field: operator
     description: |
       Foreign key to the operator that compares the field's value with the condition value. Its requiresValue flag decides whether the value is required or forbidden.
+    widget:
+      type: select
   - name: value
     type: varchar
     maxLength: 255

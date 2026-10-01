@@ -71,9 +71,9 @@
 
 ## 9. Frontend
 
-- [ ] 9.1 Generate frontend for the nine non-pivot modules (`catalyst generate front module --name=automation/<module>`); verify the four catalog screens have no create entry point (`/new` route, "new" button, create mutation) and the rule detail embeds conditions and actions (or apply the design Open Question fallback); check `automation.navigation.ts` and `automation-icons.providers.ts` for unrelated drift and revert it; verify `catalyst origin list` is empty
-- [ ] 9.2 Add the missing relation-column i18n keys of the new modules and the `automation.error.rulesEngine*` keys to `frontend/public/i18n/automation/{en,es}.json`; verify every key the generated columns and the backend errors use exists in both files
-- [ ] 9.3 Run `npx ng build` in `frontend/`; verify it succeeds
+- [x] 9.1 Generate frontend for the nine non-pivot modules (`catalyst generate front module --name=automation/<module>`); verify the four catalog screens have no create entry point (`/new` route, "new" button, create mutation) and the rule detail embeds conditions and actions (or apply the design Open Question fallback); check `automation.navigation.ts` and `automation-icons.providers.ts` for unrelated drift and revert it; verify `catalyst origin list` is empty
+- [x] 9.2 Add the missing relation-column i18n keys of the new modules and the `automation.error.rulesEngine*` keys to `frontend/public/i18n/automation/{en,es}.json`; verify every key the generated columns and the backend errors use exists in both files
+- [x] 9.3 Run `npx ng build` in `frontend/`; verify it succeeds
 
 ## 10. Acceptance
 
