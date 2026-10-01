@@ -88,7 +88,7 @@ describe('AuroraHubConsumerAdapter', () => {
         return Promise.resolve();
       }),
     };
-    post = axios.post as unknown as Mock;
+    post = vi.mocked(axios.post) as Mock;
     post.mockReset();
     adapter = await buildAdapter();
   });
@@ -100,7 +100,9 @@ describe('AuroraHubConsumerAdapter', () => {
       expect(options.algorithms).toEqual(['RS256']);
       expect(options.issuer).toBe('Aurora Catalyst');
       expect(options.audience).toBe(APPLICATION_CODE);
-      expect(options.secretOrKeyProvider).toBeTypeOf('function');
+      expect((options as { secretOrKeyProvider?: unknown }).secretOrKeyProvider).toBeTypeOf(
+        'function',
+      );
     });
 
     it('refuses to start without OAUTH_APPLICATION_CODE instead of skipping the audience check', async () => {

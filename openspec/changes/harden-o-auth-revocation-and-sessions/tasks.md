@@ -10,10 +10,10 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 - [x] 1.4 Create `cliter/o-auth/session.aurora.yaml` (`OAuthSession`: `id`, `accountId` indexed, `isRevoked` default false, `expiresAt`, `createdAt`, `updatedAt`; every operation in `excludedOperations`; module description); verify the YAML validates against the schema
 - [x] 1.5 Edit `cliter/iam/user.aurora.yaml`: add `failedLoginAttempts` (`int`, `defaultValue: 0`, not null, `readOnly: true`) and `lockedUntil` (`dateTime`, nullable, `readOnly: true`) with WHY descriptions
 - [x] 1.6 `pnpm cli:build`, then `catalyst generate back module --name=<bc>/<module> --force` for `o-auth/access-token`, `o-auth/refresh-token`, `o-auth/credential`, `o-auth/session`, `iam/user`; front `--force` for `o-auth/access-token`, `o-auth/refresh-token`, `iam/user`; verify `catalyst origin list` is empty after 1.7
-- [ ] 1.7 Reconcile every `.origin` file one by one (`catalyst origin diff <path>`, relevance first, never a directory accept); revert unrelated hunks in `o-auth.seed.ts`, `*.navigation.ts`, `*-icons.providers.ts` (no `session` permissions or nav entry); verify `git status` shows only change-related files and the backend compiles (`pnpm --filter aurora-back build`)
+- [x] 1.7 Reconcile every `.origin` file one by one (`catalyst origin diff <path>`, relevance first, never a directory accept); revert unrelated hunks in `o-auth.seed.ts`, `*.navigation.ts`, `*-icons.providers.ts` (no `session` permissions or nav entry); verify `git status` shows only change-related files and the backend compiles (`pnpm --filter aurora-back build`)
 - [x] 1.8 Verify `OAuthSession` is registered in `backend/src/@config/drizzle/aurora-field-schemas.ts` and update the count in `aurora-field-schemas.spec.ts`; run that spec green
 - [x] 1.9 `pnpm db:generate --name harden-o-auth-revocation-and-sessions`; if the NOT NULL `token_hash`/`family_id` columns cannot be added over existing rows, prepend `DELETE FROM o_auth_refresh_token` via a chained `--custom` migration; verify zero rename hints and `pnpm db:check` exit 0
-- [ ] 1.10 Remove the `OAuthAccessToken`/`OAuthRefreshToken` `token` exemptions from `scripts/contracts/masked-property-guard.test.ts` allowlist; verify that contract test passes
+- [x] 1.10 Remove the `OAuthAccessToken`/`OAuthRefreshToken` `token` exemptions from `scripts/contracts/masked-property-guard.test.ts` allowlist; verify that contract test passes
 
 ## 2. Shared issuer, header and claim set (signer)
 
@@ -48,9 +48,9 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 5. Impersonation (AC #7 groundwork, REST shape)
 
-- [ ] 5.1 RED: `o-auth-create-impersonate-token.service.spec.ts` — signs `{ sub, jti, clientId: caller audience, act: { sub } }`, persists the access row with that id and no token value; verify it fails
-- [ ] 5.2 GREEN: implement; verify 5.1 passes
-- [ ] 5.3 RED → GREEN: `o-auth-create-impersonate-token.controller` spec — REST body is exactly `{ access_token, token_type, expires_in }`; resolver keeps camelCase; implement the mapping; verify the specs pass
+- [x] 5.1 RED: `o-auth-create-impersonate-token.service.spec.ts` — signs `{ sub, jti, clientId: caller audience, act: { sub } }`, persists the access row with that id and no token value; verify it fails
+- [x] 5.2 GREEN: implement; verify 5.1 passes
+- [x] 5.3 RED → GREEN: `o-auth-create-impersonate-token.controller` spec — REST body is exactly `{ access_token, token_type, expires_in }`; resolver keeps camelCase; implement the mapping; verify the specs pass
 
 ## 6. Hub session row, Origin check, logout (AC #7, #9, #10)
 
