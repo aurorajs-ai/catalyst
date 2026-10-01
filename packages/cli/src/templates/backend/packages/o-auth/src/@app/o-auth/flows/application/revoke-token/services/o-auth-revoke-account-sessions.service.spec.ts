@@ -1,0 +1,75 @@
+import { DRIZZLE_CONNECTION } from '@aurorajs.dev/core-back';
+import { Test } from '@nestjs/testing';
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import type { Mock } from 'vitest';
+import { OAuthRevokeAccountSessionsService } from './o-auth-revoke-account-sessions.service.js';
+
+const dialect = new PgDialect();
+
+/** Serializes a drizzle `sql` object exactly as it would reach Postgres. */
+const compiled = (query: SQL): { sql: string; params: unknown[] } => dialect.sqlToQuery(query);
+
+describe('OAuthRevokeAccountSessionsService', () => {
+  let service: OAuthRevokeAccountSessionsService;
+  let tx: { execute: Mock };
+  let db: { transaction: Mock };
+
+  beforeEach(async () => {
+    tx = { execute: vi.fn().mockResolvedValue({ rows: [], rowCount: 0 }) };
+    db = { transaction: vi.fn().mockImplementation(async (callback) => callback(tx)) };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [OAuthRevokeAccountSessionsService, { provide: DRIZZLE_CONNECTION, useValue: db }],
+    }).compile();
+
+    service = moduleRef.get(OAuthRevokeAccountSessionsService);
+  });
+
+  it('revokes access rows, their refresh rows and session rows of the accounts in ONE transaction', async () => {
+    await service.main(['account-1', 'account-2']);
+
+    expect(db.transaction).toHaveBeenCalledTimes(1);
+    expect(tx.execute).toHaveBeenCalledTimes(3);
+
+    const statements = tx.execute.mock.calls.map(([query]) => compiled(query as SQL));
+    const touching = (table: string) =>
+      statements.find((statement) => statement.sql.startsWith(`UPDATE ${table} `));
+
+    const access = touching('o_auth_access_token');
+    const refresh = touching('o_auth_refresh_token');
+    const session = touching('o_auth_session');
+
+    expect(access?.sql).toContain('is_revoked = true');
+    expect(access?.sql).toContain('account_id IN ($1, $2)');
+    expect(access?.params).toEqual(['account-1', 'account-2']);
+
+    // Refresh rows carry no account id: they are reached through the access rows of the accounts.
+    expect(refresh?.sql).toContain('is_revoked = true');
+    expect(refresh?.sql).toContain('access_token_id IN (SELECT id FROM o_auth_access_token');
+    expect(refresh?.params).toEqual(['account-1', 'account-2']);
+
+    expect(session?.sql).toContain('is_revoked = true');
+    expect(session?.sql).toContain('account_id IN ($1, $2)');
+    expect(session?.params).toEqual(['account-1', 'account-2']);
+  });
+
+  it('runs every statement on the transaction handle, never on the bare connection', async () => {
+    await service.main(['account-1']);
+
+    expect(tx.execute).toHaveBeenCalledTimes(3);
+    expect(db).not.toHaveProperty('execute');
+  });
+
+  it('does nothing for an empty account list', async () => {
+    await service.main([]);
+
+    expect(db.transaction).not.toHaveBeenCalled();
+  });
+
+  it('propagates a failure so the caller sees it (the transaction rolls back)', async () => {
+    tx.execute.mockRejectedValueOnce(new Error('db down'));
+
+    await expect(service.main(['account-1'])).rejects.toThrow('db down');
+  });
+});

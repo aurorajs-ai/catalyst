@@ -296,6 +296,7 @@ function cleanBridgesModule() {
   codeWriter.removeImport(sourceFile, '@bridges/automation/rules-engine/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/automation/state-machine/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/fiscal/geography/index.js');
+  codeWriter.removeImport(sourceFile, '@bridges/iam/account-session/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/bounded-context/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/client/index.js');
   codeWriter.removeImport(sourceFile, '@bridges/iam/permission/index.js');
@@ -317,6 +318,7 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'PartnerModule');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'imports', 'ToolsModule');
 
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accessTokenStateReaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountCacheInvalidatorBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'accountLoaderBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'automationRulesEngineEvaluatorBridge');
@@ -327,6 +329,7 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'businessPartnerProjectorBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'credentialVerifierBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'fiscalGeographyReaderBridge');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamAccountSessionRevokerBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextSeederBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamBoundedContextWriterBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'iamClientReaderBridge');
@@ -335,6 +338,7 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'oAuthApplicationProvisionerBridge');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'providers', 'toolsKeyValueConfigBridge');
 
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCESS_TOKEN_STATE_READER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_CACHE_INVALIDATOR');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'ACCOUNT_LOADER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_RULES_ENGINE_EVALUATOR');
@@ -344,6 +348,7 @@ function cleanBridgesModule() {
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'AUTOMATION_STATE_MACHINE_TRANSITIONER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'CREDENTIAL_VERIFIER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'FISCAL_GEOGRAPHY_READER');
+  codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_ACCOUNT_SESSION_REVOKER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_SEEDER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_BOUNDED_CONTEXT_WRITER');
   codeWriter.removeDecoratorProperty(sourceFile, 'BridgesModule', 'Module', 'exports', 'IAM_CLIENT_READER');
@@ -374,7 +379,15 @@ function cleanAuthenticationModule() {
     './infrastructure/strategies/local-provider/anonymous-account-loader.adapter.js',
     ['AnonymousAccountLoaderAdapter'],
   );
-  ImportDriver.createImportItems(sourceFile, './domain/ports/index.js', ['ACCOUNT_LOADER']);
+  ImportDriver.createImportItems(
+    sourceFile,
+    './infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.js',
+    ['NullAccessTokenStateReaderAdapter'],
+  );
+  ImportDriver.createImportItems(sourceFile, './domain/ports/index.js', [
+    'ACCESS_TOKEN_STATE_READER',
+    'ACCOUNT_LOADER',
+  ]);
 
   // Register the adapter class so NestJS can instantiate it
   codeWriter.addDecoratorPropertyItem(
@@ -394,8 +407,25 @@ function cleanAuthenticationModule() {
     '{ provide: ACCOUNT_LOADER, useExisting: AnonymousAccountLoaderAdapter }',
   );
 
+  // Same for ACCESS_TOKEN_STATE_READER: the scaffold has no o_auth_access_token table, so the
+  // null reader fails closed (every bearer token is rejected by AccessTokenLivenessService).
+  codeWriter.addDecoratorPropertyItem(
+    sourceFile,
+    'AuthenticationModule',
+    'Module',
+    'providers',
+    'NullAccessTokenStateReaderAdapter',
+  );
+  codeWriter.addDecoratorPropertyItem(
+    sourceFile,
+    'AuthenticationModule',
+    'Module',
+    'providers',
+    '{ provide: ACCESS_TOKEN_STATE_READER, useExisting: NullAccessTokenStateReaderAdapter }',
+  );
+
   sourceFile.saveSync();
-  console.log('✓ Patched authentication.module.ts with anonymous ACCOUNT_LOADER default');
+  console.log('✓ Patched authentication.module.ts with anonymous ACCOUNT_LOADER and null ACCESS_TOKEN_STATE_READER defaults');
 }
 
 function cleanAuthGuard() {

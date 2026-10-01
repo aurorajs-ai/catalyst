@@ -1,5 +1,8 @@
 import { HttpStatus, ServiceUnavailableException } from '@nestjs/common';
 
+const DESCRIPTION =
+  'Impersonation token issuance is not available under the current OAuth strategy.';
+
 /**
  * C3 fix (judgment day, round 1): the impersonate-token flow is registered UNCONDITIONALLY
  * (`@api/o-auth/flows/index.ts` spreads its controller/resolver regardless of `OAUTH_STRATEGY`),
@@ -29,7 +32,8 @@ export class ImpersonationUnavailableError extends ServiceUnavailableException {
     super({
       statusCode: HttpStatus.SERVICE_UNAVAILABLE,
       error: 'impersonation_unavailable',
-      message: 'Impersonation token issuance is not available under the current OAuth strategy.',
+      message: DESCRIPTION,
+      error_description: DESCRIPTION,
       translation: 'navigation.Impersonation.Errors.Unavailable',
     });
   }

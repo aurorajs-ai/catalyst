@@ -12,6 +12,7 @@ import { oAuthClientTable } from '@app/o-auth/client/index.js';
 import { oAuthCredentialTable } from '@app/o-auth/credential/index.js';
 import { oAuthRefreshTokenTable } from '@app/o-auth/refresh-token/index.js';
 import { oAuthScopeTable } from '@app/o-auth/scope/index.js';
+import { oAuthSessionTable } from '@app/o-auth/session/index.js';
 
 export const oAuthSchema = {
   oAuthAccessToken: oAuthAccessTokenTable,
@@ -22,6 +23,7 @@ export const oAuthSchema = {
   oAuthCredential: oAuthCredentialTable,
   oAuthRefreshToken: oAuthRefreshTokenTable,
   oAuthScope: oAuthScopeTable,
+  oAuthSession: oAuthSessionTable,
 };
 
 export const oAuthRelations = defineRelations(oAuthSchema, (r) => ({
@@ -78,4 +80,5 @@ export const oAuthRelations = defineRelations(oAuthSchema, (r) => ({
     }),
   },
   oAuthScope: {},
+  oAuthSession: {},
 }));

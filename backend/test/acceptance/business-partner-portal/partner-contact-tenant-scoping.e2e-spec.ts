@@ -63,6 +63,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const GET_PERMISSION = 'businessPartnerPortal.partnerContact.get';
 const CREATE_PERMISSION = 'businessPartnerPortal.partnerContact.create';
@@ -198,7 +202,7 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
       )
     `);
 
-    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
   }, 60_000);
 
   /**
@@ -209,6 +213,7 @@ describe('business-partner-portal/partner-contact — tenant isolation end to en
    * failures are collected and reported together, and the close happens in a `finally`.
    */
   afterAll(async () => {
+    if (db) await deleteAccessTokenFixtures(db);
     const failures: string[] = [];
     if (db) {
       const statements: SQL[] = [

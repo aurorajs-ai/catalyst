@@ -31,7 +31,7 @@ function maskedNames(schema: FieldSchema[]): string[] {
 
 describe('auroraFieldSchemas', () => {
   it('registers every aggregate the application exposes, not only the ones declaring a masked property', () => {
-    // 81 registry entries (72 measured on main after the payment-method and sales-invoice
+    // 82 registry entries (72 measured on main after the payment-method and sales-invoice
     // changes, which left the previous pin stale, + the 9 below): 60 base + BusinessPartnerPortalLegalEntity (T-129) +
     // the 3 T-180 administrative-area aggregates + the 2 T-163 fixture aggregates
     // (FixtureCustomFieldParent and FixtureCustomFieldChild) + the 2 T-163
@@ -45,14 +45,15 @@ describe('auroraFieldSchemas', () => {
     // aggregates of `automation` (AutomationStateMachineMachine, Category, State, Transition,
     // TransitionRole, History — add-configurable-state-machine) + FixtureStatefulItem (its consumer)
     // + BusinessPartnerPortalPurchaseInvoicePositionTax (T-126, the taxes read on an invoice line) +
-    // BusinessPartnerPortalPurchaseInvoiceTaxBreakdown (T-127, the tax table of an invoice) + the
+    // BusinessPartnerPortalPurchaseInvoiceTaxBreakdown (T-127, the tax table of an invoice) +
+    // OAuthSession (T-227, the server-side state of the hub session cookie) + the
     // 10 rules-engine aggregates of `automation` (AutomationRulesEngineEntity, Field, Operator,
     // ActionType, Rule, Condition, Action, Mailbox, DestinationCode, DestinationCodeMailbox —
     // add-rules-engine).
     // `CommonCountryI18n` and `FixtureCustomFieldParentI18n` are the only repositories with no
     // field schema of their own (the CLI folds i18n columns into the parent's schema), so neither
     // can be registered — the contract test pins them as the reviewed exceptions.
-    expect(Object.keys(auroraFieldSchemas)).toHaveLength(91);
+    expect(Object.keys(auroraFieldSchemas)).toHaveLength(92);
   });
 
   it('registers aggregates that declare NO masked property but are parents on a path to one', () => {
@@ -84,14 +85,14 @@ describe('auroraFieldSchemas', () => {
     expect(maskedNames(auroraFieldSchemas.OAuthApplication)).toEqual(['secret']);
   });
 
-  it('registers OAuthAccessToken with token masked', () => {
+  it('registers OAuthAccessToken with no masked property: the token value is never stored', () => {
     expect(auroraFieldSchemas.OAuthAccessToken).toBe(OAuthAccessTokenFieldSchema);
-    expect(maskedNames(auroraFieldSchemas.OAuthAccessToken)).toEqual(['token']);
+    expect(maskedNames(auroraFieldSchemas.OAuthAccessToken)).toEqual([]);
   });
 
-  it('registers OAuthRefreshToken with token masked', () => {
+  it('registers OAuthRefreshToken with no masked property: only its SHA-256 digest is stored', () => {
     expect(auroraFieldSchemas.OAuthRefreshToken).toBe(OAuthRefreshTokenFieldSchema);
-    expect(maskedNames(auroraFieldSchemas.OAuthRefreshToken)).toEqual(['token']);
+    expect(maskedNames(auroraFieldSchemas.OAuthRefreshToken)).toEqual([]);
   });
 
   it('registers BusinessPartnerPortalLegalEntity with mailboxCredentials masked', () => {
@@ -103,7 +104,7 @@ describe('auroraFieldSchemas', () => {
     ]);
   });
 
-  it('exactly seven aggregates declare a masked property of their own', () => {
+  it('exactly five aggregates declare a masked property of their own', () => {
     const declaring = Object.entries(auroraFieldSchemas)
       .filter(([, schema]) => maskedNames(schema).length > 0)
       .map(([name]) => name)
@@ -115,9 +116,7 @@ describe('auroraFieldSchemas', () => {
       'FixtureCustomFieldChildCustomFieldValue',
       'FixtureCustomFieldParentCustomFieldValue',
       'IamUser',
-      'OAuthAccessToken',
       'OAuthApplication',
-      'OAuthRefreshToken',
     ]);
   });
 });

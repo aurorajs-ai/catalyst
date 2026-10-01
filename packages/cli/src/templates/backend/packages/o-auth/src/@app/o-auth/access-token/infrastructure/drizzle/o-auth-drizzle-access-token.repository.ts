@@ -17,6 +17,7 @@ import {
   type DrizzleDatabaseLike,
 } from '@aurorajs.dev/core-back';
 import { Inject, Injectable } from '@nestjs/common';
+import { inArray } from 'drizzle-orm';
 
 @Injectable()
 export class OAuthDrizzleAccessTokenRepository extends DrizzleCatalystRepository<
@@ -36,5 +37,20 @@ export class OAuthDrizzleAccessTokenRepository extends DrizzleCatalystRepository
     this.table = oAuthAccessTokenTable;
     this.queryKey = 'oAuthAccessToken';
     this.aggregateName = 'OAuthAccessToken';
+  }
+
+  /**
+   * Revokes the given access tokens in one statement. Idempotent: already-revoked rows stay
+   * revoked. The guard reads this flag on every request, so the effect is immediate.
+   *
+   * Manually maintained.
+   */
+  async revokeByIds(ids: string[]): Promise<void> {
+    if (ids.length === 0) return;
+
+    await this.db
+      .update(oAuthAccessTokenTable)
+      .set({ isRevoked: true })
+      .where(inArray(oAuthAccessTokenTable.id, ids));
   }
 }

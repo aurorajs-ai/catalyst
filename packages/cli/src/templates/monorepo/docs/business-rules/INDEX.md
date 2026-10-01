@@ -3,11 +3,11 @@
 > Generado automáticamente. **No editar a mano**. Regenera con `pnpm br:generate`.
 
 - Generado: `1970-01-01T00:00:00.000Z`
-- Reglas totales: **128**
-  - Activas: 115
-  - Derogadas: 13
+- Reglas totales: **139**
+  - Activas: 123
+  - Derogadas: 16
   - Propuestas: 0
-- Archivos: 29
+- Archivos: 30
 
 ## Catálogo
 
@@ -66,33 +66,44 @@
 | `BR-HUB-APP-ACCOUNT-001` | La preferencia pertenece exclusivamente a la cuenta autenticada | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-002` | La fila de preferencia se crea de forma perezosa y nunca se duplica | hub, iam | app-account, app, account | `active` | `blocking` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
 | `BR-HUB-APP-ACCOUNT-003` | Alternar el favorito resetea el `sort` personal al cambiar de grupo | hub, iam | app-account, app, account | `derogated` | `informational` | 2026-06-25 | [link](../../cliter/hub/business-rules/app-account.md) |
-| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-002` | El tipo de una cuenta no cambia después de crearla | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-003` | Las columnas derivadas de cuenta son de solo lectura para el cliente | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-004` | `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/account.md) |
-| `BR-IAM-ACCOUNT-005` | Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-001` | `dPermissions` se recalcula en cada emisión de token | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-002` | El tipo de una cuenta no cambia después de crearla | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-003` | Las columnas derivadas de cuenta son de solo lectura para el cliente | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-004` | `dTenants` se recalcula desde la membresía directa y la jerarquía viva, y su ampliación está acotada al alcance EXPANDIDO del llamante | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-005` | Una cuenta con `managedBy` informado solo la modifica o borra el módulo que la gestiona | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/account.md) |
+| `BR-IAM-ACCOUNT-006` | Desactivar una cuenta o cambiar su contraseña revoca todos sus tokens y sesiones | iam, o-auth | account, tenant, tenant-account, application | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/account.md) |
 | `BR-IAM-ROLE-001` | Precedencia de la ruta de aterrizaje al materializar la sesión | iam | role, permission, account | `active` | `informational` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-002` | La navegación vertical arranca plegada cuando algún rol lo pide | iam | role, permission, account | `active` | `informational` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-ROLE-003` | Nadie concede un permiso que no tiene al escribir roles o permisos | iam | role, permission, account | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/role.md) |
 | `BR-IAM-TENANT-001` | Un tenant con `managedBy` informado solo lo modifica o borra el módulo que lo gestiona | iam | tenant | `active` | `blocking` | 2026-09-27 | [link](../../cliter/iam/business-rules/tenant.md) |
-| `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
-| `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-07-26 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-001` | Los campos sensibles del usuario se enmascaran en toda lectura y solo se leen crudos server-side vía repositorio | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-002` | Los campos sensibles de `IamUser` no son referenciables desde `where`, `order` ni `aggregation`, y su lectura cruda server-side exige una exención explícita | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-003` | Bloqueo temporal de la cuenta tras N intentos de login fallidos, con la misma respuesta que una contraseña errónea | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
+| `BR-IAM-USER-004` | La verificación de credenciales tarda lo mismo con usuario inexistente, inactivo o bloqueado (bcrypt asíncrono contra hash ficticio) | iam | user | `active` | `blocking` | 2026-10-01 | [link](../../cliter/iam/business-rules/user.md) |
 | `BR-LACREM-SHIPMENT-001` | La sincronización agrupa los registros de SAP por centro+material y suma las cantidades | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
 | `BR-LACREM-SHIPMENT-002` | Los registros con centro (WERKS) vacío se descartan y no se envían a Lacrem | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
 | `BR-LACREM-SHIPMENT-003` | Un envío fallido se reintenta hasta 3 veces con 15 minutos de espera | lacrem | shipment | `active` | `informational` | 2026-06-17 | [link](../../cliter/lacrem/business-rules/shipment.md) |
-| `BR-OAUTH-ACCESSTOKEN-001` | El `token` de `OAuthAccessToken`/`OAuthRefreshToken` se enmascara en toda lectura declarada; cinco vectores del Query DSL quedan fuera, documentados como deuda de framework | o-auth | access-token, refresh-token | `derogated` | `blocking` | 2026-09-03 | [link](../../cliter/o-auth/business-rules/access-token.md) |
-| `BR-OAUTH-ACCESSTOKEN-002` | El `token` de `OAuthAccessToken`/`OAuthRefreshToken` deja de ser referenciable desde `where`, `order` o `aggregation`, en lectura y en escritura | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-09-03 | [link](../../cliter/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-001` | El `token` de `OAuthAccessToken`/`OAuthRefreshToken` se enmascara en toda lectura declarada; cinco vectores del Query DSL quedan fuera, documentados como deuda de framework | o-auth | access-token, refresh-token | `derogated` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-002` | El `token` de `OAuthAccessToken`/`OAuthRefreshToken` deja de ser referenciable desde `where`, `order` o `aggregation`, en lectura y en escritura | o-auth | access-token, refresh-token | `derogated` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-003` | El access token se valida contra su fila (`jti`) en cada petición: fila ausente, revocada o caducada, o cuenta inactiva, se rechaza | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-004` | El valor del access token no se persiste y el refresh token se persiste solo como hash SHA-256 (sucesora de BR-OAUTH-ACCESSTOKEN-002) | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/access-token.md) |
+| `BR-OAUTH-ACCESSTOKEN-005` | Ningún grant (password, refresh_token, authorization_code) emite tokens para una cuenta inactiva | o-auth | access-token, refresh-token | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/access-token.md) |
 | `BR-OAUTH-APPLICATION-001` | El secret de OAuthApplication se persiste bcrypt-hasheado, se enmascara en lectura y solo se compara, nunca se devuelve legible | o-auth, hub | application, app | `active` | `blocking` | 2026-06-11 | [link](../../cliter/o-auth/business-rules/application.md) |
 | `BR-OAUTH-AUTHCODE-001` | Código de autorización de un solo uso (consumo atómico) | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-002` | Expiración del código en ventana corta | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-003` | Binding exacto de clientId y redirect_uri en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-004` | Verificación PKCE S256 obligatoria en el canje | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
 | `BR-OAUTH-AUTHCODE-005` | `/authorize`: validación de petición y redirect_uri sin open-redirect | o-auth | authorization-code | `active` | `blocking` | 2026-06-08 | [link](../../cliter/o-auth/business-rules/authorization-code.md) |
-| `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado) | o-auth | credential | `active` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
-| `BR-OAUTH-CREDENTIAL-002` | El token de impersonación es solo access token, de TTL corto y no renovable | o-auth | credential | `active` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
-| `BR-OAUTH-CREDENTIAL-003` | Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas | o-auth | credential | `active` | `blocking` | 2026-08-31 | [link](../../cliter/o-auth/business-rules/credential.md) |
-| `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
-| `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-06-09 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-CREDENTIAL-001` | Vetos anti-escalada de la impersonación (cadena, auto-impersonación y objetivo privilegiado) | o-auth | credential | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |
+| `BR-OAUTH-CREDENTIAL-002` | El token de impersonación es solo access token, de TTL corto y no renovable | o-auth | credential | `derogated` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |
+| `BR-OAUTH-CREDENTIAL-003` | Toda impersonación deja fila de auditoría con grantType IMPERSONATION y las dos cuentas | o-auth | credential | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |
+| `BR-OAUTH-CREDENTIAL-004` | El token de impersonación es solo access token, de TTL corto y no renovable, con respuesta REST RFC 6749 (sucesora de BR-OAUTH-CREDENTIAL-002) | o-auth | credential | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/credential.md) |
+| `BR-OAUTH-HUBSESSION-001` | El logout RP-initiated termina la sesión del hub | o-auth | hub-session | `derogated` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-002` | Validación same-origin de `post_logout_redirect_uri` (anti open-redirect) | o-auth | hub-session | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-003` | El logout revoca la fila de sesión y borra la cookie; `/authorize` exige fila viva (sucesora de BR-OAUTH-HUBSESSION-001) | o-auth | hub-session | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-004` | `POST /o-auth/session` exige un `Origin` permitido (anti login CSRF) | o-auth | hub-session | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-HUBSESSION-005` | Un token con `act` no puede crear una hub_session | o-auth | hub-session | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/hub-session.md) |
+| `BR-OAUTH-REFRESHTOKEN-001` | Rotación atómica del refresh token; la reutilización de un refresh token revocado revoca toda su familia | o-auth | refresh-token | `active` | `blocking` | 2026-10-01 | [link](../../cliter/o-auth/business-rules/refresh-token.md) |
 | `BR-PROD-EQUIPMENT-001` | Un equipment debe tener al menos un proceso asignado | production-planning | equipment, process | `active` | `blocking` | 2026-09-27 | [link](../../cliter/production-planning/business-rules/equipment.md) |
 | `BR-PROD-EQUIPMENT-002` | Un process con equipos asignados no puede dejar de requerir equipo | production-planning | equipment, process | `active` | `blocking` | 2026-09-27 | [link](../../cliter/production-planning/business-rules/equipment.md) |
 | `BR-PROD-EVENT-001` | Causa identificable obligatoria al finalizar con typeStop = ISSUE | production-planning | production-order-position-event | `active` | `blocking` | 2026-09-26 | [link](../../cliter/production-planning/business-rules/production-order-position-event.md) |

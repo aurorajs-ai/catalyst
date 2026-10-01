@@ -11,6 +11,10 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
  */
 export class UnauthorizedClientError extends BadRequestException {
   constructor() {
-    super({ statusCode: HttpStatus.BAD_REQUEST, error: 'unauthorized_client' });
+    super({
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'unauthorized_client',
+      error_description: 'The client is not authorized to use this grant type.',
+    });
   }
 }

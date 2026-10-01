@@ -11,11 +11,11 @@ front:
   solidIcon: lucideHash
   outlineIcon: lucideHash
 description: |
-  Module containing OAuth 2.0 access tokens. Access tokens are short-lived credentials used to authenticate API requests. Each token is associated with a client and optionally an account, and can have an associated refresh token for obtaining new access tokens.
+  Module containing the server-side state of OAuth 2.0 access tokens. The JWT itself is never stored: its `jti` claim equals this row's `id`, and the bearer guard loads the row by primary key on every request to enforce revocation and expiry. Each row is associated with a client and optionally an account, and can have an associated refresh token for obtaining new access tokens.
 aggregateProperties:
   - name: id
     description: |
-      Unique identifier for the access token. UUID v4 format, generated automatically on creation.
+      Unique identifier for the access token. UUID v4 format, generated before signing and carried by the JWT as its `jti` claim, so the row can be loaded by primary key on every request.
     type: id
     primaryKey: true
     nullable: false
@@ -44,21 +44,9 @@ aggregateProperties:
       ID of the account (user) associated with this token. NULL for client_credentials grants that don't represent a specific user. Used to link tokens to user identity.
     type: id
     nullable: true
-  - name: token
-    description: |
-      The access token string. JWT or opaque token value. SECURITY: Transmitted in Authorization headers for API authentication. Should be short-lived to minimize security risk. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository.
-    type: secret
-    maxLength: 2048
-    nullable: false
-  - name: name
-    description: |
-      Optional descriptive name for the access token. Useful for personal access tokens or long-lived tokens to identify their purpose (e.g., "Mobile App", "CI/CD Pipeline").
-    type: varchar
-    maxLength: 128
-    nullable: true
   - name: isRevoked
     description: |
-      Indicates whether the access token has been revoked. Revoked tokens are rejected for API authentication. Set to true on logout, security events, or manual revocation.
+      Indicates whether the access token has been revoked. The bearer guard reads this flag on every request, so a revoked token is rejected immediately. Set to true on logout, refresh rotation, refresh-token reuse detection, account deactivation or password change.
     type: boolean
     nullable: false
     defaultValue: false
@@ -86,11 +74,6 @@ aggregateProperties:
   - name: updatedAt
     description: |
       Timestamp when the access token was last updated. Automatically updated on modification.
-    type: dateTime
-    nullable: true
-  - name: deletedAt
-    description: |
-      Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.
     type: dateTime
     nullable: true
 excludedOperations:

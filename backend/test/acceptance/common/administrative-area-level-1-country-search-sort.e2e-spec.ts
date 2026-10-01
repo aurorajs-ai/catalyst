@@ -28,6 +28,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const ADMINISTRATIVE_AREA_LEVEL_1_GET_PERMISSION = 'common.administrativeAreaLevel1.get';
 const COUNTRY_GET_PERMISSION = 'common.country.get';
@@ -177,11 +181,12 @@ describe('common/administrative-area-level-1 — search and sort by country.name
       VALUES (${AREA_C_ID}, ${COUNTRY_C_ID}, ${`C${SUFFIX.slice(0, 7)}`}, 'E2E Area C', ${`e2e-admin-area-search-sort-area-c-${SUFFIX}`}, NOW())
     `);
 
-    readerToken = (await jwtSigner.signAccess({ aci: READER_ID })).token;
+    readerToken = (await createAccessTokenFixture(db, jwtSigner, { accountId: READER_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
     if (db) {
+      await deleteAccessTokenFixtures(db);
       for (const id of AREA_IDS) {
         await db.execute(sql`DELETE FROM common_administrative_area_level_1 WHERE id = ${id}`);
       }

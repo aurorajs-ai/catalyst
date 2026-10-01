@@ -4,7 +4,7 @@ bounded_contexts:
 aggregates:
   - o-auth/access-token
   - o-auth/refresh-token
-last_updated: 2026-09-03
+last_updated: 2026-10-01
 keywords:
   - masking
   - enmascarado
@@ -138,7 +138,7 @@ Derogada el 2026-09-02 a partir del cambio archivado `openspec/changes/archive/2
 
 | Campo     | Valor                                                                  |
 | --------- | ---------------------------------------------------------------------- |
-| Estado    | `active`                                                               |
+| Estado    | `derogated`                                                               |
 | Severidad | `blocking`                                                             |
 | Origen    | `openspec/changes/archive/2026-09-03-guard-masked-properties-in-query-dsl/proposal.md`                |
 
@@ -236,3 +236,139 @@ alias de `aggregation`, fila de `paginate` sin tipar, key `as` de REST, oráculo
   que `OAuthApplication.secret` "solo se compara, nunca se devuelve legible" era falsificable por el
   mismo alias de `aggregation` y ahora es exigible; ningún caso de su tabla cambia de resultado.
 
+### Derogación
+
+Derogada el 2026-10-01 a partir del cambio archivado `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/`. La regla se conserva como entrada histórica; su identificador no se reutiliza.
+
+---
+
+## BR-OAUTH-ACCESSTOKEN-003 — El access token se valida contra su fila (`jti`) en cada petición: fila ausente, revocada o caducada, o cuenta inactiva, se rechaza
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+Un access token firmado solo es válido mientras lo sea su fila `o_auth_access_token`, identificada por el claim `jti`. En **cada** petición (HTTP y handshake de WebSocket) se lee esa fila por clave primaria, sin caché, y se rechaza el token si la fila falta, está revocada, está caducada o pertenece a otra cuenta que el `sub`; también se rechaza si la cuenta no existe o está inactiva. El rechazo es un 401 con `error: invalid_token` y la cabecera `WWW-Authenticate: Bearer error="invalid_token"` (RFC 6750). La caché de cuenta (5 min) solo guarda datos de la cuenta y nunca decide la revocación. El token debe llevar la cabecera `typ: at+jwt`: una cookie `hub_session` firmada con la misma clave no vale como bearer.
+
+### Casos exhaustivos
+
+| # | Situación del token en la petición | Resultado |
+| - | --- | --- |
+| 1 | Firma válida, `typ: at+jwt`, fila viva de la misma cuenta, cuenta activa | Autenticado; `req.user` es una copia de la cuenta con `impersonatedBy` (claim `act.sub`) y `audience` (claim `aud`) de esta petición |
+| 2 | Fila inexistente para el `jti` | 401 `invalid_token` |
+| 3 | Fila con `isRevoked = true` | 401 `invalid_token` en la petición siguiente a la revocación |
+| 4 | Fila caducada, o sin `expiresAt` que lo pruebe | 401 `invalid_token` |
+| 5 | Fila de una cuenta distinta del `sub` del token | 401 `invalid_token` |
+| 6 | Cuenta inexistente o inactiva (aunque esté en caché) | 401 `invalid_token` |
+| 7 | Cabecera `typ` distinta de `at+jwt` (por ejemplo `hub-session+jwt`) | 401 `invalid_token` |
+| 8 | Falta el claim `sub` o `jti` | 401 `invalid_token` |
+| 9 | Scaffold sin lector de filas enlazado (adaptador nulo) | Falla cerrado: 401 `invalid_token` para todo token |
+
+### Implementa
+
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.ts` — `validate`: exige `typ`, `sub` y `jti`, delega la comprobación de vida y devuelve una copia de la cuenta.
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/access-token-liveness.service.ts` — `assertLive`: lectura de la fila en cada llamada y comprobaciones de revocación, caducidad, cuenta y actividad; compartida por HTTP y WebSocket.
+- `backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.ts`:69 — cuerpo `invalid_token` y cabecera `WWW-Authenticate`.
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.ts` — lector nulo del scaffold (falla cerrado).
+- `backend/src/@bridges/providers/access-token-state-reader.bridge.ts` — enlaza el puerto `ACCESS_TOKEN_STATE_READER` con el adaptador de o-auth.
+
+### Tests
+
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/local-provider.adapter.spec.ts`
+- `backend/src/@aurora/modules/authentication/infrastructure/guards/authentication-jwt.guard.spec.ts`
+- `backend/src/@aurora/modules/authentication/infrastructure/strategies/local-provider/null-access-token-state-reader.adapter.spec.ts`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'a revoked token is rejected on the very next request with RFC 6750 invalid_token'
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'revoking an access token directly rejects it on the very next request'
+
+### Reglas relacionadas
+
+- **BR-OAUTH-ACCESSTOKEN-005** — la cuenta inactiva tampoco obtiene tokens nuevos.
+- **BR-IAM-ACCOUNT-006** — desactivar la cuenta o cambiar su contraseña revoca estas mismas filas.
+- **BR-OAUTH-HUBSESSION-003** — la sesión del hub se valida contra su propia fila con el mismo criterio.
+
+---
+
+## BR-OAUTH-ACCESSTOKEN-004 — El valor del access token no se persiste y el refresh token se persiste solo como hash SHA-256 (sucesora de BR-OAUTH-ACCESSTOKEN-002)
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+Sucesora de **BR-OAUTH-ACCESSTOKEN-002**, cuyo objeto (la columna `token`) ya no existe. `OAuthAccessToken` no guarda el valor del JWT: la fila se identifica por `id` (= `jti`) y la revocación es por ese id. `OAuthRefreshToken` guarda únicamente `tokenHash`, el SHA-256 en hexadecimal del valor opaco, con índice único; la búsqueda al refrescar o revocar es por igualdad exacta contra ese hash. Como el hash no es una credencial, `tokenHash` no es un campo `secret` y el grant de refresco y la revocación ya no necesitan exención del guard de propiedades enmascaradas.
+
+### Casos exhaustivos
+
+| # | Situación | Resultado |
+| - | --- | --- |
+| 1 | Se emite un access token | Se inserta una fila con `id = jti`; no hay columna con el valor del JWT |
+| 2 | Se emite un refresh token | Se inserta la fila con `tokenHash = sha256(valor)` y `familyId`; el valor solo viaja en la respuesta |
+| 3 | Se vuelca la tabla `o_auth_refresh_token` | Ninguna columna contiene el valor del token |
+| 4 | Se presenta un refresh token al grant de refresco o a la revocación | Se calcula su SHA-256 y se busca por `tokenHash` exacto, sin exención de consulta |
+| 5 | Se presenta un valor sin fila con ese hash | `invalid_grant` (refresco) o respuesta idempotente (revocación) |
+
+### Implementa
+
+- `backend/src/@app/o-auth/shared/functions/o-auth-hash-refresh-token.function.ts`:9 — SHA-256 hexadecimal del valor.
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.ts`:64 — revocación por `tokenHash`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts` — búsqueda por digest y reemisión con el mismo `familyId`.
+- `backend/src/@app/o-auth/refresh-token/infrastructure/drizzle/o-auth-drizzle-refresh-token.repository.ts` — repositorio con `revokeIfActive` y `revokeFamily`.
+
+### Tests
+
+- `backend/src/@app/o-auth/shared/functions/o-auth-hash-refresh-token.function.spec.ts`
+- `backend/src/@app/o-auth/flows/application/revoke-token/services/o-auth-revoke-token.service.spec.ts`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'the database holds the refresh digest only, never a token value'
+
+### Reglas relacionadas
+
+- **BR-OAUTH-ACCESSTOKEN-002** — regla derogada que esta sucede.
+- **BR-OAUTH-REFRESHTOKEN-001** — rotación y reutilización del refresh token.
+
+---
+
+## BR-OAUTH-ACCESSTOKEN-005 — Ningún grant (password, refresh_token, authorization_code) emite tokens para una cuenta inactiva
+
+| Campo     | Valor                                                                  |
+| --------- | ---------------------------------------------------------------------- |
+| Estado    | `active`                                                               |
+| Severidad | `blocking`                                                                |
+| Origen    | `openspec/changes/archive/2026-10-01-harden-o-auth-revocation-and-sessions/proposal.md`                |
+
+### Enunciado
+
+Los tres grants comprueban que la cuenta exista y esté activa **justo antes de emitir**, aunque la hubieran validado antes. Una cuenta inactiva recibe `invalid_grant`, la misma respuesta que cualquier otro fallo del grant, sin pista de la causa. En el grant de código de autorización el código ya queda consumido cuando la comprobación falla.
+
+### Casos exhaustivos
+
+| # | Grant | Cuenta activa | Cuenta inactiva o inexistente |
+| - | --- | --- | --- |
+| 1 | `password` | Emite el par de tokens | `invalid_grant`; no se emite nada |
+| 2 | `refresh_token` | Emite el par de tokens y rota el refresh | `invalid_grant`; el refresh antiguo no se rota |
+| 3 | `authorization_code` (cuenta desactivada entre `/authorize` y el canje) | Emite el par de tokens | `invalid_grant`; el código ya está consumido |
+
+### Implementa
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.ts`:55-66 — verificación de credenciales y carga de la cuenta.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.ts`:102 — `!account.isActive` lanza `invalid_grant`.
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.ts`:114 — `!account.isActive` lanza `invalid_grant`.
+
+### Tests
+
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-password.service.spec.ts`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-refresh.service.spec.ts`
+- `backend/src/@app/o-auth/flows/application/create-token/services/o-auth-create-token-authorization-code.service.spec.ts`
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'the refresh grant refuses an account deactivated behind the back of the revocation port'
+- `backend/test/acceptance/o-auth/revocation-and-sessions.e2e-spec.ts`:'the authorization_code grant refuses an account deactivated between authorize and exchange'
+
+### Reglas relacionadas
+
+- **BR-OAUTH-ACCESSTOKEN-003** — la misma cuenta inactiva es rechazada en cada petición con un token ya emitido.
+- **BR-IAM-ACCOUNT-006** — la desactivación revoca los tokens vivos; esta regla cierra la emisión de nuevos.

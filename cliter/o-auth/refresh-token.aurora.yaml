@@ -12,7 +12,7 @@ front:
   solidIcon: lucideHash
   outlineIcon: lucideHash
 description: |
-  Module containing OAuth 2.0 refresh tokens. Refresh tokens are long-lived credentials used to obtain new access tokens without requiring user re-authentication. Each refresh token is associated with a single access token and can be revoked for security purposes.
+  Module containing OAuth 2.0 refresh tokens. Refresh tokens are long-lived credentials used to obtain new access tokens without requiring user re-authentication. Each refresh token is associated with a single access token, belongs to a token family and is stored only as a SHA-256 digest.
 aggregateProperties:
   - name: id
     description: |
@@ -39,15 +39,22 @@ aggregateProperties:
       field: accessToken
       avoidConstraint: true
     index: index
-  - name: token
+  - name: tokenHash
     description: |
-      The refresh token string. JWT or opaque token value. SECURITY: Must be stored securely and treated as a sensitive credential. Used to request new access tokens. Masked on read (type: secret): absent from every declared read field. Also unreferenceable from a query: the masked-property-query-guard rejects any `where`, `relations`, `order` or `aggregation` clause naming this property. The only opt-out is an explicit, reviewed server-side exemption at a named call site (oauth-token-confidentiality R3). Readable unmasked only server-side through the repository.
-    type: secret
-    maxLength: 2048
+      Lowercase hex SHA-256 digest of the refresh token value; the value itself is never stored. A digest of a 384-bit random value needs no salt or slow hash and allows an exact indexed lookup when the client presents the token. It is not a credential, so it is not declared secret and the repository can query it without a masked-property exemption.
+    type: char
+    length: 64
+    index: unique
+    nullable: false
+  - name: familyId
+    description: |
+      Identifier shared by every refresh token descended from the same login (password or authorization_code grant). Refresh rotation inherits it; presenting an already-revoked token revokes the whole family, which ends a stolen token chain without touching other logins of the account.
+    type: id
+    index: index
     nullable: false
   - name: isRevoked
     description: |
-      Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set to true on logout or security events.
+      Indicates whether the refresh token has been revoked. Revoked tokens cannot be used to obtain new access tokens. Set atomically on rotation (`WHERE is_revoked = false`), and on logout, family revocation, account deactivation or password change. Presenting a revoked token is treated as reuse.
     type: boolean
     nullable: false
     defaultValue: false
@@ -65,11 +72,6 @@ aggregateProperties:
   - name: updatedAt
     description: |
       Timestamp when the refresh token was last updated. Automatically updated on modification.
-    type: dateTime
-    nullable: true
-  - name: deletedAt
-    description: |
-      Soft delete timestamp. NULL means active token. When set, token is excluded from normal queries but preserved for audit trail.
     type: dateTime
     nullable: true
 excludedOperations:

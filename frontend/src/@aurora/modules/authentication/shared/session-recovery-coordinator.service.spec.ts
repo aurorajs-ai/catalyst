@@ -11,6 +11,7 @@
  * Tasks 2.2-2.4 unit-test the coordinator directly (single flight, per-kind separation, one owner for
  * terminal sign-out).
  */
+import { DOCUMENT } from '@angular/common';
 import '@angular/compiler';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { Router } from '@angular/router';
@@ -24,14 +25,41 @@ import { LandingResolverService } from './landing-resolver.service';
 import { SessionRecoveryCoordinatorService } from './session-recovery-coordinator.service';
 import { TokenStore } from './token-store.service';
 
+const REFRESH_LOCK_NAME = 'aurora-auth-refresh';
+
+/**
+ * jsdom has no Web Locks API and the app requires it (no fallback lock), so the specs install a
+ * minimal exclusive one: requests run strictly one after another, like the browser's.
+ */
+function installWebLocks() {
+  let queue: Promise<unknown> = Promise.resolve();
+  let held = false;
+  const request = vi.fn(<T>(_name: string, callback: () => Promise<T>): Promise<T> => {
+    const run = queue.then(async () => {
+      held = true;
+      try {
+        return await callback();
+      } finally {
+        held = false;
+      }
+    });
+    queue = run.catch(() => undefined);
+    return run;
+  });
+  Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
+  return { request, isHeld: () => held };
+}
+
 let toastInfo: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   localStorage.clear();
+  installWebLocks();
   toastInfo = vi.spyOn(toast, 'info').mockImplementation(() => undefined as never);
 });
 
 afterEach(() => {
+  delete (navigator as { locks?: unknown }).locks;
   toastInfo.mockRestore();
   localStorage.clear();
 });
@@ -67,9 +95,9 @@ function gatedMutate(result: unknown): { mutate: ReturnType<typeof vi.fn>; relea
 
 describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant across the guard and the error link', () => {
   it('sends exactly ONE refresh grant when the route guard and an unrelated failed operation both need recovery against the same (both-expired) credential, and neither clears the session nor bounces to sign-in', async () => {
-    const OPERATOR_EXPIRED = jwt({ aci: 'actor-1' }, -60);
-    const IMPERSONATION_EXPIRED = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
-    const OPERATOR_REFRESHED = jwt({ aci: 'actor-1', jti: 'rotated' }, 3600);
+    const OPERATOR_EXPIRED = jwt({ sub: 'actor-1' }, -60);
+    const IMPERSONATION_EXPIRED = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
+    const OPERATOR_REFRESHED = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
 
     const store = new TokenStore();
     // Fixture rule: BOTH tokens expired. Operator has a refresh token; the impersonation credential
@@ -96,6 +124,7 @@ describe('SessionRecoveryCoordinatorService — task 2.1 acceptance: one grant a
         // this is DI plumbing only: AuthenticationAuroraAdapterService's constructor now injects
         // LandingResolverService unconditionally.
         { provide: LandingResolverService, useValue: { apply: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -141,6 +170,7 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
   function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
     const injector = Injector.create({
       providers: [
+        { provide: DOCUMENT, useValue: document },
         { provide: TokenStore, useValue: store },
         { provide: Apollo, useValue: { mutate } },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
@@ -153,8 +183,8 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
   }
 
   it('two concurrent recoverForOperation calls under the same generation send only ONE grant', async () => {
-    const ACCESS = jwt({ aci: 'actor-1' }, -60);
-    const ROTATED = jwt({ aci: 'actor-1', jti: 'r' }, 3600);
+    const ACCESS = jwt({ sub: 'actor-1' }, -60);
+    const ROTATED = jwt({ sub: 'actor-1', jti: 'r' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: ACCESS, refreshToken: 'refresh' });
 
@@ -184,7 +214,7 @@ describe('SessionRecoveryCoordinatorService — task 2.2: a recovery requested w
 
 describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh proceed under separate flights', () => {
   it('an unwind completes without waiting for a still-pending, unrelated refresh grant', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, -60);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
@@ -198,6 +228,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -213,7 +244,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
     expect(refreshOutcome).toBeUndefined(); // still pending
 
     // A brand-new impersonation starts and IMMEDIATELY expires; operation B was issued under it.
-    const IMPERSONATION_EXPIRED = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
+    const IMPERSONATION_EXPIRED = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
     store.beginImpersonation({ accessToken: IMPERSONATION_EXPIRED });
     const genImpersonation = store.identityGeneration();
 
@@ -236,7 +267,7 @@ describe('SessionRecoveryCoordinatorService — task 2.3: unwind and refresh pro
 
 describe('SessionRecoveryCoordinatorService — task 2.4: a terminal sign-out has one owner', () => {
   it('several operations failing in a session-ending way produce exactly one sign-out and one notice', async () => {
-    const ACCESS = jwt({ aci: 'actor-1' }, -60);
+    const ACCESS = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     // No refresh token at all — the refresh grant cannot even be attempted, so every caller
     // reaches the terminal sign-out path.
@@ -251,6 +282,7 @@ describe('SessionRecoveryCoordinatorService — task 2.4: a terminal sign-out ha
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -289,7 +321,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
   function terminalSetup(revokeResult: 'ok' | 'fail') {
     const store = new TokenStore();
     store.setCredentials({
-      accessToken: jwt({ aci: 'actor-1' }, -60),
+      accessToken: jwt({ sub: 'actor-1' }, -60),
       refreshToken: 'live-refresh',
     });
 
@@ -311,6 +343,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -349,7 +382,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
 
   it('does not attempt a revocation when there is no refresh token to revoke', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60) });
+    store.setCredentials({ accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60) });
 
     const mutate = vi.fn();
     const injector = Injector.create({
@@ -359,6 +392,7 @@ describe('SessionRecoveryCoordinatorService — the terminal sign-out revokes th
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -380,8 +414,8 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
    * refreshToken, or that has no stash at all, cannot fail for this defect.
    */
   it('unwinds the impersonation before reading the refresh token, so the revocation targets the OPERATOR token and both slots end empty', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS }); // no refreshToken
@@ -400,6 +434,7 @@ describe('SessionRecoveryCoordinatorService — finding 1: the terminal sign-out
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -427,7 +462,7 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
   it('clears the store and fires the single notice even when the revocation never settles', async () => {
     const store = new TokenStore();
     store.setCredentials({
-      accessToken: jwt({ aci: 'actor-1' }, 3600),
+      accessToken: jwt({ sub: 'actor-1' }, 3600),
       refreshToken: 'live-refresh',
     });
 
@@ -439,6 +474,7 @@ describe('SessionRecoveryCoordinatorService — finding 4: the local sign-out do
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -468,7 +504,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
    * reaches the stale branch instead of the happy path.
    */
   it('fires a best-effort revocation of the NEW token when the identity changed mid-flight, and does not install it', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, -60);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
@@ -482,6 +518,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -494,7 +531,7 @@ describe('SessionRecoveryCoordinatorService — finding 3: a grant dropped as st
     expect(mutate).toHaveBeenCalledTimes(1); // the grant request itself
 
     // The identity changes WHILE the grant is in flight — a real impersonation swap.
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
 
     release();
@@ -524,12 +561,12 @@ describe('SessionRecoveryCoordinatorService — JD-1: concurrent operations unde
    */
   it('three operations stamped with a generation invalidated by the same identity change produce exactly ONE OperationNotCompletedNotice, and all three terminate', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const staleGeneration = store.identityGeneration();
 
     // A real identity transition invalidates `staleGeneration` for every operation stamped with it.
     store.beginImpersonation({
-      accessToken: jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600),
+      accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600),
     });
 
     const injector = Injector.create({
@@ -539,6 +576,7 @@ describe('SessionRecoveryCoordinatorService — JD-1: concurrent operations unde
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -585,11 +623,11 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
    * grounds that its production caller looks dead.
    */
   it('leaves the store untouched, sends no revocation, and does not navigate when the stamped generation is stale', async () => {
-    const OPERATOR_ACCESS = jwt({ aci: 'actor-1' }, 3600);
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
     const store = new TokenStore();
     store.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
 
-    const IMPERSONATION_ACCESS = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, 3600);
+    const IMPERSONATION_ACCESS = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600);
     store.beginImpersonation({ accessToken: IMPERSONATION_ACCESS });
     const staleGeneration = store.identityGeneration(); // generation N — stamped when X was sent
 
@@ -605,6 +643,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -623,7 +662,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
 
   it('still terminates when the stamped generation matches the current one (no regression on the real defect)', async () => {
     const store = new TokenStore();
-    store.setCredentials({ accessToken: jwt({ aci: 'actor-1' }, 3600), refreshToken: 'refresh' });
+    store.setCredentials({ accessToken: jwt({ sub: 'actor-1' }, 3600), refreshToken: 'refresh' });
     const gen = store.identityGeneration();
 
     const mutate = vi.fn().mockImplementation(
@@ -641,6 +680,7 @@ describe('SessionRecoveryCoordinatorService — finding 2: terminate() must not 
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -664,7 +704,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
    * stash — which is exactly what makes this branch reachable.
    */
   function noStashFixture() {
-    const IMPERSONATION_EXPIRED_NO_STASH = jwt({ aci: 'target-1', act: { aci: 'actor-1' } }, -60);
+    const IMPERSONATION_EXPIRED_NO_STASH = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, -60);
     const store = new TokenStore();
     store.setCredentials({ accessToken: IMPERSONATION_EXPIRED_NO_STASH });
     expect(store.isImpersonating()).toBe(true);
@@ -680,6 +720,7 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
         { provide: Router, useValue: { navigate } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
         { provide: CurrentAccountService, useValue: { load } },
+        { provide: DOCUMENT, useValue: document },
         SessionRecoveryCoordinatorService,
       ],
     });
@@ -755,5 +796,253 @@ describe('SessionRecoveryCoordinatorService — an impersonation with no session
     expect(toastInfo).toHaveBeenCalledTimes(1);
     expect(toastInfo).toHaveBeenCalledWith('navigation.Impersonation.NoStashedSessionNotice');
     expect(toastInfo).not.toHaveBeenCalledWith('navigation.Session.ExpiredNotice');
+  });
+});
+
+describe('SessionRecoveryCoordinatorService — multi-tab refresh runs under a cross-tab lock', () => {
+  const ROTATED_ACCESS = jwt({ sub: 'actor-1', jti: 'rotated' }, 3600);
+  const EXPIRED_ACCESS = jwt({ sub: 'actor-1' }, -60);
+
+  const reload = vi.fn();
+  const navigate = vi.fn().mockResolvedValue(true);
+  beforeEach(() => {
+    reload.mockClear();
+    navigate.mockClear();
+  });
+
+  function makeCoordinator(store: TokenStore, mutate: ReturnType<typeof vi.fn>) {
+    const injector = Injector.create({
+      providers: [
+        // The reload seam: the coordinator reloads through DOCUMENT, never the global location.
+        { provide: DOCUMENT, useValue: { defaultView: { location: { reload } } } },
+        { provide: TokenStore, useValue: store },
+        { provide: Apollo, useValue: { mutate } },
+        { provide: Router, useValue: { navigate } },
+        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        SessionRecoveryCoordinatorService,
+      ],
+    });
+    return injector.get(SessionRecoveryCoordinatorService);
+  }
+
+  const writeStored = (pair: { accessToken: string; refreshToken: string }) =>
+    localStorage.setItem('credentials', btoa(JSON.stringify(pair)));
+
+  const grantResult = () =>
+    new Observable((obs) => {
+      obs.next({
+        data: { oAuthCreateToken: { accessToken: ROTATED_ACCESS, refreshToken: 'r2' } },
+      });
+      obs.complete();
+    });
+
+  it('adopts a newer stored pair written by a sibling tab and sends NO refresh request', async () => {
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    const mutate = vi.fn();
+    const coordinator = makeCoordinator(tokenStore, mutate);
+
+    // Another tab rotated r1 -> r2 after this tab's failed request started.
+    writeStored({ accessToken: ROTATED_ACCESS, refreshToken: 'r2' });
+
+    let outcome: string | undefined;
+    coordinator
+      .recoverForOperation(tokenStore.identityGeneration())
+      .subscribe((r) => (outcome = r));
+    await flush();
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(outcome).toBe('retry');
+    expect(tokenStore.refreshToken()).toBe('r2');
+    expect(tokenStore.accessToken()).toBe(ROTATED_ACCESS);
+  });
+
+  it('refreshes ONCE with the stored token when storage equals memory, and persists the result', async () => {
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    const mutate = vi.fn().mockReturnValue(grantResult());
+    const coordinator = makeCoordinator(tokenStore, mutate);
+
+    let outcome: string | undefined;
+    coordinator
+      .recoverForOperation(tokenStore.identityGeneration())
+      .subscribe((r) => (outcome = r));
+    await flush();
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0].variables.payload.refreshToken).toBe('r1');
+    expect(outcome).toBe('retry');
+    expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual({
+      accessToken: ROTATED_ACCESS,
+      refreshToken: 'r2',
+    });
+  });
+
+  it('requests the named lock and runs the grant while holding it', async () => {
+    const locks = installWebLocks();
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    let heldDuringGrant: boolean | undefined;
+    const mutate = vi.fn().mockImplementation(() => {
+      heldDuringGrant = locks.isHeld();
+      return grantResult();
+    });
+    const coordinator = makeCoordinator(tokenStore, mutate);
+
+    coordinator.recoverForOperation(tokenStore.identityGeneration()).subscribe();
+    await flush();
+
+    expect(locks.request).toHaveBeenCalledWith(REFRESH_LOCK_NAME, expect.any(Function));
+    expect(heldDuringGrant).toBe(true);
+  });
+
+  it('re-reads storage INSIDE the lock: a rotation that lands while waiting for the lock is adopted', async () => {
+    const locks = installWebLocks();
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    const mutate = vi.fn();
+    const coordinator = makeCoordinator(tokenStore, mutate);
+
+    // A sibling tab holds the lock (it is mid-refresh) when this tab asks for it.
+    let finishSiblingRefresh!: () => void;
+    void locks.request(
+      REFRESH_LOCK_NAME,
+      () =>
+        new Promise<void>((resolve) => {
+          finishSiblingRefresh = resolve;
+        }),
+    );
+
+    let outcome: string | undefined;
+    coordinator
+      .recoverForOperation(tokenStore.identityGeneration())
+      .subscribe((r) => (outcome = r));
+    await flush();
+    expect(outcome).toBeUndefined();
+
+    // The sibling persists its rotated pair and releases the lock.
+    writeStored({ accessToken: ROTATED_ACCESS, refreshToken: 'r2' });
+    finishSiblingRefresh();
+    await flush();
+
+    expect(mutate).not.toHaveBeenCalled();
+    expect(outcome).toBe('retry');
+    expect(tokenStore.refreshToken()).toBe('r2');
+  });
+  it('adopted same-identity pair whose access token is EXPIRED: one grant with the STORED refresh token, result persisted, retry', async () => {
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+    const mutate = vi.fn().mockReturnValue(grantResult());
+    const coordinator = makeCoordinator(tokenStore, mutate);
+
+    // A sibling rotated r1 -> r2, but its access token already expired as well.
+    writeStored({ accessToken: jwt({ sub: 'actor-1', jti: 'sib' }, -30), refreshToken: 'r2' });
+
+    let outcome: string | undefined;
+    coordinator
+      .recoverForOperation(tokenStore.identityGeneration())
+      .subscribe((r) => (outcome = r));
+    await flush();
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0].variables.payload.refreshToken).toBe('r2');
+    expect(outcome).toBe('retry');
+    expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual({
+      accessToken: ROTATED_ACCESS,
+      refreshToken: 'r2',
+    });
+  });
+
+  describe.each([
+    [
+      'an impersonation started by a sibling tab',
+      { accessToken: jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 3600) },
+    ],
+    [
+      'a different user signed in on a sibling tab',
+      { accessToken: jwt({ sub: 'other-user' }, 3600), refreshToken: 'o1' },
+    ],
+    [
+      'the same account under a different actor (sub matches, act.sub differs)',
+      { accessToken: jwt({ sub: 'actor-1', act: { sub: 'other-actor' } }, 3600) },
+    ],
+  ])('stored credential of another identity: %s', (_label, storedPair) => {
+    const ORIGIN = {
+      accessToken: jwt({ sub: 'actor-1', jti: 'origin' }, 3600),
+      refreshToken: 'op1',
+    };
+
+    async function run(via: 'operation' | 'guard') {
+      const tokenStore = new TokenStore();
+      tokenStore.setCredentials({ accessToken: EXPIRED_ACCESS, refreshToken: 'r1' });
+      const mutate = vi.fn();
+      const coordinator = makeCoordinator(tokenStore, mutate);
+      const clear = vi.spyOn(tokenStore, 'clear');
+      localStorage.setItem('credentials', btoa(JSON.stringify(storedPair)));
+      localStorage.setItem('originCredentials', btoa(JSON.stringify(ORIGIN)));
+
+      let result: unknown;
+      const result$: Observable<unknown> =
+        via === 'operation'
+          ? coordinator.recoverForOperation(tokenStore.identityGeneration())
+          : coordinator.recoverForGuard();
+      result$.subscribe((r) => (result = r));
+      await flush();
+      return { mutate, clear, result, tokenStore };
+    }
+
+    it.each(['operation', 'guard'] as const)(
+      'reloads the tab and neither refreshes, signs out nor clears (%s path)',
+      async (via) => {
+        const { mutate, clear, result } = await run(via);
+
+        expect(reload).toHaveBeenCalledTimes(1);
+        expect(mutate).not.toHaveBeenCalled();
+        expect(clear).not.toHaveBeenCalled();
+        expect(toastInfo).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+        expect(result).toBe(via === 'operation' ? 'terminate' : false);
+        expect(JSON.parse(atob(localStorage.getItem('originCredentials') as string))).toEqual(
+          ORIGIN,
+        );
+        expect(JSON.parse(atob(localStorage.getItem('credentials') as string))).toEqual(storedPair);
+      },
+    );
+  });
+});
+
+describe('SessionRecoveryCoordinatorService — terminal sign-out during an impersonation', () => {
+  it('revokes the impersonation access token as an access token AND the operator refresh token', async () => {
+    const OPERATOR_ACCESS = jwt({ sub: 'actor-1' }, 3600);
+    const IMPERSONATION = jwt({ sub: 'target-1', act: { sub: 'actor-1' } }, 900);
+    const tokenStore = new TokenStore();
+    tokenStore.setCredentials({ accessToken: OPERATOR_ACCESS, refreshToken: 'operator-refresh' });
+    tokenStore.beginImpersonation({ accessToken: IMPERSONATION });
+    const mutate = vi.fn().mockReturnValue(
+      new Observable((obs) => {
+        obs.next({ data: { oAuthRevokeToken: true } });
+        obs.complete();
+      }),
+    );
+    const injector = Injector.create({
+      providers: [
+        { provide: TokenStore, useValue: tokenStore },
+        { provide: Apollo, useValue: { mutate } },
+        { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
+        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+        { provide: CurrentAccountService, useValue: { load: vi.fn() } },
+        { provide: DOCUMENT, useValue: document },
+        SessionRecoveryCoordinatorService,
+      ],
+    });
+
+    injector.get(SessionRecoveryCoordinatorService).terminate().subscribe();
+    await flush();
+
+    const payloads = mutate.mock.calls.map(([options]) => options.variables.payload);
+    expect(payloads).toContainEqual({ token: IMPERSONATION, tokenTypeHint: 'access_token' });
+    expect(payloads).toContainEqual({ token: 'operator-refresh' });
+    expect(tokenStore.authenticated()).toBe(false);
   });
 });

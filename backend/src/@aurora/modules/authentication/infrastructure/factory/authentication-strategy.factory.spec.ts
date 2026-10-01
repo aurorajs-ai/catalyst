@@ -9,7 +9,8 @@ import { generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ACCOUNT_LOADER } from '../../domain/ports/index.js';
+import { ACCESS_TOKEN_STATE_READER, ACCOUNT_LOADER } from '../../domain/ports/index.js';
+import { AccessTokenLivenessService } from '../strategies/access-token-liveness.service.js';
 import { JwtSignerAdapter } from '../strategies/local-provider/jwt-signer.adapter.js';
 import { LocalProviderAdapter } from '../strategies/local-provider/local-provider.adapter.js';
 import { authenticationStrategyProvider } from './authentication-strategy.factory.js';
@@ -42,9 +43,9 @@ describe('JwtSignerAdapter — none mode', () => {
   });
 
   it('signAccess throws a clear "disabled" error in none mode', async () => {
-    await expect(adapter.signAccess({ aci: 'test-id' })).rejects.toThrow(
-      /token issuance disabled.*OAUTH_STRATEGY=none/i,
-    );
+    await expect(
+      adapter.signAccess({ sub: 'test-id', jti: 'token-id', clientId: 'HUB' }),
+    ).rejects.toThrow(/token issuance disabled.*OAUTH_STRATEGY=none/i);
   });
 
   it('signRefresh throws a clear "disabled" error in none mode', async () => {
@@ -93,7 +94,7 @@ describe('JwtSignerAdapter — local-provider mode', () => {
     }).compile();
 
     const adapter = module.get(JwtSignerAdapter);
-    const result = await adapter.signAccess({ aci: 'test-id' });
+    const result = await adapter.signAccess({ sub: 'test-id', jti: 'token-id', clientId: 'HUB' });
     expect(result.token).toBeDefined();
     expect(result.expiresAt).toBeInstanceOf(Date);
   });
@@ -117,9 +118,11 @@ describe('LocalProviderAdapter — none mode skips readFileSync', () => {
     const module = await Test.createTestingModule({
       providers: [
         LocalProviderAdapter,
+        AccessTokenLivenessService,
         { provide: ConfigService, useValue: configService },
         { provide: 'CACHE_MANAGER', useValue: {} },
         { provide: ACCOUNT_LOADER, useValue: {} },
+        { provide: ACCESS_TOKEN_STATE_READER, useValue: {} },
       ],
     }).compile();
 
@@ -150,9 +153,11 @@ describe('LocalProviderAdapter — aurora-hub mode skips readFileSync', () => {
     const module = await Test.createTestingModule({
       providers: [
         LocalProviderAdapter,
+        AccessTokenLivenessService,
         { provide: ConfigService, useValue: configService },
         { provide: 'CACHE_MANAGER', useValue: {} },
         { provide: ACCOUNT_LOADER, useValue: {} },
+        { provide: ACCESS_TOKEN_STATE_READER, useValue: {} },
       ],
     }).compile();
 

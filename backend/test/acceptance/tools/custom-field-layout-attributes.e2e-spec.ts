@@ -29,6 +29,10 @@ import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppModule } from '../../../src/app.module.js';
+import {
+  createAccessTokenFixture,
+  deleteAccessTokenFixtures,
+} from '../authentication/authentication-access-token.fixture.js';
 
 const RUN_KEY = randomUUID().slice(0, 8);
 const ACCOUNT_ID = randomUUID();
@@ -92,10 +96,11 @@ describe('tools custom-fields — layout attributes (e2e)', () => {
       )
     `);
 
-    token = (await jwtSigner.signAccess({ aci: ACCOUNT_ID })).token;
+    token = (await createAccessTokenFixture(db, jwtSigner, { accountId: ACCOUNT_ID })).token;
   }, 60_000);
 
   afterAll(async () => {
+    if (db) await deleteAccessTokenFixtures(db);
     const failures: string[] = [];
     if (db) {
       const statements = [

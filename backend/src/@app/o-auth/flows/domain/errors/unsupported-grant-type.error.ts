@@ -9,6 +9,10 @@ import { BadRequestException, HttpStatus } from '@nestjs/common';
  */
 export class UnsupportedGrantTypeError extends BadRequestException {
   constructor() {
-    super({ statusCode: HttpStatus.BAD_REQUEST, error: 'unsupported_grant_type' });
+    super({
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'unsupported_grant_type',
+      error_description: 'The grant type is not supported.',
+    });
   }
 }
