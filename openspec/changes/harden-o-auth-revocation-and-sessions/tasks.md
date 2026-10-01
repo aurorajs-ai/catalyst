@@ -79,7 +79,7 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 - [x] 8.1 RED: `iam-find-user-by-username-password.service.spec.ts` — exactly one `bcrypt.compare` (async, spied) on unknown/inactive/locked/wrong/right paths, dummy hash on the first three; `compareSync` never called; failure on unlocked user calls `recordFailure`; success resets non-zero counters; locked + correct password ⇒ `null`, counter untouched; verify it fails
 - [x] 8.2 GREEN: implement the service, `DUMMY_HASH` constant, env-read parameters (`OAUTH_LOGIN_MAX_ATTEMPTS`, `OAUTH_LOGIN_LOCK_SECONDS`); verify 8.1 passes
-- [x] 8.3 RED → GREEN: `IamDrizzleUserRepository.recordFailedLogin` / `resetFailedLogins` — single atomic statement, locks at N and resets the counter; implement; verify the repository spec passes
+- [x] 8.3 RED → GREEN: `IamDrizzleUserRepository.reserveLoginAttempt` / `resetFailedLogins` — one conditional statement reserves the attempt before the comparison (no row = locked), locks at N and resets the counter; implement; verify the repository spec passes
 - [x] 8.4 Add the new env vars (and `OAUTH_SESSION_RETENTION_DAYS`) to the backend env example and `backend/README.md` env table; verify `grep` finds each documented once
 
 ## 9. Frontend (standard claims, invalid_token)

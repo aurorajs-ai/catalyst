@@ -373,6 +373,20 @@ describe('OAuthCreateTokenRefreshService', () => {
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
     });
 
+    it('throws when the paired access row is already revoked (account-wide revocation mid-flight), rotating nothing', async () => {
+      accessTokenRepo.findById.mockResolvedValue({
+        id: ACCESS_TOKEN_ID,
+        clientId: PASSWORD_CLIENT_ID,
+        accountId: ACCOUNT_ID,
+        isRevoked: true,
+      });
+
+      await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);
+
+      expect(refreshTokenRepo.revokeIfActive).not.toHaveBeenCalled();
+      expectNothingIssued();
+    });
+
     it('throws when the account no longer loads (account deleted post-issuance)', async () => {
       accountLoader.loadById.mockResolvedValue(null);
       await expect(handler.main(buildInput())).rejects.toBeInstanceOf(InvalidGrantError);

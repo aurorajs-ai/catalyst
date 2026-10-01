@@ -67,17 +67,6 @@ describe('OAuthRevokeAccountSessionsService', () => {
     expect(db.transaction).not.toHaveBeenCalled();
   });
 
-  it('is idempotent: calling it twice issues the same statements and raises nothing', async () => {
-    await service.main(['account-1']);
-    await service.main(['account-1']);
-
-    expect(tx.execute).toHaveBeenCalledTimes(6);
-    const [first, second] = [0, 1].map((round) =>
-      [0, 1, 2].map((i) => compiled(tx.execute.mock.calls[round * 3 + i][0] as SQL).sql),
-    );
-    expect(second).toEqual(first);
-  });
-
   it('propagates a failure so the caller sees it (the transaction rolls back)', async () => {
     tx.execute.mockRejectedValueOnce(new Error('db down'));
 

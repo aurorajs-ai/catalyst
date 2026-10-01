@@ -23,6 +23,8 @@ const decodeHeader = (token: string): Record<string, unknown> =>
     unknown
   >;
 
+const inOneMinute = (): Date => new Date(Date.now() + 60_000);
+
 describe('JwtSignerAdapter', () => {
   let tempDir: string;
   let privateKeyPath: string;
@@ -289,8 +291,19 @@ describe('JwtSignerAdapter', () => {
   // same RS256 key pair. These tests verify the hub-session lifecycle methods.
 
   describe('signHubSession', () => {
+    it('signs exp from the given expiry, in whole seconds, ignoring OAUTH_SESSION_COOKIE_TTL', () => {
+      // The caller owns the session lifetime (it is also the row's expires_at): the signer must
+      // not recompute it from the env var.
+      const expiresAt = new Date(Date.now() + 5 * 3600_000 + 345);
+
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), expiresAt);
+
+      const decoded = verifier.verify<{ exp: number }>(token, { algorithms: ['RS256'] });
+      expect(decoded.exp).toBe(Math.floor(expiresAt.getTime() / 1000));
+    });
+
     it('returns a signed JWT string', () => {
-      const token = adapter.signHubSession(randomUUID(), randomUUID());
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), inOneMinute());
 
       expect(typeof token).toBe('string');
       expect(token.split('.')).toHaveLength(3); // RS256 JWT
@@ -300,7 +313,7 @@ describe('JwtSignerAdapter', () => {
       const sessionId = randomUUID();
       const accountId = randomUUID();
 
-      const token = adapter.signHubSession(sessionId, accountId);
+      const token = adapter.signHubSession(sessionId, accountId, inOneMinute());
 
       const decoded = verifier.verify<Record<string, unknown>>(token, { algorithms: ['RS256'] });
       expect(Object.keys(decoded).sort()).toEqual(['exp', 'iat', 'iss', 'jti', 'sub']);
@@ -311,7 +324,7 @@ describe('JwtSignerAdapter', () => {
     });
 
     it('sets header typ hub-session+jwt', () => {
-      const token = adapter.signHubSession(randomUUID(), randomUUID());
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), inOneMinute());
 
       const header = decodeHeader(token);
 
@@ -324,7 +337,7 @@ describe('JwtSignerAdapter', () => {
     it('returns { sessionId, accountId } for a valid hub session token', () => {
       const sessionId = randomUUID();
       const accountId = randomUUID();
-      const token = adapter.signHubSession(sessionId, accountId);
+      const token = adapter.signHubSession(sessionId, accountId, inOneMinute());
 
       expect(adapter.verifyHubSession(token)).toEqual({ sessionId, accountId });
     });
@@ -368,7 +381,7 @@ describe('JwtSignerAdapter', () => {
     });
 
     it('returns null for a signature-valid hub session token (typ is the discriminator)', () => {
-      const token = adapter.signHubSession(randomUUID(), randomUUID());
+      const token = adapter.signHubSession(randomUUID(), randomUUID(), inOneMinute());
 
       expect(adapter.verifyAccessToken(token)).toBeNull();
     });
@@ -426,10 +439,10 @@ describe('JwtSignerAdapter — aurora-hub mode', () => {
   });
 
   it('signHubSession refuses with TokenIssuanceDisabledError naming OAUTH_STRATEGY=aurora-hub', () => {
-    expect(() => adapter.signHubSession('session-id', 'test-id')).toThrow(
+    expect(() => adapter.signHubSession('session-id', 'test-id', inOneMinute())).toThrow(
       TokenIssuanceDisabledError,
     );
-    expect(() => adapter.signHubSession('session-id', 'test-id')).toThrow(
+    expect(() => adapter.signHubSession('session-id', 'test-id', inOneMinute())).toThrow(
       /token issuance disabled.*OAUTH_STRATEGY=aurora-hub/i,
     );
   });

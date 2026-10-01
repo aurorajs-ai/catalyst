@@ -16,10 +16,10 @@
 export interface IHubSessionManager {
   /**
    * Signs the hub_session JWT (RS256, header `typ: hub-session+jwt`) with `sub` = accountId and
-   * `jti` = the id of the `o_auth_session` row. TTL is configurable via OAUTH_SESSION_COOKIE_TTL
-   * env (default 28800 s = 8 h).
+   * `jti` = the id of the `o_auth_session` row. `exp` is `expiresAt` in whole seconds: the caller
+   * owns the session lifetime (it is the row's `expires_at` too), the signer never recomputes it.
    */
-  signHubSession(sessionId: string, accountId: string): string;
+  signHubSession(sessionId: string, accountId: string, expiresAt: Date): string;
 
   /**
    * Verifies a hub_session JWT and returns its session row id and account id, or null when

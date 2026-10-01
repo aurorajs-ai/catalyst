@@ -71,11 +71,13 @@ export class OAuthCreateTokenRefreshService {
       throw new InvalidGrantError();
     }
 
-    // 3. Verify the linked access token row exists.
+    // 3. Verify the linked access token row exists and is still live: account-wide revocation
+    // revokes access rows and refresh rows in two statements, so a live refresh row can briefly
+    // point at an access row that is already revoked.
     const accessRow: OAuthAccessToken | null = await this.accessTokenRepo.findById(
       refreshRow.accessTokenId,
     );
-    if (!accessRow) throw new InvalidGrantError();
+    if (!accessRow || accessRow.isRevoked) throw new InvalidGrantError();
 
     // 4. Binding check (RFC 6749 §10.4): confirm the issuing client belongs to the
     // authenticated application. The application was loaded with `clients` eager-loaded

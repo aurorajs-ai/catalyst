@@ -29,6 +29,7 @@ const ALLOWED_ORIGIN = 'https://app.example.com';
 const ACCOUNT_ID = 'account-uuid';
 const TOKEN_ID = 'jti-uuid';
 const SESSION_ID = 'session-row-uuid';
+const SESSION_EXPIRES_AT = new Date('2030-01-01T08:00:00.000Z');
 
 describe('OAuthSessionController', () => {
   let controller: OAuthSessionController;
@@ -65,7 +66,9 @@ describe('OAuthSessionController', () => {
         .fn()
         .mockReturnValue({ jti: TOKEN_ID, accountId: ACCOUNT_ID, actorId: null }),
       isAccessTokenLive: vi.fn().mockResolvedValue(true),
-      createSession: vi.fn().mockResolvedValue(SESSION_ID),
+      createSession: vi
+        .fn()
+        .mockResolvedValue({ sessionId: SESSION_ID, expiresAt: SESSION_EXPIRES_AT }),
       createSessionCookie: vi.fn(),
     };
     const configService = {
@@ -125,6 +128,7 @@ describe('OAuthSessionController', () => {
       res,
       SESSION_ID,
       ACCOUNT_ID,
+      SESSION_EXPIRES_AT,
     );
   });
 
@@ -183,6 +187,10 @@ describe('OAuthSessionController', () => {
   });
 
   describe('token requirements', () => {
+    // One fixed text for every cause (unverifiable, impersonation, revoked row): it must not
+    // reveal which token state failed.
+    const INVALID_TOKEN_DESCRIPTION = 'The access token is missing or invalid.';
+
     it('rejects an impersonation token (carries act) with 401 invalid_token, no row, no cookie', async () => {
       mockSessionService.verifyAccessToken.mockReturnValue({
         jti: TOKEN_ID,
@@ -198,7 +206,11 @@ describe('OAuthSessionController', () => {
           makeRes() as unknown as Response,
         ),
       ).rejects.toMatchObject({
-        response: expect.objectContaining({ error: 'invalid_token', statusCode: 401 }),
+        response: expect.objectContaining({
+          error: 'invalid_token',
+          statusCode: 401,
+          error_description: INVALID_TOKEN_DESCRIPTION,
+        }),
       });
 
       expect(mockSessionService.createSession).not.toHaveBeenCalled();
@@ -217,7 +229,11 @@ describe('OAuthSessionController', () => {
 
       await expect(attempt).rejects.toBeInstanceOf(UnauthorizedException);
       await expect(attempt).rejects.toMatchObject({
-        response: expect.objectContaining({ error: 'invalid_token', statusCode: 401 }),
+        response: expect.objectContaining({
+          error: 'invalid_token',
+          statusCode: 401,
+          error_description: INVALID_TOKEN_DESCRIPTION,
+        }),
       });
       expect(mockSessionService.createSession).not.toHaveBeenCalled();
       expect(mockSessionService.createSessionCookie).not.toHaveBeenCalled();
@@ -234,7 +250,11 @@ describe('OAuthSessionController', () => {
           makeRes() as unknown as Response,
         ),
       ).rejects.toMatchObject({
-        response: expect.objectContaining({ error: 'invalid_token', statusCode: 401 }),
+        response: expect.objectContaining({
+          error: 'invalid_token',
+          statusCode: 401,
+          error_description: INVALID_TOKEN_DESCRIPTION,
+        }),
       });
       expect(mockSessionService.isAccessTokenLive).not.toHaveBeenCalled();
     });
@@ -248,7 +268,11 @@ describe('OAuthSessionController', () => {
           makeRes() as unknown as Response,
         ),
       ).rejects.toMatchObject({
-        response: expect.objectContaining({ error: 'missing_token', statusCode: 401 }),
+        response: expect.objectContaining({
+          error: 'missing_token',
+          statusCode: 401,
+          error_description: 'The access token is missing.',
+        }),
       });
     });
   });
