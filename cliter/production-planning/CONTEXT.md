@@ -115,7 +115,7 @@ Catálogo completo con casos exhaustivos, diagramas de cascada e implementación
 - **iam/account**: operario asignado a un `position` (pivot `account-production-order-position`,
   M2M) y operario que ejecuta un `event` (`accountId`, many-to-one). Consumido vía port en
   `@bridges/iam/` (HR-BRIDGES-001), nunca `@app/production-planning → @app/iam` directo.
-- **tools/key-value**: config runtime `PRODUCTION_PLANNING_OPERATOR_ROLE_ID` (rol IAM cuyos
+- **tools/key-value**: config runtime `productionPlanning.operatorAccount.roleId` (rol IAM cuyos
   miembros aparecen en `get-operator-accounts`), vía `@bridges/tools/key-value/` (reutiliza los
   ports establecidos por `business-partner-portal`).
 - **@aurora/modules/authentication**: verificación JWT RS256 del socket del gateway
