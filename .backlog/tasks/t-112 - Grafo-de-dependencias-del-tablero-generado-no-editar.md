@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 06:43'
+updated_date: '2026-10-01 06:58'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,8 +27,6 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-134 [To Do] - Construir el motor de reglas genérico con registro por contexto
-  T-141 [To Do] - Adoptar la máquina de estados en la factura de compra con la configuración inicial del PRD
   T-149 [To Do] - Subir facturas a mano con arrastre múltiple indicando la sociedad
   T-150 [To Do] - Crear el puerto de lectura de buzón con el adaptador de Microsoft 365
   T-155 [To Do] - Crear el visor de PDF e imagen con miniaturas y paginación
@@ -41,20 +39,23 @@ LISTAS — sin dependencias abiertas
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-176 [In Progress] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
   T-178 [To Do] - Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo encrypted
+  T-224 [In Progress] - Mover la máquina de estados de tools a un contexto nuevo automation
 EN ESPERA
+  T-134 [To Do] - Construir el motor de reglas genérico con registro por contexto  espera a: T-224
+  T-141 [To Do] - Adoptar la máquina de estados en la factura de compra con la configuración inicial del PRD  espera a: T-224
+  T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
+  T-157 [To Do] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal  espera a: T-156, T-171
+  T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
+  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
+  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175
+  T-225 [To Do] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca  espera a: T-176
   T-136 [To Do] - Añadir la condición proveedor pertenece a la sociedad de la factura  espera a: T-134
   T-137 [To Do] - Añadir la acción de retención temporal con liberación automática y manual  espera a: T-134, T-141
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo  espera a: T-134
   T-139 [To Do] - Construir el panel de administración visual del motor de reglas  espera a: T-134
   T-144 [To Do] - Crear el registro de trazabilidad de la factura  espera a: T-141
   T-146 [To Do] - Extraer y clasificar cada documento recibido con un job de cola  espera a: T-141
-  T-151 [To Do] - Ingerir las facturas del buzón de cada sociedad con un proceso programado  espera a: T-150
   T-153 [To Do] - Convertir el listado de facturas en la cola de revisión  espera a: T-141
-  T-157 [To Do] - Proyectar los proveedores de SAP y su asignación a sociedades en el portal  espera a: T-156, T-171
-  T-162 [To Do] - Endurecer y optimizar el portal para el volumen real  espera a: T-161
-  T-165 [To Do] - Adoptar los campos personalizados en la cabecera y la línea de factura  espera a: T-164
-  T-220 [To Do] - Autenticación en dos factores (2FA TOTP) para los usuarios del IAM  espera a: T-175
-  T-225 [To Do] - Crear una aplicación limpia con catalyst new que aprovisiona IAM, migra desde cero y arranca  espera a: T-176
   T-147 [To Do] - Volcar la extracción a la factura estructurada y emitir el evento factura extraída  espera a: T-146
   T-152 [To Do] - Configurar campos personalizados de extracción desde el portal  espera a: T-146
   T-159 [To Do] - Enviar las facturas listas a SAP por la API de BTP y registrar el acuse  espera a: T-141, T-144, T-158
