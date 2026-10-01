@@ -17,11 +17,7 @@ export {
   queryPaginate,
 } from './fetchers';
 export type { FetchVariables, FindByIdVariables } from './fetchers';
-export {
-  extractGraphqlErrorTranslations,
-  getOAuthErrorCode,
-  isGraphqlErrorWithCode,
-} from './graphql';
+export { extractGraphqlErrorTranslations, getOAuthErrorCode } from './graphql';
 export type {
   GraphQLErrorHandler,
   GraphQLOriginalError,
