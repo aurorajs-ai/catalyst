@@ -160,7 +160,11 @@ export class AuthenticationAuroraAdapterService extends AuthenticationService {
     // (security finding F7 / C10). `endImpersonation()` is a silent no-op with an empty stash, so a
     // hardcoded `true` made every caller announce a return to the operator's own session while the
     // active credential was still the impersonation token and the indicator was still visible.
-    if (!this.tokenStore.hasStashedSession()) return of(false);
+    // Both conditions are required: a stale stash behind the operator's OWN (non-`act`) token must
+    // neither revoke that live token nor restore the stale stash over it.
+    if (!this.tokenStore.isImpersonating() || !this.tokenStore.hasStashedSession()) {
+      return of(false);
+    }
 
     // The impersonation token has no refresh token, so it is revoked as an ACCESS token (RFC 7009)
     // BEFORE the swap reads it away. Fired, never awaited: the rollback is a local credential swap
