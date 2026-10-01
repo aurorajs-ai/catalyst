@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 10:08'
+updated_date: '2026-10-01 10:12'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -40,7 +40,7 @@ LISTAS — sin dependencias abiertas
   T-171 [To Do] - Generar y conectar el módulo de direcciones del proveedor
   T-175 [To Do] - Revisar las 18 APIs adicionales sin implementar: implementar o retirar del YAML
   T-176 [In Progress] - El andamiaje de catalyst new debe compilar, y el CI debe comprobarlo
-  T-178 [To Do] - Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo encrypted
+  T-178 [In Progress] - Publicar en SchemaStore la versión 2.0 de aurora-json-schema con el tipo encrypted
   T-226 [To Do] - Quitar splitting: false del target de tests cuando angular-cli corrija los chunks compartidos
   T-227 [In Progress] - Revisión de seguridad de o-auth: revocación, rotación atómica y sesiones
 EN ESPERA
