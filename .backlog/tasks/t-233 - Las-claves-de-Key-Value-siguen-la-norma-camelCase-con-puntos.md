@@ -1,9 +1,10 @@
 ---
 id: T-233
 title: Las claves de Key-Value siguen la norma camelCase con puntos
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-10-01 12:17'
+updated_date: '2026-10-01 12:21'
 labels:
   - 'tier:medium'
   - 'lane:frontier'
