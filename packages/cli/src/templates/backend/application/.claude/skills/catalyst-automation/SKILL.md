@@ -117,8 +117,16 @@ color, `categoryCode`, `isInitial`) or `null`.
   initial state can be neither unflagged nor deleted; marking another state initial moves the flag.
 - Clients cannot create or delete machines or categories, and history exposes no write operation.
   Their YAML keeps the application create service (the registrar uses it) and excludes `create`
-  from the `api` and `ui` layers with `excludedOperations: - operation: create, layers: [api, ui]`,
-  so the generator emits no public create endpoint, `/new` route, "new" button or create mutation.
+  from the `api` and `ui` layers, so the generator emits no public create endpoint, `/new` route,
+  "new" button or create mutation:
+
+  ```yaml
+  excludedOperations:
+    - operation: create
+      layers:
+        - api
+        - ui
+  ```
 - A state that appears in history cannot be deleted (foreign key); retire it by removing its
   incoming transitions.
 - The `automation` BC is stripped from `catalyst new` scaffolds, like `tools`, and is not offered by
