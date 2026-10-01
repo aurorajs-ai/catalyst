@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuthGuard } from '@nestjs/passport';
 import { Observable } from 'rxjs';
 import { createAnonymousAccount } from '../../domain/anonymous-account.js';
+import { InvalidTokenError } from '../../domain/errors/index.js';
 import { resolveAuthenticationMode } from '../../domain/resolve-authentication-mode.js';
 
 @Injectable()
@@ -35,17 +36,43 @@ export class AuthenticationJwtGuard extends AuthGuard('jwt') {
     return Api.getRequestFromExecutionContext(context);
   }
 
-  // Account returned by jwt.strategy in validate method (JwtStrategy).
-  // NOT weakened: passport rejection path is identical to before for JWT modes.
-  handleRequest<AccountResponse>(err: unknown, user: AccountResponse): AccountResponse {
+  /**
+   * Single place that renders a bearer rejection (RFC 6750 §3): 401, body
+   * `{ statusCode, error: 'invalid_token', error_description }`, plus `WWW-Authenticate` on HTTP
+   * responses. `InvalidTokenError` comes from the strategy (`validate`); a passport-level failure
+   * (expired, bad signature, no token) arrives in `info`. Any other `err` is an infrastructure
+   * failure and surfaces as such, not as a 401.
+   * Not weakened by `none` mode, which never reaches this method.
+   */
+  handleRequest<AccountResponse>(
+    err: unknown,
+    user: AccountResponse,
+    info: unknown,
+    context: ExecutionContext,
+  ): AccountResponse {
+    if (err && !(err instanceof InvalidTokenError)) {
+      throw err;
+    }
     if (err || !user) {
-      throw (
-        err ||
-        new UnauthorizedException({
-          statusCode: 401,
-          message: 'OAuthAccessToken not allowed',
-        })
-      );
+      const description =
+        err instanceof InvalidTokenError
+          ? err.description
+          : info instanceof Error && info.message
+            ? info.message
+            : 'The access token is missing or invalid.';
+
+      if (context.getType() === 'http') {
+        context
+          .switchToHttp()
+          .getResponse<{ setHeader(name: string, value: string): void }>()
+          .setHeader('WWW-Authenticate', 'Bearer error="invalid_token"');
+      }
+
+      throw new UnauthorizedException({
+        statusCode: 401,
+        error: 'invalid_token',
+        error_description: description,
+      });
     }
     return user;
   }

@@ -47,6 +47,12 @@ export interface AuthenticatedAccount {
    * per-account cache (`jwt-account:${accountId}`), or every subsequent request for that account
    * — including the real user's own session — would be marked impersonated. */
   impersonatedBy: string | null;
+  /** The application code the presented token was issued for (its `aud`); `null` when the
+   * principal did not come from a presented token. Per-request like `impersonatedBy`: set ONLY on
+   * the per-request copy returned by the strategy, never on the cached account, because the cache
+   * is shared by every token of the account. Impersonation reads it to hand the new token the
+   * operator's own audience. */
+  audience: string | null;
 }
 
 export interface IAccountLoaderOptions {

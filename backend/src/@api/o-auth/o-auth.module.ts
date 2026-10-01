@@ -7,6 +7,7 @@ import { OAuthHandlers, OAuthRepositories, OAuthServices } from '@app/o-auth/ind
 import { TokenRetentionService } from '@app/o-auth/shared/index.js';
 import { AuthenticationModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { OAuthAccessTokenStateReaderAdapter } from '@bridges/o-auth/access-token/adapters/index.js';
 import { OAuthApplicationProvisionerAdapter } from '@bridges/o-auth/application/adapters/index.js';
 import { OAuthClientReaderAdapter } from '@bridges/o-auth/client/adapters/index.js';
 import { Module } from '@nestjs/common';
@@ -79,8 +80,13 @@ import { OAuthSessionApiControllers, OAuthSessionApiResolvers } from './session/
     TokenRetentionService,
     OAuthClientReaderAdapter,
     OAuthApplicationProvisionerAdapter,
+    OAuthAccessTokenStateReaderAdapter,
     ...OAuthSessionApiResolvers,
   ],
-  exports: [OAuthClientReaderAdapter, OAuthApplicationProvisionerAdapter],
+  exports: [
+    OAuthClientReaderAdapter,
+    OAuthApplicationProvisionerAdapter,
+    OAuthAccessTokenStateReaderAdapter,
+  ],
 })
 export class OAuthModule {}

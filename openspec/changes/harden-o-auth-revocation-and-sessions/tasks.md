@@ -22,16 +22,16 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 
 ## 3. Guard: per-request row check, RFC 6750 (AC #1, #3)
 
-- [ ] 3.1 Add port `access-token-state-reader.port.ts` + `.token.ts` in `@aurora/modules/authentication/domain/ports/` and re-export from its barrel; verify `tsc` passes
-- [ ] 3.2 RED: `local-provider.adapter.spec.ts` — rejects wrong `typ`, missing `sub`/`jti`, missing row, revoked row, expired row, row of another account, inactive account (cached or loaded); loads the row on every call even when the account is cached; `impersonatedBy` from `act.sub`, per-request `audience` from `aud`, neither written to the cache; verify it fails
-- [ ] 3.3 GREEN: implement in `local-provider.adapter.ts` (shared issuer; header read after passport verification); add `audience` to `AuthenticatedAccount`; verify 3.2 passes
-- [ ] 3.4 RED: `authentication-jwt.guard.spec.ts` — rejection is `{ statusCode: 401, error: 'invalid_token', error_description }` and sets `WWW-Authenticate: Bearer error="invalid_token"` on HTTP context (dual-context test); verify it fails
-- [ ] 3.5 GREEN: implement in `authentication-jwt.guard.ts`; verify 3.4 passes
-- [ ] 3.6 RED: `o-auth-access-token-state-reader.adapter.spec.ts` — maps the row to `{ accountId, isRevoked, expiresAt }`, `null` when absent, no caching; verify it fails
+- [x] 3.1 Add port `access-token-state-reader.port.ts` + `.token.ts` in `@aurora/modules/authentication/domain/ports/` and re-export from its barrel; verify `tsc` passes
+- [x] 3.2 RED: `local-provider.adapter.spec.ts` — rejects wrong `typ`, missing `sub`/`jti`, missing row, revoked row, expired row, row of another account, inactive account (cached or loaded); loads the row on every call even when the account is cached; `impersonatedBy` from `act.sub`, per-request `audience` from `aud`, neither written to the cache; verify it fails
+- [x] 3.3 GREEN: implement in `local-provider.adapter.ts` (shared issuer; header read after passport verification); add `audience` to `AuthenticatedAccount`; verify 3.2 passes
+- [x] 3.4 RED: `authentication-jwt.guard.spec.ts` — rejection is `{ statusCode: 401, error: 'invalid_token', error_description }` and sets `WWW-Authenticate: Bearer error="invalid_token"` on HTTP context (dual-context test); verify it fails
+- [x] 3.5 GREEN: implement in `authentication-jwt.guard.ts`; verify 3.4 passes
+- [x] 3.6 RED: `o-auth-access-token-state-reader.adapter.spec.ts` — maps the row to `{ accountId, isRevoked, expiresAt }`, `null` when absent, no caching; verify it fails
 - [ ] 3.7 GREEN: adapter at `@bridges/o-auth/access-token/adapters/` (+ `adapters/index.ts`), zero-leak registration in `o-auth.module.ts`, bridge `@bridges/providers/access-token-state-reader.bridge.ts`, provide/export in `bridges.module.ts`; verify 3.6 passes and the app boots (`app.e2e-spec.ts` DI probe)
-- [ ] 3.8 RED → GREEN: `aurora-hub-consumer.adapter.spec.ts` — shared issuer, `audience: OAUTH_APPLICATION_CODE`, rejects `typ` ≠ `at+jwt`, reads `sub`; implement; verify the spec passes
-- [ ] 3.9 RED: `aurora-hub-consumer.adapter.spec.ts` — the account cache key is derived from the token's `jti` (two tokens of the same account use two entries; same token within 5 min hits the cache without a hub call); a token whose entry has expired re-queries the hub and is rejected when the hub refuses it (revocation bound ≤ 5 min, design D12); verify it fails
-- [ ] 3.10 GREEN: add the `jti`-based key builder next to `buildJwtAccountCacheKey` and use it in `AuroraHubConsumerAdapter` only (the hub keeps the account-keyed cache and its invalidator); verify 3.9 passes and `authentication-cache-invalidator.adapter.spec.ts` stays green
+- [x] 3.8 RED → GREEN: `aurora-hub-consumer.adapter.spec.ts` — shared issuer, `audience: OAUTH_APPLICATION_CODE`, rejects `typ` ≠ `at+jwt`, reads `sub`; implement; verify the spec passes
+- [x] 3.9 RED: `aurora-hub-consumer.adapter.spec.ts` — the account cache key is derived from the token's `jti` (two tokens of the same account use two entries; same token within 5 min hits the cache without a hub call); a token whose entry has expired re-queries the hub and is rejected when the hub refuses it (revocation bound ≤ 5 min, design D12); verify it fails
+- [x] 3.10 GREEN: add the `jti`-based key builder next to `buildJwtAccountCacheKey` and use it in `AuroraHubConsumerAdapter` only (the hub keeps the account-keyed cache and its invalidator); verify 3.9 passes and `authentication-cache-invalidator.adapter.spec.ts` stays green
 
 ## 4. Grants: hash, family, atomic rotation, inactive account (AC #1, #2, #6)
 
