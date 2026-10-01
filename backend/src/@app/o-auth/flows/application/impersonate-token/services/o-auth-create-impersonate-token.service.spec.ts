@@ -20,6 +20,7 @@ import { OAuthCreateImpersonateTokenService } from './o-auth-create-impersonate-
 const TARGET_ID = 'target-0000-0000-0000-000000000001';
 const REQUESTER_ID = 'requester-000-0000-0000-00000000002';
 const CLIENT_ID = 'client-1111-1111-1111-111111111111';
+const AUDIENCE = 'HUB';
 
 const buildTargetAccount = (overrides: Record<string, unknown> = {}) => ({
   id: TARGET_ID,
@@ -36,6 +37,7 @@ const buildInput = (
   targetAccountId: TARGET_ID,
   requesterAccountId: REQUESTER_ID,
   requesterImpersonatedBy: null,
+  requesterAudience: AUDIENCE,
   ipAddress: '127.0.0.1',
   userAgent: 'jest/test',
   ...overrides,
@@ -97,28 +99,65 @@ describe('OAuthCreateImpersonateTokenService', () => {
     });
   });
 
-  it('signs ONE access token carrying act and relies on the signer for the impersonation TTL', async () => {
+  it('signs ONE access token carrying act and the operator audience, and relies on the signer for the impersonation TTL', async () => {
     await service.main(buildInput());
 
     expect(jwtSigner.signAccess).toHaveBeenCalledTimes(1);
     expect(jwtSigner.signAccess).toHaveBeenCalledWith({
-      aci: TARGET_ID,
-      act: { aci: REQUESTER_ID },
+      sub: TARGET_ID,
+      jti: expect.any(String),
+      clientId: AUDIENCE,
+      act: { sub: REQUESTER_ID },
     });
   });
 
-  it('persists an OAuthAccessToken row with the TARGET clientId', async () => {
+  it('inherits the operator audience: an impersonation has no client authentication of its own', async () => {
+    await service.main(buildInput({ requesterAudience: 'SATELLITE' }));
+
+    expect(jwtSigner.signAccess).toHaveBeenCalledWith(
+      expect.objectContaining({ clientId: 'SATELLITE' }),
+    );
+  });
+
+  it('persists an OAuthAccessToken row with the TARGET clientId and the signed jti as its id', async () => {
     await service.main(buildInput());
 
     expect(createAccessToken.main).toHaveBeenCalledTimes(1);
+    const signed = jwtSigner.signAccess.mock.calls[0][0] as { jti: string };
     expect(createAccessToken.main).toHaveBeenCalledWith(
       expect.objectContaining({
+        id: signed.jti,
         clientId: CLIENT_ID,
         accountId: TARGET_ID,
-        token: 'header.payload.signature',
         isRevoked: false,
       }),
     );
+  });
+
+  it('persists no access JWT value and no name on the row', async () => {
+    await service.main(buildInput());
+
+    const row = createAccessToken.main.mock.calls[0][0] as Record<string, unknown>;
+    expect(row).not.toHaveProperty('token');
+    expect(row).not.toHaveProperty('name');
+    expect(JSON.stringify(row)).not.toContain('header.payload.signature');
+  });
+
+  it('links the audit row to the access row it created', async () => {
+    await service.main(buildInput());
+
+    const row = createAccessToken.main.mock.calls[0][0] as { id: string };
+    expect(createCredential.main).toHaveBeenCalledWith(
+      expect.objectContaining({ accessTokenId: row.id }),
+    );
+  });
+
+  it('refuses when the requester principal carries no audience (it did not come from a token)', async () => {
+    await expect(service.main(buildInput({ requesterAudience: null }))).rejects.toBeInstanceOf(
+      ImpersonationUnavailableError,
+    );
+    expect(jwtSigner.signAccess).not.toHaveBeenCalled();
+    expect(createAccessToken.main).not.toHaveBeenCalled();
   });
 
   it('persists NO refresh token — no refresh-token service is even injected', async () => {

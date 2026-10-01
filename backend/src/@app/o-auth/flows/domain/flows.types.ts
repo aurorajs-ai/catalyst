@@ -201,6 +201,12 @@ export interface OAuthCreateImpersonateTokenInput {
    * impersonation chains (design D5, V2).
    */
   requesterImpersonatedBy: string | null;
+  /**
+   * The audience (`aud`) of the requester's own bearer token, taken from the authenticated
+   * principal. An impersonation has no client authentication, so the token it issues inherits this
+   * audience. `null` when the principal did not come from a token.
+   */
+  requesterAudience: string | null;
   ipAddress: string | null;
   userAgent: string | null;
 }

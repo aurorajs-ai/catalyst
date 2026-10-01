@@ -1,7 +1,4 @@
-import type {
-  OAuthCreateImpersonateTokenInput,
-  OAuthCreateImpersonateTokenResponse,
-} from '@app/o-auth/flows/index.js';
+import type { OAuthCreateImpersonateTokenInput } from '@app/o-auth/flows/index.js';
 import { OAuthCreateImpersonateTokenHandler } from '@app/o-auth/flows/index.js';
 import { Auth } from '@aurora/decorators/index.js';
 // Sub-barrel import, not the '@aurora/modules' root barrel: the root barrel evaluates
@@ -21,6 +18,13 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
+/** RFC 6749 §5.1 member names; the GraphQL twin keeps its camelCase fields. */
+export interface OAuthImpersonateTokenRestResponse {
+  access_token: string;
+  token_type: 'Bearer';
+  expires_in: number;
+}
+
 /**
  * REST endpoint `POST /api/o-auth/impersonate`. Pure transport layer:
  *   - `@Auth('oAuth.credential.impersonalize')` (class-level) enforces the JWT + permission gate
@@ -35,6 +39,7 @@ import type { Request } from 'express';
  *   - Resolves the requester from the authenticated principal (`@CurrentAccount()`), NEVER from
  *     the request body — the caller cannot claim to be someone else.
  *   - Extracts request metadata (ipAddress, userAgent) for the audit row.
+ *   - Maps the handler's camelCase result to the RFC 6749 §5.1 member names.
  *
  * ALL business logic — the three anti-escalation vetoes, the target checks, issuance, and the
  * audit write — lives in `OAuthCreateImpersonateTokenHandler` / its service. This controller
@@ -59,15 +64,21 @@ export class OAuthCreateImpersonateTokenController {
     @Body('targetAccountId', ParseUUIDPipe) targetAccountId: string,
     @Headers('user-agent') userAgent: string | undefined,
     @Req() req: Request,
-  ): Promise<OAuthCreateImpersonateTokenResponse> {
+  ): Promise<OAuthImpersonateTokenRestResponse> {
     const input: OAuthCreateImpersonateTokenInput = {
       targetAccountId,
       requesterAccountId: currentAccount.id,
       requesterImpersonatedBy: currentAccount.impersonatedBy,
+      requesterAudience: currentAccount.audience,
       ipAddress: req.ip ?? null,
       userAgent: userAgent ?? null,
     };
 
-    return this.handler.main(input);
+    const response = await this.handler.main(input);
+    return {
+      access_token: response.accessToken,
+      token_type: response.tokenType,
+      expires_in: response.expiresIn,
+    };
   }
 }
