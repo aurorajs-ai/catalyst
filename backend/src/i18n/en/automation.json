@@ -10,6 +10,10 @@
     "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition.",
     "stateMachineAutomaticTransitionNotFound": "No automatic transition from state \"{fromStateName}\" to state \"{toStateName}\" exists for \"{entityType}\".",
     "stateMachineManualTransitionNotFound": "No manual transition from state \"{fromStateName}\" to state \"{toStateName}\" exists for \"{entityType}\".",
-    "stateMachineTransitionStateForeign": "The state \"{stateId}\" does not belong to the machine of this transition."
+    "stateMachineTransitionStateForeign": "The state \"{stateId}\" does not belong to the machine of this transition.",
+    "rulesEngineConditionFieldForeign": "The field \"{fieldId}\" does not belong to the entity of this rule.",
+    "rulesEngineConditionValueRequired": "The operator \"{operatorCode}\" requires a value.",
+    "rulesEngineConditionValueForbidden": "The operator \"{operatorCode}\" takes no value.",
+    "rulesEngineActionTypeForeign": "The action type \"{actionTypeId}\" does not belong to the entity of this rule."
   }
 }

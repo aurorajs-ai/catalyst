@@ -25,13 +25,13 @@
 
 ## 4. Save-time guards (hand-written in generated handlers)
 
-- [ ] 4.1 Add `automation.error.rulesEngine*` keys (en + es) to `backend/src/i18n/{en,es}/automation.json` for every rejection in specs/rules-engine; verify both files parse and hold the same keys
-- [ ] 4.2 RED: specs for the condition create and update-by-id handlers — field of another entity rejected, missing value for a value operator rejected, value (including empty string handling) for a no-value operator rejected, valid condition delegated to the service; verify they fail
-- [ ] 4.3 GREEN: implement the condition guards (translated `BadRequestException`, `Obj.diffAtomic` delta kept); verify 4.2 passes
-- [ ] 4.4 RED: specs for the action create and update-by-id handlers — action type of another entity rejected, valid action delegated; verify they fail
-- [ ] 4.5 GREEN: implement the action guard; verify 4.4 passes
-- [ ] 4.6 RED: spec for the rule delete-by-id handler — deletes conditions and actions then the rule, all with the same transaction; verify it fails
-- [ ] 4.7 GREEN: implement the cascade in the rule delete-by-id handler; verify 4.6 passes
+- [x] 4.1 Add `automation.error.rulesEngine*` keys (en + es) to `backend/src/i18n/{en,es}/automation.json` for every rejection in specs/rules-engine; verify both files parse and hold the same keys
+- [x] 4.2 RED: specs for the condition create and update-by-id handlers — field of another entity rejected, missing value for a value operator rejected, value (including empty string handling) for a no-value operator rejected, valid condition delegated to the service; verify they fail
+- [x] 4.3 GREEN: implement the condition guards (translated `BadRequestException`, `Obj.diffAtomic` delta kept); verify 4.2 passes
+- [x] 4.4 RED: specs for the action create and update-by-id handlers — action type of another entity rejected, valid action delegated; verify they fail
+- [x] 4.5 GREEN: implement the action guard; verify 4.4 passes
+- [x] 4.6 RED: spec for the rule delete-by-id handler — deletes conditions and actions then the rule, all with the same transaction; verify it fails
+- [x] 4.7 GREEN: implement the cascade in the rule delete-by-id handler; verify 4.6 passes
 
 ## 5. Ports (`@bridges/automation/rules-engine/ports`)
 
