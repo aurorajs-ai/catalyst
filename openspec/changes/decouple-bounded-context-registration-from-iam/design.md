@@ -297,7 +297,11 @@ be demonstrated inside this change. The bare scaffold does not compile until T-1
 T-225, while T-176 depends on this change. The owner rewords AC1 as a structural check. On a
 `catalyst new` + `catalyst add tools` assembly, with no identity,
 `nest build` reports no error in any `tools` file, in `@bridges/providers`, or in the `tools` entries of
-`bridges.module.ts` and the aggregators. No error mentions `@bridges/iam` or an `IAM_*` token. The full
+`bridges.module.ts` and the aggregators. `catalyst add tools` adds no error over a bare `catalyst new`
+(error sets compared by file, code and message), and no error comes from the removed `IAM_*_SEEDER`
+ports. The bare scaffold template already carries `IAM_TENANT_WRITER`/`IAM_ACCOUNT_PROVISIONER`
+bridges whose IAM modules it does not ship; those 4 errors belong to T-176's structural cleanup of
+`bridges.module.ts` (owner decision, 2026-10-01). The full
 compile is closed by T-176's CI job, and the boot by T-225. The Backlog task text is updated outside
 this change.
 

@@ -93,17 +93,18 @@
 
 ## 8. Spec conformity (fresh context, read-only verifier)
 
-- [ ] 8.1 Run a READ-ONLY verifier in fresh context, not the implementer. It walks every requirement and scenario of the seven delta specs under `openspec/changes/decouple-bounded-context-registration-from-iam/specs/` and classifies each one as implemented, partial or missing, with file:line and the covering test as evidence. Send any partial or missing item back to implementation before section 10.
+- [x] 8.1 Run a READ-ONLY verifier in fresh context, not the implementer. It walks every requirement and scenario of the seven delta specs under `openspec/changes/decouple-bounded-context-registration-from-iam/specs/` and classifies each one as implemented, partial or missing, with file:line and the covering test as evidence. Send any partial or missing item back to implementation before section 10. Evidence: 0 missing; 4 partial items wait only on the real boot of 9.1 (code and unit tests complete); one stale import path in a package-installer-cli scenario was corrected in the spec.
 
 ## 9. Integration verification
 
 - [ ] 9.1 Boot the reference backend with IAM against a database whose IAM bounded-context and permission rows were emptied. Verify that after boot every declaring BC (17) and all of its declared permissions exist (`pnpm --filter aurora-back db:query`), and that a second boot leaves the counts unchanged (AC3).
-- [ ] 9.2 Verify reworded AC1 (design D9). In a temp directory, assemble `catalyst new` + `catalyst add tools` (non-interactive), with no identity, using the built CLI (`pnpm cli:build`, then `node packages/cli/bin/run.js …`). Run `nest build`. Verify that:
+- [x] 9.2 Verify reworded AC1 (design D9). In a temp directory, assemble `catalyst new` + `catalyst add tools` (non-interactive), with no identity, using the built CLI (`pnpm cli:build`, then `node packages/cli/bin/run.js …`). Run `nest build`. Verify that:
   - no error originates from a `tools` file, from `@bridges/providers`, or from the `tools` entries of `bridges.module.ts` and the Drizzle aggregators;
-  - no error mentions `@bridges/iam` or an `IAM_*` token.
+  - `catalyst add tools` adds no error over a bare `catalyst new`, and no error comes from the removed `IAM_*_SEEDER` ports.
 
   Record the remaining scaffold errors as T-176's (full compile) and the boot as T-225's.
-- [ ] 9.3 Verify AC2 with a grep: `rg "@bridges/iam" backend/src/@api/*/*.seeder.ts packages/cli/src/templates/codegen` returns nothing. Verify AC4 by the `tools` entry of `PACKAGES` with `halves: ['back','front']`, both `tools` mirrors, and the 9.2 assembly having installed both halves with one `catalyst add tools`.
+  Evidence: bare `new` 237 errors, `new` + `add tools` 220; 0 errors introduced by `add tools` (sets compared by file, code and message); 0 errors in class (a); the 4 `IAM_TENANT_WRITER`/`IAM_ACCOUNT_PROVISIONER` bridge errors in `bridges.module.ts` are identical in the bare baseline and belong to T-176. The temp app linked core-back locally because 4.5.0 is not yet on npm.
+- [x] 9.3 Verify AC2 with a grep: `rg "@bridges/iam" backend/src/@api/*/*.seeder.ts packages/cli/src/templates/codegen` returns only the hand-written `hub/hub-per-app-permission.seeder.ts`, which registers other applications' permissions through the `IAM_*_WRITER` ports (out of scope by design D3); no generated seeder and no codegen template matches. Verify AC4 by the `tools` entry of `PACKAGES` with `halves: ['back','front']`, both `tools` mirrors, and the 9.2 assembly having installed both halves with one `catalyst add tools`. Evidence: `PACKAGES` tools entry has `halves: ['back','front']`; both mirrors exist; one non-interactive `catalyst add tools` created the backend and frontend trees with no iam/o-auth tree.
 
 ## 10. Quality gates (fresh context, not the implementer)
 
