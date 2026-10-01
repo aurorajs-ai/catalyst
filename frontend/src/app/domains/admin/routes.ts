@@ -83,6 +83,11 @@ export default [
         path: 'fiscal',
         loadChildren: () => import('./apps/fiscal/fiscal.routes').then((m) => m.fiscalRoutes),
       },
+      {
+        path: 'automation',
+        loadChildren: () =>
+          import('./apps/automation/automation.routes').then((m) => m.automationRoutes),
+      },
     ],
   },
 ] satisfies Routes;

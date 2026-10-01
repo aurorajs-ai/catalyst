@@ -1,0 +1,397 @@
+{
+  "files": [
+    {
+      "integrity": "sha1:364ac5cccce9b665082cf4228e36ad198d47ce21",
+      "path": "backend/src/@app/automation/automation.seed.ts"
+    },
+    {
+      "integrity": "sha1:e649659977a2c14554b3261df234666928fe26fc",
+      "path": "backend/src/@app/automation/state-machine-transition/application/create/automation-create-state-machine-transition.handler.ts"
+    },
+    {
+      "integrity": "sha1:fb50cef24d8a94fd2cf61e8f9c0c1b47ca546e09",
+      "path": "backend/src/@app/automation/state-machine-transition/application/create/automation-create-state-machine-transition.service.ts"
+    },
+    {
+      "integrity": "sha1:0c40b3bf4300d1697bb92ab7db122b955d4e4b58",
+      "path": "backend/src/@app/automation/state-machine-transition/application/delete/automation-delete-state-machine-transition-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:993e496b4a25983e4d62770f920b9cdfe94bbafd",
+      "path": "backend/src/@app/automation/state-machine-transition/application/delete/automation-delete-state-machine-transition-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:f41c91c4d5dfc06dec0478522d042c0c985e51a7",
+      "path": "backend/src/@app/automation/state-machine-transition/application/find/automation-find-state-machine-transition-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:75e96010c285c662871a2b7932b123c89438b554",
+      "path": "backend/src/@app/automation/state-machine-transition/application/find/automation-find-state-machine-transition-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:5934082eb0deb5f6072f6c4fd9ec2d9f9fbc083a",
+      "path": "backend/src/@app/automation/state-machine-transition/application/find/automation-find-state-machine-transition.handler.ts"
+    },
+    {
+      "integrity": "sha1:3d846137cdccc3c8e6ae42b17a58c78ffa3f8f20",
+      "path": "backend/src/@app/automation/state-machine-transition/application/find/automation-find-state-machine-transition.service.ts"
+    },
+    {
+      "integrity": "sha1:2db5f7492c6335710d8b3cc30748e7a65af643d9",
+      "path": "backend/src/@app/automation/state-machine-transition/application/get/automation-get-state-machine-transitions.handler.ts"
+    },
+    {
+      "integrity": "sha1:4a737c21df632af767dd9faf15ceb05a24dec999",
+      "path": "backend/src/@app/automation/state-machine-transition/application/get/automation-get-state-machine-transitions.service.ts"
+    },
+    {
+      "integrity": "sha1:f923640ba26d57a1db7fd0cf3f69c1b3450a821e",
+      "path": "backend/src/@app/automation/state-machine-transition/application/paginate/automation-paginate-state-machine-transitions.handler.ts"
+    },
+    {
+      "integrity": "sha1:3ea309ae7ccf7202b593416c273681c94010f8f3",
+      "path": "backend/src/@app/automation/state-machine-transition/application/paginate/automation-paginate-state-machine-transitions.service.ts"
+    },
+    {
+      "integrity": "sha1:47503292add05f3c4c88f2cff630a0af63286eb7",
+      "path": "backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:c8777c08ae292b1c5e8edaf16eb1fb7e69d29944",
+      "path": "backend/src/@app/automation/state-machine-transition/application/update/automation-update-state-machine-transition-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:86504038a3cca29c4df1bcd1e2235818e2686850",
+      "path": "backend/src/@app/automation/state-machine-transition/domain/automation-state-machine-transition.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:9094f70376de505511e0cf4d6be7b40775d176bf",
+      "path": "backend/src/@app/automation/state-machine-transition/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:972b143281b985ba7e150c2e361793297d2aaeea",
+      "path": "backend/src/@app/automation/state-machine-transition/index.ts"
+    },
+    {
+      "integrity": "sha1:dac41b85bf7d9895bcaa53409fa7bc30f7128cd2",
+      "path": "backend/src/@app/automation/state-machine-transition/infrastructure/drizzle/automation-drizzle-state-machine-transition.repository.ts"
+    },
+    {
+      "integrity": "sha1:9d250c83b68e11e06201196d1318db6abc5c6025",
+      "path": "backend/src/@app/automation/state-machine-transition/infrastructure/drizzle/automation-drizzle-state-machine-transition.schema.ts"
+    },
+    {
+      "integrity": "sha1:97482fc050ea01a835516d31b37c22879fd13001",
+      "path": "backend/src/@app/automation/index.ts"
+    },
+    {
+      "integrity": "sha1:34bf9680eb5f692bd3d3f75d367e208c8046e01e",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/create/automation-create-state-machine-transition-role.handler.ts"
+    },
+    {
+      "integrity": "sha1:59ca3070fa8ecc51fa56a46906be762ee83b00f8",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/create/automation-create-state-machine-transition-role.service.ts"
+    },
+    {
+      "integrity": "sha1:fb4df70726f8d6d2d29514e012e71de0c8c7af4f",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/create/automation-create-state-machine-transition-roles.handler.ts"
+    },
+    {
+      "integrity": "sha1:b8529a1c2bf555448a92f282080a4fd45a218fe2",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/create/automation-create-state-machine-transition-roles.service.ts"
+    },
+    {
+      "integrity": "sha1:3241a65ab9efcb346b3fd0a383e91799f4c3ed64",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/delete/automation-delete-state-machine-transition-role-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:4afd154294d4309a2483f2868f86d595ac7a9262",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/delete/automation-delete-state-machine-transition-role-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:ad6bb42e27240c0c5b1d4f125daf02fed95e87ec",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/delete/automation-delete-state-machine-transition-roles.handler.ts"
+    },
+    {
+      "integrity": "sha1:6c5f2ce530c615879252cf754138fb3dd907ae10",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/delete/automation-delete-state-machine-transition-roles.service.ts"
+    },
+    {
+      "integrity": "sha1:7c59e4df0fdb1b15c08404aff750a0eaa4755144",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/find/automation-find-state-machine-transition-role-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:331b214a0f6c1c7f5de7ed6b9f4d4d8998bdd63e",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/find/automation-find-state-machine-transition-role-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:18ddeac1aa08a8237232a33600c31bd3c96ebb4a",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/find/automation-find-state-machine-transition-role.handler.ts"
+    },
+    {
+      "integrity": "sha1:afa2558cf385a3338561bec13a0d2f272453625c",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/find/automation-find-state-machine-transition-role.service.ts"
+    },
+    {
+      "integrity": "sha1:079ce014833c3d89a9bd992f92431f4ed6214317",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/get/automation-get-state-machine-transition-roles.handler.ts"
+    },
+    {
+      "integrity": "sha1:3117ca650c31e3fee1c10a4f103e5ff82b0909ce",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/get/automation-get-state-machine-transition-roles.service.ts"
+    },
+    {
+      "integrity": "sha1:2986f555da6d32e58ba8ee59477179bbed91b00b",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/paginate/automation-paginate-state-machine-transition-roles.handler.ts"
+    },
+    {
+      "integrity": "sha1:b113e797f6e66db553b5a431370c75a61cb9ab5f",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/paginate/automation-paginate-state-machine-transition-roles.service.ts"
+    },
+    {
+      "integrity": "sha1:2c2a68ec3ec6716638ece09c6663b9341029f81a",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/update/automation-update-state-machine-transition-role-by-id.handler.ts"
+    },
+    {
+      "integrity": "sha1:5a91027e4ad489d4f1cdbb39f97f2fecd76ec869",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/update/automation-update-state-machine-transition-role-by-id.service.ts"
+    },
+    {
+      "integrity": "sha1:780642f43ad2e3205c81efbf1a635911010b80c9",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/update/automation-update-state-machine-transition-roles.handler.ts"
+    },
+    {
+      "integrity": "sha1:b9f25d36209595ceebb7e6552925a51fea5f2781",
+      "path": "backend/src/@app/automation/state-machine-transition-role/application/update/automation-update-state-machine-transition-roles.service.ts"
+    },
+    {
+      "integrity": "sha1:e37489f848067633e4a713f10ce96db7988711cd",
+      "path": "backend/src/@app/automation/state-machine-transition-role/domain/automation-state-machine-transition-role.field-schema.ts"
+    },
+    {
+      "integrity": "sha1:696e72c40177151fa0ade78d07715ad180495550",
+      "path": "backend/src/@app/automation/state-machine-transition-role/domain/index.ts"
+    },
+    {
+      "integrity": "sha1:18937f65f3ff80f9395444d912ea01543faad0d7",
+      "path": "backend/src/@app/automation/state-machine-transition-role/index.ts"
+    },
+    {
+      "integrity": "sha1:bbd7e2c0284bf6f6c42ccdeb31d3905b6f57c952",
+      "path": "backend/src/@app/automation/state-machine-transition-role/infrastructure/drizzle/automation-drizzle-state-machine-transition-role.repository.ts"
+    },
+    {
+      "integrity": "sha1:34f1228161f18559b1bd40ca48774212b1494625",
+      "path": "backend/src/@app/automation/state-machine-transition-role/infrastructure/drizzle/automation-drizzle-state-machine-transition-role.schema.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:99dfca55764cb500de21a5b0e008bfb3baedc8ee",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-create-state-machine-transition.controller.ts"
+    },
+    {
+      "integrity": "sha1:318a6debb5dcc00a400d080be5785d2e9d34b26b",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-delete-state-machine-transition-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:d31f53c8877769a7bad750876cbcf6e452dff59a",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-find-state-machine-transition-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:9b4cbec97a6ccc57681f85091976813dd050cb1e",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-find-state-machine-transition.controller.ts"
+    },
+    {
+      "integrity": "sha1:cbbed303421c1afdc3f61f2556d9e5242244fa64",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-get-state-machine-transitions.controller.ts"
+    },
+    {
+      "integrity": "sha1:d5f6834f214cbb4d0fbf5f7152b26bced07a0bd8",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-paginate-state-machine-transitions.controller.ts"
+    },
+    {
+      "integrity": "sha1:878d8af9c7e19f5fb52c6a67f201e230e0be26b7",
+      "path": "backend/src/@api/automation/state-machine-transition/controllers/automation-update-state-machine-transition-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8fcb8c87dd00edc861f1c53aef961fe40be7d280",
+      "path": "backend/src/@api/automation/state-machine-transition/dto/automation-state-machine-transition.dto.ts"
+    },
+    {
+      "integrity": "sha1:df6a5de2c6cad3d63ce376e66ef493547d1e2b3e",
+      "path": "backend/src/@api/automation/state-machine-transition/dto/automation-create-state-machine-transition.dto.ts"
+    },
+    {
+      "integrity": "sha1:9c08e05a5d81956866088a90ca94c27effdae63f",
+      "path": "backend/src/@api/automation/state-machine-transition/dto/automation-update-state-machine-transition-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:3e85dcf6ac90dc4bd1bcf498a67030cd10f7bf65",
+      "path": "backend/src/@api/automation/state-machine-transition/dto/automation-update-state-machine-transitions.dto.ts"
+    },
+    {
+      "integrity": "sha1:f4ad072874cb3701775d86c2627ea722d0506d9d",
+      "path": "backend/src/@api/automation/state-machine-transition/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:a1e172038d1c105946a858f1cc59cd19a488a759",
+      "path": "backend/src/@api/automation/state-machine-transition/graphql/automation-state-machine-transition.graphql"
+    },
+    {
+      "integrity": "sha1:76356514cd39ab62857ac62becf63339a78b0321",
+      "path": "backend/src/@api/automation/state-machine-transition/index.ts"
+    },
+    {
+      "integrity": "sha1:58b65d9c55e659563f50e8b0003d15f8a9203ecf",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-create-state-machine-transition.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0ec73555a96bbe5ad337b2bdfc1b2aee695cdcd8",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-delete-state-machine-transition-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6838e6ca1f883f70327c7894a3938a132efc6cb1",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-find-state-machine-transition-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:d59615ec563b825bfae19f480e84326559978070",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-find-state-machine-transition.resolver.ts"
+    },
+    {
+      "integrity": "sha1:0ebf2dc03fa07b6701e5c73a6b63cb7d7b51ed24",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-get-state-machine-transitions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6d8d36e1307db394b5c5be22464bc7fc743a6558",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-paginate-state-machine-transitions.resolver.ts"
+    },
+    {
+      "integrity": "sha1:50b532f5d14b50354a67cc8151b7c90f996a7827",
+      "path": "backend/src/@api/automation/state-machine-transition/resolvers/automation-update-state-machine-transition-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:a5bde6aa1b35ebb4d20260c560d7ad84d744f19f",
+      "path": "backend/src/@api/automation/automation.module.ts"
+    },
+    {
+      "integrity": "sha1:258ed227704a4fc3b1d723c161f39fc89b9732a8",
+      "path": "backend/src/@api/automation/automation.seeder.ts"
+    },
+    {
+      "integrity": "sha1:e11fbb3c2c490d7eaea1f8e742acabe15d2623a8",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-create-state-machine-transition-role.controller.ts"
+    },
+    {
+      "integrity": "sha1:23360048af21b3e697068df292ad06582fa7bca0",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-create-state-machine-transition-roles.controller.ts"
+    },
+    {
+      "integrity": "sha1:8f4bd7715a04355d35c893c8d90e8adf79c1a106",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-delete-state-machine-transition-role-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:93fc72dfed02570eee4a1ca2aa815e76247e3e4a",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-delete-state-machine-transition-roles.controller.ts"
+    },
+    {
+      "integrity": "sha1:2db7fae2379fd33d869390227d29640c9b661042",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-find-state-machine-transition-role-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:71beed13b8a09a2bddae19d4ab86ff8210a1f86a",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-find-state-machine-transition-role.controller.ts"
+    },
+    {
+      "integrity": "sha1:69ce74c2cb7f4e6957db52d76063ee352b196f06",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-get-state-machine-transition-roles.controller.ts"
+    },
+    {
+      "integrity": "sha1:1b75d62a00b03bc1426e0eb74f9cfa7ce41cd341",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-paginate-state-machine-transition-roles.controller.ts"
+    },
+    {
+      "integrity": "sha1:4ee32fe4fd04fae65dc21537dc241b54936fe551",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-update-state-machine-transition-role-by-id.controller.ts"
+    },
+    {
+      "integrity": "sha1:8e9eedfcac9b8188204da9b75ad18bc030e785e9",
+      "path": "backend/src/@api/automation/state-machine-transition-role/controllers/automation-update-state-machine-transition-roles.controller.ts"
+    },
+    {
+      "integrity": "sha1:73e41d831f288d105729813576cb361b623e1e9e",
+      "path": "backend/src/@api/automation/state-machine-transition-role/dto/automation-state-machine-transition-role.dto.ts"
+    },
+    {
+      "integrity": "sha1:ca1fb5af0d858af452f06dae9b97615579cc6dad",
+      "path": "backend/src/@api/automation/state-machine-transition-role/dto/automation-create-state-machine-transition-role.dto.ts"
+    },
+    {
+      "integrity": "sha1:ebeda713ea778292a586d0faec03e797be4418b9",
+      "path": "backend/src/@api/automation/state-machine-transition-role/dto/automation-update-state-machine-transition-role-by-id.dto.ts"
+    },
+    {
+      "integrity": "sha1:f3e1f0b03c39b8b1978ff0f288c5dcd32093497b",
+      "path": "backend/src/@api/automation/state-machine-transition-role/dto/automation-update-state-machine-transition-roles.dto.ts"
+    },
+    {
+      "integrity": "sha1:0b4de8340283b0257c15d9b1ca311d2629350c34",
+      "path": "backend/src/@api/automation/state-machine-transition-role/dto/index.ts"
+    },
+    {
+      "integrity": "sha1:9f38f7f8f938e5ba4b4fa56be6294f6f986ba13c",
+      "path": "backend/src/@api/automation/state-machine-transition-role/graphql/automation-state-machine-transition-role.graphql"
+    },
+    {
+      "integrity": "sha1:9c4228df4d11a15970cf44bec42dcce81c2fcd71",
+      "path": "backend/src/@api/automation/state-machine-transition-role/index.ts"
+    },
+    {
+      "integrity": "sha1:801a1de07f4d87229c1b14a478472807a73fcc29",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-create-state-machine-transition-role.resolver.ts"
+    },
+    {
+      "integrity": "sha1:f5de2a27f12acda27c2ca1a79e1fe554046bcc49",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-create-state-machine-transition-roles.resolver.ts"
+    },
+    {
+      "integrity": "sha1:4e4505acecd89fe9888e6c8ddab622c7b324e1c5",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-delete-state-machine-transition-role-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:6842e80a01864179990c46c732846f47f0909c2b",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-delete-state-machine-transition-roles.resolver.ts"
+    },
+    {
+      "integrity": "sha1:eebc3cfdb05877ffba8cff3965014996b8a82307",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-find-state-machine-transition-role-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:106f9787792ddbe5f92ca39e2718589f5b0c4045",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-find-state-machine-transition-role.resolver.ts"
+    },
+    {
+      "integrity": "sha1:b16c2d275942beb4aabff847601d5d31eb7d6c87",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-get-state-machine-transition-roles.resolver.ts"
+    },
+    {
+      "integrity": "sha1:2bffcc31d1fc9be08c941306fd5f651e1ca62c14",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-paginate-state-machine-transition-roles.resolver.ts"
+    },
+    {
+      "integrity": "sha1:481d6bea3bc0acb517808e0eabbec4e6f5745345",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-update-state-machine-transition-role-by-id.resolver.ts"
+    },
+    {
+      "integrity": "sha1:bdc9dd61f97585d0f5e14b0bf056807701fcc90e",
+      "path": "backend/src/@api/automation/state-machine-transition-role/resolvers/automation-update-state-machine-transition-roles.resolver.ts"
+    }
+  ],
+  "version": "0.2.0"
+}

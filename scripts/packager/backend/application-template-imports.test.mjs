@@ -177,7 +177,6 @@ const KNOWN_UNRESOLVABLE = new Set([
   'src/@bridges/bridges.module.ts -> @bridges/iam/tenant/index.js',
   'src/@bridges/bridges.module.ts -> @bridges/tools/custom-field/index.js',
   'src/@bridges/bridges.module.ts -> @bridges/tools/custom-field-entity/index.js',
-  'src/@bridges/bridges.module.ts -> @bridges/tools/state-machine/index.js',
 ]);
 
 describe('every import in the backend template composition roots resolves, or is a known gap', () => {

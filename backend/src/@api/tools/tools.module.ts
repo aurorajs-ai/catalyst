@@ -19,11 +19,6 @@ import {
   ToolsKeyValueConfigAdapter,
   ToolsKeyValueSeederAdapter,
 } from '@bridges/tools/key-value/adapters/index.js';
-import {
-  ToolsStateMachineReaderAdapter,
-  ToolsStateMachineRegistrarAdapter,
-  ToolsStateMachineTransitionerAdapter,
-} from '@bridges/tools/state-machine/adapters/index.js';
 import { Module } from '@nestjs/common';
 import {
   ToolsCustomFieldDefinitionApiControllers,
@@ -44,30 +39,6 @@ import {
 import { ToolsKeyValueApiControllers, ToolsKeyValueApiResolvers } from './key-value/index.js';
 import { ToolsMigrationApiControllers, ToolsMigrationApiResolvers } from './migration/index.js';
 import { ToolsProcedureApiControllers, ToolsProcedureApiResolvers } from './procedure/index.js';
-import {
-  ToolsStateMachineCategoryApiControllers,
-  ToolsStateMachineCategoryApiResolvers,
-} from './state-machine-category/index.js';
-import {
-  ToolsStateMachineHistoryApiControllers,
-  ToolsStateMachineHistoryApiResolvers,
-} from './state-machine-history/index.js';
-import {
-  ToolsStateMachineMachineApiControllers,
-  ToolsStateMachineMachineApiResolvers,
-} from './state-machine-machine/index.js';
-import {
-  ToolsStateMachineStateApiControllers,
-  ToolsStateMachineStateApiResolvers,
-} from './state-machine-state/index.js';
-import {
-  ToolsStateMachineTransitionRoleApiControllers,
-  ToolsStateMachineTransitionRoleApiResolvers,
-} from './state-machine-transition-role/index.js';
-import {
-  ToolsStateMachineTransitionApiControllers,
-  ToolsStateMachineTransitionApiResolvers,
-} from './state-machine-transition/index.js';
 import { ToolsSeeder } from './tools.seeder.js';
 
 @Module({
@@ -80,12 +51,6 @@ import { ToolsSeeder } from './tools.seeder.js';
     ...ToolsCustomFieldDefinitionApiControllers,
     ...ToolsCustomFieldOptionApiControllers,
     ...ToolsCustomFieldEntityApiControllers,
-    ...ToolsStateMachineMachineApiControllers,
-    ...ToolsStateMachineCategoryApiControllers,
-    ...ToolsStateMachineStateApiControllers,
-    ...ToolsStateMachineTransitionApiControllers,
-    ...ToolsStateMachineTransitionRoleApiControllers,
-    ...ToolsStateMachineHistoryApiControllers,
   ],
   providers: [
     ToolsSeeder,
@@ -123,35 +88,18 @@ import { ToolsSeeder } from './tools.seeder.js';
     // above) without exporting them. Only the adapter is exported;
     // BridgesModule wires the port token via useExisting.
     ToolsCustomFieldEntityRegistrarAdapter,
-    // The three state-machine adapters implement the open-host IToolsStateMachine{Registrar,
-    // Transitioner,Reader} ports (add-configurable-state-machine, design.md D3). Zero-leak:
-    // registered here so they inject the generated state-machine services intra-module without
-    // exporting them. Only the adapters are exported; BridgesModule wires the port tokens via
-    // useExisting.
-    ToolsStateMachineRegistrarAdapter,
-    ToolsStateMachineTransitionerAdapter,
-    ToolsStateMachineReaderAdapter,
     ...ToolsProcedureApiResolvers,
     ...ToolsMigrationApiResolvers,
     ...ToolsCustomFieldGroupApiResolvers,
     ...ToolsCustomFieldDefinitionApiResolvers,
     ...ToolsCustomFieldOptionApiResolvers,
     ...ToolsCustomFieldEntityApiResolvers,
-    ...ToolsStateMachineMachineApiResolvers,
-    ...ToolsStateMachineCategoryApiResolvers,
-    ...ToolsStateMachineStateApiResolvers,
-    ...ToolsStateMachineTransitionApiResolvers,
-    ...ToolsStateMachineTransitionRoleApiResolvers,
-    ...ToolsStateMachineHistoryApiResolvers,
   ],
   exports: [
     ToolsKeyValueConfigAdapter,
     ToolsKeyValueSeederAdapter,
     ToolsCustomFieldDefinitionReaderAdapter,
     ToolsCustomFieldEntityRegistrarAdapter,
-    ToolsStateMachineRegistrarAdapter,
-    ToolsStateMachineTransitionerAdapter,
-    ToolsStateMachineReaderAdapter,
   ],
 })
 export class ToolsModule {}

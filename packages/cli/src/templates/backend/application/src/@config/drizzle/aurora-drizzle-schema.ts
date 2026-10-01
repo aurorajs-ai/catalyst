@@ -27,6 +27,7 @@
  * passes `{ schema, relations }` into `CoreModule.forRoot()`; `@aurora/`
  * itself only ever sees the opaque `DrizzleConfigModuleOptions` shape.
  */
+import { automationRelations, automationSchema } from '@app/automation/automation.relations.js';
 import {
   businessPartnerPortalRelations,
   businessPartnerPortalSchema,
@@ -67,6 +68,7 @@ export const auroraDrizzleSchema = {
   ...productionPlanningSchema,
   ...fixtureSchema,
   ...fiscalSchema,
+  ...automationSchema,
 };
 
 /**
@@ -132,6 +134,20 @@ export const auroraDrizzleSchema = {
  * and is expected to grow as new cross-BC relations are declared and generated.
  */
 const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
+  automationStateMachineTransition: {
+    roles: r.many.iamRole({
+      from: r.automationStateMachineTransition.id.through(
+        r.automationStateMachineTransitionRole.stateMachineTransitionId,
+      ),
+      to: r.iamRole.id.through(r.automationStateMachineTransitionRole.roleId),
+    }),
+  },
+  automationStateMachineTransitionRole: {
+    role: r.one.iamRole({
+      from: r.automationStateMachineTransitionRole.roleId,
+      to: r.iamRole.id,
+    }),
+  },
   businessPartnerPortalLegalEntity: {
     administrativeAreaLevel1: r.one.commonAdministrativeAreaLevel1({
       from: r.businessPartnerPortalLegalEntity.administrativeAreaLevel1Id,
@@ -185,9 +201,9 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
     }),
   },
   fixtureStatefulItem: {
-    state: r.one.toolsStateMachineState({
+    state: r.one.automationStateMachineState({
       from: r.fixtureStatefulItem.stateId,
-      to: r.toolsStateMachineState.id,
+      to: r.automationStateMachineState.id,
     }),
   },
   hubApp: {
@@ -290,20 +306,6 @@ const crossBcRelations = defineRelationsPart(auroraDrizzleSchema, (r) => ({
       to: r.iamAccount.id.through(r.productionPlanningAccountProductionOrderPosition.accountId),
     }),
   },
-  toolsStateMachineTransition: {
-    roles: r.many.iamRole({
-      from: r.toolsStateMachineTransition.id.through(
-        r.toolsStateMachineTransitionRole.stateMachineTransitionId,
-      ),
-      to: r.iamRole.id.through(r.toolsStateMachineTransitionRole.roleId),
-    }),
-  },
-  toolsStateMachineTransitionRole: {
-    role: r.one.iamRole({
-      from: r.toolsStateMachineTransitionRole.roleId,
-      to: r.iamRole.id,
-    }),
-  },
 }));
 
 export const auroraDrizzleRelations = {
@@ -321,6 +323,21 @@ export const auroraDrizzleRelations = {
   ...productionPlanningRelations,
   ...fixtureRelations,
   ...fiscalRelations,
+  ...automationRelations,
+  automationStateMachineTransition: {
+    ...automationRelations.automationStateMachineTransition,
+    relations: {
+      ...automationRelations.automationStateMachineTransition.relations,
+      ...crossBcRelations.automationStateMachineTransition.relations,
+    },
+  },
+  automationStateMachineTransitionRole: {
+    ...automationRelations.automationStateMachineTransitionRole,
+    relations: {
+      ...automationRelations.automationStateMachineTransitionRole.relations,
+      ...crossBcRelations.automationStateMachineTransitionRole.relations,
+    },
+  },
   businessPartnerPortalLegalEntityContact: {
     ...businessPartnerPortalRelations.businessPartnerPortalLegalEntityContact,
     relations: {
@@ -461,20 +478,6 @@ export const auroraDrizzleRelations = {
     relations: {
       ...productionPlanningRelations.productionPlanningProductionOrderPosition.relations,
       ...crossBcRelations.productionPlanningProductionOrderPosition.relations,
-    },
-  },
-  toolsStateMachineTransition: {
-    ...toolsRelations.toolsStateMachineTransition,
-    relations: {
-      ...toolsRelations.toolsStateMachineTransition.relations,
-      ...crossBcRelations.toolsStateMachineTransition.relations,
-    },
-  },
-  toolsStateMachineTransitionRole: {
-    ...toolsRelations.toolsStateMachineTransitionRole,
-    relations: {
-      ...toolsRelations.toolsStateMachineTransitionRole.relations,
-      ...crossBcRelations.toolsStateMachineTransitionRole.relations,
     },
   },
 };

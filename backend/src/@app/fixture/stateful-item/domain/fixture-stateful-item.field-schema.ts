@@ -2,7 +2,7 @@
  * @aurora-catalyst-generated
  * @source cliter/fixture/stateful-item.aurora.yaml
  */
-import { ToolsStateMachineStateFieldSchema } from '@app/tools/state-machine-state/domain/index.js';
+import { AutomationStateMachineStateFieldSchema } from '@app/automation/state-machine-state/domain/index.js';
 import { FieldSchema } from '@aurorajs.dev/core-back';
 
 /**
@@ -34,7 +34,7 @@ export const FixtureStatefulItemFieldSchema: FieldSchema[] = [
     name: 'state',
     type: 'relation',
     cardinality: 'one',
-    target: () => ToolsStateMachineStateFieldSchema,
+    target: () => AutomationStateMachineStateFieldSchema,
   },
   {
     name: 'createdAt',

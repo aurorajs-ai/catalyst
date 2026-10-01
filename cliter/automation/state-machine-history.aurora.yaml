@@ -1,0 +1,122 @@
+version: 0.0.1
+boundedContextName: automation
+moduleName: state-machine-history
+moduleNames: state-machine-histories
+aggregateName: AutomationStateMachineHistory
+hasOAuth: true
+hasTenant: false
+hasAuditing: true
+front:
+  outlineIcon: lucideHistory
+  solidIcon: lucideHistory
+  displayField: itemId
+description: |
+  Append-only history of a state machine. The transition port writes one row per entry (from state empty) and per transition, in the same transaction as the consumer's state change: machine, consumer item, from state, to state, account, mode and instant (createdAt). The API exposes only reads; every write operation is excluded. Rows are never edited or deleted, so a state that appears here cannot be deleted either.
+aggregateProperties:
+  - name: id
+    type: id
+    primaryKey: true
+    nullable: false
+    description: |
+      Unique identifier for the history row. UUID v4 format, generated automatically on creation.
+  - name: rowId
+    type: bigint
+    index: unique
+    autoIncrement: true
+    nullable: false
+    description: |
+      Auto-incrementing numeric identifier. Used for efficient sorting and as the tie-breaker when two rows share an instant. Unique across all history records.
+  - name: machineId
+    type: id
+    nullable: false
+    index: index
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationStateMachineMachine
+      modulePath: automation/state-machine-machine
+      key: id
+      field: machine
+    description: |
+      Foreign key to the state machine the item belongs to. Identifies which consuming entity the itemId refers to.
+  - name: itemId
+    type: id
+    nullable: false
+    index: index
+    description: |
+      Identifier of the consumer's row that entered or changed state. A soft reference: it points into the consumer's own table, which the machine cannot know, so it carries no relationship.
+  - name: fromStateId
+    type: id
+    nullable: true
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationStateMachineState
+      modulePath: automation/state-machine-state
+      key: id
+      field: fromState
+    description: |
+      Foreign key to the state the item left. NULL on entry, when the item had no previous state. The foreign key keeps a state that appears in history from being deleted.
+  - name: toStateId
+    type: id
+    nullable: false
+    relationship:
+      type: many-to-one
+      aggregateName: AutomationStateMachineState
+      modulePath: automation/state-machine-state
+      key: id
+      field: toState
+    description: |
+      Foreign key to the state the item entered. The foreign key keeps a state that appears in history from being deleted; to retire it, remove its incoming transitions.
+  - name: accountId
+    type: id
+    nullable: true
+    description: |
+      Identifier of the iam account that ran a manual transition. NULL on entry-by-system and on automatic transitions. Deliberately no relationship and no foreign key: history must survive the deletion of an account, and only the transition port writes it.
+  - name: isAutomatic
+    type: boolean
+    nullable: false
+    defaultValue: false
+    description: |
+      Mode of the movement. False: manual (an account ran it). True: automatic (a consumer job ran it, no account recorded).
+  - name: createdAt
+    type: dateTime
+    nullable: true
+    description: |
+      Instant of the movement. Automatically set when the row is written, which happens in the same transaction as the consumer's state change.
+  - name: updatedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Timestamp of the last update. History is append-only, so it always equals createdAt. Kept for schema consistency.
+  - name: deletedAt
+    type: dateTime
+    nullable: true
+    description: |
+      Legacy soft delete timestamp kept for schema consistency. History rows are never deleted and no code reads or writes this column.
+excludedOperations:
+  - count
+  - createBatch
+  - operation: create
+    layers:
+      - api
+      - ui
+  - delete
+  - deleteById
+  - getRaw
+  - max
+  - min
+  - sum
+  - update
+  - updateAndIncrement
+  - updateById
+  - upsert
+excludedFiles:
+  - src/@api/automation/state-machine-history/dto/automation-create-state-machine-history.dto.ts
+  - src/@api/automation/state-machine-history/controllers/automation-delete-state-machine-history-by-id.controller.ts
+  - src/@api/automation/state-machine-history/resolvers/automation-delete-state-machine-history-by-id.resolver.ts
+  - src/@app/automation/state-machine-history/application/delete/automation-delete-state-machine-history-by-id.handler.ts
+  - src/@app/automation/state-machine-history/application/delete/automation-delete-state-machine-history-by-id.service.ts
+  - src/@api/automation/state-machine-history/controllers/automation-update-state-machine-history-by-id.controller.ts
+  - src/@api/automation/state-machine-history/resolvers/automation-update-state-machine-history-by-id.resolver.ts
+  - src/@api/automation/state-machine-history/dto/automation-update-state-machine-history-by-id.dto.ts
+  - src/@app/automation/state-machine-history/application/update/automation-update-state-machine-history-by-id.handler.ts
+  - src/@app/automation/state-machine-history/application/update/automation-update-state-machine-history-by-id.service.ts

@@ -1,7 +1,7 @@
 import {
-  TOOLS_STATE_MACHINE_REGISTRAR,
-  type ToolsStateMachineDeclaration,
-} from '@bridges/tools/state-machine/index.js';
+  AUTOMATION_STATE_MACHINE_REGISTRAR,
+  type AutomationStateMachineDeclaration,
+} from '@bridges/automation/state-machine/index.js';
 import { Test } from '@nestjs/testing';
 import { FixtureStateMachineRegistration } from './fixture-state-machine.registration.js';
 
@@ -9,7 +9,7 @@ describe('FixtureStateMachineRegistration', () => {
   const registrar = { register: vi.fn() };
   let registration: FixtureStateMachineRegistration;
 
-  const declared = async (): Promise<ToolsStateMachineDeclaration> => {
+  const declared = async (): Promise<AutomationStateMachineDeclaration> => {
     await registration.onApplicationBootstrap();
     return registrar.register.mock.calls[0][0];
   };
@@ -21,7 +21,7 @@ describe('FixtureStateMachineRegistration', () => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         FixtureStateMachineRegistration,
-        { provide: TOOLS_STATE_MACHINE_REGISTRAR, useValue: registrar },
+        { provide: AUTOMATION_STATE_MACHINE_REGISTRAR, useValue: registrar },
       ],
     }).compile();
 

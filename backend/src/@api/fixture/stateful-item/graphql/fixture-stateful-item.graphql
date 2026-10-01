@@ -15,10 +15,10 @@ type FixtureStatefulItem {
   """
   code: GraphQLString!
   """
-  Current state of the item, a cross-BC relation to tools/state-machine-state. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
+  Current state of the item, a cross-BC relation to automation/state-machine-state. readOnly: no generic create or update can write it. The create handler sets it through the state machine `enter` port and the transition operation moves it through the `transition` port, both inside the transaction that writes the history row.
   """
   stateId: ID!
-  state: ToolsStateMachineState
+  state: AutomationStateMachineState
   """
   Timestamp when the item was created. Automatically set by the system. Part of the audit trail.
   """

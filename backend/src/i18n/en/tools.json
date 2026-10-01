@@ -10,17 +10,6 @@
     "customFieldValueRequired": "Missing required custom field value(s): {keys}",
     "customFieldValueInvalidType": "Custom field \"{key}\" has an invalid value type",
     "customFieldValueInvalidOption": "Custom field \"{key}\" received option id(s) not in its active option catalog: {optionIds}",
-    "customFieldValueBulkNotAllowed": "Bulk create does not accept custom field values — use the generated create instead",
-    "stateMachineCategoryForeign": "The category \"{categoryId}\" does not belong to the machine of this state.",
-    "stateMachineInitialCannotBeUnflagged": "The state \"{code}\" is the initial state of its machine and cannot be unflagged; mark another state as initial instead.",
-    "stateMachineInitialNotDeletable": "The initial state \"{code}\" cannot be deleted; mark another state as initial first.",
-    "stateMachineInitialStateMissing": "The state machine \"{entityType}\" has no initial state.",
-    "stateMachineMinimumCategoryImmutable": "The category of the minimum state \"{code}\" cannot be changed.",
-    "stateMachineMinimumNotDeletable": "The minimum state \"{code}\" cannot be deleted.",
-    "stateMachineNotRegistered": "No state machine is registered for \"{entityType}\".",
-    "stateMachineTransitionForbidden": "None of your roles is authorized to run this transition.",
-    "stateMachineAutomaticTransitionNotFound": "No automatic transition from state \"{fromStateName}\" to state \"{toStateName}\" exists for \"{entityType}\".",
-    "stateMachineManualTransitionNotFound": "No manual transition from state \"{fromStateName}\" to state \"{toStateName}\" exists for \"{entityType}\".",
-    "stateMachineTransitionStateForeign": "The state \"{stateId}\" does not belong to the machine of this transition."
+    "customFieldValueBulkNotAllowed": "Bulk create does not accept custom field values — use the generated create instead"
   }
 }
