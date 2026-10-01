@@ -3,10 +3,10 @@ id: T-141
 title: >-
   Adoptar la máquina de estados en la factura de compra con la configuración
   inicial del PRD
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-09-18 20:32'
-updated_date: '2026-09-30 13:30'
+updated_date: '2026-10-01 16:27'
 labels:
   - 'tier:medium'
   - 'lane:frontier'

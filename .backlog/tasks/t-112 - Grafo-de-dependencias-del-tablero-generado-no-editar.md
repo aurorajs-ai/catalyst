@@ -4,7 +4,7 @@ title: 'Grafo de dependencias del tablero (generado, no editar)'
 status: To Do
 assignee: []
 created_date: '2026-09-17 10:53'
-updated_date: '2026-10-01 13:08'
+updated_date: '2026-10-01 16:28'
 labels:
   - 'tier:minor'
   - 'lane:frontier'
@@ -27,7 +27,7 @@ Esta vista informa sobre el orden; no autoriza a encolar ninguna tarea.
 Esta descripción está GENERADA por el comando pnpm backlog:graph — no la edites a mano, la próxima pasada la sobrescribe.
 
 LISTAS — sin dependencias abiertas
-  T-136 [To Do] - Añadir la condición proveedor pertenece a la sociedad de la factura
+  T-136 [Queued] - Añadir la condición proveedor pertenece a la sociedad de la factura
   T-138 [To Do] - Añadir la acción de reenvío del PDF por correo
   T-139 [To Do] - Construir el panel de administración visual del motor de reglas
   T-141 [To Do] - Adoptar la máquina de estados en la factura de compra con la configuración inicial del PRD
