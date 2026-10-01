@@ -63,11 +63,11 @@
 
 ## 8. Fixture consumer
 
-- [ ] 8.1 Add the nullable `channel` varchar(64) to `cliter/fixture/stateful-item.aurora.yaml` with its description (design D13); verify ajv
-- [ ] 8.2 Regenerate `fixture/stateful-item` backend and frontend with `--force`; reconcile every `.origin` file by file, adopting only the `channel` hunks and keeping the create and transition handler customizations; revert unrelated drift in `fixture.seed.ts`, navigation and icons; verify `catalyst origin list` is empty and the state-machine unit specs still pass
-- [ ] 8.3 Generate the column migration with `pnpm db:generate --name add-fixture-stateful-item-channel`; verify it only adds `fixture_stateful_item.channel` and `pnpm db:check` is clean
-- [ ] 8.4 RED: spec for the fixture registration provider — registers `FixtureStatefulItem` at bootstrap with fields `CODE`, `CHANNEL` and `STATE` (`STATE` reads the persisted state code through the stateful-item find service with the given options, never the in-memory item), actions `RECORD_DESTINATIONS` and `FAIL`, and a state binding reading `stateId` and writing through the stateful-item update service with the given options; `RECORD_DESTINATIONS` returns the emails and throws when nothing resolves; `FAIL` throws; verify it fails
-- [ ] 8.5 GREEN: implement `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` (two-barrel `shared/`) and register it in `fixture.module.ts`; verify 8.4 passes
+- [x] 8.1 Add the nullable `channel` varchar(64) to `cliter/fixture/stateful-item.aurora.yaml` with its description (design D13); verify ajv
+- [x] 8.2 Regenerate `fixture/stateful-item` backend and frontend with `--force`; reconcile every `.origin` file by file, adopting only the `channel` hunks and keeping the create and transition handler customizations; revert unrelated drift in `fixture.seed.ts`, navigation and icons; verify `catalyst origin list` is empty and the state-machine unit specs still pass
+- [x] 8.3 Generate the column migration with `pnpm db:generate --name add-fixture-stateful-item-channel`; verify it only adds `fixture_stateful_item.channel` and `pnpm db:check` is clean
+- [x] 8.4 RED: spec for the fixture registration provider — registers `FixtureStatefulItem` at bootstrap with fields `CODE`, `CHANNEL` and `STATE` (`STATE` reads the persisted state code through the stateful-item find service with the given options, never the in-memory item), actions `RECORD_DESTINATIONS` and `FAIL`, and a state binding reading `stateId` and writing through the stateful-item update service with the given options; `RECORD_DESTINATIONS` returns the emails and throws when nothing resolves; `FAIL` throws; verify it fails
+- [x] 8.5 GREEN: implement `backend/src/@app/fixture/shared/services/fixture-rules-engine.registration.ts` (two-barrel `shared/`) and register it in `fixture.module.ts`; verify 8.4 passes
 
 ## 9. Frontend
 
