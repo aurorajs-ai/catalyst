@@ -11841,6 +11841,590 @@ export type CoreGetLangsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type CoreGetLangsQuery = { __typename?: 'Query', coreGetLangs: Array<{ __typename?: 'CoreLang', id: string, name: string, image?: string | null, iso6392: string, iso6393: string, ietf: string, externalId?: string | null, dir: CoreLangDir, sort?: number | null, isActive: boolean } | null> };
 
+export type AutomationRulesEngineActionTypeFieldsFragment = { __typename?: 'AutomationRulesEngineActionType', rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null };
+
+export type AutomationPaginateRulesEngineActionTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineActionTypesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineActionTypesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineActionTypesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null> };
+
+export type AutomationFindRulesEngineActionTypeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineActionTypeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationFindRulesEngineActionTypeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineActionTypeQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationUpdateRulesEngineActionTypeByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineActionTypeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineActionTypeByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineActionTypeById?: { __typename?: 'AutomationRulesEngineActionType', rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationRulesEngineActionFieldsFragment = { __typename?: 'AutomationRulesEngineAction', rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null };
+
+export type AutomationPaginateRulesEngineActionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineActionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineActionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineActionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineAction', id: string, rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null } | null> };
+
+export type AutomationFindRulesEngineActionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineActionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineAction', id: string, rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null } | null };
+
+export type AutomationFindRulesEngineActionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineActionQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineAction', id: string, rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null } | null };
+
+export type AutomationCreateRulesEngineActionMutationVariables = Exact<{
+  payload: AutomationCreateRulesEngineActionInput;
+}>;
+
+
+export type AutomationCreateRulesEngineActionMutation = { __typename?: 'Mutation', automationCreateRulesEngineAction?: { __typename?: 'AutomationRulesEngineAction', rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null } | null };
+
+export type AutomationUpdateRulesEngineActionByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineActionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineActionByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineActionById?: { __typename?: 'AutomationRulesEngineAction', rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null } | null };
+
+export type AutomationDeleteRulesEngineActionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineActionByIdMutation = { __typename?: 'Mutation', automationDeleteRulesEngineActionById?: { __typename?: 'AutomationRulesEngineAction', rowId: number, ruleId: string, actionTypeId: string, parameters?: any | null, sort: number, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, actionType?: { __typename?: 'AutomationRulesEngineActionType', id: string, rowId: number, code: string, label: string } | null } | null };
+
+export type AutomationRulesEngineConditionFieldsFragment = { __typename?: 'AutomationRulesEngineCondition', rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null };
+
+export type AutomationPaginateRulesEngineConditionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineConditionsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineConditionsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineConditionsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineCondition', id: string, rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null } | null> };
+
+export type AutomationFindRulesEngineConditionByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineConditionByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineCondition', id: string, rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null } | null };
+
+export type AutomationFindRulesEngineConditionQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineConditionQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineCondition', id: string, rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null } | null };
+
+export type AutomationCreateRulesEngineConditionMutationVariables = Exact<{
+  payload: AutomationCreateRulesEngineConditionInput;
+}>;
+
+
+export type AutomationCreateRulesEngineConditionMutation = { __typename?: 'Mutation', automationCreateRulesEngineCondition?: { __typename?: 'AutomationRulesEngineCondition', rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null } | null };
+
+export type AutomationUpdateRulesEngineConditionByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineConditionByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineConditionByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineConditionById?: { __typename?: 'AutomationRulesEngineCondition', rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null } | null };
+
+export type AutomationDeleteRulesEngineConditionByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineConditionByIdMutation = { __typename?: 'Mutation', automationDeleteRulesEngineConditionById?: { __typename?: 'AutomationRulesEngineCondition', rowId: number, ruleId: string, fieldId: string, operatorId: string, value?: string | null, createdAt?: string | null, updatedAt?: string | null, rule?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, name: string, priority: number, isActive: boolean } | null, field?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, code: string, label: string } | null, operator?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean } | null } | null };
+
+export type AutomationRulesEngineDestinationCodeMailboxFieldsFragment = { __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null };
+
+export type AutomationPaginateRulesEngineDestinationCodeMailboxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineDestinationCodeMailboxesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineDestinationCodeMailboxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineDestinationCodeMailboxesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCodeId: string, mailboxId: string, rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null> };
+
+export type AutomationFindRulesEngineDestinationCodeMailboxByIdQueryVariables = Exact<{
+  rulesEngineDestinationCodeId?: InputMaybe<Scalars['ID']['input']>;
+  mailboxId?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineDestinationCodeMailboxByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCodeId: string, mailboxId: string, rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null };
+
+export type AutomationFindRulesEngineDestinationCodeMailboxQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineDestinationCodeMailboxQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCodeId: string, mailboxId: string, rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null };
+
+export type AutomationCreateRulesEngineDestinationCodeMailboxMutationVariables = Exact<{
+  payload: AutomationCreateRulesEngineDestinationCodeMailboxInput;
+}>;
+
+
+export type AutomationCreateRulesEngineDestinationCodeMailboxMutation = { __typename?: 'Mutation', automationCreateRulesEngineDestinationCodeMailbox?: { __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null };
+
+export type AutomationCreateRulesEngineDestinationCodeMailboxesMutationVariables = Exact<{
+  payload: Array<InputMaybe<AutomationCreateRulesEngineDestinationCodeMailboxInput>> | InputMaybe<AutomationCreateRulesEngineDestinationCodeMailboxInput>;
+}>;
+
+
+export type AutomationCreateRulesEngineDestinationCodeMailboxesMutation = { __typename?: 'Mutation', automationCreateRulesEngineDestinationCodeMailboxes: boolean };
+
+export type AutomationUpdateRulesEngineDestinationCodeMailboxByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineDestinationCodeMailboxByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineDestinationCodeMailboxByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineDestinationCodeMailboxById?: { __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null };
+
+export type AutomationUpdateRulesEngineDestinationCodeMailboxesMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineDestinationCodeMailboxesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineDestinationCodeMailboxesMutation = { __typename?: 'Mutation', automationUpdateRulesEngineDestinationCodeMailboxes: Array<{ __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null> };
+
+export type AutomationDeleteRulesEngineDestinationCodeMailboxByIdMutationVariables = Exact<{
+  rulesEngineDestinationCodeId: Scalars['ID']['input'];
+  mailboxId: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineDestinationCodeMailboxByIdMutation = { __typename?: 'Mutation', automationDeleteRulesEngineDestinationCodeMailboxById?: { __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null };
+
+export type AutomationDeleteRulesEngineDestinationCodeMailboxesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineDestinationCodeMailboxesMutation = { __typename?: 'Mutation', automationDeleteRulesEngineDestinationCodeMailboxes: Array<{ __typename?: 'AutomationRulesEngineDestinationCodeMailbox', rulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string } | null, mailbox?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null } | null> };
+
+export type AutomationRulesEngineDestinationCodeFieldsFragment = { __typename?: 'AutomationRulesEngineDestinationCode', rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null };
+
+export type AutomationPaginateRulesEngineDestinationCodesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineDestinationCodesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineDestinationCodesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineDestinationCodesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null> };
+
+export type AutomationFindRulesEngineDestinationCodeByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineDestinationCodeByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null };
+
+export type AutomationFindRulesEngineDestinationCodeQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineDestinationCodeQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineDestinationCode', id: string, rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null };
+
+export type AutomationCreateRulesEngineDestinationCodeMutationVariables = Exact<{
+  payload: AutomationCreateRulesEngineDestinationCodeInput;
+}>;
+
+
+export type AutomationCreateRulesEngineDestinationCodeMutation = { __typename?: 'Mutation', automationCreateRulesEngineDestinationCode?: { __typename?: 'AutomationRulesEngineDestinationCode', rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null };
+
+export type AutomationCreateRulesEngineDestinationCodesMutationVariables = Exact<{
+  payload: Array<InputMaybe<AutomationCreateRulesEngineDestinationCodeInput>> | InputMaybe<AutomationCreateRulesEngineDestinationCodeInput>;
+}>;
+
+
+export type AutomationCreateRulesEngineDestinationCodesMutation = { __typename?: 'Mutation', automationCreateRulesEngineDestinationCodes: boolean };
+
+export type AutomationUpdateRulesEngineDestinationCodeByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineDestinationCodeByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineDestinationCodeByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineDestinationCodeById?: { __typename?: 'AutomationRulesEngineDestinationCode', rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null };
+
+export type AutomationUpdateRulesEngineDestinationCodesMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineDestinationCodesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineDestinationCodesMutation = { __typename?: 'Mutation', automationUpdateRulesEngineDestinationCodes: Array<{ __typename?: 'AutomationRulesEngineDestinationCode', rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null> };
+
+export type AutomationDeleteRulesEngineDestinationCodeByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineDestinationCodeByIdMutation = { __typename?: 'Mutation', automationDeleteRulesEngineDestinationCodeById?: { __typename?: 'AutomationRulesEngineDestinationCode', rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null };
+
+export type AutomationDeleteRulesEngineDestinationCodesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineDestinationCodesMutation = { __typename?: 'Mutation', automationDeleteRulesEngineDestinationCodes: Array<{ __typename?: 'AutomationRulesEngineDestinationCode', rowId: number, code: string, name: string, createdAt?: string | null, updatedAt?: string | null, mailboxes?: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string } | null> | null } | null> };
+
+export type AutomationRulesEngineEntityFieldsFragment = { __typename?: 'AutomationRulesEngineEntity', rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type AutomationPaginateRulesEngineEntitiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineEntitiesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineEntitiesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineEntitiesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type AutomationFindRulesEngineEntityByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineEntityByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationFindRulesEngineEntityQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineEntityQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationUpdateRulesEngineEntityByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineEntityByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineEntityByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineEntityById?: { __typename?: 'AutomationRulesEngineEntity', rowId: number, entityType: string, label: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationRulesEngineFieldFieldsFragment = { __typename?: 'AutomationRulesEngineField', rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null };
+
+export type AutomationPaginateRulesEngineFieldsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineFieldsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineFieldsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineFieldsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineField', id: string, rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null> };
+
+export type AutomationFindRulesEngineFieldByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineFieldByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationFindRulesEngineFieldQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineFieldQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineField', id: string, rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationUpdateRulesEngineFieldByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineFieldByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineFieldByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineFieldById?: { __typename?: 'AutomationRulesEngineField', rowId: number, entityId: string, code: string, label: string, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationRulesEngineMailboxFieldsFragment = { __typename?: 'AutomationRulesEngineMailbox', rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null };
+
+export type AutomationPaginateRulesEngineMailboxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineMailboxesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineMailboxesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineMailboxesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type AutomationFindRulesEngineMailboxByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineMailboxByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationFindRulesEngineMailboxQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineMailboxQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineMailbox', id: string, rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationCreateRulesEngineMailboxMutationVariables = Exact<{
+  payload: AutomationCreateRulesEngineMailboxInput;
+}>;
+
+
+export type AutomationCreateRulesEngineMailboxMutation = { __typename?: 'Mutation', automationCreateRulesEngineMailbox?: { __typename?: 'AutomationRulesEngineMailbox', rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationCreateRulesEngineMailboxesMutationVariables = Exact<{
+  payload: Array<InputMaybe<AutomationCreateRulesEngineMailboxInput>> | InputMaybe<AutomationCreateRulesEngineMailboxInput>;
+}>;
+
+
+export type AutomationCreateRulesEngineMailboxesMutation = { __typename?: 'Mutation', automationCreateRulesEngineMailboxes: boolean };
+
+export type AutomationUpdateRulesEngineMailboxByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineMailboxByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineMailboxByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineMailboxById?: { __typename?: 'AutomationRulesEngineMailbox', rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationUpdateRulesEngineMailboxesMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineMailboxesInput;
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineMailboxesMutation = { __typename?: 'Mutation', automationUpdateRulesEngineMailboxes: Array<{ __typename?: 'AutomationRulesEngineMailbox', rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type AutomationDeleteRulesEngineMailboxByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineMailboxByIdMutation = { __typename?: 'Mutation', automationDeleteRulesEngineMailboxById?: { __typename?: 'AutomationRulesEngineMailbox', rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationDeleteRulesEngineMailboxesMutationVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineMailboxesMutation = { __typename?: 'Mutation', automationDeleteRulesEngineMailboxes: Array<{ __typename?: 'AutomationRulesEngineMailbox', rowId: number, name: string, email: string, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type AutomationRulesEngineOperatorFieldsFragment = { __typename?: 'AutomationRulesEngineOperator', rowId: number, code: string, label: string, requiresValue: boolean, createdAt?: string | null, updatedAt?: string | null };
+
+export type AutomationPaginateRulesEngineOperatorsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineOperatorsQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineOperatorsQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineOperatorsQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean, createdAt?: string | null, updatedAt?: string | null } | null> };
+
+export type AutomationFindRulesEngineOperatorByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineOperatorByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationFindRulesEngineOperatorQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineOperatorQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineOperator', id: string, rowId: number, code: string, label: string, requiresValue: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationUpdateRulesEngineOperatorByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineOperatorByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineOperatorByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineOperatorById?: { __typename?: 'AutomationRulesEngineOperator', rowId: number, code: string, label: string, requiresValue: boolean, createdAt?: string | null, updatedAt?: string | null } | null };
+
+export type AutomationRulesEngineRuleFieldsFragment = { __typename?: 'AutomationRulesEngineRule', rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null };
+
+export type AutomationPaginateRulesEngineRulesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationPaginateRulesEngineRulesQuery = { __typename?: 'Query', pagination: { __typename?: 'Pagination', total: number, rows: Array<any | null>, count: number } };
+
+export type AutomationGetRulesEngineRulesQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationGetRulesEngineRulesQuery = { __typename?: 'Query', objects: Array<{ __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null> };
+
+export type AutomationFindRulesEngineRuleByIdQueryVariables = Exact<{
+  id?: InputMaybe<Scalars['ID']['input']>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineRuleByIdQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationFindRulesEngineRuleQueryVariables = Exact<{
+  query?: InputMaybe<QueryStatementInput>;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationFindRulesEngineRuleQuery = { __typename?: 'Query', object?: { __typename?: 'AutomationRulesEngineRule', id: string, rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationCreateRulesEngineRuleMutationVariables = Exact<{
+  payload: AutomationCreateRulesEngineRuleInput;
+}>;
+
+
+export type AutomationCreateRulesEngineRuleMutation = { __typename?: 'Mutation', automationCreateRulesEngineRule?: { __typename?: 'AutomationRulesEngineRule', rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationUpdateRulesEngineRuleByIdMutationVariables = Exact<{
+  payload: AutomationUpdateRulesEngineRuleByIdInput;
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationUpdateRulesEngineRuleByIdMutation = { __typename?: 'Mutation', automationUpdateRulesEngineRuleById?: { __typename?: 'AutomationRulesEngineRule', rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
+export type AutomationDeleteRulesEngineRuleByIdMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+  constraint?: InputMaybe<QueryStatementInput>;
+}>;
+
+
+export type AutomationDeleteRulesEngineRuleByIdMutation = { __typename?: 'Mutation', automationDeleteRulesEngineRuleById?: { __typename?: 'AutomationRulesEngineRule', rowId: number, entityId: string, name: string, priority: number, isActive: boolean, createdAt?: string | null, updatedAt?: string | null, entity?: { __typename?: 'AutomationRulesEngineEntity', id: string, rowId: number, entityType: string, label: string } | null } | null };
+
 export type AutomationStateMachineCategoryFieldsFragment = { __typename?: 'AutomationStateMachineCategory', rowId: number, machineId: string, code: string, label: string, sort?: number | null, createdAt?: string | null, updatedAt?: string | null, machine?: { __typename?: 'AutomationStateMachineMachine', id: string, rowId: number, entityType: string, label: string } | null };
 
 export type AutomationPaginateStateMachineCategoriesQueryVariables = Exact<{
