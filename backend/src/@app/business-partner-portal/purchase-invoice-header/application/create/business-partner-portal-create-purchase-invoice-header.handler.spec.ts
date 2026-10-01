@@ -133,12 +133,14 @@ describe('BusinessPartnerPortalCreatePurchaseInvoiceHeaderHandler', () => {
       const payload = makePayload();
       findByIdService.main.mockResolvedValue(payload);
 
-      await handler.main(payload as any, handlerMeta as any);
+      const currentAccount = { id: 'account-1' };
+
+      await handler.main(payload as any, { ...handlerMeta, currentAccount } as any);
 
       const [entityType, itemId, account, options] = transitioner.enter.mock.calls[0];
       expect(entityType).toBe('BusinessPartnerPortalPurchaseInvoiceHeader');
       expect(itemId).toBe(payload.id);
-      expect(account).toBeNull();
+      expect(account).toBe(currentAccount);
       expect(options.transaction).toBe(tx);
 
       const [persisted, persistMeta] = createService.main.mock.calls[0];
