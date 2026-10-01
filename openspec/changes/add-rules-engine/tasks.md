@@ -39,16 +39,16 @@
 
 ## 6. Engine core (`@app/automation/shared`)
 
-- [ ] 6.1 RED: spec for the four built-in operators (D6 semantics: `null`, `undefined`, `''`, `[]` do not exist; exact text equality for string, number and boolean; object or array never equal; `NOT_EQUALS` of a missing fact holds); verify it fails
-- [ ] 6.2 GREEN: implement the operators as pure functions in `shared/functions/` with the two-barrel layout; verify 6.1 passes
-- [ ] 6.3 RED: spec for the in-memory registry — stores entities and operators by code, rejects a second registration of the same `entityType` or operator code, returns `undefined` for an unknown code; verify it fails
-- [ ] 6.4 GREEN: implement the registry service in `shared/services/`; verify 6.3 passes
-- [ ] 6.5 RED: spec for the pure run function — priority ascending then `rowId`; actions by `sort` then `rowId`; rules processed one at a time (rule 2's conditions are evaluated after rule 1's actions); every condition evaluated and reported; a resolver called once per field while no rule acts; the almanac cleared after a rule that ran an action, both when it succeeded and when it failed, so a later rule re-resolves and matches on the changed value; a rule evaluated before an action that changes its fact is not re-evaluated; rule with no conditions matches; a failing action reported failed and the next ones run; results in run order; unregistered field, operator and action type reported with their error codes; a throwing resolver reported as `FACT_RESOLUTION_FAILED`; result shape of D4; verify it fails
-- [ ] 6.6 GREEN: implement the run function in `shared/functions/` with an injected savepoint runner; verify 6.5 passes
-- [ ] 6.7 RED: spec for the destination resolver — by code returns distinct mailboxes, unknown code returns `null`, by field uses the run's almanac value as code and a non-existing fact returns `null`; verify it fails
-- [ ] 6.8 GREEN: implement the destination resolver service; verify 6.7 passes
-- [ ] 6.9 RED: spec for the `MOVE_TO_STATE` service — resolves the state code through the reader, transitions automatically with no account from the run's current state inside the savepoint, then calls `writeStateId` with the same options; unknown code fails; transition rejection fails and `writeStateId` is not called; target equal to current succeeds with `isUnchanged` and calls nothing; a second move starts from the first one's target; verify it fails
-- [ ] 6.10 GREEN: implement the service injecting `AUTOMATION_STATE_MACHINE_READER` and `AUTOMATION_STATE_MACHINE_TRANSITIONER`; verify 6.9 passes
+- [x] 6.1 RED: spec for the four built-in operators (D6 semantics: `null`, `undefined`, `''`, `[]` do not exist; exact text equality for string, number and boolean; object or array never equal; `NOT_EQUALS` of a missing fact holds); verify it fails
+- [x] 6.2 GREEN: implement the operators as pure functions in `shared/functions/` with the two-barrel layout; verify 6.1 passes
+- [x] 6.3 RED: spec for the in-memory registry — stores entities and operators by code, rejects a second registration of the same `entityType` or operator code, returns `undefined` for an unknown code; verify it fails
+- [x] 6.4 GREEN: implement the registry service in `shared/services/`; verify 6.3 passes
+- [x] 6.5 RED: spec for the pure run function — priority ascending then `rowId`; actions by `sort` then `rowId`; rules processed one at a time (rule 2's conditions are evaluated after rule 1's actions); every condition evaluated and reported; a resolver called once per field while no rule acts; the almanac cleared after a rule that ran an action, both when it succeeded and when it failed, so a later rule re-resolves and matches on the changed value; a rule evaluated before an action that changes its fact is not re-evaluated; rule with no conditions matches; a failing action reported failed and the next ones run; results in run order; unregistered field, operator and action type reported with their error codes; a throwing resolver reported as `FACT_RESOLUTION_FAILED`; result shape of D4; verify it fails
+- [x] 6.6 GREEN: implement the run function in `shared/functions/` with an injected savepoint runner; verify 6.5 passes
+- [x] 6.7 RED: spec for the destination resolver — by code returns distinct mailboxes, unknown code returns `null`, by field uses the run's almanac value as code and a non-existing fact returns `null`; verify it fails
+- [x] 6.8 GREEN: implement the destination resolver service; verify 6.7 passes
+- [x] 6.9 RED: spec for the `MOVE_TO_STATE` service — resolves the state code through the reader, transitions automatically with no account from the run's current state inside the savepoint, then calls `writeStateId` with the same options; unknown code fails; transition rejection fails and `writeStateId` is not called; target equal to current succeeds with `isUnchanged` and calls nothing; a second move starts from the first one's target; verify it fails
+- [x] 6.10 GREEN: implement the service injecting `AUTOMATION_STATE_MACHINE_READER` and `AUTOMATION_STATE_MACHINE_TRANSITIONER`; verify 6.9 passes
 
 ## 7. Adapters (`@bridges/automation/rules-engine/adapters`)
 
