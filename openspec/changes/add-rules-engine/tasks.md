@@ -91,7 +91,7 @@
 
 - [ ] 12.1 Run prettier on the diff (backend and frontend, scoped to changed files), `pnpm back:lint` and `pnpm hr:lint-barrels`; verify all exit 0
 - [ ] 12.2 Run `pnpm --filter aurora-back exec tsc --noEmit -p tsconfig.json`; verify it succeeds
-- [ ] 12.3 Regenerate the packager mirror LAST (`node scripts/packager/publish.mjs`, after any `br:generate`), then `pnpm test:packager`; verify the drift gate passes
+- [x] 12.3 Regenerate the packager mirror LAST (`node scripts/packager/publish.mjs`, after any `br:generate`), then `pnpm test:packager`; verify the drift gate passes
 
 ## 13. Verification gates (fresh context, not the implementer)
 
