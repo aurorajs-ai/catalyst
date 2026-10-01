@@ -314,7 +314,7 @@ describe('BusinessPartnerPortal — IAM provisioning (e2e)', () => {
     const oauthClient = await oauthCreateClientHandler.main(
       {
         id: randomUUID(),
-        grantType: OAuthClientGrantTypeEnum.PASSWORD,
+        grantType: OAuthClientGrantTypeEnum.AUTHORIZATION_CODE,
         name: 'E2E BPP Contact Portal Client',
         isMaster: false,
         isActive: true,
