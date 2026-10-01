@@ -1,50 +1,86 @@
 ## Why
 
-El monorepo tiene un gate de **frescura** para las plantillas del CLI, no de **corrección**. El check
-de deriva (`cli-template-drift-check.yml`, introducido en `consolidate-cli-into-monorepo`) verifica
-que el espejo commiteado coincida con lo que el packager emite. No verifica que lo emitido **sirva**.
+Una aplicación creada con `catalyst new` no compila, y nada en CI lo detecta. Los dos gates que
+existen (`test:packager` y `cli-template-drift-check.yml`) comparan el espejo de plantillas con una
+regeneración de sí mismo: prueban **frescura**, no que lo emitido **sirva**. El CLI 2.0.0 publicado
+lleva ese andamiaje roto, igual que la 1.1.3.
 
-La diferencia dejó de ser teórica: hoy el espejo está perfectamente sincronizado —el gate pasa en
-verde— y **el backend que emite no compila**. `app.module.ts` importa 6 módulos `@api/*` que la
-plantilla no contiene y `bridges.module.ts` otros 5. Cualquier app creada con `catalyst new` desde
-este espejo arranca rota. Lo encontró una revisión adversarial leyendo el fichero emitido; ninguna
-comprobación automática lo señaló.
+Medido el 2026-10-01 sobre `origin/main` (`193fa4fad`), ensamblando con el `catalyst new` construido
+y compilando sin tocar nada:
 
-La causa es conocida y está documentada (decisión D9 de aquel change): `cleanAppModule()` y
-`cleanBridgesModule()` en `scripts/packager/backend/application.mjs` enumeran nombres de bounded
-context a mano, y no se actualizaron para los BCs añadidos desde 2026-07-14. Es la MISMA clase de
-defecto ya corregida en el frontend, donde los clean-steps se apoyan en la señal `./apps/` de los
-imports en vez de adivinar identificadores.
+| Unidad                                      | Resultado                                                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Backend de `new`                            | `nest build`: **223 errores** en 9 ficheros                                                                |
+| Frontend de `new`                           | no llega a compilar: el `prebuild` (graphql-codegen) falla por 3 tipos OAuth que solo trae el paquete identity |
+| Backend de `new` + `add back identity`      | `nest build`: **206 errores**                                                                              |
+| Frontend de `new` + `add front identity`    | `ng build`: **22 errores** (la plantilla pide `@aurorajs.dev/core-front ^1.0.9`; 1.x no exporta el Query DSL) |
 
-Y hay una asimetría que explica por qué el frontend se arregló y el backend no: el frontend tiene una
-guarda de regresión (`FORBIDDEN_SUBSTRING = 'apps'`) que **aborta ruidosamente** cuando un clean-step
-deja algo atrás. El backend no tiene equivalente, así que emite imports rotos en silencio.
+Los 223 errores del backend de `new` salen de cuatro sitios, todos ficheros que nombran bounded
+contexts que el andamiaje no distribuye:
+
+- `src/@config/drizzle/aurora-drizzle-schema.ts` (116) y `aurora-field-schemas.ts` (79): los
+  agregadores a los que `catalyst generate` añade entradas (`registerBcInDrizzleAggregation`,
+  `registerModuleInFieldSchemaRegistry`, `upsertCrossBcRelationEntry`) y que el empaquetador copia
+  tal cual, con las entradas de la aplicación de referencia dentro.
+- `src/@bridges/bridges.module.ts` (14) y `src/app.module.ts` (5): los únicos que el empaquetador
+  limpia, con listas de nombres de BC escritas a mano que ya no cubren `storage-account`,
+  `business-partner-portal`, `production-planning`, `reporting`, `common` ni los identificadores que
+  traía el barrel `@bridges/providers`.
+- `src/@config/storage-account`, `src/@config/business-partner-portal` y `src/@bridges/storage-account`
+  (9): subárboles de BC que el glob de copia no excluye porque excluye por nombre.
+
+Una simulación del arreglo en un directorio temporal (podar esos cuatro sitios) deja el backend de
+`new` en **0 errores** y su grafo carga con `node -e "await import('./dist/src/app.module.js')"`. Sobre
+esa base, `add identity` deja **6 errores**, de tres defectos que no son del empaquetador de la
+aplicación: `o-auth` importa `@bridges/tools/key-value/ports` y `ToolsKeyValueTypeEnum` y ningún
+paquete distribuye `tools`; `wireBridgesModule` escribe un import a `@bridges/iam/index.js`, un barrel
+que el paquete `iam` no lleva; y el paquete `iam` incluye un adapter de un port de
+`production-planning`, BC que el CLI no distribuye. Con esos tres corregidos (también simulado) el
+backend de `new` + identity compila y carga su grafo, y el frontend de `new` + identity compila con
+`core-front ^2.0.1`.
+
+Además, `catalyst add` no tiene modo no interactivo: sin TTY aborta en el menú
+(`ExitPromptError`), así que hoy ningún job de CI puede ejecutarlo.
 
 ## What Changes
 
-- **Job de CI que ensambla un scaffold completo y lo CONSTRUYE.** No basta con instalar: el `tsc` del
-  backend es lo único que habría gritado con esos imports. Debe cubrir el ensamblaje real
-  (`catalyst new` + los paquetes `backend/application` y `frontend/application`), no solo el export
-  del monorepo — verificado que son árboles de plantilla distintos, emitidos por scripts distintos
-  del packager, y que probar solo el monorepo NO habría detectado este fallo.
-- **Llevar los clean-steps del backend a señal estructural**, como ya están los del frontend: derivar
-  qué eliminar de los imports reales en vez de enumerar nombres de BC.
-- **Dar al backend una guarda de regresión equivalente a la del frontend**, para que un clean-step
-  incompleto aborte el packager en vez de emitir en silencio.
-- **BREAKING (flujo de publicación)**: retirar el aviso `⚠️ NO PUBLICAR TODAVÍA` de
-  `scripts/release-cli.ts` una vez el scaffold construya de verdad. Ese aviso es el único guardarraíl
-  actual contra publicar un CLI que genera proyectos rotos.
+- **Job de CI que ensambla y construye.** En cada PR que toque el empaquetador o lo que leen
+  `catalyst new` y `catalyst add`, un job construye el CLI, ensambla con `catalyst new`, compila el
+  backend y carga su grafo; después ejecuta `catalyst add back identity` y
+  `catalyst add front identity` y compila los dos stacks. Falla si cualquier paso falla.
+- **Limpieza del backend por estructura, no por nombres.** El empaquetador de la aplicación deriva
+  qué no viaja del árbol real (los BC son los directorios de `backend/src/@app/`) y poda de los
+  ficheros de composición cada import que deja de resolver, junto con sus usos. Desaparecen las listas
+  de nombres de `cleanAppModule()`, `cleanBridgesModule()` y del glob de copia.
+- **El paquete identity compila.** Se empaqueta el BC `tools` como tercer miembro de identity
+  (`o-auth` depende de él); el paquete `iam` deja de llevar el adapter del port de
+  `production-planning`; `wireBridgesModule` importa los tokens desde los barrels que el paquete
+  `iam` sí distribuye.
+- **`catalyst add <scope> [package]`.** Con el paquete nombrado, no hay menú: es lo que permite
+  ejecutarlo en CI.
+- **Suelo de `core-front` en la plantilla:** `^2.0.1`, la primera versión publicada que exporta el
+  Query DSL que importan las fuentes copiadas. El de `core-back` (`^4.4.0`) ya es la última publicada.
+- **Ninguna función del empaquetador ignora en silencio un elemento que debía quitar.** Las funciones
+  de `scripts/packager/lib/code-writer.mjs` que reciben un elemento con nombre lanzan si no lo
+  encuentran, nombrando fichero y elemento.
+- **Se retira el aviso `NO PUBLICAR TODAVÍA`** de la cabecera de `scripts/release-cli.ts`.
+- **Se retira la lista `KNOWN_UNRESOLVABLE`** de `scripts/packager/backend/application-template-imports.test.mjs`:
+  aceptaba como línea base los imports rotos que este cambio elimina.
 
 ## Capabilities
 
 ### New Capabilities
-- `scaffold-build-verification`: garantía, verificada en CI, de que el scaffold que el CLI distribuye
-  se instala y **construye**; y guarda de regresión en el packager del backend equivalente a la que
-  ya protege al frontend.
+
+- `scaffold-build-verification`: las unidades que distribuye el CLI (backend de `catalyst new`; los
+  dos stacks de `catalyst new` + identity) compilan sin ediciones a mano, y CI lo comprueba; el
+  empaquetador decide qué no viaja a partir de la estructura y los imports reales, y aborta en voz
+  alta cuando no encuentra lo que debía quitar.
 
 ### Modified Capabilities
-- `cli-workspace-package`: el requirement "A stale template mirror fails CI" cubre frescura. Se le
-  añade el eslabón que falta — que el espejo, además de fresco, produzca un proyecto que construye.
+
+- `package-installer-cli`: identity gana el miembro `tools`; el cableado de `bridges.module.ts`
+  importa los tokens de `iam` desde los barrels que el paquete distribuye; `catalyst add` acepta el
+  paquete como argumento y entonces no pregunta.
 
 ## Business rules affected
 
@@ -52,20 +88,24 @@ None.
 
 ## Harness rules applicable
 
-None. Las rutas afectadas (`scripts/packager/**`, `.github/workflows/**`, `packages/cli/**`) no
-coinciden con ningún patrón `byPath` del catálogo, que apunta a `backend/src/**` y `frontend/src/**`.
+- **HR-ARTIFACTS-001** COMPLY — el espejo `packages/cli/src/templates/{backend,frontend,monorepo}`
+  sigue versionado con su puerta de deriva; el cambio lo regenera con `node scripts/packager/publish.mjs`.
+- **HR-BRIDGES-002** COMPLY — ningún adapter cambia de sitio. El empaquetador solo deja de distribuir
+  un adapter del lado proveedor (`@bridges/iam/account/adapters/iam-operator-account-reader.adapter.ts`)
+  cuando el BC consumidor de su port no se distribuye.
 
 ## Impact
 
-- **Código**: `scripts/packager/backend/application.mjs` (clean-steps + guarda),
-  `.github/workflows/` (job nuevo), `scripts/release-cli.ts` (retirar el aviso al final).
-- **CI**: el job es lento — instalación completa de un monorepo NestJS + Angular. No encaja en cada
-  PR; debe dispararse por cambios en `packages/cli/src/templates/**` o de forma programada. Lo que
-  no puede es depender de que alguien se acuerde: el packager estuvo roto dos semanas exactamente
-  por eso.
-- **Sin impacto en**: runtime de `backend/` ni `frontend/`; lógica de negocio de ningún BC.
-
-## Open Questions
-
-- ¿El criterio de "pasa" incluye ejecutar `catalyst generate` de un módulo y reconstruir? Ejercitaría
-  el codegen, que es el otro camino por el que el scaffold se rompe, a cambio de más tiempo de CI.
+- **Código**: `scripts/packager/backend/application.mjs`, `scripts/packager/backend/iam.mjs`,
+  `scripts/packager/backend/tools.mjs` (nuevo publicador, misma forma que `iam.mjs`),
+  `scripts/packager/frontend/application.mjs`, `scripts/packager/lib/`;
+  `packages/cli/src/commands/add/index.ts`, `packages/cli/src/generator/domain/config.ts`,
+  `packages/cli/src/generator/packages/package-helpers.ts`; el espejo regenerado;
+  `scripts/release-cli.ts`.
+- **CI**: un workflow nuevo, `.github/workflows/scaffold-build-check.yml`. Instala de npm (el
+  andamiaje no lleva lockfile) y compila un NestJS y un Angular; no necesita base de datos ni
+  secretos.
+- **Superficie pública del CLI**: `catalyst add back identity` también copia el BC `tools`.
+  `catalyst add <scope>` sin paquete se comporta como hoy.
+- **Fuera de alcance**: arrancar la aplicación (lo cubre T-225), ejecutar `catalyst generate` dentro
+  del gate, y los paquetes `hub` y `dashboard`.
