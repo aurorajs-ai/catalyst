@@ -11,10 +11,10 @@
 
 ## 2. Automation YAML (catalyst-schema)
 
-- [ ] 2.1 Write `cliter/automation/rules-engine-entity.aurora.yaml`, `rules-engine-field.aurora.yaml`, `rules-engine-operator.aurora.yaml` and `rules-engine-action-type.aurora.yaml` per design D3 (catalog shape of `state-machine-machine`: `create` excluded on `api`/`ui` only, delete files in `excludedFiles`, `createOnly` codes, `readOnly` `requiresValue`); verify with ajv against `aurora-json-schema/aurora-2.0.json`
-- [ ] 2.2 Write `rules-engine-rule.aurora.yaml` (`createOnly` `entityId`, `priority`, `isActive`, one-to-many `conditions` and `actions` with `grid-elements-manager`), `rules-engine-condition.aurora.yaml` and `rules-engine-action.aurora.yaml` (`embedSupport`, `detailMode: dialog`, `createOnly` `ruleId`, `parameters` jsonb with the opaque-config justification in its description, `sort`); verify ajv
-- [ ] 2.3 Write `rules-engine-mailbox.aurora.yaml` (unique `email`) and `rules-engine-destination-code.aurora.yaml` (unique `code`, `mailboxes` many-to-many with the pivot `rules-engine-destination-code-mailbox` declared inside, following the `permissions` canon of `cliter/iam/role.aurora.yaml`); verify ajv
-- [ ] 2.4 Compute every generated index name of the nine YAMLs and add an explicit `indexName` to any one over 63 characters; verify the computed list in the task notes shows none over 63
+- [x] 2.1 Write `cliter/automation/rules-engine-entity.aurora.yaml`, `rules-engine-field.aurora.yaml`, `rules-engine-operator.aurora.yaml` and `rules-engine-action-type.aurora.yaml` per design D3 (catalog shape of `state-machine-machine`: `create` excluded on `api`/`ui` only, delete files in `excludedFiles`, `createOnly` codes, `readOnly` `requiresValue`); verify with ajv against `aurora-json-schema/aurora-2.0.json`
+- [x] 2.2 Write `rules-engine-rule.aurora.yaml` (`createOnly` `entityId`, `priority`, `isActive`, one-to-many `conditions` and `actions` with `grid-elements-manager`), `rules-engine-condition.aurora.yaml` and `rules-engine-action.aurora.yaml` (`embedSupport`, `detailMode: dialog`, `createOnly` `ruleId`, `parameters` jsonb with the opaque-config justification in its description, `sort`); verify ajv
+- [x] 2.3 Write `rules-engine-mailbox.aurora.yaml` (unique `email`) and `rules-engine-destination-code.aurora.yaml` (unique `code`, `mailboxes` many-to-many with the pivot `rules-engine-destination-code-mailbox` declared inside, following the `permissions` canon of `cliter/iam/role.aurora.yaml`); verify ajv
+- [x] 2.4 Compute every generated index name of the nine YAMLs and add an explicit `indexName` to any one over 63 characters; verify the computed list in the task notes shows none over 63
 
 ## 3. Automation generation
 
