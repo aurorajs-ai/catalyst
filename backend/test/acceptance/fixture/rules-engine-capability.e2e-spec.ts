@@ -735,8 +735,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
       // The code and its two mailboxes were created through the API in `beforeAll`.
       const read = await graphql(
         `
-          query ($id: ID) {
-            automationFindRulesEngineDestinationCodeById(id: $id) {
+          query ($id: ID, $constraint: QueryStatementInput) {
+            automationFindRulesEngineDestinationCodeById(id: $id, constraint: $constraint) {
               code
               mailboxes {
                 email
@@ -744,7 +744,8 @@ describe('fixture — rules engine capability end to end (e2e)', () => {
             }
           }
         `,
-        { id: DESTINATION_ID },
+        // A relation is loaded only when the query asks for it.
+        { id: DESTINATION_ID, constraint: { relations: { mailboxes: true } } },
       );
 
       expect(
