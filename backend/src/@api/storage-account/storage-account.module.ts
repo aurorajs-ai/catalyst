@@ -1,4 +1,6 @@
+import { boundedContexts, permissions } from '@app/storage-account/storage-account.seed.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { StorageAccountFileManagerAdapter } from '@bridges/storage-account/file-manager/adapters/index.js';
 import { StorageAccountSignedUrlAdapter } from '@bridges/storage-account/signed-url/adapters/index.js';
 import { storageAccountProviderBindings } from '@config/storage-account/index.js';
@@ -8,7 +10,6 @@ import {
   StorageAccountFileManagerApiControllers,
   StorageAccountFileManagerApiResolvers,
 } from './file-manager/index.js';
-import { StorageAccountSeeder } from './storage-account.seeder.js';
 
 @Module({
   imports: [SharedModule],
@@ -35,8 +36,10 @@ import { StorageAccountSeeder } from './storage-account.seeder.js';
     // intra-module. Only the adapter is exported below — the internal SAS
     // service never leaves this module (HR-BRIDGES-001).
     StorageAccountSignedUrlAdapter,
-    // IAM seed (D10): bounded context + 3 permissions via @bridges/iam write ports.
-    StorageAccountSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
   ],
   exports: [StorageAccountFileManagerAdapter, StorageAccountSignedUrlAdapter],
 })

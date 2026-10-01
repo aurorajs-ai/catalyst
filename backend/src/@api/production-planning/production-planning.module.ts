@@ -18,9 +18,11 @@ import {
   ProductionPlanningRepositories,
   ProductionPlanningServices,
 } from '@app/production-planning/index.js';
+import { boundedContexts, permissions } from '@app/production-planning/production-planning.seed.js';
 import { productionPerformanceCube } from '@app/production-planning/shared/index.js';
 import { AuthenticationModule, ReportEngineModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import { Module } from '@nestjs/common';
 import {
   ProductionPlanningAccountProductionOrderPositionApiControllers,
@@ -101,6 +103,10 @@ import {
     ...ProductionPlanningEquipmentProcessApiControllers,
   ],
   providers: [
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     ProductionPlanningSeeder,
     ...ProductionPlanningHandlers,
     ...ProductionPlanningServices,

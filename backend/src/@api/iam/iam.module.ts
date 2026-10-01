@@ -12,6 +12,7 @@
  *     next boot (see `ReportingSystemReportLoaderService`).
  */
 import { IamAccountUpdatedCacheInvalidatorSubscriber } from '@app/iam/account/application/update/subscribers/iam-account-updated-cache-invalidator.subscriber.js';
+import { boundedContexts, permissions } from '@app/iam/iam.seed.js';
 import { IamHandlers, IamRepositories, IamServices } from '@app/iam/index.js';
 import {
   accountsByRoleCube,
@@ -19,19 +20,14 @@ import {
 } from '@app/iam/shared/index.js';
 import { ReportEngineModule } from '@aurora/modules/index.js';
 import { SharedModule } from '@aurora/shared.module.js';
+import { BoundedContextDeclaration } from '@aurorajs.dev/core-back';
 import {
   IamAccountLoaderAdapter,
   IamAccountProvisionerAdapter,
   IamOperatorAccountReaderAdapter,
 } from '@bridges/iam/account/adapters/index.js';
-import {
-  IamBoundedContextSeederAdapter,
-  IamBoundedContextWriterAdapter,
-} from '@bridges/iam/bounded-context/adapters/index.js';
-import {
-  IamPermissionSeederAdapter,
-  IamPermissionWriterAdapter,
-} from '@bridges/iam/permission/adapters/index.js';
+import { IamBoundedContextWriterAdapter } from '@bridges/iam/bounded-context/adapters/index.js';
+import { IamPermissionWriterAdapter } from '@bridges/iam/permission/adapters/index.js';
 import { IamTenantWriterAdapter } from '@bridges/iam/tenant/adapters/index.js';
 import { IamCredentialVerifierAdapter } from '@bridges/iam/user/adapters/index.js';
 import { Module } from '@nestjs/common';
@@ -42,7 +38,6 @@ import {
   IamBoundedContextApiResolvers,
 } from './bounded-context/index.js';
 import { IamBootstrapSeeder } from './iam-bootstrap.seeder.js';
-import { IamSeeder } from './iam.seeder.js';
 import {
   IamPermissionRoleApiControllers,
   IamPermissionRoleApiResolvers,
@@ -73,7 +68,10 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     ...IamUserApiControllers,
   ],
   providers: [
-    IamSeeder,
+    {
+      provide: BoundedContextDeclaration,
+      useValue: new BoundedContextDeclaration(boundedContexts, permissions),
+    },
     IamBootstrapSeeder,
     // Registers every BoundedContextDeclaration in the app. Not exported: nothing injects it.
     IamBoundedContextDeclarationCollector,
@@ -100,9 +98,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
     IamOperatorAccountReaderAdapter,
-    IamBoundedContextSeederAdapter,
     IamBoundedContextWriterAdapter,
-    IamPermissionSeederAdapter,
     IamPermissionWriterAdapter,
     IamTenantWriterAdapter,
     // Event listener (not a cross-BC port implementation, unlike the adapters above): listens
@@ -116,9 +112,7 @@ import { IamUserApiControllers, IamUserApiResolvers } from './user/index.js';
     IamAccountLoaderAdapter,
     IamAccountProvisionerAdapter,
     IamOperatorAccountReaderAdapter,
-    IamBoundedContextSeederAdapter,
     IamBoundedContextWriterAdapter,
-    IamPermissionSeederAdapter,
     IamPermissionWriterAdapter,
     IamTenantWriterAdapter,
   ],

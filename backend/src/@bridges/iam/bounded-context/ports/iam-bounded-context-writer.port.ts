@@ -2,9 +2,9 @@
  * Hub's outward-facing write port for the IAM bounded-context BC.
  *
  * Provides per-row create/find/delete operations needed by the HUB registration
- * and deprovisioning transactions. Distinct from the bulk-upsert
- * `IIamBoundedContextSeeder.seedAll` (boot-time seeding); hence a dedicated
- * `*Writer` sibling port.
+ * and deprovisioning transactions. Boot-time registration of a bounded context's
+ * own bounded context goes through a `BoundedContextDeclaration`, not a port: this
+ * port covers the runtime rows hub creates and deletes in its own transaction.
  *
  * Write port: hub has no domain vocabulary for "bounded context" — it relays
  * data that semantically belongs to IAM. DTOs reuse canonical upstream types.
