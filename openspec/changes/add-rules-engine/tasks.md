@@ -97,11 +97,11 @@
 
 - [x] 13.1 SPEC CONFORMITY: a read-only verifier walks every requirement and scenario of `specs/rules-engine/spec.md` and `specs/rules-engine-consumer/spec.md`, classifying each as implemented, partial or missing with file:line and the covering test; checked boxes do not count as evidence; any partial or missing item returns to implementation before 13.2
 - [x] 13.2 `/security-review` over the change's diff (the new generated endpoints and permissions of ten modules, the `parameters` jsonb input, the guards, the evaluator running consumer code inside a transaction); fix confirmed findings and verify the affected tests pass
-- [ ] 13.3 `judgment-day` with two blind judges, orchestrator-verified findings and one scoped re-judge; judges assess test quality ("would this test fail if the logic broke?"); fix verified findings and verify the suites pass
+- [x] 13.3 `judgment-day` with two blind judges, orchestrator-verified findings and one scoped re-judge; judges assess test quality ("would this test fail if the logic broke?"); fix verified findings and verify the suites pass
 
 ## 14. Close
 
-- [ ] 14.1 Tick every T-134 acceptance criterion with its evidence (test name or file:line); verify all eight are checked
-- [ ] 14.2 Record in the task notes the deferred follow-up of design D15 (a dedicated `automation` skill, pending owner consent under the Architectural Artifact Gate)
+- [x] 14.1 Tick every T-134 acceptance criterion with its evidence (test name or file:line); verify all eight are checked
+- [x] 14.2 Record in the task notes the deferred follow-up of design D15 (a dedicated `automation` skill, pending owner consent under the Architectural Artifact Gate)
 - [ ] 14.3 Commit with conventional commits and open the PR from `task/T-134` to `main`; verify the PR URL
 - [ ] 14.4 After `/opsx:archive`, run `/business-rules:promote` to crystallize the BR-AUTOMATION-RULES-ENGINE rules into `cliter/automation/business-rules/rules-engine.md`; verify `pnpm br:generate && pnpm br:validate` exit 0
