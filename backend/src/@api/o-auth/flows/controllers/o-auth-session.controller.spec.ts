@@ -153,6 +153,23 @@ describe('OAuthSessionController', () => {
       expect(res.send).not.toHaveBeenCalled();
     });
 
+    it('shapes the 403 as an OAuth error body with error and error_description', async () => {
+      await expect(
+        controller.establish(
+          { access_token: 'valid.jwt.token' },
+          undefined,
+          makeReq('https://evil.example'),
+          makeRes() as unknown as Response,
+        ),
+      ).rejects.toMatchObject({
+        response: {
+          error: 'access_denied',
+          statusCode: 403,
+          error_description: expect.any(String),
+        },
+      });
+    });
+
     it('allows only the own origin when APP_CORS_ORIGIN is unset', async () => {
       allowlist = undefined;
 

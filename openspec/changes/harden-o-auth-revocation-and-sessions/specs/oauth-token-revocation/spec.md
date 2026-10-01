@@ -23,6 +23,28 @@ On a valid request whose `token` matches a stored refresh token — resolved by 
 
 ## ADDED Requirements
 
+### Requirement: The revocation endpoint accepts access tokens
+
+The revoke flow (`POST /api/o-auth/revoke` and `oAuthRevokeToken`, RFC 7009 §2.1) SHALL also accept an access token as `token`. When `token_type_hint` is `access_token`, or when the presented value verifies as an access JWT (signature, issuer, header `typ: at+jwt`), the system SHALL set `isRevoked = true` on the `o_auth_access_token` row named by the token's `jti` and evict the cached account of that row. The paired refresh token, if any, is left untouched. An unknown, invalid or already-revoked value SHALL remain a successful no-op (RFC 7009 §2.2), and client authentication is required as before. This is the only way to revoke an impersonation token, which has no refresh token.
+
+#### Scenario: Revoking an access token kills it on the next request
+
+- **GIVEN** a live access token whose `exp` is still in the future
+- **WHEN** a valid revoke request presents that access token with `token_type_hint=access_token`
+- **THEN** its `o_auth_access_token` row is `isRevoked = true`
+- **AND** the next request presenting it to any `@Auth`-protected endpoint is rejected with HTTP 401 `invalid_token`
+
+#### Scenario: Revoking an impersonation token
+
+- **GIVEN** an impersonation access token (it carries `act`) and no refresh token
+- **WHEN** a valid revoke request presents it
+- **THEN** its row is `isRevoked = true` and the next request carrying it is rejected with HTTP 401 `invalid_token`
+
+#### Scenario: Unknown or forged access token is a no-op
+
+- **WHEN** a valid revoke request presents an access JWT that fails verification or whose row does not exist
+- **THEN** the response is a success and no row changes
+
 ### Requirement: Account-wide revocation on deactivation and password change
 
 When an account stops being active, or the password of its user changes, the system SHALL revoke every access token, every refresh token and every hub session of that account in the same request that performs the write. IAM triggers the revocation through a cross-BC port declared in `@bridges/iam/` and implemented by an `o-auth` adapter in `@bridges/o-auth/` (HR-BRIDGES-002); IAM code never reaches `o-auth` internals. The trigger covers every IAM write path that can set `isActive` to `false` or change `password`, single-record and bulk. Revocation is idempotent: already-revoked rows stay revoked and no error is raised.

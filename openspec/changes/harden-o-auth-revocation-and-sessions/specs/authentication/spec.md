@@ -18,3 +18,18 @@ The frontend authentication subsystem SHALL derive the session identity from the
 
 - **WHEN** a GraphQL response carries an error whose original error is `{ statusCode: 401, error: "invalid_token" }`
 - **THEN** the client runs the same session-recovery path it ran for an expired access token
+
+### Requirement: Token refresh is serialized across tabs
+
+The frontend SHALL issue a refresh grant only while holding a cross-tab lock (Web Locks API, a single stable lock name). Inside the lock it SHALL re-read the stored credentials: when the stored refresh token differs from the one the failed request used, another tab already rotated it, so the stored pair is adopted and no refresh request is made; otherwise the grant runs with the stored refresh token and its result is persisted before the lock is released. The backend keeps revoking the whole family on refresh-token reuse; the client never presents a rotated token.
+
+#### Scenario: A sibling tab already rotated the token
+
+- **GIVEN** tab A rotated the refresh token and stored the new pair
+- **WHEN** tab B, still holding the old pair in memory, needs a refresh
+- **THEN** tab B adopts the stored pair and sends no refresh request
+
+#### Scenario: Nothing rotated meanwhile
+
+- **WHEN** the stored refresh token equals the one in memory
+- **THEN** exactly one refresh grant runs under the lock with that token and the result is persisted

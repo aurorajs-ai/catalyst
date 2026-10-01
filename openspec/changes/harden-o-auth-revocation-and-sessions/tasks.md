@@ -109,6 +109,13 @@ E2E: `pnpm back:test:e2e` — run by the owner against the shared DB.
 - [x] 12.2 Update `backend/README.md` (auth section: claims, env vars, Origin rule); verify links resolve
 - [ ] 12.3 (Optional) Add `@rule` JSDoc citations once the new rule ids exist (after promote)
 
+## 12b. Review fixes
+
+- [x] 12b.1 Frontend: refresh serialized across tabs with a Web Lock and a re-read of stored credentials (adopt a newer stored pair, else refresh once and persist)
+- [x] 12b.2 Revoke flow accepts access tokens (hint or `at+jwt` verification); frontend revokes the impersonation token on stop/sign-out/unwind
+- [x] 12b.3 Origin 403 carries `error: access_denied` and `error_description`
+- [x] 12b.4 e2e AC #2: the winner's new access and refresh tokens are proven usable after the race
+
 ## 13. Verification gates
 
 - [x] 13.1 Run every scoped backend and frontend spec touched above, `pnpm --filter aurora-back build`, `pnpm back:lint`, Prettier on the diff; verify all green

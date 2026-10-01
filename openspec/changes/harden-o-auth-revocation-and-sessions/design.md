@@ -145,6 +145,11 @@ the old `familyId`. Password and authorization_code grants start a family with a
 Revoking the family on the race loser was considered and rejected: two tabs of the same browser
 refreshing at once would log the user out.
 
+Multi-tab: the reuse branch above DOES revoke the family, so the client must never present a
+rotated token. Refresh runs under a Web Lock and re-reads `localStorage` inside it: a stored
+refresh token newer than the one in memory means a sibling tab rotated, so it is adopted without a
+request. No backend grace window.
+
 ### D5 — Account-wide revocation port (IAM → o-auth)
 
 | Piece | Path / name |

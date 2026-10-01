@@ -8,7 +8,9 @@ import type { QueryStatement } from '@aurorajs.dev/core-back';
 // contracts-only (interfaces + Symbol tokens, zero side-effects).
 import {
   ACCOUNT_CACHE_INVALIDATOR,
+  HUB_SESSION_MANAGER,
   type IAccountCacheInvalidator,
+  type IHubSessionManager,
 } from '@aurora/modules/authentication/domain/ports/index.js';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type {
@@ -28,6 +30,9 @@ export class OAuthRevokeTokenService {
     // Provided app-wide by the @Global() BridgesModule — no module import needed here.
     @Inject(ACCOUNT_CACHE_INVALIDATOR)
     private readonly accountCacheInvalidator: IAccountCacheInvalidator,
+    // Existing signer port: reused to verify an access JWT instead of re-parsing it here.
+    @Inject(HUB_SESSION_MANAGER)
+    private readonly hubSessionManager: IHubSessionManager,
   ) {}
 
   async main(payload: OAuthRevokeTokenInput): Promise<OAuthRevokeTokenResponse> {
@@ -37,7 +42,17 @@ export class OAuthRevokeTokenService {
       clientSecret: payload.clientSecret,
     });
 
-    // 2. Look up the refresh token by the digest of the presented value (only the digest is
+    // 2. An access token (RFC 7009 §2.1) is revoked by its `jti`. Refresh tokens are opaque, so a
+    // value that verifies as an `at+jwt` is unambiguously an access token whatever the
+    // `token_type_hint` says (RFC 7009 §2.1: the hint is advisory). This is the only way to kill an
+    // impersonation token, which has no refresh token to be revoked through.
+    const accessClaims = this.hubSessionManager.verifyAccessToken(payload.token);
+    if (accessClaims) {
+      await this.revokeAccessToken(accessClaims.jti);
+      return { revoked: true };
+    }
+
+    // 3. Look up the refresh token by the digest of the presented value (only the digest is
     // stored). RFC 7009 §2.2 + RFC 6819 §5.3.4: unknown or already-revoked tokens are a
     // successful no-op — never reveal whether the token existed.
     const refreshRow = await this.refreshTokenRepo.find({
@@ -63,6 +78,17 @@ export class OAuthRevokeTokenService {
     }
 
     return { revoked: true };
+  }
+
+  /** Revokes the access row named by `jti`; unknown or already-revoked rows are a no-op. */
+  private async revokeAccessToken(jti: string): Promise<void> {
+    const row = await this.accessTokenRepo.findById(jti);
+    if (!row || row.isRevoked) return;
+
+    await this.accessTokenRepo.updateById({ id: row.id, isRevoked: true });
+    if (row.accountId) {
+      await this.invalidateAccountCache(row.accountId);
+    }
   }
 
   /** Resolve the owning accountId from the paired access token. Null when absent. */

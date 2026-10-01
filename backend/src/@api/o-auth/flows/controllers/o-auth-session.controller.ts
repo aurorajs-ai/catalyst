@@ -60,7 +60,11 @@ export class OAuthSessionController {
         ownOrigin,
       )
     ) {
-      throw new ForbiddenException('Origin not allowed.');
+      throw new ForbiddenException({
+        error: 'access_denied',
+        statusCode: 403,
+        error_description: 'The request Origin is missing or not allowed.',
+      });
     }
 
     const accessToken = resolveAccessToken(body, authorization);
