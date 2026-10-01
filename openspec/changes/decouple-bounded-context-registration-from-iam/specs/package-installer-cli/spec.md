@@ -1,0 +1,503 @@
+## MODIFIED Requirements
+
+### Requirement: The back handler SHALL dispatch a meta-package by copying every member template tree
+
+The backend half of a package install MUST copy member template trees from
+`templates/backend/packages/`. A `PackageDefinition` MUST support an optional `members: string[]`
+field. When the selected definition declares `members`, the backend half MUST copy each member's backend
+template directory (`backend/packages/<member>`) into the backend workspace, and then run the backend
+meta-package installer exactly once. When `members` is absent, it MUST copy the single
+`backend/packages/<packageFolder>` directory. The copy keeps the skip-existing semantics of
+`copyDirRecursive`. If `tools` was installed before identity, its files are skipped, not overwritten.
+
+#### Scenario: Identity expands to iam and o-auth trees
+
+- **WHEN** the backend half of `catalyst add identity` runs against a clean install
+- **THEN** the `iam` package tree is copied (producing `src/@api/iam`, `src/@app/iam`, `src/@bridges/iam`)
+- **AND** the `o-auth` package tree is copied (producing `src/@api/o-auth`, `src/@app/o-auth`, `src/@bridges/o-auth`)
+- **AND** the `tools` package tree is copied (producing `src/@api/tools`, `src/@app/tools`, `src/@bridges/tools`)
+- **AND** the backend `identity` installer runs exactly once after the three copies complete
+
+#### Scenario: Single-member packages keep the legacy copy behavior
+
+- **WHEN** the backend half runs for a definition with no `members`
+- **THEN** only `backend/packages/<packageFolder>` is copied
+- **AND** the backend installer named `<packageFolder>` runs once
+
+#### Scenario: Tools installed first is not overwritten by identity
+
+- **WHEN** `tools` was installed and the user later runs `catalyst add identity` without `--force`
+- **THEN** every existing `tools` file is reported as skipped and left byte-identical
+
+### Requirement: The Identity installer SHALL be idempotent on the composition root
+
+The backend `identity` installer MUST be safe to run more than once, for example through
+`catalyst add identity --force` or after a partial failure. It MUST NOT duplicate any of the following:
+
+- imports, provider entries or export entries in `@bridges/bridges.module.ts`;
+- export lines in `@bridges/providers/index.ts`;
+- Drizzle aggregator entries.
+
+#### Scenario: Second run does not duplicate wiring
+
+- **WHEN** the `identity` installer has wired `bridges.module.ts` once
+- **AND** it runs again
+- **THEN** each of `IamModule`/`OAuthModule`/`ToolsModule` appears exactly once in `imports`
+- **AND** each of the seven bridge consts appears exactly once in `providers`
+- **AND** each of the seven tokens appears exactly once in `exports`
+- **AND** each re-export line of `@bridges/providers/index.ts` appears exactly once
+
+### Requirement: The Identity installer SHALL NOT modify `auth.decorator.ts` or run keys/seeders
+
+The `identity` installer MUST NOT edit `@aurora/decorators/auth.decorator.ts`: guards are resolved by
+the authentication strategy-factory. The installer MUST NOT auto-run `catalyst keys`, and it MUST NOT
+run any seeder. Generating the keys MUST be documented as a post-install step surfaced to the user.
+Bounded-context and permission registration needs no post-install step, because IAM collects the
+declarations at boot.
+
+#### Scenario: auth.decorator.ts is untouched
+
+- **WHEN** the `identity` installer finishes
+- **THEN** `@aurora/decorators/auth.decorator.ts` is byte-identical to its scaffolded content
+
+#### Scenario: Post-install steps are surfaced, not executed
+
+- **WHEN** the `identity` installer finishes
+- **THEN** the install does NOT generate RSA keys and does NOT run any seeder
+- **AND** the user is told to run `catalyst keys` as a next step
+
+### Requirement: The front handler SHALL dispatch a meta-package by copying every member template tree
+
+The frontend half of a package install MUST copy member template trees from
+`templates/frontend/packages/`. When the selected definition declares `members`, the frontend half MUST
+copy each member's frontend template directory (`frontend/packages/<member>`) into the frontend
+workspace, and then run the frontend meta-package installer exactly once. When `members` is absent, it
+MUST copy the single `frontend/packages/<packageFolder>` directory. The copy MUST honor the
+skip-existing-by-default semantics of `copyDirRecursive`: existing files are preserved unless `--force`
+is passed. The skipped paths MUST be aggregated for the post-install report. If `tools` was installed
+before identity, its files are skipped, not overwritten.
+
+#### Scenario: Identity expands to iam and o-auth trees
+
+- **WHEN** the frontend half of `catalyst add identity` runs against a clean frontend install
+- **THEN** the `iam` package tree is copied (producing `src/app/domains/admin/apps/iam/**` and `public/i18n/iam/**`)
+- **AND** the `o-auth` package tree is copied (producing `src/app/domains/admin/apps/o-auth/**` and `public/i18n/o-auth/**`)
+- **AND** the `tools` package tree is copied (producing `src/app/domains/admin/apps/tools/**` and `public/i18n/tools/**`)
+- **AND** the frontend `identity` installer runs exactly once after the three copies complete
+
+#### Scenario: Single-member packages keep the legacy copy behavior
+
+- **WHEN** the frontend half runs for a definition with no `members`
+- **THEN** only `frontend/packages/<packageFolder>` is copied
+- **AND** if a frontend installer named `<packageFolder>` exists, it runs once; otherwise the copy alone completes the install
+
+### Requirement: The frontend Identity installer SHALL be idempotent on all wiring
+
+The frontend `identity` installer MUST be safe to run more than once, for example through
+`catalyst add identity --force` or after a partial failure. It MUST NOT duplicate any of the following:
+
+- route entries;
+- navigation imports or spreads;
+- icon imports or spreads;
+- the `aurora.provider.ts` adapter swap;
+- the `CustomFieldCatalogService` binding added by the frontend Tools wiring.
+
+#### Scenario: Second run does not duplicate route/nav/icon wiring
+
+- **WHEN** the frontend `identity` installer has wired the four shared files once
+- **AND** it runs again
+- **THEN** each member route (`iam`, `o-auth`, `tools`) appears exactly once in `routes.ts`
+- **AND** each `...<bc>Navigation` spread appears exactly once in `navMain[]`
+- **AND** each `...<bc>Icons` spread appears exactly once in `provideIcons({})`
+
+#### Scenario: Second run does not re-mangle aurora.provider.ts
+
+- **WHEN** `aurora.provider.ts` already binds `CurrentAccountIamAdapter` and `CustomFieldCatalogToolsAdapter`
+- **AND** the installer runs a second time
+- **THEN** the provider still binds `CurrentAccountIamAdapter` exactly once and `CustomFieldCatalogToolsAdapter` exactly once
+- **AND** no duplicate import is added
+- **AND** `AnonymousCurrentAccountAdapter` is not reintroduced
+
+## ADDED Requirements
+
+### Requirement: `catalyst add` SHALL take the package, not a scope, and install every declared half
+
+The command SHALL be `catalyst add [PACKAGE] [-f|--force] [-v|--verbose]`. It has no `scope` argument.
+
+- `PACKAGE` is optional and positional. When it is given, no prompt opens.
+- When it is omitted, the command prompts once, from the single package catalog.
+- A `PACKAGE` that is not in the catalog fails before any file is copied. The message lists the valid
+  packages.
+- One invocation installs every half the package declares.
+- `--force` and `--verbose` keep their current meaning, for every half.
+- `catalyst add back` and `catalyst add front` no longer exist. `back` and `front` are not package
+  names, so `catalyst add back` fails as an unknown package and lists the valid ones.
+
+#### Scenario: Positional package installs without a prompt
+
+- **WHEN** the user runs `catalyst add tools` in a non-interactive shell
+- **THEN** no prompt opens and the `tools` package is installed
+
+#### Scenario: No package prompts from the single catalog
+
+- **WHEN** the user runs `catalyst add` with no argument
+- **THEN** one select lists every package of the single catalog, each once
+
+#### Scenario: Unknown package fails before copying
+
+- **WHEN** the user runs `catalyst add back`
+- **THEN** the command fails, naming the valid packages
+- **AND** no file under `backend/` or `frontend/` is created or changed
+
+### Requirement: The CLI SHALL keep one package catalog in which each package declares its halves
+
+`packages/cli/src/generator/domain/config.ts` SHALL hold one catalog, `PACKAGES`, replacing
+`BACK_PACKAGES` and `FRONT_PACKAGES`. Each `PackageDefinition` SHALL declare `name`, `packageFolder`,
+optional `members`, and a required `halves` field, a non-empty list of `'back'` and/or `'front'`. The
+CLI SHALL install exactly the halves a package declares. It SHALL NOT infer a half by probing whether a
+template directory exists. A package that declares both halves installs the backend and the frontend of
+each member bounded context, so a bounded context installed in the backend always has its frontend
+installed too (owner rule). The catalog SHALL be:
+
+| `packageFolder` | `members` | `halves` |
+| --- | --- | --- |
+| `authorization-code` | — | `['back']` |
+| `identity` | `['iam', 'o-auth', 'tools']` | `['back', 'front']` |
+| `queue-manager` | — | `['back', 'front']` |
+| `tools` | — | `['back', 'front']` |
+
+The catalog SHALL expose no standalone `iam` or `o-auth` entry. local-provider is indivisible, on both
+halves:
+
+- in the backend, the `iam-client-reader` bridge binds an iam-owned token to an o-auth adapter;
+- in the frontend, the o-auth admin UI is inert without iam's `CurrentAccountIamAdapter`.
+
+`tools` is a member of identity because `o-auth` reads the `tools` key-value store at runtime. `tools`
+is also its own package.
+
+#### Scenario: One catalog with declared halves
+
+- **WHEN** `PACKAGES` is inspected
+- **THEN** it contains exactly the four entries of the table, each with a non-empty `halves`
+- **AND** `BACK_PACKAGES` and `FRONT_PACKAGES` no longer exist
+- **AND** it contains no entry whose `packageFolder` is `iam` or `o-auth`
+
+#### Scenario: Halves are declared, not probed
+
+- **WHEN** a test adds an entry declaring `halves: ['back']` whose `frontend/packages/<folder>` template directory exists
+- **THEN** `catalyst add <folder>` installs only the backend half
+
+### Requirement: A package install SHALL validate its workspaces first, then run the backend half before the frontend half
+
+`catalyst add` SHALL run from the monorepo root. Before copying anything, it SHALL validate the
+workspace of every half the package declares:
+
+- for `back`, `<cwd>/backend/src` must exist;
+- for `front`, `<cwd>/frontend/src` and `<cwd>/frontend/tsconfig.json` must exist.
+
+If any check fails, the command throws an error naming the expected location and telling the operator
+to run `catalyst add` from the monorepo root. Nothing is copied or wired.
+
+The halves then run in this order: the backend half, then the frontend half. The frontend's
+`graphql-codegen` reads `../backend/src/**/*.graphql`, and those schemas arrive with the backend half,
+whose installer also regenerates the backend typings. If the backend half fails, the frontend half does
+not run. A re-run with the same package converges, because copies skip existing files and every
+installer is idempotent. Each half resolves a single workspace directory, used both as its copy
+destination and as its installer's working directory.
+
+#### Scenario: Backend half runs first
+
+- **WHEN** `catalyst add tools` runs
+- **THEN** the backend tree is copied and the backend installer finishes before any file is copied into `frontend/`
+
+#### Scenario: A failing backend half stops the install
+
+- **WHEN** the backend installer of a package throws
+- **THEN** the frontend half does not run and the command exits with the backend error
+
+#### Scenario: Running outside the monorepo root fails fast
+
+- **WHEN** `catalyst add identity` runs from a directory with no `backend/src` or no `frontend/src` child
+- **THEN** the command throws an error naming the expected workspace location
+- **AND** no partial copy or wiring is performed in either workspace
+
+### Requirement: A back-only package SHALL install only its backend half
+
+A package that declares `halves: ['back']` SHALL copy and wire only the backend, and SHALL NOT require a
+`frontend/` workspace.
+
+#### Scenario: authorization-code installs only the backend
+
+- **WHEN** `catalyst add authorization-code` runs
+- **THEN** only `templates/backend/packages/authorization-code` is copied and its backend installer runs
+- **AND** nothing under `frontend/` is read, created or changed
+
+### Requirement: `catalyst add identity` SHALL install both halves of iam, o-auth and tools
+
+One `catalyst add identity` SHALL copy the backend and the frontend template trees of `iam`, `o-auth` and
+`tools`. It SHALL run the backend `identity` installer (which includes the Tools backend wiring), then
+the frontend `identity` installer (which includes the frontend Tools wiring).
+
+#### Scenario: Identity installs six trees and two installers
+
+- **WHEN** `catalyst add identity` finishes on a clean scaffold
+- **THEN** `backend/src/@{api,app,bridges}/{iam,o-auth,tools}` and `frontend/src/app/domains/admin/apps/{iam,o-auth,tools}` exist
+- **AND** the backend `identity` installer ran once and the frontend `identity` installer ran once, in that order
+
+### Requirement: `catalyst add tools` SHALL install both halves of tools without identity
+
+`catalyst add tools` SHALL install the backend and the frontend halves of `tools` on an application
+without identity, and SHALL touch no `iam` or `o-auth` path. Measured: no `tools` file, in backend or
+frontend, imports `iam` or `o-auth`.
+
+#### Scenario: Tools installs without identity
+
+- **WHEN** `catalyst add tools` runs on an application that has no identity package
+- **THEN** `templates/backend/packages/tools` and `templates/frontend/packages/tools` are copied, the backend `tools` installer and then the frontend `tools` installer run once each
+- **AND** no `iam` or `o-auth` path is created or changed
+
+### Requirement: The frontend Identity installer SHALL run the frontend Tools wiring
+
+The frontend `identity` installer MUST run the same frontend Tools wiring as the frontend `tools`
+installer, through one shared function. That wiring covers:
+
+- the `tools` route, navigation and icon registration;
+- the `CustomFieldCatalogService` → `CustomFieldCatalogToolsAdapter` binding in `aurora.provider.ts`.
+
+It runs after the `iam`/`o-auth` per-member wiring and the current-account adapter swap, and before the
+format pass.
+
+#### Scenario: Identity frontend alone wires tools
+
+- **WHEN** the frontend `identity` installer finishes on an application where frontend `tools` was never installed
+- **THEN** `routes.ts` has a `tools` child route, `navigation-data.ts` spreads `toolsNavigation`, `nav-main.ts` spreads `toolsIcons`
+- **AND** `aurora.provider.ts` binds `CustomFieldCatalogService` to `CustomFieldCatalogToolsAdapter`
+
+#### Scenario: Tools then identity converges on one frontend wiring
+
+- **WHEN** `catalyst add tools` runs and then `catalyst add identity`
+- **THEN** the `tools` route, the two spreads and the provider binding each appear exactly once
+
+### Requirement: Package templates SHALL ship their bridge provider files statically, with no IAM seeder bridge
+
+The bridge provider files live under `src/@bridges/providers/` in each package template:
+
+- The `iam` package template MUST ship `account-loader.bridge.ts` and `credential-verifier.bridge.ts`.
+  It MUST NOT ship `iam-bounded-context-seeder.bridge.ts` or `iam-permission-seeder.bridge.ts`.
+- The `o-auth` package template MUST ship `iam-client-reader.bridge.ts`.
+- The `tools` package template MUST ship `tools-key-value-config.bridge.ts`,
+  `tools-key-value-seeder.bridge.ts`, `tools-custom-field-definition-reader.bridge.ts` and
+  `tools-custom-field-entity-registrar.bridge.ts`.
+
+Each bridge file MUST be a static `Provider` const matching the golden reference: correct token import,
+correct adapter import path, `useExisting`. The installers MUST NOT generate these files imperatively.
+
+#### Scenario: iam ships its two bridge files and no seeder bridge
+
+- **WHEN** the `iam` package tree is copied
+- **THEN** `src/@bridges/providers/account-loader.bridge.ts` exists and binds `ACCOUNT_LOADER` to `IamAccountLoaderAdapter` via `useExisting`
+- **AND** `credential-verifier.bridge.ts` binds `CREDENTIAL_VERIFIER` to `IamCredentialVerifierAdapter`
+- **AND** no `iam-*-seeder.bridge.ts` file is copied
+
+#### Scenario: o-auth ships the cross-BC client-reader bridge
+
+- **WHEN** the `o-auth` package tree is copied
+- **THEN** `src/@bridges/providers/iam-client-reader.bridge.ts` exists
+- **AND** it imports `IAM_CLIENT_READER` from `@bridges/iam/client/ports/iam-client-reader.token`
+- **AND** it binds it to `OAuthClientReaderAdapter` (imported from `@bridges/o-auth/client/adapters`) via `useExisting`
+
+#### Scenario: tools ships its four bridge files
+
+- **WHEN** the `tools` package tree is copied
+- **THEN** the four `tools-*.bridge.ts` files exist under `src/@bridges/providers/`, each binding its `TOOLS_*` token to its `Tools*Adapter` via `useExisting`
+
+### Requirement: The Identity installer SHALL wire `@bridges/bridges.module.ts` with no IAM seeder bridge
+
+The backend `identity` installer MUST edit `@bridges/bridges.module.ts` so that its
+`@Global() @Module` decorator declares the following:
+
+- `imports: [OAuthModule, IamModule]`;
+- `providers: [iamClientReaderBridge, credentialVerifierBridge, accountLoaderBridge]`;
+- `exports: [IAM_CLIENT_READER, CREDENTIAL_VERIFIER, ACCOUNT_LOADER]`;
+- everything the Tools backend wiring adds.
+
+The imports come from specific barrels:
+
+- `IAM_CLIENT_READER` MUST be imported from `@bridges/iam/client/index.js`, a barrel the `iam` package
+  distributes.
+- `ACCOUNT_LOADER` and `CREDENTIAL_VERIFIER` MUST be imported from
+  `@aurora/modules/authentication/domain/ports/index.js`.
+
+The installer MUST make `@bridges/providers/index.ts` re-export its three bridge consts, following the
+additive barrel rule. The resulting module MUST match the golden-reference shape.
+
+#### Scenario: bridges.module.ts ends in the golden-reference shape
+
+- **WHEN** the backend `identity` installer finishes
+- **THEN** `@bridges/bridges.module.ts` imports `IamModule` from `@api/iam/iam.module`, `OAuthModule` from `@api/o-auth/o-auth.module` and `ToolsModule` from `@api/tools/tools.module`
+- **AND** its `@Module.providers` lists the three identity bridge consts and the four tools bridge consts, imported from `@bridges/providers`
+- **AND** its `@Module.exports` lists exactly the three identity tokens and the four tools tokens
+- **AND** no specifier names `@bridges/iam/index.js`, `IAM_BOUNDED_CONTEXT_SEEDER` or `IAM_PERMISSION_SEEDER`
+- **AND** the module retains its `@Global()` decorator
+
+#### Scenario: providers barrel re-exports the identity and tools bridges
+
+- **WHEN** the backend `identity` installer finishes
+- **THEN** `@bridges/providers/index.ts` re-exports `accountLoaderBridge`, `credentialVerifierBridge` and `iamClientReaderBridge`, plus the four tools bridges
+
+### Requirement: The Tools backend installer SHALL wire tools into the composition root, the providers barrel and the Drizzle aggregators
+
+The backend `tools` installer MUST be rewritten, because the current one targets the dead
+`@app/modules/tools/tools.module.js` path. It does its wiring through one shared function, which the
+backend `identity` installer also runs. That function MUST do the following, idempotently:
+
+- add `ToolsModule` (from `@api/tools/tools.module.js`) to the `imports` of `@bridges/bridges.module.ts`;
+- add `toolsKeyValueConfigBridge`, `toolsKeyValueSeederBridge`, `toolsCustomFieldDefinitionReaderBridge`
+  and `toolsCustomFieldEntityRegistrarBridge` to its `providers`;
+- add `TOOLS_KEY_VALUE_CONFIG`, `TOOLS_KEY_VALUE_SEEDER`, `TOOLS_CUSTOM_FIELD_DEFINITION_READER` and
+  `TOOLS_CUSTOM_FIELD_ENTITY_REGISTRAR` to its `exports`, each imported from its module barrel under
+  `@bridges/tools/<module>/index.js` (HR-BARRELS-002);
+- make `@bridges/providers/index.ts` re-export the four tools bridge files;
+- register `toolsSchema` and `toolsRelations` in `@config/drizzle/aurora-drizzle-schema.ts`, and the
+  seven `tools` aggregates in `@config/drizzle/aurora-field-schemas.ts`, through the generator's
+  existing registration primitives.
+
+After the wiring, the installer formats the touched files with the consumer's Prettier (non-fatal) and
+regenerates the GraphQL typings last. It MUST NOT install npm dependencies: every runtime dependency of
+`tools` is already in the scaffold's `package.json`.
+
+#### Scenario: Tools wiring on a scaffold without identity
+
+- **WHEN** the backend `tools` installer finishes on an application without identity
+- **THEN** `bridges.module.ts` imports `ToolsModule` and lists exactly the four tools bridges and the four tools tokens
+- **AND** the Drizzle schema aggregation spreads `toolsSchema` and `toolsRelations`, and the field-schema registry holds the seven `Tools*` entries
+- **AND** no specifier in any touched file names `iam` or `o-auth`
+
+#### Scenario: Re-running the tools installer is a no-op
+
+- **WHEN** the backend `tools` installer runs a second time
+- **THEN** no import, provider, export, barrel line or aggregator entry is duplicated
+
+### Requirement: The Identity installer SHALL run the Tools backend wiring
+
+The backend `identity` installer MUST run the same Tools backend wiring as the backend `tools`
+installer, through one shared function. This way `o-auth` finds `TOOLS_KEY_VALUE_CONFIG` and
+`TOOLS_KEY_VALUE_SEEDER` whatever the install order.
+
+#### Scenario: Identity alone provides the tools tokens o-auth needs
+
+- **WHEN** `catalyst add identity` runs on an application where `tools` was never installed
+- **THEN** `bridges.module.ts` exports `TOOLS_KEY_VALUE_CONFIG` and `TOOLS_KEY_VALUE_SEEDER`
+
+#### Scenario: Tools then identity converges on one wiring
+
+- **WHEN** `catalyst add tools` runs and then `catalyst add identity`
+- **THEN** the tools wiring appears exactly once in `bridges.module.ts`, `@bridges/providers/index.ts` and the Drizzle aggregators
+
+### Requirement: The `@bridges/providers` barrel SHALL be extended, never overwritten
+
+Every backend installer that ships bridge files MUST add only its own missing
+`export * from './<file>.js';` lines to `@bridges/providers/index.ts`. It MUST create the file when it
+is absent. It MUST NOT rewrite or drop the lines of another package.
+
+#### Scenario: Identity after tools keeps the tools re-exports
+
+- **WHEN** `@bridges/providers/index.ts` already re-exports the four tools bridges
+- **AND** the backend identity installer runs
+- **THEN** the four tools lines are still present and the three identity lines are added once
+
+### Requirement: The Tools frontend installer SHALL route the tools bounded context and bind its catalog adapter
+
+The frontend `tools` installer works through the shared frontend Tools wiring, which the frontend
+`identity` installer also runs. It MUST do the following, idempotently:
+
+- drive `declareFrontBoundedContext()`, `registerFrontNavigation()` and
+  `registerBcAggregatorInNavMain(srcDirectory, 'tools')` for `tools`;
+- bind `{ provide: CustomFieldCatalogService, useClass: CustomFieldCatalogToolsAdapter }` in
+  `src/app/aurora.provider.ts`, importing the port from
+  `@aurora/components/custom-field-capture-form/custom-field-catalog.service` and the adapter from
+  `./domains/admin/apps/tools/custom-field-definition/data-access/custom-field-catalog.adapter`;
+- format the touched files with the consumer's Prettier (non-fatal).
+
+The packager strips that binding from the scaffold, so before this change an application that installed
+`tools` had to add it by hand. The installer MUST NOT add npm dependencies.
+
+#### Scenario: Tools is routed, in the sidebar and its catalog adapter is bound
+
+- **WHEN** the frontend `tools` installer finishes
+- **THEN** `routes.ts` has a `tools` child route, `navigation-data.ts` spreads `toolsNavigation`, `nav-main.ts` spreads `toolsIcons`
+- **AND** `aurora.provider.ts` binds `CustomFieldCatalogService` to `CustomFieldCatalogToolsAdapter` exactly once
+
+#### Scenario: Re-running the frontend tools installer is a no-op
+
+- **WHEN** the frontend `tools` installer runs a second time
+- **THEN** the route, the navigation and icon spreads and the provider binding each appear exactly once
+
+### Requirement: The tools bounded context SHALL be published by its own packager scripts
+
+Two packager scripts publish the `tools` templates:
+
+- `scripts/packager/backend/tools.mjs` SHALL publish
+  `packages/cli/src/templates/backend/packages/tools`. It copies `backend/src/@api/tools`,
+  `backend/src/@app/tools`, `backend/src/@bridges/tools` and the four
+  `backend/src/@bridges/providers/tools-*.bridge.ts` files, plus the optional acceptance tests and
+  Postman collection.
+- `scripts/packager/frontend/tools.mjs` SHALL publish
+  `packages/cli/src/templates/frontend/packages/tools` from `frontend/src/app/domains/admin/apps/tools`
+  and `frontend/public/i18n/tools`.
+
+`publish.mjs` discovers both through its existing glob. The published mirrors SHALL stay in sync under
+the existing drift gate (HR-ARTIFACTS-001).
+
+#### Scenario: The tools mirrors are produced by the packager
+
+- **WHEN** `node scripts/packager/publish.mjs` runs
+- **THEN** `packages/cli/src/templates/backend/packages/tools/src/@api/tools/tools.module.ts` and `packages/cli/src/templates/frontend/packages/tools/src/app/domains/admin/apps/tools/tools.routes.ts` exist
+- **AND** a second run leaves `git status --porcelain packages/cli/src/templates` empty
+
+## REMOVED Requirements
+
+### Requirement: `catalyst add backend` SHALL offer a combined "Identity (IAM + OAuth)" package
+
+**Reason**: The separate backend and frontend catalogs are merged into one, and `catalyst add` takes the
+package instead of a scope. The identity entry now lives in the single catalog with
+`members: ['iam', 'o-auth', 'tools']` and both halves.
+
+**Migration**: Replaced by "The CLI SHALL keep one package catalog in which each package declares its
+halves" and "`catalyst add identity` SHALL install both halves of iam, o-auth and tools". Run
+`catalyst add identity` instead of `catalyst add back`.
+
+### Requirement: `catalyst add frontend` SHALL offer a combined "Identity (IAM + OAuth)" package
+
+**Reason**: Same merge. The frontend half is installed by the same `catalyst add identity` that installs
+the backend half.
+
+**Migration**: Replaced by "The CLI SHALL keep one package catalog in which each package declares its
+halves". Run `catalyst add identity` instead of `catalyst add front`.
+
+### Requirement: `catalyst add frontend` SHALL run from the monorepo root and resolve a single frontend workspace directory
+
+**Reason**: The root check and the single-workspace resolution now apply to every half a package
+declares. They run before any copy, so a failed check leaves both workspaces untouched.
+
+**Migration**: Replaced by "A package install SHALL validate its workspaces first, then run the backend
+half before the frontend half".
+
+### Requirement: The package templates SHALL ship the `@bridges/providers` bridge files statically
+
+**Reason**: The `iam` package no longer ships `iam-bounded-context-seeder.bridge.ts` or
+`iam-permission-seeder.bridge.ts`. Their tokens are removed, because each bounded context now declares
+its bounded context and permissions (capability `bounded-context-declaration`). The `tools` package now
+ships its own bridge files.
+
+**Migration**: Replaced by "Package templates SHALL ship their bridge provider files statically, with no
+IAM seeder bridge".
+
+### Requirement: The Identity installer SHALL wire the `@bridges/bridges.module.ts` composition root
+
+**Reason**: The wiring no longer includes `iamBoundedContextSeederBridge`, `iamPermissionSeederBridge`,
+`IAM_BOUNDED_CONTEXT_SEEDER` or `IAM_PERMISSION_SEEDER`. It now imports the `iam` tokens from the
+barrels the package distributes, and it carries the `tools` wiring that `o-auth` needs.
+
+**Migration**: Replaced by "The Identity installer SHALL wire `@bridges/bridges.module.ts` with no IAM
+seeder bridge" and "The Identity installer SHALL run the Tools backend wiring".
