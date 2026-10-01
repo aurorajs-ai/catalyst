@@ -2,18 +2,21 @@
  * @aurora-catalyst-generated
  * @source cliter/production-planning/production-order-position.aurora.yaml
  */
+import { ProductionPlanningKeysEnum } from '@app/production-planning/shared/index.js';
 import {
   IProductionPlanningOperatorAccountReader,
   PRODUCTION_PLANNING_OPERATOR_ACCOUNT_READER,
   ProductionPlanningOperatorAccount,
 } from '@bridges/production-planning/operator-account/ports/index.js';
-import { IToolsKeyValueConfig, TOOLS_KEY_VALUE_CONFIG } from '@bridges/tools/key-value/ports/index.js';
-import { ProductionPlanningKeysEnum } from '@app/production-planning/shared/index.js';
+import {
+  IToolsKeyValueConfig,
+  TOOLS_KEY_VALUE_CONFIG,
+} from '@bridges/tools/key-value/ports/index.js';
 import { Inject, Injectable } from '@nestjs/common';
 
 /**
  * Returns the `iam` accounts holding the "operator" role configured at runtime via the
- * `tools` key-value port. Reads `PRODUCTION_PLANNING_OPERATOR_ROLE_ID`; returns `[]` — never
+ * `tools` key-value port. Reads `productionPlanning.operatorAccount.roleId`; returns `[]` — never
  * throws — when the key is missing/inactive (operator role not yet configured, see
  * `catalyst-tools` skill: missing/isActive=false returns `null` silently).
  */

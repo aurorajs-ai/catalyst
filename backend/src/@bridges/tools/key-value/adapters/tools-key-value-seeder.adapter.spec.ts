@@ -11,7 +11,7 @@ const KV_ID = '3bc2bb42-ec89-4af3-9778-558a16e6250f';
 const items = [
   {
     id: KV_ID,
-    key: 'BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID',
+    key: 'businessPartnerPortal.iamProvisioning.contactRoleId',
     type: ToolsKeyValueTypeEnum.STRING,
     value: null,
     isCached: true,

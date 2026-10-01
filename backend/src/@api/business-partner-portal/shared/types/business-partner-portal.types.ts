@@ -3,7 +3,7 @@
  * (see `@app/business-partner-portal/business-partner-portal.seed.ts` → `keyValues`).
  */
 export enum BusinessPartnerKeysEnum {
-  BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID = 'BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID',
-  BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID = 'BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID',
-  BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID = 'BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID',
+  BUSINESS_PARTNER_PORTAL_CONTACT_ROLE_ID = 'businessPartnerPortal.iamProvisioning.contactRoleId',
+  BUSINESS_PARTNER_PORTAL_OAUTH_CLIENT_ID = 'businessPartnerPortal.iamProvisioning.oAuthClientId',
+  BUSINESS_PARTNER_PORTAL_PARENT_TENANT_ID = 'businessPartnerPortal.iamProvisioning.parentTenantId',
 }
